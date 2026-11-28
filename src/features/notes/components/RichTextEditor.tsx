@@ -349,6 +349,30 @@ function normalizeLinkUrl(raw: string): string | null {
  */
 const CARET_SCROLL_MARGIN = { top: 96, bottom: 185, left: 0, right: 0 };
 
+/**
+ * Lleva el cursor a la franja visible: debajo del encabezado fijo y encima de la barra de formato
+ * (que puede estar sobre el teclado). Usa coordenadas de pantalla, así sirve también con la hoja a
+ * escala (zoom CSS), donde el desplazamiento de ProseMirror y el del sistema se pasaban de largo.
+ */
+function revealCaretInBand(view: EditorView, toolbar: HTMLElement | null): void {
+  let caret: { top: number; bottom: number };
+  try {
+    caret = view.coordsAtPos(view.state.selection.head);
+  } catch {
+    return;
+  }
+  const viewport = window.visualViewport;
+  const visibleTop = viewport ? viewport.offsetTop : 0;
+  const visibleBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+  const bandTop = visibleTop + CARET_SCROLL_MARGIN.top;
+  const toolbarTop = toolbar ? toolbar.getBoundingClientRect().top : visibleBottom - CARET_SCROLL_MARGIN.bottom;
+  const bandBottom = Math.min(visibleBottom, toolbarTop) - 24;
+  // Pantalla demasiado baja para una franja útil: no se pelea con el sistema
+  if (bandBottom - bandTop < 40) return;
+  if (caret.bottom > bandBottom) window.scrollBy({ top: caret.bottom - bandBottom });
+  else if (caret.top < bandTop) window.scrollBy({ top: caret.top - bandTop });
+}
+
 const LAST_HIGHLIGHT_KEY = 'agenda_last_highlight';
 /** Etiqueta del botón del resaltador (también sirve para reconocerlo al cerrar la paleta). */
 const HIGHLIGHT_BUTTON_LABEL = 'Resaltar (elige el color)';
@@ -417,6 +441,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     }
   };
 
+  // La barra de formato (la usa el desplazamiento del cursor para saber dónde empieza)
+  const toolbarRef = useRef<HTMLDivElement>(null);
+
   const editor = useEditor({
     // Re-render en cada transacción para que los estados activos de la barra sigan al cursor
     shouldRerenderOnTransaction: true,
@@ -476,8 +503,12 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       },
       // El cursor se considera "a la vista" solo si no queda bajo la cabecera fija (arriba) ni
       // bajo la barra de formato (abajo); al escribir, el editor desplaza para respetarlo
-      scrollThreshold: CARET_SCROLL_MARGIN,
-      scrollMargin: CARET_SCROLL_MARGIN,
+      // El cursor se mantiene entre el encabezado y la barra de formato con medidas de pantalla:
+      // el cálculo propio de ProseMirror se pasaba de largo con la hoja a escala (zoom)
+      handleScrollToSelection: (view) => {
+        revealCaretInBand(view, toolbarRef.current);
+        return true;
+      },
       // Sin handleDOMEvents.click: tocar una foto la selecciona para editarla; el zoom es un botón.
       // En modo «Mover», el toque elige el sitio nuevo de la foto o la nota de voz.
       handleClick: (view, pos) => {
@@ -646,7 +677,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   // visible (visualViewport), y la barra fija quedaba detrás del teclado. Se mide cuánto tapa el
   // teclado y la barra se sube esa distancia. En la app (Capacitor) la pantalla sí se achica y queda en 0
   const [keyboardInset, setKeyboardInset] = useState(0);
-  const toolbarRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const viewport = window.visualViewport;
     if (!viewport) return;
@@ -670,48 +700,42 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     };
   }, []);
 
-  // Con el teclado abierto en el navegador, la línea donde se escribe debe quedar encima de la barra
-  // (que ahora está sobre el teclado): si queda tapada, la página se desplaza lo justo
-  useEffect(() => {
-    if (!editor || keyboardInset === 0) return;
-    const viewport = window.visualViewport;
-    if (!viewport) return;
-    const reveal = () => {
-      if (!editor.isFocused) return;
-      const caret = editor.view.coordsAtPos(editor.state.selection.head);
-      const toolbarTop = viewport.offsetTop + viewport.height - (toolbarRef.current?.offsetHeight ?? 110);
-      const hidden = caret.bottom + 16 - toolbarTop;
-      if (hidden > 0) window.scrollBy({ top: hidden });
-    };
-    reveal();
-    editor.on('selectionUpdate', reveal);
-    editor.on('update', reveal);
-    return () => {
-      editor.off('selectionUpdate', reveal);
-      editor.off('update', reveal);
-    };
-  }, [editor, keyboardInset]);
-
-  // Teclado del teléfono: al abrirse (la zona visible se achica) o al tocar el texto, el cursor sube
-  // por encima de la barra de formato. Sin esto el sistema lo deja justo detrás de la barra.
+  // Al abrirse el teclado (la pantalla se achica o la barra sube) el cursor debe quedar en la franja
+  // visible, entre el encabezado y la barra. Android además desplaza la página por su cuenta un poco
+  // después y, con la hoja a escala, lo dejaba bajo el encabezado: durante ~1 s tras abrirse el
+  // teclado, si algo saca el cursor de la franja, se devuelve a su sitio
   useEffect(() => {
     if (!editor) return;
     const viewport = window.visualViewport;
-    let timer = 0;
-    const revealCaret = () => {
-      if (!editor.isFocused) return;
-      window.clearTimeout(timer);
-      // Después de que termine de acomodarse la pantalla con el teclado
-      timer = window.setTimeout(() => editor.commands.scrollIntoView(), 150);
+    const timers: number[] = [];
+    let settleUntil = 0;
+    let frame = 0;
+    const reveal = () => {
+      if (editor.isFocused) revealCaretInBand(editor.view, toolbarRef.current);
     };
-    viewport?.addEventListener('resize', revealCaret);
-    window.addEventListener('resize', revealCaret);
-    editor.on('focus', revealCaret);
+    const settle = () => {
+      if (!editor.isFocused) return;
+      timers.forEach((timer) => window.clearTimeout(timer));
+      timers.length = 0;
+      settleUntil = performance.now() + 1200;
+      for (const delay of [60, 200, 450, 900]) timers.push(window.setTimeout(reveal, delay));
+    };
+    const onScroll = () => {
+      if (performance.now() > settleUntil) return;
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(reveal);
+    };
+    viewport?.addEventListener('resize', settle);
+    window.addEventListener('resize', settle);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    editor.on('focus', settle);
     return () => {
-      window.clearTimeout(timer);
-      viewport?.removeEventListener('resize', revealCaret);
-      window.removeEventListener('resize', revealCaret);
-      editor.off('focus', revealCaret);
+      timers.forEach((timer) => window.clearTimeout(timer));
+      window.cancelAnimationFrame(frame);
+      viewport?.removeEventListener('resize', settle);
+      window.removeEventListener('resize', settle);
+      window.removeEventListener('scroll', onScroll);
+      editor.off('focus', settle);
     };
   }, [editor]);
 
