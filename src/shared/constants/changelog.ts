@@ -32,6 +32,21 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.6.1',
+    date: '2026-11-28',
+    title: 'Apuntes con autoguardado y estilo Word',
+    changes: [
+      { kind: 'nuevo', text: 'Los apuntes se guardan solos mientras escribes. Si el teléfono cierra la app en segundo plano, al volver se abre el apunte donde lo dejaste.' },
+      { kind: 'nuevo', text: 'Vista de hoja: el apunte se ve en hojas A4 reales, como en Word, con saltos de página automáticos. En la PC se abre así; en el teléfono, en vista normal.' },
+      { kind: 'nuevo', text: 'Barra del editor por apartados (Inicio, Insertar, Tabla, Vista y Archivo): fuente, tamaño, alineación, sangría, subíndice, superíndice, color y más.' },
+      { kind: 'nuevo', text: 'Inserta tablas con sombreado, enlaces, símbolos (π, ±, √…), saltos de página y fechas desde un calendario.' },
+      { kind: 'nuevo', text: 'Exporta tus apuntes a Word o Markdown, e imprímelos o guárdalos como PDF.' },
+      { kind: 'mejora', text: 'Pasar datos por QR abre directo las opciones de enviar o recibir, sin pasar por la Sala Local.' },
+      { kind: 'mejora', text: 'En la PC: selectores centrados, Nueva Clase y Compartir con su color, y el historial de materias junto a las estadísticas.' },
+      { kind: 'correccion', text: 'En el navegador del teléfono, la barra del editor ya se ve encima del teclado.' },
+    ],
+  },
+  {
     version: '1.7.11.6',
     date: '2026-11-23',
     title: 'Acerca de la agenda, más clara',
