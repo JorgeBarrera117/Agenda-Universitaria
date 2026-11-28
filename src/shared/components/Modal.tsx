@@ -15,6 +15,11 @@ interface ModalProps {
    * información); en formularios queda desactivado para no perder lo escrito por un toque perdido.
    */
   dismissOnBackdrop?: boolean;
+  /**
+   * Espacio ocupado abajo por un teclado en pantalla propio (p. ej. el matemático de MathLive): la
+   * hoja se apoya encima de él y sus botones quedan a la vista.
+   */
+  bottomInset?: number;
 }
 
 type RenderState = 'open' | 'closing' | 'closed';
@@ -49,7 +54,7 @@ function prefersReducedMotion(): boolean {
  * mantiene pegado abajo. El foco entra al abrir, no se escapa con Tab y vuelve al botón que lo
  * abrió al cerrar. Sigue montado ~150 ms tras `isOpen = false` para animar la salida.
  */
-export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, maxWidth = 'md', dismissOnBackdrop = false }) => {
+export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, maxWidth = 'md', dismissOnBackdrop = false, bottomInset = 0 }) => {
   const titleId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const backdropPressRef = useRef(false);
@@ -147,6 +152,7 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, 
       className={`fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-xs sm:items-center sm:p-4 ${
         isClosing ? 'm3-backdrop-exit' : 'm3-backdrop-enter'
       }`}
+      style={bottomInset > 0 ? { paddingBottom: bottomInset } : undefined}
       // Solo cierra si el toque empezó y terminó en el fondo (no al soltar una selección de texto)
       onPointerDown={(e) => {
         backdropPressRef.current = e.target === e.currentTarget;
@@ -162,6 +168,7 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, 
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
+        style={bottomInset > 0 ? { maxHeight: `calc(92dvh - ${bottomInset}px)` } : undefined}
         className={`flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[28px] border border-b-0 border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] pb-[env(safe-area-inset-bottom,0px)] text-[var(--color-md-on-surface)] shadow-[0_-4px_24px_rgba(0,0,0,0.18)] outline-none sm:max-h-[90dvh] sm:rounded-[28px] sm:border-b sm:pb-0 sm:shadow-[0_8px_24px_4px_rgba(0,0,0,0.18)] ${MAX_WIDTH_CLASS[maxWidth]} ${
           isClosing ? 'm3-modal-exit' : 'm3-modal-enter'
         }`}

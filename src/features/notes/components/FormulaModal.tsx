@@ -42,7 +42,7 @@ export const FormulaModal: React.FC<FormulaModalProps> = ({ initialLatex = '', i
   const [ready, setReady] = useState(false);
   const [showLatex, setShowLatex] = useState(false);
   const fieldRef = useRef<MathfieldElement | null>(null);
-  // Alto del teclado matemático de MathLive: la ventana deja ese espacio para que se vean los botones
+  // Alto del teclado matemático de MathLive: la ventana se apoya encima y sus botones quedan a la vista
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const initialLatexRef = useRef(initialLatex);
 
@@ -108,7 +108,7 @@ export const FormulaModal: React.FC<FormulaModalProps> = ({ initialLatex = '', i
   const finalLatex = latex.replace(/\\placeholder\{\}/g, '').trim();
 
   return (
-    <Modal isOpen onClose={onClose} title={initialLatex ? 'Editar fórmula' : 'Insertar fórmula'} maxWidth="lg">
+    <Modal isOpen onClose={onClose} title={initialLatex ? 'Editar fórmula' : 'Insertar fórmula'} maxWidth="lg" bottomInset={keyboardHeight}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -116,7 +116,6 @@ export const FormulaModal: React.FC<FormulaModalProps> = ({ initialLatex = '', i
         }}
         noValidate
         className="space-y-3"
-        style={keyboardHeight ? { paddingBottom: keyboardHeight } : undefined}
       >
         <SegmentedControl
           value={kind}
