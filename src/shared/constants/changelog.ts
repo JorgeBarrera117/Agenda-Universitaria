@@ -32,6 +32,20 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.9',
+    date: '2026-11-28',
+    title: 'Fórmulas matemáticas en los apuntes',
+    changes: [
+      { kind: 'nuevo', text: 'Inserta fórmulas matemáticas (Insertar → √): se ven dibujadas y se editan ahí mismo, con plantillas de fracciones, potencias, raíces, integrales, límites y más.' },
+      { kind: 'nuevo', text: 'En el teléfono, el editor de fórmulas trae un teclado matemático con números, fracciones, exponentes y letras griegas.' },
+      { kind: 'nuevo', text: 'Las fórmulas se ven en el modo lectura y salen al imprimir, en Word y en Markdown.' },
+      { kind: 'mejora', text: 'Barra del editor ordenada por uso y con íconos más claros, como las tijeras del salto de página.' },
+      { kind: 'mejora', text: 'En la Sala Local apareces con tu nombre y foto de Mi perfil; Editar solo cambia el color.' },
+      { kind: 'mejora', text: 'Se quitaron los avisos de secciones movidas en Materias y Biblioteca.' },
+      { kind: 'correccion', text: 'Si un apunte abierto se borra, el autoguardado lo vuelve a crear con lo que escribiste.' },
+    ],
+  },
+  {
     version: '1.7.11.8',
     date: '2026-11-28',
     title: 'Normas APA y mayúsculas en los apuntes',
