@@ -32,7 +32,7 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
-    version: '1.7.11.6.1',
+    version: '1.7.11.7',
     date: '2026-11-28',
     title: 'Apuntes con autoguardado y estilo Word',
     changes: [
