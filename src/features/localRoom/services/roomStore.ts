@@ -54,7 +54,8 @@ export interface RoomStoreState {
 
 const PROFILE_KEY = 'agenda_room_profile_v1';
 const DEVICE_KEY = 'agenda_room_device_id_v1';
-const DEFAULT_NAME = 'Estudiante';
+/** Nombre en la sala mientras el estudiante no ponga el suyo en Mi perfil. */
+export const ROOM_DEFAULT_NAME = 'Estudiante';
 /** Cada cuánto se repinta una barra de progreso (no en cada bloque). */
 const PROGRESS_THROTTLE_MS = 150;
 export const ROOM_PROFILE_COLORS = ['#1e6bd6', '#0f8a6d', '#b3261e', '#8e44ad', '#c76a00', '#00838f', '#6d4c41', '#3f51b5'] as const;
@@ -98,31 +99,28 @@ export function getRoomStoreState(): RoomStoreState {
 /* ------------------------------------------------------------------ Perfil y dispositivo */
 
 /**
- * Nombre en la sala: el que el estudiante escribió a mano en la sala o, si no lo cambió, el de su
- * perfil (Ajustes → Mi perfil). Así en la PC no queda «Estudiante» si el perfil tiene nombre.
+ * Cómo te ven en la sala: el nombre es SIEMPRE el de Ajustes → Mi perfil (el mismo usuario en toda la
+ * app; «Estudiante» si aún no hay). Lo único propio de la sala es el color, que se guarda aquí.
  */
 export function loadRoomProfile(studentName: string): RoomProfile {
-  const fromProfile = studentName.trim().slice(0, 40);
-  let stored: { name: string; color: string; custom: boolean } | null = null;
+  let color: string = ROOM_PROFILE_COLORS[0];
   try {
     const raw = localStorage.getItem(PROFILE_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : null;
-    if (typeof parsed === 'object' && parsed !== null && 'name' in parsed && 'color' in parsed) {
-      const { name, color } = parsed as { name: unknown; color: unknown };
-      const custom = 'custom' in parsed ? (parsed as { custom: unknown }).custom === true : typeof name === 'string' && name.trim() !== DEFAULT_NAME;
-      if (typeof name === 'string' && typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)) stored = { name: name.trim().slice(0, 40), color, custom };
+    if (typeof parsed === 'object' && parsed !== null && 'color' in parsed) {
+      const stored = (parsed as { color: unknown }).color;
+      if (typeof stored === 'string' && /^#[0-9a-f]{6}$/i.test(stored)) color = stored;
     }
   } catch {
-    // Sin almacenamiento: perfil por defecto
+    // Sin almacenamiento: color por defecto
   }
-  const name = stored?.custom && stored.name ? stored.name : fromProfile || stored?.name || DEFAULT_NAME;
-  return { name, color: stored?.color ?? ROOM_PROFILE_COLORS[0] };
+  return { name: studentName.trim().slice(0, 40) || ROOM_DEFAULT_NAME, color };
 }
 
-export function saveRoomProfile(profile: RoomProfile, studentName: string): void {
+/** Guarda el color de la sala (el nombre no: viene de Mi perfil). */
+export function saveRoomProfile(profile: RoomProfile): void {
   try {
-    const name = profile.name.trim().slice(0, 40);
-    localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, color: profile.color, custom: name !== studentName.trim() }));
+    localStorage.setItem(PROFILE_KEY, JSON.stringify({ color: profile.color }));
   } catch {
     // Se usa solo en esta sesión
   }

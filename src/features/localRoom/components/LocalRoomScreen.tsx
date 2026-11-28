@@ -41,6 +41,8 @@ interface LocalRoomScreenProps {
   /** Foto de Mi perfil (se comparte como miniatura de 96 px). */
   studentPhoto?: string;
   onShowToast: (message: string) => void;
+  /** Abre Ajustes → Mi perfil (cierra esta pantalla; la sala no estaba abierta). */
+  onOpenProfile: () => void;
 }
 
 type SaveTarget = { itemId: string } & ({ kind: 'package'; parsed: IncomingSharedFile } | { kind: 'document'; item: RoomReceivedItem });
@@ -50,7 +52,7 @@ type SaveTarget = { itemId: string } & ({ kind: 'package'; parsed: IncomingShare
  * - PC: dos columnas (invitar, participantes y controles | hilo o chat privado).
  * - Teléfono: cabecera compacta e hilo a pantalla completa; los participantes en una hoja.
  */
-export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, studentPhoto, onShowToast }) => {
+export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, studentPhoto, onShowToast, onOpenProfile }) => {
   const { session, saved, transfers, activeChat, privateUnread, unread } = useLocalRoom();
   const isWide = useMediaQuery('(min-width: 1024px)');
   const [membersOpen, setMembersOpen] = useState(false);
@@ -172,7 +174,7 @@ export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, s
       {/* Contenido */}
       {(session.phase === 'idle' || session.phase === 'starting') && (
         <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom,0px)]">
-          <RoomLobby initialProfile={profile} studentName={studentName ?? ''} studentPhoto={studentPhoto} busy={session.phase === 'starting' ? session.role : null} onShowToast={onShowToast} />
+          <RoomLobby initialProfile={profile} studentName={studentName ?? ''} studentPhoto={studentPhoto} busy={session.phase === 'starting' ? session.role : null} onShowToast={onShowToast} onOpenProfile={onOpenProfile} />
         </div>
       )}
 

@@ -1,12 +1,12 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import { Check, ChevronRight, DoorOpen, KeyRound, LoaderCircle, LogIn, MonitorSmartphone, Pencil, ScanQrCode, Wifi } from 'lucide-react';
+import { Check, ChevronRight, DoorOpen, KeyRound, LoaderCircle, LogIn, MonitorSmartphone, Pencil, ScanQrCode, UserRound, Wifi } from 'lucide-react';
 import { CARD_SURFACE_CLASS } from '../../../shared/styles/surfaces';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { SegmentedControl } from '../../../shared/components/form';
 import { M3Switch } from '../../settings/components/SettingsPrimitives';
 import { canScanTransfer, hostKind } from '../../transfer/services/transferAvailability';
 import { parseManualInvite, parseRoomInviteText } from '../services/roomProtocol';
-import { ROOM_PROFILE_COLORS, createRoom, joinNearbyRoom, joinRoom, saveRoomProfile } from '../services/roomStore';
+import { ROOM_DEFAULT_NAME, ROOM_PROFILE_COLORS, createRoom, joinNearbyRoom, joinRoom, saveRoomProfile } from '../services/roomStore';
 import { NEARBY_TAG_LENGTH, getNearbyStatus, isNearbyPlatform, requestNearbyPermission, type NearbyRoom, type NearbyStatus } from '../services/nearbyTransports';
 import { makeAvatarThumb } from '../services/roomAvatar';
 import { useRoomContacts } from '../hooks/useRoomContacts';
@@ -28,6 +28,8 @@ interface RoomLobbyProps {
   studentPhoto?: string;
   busy: 'host' | 'guest' | null;
   onShowToast: (message: string) => void;
+  /** Abre Ajustes → Mi perfil (para cambiar el nombre y la foto). */
+  onOpenProfile: () => void;
 }
 
 type LobbyTab = 'join' | 'create';
@@ -36,12 +38,15 @@ type LobbyTab = 'join' | 'create';
  * Recepción compacta (cabe en una pantalla de teléfono): identidad en una fila, compañeros
  * guardados y dos pestañas, «Unirse a sala» (por defecto) y «Crear sala». En la PC, dos columnas.
  */
-export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentName, studentPhoto, busy, onShowToast }) => {
+export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentName, studentPhoto, busy, onShowToast, onOpenProfile }) => {
   const [profile, setProfile] = useState<RoomProfile>(initialProfile);
   const [photo, setPhoto] = useState<string | undefined>(undefined);
   const [editing, setEditing] = useState(false);
   const [tab, setTab] = useState<LobbyTab>('join');
-  const [roomName, setRoomName] = useState(() => `Sala de ${initialProfile.name.split(/\s+/)[0] || 'clase'}`);
+  // Tu nombre en la sala es el de Ajustes → Mi perfil (el mismo usuario en toda la app)
+  const hasProfileName = studentName.trim().length > 0;
+  const displayName = studentName.trim().slice(0, 40) || ROOM_DEFAULT_NAME;
+  const [roomName, setRoomName] = useState(() => `Sala de ${hasProfileName ? displayName.split(/\s+/)[0] : 'clase'}`);
   const [pinLength, setPinLength] = useState<4 | 6>(4);
   const [waitingRoom, setWaitingRoom] = useState(true);
   const [address, setAddress] = useState('');
@@ -77,8 +82,8 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
   }, [studentPhoto, nearbyPlatform]);
 
   const nearbyAvailable = nearbyPlatform ? (nearbyStatus?.available ?? null) : false;
-  const profileReady = profile.name.trim().length > 0;
-  const fullProfile: RoomProfile = { ...profile, name: profile.name.trim(), avatar: photo };
+  const profileReady = displayName.length > 0;
+  const fullProfile: RoomProfile = { ...profile, name: displayName, avatar: photo };
 
   /** Compañeros con una sala abierta cerca (su huella empieza con la etiqueta anunciada). */
   const nearbyIds = useMemo(() => {
@@ -92,7 +97,7 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
 
   const updateProfile = (next: RoomProfile) => {
     setProfile(next);
-    if (next.name.trim()) saveRoomProfile(next, studentName);
+    saveRoomProfile(next);
   };
 
   /** Explica para qué es el permiso y, si acepta, lo pide al sistema. true = concedido. */
@@ -179,10 +184,12 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
       {/* Columna de identidad (PC: izquierda) */}
       <div className="space-y-3">
         <section className={`${CARD_SURFACE_CLASS} flex items-center gap-3 p-3`} aria-label="Cómo te verán en la sala">
-          <RoomAvatar name={profile.name || '?'} color={profile.color} photo={photo} size="lg" />
+          <RoomAvatar name={displayName} color={profile.color} photo={photo} size="lg" />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-base font-bold text-[var(--color-md-on-surface)]">{profile.name || 'Sin nombre'}</span>
-            <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">{photo ? 'Con tu foto de Mi perfil' : 'Así te verán en la sala'}</span>
+            <span className="block truncate text-base font-bold text-[var(--color-md-on-surface)]">{displayName}</span>
+            <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">
+              {hasProfileName ? (photo ? 'Tu nombre y foto de Mi perfil' : 'Tu nombre de Mi perfil') : 'Ponle tu nombre en Mi perfil'}
+            </span>
           </span>
           <button type="button" className={`${ROOM_TONAL_BUTTON} min-h-10 px-3`} onClick={() => setEditing(true)}>
             <Pencil aria-hidden="true" />
@@ -327,7 +334,13 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
       {editing && (
         <IdentityEditor
           profile={profile}
+          name={displayName}
+          hasProfileName={hasProfileName}
           photo={photo}
+          onOpenProfile={() => {
+            setEditing(false);
+            onOpenProfile();
+          }}
           onClose={() => setEditing(false)}
           onSave={(next) => {
             updateProfile(next);
@@ -371,21 +384,34 @@ const ToggleRow: React.FC<{ title: string; description: string; checked: boolean
 
 interface IdentityEditorProps {
   profile: RoomProfile;
+  /** Nombre de Mi perfil (o el predeterminado si aún no hay). */
+  name: string;
+  hasProfileName: boolean;
   photo?: string;
+  onOpenProfile: () => void;
   onClose: () => void;
   onSave: (profile: RoomProfile) => void;
 }
 
-/** Cambiar el alias o el color (borde de la foto o fondo de las iniciales) solo para la sala. */
-const IdentityEditor: React.FC<IdentityEditorProps> = ({ profile, photo, onClose, onSave }) => {
-  const [name, setName] = useState(profile.name);
+/**
+ * Cómo te ven en la sala: el nombre y la foto son los de Ajustes → Mi perfil (se cambian allí, con
+ * el botón); aquí solo se elige el color del borde o de las iniciales, que es propio de la sala.
+ */
+const IdentityEditor: React.FC<IdentityEditorProps> = ({ profile, name, hasProfileName, photo, onOpenProfile, onClose, onSave }) => {
   const [color, setColor] = useState(profile.color);
   return (
     <Modal isOpen onClose={onClose} title="Cómo te verán" maxWidth="sm">
       <div className="flex items-center gap-3">
-        <RoomAvatar name={name || '?'} color={color} photo={photo} size="lg" />
-        <input value={name} onChange={(e) => setName(e.target.value.slice(0, 40))} placeholder="Tu nombre" aria-label="Tu nombre en la sala" className={ROOM_INPUT} />
+        <RoomAvatar name={name} color={color} photo={photo} size="lg" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-base font-bold text-[var(--color-md-on-surface)]">{name}</span>
+          <span className="block text-xs text-[var(--color-md-on-surface-variant)]">{hasProfileName ? 'De Ajustes, en Mi perfil' : 'Aún no pusiste tu nombre en Mi perfil'}</span>
+        </span>
       </div>
+      <button type="button" className={`${ROOM_TONAL_BUTTON} mt-3 min-h-10 w-full justify-center px-3`} onClick={onOpenProfile}>
+        <UserRound aria-hidden="true" />
+        Cambiar nombre y foto en Mi perfil
+      </button>
       <p className="mt-3 text-xs font-bold text-[var(--color-md-on-surface-variant)]">{photo ? 'Color del borde' : 'Color'}</p>
       <div className="mt-1 grid max-w-sm grid-cols-8 gap-1.5" role="radiogroup" aria-label="Color de tu avatar">
         {ROOM_PROFILE_COLORS.map((option) => (
@@ -403,12 +429,12 @@ const IdentityEditor: React.FC<IdentityEditorProps> = ({ profile, photo, onClose
           </button>
         ))}
       </div>
-      <p className="mt-3 text-xs text-[var(--color-md-on-surface-variant)]">La foto viene de Ajustes, en Mi perfil. Estos cambios valen solo para la Sala Local.</p>
+      <p className="mt-3 text-xs text-[var(--color-md-on-surface-variant)]">El color vale solo para la Sala Local.</p>
       <ModalActions>
         <button type="button" className={ROOM_TEXT_BUTTON} onClick={onClose}>
           Cancelar
         </button>
-        <button type="button" className={ROOM_FILLED_BUTTON} disabled={!name.trim()} onClick={() => onSave({ ...profile, name: name.trim(), color })}>
+        <button type="button" className={ROOM_FILLED_BUTTON} onClick={() => onSave({ ...profile, name, color })}>
           Guardar
         </button>
       </ModalActions>

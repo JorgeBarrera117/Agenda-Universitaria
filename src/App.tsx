@@ -30,6 +30,7 @@ import { useScrolledAttribute } from './shared/hooks/useScrolledAttribute';
 import { isPerformanceModeOn } from './shared/utils/deviceProfile';
 import { backButtonManager } from './shared/services/backButtonManager';
 import { useLocalRoom } from './features/localRoom/hooks/useLocalRoom';
+import { setRoomScreenOpen } from './features/localRoom/services/roomStore';
 import { useIncomingSharedFile } from './shared/hooks/useIncomingSharedFile';
 import { DETAIL_TAB, type DetailRequest, type DetailReturn, type DetailTarget } from './shared/navigation/detailNavigation';
 import {
@@ -628,7 +629,17 @@ export function App() {
 
       {localRoom.screenOpen && (
         <Suspense fallback={null}>
-          <LocalRoomScreen studentName={settings.studentName} studentPhoto={settings.studentAvatarUrl} onShowToast={showToast} />
+          <LocalRoomScreen
+            studentName={settings.studentName}
+            studentPhoto={settings.studentAvatarUrl}
+            onShowToast={showToast}
+            onOpenProfile={() => {
+              // Desde la sala (antes de entrar a una): se cierra su pantalla y se abre Mi perfil
+              setRoomScreenOpen(false);
+              setSettingsInitialView('profile');
+              setIsSettingsOpen(true);
+            }}
+          />
         </Suspense>
       )}
 
