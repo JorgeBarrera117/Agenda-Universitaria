@@ -55,10 +55,32 @@ ul[data-type='taskList'] > li[data-checked='true'] > div { text-decoration: line
 ul[data-type='taskList'] > li > div > p { margin: 0; }
 .voice-note-print { font-style: italic; color: #666; }
 .note-page-break { break-after: page; page-break-after: always; height: 0; margin: 0; border: 0; }
+.apa-ref { padding-left: 1.27cm; text-indent: -1.27cm; }
 `;
 
+/**
+ * Normas APA 7: márgenes de 2,54 cm, número de página arriba a la derecha, Times New Roman 12 a doble
+ * espacio, sangría de 1,27 cm en la primera línea y títulos por niveles (todos de 12 pt).
+ */
+const APA_CSS = `
+@page { size: A4; margin: 2.54cm; @top-right { content: counter(page); font: 12pt 'Times New Roman', Times, serif; } }
+body { font-family: 'Times New Roman', Times, serif; font-size: 12pt; line-height: 2; }
+p { margin: 0; text-indent: 1.27cm; }
+p[style*='text-align: center'], p[style*='text-align: right'], li p, td p, th p, blockquote p { text-indent: 0; }
+.apa-ref { padding-left: 1.27cm; text-indent: -1.27cm; }
+h1.note-title, h1, h2, h3 { font-size: 12pt; font-weight: 700; margin: 0; line-height: 2; }
+h1.note-title, h1 { text-align: center; }
+h3 { font-style: italic; }
+.note-meta { display: none; }
+ul, ol { margin: 0; }
+`;
+
+export interface PrintOptions {
+  apa?: boolean;
+}
+
 /** Documento HTML completo, en claro y A4, listo para imprimir (o guardar como PDF). */
-export function buildPrintHtml(title: string, html: string, meta: string): string {
+export function buildPrintHtml(title: string, html: string, meta: string, options: PrintOptions = {}): string {
   const parsed = new DOMParser().parseFromString(sanitizeNoteHtml(html), 'text/html');
   // Notas de voz: en papel solo queda su nombre
   parsed.querySelectorAll(`[${VOICE_NOTE_ATTR}]`).forEach((element) => {
@@ -68,12 +90,12 @@ export function buildPrintHtml(title: string, html: string, meta: string): strin
     element.replaceWith(line);
   });
   const safeTitle = escapeHtml(title.trim() || 'Apunte');
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${safeTitle}</title><style>${PRINT_CSS}</style></head><body><h1 class="note-title">${safeTitle}</h1><div class="note-meta">${escapeHtml(meta)}</div>${parsed.body.innerHTML}</body></html>`;
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${safeTitle}</title><style>${PRINT_CSS}${options.apa ? APA_CSS : ''}</style></head><body><h1 class="note-title">${safeTitle}</h1><div class="note-meta">${escapeHtml(meta)}</div>${parsed.body.innerHTML}</body></html>`;
 }
 
 /** Abre el diálogo de impresión del sistema con el apunte. */
-export async function printNote(title: string, html: string, meta: string): Promise<void> {
-  const document_ = buildPrintHtml(title, html, meta);
+export async function printNote(title: string, html: string, meta: string, options: PrintOptions = {}): Promise<void> {
+  const document_ = buildPrintHtml(title, html, meta, options);
   const jobName = title.trim() || 'Apunte';
 
   if (Capacitor.isNativePlatform()) {

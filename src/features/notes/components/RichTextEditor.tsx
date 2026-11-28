@@ -10,6 +10,10 @@ import { Subscript as SubscriptMark } from '@tiptap/extension-subscript';
 import { Superscript as SuperscriptMark } from '@tiptap/extension-superscript';
 import { PageBreak } from '../extensions/PageBreak';
 import { Pagination } from '../extensions/Pagination';
+import { HangingIndent } from '../extensions/HangingIndent';
+import { CASE_MODES, applyCaseToSelection } from '../utils/textCase';
+import { ensureReferencesSection, focusReferences, insertCoverPage, insertReference, sortReferences, type CoverInfo } from '../utils/apaDocument';
+import { ReferenceGeneratorModal } from './ReferenceGeneratorModal';
 import { TableKit } from '@tiptap/extension-table';
 import {
   DEFAULT_HIGHLIGHT,
@@ -95,6 +99,13 @@ import {
   TableCellsMerge,
   TableCellsSplit,
   BetweenHorizontalStart,
+  CaseSensitive,
+  GraduationCap,
+  FilePlus2,
+  Library,
+  BookPlus,
+  WrapText,
+  ArrowDownAZ,
   Move,
   Scaling,
   PenLine,
@@ -133,6 +144,8 @@ interface RichTextEditorProps {
   viewCommands?: EditorCommand[];
   /** Apartado «Archivo» de la barra (compartir, exportar, imprimir…). */
   fileCommands?: EditorCommand[];
+  /** Normas APA del apunte: si existe, la barra muestra el apartado «APA». */
+  apa?: { enabled: boolean; onToggle: () => void; cover: CoverInfo };
 }
 
 /** Un botón de la barra: también lo usa NoteEditor para los apartados Vista y Archivo. */
@@ -313,17 +326,18 @@ const FONT_SIZES = [
 const SYMBOLS = ['±', '×', '÷', '≈', '≠', '≤', '≥', '∞', '√', '∑', '∫', '∂', 'π', 'α', 'β', 'γ', 'δ', 'θ', 'λ', 'μ', 'σ', 'Ω', 'Δ', '∇', '→', '←', '↔', '⇒', '⇔', '∈', '∉', '⊂', '∪', '∩', '∀', '∃', '°', '²', '³', '½'];
 
 /** Apartados de la barra, como las pestañas de Word en el teléfono. «Tabla» solo dentro de una tabla. */
-type ToolbarSection = 'inicio' | 'insertar' | 'tabla' | 'vista' | 'archivo';
+type ToolbarSection = 'inicio' | 'insertar' | 'tabla' | 'apa' | 'vista' | 'archivo';
 const TOOLBAR_SECTIONS: { id: ToolbarSection; label: string }[] = [
   { id: 'inicio', label: 'Inicio' },
   { id: 'insertar', label: 'Insertar' },
   { id: 'tabla', label: 'Tabla' },
   { id: 'vista', label: 'Vista' },
+  { id: 'apa', label: 'APA' },
   { id: 'archivo', label: 'Archivo' },
 ];
 
 /** Menús que salen sobre la barra (uno a la vez). */
-type ToolbarMenuId = 'block' | 'highlight' | 'color' | 'shade' | 'font' | 'size' | 'symbol';
+type ToolbarMenuId = 'block' | 'highlight' | 'color' | 'shade' | 'font' | 'size' | 'symbol' | 'case';
 
 const TOOLBAR_MENU_CLASS =
   'm3-menu-enter absolute bottom-[calc(100%+10px)] z-10 max-w-[calc(100vw-1rem)] origin-bottom rounded-[22px] border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] p-3 shadow-[0_8px_24px_rgba(0,0,0,0.18)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]';
@@ -397,6 +411,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   toolbarMotionClass = '',
   viewCommands = [],
   fileCommands = [],
+  apa,
 }) => {
   const [isProcessingImage, setIsProcessingImage] = useState(false);
   const [zoomedImage, setZoomedImage] = useState<{ src: string; alt?: string } | null>(null);
@@ -463,6 +478,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       SubscriptMark,
       SuperscriptMark,
       PageBreak,
+      // Sangría francesa de las referencias APA (clase «apa-ref» en el párrafo)
+      HangingIndent,
       // Paginación A4 real en la vista de hoja (no hace nada fuera de ella)
       Pagination,
       // Tablas con fila de encabezado; en el teléfono se desplazan de lado si no caben
@@ -750,6 +767,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const [prevInTable, setPrevInTable] = useState(false);
   // Sombreado de tabla: a qué se aplica (celda, fila o columna)
   const [shadeTarget, setShadeTarget] = useState<ShadeTarget>('cell');
+  // Generador de referencias APA
+  const [isReferenceOpen, setIsReferenceOpen] = useState(false);
   // Calendario para insertar una fecha
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   // Enlace en edición: null = cuadro cerrado
@@ -1167,7 +1186,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     else if (section === 'tabla') setSection('inicio');
   }
   const visibleSections = TOOLBAR_SECTIONS.filter((item) =>
-    item.id === 'tabla' ? inTable : item.id === 'vista' ? viewCommands.length > 0 : item.id === 'archivo' ? fileCommands.length > 0 : true
+    item.id === 'tabla' ? inTable : item.id === 'apa' ? Boolean(apa) : item.id === 'vista' ? viewCommands.length > 0 : item.id === 'archivo' ? fileCommands.length > 0 : true
   );
   const activeSection: ToolbarSection = visibleSections.some((item) => item.id === section) ? section : 'inicio';
   const chooseSection = (next: ToolbarSection) => {
@@ -1192,6 +1211,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         actions: [
           { id: 'font', label: `Fuente: ${activeFont.label}`, icon: Type, run: () => toggleMenu('font'), isActive: openMenu === 'font' || activeFont.value !== null, menuTrigger: true },
           { id: 'size', label: `Tamaño: ${activeSize.label}`, icon: ALargeSmall, run: () => toggleMenu('size'), isActive: openMenu === 'size' || activeSize.value !== null, menuTrigger: true },
+          { id: 'case', label: 'Mayúsculas y minúsculas (Aa)', icon: CaseSensitive, run: () => toggleMenu('case'), isActive: openMenu === 'case', menuTrigger: true },
         ],
       },
       {
@@ -1312,11 +1332,42 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         ],
       },
     ],
+    apa: apa
+      ? [
+          {
+            label: 'Normas APA',
+            actions: [
+              { id: 'apa-format', label: apa.enabled ? 'Formato APA activado' : 'Formato APA', icon: GraduationCap, run: apa.onToggle, isActive: apa.enabled },
+              { id: 'apa-cover', label: 'Portada', icon: FilePlus2, run: () => insertCoverPage(editor, apa.cover) },
+              {
+                id: 'apa-references',
+                label: 'Referencias',
+                icon: Library,
+                run: () => {
+                  ensureReferencesSection(editor);
+                  focusReferences(editor);
+                },
+              },
+              { id: 'apa-new-ref', label: 'Nueva referencia', icon: BookPlus, run: () => setIsReferenceOpen(true) },
+              { id: 'apa-hanging', label: 'Sangría francesa', icon: WrapText, run: () => chain().toggleHangingIndent().run(), isActive: editor.isActive('paragraph', { hanging: true }) },
+              {
+                id: 'apa-sort',
+                label: 'Ordenar A–Z',
+                icon: ArrowDownAZ,
+                run: () => {
+                  const count = sortReferences(editor);
+                  showNotice(count > 1 ? `Referencias ordenadas (${count}).` : 'No hay referencias para ordenar.');
+                },
+              },
+            ],
+          },
+        ]
+      : [],
     vista: [{ label: 'Vista', actions: viewCommands }],
     archivo: [{ label: 'Archivo', actions: fileCommands }],
   };
   const toolbarGroups = sectionGroups[activeSection];
-  const labeledSection = activeSection === 'vista' || activeSection === 'archivo';
+  const labeledSection = activeSection === 'vista' || activeSection === 'archivo' || activeSection === 'apa';
 
   return (
     <div className="relative flex w-full flex-1 flex-col">
@@ -1329,7 +1380,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           if (event.target instanceof Element && event.target.closest('button, input, [data-node-view-wrapper]')) return;
           if (!editor.isFocused) editor.chain().focus().run();
         }}
-        className="flex w-full flex-1 cursor-text flex-col"
+        className={`flex w-full flex-1 cursor-text flex-col ${apa?.enabled ? 'note-apa' : ''}`}
       >
         <EditorContent
           editor={editor}
@@ -1522,6 +1573,27 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                   </button>
                 );
               })}
+            </div>
+          )}
+          {/* Cambiar mayúsculas y minúsculas (selección o palabra del cursor) */}
+          {openMenu === 'case' && (
+            <div ref={menuRef} role="menu" aria-label="Mayúsculas y minúsculas" className={`${TOOLBAR_MENU_CLASS} left-0 w-64 p-1.5`}>
+              {CASE_MODES.map((mode) => (
+                <button
+                  key={mode.id}
+                  type="button"
+                  role="menuitem"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    applyCaseToSelection(editor, mode.id);
+                    setOpenMenu(null);
+                  }}
+                  className="flex min-h-[42px] w-full items-center rounded-2xl px-3 text-left text-sm text-[var(--color-md-on-surface)] transition-colors hover:bg-[var(--color-md-surface-container)]"
+                >
+                  {mode.label}
+                </button>
+              ))}
+              <p className="px-3 pb-1 pt-1.5 text-11px text-[var(--color-md-on-surface-variant)]">Se aplica a lo seleccionado o a la palabra del cursor.</p>
             </div>
           )}
           {/* Símbolos frecuentes */}
@@ -1779,6 +1851,19 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         </div>
       </div>,
       document.body
+      )}
+
+      {/* Generador de referencias APA: la cita va al cursor y la referencia a «Referencias» */}
+      {isReferenceOpen && (
+        <ReferenceGeneratorModal
+          onClose={() => setIsReferenceOpen(false)}
+          onInsert={(reference, citation) => {
+            setIsReferenceOpen(false);
+            if (citation) chain().insertContent(`${citation} `).run();
+            insertReference(editor, reference);
+            showNotice('Referencia agregada en orden alfabético.');
+          }}
+        />
       )}
 
       {/* Calendario: se elige el día y se escribe en el cursor */}

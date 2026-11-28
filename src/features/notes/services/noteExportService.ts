@@ -6,9 +6,11 @@ import {
   ExternalHyperlink,
   HeadingLevel,
   ImageRun,
+  Header,
   LevelFormat,
   Packer,
   PageBreak,
+  PageNumber,
   Paragraph,
   ShadingType,
   Table,
@@ -176,12 +178,23 @@ interface DocxContext {
   images: Map<JSONContent, PreparedImage | null>;
   /** Contador para reiniciar la numeración de cada lista numerada. */
   listInstance: number;
+  /** Normas APA: sangría de 1,27 cm en la primera línea de los párrafos. */
+  apa: boolean;
 }
 
 interface BlockStyle {
   indentLeft?: number;
   italics?: boolean;
+  /** Dentro de una celda de tabla: sin sangría de primera línea. */
+  inCell?: boolean;
 }
+
+export interface DocxOptions {
+  apa?: boolean;
+}
+
+/** 1,27 cm (media pulgada) en twips: sangría APA de primera línea y de la sangría francesa. */
+const HALF_INCH = 720;
 
 /** La fuente del apunte en Word: con serifa → Georgia; monoespaciada → Consolas. */
 function docxFont(fontFamily: string | null): string | null {
@@ -249,9 +262,18 @@ function blocksToDocx(nodes: JSONContent[] | undefined, ctx: DocxContext, style:
   for (const node of nodes ?? []) {
     const attrs = node.attrs ?? {};
     switch (node.type) {
-      case 'paragraph':
-        out.push(new Paragraph({ children: textRuns(node.content, runBase), indent, alignment: docxAlignment(attrs.textAlign), spacing: { after: 120 } }));
+      case 'paragraph': {
+        const alignment = docxAlignment(attrs.textAlign);
+        // Sangría francesa (referencias) o, con APA, sangría de primera línea en párrafos normales
+        const paragraphIndent =
+          attrs.hanging === true
+            ? { left: (style.indentLeft ?? 0) + HALF_INCH, hanging: HALF_INCH }
+            : ctx.apa && !style.inCell && !style.indentLeft && alignment === undefined
+              ? { firstLine: HALF_INCH }
+              : indent;
+        out.push(new Paragraph({ children: textRuns(node.content, runBase), indent: paragraphIndent, alignment, spacing: ctx.apa ? undefined : { after: 120 } }));
         break;
+      }
       case 'heading': {
         const level = num(attrs.level) ?? 1;
         const heading = level === 1 ? HeadingLevel.HEADING_1 : level === 2 ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_3;
@@ -338,7 +360,7 @@ function blocksToDocx(nodes: JSONContent[] | undefined, ctx: DocxContext, style:
                 const cellAttrs = cell.attrs ?? {};
                 const isHeader = cell.type === 'tableHeader';
                 const shade = isHighlightColor(cellAttrs.shade) ? hexNoHash(HIGHLIGHT_PAPER_HEX[cellAttrs.shade]) : isHeader ? 'EEEEEE' : null;
-                const children = blocksToDocx(cell.content, ctx).filter((child): child is Paragraph => child instanceof Paragraph);
+                const children = blocksToDocx(cell.content, ctx, { inCell: true }).filter((child): child is Paragraph => child instanceof Paragraph);
                 return new TableCell({
                   children: children.length > 0 ? children : [new Paragraph({ children: [] })],
                   columnSpan: num(cellAttrs.colspan) ?? undefined,
@@ -371,7 +393,28 @@ const listLevels = (format: (typeof LevelFormat)[keyof typeof LevelFormat], text
     style: { paragraph: { indent: { left: 720 * (level + 1), hanging: 360 } } },
   }));
 
-export async function noteToDocxBlob(title: string, doc: JSONContent): Promise<Blob> {
+/**
+ * Estilos de Word. Con APA 7: Times New Roman 12 a doble espacio sin espacio extra entre párrafos,
+ * títulos de nivel 1 centrados en negrita, nivel 2 a la izquierda en negrita y nivel 3 en negrita
+ * cursiva, todos del mismo tamaño que el texto.
+ */
+function documentStyles(apa: boolean) {
+  if (!apa) return { default: { document: { run: { font: 'Calibri', size: 22 } } } };
+  const run = { font: 'Times New Roman', size: 24, color: '000000' };
+  const spacing = { line: 480, before: 0, after: 0 };
+  return {
+    default: {
+      document: { run, paragraph: { spacing } },
+      title: { run: { ...run, bold: true }, paragraph: { alignment: AlignmentType.CENTER, spacing } },
+      heading1: { run: { ...run, bold: true }, paragraph: { alignment: AlignmentType.CENTER, spacing } },
+      heading2: { run: { ...run, bold: true }, paragraph: { alignment: AlignmentType.LEFT, spacing } },
+      heading3: { run: { ...run, bold: true, italics: true }, paragraph: { alignment: AlignmentType.LEFT, spacing } },
+    },
+  };
+}
+
+export async function noteToDocxBlob(title: string, doc: JSONContent, options: DocxOptions = {}): Promise<Blob> {
+  const apa = options.apa === true;
   const imageNodes: JSONContent[] = [];
   collectImages(doc, imageNodes);
   const images = new Map<JSONContent, PreparedImage | null>();
@@ -382,7 +425,7 @@ export async function noteToDocxBlob(title: string, doc: JSONContent): Promise<B
   const document = new Document({
     creator: 'Agenda Universitaria',
     title: title.trim() || 'Apunte',
-    styles: { default: { document: { run: { font: 'Calibri', size: 22 } } } },
+    styles: documentStyles(apa),
     numbering: {
       config: [
         { reference: 'bullets', levels: listLevels(LevelFormat.BULLET, (level) => ['•', '◦', '▪'][level % 3]) },
@@ -391,16 +434,24 @@ export async function noteToDocxBlob(title: string, doc: JSONContent): Promise<B
     },
     sections: [
       {
-        // A4 con márgenes de 2 cm (medidas en twips: 1 cm ≈ 567)
-        properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1134, right: 1134 } } },
-        children: [new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun({ text: title.trim() || 'Apunte' })] }), ...blocksToDocx(doc.content, { images, listInstance: 0 })],
+        // A4 con márgenes de 2 cm, o 2,54 cm con APA (twips: 1 cm ≈ 567); APA numera las páginas arriba a la derecha
+        properties: {
+          page: {
+            size: { width: 11906, height: 16838 },
+            margin: apa ? { top: 1440, bottom: 1440, left: 1440, right: 1440 } : { top: 1134, bottom: 1134, left: 1134, right: 1134 },
+          },
+        },
+        headers: apa
+          ? { default: new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ children: [PageNumber.CURRENT] })] })] }) }
+          : undefined,
+        children: [new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun({ text: title.trim() || 'Apunte' })] }), ...blocksToDocx(doc.content, { images, listInstance: 0, apa })],
       },
     ],
   });
   return Packer.toBlob(document);
 }
 
-export async function exportNoteDocx(title: string, doc: JSONContent): Promise<SharedFileResult> {
+export async function exportNoteDocx(title: string, doc: JSONContent, options: DocxOptions = {}): Promise<SharedFileResult> {
   const fileName = `${shareFileBaseName(title, 'Apunte')}.docx`;
-  return deliverSharedBlob(await noteToDocxBlob(title, doc), fileName, DOCX_MIME);
+  return deliverSharedBlob(await noteToDocxBlob(title, doc, options), fileName, DOCX_MIME);
 }

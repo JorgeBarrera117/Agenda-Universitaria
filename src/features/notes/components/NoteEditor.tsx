@@ -77,6 +77,8 @@ interface NoteSnapshot {
   subjectChoice: string;
   content: string;
   tags: string[];
+  /** Normas APA activadas en este apunte. */
+  apa: boolean;
 }
 
 /** Normaliza una etiqueta escrita a mano: sin "#", sin espacios extremos y en minúsculas. */
@@ -98,7 +100,7 @@ function isDocumentEmpty(snapshot: NoteSnapshot, editor: Editor | null): boolean
 }
 
 function sameSnapshot(a: NoteSnapshot, b: NoteSnapshot): boolean {
-  return a.title === b.title && a.subjectChoice === b.subjectChoice && a.content === b.content && a.tags.join('|') === b.tags.join('|');
+  return a.title === b.title && a.subjectChoice === b.subjectChoice && a.content === b.content && a.tags.join('|') === b.tags.join('|') && a.apa === b.apa;
 }
 
 export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, onDiscardEmpty, onCancel, defaultSubjectChoice }) => {
@@ -110,6 +112,8 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   const [subjectChoice, setSubjectChoice] = useState(initialChoice);
   const [content, setContent] = useState(initialData?.content || '');
   const [tags, setTags] = useState<string[]>(initialData?.tags ?? []);
+  // Normas APA (fuente, interlineado, márgenes y sangría) en este apunte
+  const [apa, setApa] = useState(initialData?.docFormat === 'apa');
   const [tagDraft, setTagDraft] = useState('');
   // Guardados en curso (el autoguardado puede encadenar varios)
   const [pendingSaves, setPendingSaves] = useState(0);
@@ -127,6 +131,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
     subjectChoice: initialChoice,
     content: initialData?.content || '',
     tags: initialData?.tags ?? [],
+    apa: initialData?.docFormat === 'apa',
   }));
   const [lastSavedTime, setLastSavedTime] = useState<string | null>(null);
   // Modo enfoque: solo el texto (sin materia, etiquetas ni notas de voz sueltas)
@@ -213,7 +218,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   }, [content, editorInstance]);
 
   // La etiqueta a medio escribir no cuenta: se guarda al confirmarla (Enter, coma o al salir del campo)
-  const isDirty = !sameSnapshot({ title, subjectChoice, content, tags }, lastSavedSnapshot);
+  const isDirty = !sameSnapshot({ title, subjectChoice, content, tags, apa }, lastSavedSnapshot);
 
   const { isClosing, runExit } = useExitTransition(MOTION_EXIT_MS.sheet);
 
@@ -222,7 +227,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   // pasar la app a segundo plano y al salir. Así, si Android cierra la app mientras está en
   // segundo plano, no se pierde nada. Los guardados van en cadena (uno tras otro) y el editor
   // lleva el id de la nota, de modo que un apunte nuevo se crea una sola vez.
-  const latestRef = useRef<NoteSnapshot>({ title, subjectChoice, content, tags });
+  const latestRef = useRef<NoteSnapshot>({ title, subjectChoice, content, tags, apa });
   const savedRef = useRef<NoteSnapshot>(lastSavedSnapshot);
   const noteIdRef = useRef<string | undefined>(initialData?.id);
   // ¿El autoguardado creó el apunte en esta edición? (si al salir quedó vacío, se borra)
@@ -232,7 +237,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   const editorRef = useRef<Editor | null>(null);
   const exitingRef = useRef(false);
   useEffect(() => {
-    latestRef.current = { title, subjectChoice, content, tags };
+    latestRef.current = { title, subjectChoice, content, tags, apa };
     onSubmitRef.current = onSubmit;
     editorRef.current = editorInstance;
   });
@@ -262,6 +267,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
             subjectId: choiceToSubjectId(choice),
             content: snapshot.content,
             tags: snapshot.tags,
+            docFormat: snapshot.apa ? 'apa' : undefined,
           },
           noteIdRef.current
         );
@@ -293,7 +299,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
     if (!isDirty) return;
     const timer = window.setTimeout(() => void persist(), AUTOSAVE_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [isDirty, title, subjectChoice, content, tags, persist]);
+  }, [isDirty, title, subjectChoice, content, tags, apa, persist]);
 
   // Al pasar a segundo plano (cambiar de app, apagar la pantalla) o cerrar la ventana: ya mismo
   useEffect(() => {
@@ -440,7 +446,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
     try {
       const { exportNoteDocx, exportNoteMarkdown } = await import('../services/noteExportService');
       const name = noteTitleForFiles();
-      const result = kind === 'docx' ? await exportNoteDocx(name, editorInstance.getJSON()) : await exportNoteMarkdown(name, content);
+      const result = kind === 'docx' ? await exportNoteDocx(name, editorInstance.getJSON(), { apa }) : await exportNoteMarkdown(name, content);
       if (result.method === 'download') setShareNotice(`Descargado: ${result.fileName}`);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'No se pudo exportar el apunte.');
@@ -457,7 +463,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
       const created = activeNote ? new Date(activeNote.createdAt) : new Date();
       const dateLabel = created.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
       const meta = [subjectLabel, dateLabel, ...(tags.length > 0 ? [tags.map((tag) => `#${tag}`).join(' ')] : [])].join(' · ');
-      await printNote(noteTitleForFiles(), content, meta);
+      await printNote(noteTitleForFiles(), content, meta, { apa });
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'No se pudo imprimir el apunte.');
     } finally {
@@ -466,6 +472,10 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   };
 
   // Apartados «Vista» y «Archivo» de la barra del editor (los mismos comandos que el menú ⋮)
+  // Curso para la portada APA: código y nombre de la materia (vacío si es un apunte personal)
+  const currentSubject = subjects.find((subject) => subject.id === subjectChoice);
+  const courseLabel = currentSubject ? [currentSubject.code, currentSubject.name].filter(Boolean).join(' ') : '';
+
   const viewCommands: EditorCommand[] = [
     { id: 'sheet', label: 'Vista de hoja', icon: FileText, run: toggleSheetView, isActive: isSheetView },
     { id: 'focus', label: 'Modo enfoque', icon: isFocusMode ? Minimize2 : Maximize2, run: toggleFocusMode, isActive: isFocusMode },
@@ -594,7 +604,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
       <div
         style={
           isSheetView
-            ? { zoom: sheetZoom }
+            ? ({ zoom: sheetZoom, '--sheet-margin': `${apa ? SHEET_PAGE.apaMarginPx : SHEET_PAGE.marginPx}px`, padding: 'var(--sheet-margin)' } as React.CSSProperties)
             : {
                 paddingLeft: 'max(1rem, env(safe-area-inset-left, 0px))',
                 paddingRight: 'max(1rem, env(safe-area-inset-right, 0px))',
@@ -602,7 +612,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
         }
         className={
           isSheetView
-            ? 'note-sheet mx-auto flex w-[21cm] shrink-0 flex-col p-[2cm]'
+            ? 'note-sheet mx-auto flex w-[21cm] shrink-0 flex-col'
             : 'mx-auto flex w-full max-w-3xl flex-1 flex-col pb-28 pt-4 sm:px-6'
         }
       >
@@ -718,6 +728,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
             toolbarMotionClass={isClosing ? 'm3-sheet-exit' : 'm3-sheet-enter'}
             onRecordVoice={() => void handleRecordVoice()}
             viewCommands={viewCommands}
+            apa={{ enabled: apa, onToggle: () => setApa((on) => !on), cover: { title: noteTitleForFiles(), course: courseLabel } }}
             fileCommands={fileCommands}
             placeholder="Comienza a redactar tu apunte aquí…"
             statusSlot={

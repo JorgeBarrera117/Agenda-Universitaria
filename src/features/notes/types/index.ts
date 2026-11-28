@@ -1,3 +1,6 @@
+/** Formato del documento: 'apa' = normas APA 7 (fuente, interlineado, márgenes, sangría y títulos). */
+export type NoteDocFormat = 'apa';
+
 export interface Note {
   id: string;
   /** Materia del apunte; '' = apunte personal, sin materia (ver utils/personalNotes.ts). */
@@ -5,6 +8,8 @@ export interface Note {
   title: string;
   content: string; // Markdown
   tags: string[];
+  /** Sin valor = formato normal de la app. */
+  docFormat?: NoteDocFormat;
   createdAt: string;
   updatedAt: string;
 }

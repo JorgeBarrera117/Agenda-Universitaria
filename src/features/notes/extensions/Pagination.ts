@@ -23,12 +23,16 @@ export const SHEET_PAGE = {
   widthPx: 21 * CM,
   heightPx: 29.7 * CM,
   marginPx: 2 * CM,
+  /** Márgenes de APA: 2,54 cm (1 pulgada). */
+  apaMarginPx: 2.54 * CM,
   gapPx: 24,
 };
 const STRIDE = SHEET_PAGE.heightPx + SHEET_PAGE.gapPx;
-const PAGE_CONTENT = SHEET_PAGE.heightPx - 2 * SHEET_PAGE.marginPx;
-const contentTop = (page: number) => page * STRIDE + SHEET_PAGE.marginPx;
-const contentBottom = (page: number) => page * STRIDE + SHEET_PAGE.heightPx - SHEET_PAGE.marginPx;
+// Margen de la hoja actual (2 cm, o 2,54 cm con APA): lo fija paginate() a partir de --sheet-margin
+let margin = SHEET_PAGE.marginPx;
+const pageContent = () => SHEET_PAGE.heightPx - 2 * margin;
+const contentTop = (page: number) => page * STRIDE + margin;
+const contentBottom = (page: number) => page * STRIDE + SHEET_PAGE.heightPx - margin;
 const pageOf = (y: number) => Math.max(0, Math.floor(y / STRIDE));
 
 interface SpacerSpec {
@@ -137,6 +141,7 @@ function paginate(view: EditorView): PaginationResult | null {
   if (sheetRect.width === 0) return null;
   // La hoja puede verse a escala (zoom) en pantallas angostas: se mide en píxeles de la hoja real
   const zoom = sheetRect.width / SHEET_PAGE.widthPx;
+  margin = Number.parseFloat(getComputedStyle(sheet).getPropertyValue('--sheet-margin')) || SHEET_PAGE.marginPx;
   const toY = (clientY: number) => (clientY - sheetRect.top) / zoom;
 
   // Espaciadores actuales: se descuentan para obtener la posición natural del contenido
@@ -158,7 +163,7 @@ function paginate(view: EditorView): PaginationResult | null {
   const specs: SpacerSpec[] = [];
   let offset = 0;
   let breakPage: number | null = null;
-  let lastBottom = SHEET_PAGE.marginPx;
+  let lastBottom = margin;
   // Título anterior que cupo en su página (por si su párrafo pasa a la siguiente)
   let pendingHeading: { pos: number; top: number; page: number } | null = null;
 
@@ -232,7 +237,7 @@ function paginate(view: EditorView): PaginationResult | null {
 
     // Foto, tabla o línea: si cabe en una página, pasa entera a la siguiente
     const height = bottom - top;
-    if (height <= PAGE_CONTENT) {
+    if (height <= pageContent()) {
       let shift = 0;
       if (top < contentTop(page) - 0.5) {
         shift = contentTop(page) - top;

@@ -583,7 +583,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
               </DetailActions>
             }
           />
-          <article className="md-card w-full space-y-5 rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-5 text-[var(--color-md-on-surface)] shadow-xs sm:p-8">
+          <article className={`${readingNote.docFormat === 'apa' ? 'note-apa ' : ''}md-card w-full space-y-5 rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-5 text-[var(--color-md-on-surface)] shadow-xs sm:p-8`}>
             <div
               onClick={(e) => {
                 const target = e.target as HTMLElement;

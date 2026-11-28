@@ -1123,6 +1123,46 @@ body {
   color: var(--color-md-primary);
 }
 
+/* Sangría francesa (extensions/HangingIndent.ts): referencias APA, primera línea al margen */
+:is(.ProseMirror, .note-content) p.apa-ref,
+p.apa-ref {
+  padding-left: 1.27cm;
+  text-indent: -1.27cm;
+}
+
+/* Normas APA 7 del apunte (NoteEditor → .note-apa): Times New Roman 12 a doble espacio, sangría de
+   1,27 cm en la primera línea y títulos por niveles, todos de 12 pt (1: centrado y negrita; 2: a la
+   izquierda y negrita; 3: negrita y cursiva). Los márgenes de 2,54 cm los pone la vista de hoja */
+.note-apa :is(.ProseMirror, .note-content) {
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 12pt;
+  line-height: 2;
+}
+.note-apa :is(.ProseMirror, .note-content) p {
+  margin-bottom: 0;
+  text-indent: 1.27cm;
+}
+.note-apa :is(.ProseMirror, .note-content) :is(p[style*='text-align: center'], p[style*='text-align: right'], li p, td p, th p, blockquote p) {
+  text-indent: 0;
+}
+.note-apa :is(.ProseMirror, .note-content) p.apa-ref {
+  text-indent: -1.27cm;
+}
+.note-apa :is(.ProseMirror, .note-content) :is(h1, h2, h3) {
+  font-family: inherit;
+  font-size: 12pt;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 2;
+  margin: 0;
+}
+.note-apa :is(.ProseMirror, .note-content) h1 {
+  text-align: center;
+}
+.note-apa :is(.ProseMirror, .note-content) h3 {
+  font-style: italic;
+}
+
 /* Sombreado de celdas (NoteTableCell.ts): los mismos tonos del resaltador, claro y oscuro */
 :is(.ProseMirror, .note-content) :is(td, th)[data-shade='amarillo'] { background-color: #FFF176; }
 :is(.ProseMirror, .note-content) :is(td, th)[data-shade='verde'] { background-color: #B9F6CA; }
