@@ -32,6 +32,15 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.10',
+    date: '2026-11-28',
+    title: 'Editor de fórmulas más cómodo en el teléfono',
+    changes: [
+      { kind: 'correccion', text: 'Con el teclado matemático abierto, los botones Cancelar e Insertar del editor de fórmulas ya se ven.' },
+      { kind: 'mejora', text: 'Al cerrar el editor de fórmulas, el teclado matemático también se cierra.' },
+    ],
+  },
+  {
     version: '1.7.11.9',
     date: '2026-11-28',
     title: 'Fórmulas matemáticas en los apuntes',
