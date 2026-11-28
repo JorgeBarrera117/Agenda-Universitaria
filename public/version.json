@@ -1,16 +1,16 @@
 {
-  "latestVersion": "1.7.11.7",
+  "latestVersion": "1.7.11.8",
   "releaseDate": "2026-11-28",
   "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
-  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.7/Agenda-Universitaria-v1.7.11.7.apk",
-  "apkSha256": "316d6bccf341a8121db0239d1825b68b453048c47da0d3700d169d3578d36a4d",
-  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.7/Agenda-Universitaria-Setup-v1.7.11.7.exe",
-  "desktopSha256": "de82cec55687df8cd38bfe31186fdca8b07d70ddfbd3a2090d4e08860fb37cdd",
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.8/Agenda-Universitaria-v1.7.11.8.apk",
+  "apkSha256": "9b8276dba8567834e89885d5b571ca3ce81cd843c5886923f589dfeffdd72582",
+  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.8/Agenda-Universitaria-Setup-v1.7.11.8.exe",
+  "desktopSha256": "a191dd2543b38a43ddd8620e899fffd6d9901245f59e849a4b43a8fed3c9c2af",
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
   "highlights": [
-    "Los apuntes se guardan solos y se reabren si el teléfono cierra la app",
-    "Vista de hoja A4 como Word, con barra por apartados",
-    "Tablas con sombreado, símbolos, saltos de página y fechas",
-    "Exporta a Word o Markdown, e imprime o guarda como PDF"
+    "Formato APA 7 en los apuntes, también en Word e impresión",
+    "Portada APA, Referencias y generador de referencias",
+    "Botón Aa para mayúsculas y minúsculas",
+    "El cursor ya no se esconde al escribir con el teclado"
   ]
 }
