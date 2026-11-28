@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { IMAGE_ACCEPT } from '../../../shared/utils/imageFormats';
 import {
@@ -201,6 +201,25 @@ export const NotesView: React.FC<NotesViewProps> = ({
   );
   // Notas de voz insertadas en el texto (se montan en su sitio) y las que van aparte, debajo
   const { containerRef: readerContentRef, slots: readerVoiceSlots } = useVoiceNoteSlots(readingNoteHtml);
+  // Fórmulas del apunte: el HTML guarda solo el LaTeX (data-latex) y aquí se dibujan con KaTeX
+  const [readerElement, setReaderElement] = useState<HTMLDivElement | null>(null);
+  const setReaderRef = useCallback(
+    (element: HTMLDivElement | null) => {
+      readerContentRef(element);
+      setReaderElement(element);
+    },
+    [readerContentRef]
+  );
+  useEffect(() => {
+    if (!readerElement || !readingNoteHtml.includes('data-latex')) return;
+    let alive = true;
+    void import('../utils/mathRender').then(({ renderMathIn }) => {
+      if (alive) renderMathIn(readerElement);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [readerElement, readingNoteHtml]);
   const readerLooseAudios = useMemo(() => {
     const embedded = getEmbeddedAudioIds(readingNoteHtml);
     return readingNoteAudios.filter((audio) => !embedded.has(audio.id));
@@ -604,7 +623,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                 const taskLabel = target?.closest('ul[data-type="taskList"] > li > label');
                 if (taskLabel) void handleReaderTaskToggle(e.currentTarget, taskLabel.parentElement);
               }}
-              ref={readerContentRef}
+              ref={setReaderRef}
               className="note-content select-text text-15px leading-relaxed sm:text-base [&_img]:cursor-zoom-in"
               dangerouslySetInnerHTML={{ __html: readingNoteHtml }}
             />

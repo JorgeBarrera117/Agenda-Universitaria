@@ -3,6 +3,7 @@ import { WidgetBridge } from '../../../shared/plugins/widgetBridge';
 import { sanitizeNoteHtml } from '../../../shared/utils/sanitizeHtml';
 import { HIGHLIGHT_PAPER_HEX } from '../utils/colorHex';
 import { VOICE_NOTE_ATTR } from '../utils/voiceNoteEmbeds';
+import { renderLatex } from '../utils/mathRender';
 
 /**
  * Imprimir un apunte. Se arma un documento HTML aparte, siempre en claro y en A4 (independiente del
@@ -54,6 +55,8 @@ ul[data-type='taskList'] > li[data-checked='true'] > label::before { content: '�
 ul[data-type='taskList'] > li[data-checked='true'] > div { text-decoration: line-through; color: #777; }
 ul[data-type='taskList'] > li > div > p { margin: 0; }
 .voice-note-print { font-style: italic; color: #666; }
+.math-block { text-align: center; margin: 8pt 0; }
+math { font-size: 1.1em; }
 .note-page-break { break-after: page; page-break-after: always; height: 0; margin: 0; border: 0; }
 .apa-ref { padding-left: 1.27cm; text-indent: -1.27cm; }
 `;
@@ -88,6 +91,12 @@ export function buildPrintHtml(title: string, html: string, meta: string, option
     line.className = 'voice-note-print';
     line.textContent = `🎤 Nota de voz: ${element.getAttribute('data-name') || 'grabación'}`;
     element.replaceWith(line);
+  });
+  // Fórmulas: en papel van como MathML, que el navegador dibuja sin las fuentes de KaTeX
+  parsed.querySelectorAll<HTMLElement>('[data-latex]').forEach((element) => {
+    const block = element.getAttribute('data-type') === 'block-math';
+    element.innerHTML = renderLatex(element.getAttribute('data-latex') ?? '', block, 'mathml');
+    if (block) element.className = 'math-block';
   });
   const safeTitle = escapeHtml(title.trim() || 'Apunte');
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${safeTitle}</title><style>${PRINT_CSS}${options.apa ? APA_CSS : ''}</style></head><body><h1 class="note-title">${safeTitle}</h1><div class="note-meta">${escapeHtml(meta)}</div>${parsed.body.innerHTML}</body></html>`;

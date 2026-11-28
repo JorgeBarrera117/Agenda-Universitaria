@@ -10,6 +10,8 @@ import { Subscript as SubscriptMark } from '@tiptap/extension-subscript';
 import { Superscript as SuperscriptMark } from '@tiptap/extension-superscript';
 import { PageBreak } from '../extensions/PageBreak';
 import { Pagination } from '../extensions/Pagination';
+import { BlockMath, InlineMath } from '@tiptap/extension-mathematics';
+import { FormulaModal, type FormulaKind } from './FormulaModal';
 import { HangingIndent } from '../extensions/HangingIndent';
 import { CASE_MODES, applyCaseToSelection } from '../utils/textCase';
 import { ensureReferencesSection, focusReferences, insertCoverPage, insertReference, sortReferences, type CoverInfo } from '../utils/apaDocument';
@@ -60,7 +62,6 @@ import {
   ListOrdered,
   ListChecks,
   Quote,
-  Minus,
   Camera,
   Image as ImageIcon,
   Mic,
@@ -75,7 +76,6 @@ import {
   Link as LinkIcon,
   Palette,
   Table as TableIcon,
-  CalendarDays,
   BetweenHorizontalEnd,
   BetweenVerticalEnd,
   TableRowsSplit,
@@ -100,6 +100,10 @@ import {
   TableCellsSplit,
   BetweenHorizontalStart,
   CaseSensitive,
+  Radical,
+  ScissorsLineDashed,
+  ImagePlus,
+  CalendarPlus,
   GraduationCap,
   FilePlus2,
   Library,
@@ -458,6 +462,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
   // La barra de formato (la usa el desplazamiento del cursor para saber dónde empieza)
   const toolbarRef = useRef<HTMLDivElement>(null);
+  // Editor de fórmulas: nueva (sin pos) o la que se tocó en el texto (con su posición). Va antes de
+  // useEditor porque la extensión de fórmulas abre este editor al tocar una fórmula
+  const [formulaEdit, setFormulaEdit] = useState<{ latex: string; kind: FormulaKind; pos?: number } | null>(null);
 
   const editor = useEditor({
     // Re-render en cada transacción para que los estados activos de la barra sigan al cursor
@@ -478,6 +485,16 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       SubscriptMark,
       SuperscriptMark,
       PageBreak,
+      // Fórmulas en notación matemática (LaTeX dibujado con KaTeX), en la línea o centradas aparte
+      // (la centrada va en modo «display»: límites de integrales y sumatorias arriba y abajo, más grande)
+      InlineMath.configure({
+        katexOptions: { throwOnError: false, strict: 'ignore' },
+        onClick: (node, pos) => setFormulaEdit({ latex: String(node.attrs.latex ?? ''), pos, kind: 'inline' }),
+      }),
+      BlockMath.configure({
+        katexOptions: { throwOnError: false, strict: 'ignore', displayMode: true },
+        onClick: (node, pos) => setFormulaEdit({ latex: String(node.attrs.latex ?? ''), pos, kind: 'block' }),
+      }),
       // Sangría francesa de las referencias APA (clase «apa-ref» en el párrafo)
       HangingIndent,
       // Paginación A4 real en la vista de hoja (no hace nada fuera de ella)
@@ -1203,32 +1220,16 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     isActive: value === 'left' ? !editor.isActive({ textAlign: 'center' }) && !editor.isActive({ textAlign: 'right' }) && !editor.isActive({ textAlign: 'justify' }) : editor.isActive({ textAlign: value }),
   });
 
-  // Cada apartado con sus grupos (separados por una línea fina). Orden por uso al tomar apuntes
+  // Cada apartado con sus grupos (separados por una línea fina), de lo más usado a lo menos usado al
+  // tomar apuntes: lo frecuente queda a la vista sin desplazar la barra
   const sectionGroups: Record<ToolbarSection, { label: string; actions: ToolbarAction[] }[]> = {
     inicio: [
-      {
-        label: 'Fuente',
-        actions: [
-          { id: 'font', label: `Fuente: ${activeFont.label}`, icon: Type, run: () => toggleMenu('font'), isActive: openMenu === 'font' || activeFont.value !== null, menuTrigger: true },
-          { id: 'size', label: `Tamaño: ${activeSize.label}`, icon: ALargeSmall, run: () => toggleMenu('size'), isActive: openMenu === 'size' || activeSize.value !== null, menuTrigger: true },
-          { id: 'case', label: 'Mayúsculas y minúsculas (Aa)', icon: CaseSensitive, run: () => toggleMenu('case'), isActive: openMenu === 'case', menuTrigger: true },
-        ],
-      },
       {
         label: 'Estilo de texto',
         actions: [
           { id: 'bold', label: 'Negrita (Ctrl+B)', icon: Bold, run: () => chain().toggleBold().run(), isActive: editor.isActive('bold') },
           { id: 'italic', label: 'Cursiva (Ctrl+I)', icon: Italic, run: () => chain().toggleItalic().run(), isActive: editor.isActive('italic') },
           { id: 'underline', label: 'Subrayado (Ctrl+U)', icon: Underline, run: () => chain().toggleUnderline().run(), isActive: editor.isActive('underline') },
-          { id: 'strike', label: 'Tachado', icon: Strikethrough, run: () => chain().toggleStrike().run(), isActive: editor.isActive('strike') },
-          { id: 'subscript', label: 'Subíndice (H₂O)', icon: Subscript, run: () => chain().toggleSubscript().run(), isActive: editor.isActive('subscript') },
-          { id: 'superscript', label: 'Superíndice (x²)', icon: Superscript, run: () => chain().toggleSuperscript().run(), isActive: editor.isActive('superscript') },
-          { id: 'code', label: 'Código en línea', icon: Code, run: () => chain().toggleCode().run(), isActive: editor.isActive('code') },
-        ],
-      },
-      {
-        label: 'Color',
-        actions: [
           {
             id: 'highlight',
             label: HIGHLIGHT_BUTTON_LABEL,
@@ -1247,11 +1248,10 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             indicatorHex: activeTextColor ?? undefined,
             menuTrigger: true,
           },
-          { id: 'clear', label: 'Borrar formato', icon: RemoveFormatting, run: () => chain().unsetAllMarks().clearNodes().run() },
         ],
       },
       {
-        label: 'Párrafo',
+        label: 'Listas',
         actions: [
           { id: 'bullet', label: 'Lista con viñetas', icon: List, run: () => chain().toggleBulletList().run(), isActive: editor.isActive('bulletList') },
           { id: 'ordered', label: 'Lista numerada', icon: ListOrdered, run: () => chain().toggleOrderedList().run(), isActive: editor.isActive('orderedList') },
@@ -1269,12 +1269,30 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           align('justify', 'Justificar', AlignJustify),
         ],
       },
+      {
+        label: 'Más formato',
+        actions: [
+          { id: 'strike', label: 'Tachado', icon: Strikethrough, run: () => chain().toggleStrike().run(), isActive: editor.isActive('strike') },
+          { id: 'subscript', label: 'Subíndice (H₂O)', icon: Subscript, run: () => chain().toggleSubscript().run(), isActive: editor.isActive('subscript') },
+          { id: 'superscript', label: 'Superíndice (x²)', icon: Superscript, run: () => chain().toggleSuperscript().run(), isActive: editor.isActive('superscript') },
+          { id: 'case', label: 'Mayúsculas y minúsculas (Aa)', icon: CaseSensitive, run: () => toggleMenu('case'), isActive: openMenu === 'case', menuTrigger: true },
+          { id: 'code', label: 'Código en línea', icon: Code, run: () => chain().toggleCode().run(), isActive: editor.isActive('code') },
+        ],
+      },
+      {
+        label: 'Fuente',
+        actions: [
+          { id: 'font', label: `Fuente: ${activeFont.label}`, icon: Type, run: () => toggleMenu('font'), isActive: openMenu === 'font' || activeFont.value !== null, menuTrigger: true },
+          { id: 'size', label: `Tamaño: ${activeSize.label}`, icon: ALargeSmall, run: () => toggleMenu('size'), isActive: openMenu === 'size' || activeSize.value !== null, menuTrigger: true },
+          { id: 'clear', label: 'Borrar formato', icon: RemoveFormatting, run: () => chain().unsetAllMarks().clearNodes().run() },
+        ],
+      },
     ],
     insertar: [
       {
-        label: 'Imágenes y voz',
+        label: 'Fotos y voz',
         actions: [
-          { id: 'ins-gallery', label: 'Imagen de la galería', icon: ImageIcon, run: openGallery, disabled: isProcessingImage },
+          { id: 'ins-gallery', label: 'Imagen de la galería', icon: ImagePlus, run: openGallery, disabled: isProcessingImage },
           { id: 'ins-camera', label: 'Foto con la cámara', icon: Camera, run: openCamera, disabled: isProcessingImage },
           ...(onRecordVoice ? [{ id: 'ins-voice', label: 'Nota de voz', icon: Mic, run: onRecordVoice }] : []),
           // En Android siempre visible: lee el portapapeles del teléfono (fotos copiadas aquí o en
@@ -1285,14 +1303,20 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         ],
       },
       {
-        label: 'Elementos',
+        label: 'Contenido',
         actions: [
           { id: 'table', label: 'Tabla (3 × 3)', icon: TableIcon, run: () => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(), disabled: inTable },
+          { id: 'formula', label: 'Fórmula matemática', icon: Radical, run: () => setFormulaEdit({ latex: '', kind: 'inline' }) },
           { id: 'link', label: editor.isActive('link') ? 'Editar enlace' : 'Enlace', icon: LinkIcon, run: openLinkDialog, isActive: editor.isActive('link') },
-          { id: 'date', label: 'Fecha (calendario)', icon: CalendarDays, run: () => setIsDatePickerOpen(true) },
           { id: 'symbol', label: 'Símbolo (π, ±, √…)', icon: Omega, run: () => toggleMenu('symbol'), isActive: openMenu === 'symbol', menuTrigger: true },
-          { id: 'divider', label: 'Línea divisoria', icon: Minus, run: () => chain().setHorizontalRule().run() },
-          { id: 'page-break', label: 'Salto de página (Ctrl+Enter)', icon: SeparatorHorizontal, run: () => chain().setPageBreak().run() },
+          { id: 'date', label: 'Fecha (calendario)', icon: CalendarPlus, run: () => setIsDatePickerOpen(true) },
+        ],
+      },
+      {
+        label: 'Página',
+        actions: [
+          { id: 'divider', label: 'Línea divisoria', icon: SeparatorHorizontal, run: () => chain().setHorizontalRule().run() },
+          { id: 'page-break', label: 'Salto de página (Ctrl+Enter)', icon: ScissorsLineDashed, run: () => chain().setPageBreak().run() },
         ],
       },
     ],
@@ -1851,6 +1875,42 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         </div>
       </div>,
       document.body
+      )}
+
+      {/* Editor de fórmulas: insertar una nueva o cambiar / quitar la que se tocó */}
+      {formulaEdit && (
+        <FormulaModal
+          initialLatex={formulaEdit.latex}
+          initialKind={formulaEdit.kind}
+          onClose={() => setFormulaEdit(null)}
+          onDelete={
+            formulaEdit.pos === undefined
+              ? undefined
+              : () => {
+                  const { pos, kind } = formulaEdit;
+                  setFormulaEdit(null);
+                  if (kind === 'inline') chain().deleteInlineMath({ pos }).run();
+                  else chain().deleteBlockMath({ pos }).run();
+                }
+          }
+          onSave={(latex, kind) => {
+            const editing = formulaEdit;
+            setFormulaEdit(null);
+            if (editing.pos === undefined) {
+              if (kind === 'inline') chain().insertInlineMath({ latex }).run();
+              else chain().insertBlockMath({ latex }).run();
+            } else if (kind === editing.kind) {
+              if (kind === 'inline') chain().updateInlineMath({ latex, pos: editing.pos }).run();
+              else chain().updateBlockMath({ latex, pos: editing.pos }).run();
+            } else {
+              // Cambió de «en la línea» a «centrada aparte» (o al revés): se reemplaza en el mismo sitio
+              let next = chain();
+              next = editing.kind === 'inline' ? next.deleteInlineMath({ pos: editing.pos }) : next.deleteBlockMath({ pos: editing.pos });
+              next = kind === 'inline' ? next.insertInlineMath({ latex, pos: editing.pos }) : next.insertBlockMath({ latex, pos: editing.pos });
+              next.run();
+            }
+          }}
+        />
       )}
 
       {/* Generador de referencias APA: la cita va al cursor y la referencia a «Referencias» */}

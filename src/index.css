@@ -1163,6 +1163,33 @@ p.apa-ref {
   font-style: italic;
 }
 
+/* Fórmulas (KaTeX): en la línea se pueden tocar para editarlas; las «centradas aparte» van al centro
+   y, si son más anchas que la hoja, se desplazan de lado en vez de salirse */
+:is(.ProseMirror, .note-content) [data-type='inline-math'] {
+  cursor: pointer;
+  border-radius: 0.3rem;
+  padding: 0 0.1rem;
+}
+:is(.ProseMirror, .note-content) [data-type='block-math'] {
+  display: block;
+  margin: 0.75rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: center;
+  cursor: pointer;
+  border-radius: 0.6rem;
+}
+:is(.ProseMirror, .note-content) [data-type='block-math'] .katex-display {
+  margin: 0.25rem 0;
+}
+.ProseMirror :is([data-type='inline-math'], [data-type='block-math']):hover {
+  background-color: color-mix(in srgb, var(--color-md-primary) 8%, transparent);
+}
+.ProseMirror :is([data-type='inline-math'], [data-type='block-math']).ProseMirror-selectednode {
+  outline: 2px solid var(--color-md-primary);
+  outline-offset: 2px;
+}
+
 /* Sombreado de celdas (NoteTableCell.ts): los mismos tonos del resaltador, claro y oscuro */
 :is(.ProseMirror, .note-content) :is(td, th)[data-shade='amarillo'] { background-color: #FFF176; }
 :is(.ProseMirror, .note-content) :is(td, th)[data-shade='verde'] { background-color: #B9F6CA; }

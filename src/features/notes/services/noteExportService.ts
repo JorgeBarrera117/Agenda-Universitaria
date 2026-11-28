@@ -8,6 +8,8 @@ import {
   ImageRun,
   Header,
   LevelFormat,
+  Math as DocxMath,
+  MathRun,
   Packer,
   PageBreak,
   PageNumber,
@@ -50,6 +52,8 @@ const PAGE_CONTENT_WIDTH_PX = 642;
 function specialBlockMarkdown(node: HTMLElement): string | null {
   if (node.getAttribute?.('data-page-break')) return '\n\n<div style="page-break-after: always;"></div>\n\n';
   // Notas de voz: el audio no viaja en Markdown; queda una línea que dice que existía
+  const latex = node.getAttribute?.('data-latex');
+  if (latex !== null && latex !== undefined) return node.getAttribute('data-type') === 'block-math' ? `\n\n$$\n${latex}\n$$\n\n` : `$${latex}$`;
   if (node.hasAttribute?.(VOICE_NOTE_ATTR)) return `\n\n> 🎤 Nota de voz: ${node.getAttribute('data-name') || 'grabación'} (no incluida)\n\n`;
   return null;
 }
@@ -66,6 +70,14 @@ function createTurndown(): TurndownService {
       specialBlockMarkdown(node as HTMLElement) ?? ((node as HTMLElement & { isBlock?: boolean }).isBlock ? '\n\n' : ''),
   });
   service.use(gfm);
+  service.addRule('noteMath', {
+    filter: (node) => (node as HTMLElement).hasAttribute?.('data-latex') === true,
+    replacement: (_content, node) => {
+      const element = node as HTMLElement;
+      const latex = element.getAttribute('data-latex') ?? '';
+      return element.getAttribute('data-type') === 'block-math' ? `\n\n$$\n${latex}\n$$\n\n` : `$${latex}$`;
+    },
+  });
   // Tareas de Tiptap: <li data-checked><label><input></label><div>…</div></li> → «- [x] …»
   service.addRule('noteTaskItem', {
     filter: (node) => node.nodeName === 'LI' && (node.parentNode as HTMLElement | null)?.getAttribute?.('data-type') === 'taskList',
@@ -84,6 +96,11 @@ function createTurndown(): TurndownService {
 function tablesForMarkdown(html: string): string {
   const parsed = new DOMParser().parseFromString(html, 'text/html');
   parsed.querySelectorAll('colgroup').forEach((element) => element.remove());
+  // Fórmulas: se les pone su LaTeX como texto para que Turndown no las trate como vacías (y respete
+  // los espacios de alrededor); la regla «noteMath» las escribe como $…$ y $$…$$
+  parsed.querySelectorAll('[data-latex]').forEach((element) => {
+    element.textContent = element.getAttribute('data-latex') ?? '';
+  });
   // Una celda de Markdown es una sola línea: sus párrafos se unen con un espacio
   parsed.querySelectorAll('td p, th p').forEach((paragraph) => {
     const fragment = parsed.createDocumentFragment();
@@ -219,6 +236,11 @@ function textRuns(nodes: JSONContent[] | undefined, base: Partial<IRunOptions> =
       runs.push(new TextRun({ ...base, text: '', break: 1 }));
       continue;
     }
+    if (node.type === 'inlineMath') {
+      // Fórmula en la línea: una ecuación de Word con el LaTeX (en Word: Ecuación → Profesional)
+      runs.push(new DocxMath({ children: [new MathRun(str(node.attrs?.latex) ?? '')] }));
+      continue;
+    }
     if (node.type !== 'text' || !node.text) continue;
     const options: Record<string, unknown> = { ...base, text: node.text };
     let href: string | null = null;
@@ -330,6 +352,9 @@ function blocksToDocx(nodes: JSONContent[] | undefined, ctx: DocxContext, style:
         out.push(new Paragraph({ children: [] }));
         break;
       }
+      case 'blockMath':
+        out.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new DocxMath({ children: [new MathRun(str(attrs.latex) ?? '')] })] }));
+        break;
       case 'pageBreak':
         out.push(new Paragraph({ children: [new PageBreak()] }));
         break;
