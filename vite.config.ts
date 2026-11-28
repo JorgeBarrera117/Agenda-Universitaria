@@ -37,10 +37,10 @@ function strictScriptCsp(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   base: './',
-  // Exportar apuntes (Word/Markdown) carga estas librerías a demanda; en desarrollo se preparan al
+  // Exportar apuntes (Word/Markdown) y el editor visual de fórmulas cargan estas librerías a demanda; en desarrollo se preparan al
   // arrancar para que Vite no las descubra tarde y responda «504 Outdated Optimize Dep»
   optimizeDeps: {
-    include: ['docx', 'turndown', 'turndown-plugin-gfm'],
+    include: ['docx', 'turndown', 'turndown-plugin-gfm', 'mathlive'],
   },
   plugins: [
     strictScriptCsp(),

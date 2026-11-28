@@ -1,6 +1,14 @@
 import { db } from '../../../shared/db/AppDatabase';
 import type { Note, CreateNoteDTO, UpdateNoteDTO } from '../types';
 
+/** El apunte que se quería actualizar ya no está (se borró en otro lado, por ejemplo). */
+export class NoteNotFoundError extends Error {
+  constructor() {
+    super('Este apunte ya no existe. Puede que se haya eliminado.');
+    this.name = 'NoteNotFoundError';
+  }
+}
+
 export interface INoteRepository {
   getAll(): Promise<Note[]>;
   getBySubjectId(subjectId: string): Promise<Note[]>;
@@ -64,7 +72,7 @@ export class DexieNoteRepository implements INoteRepository {
         updatedAt: new Date().toISOString(),
       });
       const note = changed ? await db.notes.get(id) : undefined;
-      if (!note) throw new Error('Este apunte ya no existe. Puede que se haya eliminado.');
+      if (!note) throw new NoteNotFoundError();
       return note;
     });
   }

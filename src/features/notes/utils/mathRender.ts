@@ -34,8 +34,10 @@ export function renderMathIn(container: HTMLElement): void {
 
 export interface FormulaTemplate {
   label: string;
-  /** Lo que se inserta en el campo LaTeX. */
+  /** Cómo se ve la plantilla en su botón (LaTeX con valores de ejemplo). */
   latex: string;
+  /** Lo que se inserta en el editor visual: «#?» son casillas para rellenar (por defecto, `latex`). */
+  insert?: string;
 }
 
 /** Plantillas del editor de fórmulas, agrupadas como en una calculadora científica. */
@@ -43,27 +45,27 @@ export const FORMULA_TEMPLATE_GROUPS: { label: string; items: FormulaTemplate[] 
   {
     label: 'Estructuras',
     items: [
-      { label: 'Fracción', latex: '\\frac{a}{b}' },
-      { label: 'Raíz cuadrada', latex: '\\sqrt{x}' },
-      { label: 'Raíz n-ésima', latex: '\\sqrt[n]{x}' },
-      { label: 'Potencia', latex: 'x^{2}' },
-      { label: 'Subíndice', latex: 'x_{i}' },
-      { label: 'Paréntesis', latex: '\\left( x \\right)' },
-      { label: 'Valor absoluto', latex: '\\left| x \\right|' },
-      { label: 'Vector', latex: '\\vec{v}' },
+      { label: 'Fracción', latex: '\\frac{a}{b}', insert: '\\frac{#?}{#?}' },
+      { label: 'Raíz cuadrada', latex: '\\sqrt{x}', insert: '\\sqrt{#?}' },
+      { label: 'Raíz n-ésima', latex: '\\sqrt[n]{x}', insert: '\\sqrt[#?]{#?}' },
+      { label: 'Potencia', latex: 'x^{2}', insert: '#?^{#?}' },
+      { label: 'Subíndice', latex: 'x_{i}', insert: '#?_{#?}' },
+      { label: 'Paréntesis', latex: '\\left( x \\right)', insert: '\\left(#?\\right)' },
+      { label: 'Valor absoluto', latex: '\\left| x \\right|', insert: '\\left|#?\\right|' },
+      { label: 'Vector', latex: '\\vec{v}', insert: '\\vec{#?}' },
     ],
   },
   {
     label: 'Cálculo',
     items: [
-      { label: 'Integral', latex: '\\int_{a}^{b} f(x)\\,dx' },
-      { label: 'Sumatoria', latex: '\\sum_{i=1}^{n} x_i' },
-      { label: 'Límite', latex: '\\lim_{x \\to 0} f(x)' },
-      { label: 'Derivada', latex: '\\frac{dy}{dx}' },
-      { label: 'Derivada parcial', latex: '\\frac{\\partial f}{\\partial x}' },
-      { label: 'Productoria', latex: '\\prod_{i=1}^{n} x_i' },
-      { label: 'Matriz 2×2', latex: '\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}' },
-      { label: 'Sistema', latex: '\\begin{cases} x + y = 1 \\\\ x - y = 0 \\end{cases}' },
+      { label: 'Integral', latex: '\\int_{a}^{b} f(x)\\,dx', insert: '\\int_{#?}^{#?} #?\\,dx' },
+      { label: 'Sumatoria', latex: '\\sum_{i=1}^{n} x_i', insert: '\\sum_{#?}^{#?} #?' },
+      { label: 'Límite', latex: '\\lim_{x \\to 0} f(x)', insert: '\\lim_{#? \\to #?} #?' },
+      { label: 'Derivada', latex: '\\frac{dy}{dx}', insert: '\\frac{d#?}{d#?}' },
+      { label: 'Derivada parcial', latex: '\\frac{\\partial f}{\\partial x}', insert: '\\frac{\\partial #?}{\\partial #?}' },
+      { label: 'Productoria', latex: '\\prod_{i=1}^{n} x_i', insert: '\\prod_{#?}^{#?} #?' },
+      { label: 'Matriz 2×2', latex: '\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}', insert: '\\begin{pmatrix} #? & #? \\\\ #? & #? \\end{pmatrix}' },
+      { label: 'Sistema', latex: '\\begin{cases} x + y = 1 \\\\ x - y = 0 \\end{cases}', insert: '\\begin{cases} #? \\\\ #? \\end{cases}' },
     ],
   },
   {

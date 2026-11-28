@@ -20,6 +20,7 @@ import { insertBlockNodeInView } from '../utils/editorInsert';
 import { getEmbeddedAudioIds } from '../utils/voiceNoteEmbeds';
 import { exportNoteToAgnote } from '../services/noteShareService';
 import { forgetOpenNote, rememberOpenNote } from '../utils/openNoteMemory';
+import { NoteNotFoundError } from '../repositories/noteRepository';
 import {
   PERSONAL_CHOICE,
   PERSONAL_COLOR,
@@ -261,16 +262,22 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
       const saved = { ...snapshot, subjectChoice: choice };
       setPendingSaves((n) => n + 1);
       try {
-        const note = await onSubmitRef.current(
-          {
-            title: snapshot.title.trim() || fallbackTitle(editorRef.current?.getText() ?? snapshot.content.replace(/<[^>]*>/g, ' ')),
-            subjectId: choiceToSubjectId(choice),
-            content: snapshot.content,
-            tags: snapshot.tags,
-            docFormat: snapshot.apa ? 'apa' : undefined,
-          },
-          noteIdRef.current
-        );
+        const dto = {
+          title: snapshot.title.trim() || fallbackTitle(editorRef.current?.getText() ?? snapshot.content.replace(/<[^>]*>/g, ' ')),
+          subjectId: choiceToSubjectId(choice),
+          content: snapshot.content,
+          tags: snapshot.tags,
+          docFormat: snapshot.apa ? ('apa' as const) : undefined,
+        };
+        let note: Note;
+        try {
+          note = await onSubmitRef.current(dto, noteIdRef.current);
+        } catch (err: unknown) {
+          // Si el apunte abierto se borró en otro lado, no se pierde lo escrito: se vuelve a crear
+          if (!(err instanceof NoteNotFoundError) || !noteIdRef.current) throw err;
+          noteIdRef.current = undefined;
+          note = await onSubmitRef.current(dto, undefined);
+        }
         if (!noteIdRef.current) createdHereRef.current = true;
         noteIdRef.current = note.id;
         rememberOpenNote(note.id);

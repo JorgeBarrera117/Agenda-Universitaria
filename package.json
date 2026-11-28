@@ -50,6 +50,7 @@
     "jsqr": "1.4.0",
     "katex": "^0.16.22",
     "lucide-react": "^1.57.0",
+    "mathlive": "^0.105.3",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-markdown": "^10.1.0",

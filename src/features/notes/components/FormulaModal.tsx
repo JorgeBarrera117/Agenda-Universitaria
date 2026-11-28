@@ -1,8 +1,10 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import type { MathfieldElement } from 'mathlive';
+import { Code2, Loader2 } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/atoms';
 import { SegmentedControl } from '../../../shared/components/form/SegmentedControl';
-import { FORMULA_TEMPLATE_GROUPS, latexError, renderLatex } from '../utils/mathRender';
+import { FORMULA_TEMPLATE_GROUPS, latexError, renderLatex, type FormulaTemplate } from '../utils/mathRender';
 
 export type FormulaKind = 'inline' | 'block';
 
@@ -16,49 +18,105 @@ interface FormulaModalProps {
   onSave: (latex: string, kind: FormulaKind) => void;
 }
 
+/** MathLive se descarga solo al abrir el editor de fórmulas, con sus fuentes empaquetadas (sin internet). */
+let mathliveReady: Promise<void> | null = null;
+function loadMathlive(): Promise<void> {
+  mathliveReady ??= Promise.all([import('mathlive'), import('mathlive/fonts.css')]).then(([module]) => {
+    // Las fuentes vienen del CSS empaquetado; sin sonidos de teclas
+    module.MathfieldElement.fontsDirectory = null;
+    module.MathfieldElement.soundsDirectory = null;
+  });
+  return mathliveReady;
+}
+
 /**
- * Editor de fórmulas en notación matemática (LaTeX). Las plantillas se ven ya dibujadas, así no hace
- * falta saber LaTeX: se tocan y se completan los valores. La vista previa avisa si algo está mal.
+ * Editor de fórmulas en notación matemática. El campo es VISUAL (MathLive): la fórmula se ve dibujada
+ * y se edita ahí mismo (tocar el numerador de una fracción o un exponente y escribir). En el teléfono
+ * trae su propio teclado matemático. Las plantillas insertan casillas para rellenar. Por dentro se
+ * guarda LaTeX, que también se puede ver y editar a mano («LaTeX»).
  */
 export const FormulaModal: React.FC<FormulaModalProps> = ({ initialLatex = '', initialKind = 'inline', onDelete, onClose, onSave }) => {
   const [latex, setLatex] = useState(initialLatex);
   const [kind, setKind] = useState<FormulaKind>(initialKind);
   const [group, setGroup] = useState(FORMULA_TEMPLATE_GROUPS[0].label);
-  const fieldRef = useRef<HTMLTextAreaElement>(null);
+  const [ready, setReady] = useState(false);
+  const [showLatex, setShowLatex] = useState(false);
+  const fieldRef = useRef<MathfieldElement | null>(null);
+  // Alto del teclado matemático de MathLive: la ventana deja ese espacio para que se vean los botones
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const initialLatexRef = useRef(initialLatex);
 
-  const preview = useMemo(() => (latex.trim() ? renderLatex(latex, kind === 'block') : ''), [latex, kind]);
-  const error = useMemo(() => latexError(latex), [latex]);
+  useEffect(() => {
+    let alive = true;
+    void loadMathlive().then(() => {
+      if (alive) setReady(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // Al montarse el campo visual: su valor inicial y escuchar lo que se escribe en él
+  useEffect(() => {
+    const field = fieldRef.current;
+    if (!ready || !field) return;
+    field.value = initialLatexRef.current;
+    field.mathVirtualKeyboardPolicy = 'auto';
+    const onInput = () => setLatex(field.value);
+    field.addEventListener('input', onInput);
+    window.requestAnimationFrame(() => field.focus());
+    return () => field.removeEventListener('input', onInput);
+  }, [ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const keyboard = window.mathVirtualKeyboard;
+    const onGeometry = () => setKeyboardHeight(keyboard.visible ? Math.round(keyboard.boundingRect.height) : 0);
+    keyboard.addEventListener('geometrychange', onGeometry);
+    return () => {
+      keyboard.removeEventListener('geometrychange', onGeometry);
+      // Al cerrar el editor, el teclado matemático también se cierra
+      keyboard.hide();
+    };
+  }, [ready]);
+
+  const error = useMemo(() => (showLatex ? latexError(latex) : null), [latex, showLatex]);
   const templates = FORMULA_TEMPLATE_GROUPS.find((item) => item.label === group)?.items ?? [];
-  // Las plantillas se dibujan una sola vez (no cambian)
   const renderedTemplates = useMemo(
     () => new Map(FORMULA_TEMPLATE_GROUPS.flatMap((item) => item.items).map((template) => [template.latex, renderLatex(template.latex, false)])),
     []
   );
 
-  /** Pone la plantilla donde está el cursor del campo (o al final). */
-  const insertTemplate = (snippet: string) => {
+  /** Inserta la plantilla en el cursor del campo visual, con la primera casilla seleccionada. */
+  const insertTemplate = (template: FormulaTemplate) => {
     const field = fieldRef.current;
-    const start = field?.selectionStart ?? latex.length;
-    const end = field?.selectionEnd ?? latex.length;
-    const spaced = latex && start > 0 && !/\s$/.test(latex.slice(0, start)) ? ` ${snippet}` : snippet;
-    const next = `${latex.slice(0, start)}${spaced}${latex.slice(end)}`;
-    setLatex(next);
-    window.requestAnimationFrame(() => {
-      field?.focus();
-      const caret = start + spaced.length;
-      field?.setSelectionRange(caret, caret);
-    });
+    if (!field) {
+      setLatex((prev) => `${prev}${prev && !/\s$/.test(prev) ? ' ' : ''}${template.latex}`);
+      return;
+    }
+    field.insert(template.insert ?? template.latex, { selectionMode: 'placeholder', focus: true });
+    setLatex(field.value);
   };
+
+  /** Cambios escritos a mano en LaTeX: se reflejan en el campo visual. */
+  const editLatex = (value: string) => {
+    setLatex(value);
+    if (fieldRef.current) fieldRef.current.value = value;
+  };
+
+  // Lo que se guarda: sin casillas vacías sueltas
+  const finalLatex = latex.replace(/\\placeholder\{\}/g, '').trim();
 
   return (
     <Modal isOpen onClose={onClose} title={initialLatex ? 'Editar fórmula' : 'Insertar fórmula'} maxWidth="lg">
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          if (latex.trim()) onSave(latex.trim(), kind);
+          if (finalLatex) onSave(finalLatex, kind);
         }}
         noValidate
         className="space-y-3"
+        style={keyboardHeight ? { paddingBottom: keyboardHeight } : undefined}
       >
         <SegmentedControl
           value={kind}
@@ -70,34 +128,20 @@ export const FormulaModal: React.FC<FormulaModalProps> = ({ initialLatex = '', i
           ]}
         />
 
-        {/* Vista previa: así quedará en el apunte */}
-        <div
-          className="flex min-h-[72px] items-center justify-center overflow-x-auto rounded-2xl bg-[var(--color-md-surface-container)] px-3 py-3 text-lg text-[var(--color-md-on-surface)]"
-          aria-live="polite"
-        >
-          {preview ? (
-            <span dangerouslySetInnerHTML={{ __html: preview }} />
+        {/* Campo visual: la fórmula se ve y se edita dibujada */}
+        <div className="rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] focus-within:border-[var(--color-md-primary)]">
+          {ready ? (
+            <math-field ref={fieldRef} aria-label="Fórmula" className="note-math-field" />
           ) : (
-            <span className="text-sm text-[var(--color-md-on-surface-variant)]">Toca una plantilla o escribe en LaTeX</span>
+            <div className="flex min-h-[72px] items-center justify-center gap-2 text-sm text-[var(--color-md-on-surface-variant)]">
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              Preparando el editor de fórmulas…
+            </div>
           )}
         </div>
-
-        <label className="block text-xs font-bold text-[var(--color-md-on-surface-variant)]">
-          Fórmula en LaTeX
-          <textarea
-            ref={fieldRef}
-            value={latex}
-            onChange={(event) => setLatex(event.target.value)}
-            rows={2}
-            autoFocus
-            spellCheck={false}
-            autoCapitalize="none"
-            autoCorrect="off"
-            placeholder="\frac{a}{b} + \sqrt{x}"
-            className="mt-1 w-full rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] px-3 py-2 font-mono text-sm text-[var(--color-md-on-surface)] outline-none focus:border-[var(--color-md-primary)]"
-          />
-        </label>
-        {error && <p className="text-xs font-medium text-red-600 dark:text-red-400">Revisa la fórmula: {error}</p>}
+        <p className="text-11px text-[var(--color-md-on-surface-variant)]">
+          Toca una casilla para escribir números o letras. Usa ↵ o las flechas para pasar de una casilla a otra.
+        </p>
 
         {/* Plantillas por grupo, dibujadas como se verán */}
         <div>
@@ -124,7 +168,8 @@ export const FormulaModal: React.FC<FormulaModalProps> = ({ initialLatex = '', i
               <button
                 key={template.latex}
                 type="button"
-                onClick={() => insertTemplate(template.latex)}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => insertTemplate(template)}
                 title={template.label}
                 aria-label={`Insertar ${template.label.toLowerCase()}`}
                 className="flex h-12 items-center justify-center overflow-hidden rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] px-1 text-[13px] text-[var(--color-md-on-surface)] transition-colors hover:bg-[var(--color-md-surface-container-high)] active:scale-95"
@@ -135,6 +180,32 @@ export const FormulaModal: React.FC<FormulaModalProps> = ({ initialLatex = '', i
           </div>
         </div>
 
+        {/* LaTeX a mano (opcional, para quien lo conoce) */}
+        <button
+          type="button"
+          onClick={() => setShowLatex((open) => !open)}
+          aria-expanded={showLatex}
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/10"
+        >
+          <Code2 className="h-4 w-4" aria-hidden="true" />
+          {showLatex ? 'Ocultar LaTeX' : 'Ver o escribir en LaTeX'}
+        </button>
+        {showLatex && (
+          <>
+            <textarea
+              value={latex}
+              onChange={(event) => editLatex(event.target.value)}
+              rows={2}
+              spellCheck={false}
+              autoCapitalize="none"
+              autoCorrect="off"
+              aria-label="Fórmula en LaTeX"
+              className="w-full rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] px-3 py-2 font-mono text-sm text-[var(--color-md-on-surface)] outline-none focus:border-[var(--color-md-primary)]"
+            />
+            {error && <p className="text-xs font-medium text-red-600 dark:text-red-400">Revisa la fórmula: {error}</p>}
+          </>
+        )}
+
         <ModalActions>
           {onDelete && (
             <Button type="button" variant="ghost" size="sm" onClick={onDelete}>
@@ -144,7 +215,7 @@ export const FormulaModal: React.FC<FormulaModalProps> = ({ initialLatex = '', i
           <Button type="button" variant="outline" size="sm" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" variant="primary" size="sm" disabled={!latex.trim()}>
+          <Button type="submit" variant="primary" size="sm" disabled={!finalLatex}>
             {initialLatex ? 'Guardar' : 'Insertar'}
           </Button>
         </ModalActions>
