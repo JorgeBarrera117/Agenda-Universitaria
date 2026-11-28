@@ -32,6 +32,18 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.8',
+    date: '2026-11-28',
+    title: 'Normas APA y mayúsculas en los apuntes',
+    changes: [
+      { kind: 'nuevo', text: 'Apartado APA en el editor: formato APA 7 por apunte (Times New Roman 12, doble espacio, sangría y márgenes de 2,54 cm), también al imprimir y en Word con número de página.' },
+      { kind: 'nuevo', text: 'Portada de estudiante APA y sección Referencias con sangría francesa, ordenada de la A a la Z.' },
+      { kind: 'nuevo', text: 'Generador de referencias APA (libro, artículo o página web) con la cita en el texto, como (Pérez et al., 2021).' },
+      { kind: 'nuevo', text: 'Botón Aa para cambiar a MAYÚSCULAS, minúsculas, Tipo oración o Cada Palabra En Mayúscula, sin perder el formato.' },
+      { kind: 'correccion', text: 'Al escribir con el teclado abierto, el cursor ya no se esconde bajo el encabezado.' },
+    ],
+  },
+  {
     version: '1.7.11.7',
     date: '2026-11-28',
     title: 'Apuntes con autoguardado y estilo Word',
