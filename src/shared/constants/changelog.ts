@@ -32,6 +32,15 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.11.2',
+    date: '2026-11-29',
+    title: 'El asistente de IA también anota y edita (prueba)',
+    changes: [
+      { kind: 'nuevo', text: 'Windows: si lo permites en Ajustes → General → Asistentes de IA, el asistente puede crear y editar eventos de la agenda, marcar tareas como hechas y crear apuntes.' },
+      { kind: 'nuevo', text: 'Cada cambio te pide aprobación en la agenda (Aprobar o Rechazar) y, después, puedes deshacerlo. El asistente nunca borra nada.' },
+    ],
+  },
+  {
     version: '1.7.11.11.1',
     date: '2026-11-29',
     title: 'Asistentes de IA en la PC (prueba)',
