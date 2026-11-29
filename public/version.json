@@ -1,14 +1,15 @@
 {
-  "latestVersion": "1.7.11.10",
-  "releaseDate": "2026-11-28",
+  "latestVersion": "1.7.11.11",
+  "releaseDate": "2026-11-29",
   "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
-  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.10/Agenda-Universitaria-v1.7.11.10.apk",
-  "apkSha256": "65332fef57cfa30a082dcb0cb53b5cee968880bfba0ba43adab3825b08ddeb54",
-  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.10/Agenda-Universitaria-Setup-v1.7.11.10.exe",
-  "desktopSha256": "f7a02ab070bad21885847c87e4f7f1c20f7078a7e6450b836419f8eb646e5db6",
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.11/Agenda-Universitaria-v1.7.11.11.apk",
+  "apkSha256": "7446640cb968008888bdd6c5634e4c558937e8b3e491eb1d8a3a5e459e026a1b",
+  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.11/Agenda-Universitaria-Setup-v1.7.11.11.exe",
+  "desktopSha256": "0bc64340d94926bac3928256198c04d554b3490196314b88e3e665537051132a",
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
   "highlights": [
-    "Editor de fórmulas: Cancelar e Insertar visibles con el teclado matemático",
-    "El teclado matemático se cierra al salir del editor"
+    "Agenda: semana plegada en el teléfono, leyenda del calendario y «Deshacer» al completar",
+    "Apuntes: todas las herramientas a la vista en la PC y botón «+» de fotos y voz en el teléfono",
+    "Vista de hoja: Enter en la última línea pasa a la página siguiente"
   ]
 }
