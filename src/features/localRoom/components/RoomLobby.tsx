@@ -180,14 +180,15 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
   const disabled = !profileReady || busy !== null;
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-3 px-4 pb-6 pt-3 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-5 lg:pt-5">
+    <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-3 px-4 pb-6 pt-3 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-5 lg:pt-5">
+      {/* grid-cols-1 (minmax(0,1fr)): la columna no crece con el contenido y nada se sale por la derecha */}
       {/* Columna de identidad (PC: izquierda) */}
       <div className="space-y-3">
         <section className={`${CARD_SURFACE_CLASS} flex items-center gap-3 p-3`} aria-label="Cómo te verán en la sala">
           <RoomAvatar name={displayName} color={profile.color} photo={photo} size="lg" />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-base font-bold text-[var(--color-md-on-surface)]">{displayName}</span>
-            <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">
+            <span className="block text-xs leading-snug text-[var(--color-md-on-surface-variant)]">
               {hasProfileName ? (photo ? 'Tu nombre y foto de Mi perfil' : 'Tu nombre de Mi perfil') : 'Ponle tu nombre en Mi perfil'}
             </span>
           </span>

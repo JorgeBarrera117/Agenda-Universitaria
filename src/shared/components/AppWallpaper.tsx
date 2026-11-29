@@ -79,7 +79,16 @@ export function getCustomWallpaperDataUrl(): string | null {
  * - Se adapta en 0ms al color del tema (`var(--color-md-primary)`) y al modo Claro/Oscuro.
  * - Soporta patrones vectoriales o foto personalizada con opacidad, escala y desenfoque configurables.
  */
-export const AppWallpaper: React.FC = () => {
+interface AppWallpaperProps {
+  /**
+   * Copia del fondo dentro de una pantalla superpuesta (p. ej. Sala Local): va con z-index negativo
+   * (encima del fondo de esa pantalla y debajo de su contenido) y no toca las variables del cristal
+   * esmerilado, que gestiona la capa principal de App.
+   */
+  secondary?: boolean;
+}
+
+export const AppWallpaper: React.FC<AppWallpaperProps> = ({ secondary = false }) => {
   const { settings } = useAppSettings();
   const [customImage, setCustomImage] = useState<string | null>(() => getCustomWallpaperDataUrl());
 
@@ -124,7 +133,7 @@ export const AppWallpaper: React.FC = () => {
       opacity,
     };
   }, [patternData, style, scale, opacity]);
-  useFrostedPatternVars(frost);
+  useFrostedPatternVars(secondary ? null : frost);
 
   if (style === 'none') return null;
 
@@ -136,7 +145,7 @@ export const AppWallpaper: React.FC = () => {
     return (
       <div
         aria-hidden="true"
-        className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none"
+        className={`fixed inset-0 pointer-events-none ${secondary ? '-z-10' : 'z-0'} overflow-hidden select-none`}
         style={WALLPAPER_LAYER_STYLE}
       >
         <div
@@ -176,7 +185,7 @@ export const AppWallpaper: React.FC = () => {
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none"
+      className={`fixed inset-0 pointer-events-none ${secondary ? '-z-10' : 'z-0'} overflow-hidden select-none`}
       style={WALLPAPER_LAYER_STYLE}
     >
       {/* Resplandor ambiental suave del tema en las esquinas */}

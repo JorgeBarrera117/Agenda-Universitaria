@@ -3,6 +3,7 @@ import { roomContactRepository } from '../repositories/roomContactRepository';
 import { Hourglass, LoaderCircle, LogOut, Radio, UsersRound } from 'lucide-react';
 import { Modal } from '../../../shared/components/Modal';
 import { PageHeader } from '../../../shared/components/PageHeader';
+import { AppWallpaper } from '../../../shared/components/AppWallpaper';
 import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
 import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import type { IncomingSharedFile } from '../../../shared/hooks/useIncomingSharedFile';
@@ -67,6 +68,18 @@ export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, s
     else setRoomScreenOpen(false);
   }, [activeChat]);
   useBackButton(back, BACK_PRIORITY.SETTINGS);
+
+  // La página de abajo no se desplaza mientras la sala ocupa la pantalla: así su barra de
+  // desplazamiento no queda visible a la derecha ni le quita ancho a la sala. Va en <html> (no en
+  // <body>) para no cruzarse con el bloqueo que hacen los diálogos que se abren dentro de la sala.
+  useEffect(() => {
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = 'hidden';
+    return () => {
+      root.style.overflow = previous;
+    };
+  }, []);
 
   // Al salir de la sala activa se cierran las hojas abiertas (ajuste durante el render, sin efecto)
   const [lastPhase, setLastPhase] = useState(session.phase);
@@ -140,6 +153,9 @@ export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, s
       aria-modal="true"
       aria-label="Sala de Intercambio Local"
     >
+      {/* El papel tapiz elegido también aquí (la pantalla tapa el de la app) */}
+      <AppWallpaper secondary />
+
       {/* Cabecera: la misma cápsula que Ajustes y los formularios (volver · título y subtítulo · acciones) */}
       <PageHeader
         title={title}
