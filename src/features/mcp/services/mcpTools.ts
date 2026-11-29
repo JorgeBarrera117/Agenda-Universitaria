@@ -1,6 +1,7 @@
 import { agendaRepository } from '../../agenda/repositories/agendaRepository';
 import { AGENDA_TYPE_LABEL, type AgendaEvent } from '../../agenda/types';
-import { addDaysToKey, holidayOn, isDateKey, longDayLabel, relativeDayLabel, scheduleWeekday, toDateKey } from '../../agenda/utils/agendaDates';
+import { addDaysToKey, holidayOn, longDayLabel, relativeDayLabel, scheduleWeekday, toDateKey } from '../../agenda/utils/agendaDates';
+import { fold, optionalInteger, optionalString, requiredString, resolveDay, type ToolArgs } from './mcpArgs';
 import { noteRepository } from '../../notes/repositories/noteRepository';
 import type { Note } from '../../notes/types';
 import { professorRepository } from '../../professors/repositories/professorRepository';
@@ -27,48 +28,9 @@ import {
  * modelo los entienda. Los errores se lanzan con un mensaje para el asistente.
  */
 
-type ToolArgs = Record<string, unknown>;
-
 const MAX_NOTE_CHARS = 20_000;
 const MAX_SEARCH_RESULTS = 20;
 const SNIPPET_RADIUS = 140;
-
-/** Minúsculas y sin tildes, para comparar «Cálculo» con «calculo». */
-const fold = (text: string): string => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-
-function optionalString(args: ToolArgs, key: string): string | undefined {
-  const value = args[key];
-  if (value === undefined || value === null || value === '') return undefined;
-  if (typeof value !== 'string') throw new Error(`«${key}» debe ser un texto.`);
-  return value.trim();
-}
-
-function requiredString(args: ToolArgs, key: string): string {
-  const value = optionalString(args, key);
-  if (!value) throw new Error(`Falta «${key}».`);
-  return value;
-}
-
-function optionalInteger(args: ToolArgs, key: string, min: number, max: number): number | undefined {
-  const value = args[key];
-  if (value === undefined || value === null) return undefined;
-  if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) {
-    throw new Error(`«${key}» debe ser un número entero entre ${min} y ${max}.`);
-  }
-  return value;
-}
-
-/** «hoy», «mañana», «pasado mañana» o AAAA-MM-DD → clave de día. */
-function resolveDay(input: string | undefined, todayKey: string): string {
-  if (!input) return todayKey;
-  const word = fold(input);
-  if (word === 'hoy') return todayKey;
-  if (word === 'manana') return addDaysToKey(todayKey, 1);
-  if (word === 'pasado manana') return addDaysToKey(todayKey, 2);
-  if (word === 'ayer') return addDaysToKey(todayKey, -1);
-  if (isDateKey(input)) return input;
-  throw new Error('La fecha debe ser «hoy», «mañana», «pasado mañana» o AAAA-MM-DD.');
-}
 
 function byId<T extends { id: string }>(items: readonly T[]): Map<string, T> {
   return new Map(items.map((item) => [item.id, item]));
@@ -131,6 +93,7 @@ async function clasesDelDia(args: ToolArgs): Promise<McpDayClasses> {
 function agendaItem(event: AgendaEvent, todayKey: string, subjectsById: Map<string, Subject>): McpAgendaItem {
   const checklist = event.checklist ?? [];
   return {
+    id: event.id,
     tipo: AGENDA_TYPE_LABEL[event.type],
     titulo: event.title,
     fecha: event.date,

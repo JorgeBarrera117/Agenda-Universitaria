@@ -74,6 +74,8 @@ export type ElectronRoomClientEvent =
 export interface ElectronMcpStatus {
   /** El estudiante activó la opción (se recuerda entre aperturas). */
   enabled: boolean;
+  /** Además permitió cambios (crear y editar), cada uno con su aprobación en la ventana. */
+  writeEnabled: boolean;
   /** El punto de acceso local está abierto ahora. */
   active: boolean;
   config: { command: string; args: string[]; env: Record<string, string> };
@@ -84,6 +86,8 @@ export interface ElectronMcpRequest {
   id: string;
   tool: string;
   args: Record<string, unknown>;
+  /** El proceso principal ya comprobó el permiso de cambios para esta herramienta de escritura. */
+  allowWrite?: boolean;
 }
 
 export type ElectronMcpResponse = { id: string; ok: true; result: unknown } | { id: string; ok: false; error: string };
@@ -132,9 +136,12 @@ export interface ElectronAPI {
   onRoomOpen: (callback: (payload: { chat: string | null }) => void) => () => void;
   mcpGetStatus: () => Promise<ElectronMcpStatus>;
   mcpSetEnabled: (enabled: boolean) => Promise<ElectronMcpStatus>;
+  mcpSetWriteEnabled: (enabled: boolean) => Promise<ElectronMcpStatus>;
   mcpRespond: (response: ElectronMcpResponse) => Promise<void>;
   /** Devuelve la función para dejar de escuchar. */
   onMcpRequest: (callback: (request: ElectronMcpRequest) => void) => () => void;
+  /** Devuelve la función para dejar de escuchar. */
+  onMcpCancel: (callback: (payload: { id: string }) => void) => () => void;
 }
 
 declare global {

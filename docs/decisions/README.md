@@ -36,4 +36,4 @@ añádelo a la tabla de abajo.
 | [012](adr/ADR_012_Modo_Estudio_y_Agenda_con_Series_y_Subtareas.md) | Modo estudio (Pomodoro), series y subtareas en la agenda | Completado |
 | [013](adr/ADR_013_Sala_de_Intercambio_Local.md) | Sala de Intercambio Local (anfitrión en estrella, SSE, cifrado con PIN) | Completado |
 | [014](adr/ADR_014_Autoguardado_de_Apuntes_y_Editor_Ampliado.md) | Autoguardado de apuntes y editor ampliado (cinta, A4, APA, fórmulas) | Implementado |
-| [015](adr/ADR_015_Servidor_MCP_de_Solo_Lectura_en_Escritorio.md) | Servidor MCP de solo lectura en escritorio (asistentes de IA) | Prototipo |
+| [015](adr/ADR_015_Servidor_MCP_de_Solo_Lectura_en_Escritorio.md) | Servidor MCP en escritorio: lectura y cambios con aprobación del estudiante | Prototipo |

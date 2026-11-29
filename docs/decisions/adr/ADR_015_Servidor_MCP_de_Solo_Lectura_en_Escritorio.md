@@ -1,18 +1,20 @@
 ---
-title: "ADR 015: Servidor MCP de solo lectura en la versión de escritorio"
+title: "ADR 015: Servidor MCP en la versión de escritorio (lectura y cambios con aprobación)"
 date_created: 2026-11-29
 date_modified: 2026-11-29
 type: permanente
 status: prototipo
-tags: [programacion, adr, arquitectura, electron, mcp, ia, ipc, seguridad, offline-first]
+tags: [programacion, adr, arquitectura, electron, mcp, ia, ipc, seguridad, offline-first, human-in-the-loop]
 project: "Agenda Universitaria"
 madurez: 🌱 semilla
 ---
 
-# ADR 015: Servidor MCP de solo lectura en la versión de escritorio
+# ADR 015: Servidor MCP en la versión de escritorio
 
 ## Estado
-Prototipo (2026-11-29). Solo Windows (Electron), desactivado por defecto, cinco herramientas de lectura.
+Prototipo (2026-11-29). Solo Windows (Electron), desactivado por defecto.
+- **Fase 1, lectura** (versión de prueba privada 1.7.11.11.1): cinco herramientas. El autor la probó con sus datos reales: protocolo, lectura y el puente dentro de `app.asar`, todo correcto.
+- **Fase 2, cambios con aprobación** (§6): cuatro herramientas para crear y editar, detrás de un segundo permiso y con la aprobación del estudiante para cada cambio. Sin borrado.
 
 ---
 
@@ -63,7 +65,7 @@ El SDK oficial (`@modelcontextprotocol/sdk`) habría que empaquetarlo con un bun
 
 Son mensajes JSON-RPC 2.0, uno por línea, en stdout. **stdout es solo para el protocolo**: los registros van a stderr. Se aceptan las versiones `2025-06-18`, `2025-03-26` y `2024-11-05` (se responde con la que pida el cliente si es una de ellas).
 
-### 4. Herramientas del prototipo (solo lectura)
+### 4. Herramientas de lectura (fase 1)
 | Herramienta | Qué devuelve |
 |---|---|
 | `listar_materias` | Materias en curso con código, créditos, aula y docente. |
@@ -80,13 +82,63 @@ Las fechas se calculan en la hora local del equipo, igual que en la app.
 - **Token aleatorio** (32 bytes) en `Authorization: Bearer`, comparado en tiempo constante. Se renueva cada vez que se abre el punto de acceso.
 - **El token y el puerto** se guardan en `mcp-endpoint.json`, dentro de la carpeta de datos de la app (privada del usuario de Windows). El archivo se borra al desactivar la opción o cerrar la app.
 - **Contra *DNS rebinding*:** se exige la cabecera `Host` `127.0.0.1:<puerto>` o `localhost:<puerto>`. Además, una página web no puede enviar `Authorization` a otro origen sin *preflight* CORS, y el servidor no responde `OPTIONS`.
-- **Solo lectura y lista cerrada:** la ventana solo ejecuta las cinco herramientas conocidas y valida sus argumentos. No hay nada para escribir ni borrar.
+- **Lista cerrada:** la ventana solo ejecuta las herramientas conocidas y valida sus argumentos. Las de lectura no cambian nada; las de escritura (§6) necesitan un segundo permiso y la aprobación del estudiante, y ninguna borra.
 - **Límites:** cuerpo de hasta 64 KB, respuesta en 15 s como máximo y apuntes recortados a 20 000 caracteres.
+
+### 6. Fase 2: cambios con aprobación del estudiante (*human-in-the-loop*)
+
+Dejar que una IA cambie datos que solo existen en el dispositivo exige que **ningún cambio se guarde
+sin una decisión explícita del estudiante**. Un modelo puede equivocarse, malinterpretar una fecha o
+recibir instrucciones inyectadas en un texto que leyó.
+
+**Herramientas (sin borrado):**
+
+| Herramienta | Qué hace | Anotación MCP |
+|---|---|---|
+| `crear_evento` | Tarea, examen o recordatorio con fecha, hora, materia, lugar (exámenes), notas y aviso | `destructiveHint: false` |
+| `editar_evento` | Cambia título, fecha, hora, materia, lugar o notas (por id; `""` quita un campo) | `destructiveHint: true`, `idempotentHint: true` |
+| `marcar_tarea_hecha` | Hecha o de nuevo pendiente | `idempotentHint: true` |
+| `crear_apunte` | Título, materia, etiquetas y contenido en Markdown sencillo | `destructiveHint: false` |
+
+**Tres barreras:**
+1. **Permiso aparte:** «Permitir que el asistente haga cambios» (Ajustes → General), apagado por defecto e independiente del de lectura. El **proceso principal** rechaza la escritura sin ese permiso antes de que llegue a la ventana; la ventana lo vuelve a exigir (`allowWrite`).
+2. **Validación estricta** (`features/mcp/services/mcpArgs.ts`): tipos, longitudes, fechas y horas válidas, y la materia resuelta por nombre o código. Se rechazan los campos desconocidos y los errores nombran las opciones válidas, para que el asistente se corrija solo.
+3. **Aprobación en la ventana:** cada petición se convierte en una **propuesta** (`mcpWriteTools.ts`) que no guarda nada.
+   - `McpApprovalHost` la muestra con «antes → después» al editar, **Aprobar / Rechazar** y una cuenta atrás.
+   - Solo «Aprobar» llama a `apply()`, que guarda con los **repositorios**. Cerrar el diálogo o dejar pasar 120 s equivale a rechazar.
+
+**Después de aprobar:** un aviso con **Deshacer**. `apply()` devuelve su inversa:
+- crear → borrar lo recién creado;
+- editar → restaurar los valores anteriores;
+- marcar → el estado contrario.
+
+**Tiempos y cancelación:**
+- Las herramientas de escritura esperan hasta 150 s en el proceso principal (las de lectura, 15 s).
+- Mientras el estudiante decide, el puente envía `notifications/progress` cada 10 s si el cliente dio un `progressToken`, para que el cliente no corte la llamada.
+- Si el cliente cancela (`notifications/cancelled`), el puente cierra la conexión. El servidor local lo detecta (`AbortSignal`) y el proceso principal retira la pregunta de la ventana (`mcp-cancel`). Como pide MCP, no se responde a una petición cancelada.
+
+**Avisos:** si la ventana no está a la vista, el proceso principal muestra una notificación de Windows
+(«El asistente de IA quiere hacer un cambio») y hace parpadear el icono, sin robar el foco. Si está en
+la bandeja y no hay permiso de notificaciones, muestra la ventana.
+
+**Contenido de apuntes:** el Markdown se convierte a HTML con un conversor propio mínimo (títulos,
+viñetas, listas numeradas, negrita, cursiva y párrafos), con el texto escapado, y después pasa por
+`sanitizeNoteHtml` (DOMPurify), igual que cualquier apunte que llega de fuera (ADR 004).
+
+**Pruebas** (app de desarrollo con perfil temporal y un arnés que habla con el puente y pulsa los
+botones por CDP):
+- permiso apagado y validación de materia y campos;
+- crear → Aprobar → Deshacer;
+- editar → Rechazar sin cambios, y editar → Aprobar;
+- marcar como hecha;
+- cancelación del cliente (diálogo cerrado y sin respuesta);
+- apunte con `<script>` neutralizado.
 
 ## Consecuencias
 
 **A favor**
 - El estudiante consulta su agenda en lenguaje natural sin que la app dependa de internet ni guarde claves.
+- Puede pedirle al asistente que anote tareas, cambie fechas o pase un resumen a un apunte, sin perder el control: cada cambio lo decide él, y se puede deshacer.
 - Reutiliza el patrón ya probado en Sala Local (el proceso principal reenvía, la lógica vive en TypeScript) y los repositorios existentes.
 - No añade dependencias ni peso al paquete.
 
@@ -95,9 +147,12 @@ Las fechas se calculan en la hora local del equipo, igual que en la app.
 - La app tiene que estar abierta (aunque sea oculta en la bandeja) para responder.
 - Si se reinstala la app en otra carpeta, hay que volver a copiar la configuración en Claude Desktop.
 - Lo que lee el asistente sale del equipo hacia el proveedor de IA que haya elegido el estudiante.
+- Cada cambio exige pasar por la ventana de la agenda: es más lento que un guardado directo, a propósito.
+- «Deshacer» solo está disponible unos segundos (el aviso); después, el cambio se corrige a mano en la app.
 
-## Siguientes pasos (si el prototipo convence)
-- Herramientas de escritura con confirmación en la app (por ejemplo «crear tarea»): el puente pediría permiso y la ventana mostraría un aviso para aprobarla.
+## Siguientes pasos
+- Probar la fase 2 en Claude Desktop con la versión instalada (siguiente versión de prueba privada).
+- Si convence: clases del horario y materias (tienen más reglas: cruces de horario y docentes vinculados) y, con cuidado, borrar con doble confirmación.
 - Recursos MCP (por ejemplo el horario semanal como documento) además de herramientas.
 
 ## Relacionado

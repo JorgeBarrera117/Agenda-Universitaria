@@ -50,11 +50,18 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Asistentes de IA (MCP, solo lectura): la ventana responde las herramientas con sus repositorios
   mcpGetStatus: () => ipcRenderer.invoke('mcp-get-status'),
   mcpSetEnabled: (enabled) => ipcRenderer.invoke('mcp-set-enabled', enabled),
+  mcpSetWriteEnabled: (enabled) => ipcRenderer.invoke('mcp-set-write-enabled', enabled),
   mcpRespond: (response) => ipcRenderer.invoke('mcp-respond', response),
   onMcpRequest: (callback) => {
     const listener = (_event, request) => callback(request);
     ipcRenderer.on('mcp-request', listener);
     return () => ipcRenderer.removeListener('mcp-request', listener);
+  },
+  /** El asistente abandonó la llamada o se agotó el tiempo: cerrar la pregunta de aprobación. */
+  onMcpCancel: (callback) => {
+    const listener = (_event, payload) => callback(payload);
+    ipcRenderer.on('mcp-cancel', listener);
+    return () => ipcRenderer.removeListener('mcp-cancel', listener);
   },
   // Actualizaciones: descarga verificada del instalador y su ejecución (la app se cierra y vuelve a abrir)
   downloadUpdate: (options) => ipcRenderer.invoke('download-update', options),

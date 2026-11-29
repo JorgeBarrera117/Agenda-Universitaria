@@ -59,6 +59,7 @@ const loadProfessorsView = () => import('./features/professors/components/Profes
 import type { NotesIntent, NotesRequest } from './features/notes/types/notesRequest';
 import { readOpenNote } from './features/notes/utils/openNoteMemory';
 import { startMcpBridge } from './features/mcp/services/mcpBridgeService';
+import { McpApprovalHost } from './features/mcp/components/McpApprovalHost';
 
 /** Una sola revisión por arranque del apunte que quedó abierto (ver el efecto en App). */
 let openNoteResumeChecked = false;
@@ -651,6 +652,9 @@ export function App() {
           />
         </Suspense>
       )}
+
+      {/* Asistentes de IA (solo Windows): pregunta de aprobación para cada cambio que pidan */}
+      {window.electronAPI?.onMcpRequest && <McpApprovalHost />}
 
       {appLock.locked && <AppLockScreen onUnlock={appLock.unlock} />}
 

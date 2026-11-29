@@ -138,7 +138,7 @@ export const GeneralSettings: React.FC = () => {
       {desktop?.mcpGetStatus && mcp && (
         <SettingsBlock
           title="Asistentes de IA"
-          description="Permite que un asistente como Claude Desktop consulte tu horario, tu agenda y tus apuntes. Solo puede leer: no cambia ni borra nada."
+          description="Permite que un asistente como Claude Desktop consulte tu horario, tu agenda y tus apuntes. Solo lee, salvo que permitas cambios (cada uno con tu aprobación)."
           icon={<Bot className="h-4 w-4" />}
         >
           <div className="flex items-center justify-between gap-3">
@@ -165,6 +165,15 @@ export const GeneralSettings: React.FC = () => {
                 {mcpCopied ? 'Copiado' : 'Copiar configuración para Claude Desktop'}
               </button>
               {!mcp.active && <p className="text-xs font-semibold text-[#BA1A1A] dark:text-[#FFB4AB]">No se pudo abrir la conexión. Desactívala y vuelve a activarla.</p>}
+              <div className="flex items-center justify-between gap-3 border-t border-[var(--color-md-outline-variant)]/60 pt-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-[var(--color-md-on-surface)]">Permitir que el asistente haga cambios</p>
+                  <p className="text-11px text-[var(--color-md-on-surface-variant)]">
+                    Crear y editar eventos de la agenda, marcar tareas y crear apuntes. Cada cambio te pedirá aprobación aquí; nunca borra nada.
+                  </p>
+                </div>
+                <M3Switch checked={mcp.writeEnabled} onChange={(enabled) => void desktop.mcpSetWriteEnabled(enabled).then(setMcp)} label="Permitir que el asistente haga cambios" />
+              </div>
             </div>
           )}
         </SettingsBlock>

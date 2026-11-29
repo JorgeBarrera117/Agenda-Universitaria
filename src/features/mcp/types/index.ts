@@ -36,6 +36,8 @@ export interface McpDayClasses {
 }
 
 export interface McpAgendaItem {
+  /** Para editar_evento y marcar_tarea_hecha. */
+  id: string;
   tipo: string;
   titulo: string;
   fecha: string;
@@ -76,4 +78,39 @@ export interface McpNoteContent {
   contenido: string;
   /** El contenido se recortó al máximo permitido. */
   recortado: boolean;
+}
+
+/** Herramientas que cambian datos: requieren el permiso de cambios y la aprobación del estudiante. */
+export const MCP_WRITE_TOOL_NAMES = ['crear_evento', 'editar_evento', 'marcar_tarea_hecha', 'crear_apunte'] as const;
+export type McpWriteToolName = (typeof MCP_WRITE_TOOL_NAMES)[number];
+
+/** Una línea de la pregunta de aprobación («Fecha: lunes 30 de noviembre», con su valor anterior al editar). */
+export interface McpChangeDetail {
+  etiqueta: string;
+  valor: string;
+  antes?: string;
+}
+
+/** Lo que recibe el asistente cuando el estudiante aprueba. */
+export interface McpChangeResult {
+  hecho: true;
+  accion: string;
+  id: string;
+  resumen: string;
+}
+
+export interface McpChangeOutcome {
+  result: McpChangeResult;
+  /** Aviso en la app tras guardar, con «Deshacer». */
+  aviso: string;
+  undo: () => Promise<void>;
+}
+
+/** Cambio validado y listo, a la espera de que el estudiante lo apruebe. */
+export interface McpChangeProposal {
+  tool: McpWriteToolName;
+  titulo: string;
+  detalles: McpChangeDetail[];
+  nota?: string;
+  apply: () => Promise<McpChangeOutcome>;
 }

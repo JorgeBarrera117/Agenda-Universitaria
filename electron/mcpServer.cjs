@@ -35,8 +35,9 @@ function tokenMatches(header, token) {
 }
 
 /**
- * Abre el punto de acceso. `onCall(tool, args)` debe devolver una promesa con el resultado (o
- * rechazarse con un Error cuyo mensaje se le muestra al asistente).
+ * Abre el punto de acceso. `onCall(tool, args, signal)` debe devolver una promesa con el resultado (o
+ * rechazarse con un Error cuyo mensaje se le muestra al asistente). `signal` se aborta si el puente
+ * cierra la conexión antes de la respuesta (el asistente canceló o se agotó su tiempo).
  * @returns {Promise<{ port: number, token: string, stop: () => void }>}
  */
 function createMcpEndpoint(onCall) {
@@ -49,6 +50,12 @@ function createMcpEndpoint(onCall) {
       if (req.method !== 'POST' || req.url !== '/mcp/v1/call') return sendJson(res, 404, { ok: false, error: 'No encontrado' });
       if (!tokenMatches(req.headers.authorization, token)) return sendJson(res, 401, { ok: false, error: 'Token inválido' });
       if (!String(req.headers['content-type'] || '').startsWith('application/json')) return sendJson(res, 415, { ok: false, error: 'Se espera JSON' });
+
+      // Conexión cerrada sin respuesta: la llamada ya no le interesa a nadie (p. ej. una aprobación pendiente)
+      const controller = new AbortController();
+      res.on('close', () => {
+        if (!res.writableEnded) controller.abort();
+      });
 
       let size = 0;
       const chunks = [];
@@ -70,11 +77,12 @@ function createMcpEndpoint(onCall) {
           return sendJson(res, 400, { ok: false, error: 'JSON inválido' });
         }
         if (!request || typeof request.tool !== 'string') return sendJson(res, 400, { ok: false, error: 'Falta la herramienta' });
+        if (controller.signal.aborted) return;
         try {
-          const result = await onCall(request.tool, request.args && typeof request.args === 'object' ? request.args : {});
-          sendJson(res, 200, { ok: true, result });
+          const result = await onCall(request.tool, request.args && typeof request.args === 'object' ? request.args : {}, controller.signal);
+          if (!res.writableEnded && !res.destroyed) sendJson(res, 200, { ok: true, result });
         } catch (err) {
-          sendJson(res, 200, { ok: false, error: err instanceof Error ? err.message : String(err) });
+          if (!res.writableEnded && !res.destroyed) sendJson(res, 200, { ok: false, error: err instanceof Error ? err.message : String(err) });
         }
       });
     });

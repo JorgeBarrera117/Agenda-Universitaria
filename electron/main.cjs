@@ -404,24 +404,73 @@ ipcMain.handle('room-notify', (_event, o) => {
  * ---------------------------------------------------------------------------------------------- */
 const { createMcpEndpoint } = require('./mcpServer.cjs');
 const MCP_REQUEST_TIMEOUT_MS = 15000;
+/**
+ * Herramientas que cambian datos. Necesitan un segundo permiso («Permitir que el asistente haga
+ * cambios») y la aprobación del estudiante en la ventana, por eso esperan más (2,5 min).
+ */
+const MCP_WRITE_TOOLS = new Set(['crear_evento', 'editar_evento', 'marcar_tarea_hecha', 'crear_apunte']);
+const MCP_WRITE_TIMEOUT_MS = 150000;
+const MCP_WRITE_LABELS = {
+  crear_evento: 'crear un evento en tu agenda',
+  editar_evento: 'editar un evento de tu agenda',
+  marcar_tarea_hecha: 'marcar una tarea',
+  crear_apunte: 'crear un apunte',
+};
 const mcpEndpointFile = () => path.join(app.getPath('userData'), 'mcp-endpoint.json');
 let mcpEndpoint = null;
 let mcpRequestSeq = 0;
 const mcpPending = new Map();
 
-function mcpCall(tool, args) {
+/** Un cambio espera aprobación: si la ventana no está a la vista, se avisa (sin robar el foco). */
+function notifyMcpApproval(tool) {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  const inView = mainWindow.isVisible() && !mainWindow.isMinimized() && mainWindow.isFocused();
+  if (inView) return;
+  if (mainWindow.isVisible()) mainWindow.flashFrame(true);
+  if (Notification.isSupported() && readPermissions().notifications === 'granted') {
+    const toast = new Notification({
+      title: 'El asistente de IA quiere hacer un cambio',
+      body: `Pide ${MCP_WRITE_LABELS[tool] || 'cambiar tu agenda'}. Abre la agenda para aprobarlo o rechazarlo.`,
+      icon: appIcon(256),
+    });
+    toast.on('click', showMainWindow);
+    toast.show();
+  } else if (!mainWindow.isVisible()) {
+    // En la bandeja y sin permiso de avisos: la única forma de que se vea la pregunta
+    showMainWindow();
+  }
+}
+
+function mcpCall(tool, args, signal) {
   return new Promise((resolve, reject) => {
+    const isWrite = MCP_WRITE_TOOLS.has(tool);
+    // Segunda barrera (la ventana también lo comprueba): sin el permiso de cambios, ni siquiera se pregunta
+    if (isWrite && readPermissions().mcpWrite !== 'enabled') {
+      reject(new Error('Los cambios desde asistentes de IA están desactivados. Actívalos en Agenda Universitaria → Ajustes → General → «Permitir que el asistente haga cambios».'));
+      return;
+    }
     if (!mainWindow || mainWindow.isDestroyed() || mainWindow.webContents.isLoading()) {
       reject(new Error('Agenda Universitaria se está abriendo. Inténtalo de nuevo en unos segundos.'));
       return;
     }
     const id = String(++mcpRequestSeq);
-    const timer = setTimeout(() => {
+    const cancel = (message) => {
+      const pending = mcpPending.get(id);
+      if (!pending) return;
       mcpPending.delete(id);
-      reject(new Error('Agenda Universitaria no respondió a tiempo.'));
-    }, MCP_REQUEST_TIMEOUT_MS);
+      clearTimeout(pending.timer);
+      // Cierra la pregunta de aprobación si sigue abierta
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('mcp-cancel', { id });
+      reject(new Error(message));
+    };
+    const timer = setTimeout(
+      () => cancel(isWrite ? 'No se aprobó el cambio a tiempo.' : 'Agenda Universitaria no respondió a tiempo.'),
+      isWrite ? MCP_WRITE_TIMEOUT_MS : MCP_REQUEST_TIMEOUT_MS
+    );
     mcpPending.set(id, { resolve, reject, timer });
-    mainWindow.webContents.send('mcp-request', { id, tool, args });
+    if (signal) signal.addEventListener('abort', () => cancel('El asistente canceló la petición.'), { once: true });
+    mainWindow.webContents.send('mcp-request', { id, tool, args, allowWrite: isWrite });
+    if (isWrite) notifyMcpApproval(tool);
   });
 }
 
@@ -463,6 +512,7 @@ function stopMcpEndpoint() {
 function mcpStatus() {
   return {
     enabled: readPermissions().mcp === 'enabled',
+    writeEnabled: readPermissions().mcpWrite === 'enabled',
     active: Boolean(mcpEndpoint),
     config: {
       command: process.execPath,
@@ -473,6 +523,10 @@ function mcpStatus() {
 }
 
 ipcMain.handle('mcp-get-status', () => mcpStatus());
+ipcMain.handle('mcp-set-write-enabled', (_event, enabled) => {
+  savePermission('mcpWrite', enabled === true ? 'enabled' : 'disabled');
+  return mcpStatus();
+});
 ipcMain.handle('mcp-set-enabled', async (_event, enabled) => {
   savePermission('mcp', enabled === true ? 'enabled' : 'disabled');
   if (enabled === true) await startMcpEndpoint();

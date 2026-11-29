@@ -98,7 +98,7 @@ feature/
 | `transfer` | Pasar todos los datos entre teléfono y PC con un QR | `hostTransferService.ts`, `phoneTransferClient.ts`, `transferCrypto.ts` |
 | `security` | Bloqueo de la app con PIN o huella | `useAppLock.ts`, `appLockService.ts`, `biometricService.ts` |
 | `settings` | Ajustes: tema y paletas, papel tapiz, perfil, respaldos, notificaciones, actualizaciones, asistentes de IA | `SettingsView.tsx`, `useAppSettings.ts`, `GeneralSettings.tsx`, `BackupSection.tsx`, `UpdateSettings.tsx` |
-| `mcp` | Herramientas de solo lectura para asistentes de IA (solo Windows, ver §6.3) | `mcpTools.ts`, `mcpBridgeService.ts` |
+| `mcp` | Asistentes de IA (solo Windows, ver §6.3): herramientas de lectura y de cambios con aprobación | `mcpTools.ts` (lectura), `mcpWriteTools.ts` (propuestas de cambio), `mcpArgs.ts` (validación), `mcpApprovalStore.ts` + `McpApprovalHost.tsx` (aprobar, rechazar, deshacer), `mcpBridgeService.ts` |
 
 **Navegación:** cuatro pestañas principales (Horario, Agenda, Materias, Biblioteca) más Estudio; la
 configuración vive en `src/shared/navigation/sections.ts`. Las pestañas no se desmontan al cambiar
@@ -169,7 +169,7 @@ Todas las fechas de agenda son claves locales `AAAA-MM-DD` (`toDateKey`/`fromDat
 
 Canales IPC (`ipcMain.handle`): `sync-reminders`, `show-notification`, `open-notification-settings`,
 `save-backup-file`, `transfer-start/stop`, `room-host-*`, `room-client-*`, `room-notify`,
-`mcp-get-status`, `mcp-set-enabled`, `mcp-respond`, `get/set-launch-at-login`, `download-update`,
+`mcp-get-status`, `mcp-set-enabled`, `mcp-set-write-enabled`, `mcp-respond`, `get/set-launch-at-login`, `download-update`,
 `install-update`, `open-document`. Al añadir uno: `main.cjs` + `preload.cjs` + `src/electron.d.ts`.
 
 Seguridad: `contextIsolation: true`, `nodeIntegration: false`, CSP en `index.html`
@@ -192,7 +192,9 @@ Variantes (`android/app/build.gradle`): `github` (actualizador propio, permiso d
 
 ### 6.3 Asistentes de IA (MCP, solo Windows)
 `Claude Desktop → mcpBridge.cjs (stdio) → mcpServer.cjs (127.0.0.1 + token) → IPC → features/mcp`.
-Desactivado por defecto. Guía de usuario: [`docs/mcp-asistentes-ia.md`](../mcp-asistentes-ia.md).
+Desactivado por defecto. Los cambios (crear o editar eventos, marcar tareas, crear apuntes) necesitan un segundo permiso
+(`mcpWrite` en `desktop-permissions.json`) y la aprobación del estudiante en la ventana; el proceso principal avisa
+con `mcp-request` y retira la pregunta con `mcp-cancel`. Guía de usuario: [`docs/mcp-asistentes-ia.md`](../mcp-asistentes-ia.md).
 
 ---
 
