@@ -869,7 +869,65 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     };
   }, [formatScroller]);
 
+  // Teclado en la barra (patrón «toolbar» de WAI-ARIA): una sola parada de Tab para todas las
+  // herramientas y las flechas para moverse entre ellas. Los botones vienen de muchos sitios (grupos,
+  // menús, fotos y voz), así que el tabindex se reparte sobre el DOM tras cada render: solo la última
+  // herramienta enfocada (o la primera) queda en 0. Los menús abiertos no entran en el recorrido.
+  const formatToolbarRef = useRef<HTMLDivElement>(null);
+  const rovingLabelRef = useRef<string | null>(null);
+  const rovingItems = useCallback((): HTMLButtonElement[] => {
+    const root = formatToolbarRef.current;
+    if (!root) return [];
+    return [...root.querySelectorAll<HTMLButtonElement>('button')].filter(
+      (button) => !button.disabled && button.offsetParent !== null && !menuRef.current?.contains(button) && !button.closest('[role="menu"]')
+    );
+  }, []);
+  const applyRoving = useCallback(() => {
+    const items = rovingItems();
+    const current = Math.max(0, items.findIndex((button) => button.getAttribute('aria-label') === rovingLabelRef.current));
+    items.forEach((button, index) => {
+      button.tabIndex = index === current ? 0 : -1;
+    });
+  }, [rovingItems]);
+  useEffect(() => {
+    applyRoving();
+  });
+
   if (!editor) return null;
+
+  /** ←/→ e Inicio/Fin entre las herramientas de la barra. */
+  const handleToolbarKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    const target = event.target as HTMLElement;
+    if (menuRef.current?.contains(target) || target.closest('[role="menu"]')) return;
+    const items = rovingItems();
+    const index = items.indexOf(target as HTMLButtonElement);
+    if (index < 0) return;
+    event.preventDefault();
+    const nextIndex =
+      event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length;
+    const next = items[nextIndex];
+    rovingLabelRef.current = next.getAttribute('aria-label');
+    applyRoving();
+    next.focus();
+  };
+  const handleToolbarFocus = (event: React.FocusEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement;
+    if (!(target instanceof HTMLButtonElement) || !rovingItems().includes(target)) return;
+    rovingLabelRef.current = target.getAttribute('aria-label');
+    applyRoving();
+  };
+
+  /** Pestañas de la barra: ←/→ e Inicio/Fin cambian de apartado (con una sola parada de Tab). */
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const count = visibleSections.length;
+    const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + count) % count;
+    chooseSection(visibleSections[nextIndex].id);
+    const tabs = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    tabs?.[nextIndex]?.focus();
+  };
 
   /**
    * Tras insertar una imagen TipTap la deja seleccionada (NodeSelection): lo siguiente que se escriba
@@ -1521,7 +1579,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         <>
         {/* Apartados, como las pestañas de Word en el teléfono */}
         <div role="tablist" aria-label="Apartados de herramientas" className="mx-auto flex max-w-3xl lg:max-w-[1280px] items-center gap-1 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {visibleSections.map((item) => {
+          {visibleSections.map((item, index) => {
             const selected = activeSection === item.id;
             return (
               <button
@@ -1529,6 +1587,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 type="button"
                 role="tab"
                 aria-selected={selected}
+                tabIndex={selected ? 0 : -1}
+                onKeyDown={(event) => handleTabKeyDown(event, index)}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => chooseSection(item.id)}
                 className={`h-7 shrink-0 rounded-full px-3 text-xs font-bold transition-colors duration-150 ${
@@ -1544,7 +1604,13 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             );
           })}
         </div>
-        <div role="toolbar" aria-label={`Herramientas: ${TOOLBAR_SECTIONS.find((item) => item.id === activeSection)?.label ?? ''}`} className="relative mx-auto flex max-w-3xl items-center gap-2 py-0.5 lg:max-w-[1280px]">
+        <div
+          ref={formatToolbarRef}
+          role="toolbar"
+          aria-orientation="horizontal"
+          onKeyDown={handleToolbarKeyDown}
+          onFocus={handleToolbarFocus}
+          aria-label={`Herramientas: ${TOOLBAR_SECTIONS.find((item) => item.id === activeSection)?.label ?? ''}`} className="relative mx-auto flex max-w-3xl items-center gap-2 py-0.5 lg:max-w-[1280px]">
           {/* Tipo de bloque: texto normal, títulos 1 a 3, cita y bloque de código */}
           {openMenu === 'block' && (
             <div ref={menuRef} role="menu" aria-label="Tipo de bloque" className={`${TOOLBAR_MENU_CLASS} left-0 w-56 p-1.5`}>
