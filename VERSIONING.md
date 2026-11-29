@@ -1,73 +1,52 @@
-# 🏷️ Política de Versionamiento Multiplataforma (Versioning Policy)
+# Política de versiones
 
-Este documento define la estrategia y el protocolo formal de versiones para **Agenda Universitaria**, garantizando coherencia absoluta entre los tres entornos de distribución: **Web PWA**, **Android (Capacitor APK)** y **Windows Desktop (Electron .exe)**.
+Una sola versión para las tres plataformas (Web, Android y Windows). Estado actual: **1.7.11.11**
+(`versionCode` 171117).
 
----
+## Esquema
 
-## 📐 1. Esquema de Versionamiento
+`MAYOR.MENOR.PARCHE.N` — por ejemplo `1.7.11.11`.
 
-El proyecto implementa una adaptación de **Semantic Versioning 2.0 (SemVer)** orientada a la ingeniería multiplataforma:
+| Parte | Cuándo sube |
+|---|---|
+| MAYOR (`1`) | Cambio de arquitectura o de formato de datos incompatible (no ha ocurrido) |
+| MENOR (`7`) | Etapa grande del producto |
+| PARCHE (`11`) | Bloque de funciones (p. ej. 1.7.11 = Sala Local, editor ampliado, MCP) |
+| N (`11`) | Cada versión publicada dentro del bloque |
 
-$$\text{Versión} = \text{MAJOR} . \text{MINOR} . \text{PATCH} [ . \text{SUBPATCH} ]$$
+**Versiones de prueba privadas:** un quinto número (`1.7.11.11.1`, `.2`…). Se publican como borrador
+en GitHub y no se anuncian en `public/version.json`.
 
-* **MAJOR (1.x.x):** Cambios de arquitectura mayores o rediseños de paradigmas globales de almacenamiento / interfaz.
-* **MINOR (x.7.x):** Nuevas funcionalidades completas (ej. Módulo de Archivos y Documentos, Motor de Paletas Material You, Soporte Desktop).
-* **PATCH (x.x.9):** Ajustes de módulos, integraciones de hardware y optimizaciones de ergonomía.
-* **SUBPATCH (x.x.x.12):** Correcciones críticas de estabilización, resolución de condiciones de carrera y compatibilidad con pantallas y sistemas operativos específicos.
+La comparación de versiones está en `src/shared/utils/version.ts` (`compareVersions`, número por número y con cualquier cantidad de partes: `1.7.11.11.1` es mayor que `1.7.11.11`).
 
----
+## `versionCode` de Android
 
-## 🔄 2. Matriz de Sincronización entre Plataformas
+Entero que **solo crece**: cada APK publicado (también los de prueba) usa el anterior **+ 1**. No hay
+fórmula: 1.7.11.10 → 171116, 1.7.11.11 → 171117. Android rechaza instalar un `versionCode` menor o igual
+al instalado, así que **nunca se reutiliza ni se baja**.
 
-Cada versión publicada se sincroniza en los siguientes 3 archivos del repositorio:
+## Dónde se escribe
 
-| Plataforma / Componente | Archivo de Configuración | Claves Involucradas | Ejemplo en v1.7.9.12 |
-| :--- | :--- | :--- | :--- |
-| **Global / UI** | `src/shared/constants/appInfo.ts` | `APP_INFO.version` | `'1.7.9.12'` |
-| **Android (APK)** | `android/app/build.gradle` | `versionName`<br>`versionCode` | `"1.7.9.12"`<br>`17912` |
-| **Windows Desktop** | `package.json` | `version`<br>`build.nsis.artifactName` | `"1.7.12"` *(SemVer 3-part)*<br>`"${productName}-Setup-v1.7.9.12.${ext}"` |
+| Archivo | Campo |
+|---|---|
+| `src/shared/constants/appInfo.ts` | `version` (la que muestra y compara la app) |
+| `android/app/build.gradle` | `versionCode` y `versionName` |
+| `package.json` | `version`, `build.buildVersion`, `build.nsis.artifactName`, `build.portable.artifactName` |
+| `src/shared/constants/changelog.ts` | Entrada de la versión (Novedades) |
+| `public/version.json` | `latestVersion` y enlaces — **solo después** de publicar la Release |
 
-### Fórmula para el `versionCode` de Android
-Google Play y el empaquetador de Android exigen un entero monotónicamente creciente para el `versionCode`. La fórmula utilizada es:
+Los `artifactName` se escriben a mano (`Agenda-Universitaria-Setup-v1.7.11.11.${ext}`) porque
+electron-builder deforma las versiones de cuatro números.
 
-$$\text{versionCode} = (\text{MAJOR} \times 10000) + (\text{MINOR} \times 1000) + (\text{PATCH} \times 10) + \text{SUBPATCH}$$
+El procedimiento completo, con comprobaciones, está en [docs/release-process.md](docs/release-process.md).
 
-*Ejemplo para v1.7.9.12:*
-$$(1 \times 10000) + (7 \times 1000) + (9 \times 10) + 12 = 10000 + 7000 + 900 + 12 = \mathbf{17912}$$
+## Historia
 
----
+- **1.0 – 1.5:** base offline-first (Dexie), materias, docentes, horario, editor inicial, PWA.
+- **1.6:** ergonomía móvil, respaldos en Android (SAF), navegación agrupada.
+- **1.7.0 – 1.7.9:** Material Design 3, paletas Material You, documentos, versión de Windows (Electron).
+- **1.7.10:** widgets, Google Play preparado (variantes), transferencia por QR, accesibilidad, Agenda, modo estudio.
+- **1.7.11:** Sala de Intercambio Local, editor de apuntes tipo Word (A4, APA, fórmulas), auditorías de accesibilidad, servidor MCP (prototipo).
 
-## 🛠️ 3. Protocolo para Publicar una Nueva Versión (Release Checklist)
-
-Cuando se implemente una nueva versión, sigue este orden estricto de pasos:
-
-1. **Actualizar el identificador global:**
-   Modifica `APP_INFO.version` en `src/shared/constants/appInfo.ts`.
-2. **Actualizar el paquete de Android:**
-   Modifica `versionCode` y `versionName` en `android/app/build.gradle`.
-3. **Actualizar el paquete de Windows Desktop:**
-   Modifica `version` (3 números) y `build.nsis.artifactName` en `package.json`.
-4. **Verificar compilación limpia de la Web:**
-   Ejecuta `npm run build`.
-5. **Generar los binarios de producción:**
-   - **Windows:** `npm run electron:build` -> Verifica el instalador en `release/`.
-   - **Android:** `npx cap sync android` y luego `.\android\gradlew.bat assembleDebug -p android`.
-6. **Registrar en el CHANGELOG:**
-   Añade la sección correspondiente en `CHANGELOG.md` siguiendo el estándar de Conventional Commits.
-7. **Crear el commit y tag de Git:**
-   ```bash
-   git add -A
-   git commit -m "chore(release): bump version to v1.7.9.13"
-   git tag -a v1.7.9.13 -m "Release v1.7.9.13"
-   ```
-
----
-
-## 📊 4. Etapas Históricas del Proyecto
-
-* **Fase 1: Fundación y Persistencia Offline (v1.0.0 – v1.5.5):**
-  Arquitectura Feature-First, Dexie.js (IndexedDB), esquemas relacionales de asignaturas, docentes y bloques de horario, editor TipTap inicial y PWA manifest.
-* **Fase 2: Ergonomía Móvil y Rendimiento (v1.6.0 – v1.6.9):**
-  Prevención de sobrecalentamiento por gestión de memoria gráfica, SAF en Android para respaldos, pantallas dedicadas full-screen y navegación agrupada inspirada en Telegram.
-* **Fase 3: Material Design 3, Documentos y Desktop (v1.7.0 – v1.7.9.12):**
-  Adopción de Google Material Web (M3), motor de paletas dinámicas Material You, módulo de Archivos y Documentos vinculados, soporte para pantallas 1366x768 y versión nativa de escritorio para Windows con Electron.
+El detalle de cada versión está en la app (Ajustes → Acerca de → Novedades), en
+`src/shared/constants/changelog.ts` y en [GitHub Releases](https://github.com/JorgeBarrera117/Agenda-Universitaria/releases).

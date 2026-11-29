@@ -5,6 +5,756 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 
 ---
 
+> **Fuente del historial:** cada versión se escribe primero en `src/shared/constants/changelog.ts`
+> (Novedades dentro de la app y notas de GitHub Releases). Las secciones de la 1.7.11.11 a la 1.7.10.39
+> se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
+> Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
+
+## [1.7.11.11] - 2026-11-29
+
+**Agenda, apuntes y Sala Local más cómodos**
+
+- **Mejora:** Agenda: en el teléfono el calendario se pliega a la semana actual, así lo vencido y lo de hoy se ven sin desplazarte. Tócalo para ver el mes completo.
+- **Nuevo:** Agenda: leyenda bajo el calendario (pendiente, vencida, hecha y día libre) y días libres con su propio color.
+- **Nuevo:** Agenda: «Deshacer» en el aviso al marcar una tarea como hecha.
+- **Mejora:** Agenda: en la PC la lista ocupa todo el ancho, sin media fila vacía.
+- **Mejora:** Apuntes: en la PC la barra de herramientas muestra todas las herramientas a la vez.
+- **Mejora:** Apuntes: en el teléfono, fotos y notas de voz van en un botón «+» y queda más espacio para el formato.
+- **Mejora:** Apuntes: el título ya no se ve dos veces; sube a la barra superior al desplazarte.
+- **Corrección:** Apuntes: en la vista de hoja, Enter en la última línea pasa a la página siguiente en vez de quedarse en el margen inferior.
+- **Mejora:** Sala Local: usa tu papel tapiz, ocupa toda la pantalla y tiene la misma barra superior que el resto de la app.
+- **Mejora:** Teclado: el foco se ve claramente en toda la app; el calendario y la barra del editor se recorren con las flechas.
+- **Corrección:** Agenda: si falta el título al guardar, el aviso aparece junto al campo.
+
+---
+
+## [1.7.11.10] - 2026-11-28
+
+**Editor de fórmulas más cómodo en el teléfono**
+
+- **Corrección:** Con el teclado matemático abierto, los botones Cancelar e Insertar del editor de fórmulas ya se ven.
+- **Mejora:** Al cerrar el editor de fórmulas, el teclado matemático también se cierra.
+
+---
+
+## [1.7.11.9] - 2026-11-28
+
+**Fórmulas matemáticas en los apuntes**
+
+- **Nuevo:** Inserta fórmulas matemáticas (Insertar → √): se ven dibujadas y se editan ahí mismo, con plantillas de fracciones, potencias, raíces, integrales, límites y más.
+- **Nuevo:** En el teléfono, el editor de fórmulas trae un teclado matemático con números, fracciones, exponentes y letras griegas.
+- **Nuevo:** Las fórmulas se ven en el modo lectura y salen al imprimir, en Word y en Markdown.
+- **Mejora:** Barra del editor ordenada por uso y con íconos más claros, como las tijeras del salto de página.
+- **Mejora:** En la Sala Local apareces con tu nombre y foto de Mi perfil; Editar solo cambia el color.
+- **Mejora:** Se quitaron los avisos de secciones movidas en Materias y Biblioteca.
+- **Corrección:** Si un apunte abierto se borra, el autoguardado lo vuelve a crear con lo que escribiste.
+
+---
+
+## [1.7.11.8] - 2026-11-28
+
+**Normas APA y mayúsculas en los apuntes**
+
+- **Nuevo:** Apartado APA en el editor: formato APA 7 por apunte (Times New Roman 12, doble espacio, sangría y márgenes de 2,54 cm), también al imprimir y en Word con número de página.
+- **Nuevo:** Portada de estudiante APA y sección Referencias con sangría francesa, ordenada de la A a la Z.
+- **Nuevo:** Generador de referencias APA (libro, artículo o página web) con la cita en el texto, como (Pérez et al., 2021).
+- **Nuevo:** Botón Aa para cambiar a MAYÚSCULAS, minúsculas, Tipo oración o Cada Palabra En Mayúscula, sin perder el formato.
+- **Corrección:** Al escribir con el teclado abierto, el cursor ya no se esconde bajo el encabezado.
+
+---
+
+## [1.7.11.7] - 2026-11-28
+
+**Apuntes con autoguardado y estilo Word**
+
+- **Nuevo:** Los apuntes se guardan solos mientras escribes. Si el teléfono cierra la app en segundo plano, al volver se abre el apunte donde lo dejaste.
+- **Nuevo:** Vista de hoja: el apunte se ve en hojas A4 reales, como en Word, con saltos de página automáticos. En la PC se abre así; en el teléfono, en vista normal.
+- **Nuevo:** Barra del editor por apartados (Inicio, Insertar, Tabla, Vista y Archivo): fuente, tamaño, alineación, sangría, subíndice, superíndice, color y más.
+- **Nuevo:** Inserta tablas con sombreado, enlaces, símbolos (π, ±, √…), saltos de página y fechas desde un calendario.
+- **Nuevo:** Exporta tus apuntes a Word o Markdown, e imprímelos o guárdalos como PDF.
+- **Mejora:** Pasar datos por QR abre directo las opciones de enviar o recibir, sin pasar por la Sala Local.
+- **Mejora:** En la PC: selectores centrados, Nueva Clase y Compartir con su color, y el historial de materias junto a las estadísticas.
+- **Corrección:** En el navegador del teléfono, la barra del editor ya se ve encima del teclado.
+
+---
+
+## [1.7.11.6] - 2026-11-23
+
+**Acerca de la agenda, más clara**
+
+- **Mejora:** Acerca de la agenda: arriba, en una sola tarjeta, la versión, Buscar actualizaciones y si tu app está al día.
+- **Mejora:** Novedades de la versión más compactas: las 3 principales y el resto en Ver todas las novedades.
+- **Mejora:** El mensaje para ti se abre con Leer mensaje completo, y la autoría y la privacidad van en un pie breve.
+
+---
+
+## [1.7.11.5] - 2026-11-23
+
+**Sala de Intercambio Local**
+
+- **Nuevo:** Sala Local: comparte horarios, materias, contactos docentes, apuntes y archivos con compañeros cercanos, sin internet. Se entra con un código QR o con la dirección y el PIN.
+- **Nuevo:** Funciona por wifi, con el punto de acceso de un teléfono o, entre teléfonos Android, por Bluetooth (Salas cercanas), sin red.
+- **Nuevo:** Guardar en mi agenda sin duplicados: combina, actualiza o guarda como nuevo lo que recibes.
+- **Nuevo:** Chats privados 1 a 1 y archivos pesados (hasta 300 MB) con barra de progreso, velocidad y opción de cancelar.
+- **Nuevo:** El anfitrión decide: sala de espera, bloquear la entrada, solo lectura, texto, chats privados, retirar a alguien y cerrar la sala para todos.
+- **Nuevo:** Compañeros guardados: tu foto de Mi perfil en la sala, la etiqueta Compañero y entrada sin espera para tus compañeros.
+- **Nuevo:** La sala sigue conectada en segundo plano y con la pantalla bloqueada, con avisos de mensajes y del cierre de la sala.
+- **Mejora:** Los selectores Materias | Profesores y Apuntes | Archivos usan el color de cada sección y un fondo sólido.
+
+---
+
+## [1.7.11.4] - 2026-11-22
+
+**La app se ve mejor en la PC**
+
+- **Mejora:** En la PC las pantallas ya no se estiran: Ajustes, Estudio, Materias, Biblioteca y el editor de apuntes usan un ancho cómodo.
+- **Mejora:** Horario en la PC: Próximos en tu agenda va junto al resumen del día.
+- **Nuevo:** En la PC también flotan, al bajar, los selectores Materias | Profesores y Apuntes | Archivos y el botón Compartir del Horario.
+- **Corrección:** Los botones flotantes ya no desaparecen al desplazarse.
+- **Corrección:** En la PC el botón de agregar queda alineado con los demás botones flotantes.
+
+---
+
+## [1.7.11.3] - 2026-11-22
+
+**Tomar apunte directo y la notificación en vivo de vuelta**
+
+- **Mejora:** Tomar apunte abre directo el editor con la materia ya elegida (Horario y Materias).
+- **Mejora:** La notificación del Estudio vuelve a mostrarse en vivo en la barra de estado, con el ícono de la app y el cronómetro del Estudio.
+- **Corrección:** Los títulos de las listas (como Lunes · 1 clase) se leen sobre cualquier foto de fondo.
+- **Corrección:** La casilla de las tareas en la Agenda queda alineada con su menú.
+
+---
+
+## [1.7.11.2] - 2026-11-22
+
+**Pantallas más claras en toda la app**
+
+- **Nuevo:** La notificación del Estudio muestra el tiempo en grande, la fase, una barra de avance y el botón Saltar; cada cambio de fase avisa en la misma tarjeta.
+- **Nuevo:** Horario: vista Semana con columnas que se deslizan en el celular, y la vista se elige sola (Día en el celular, Semana en la PC).
+- **Nuevo:** Las clases virtuales con enlace tienen el botón Unirse a Zoom, Meet o Teams.
+- **Nuevo:** Estudio: botón de sonidos en el temporizador y desglose de tu semana día por día.
+- **Nuevo:** Materias: botón para compartir el plan completo.
+- **Mejora:** Agenda: el día elegido se ve en un solo bloque, un solo botón para agregar y el aviso de pendientes lleva directo a lo vencido.
+- **Mejora:** Tarjetas más limpias: los datos se ven como texto y solo los botones parecen botones.
+- **Mejora:** Los botones flotantes se apartan al bajar por las listas para no tapar las tarjetas.
+- **Mejora:** Mejor lectura en modo Cristal y sobre foto de fondo en Ajustes y en las pestañas principales.
+- **Mejora:** Desde Próximos en tu agenda puedes marcar una tarea como hecha.
+
+---
+
+## [1.7.11.1] - 2026-11-22
+
+**Sonidos para cada fase del Estudio**
+
+- **Nuevo:** Cinco sonidos nuevos para el Estudio (Pulso digital, Campana zen, Marimba cálida, Chime de cristal y Alarma clásica suave), cada uno con la fase para la que es ideal.
+- **Nuevo:** Un sonido propio para cada fase: al empezar, fin de enfoque, fin de descanso corto y fin de descanso largo (cierre de ciclo).
+- **Mejora:** El Estudio toma el color de tu tema cuando no eliges materia, también en la notificación.
+- **Mejora:** La notificación del Estudio muestra un reloj de arena (y una taza en la pausa), como un temporizador.
+- **Mejora:** Elegir un sonido es más claro: botón de escuchar más grande, el tono elegido bien marcado y el origen como texto.
+
+---
+
+## [1.7.11.0] - 2026-11-22
+
+**Nueva pestaña Estudio**
+
+- **Nuevo:** Pestaña Estudio (Pomodoro): sesiones de concentración con pausas, perfiles Clásico 25/5/15, Inicio rápido y Deep Work o tus propios tiempos, y cuánto estudiaste cada semana por materia.
+- **Nuevo:** En Android, el Estudio se ve en vivo en las notificaciones con la cuenta regresiva y los botones Pausar y Detener, aunque cierres la app.
+- **Nuevo:** Pausas con aviso y sonido: «¡Hora de una pausa!», cuánto falta para volver y tu ciclo de sesiones. Puedes elegir si las pausas y las sesiones empiezan solas.
+- **Nuevo:** Sonidos por sección: Horario, Agenda y Estudio (al empezar, en la pausa y al volver) suenan distinto. Ajústalos en Ajustes → Notificaciones → Sonidos.
+- **Nuevo:** Agenda: tareas y exámenes que se repiten cada semana, subtareas que marcas desde la ficha y avisos de repaso antes de cada examen.
+- **Mejora:** Finalizar semestre también limpia de la agenda lo que ya pasó y las tareas hechas.
+- **Mejora:** Los apuntes y «Vincular documento» siguen el mismo diseño que las demás fichas y formularios.
+
+---
+
+## [1.7.10.99] - 2026-11-22
+
+**Botones flotantes con color propio**
+
+- **Mejora:** Cada área tiene su color en los botones flotantes (Materias, Profesores, Apuntes y Archivos), sin importar el tema elegido: se ven sobre cualquier fondo.
+- **Mejora:** En el teléfono, Compartir del Horario ahora flota debajo del botón de agregar; al tocarlo abre una hoja con Compartir horario, Importar horario y Pasar datos con otro dispositivo.
+
+---
+
+## [1.7.10.98] - 2026-11-22
+
+**Fichas y formularios renovados**
+
+- **Mejora:** Las fichas de materia, catedrático, archivo y evento de la agenda se ven igual: arriba su tarjeta con color y las acciones más usadas (Apuntes, Contacto, Abrir, Marcar como hecha), y debajo sus datos.
+- **Nuevo:** Los formularios muestran una vista previa en vivo; toca el ícono de la vista previa para elegir color e ícono.
+- **Nuevo:** Teléfono del docente con selector de país: el código se pone solo y WhatsApp y Telegram siempre funcionan.
+- **Nuevo:** Nuevos íconos de docente: personas de distintos tipos (asesor, tutor, coordinador, conferencista…).
+- **Mejora:** Eliminar un archivo ahora pide confirmación, y «Cambiar de materia» te devuelve a donde estabas.
+- **Mejora:** En PC, el día elegido de la agenda aparece junto al calendario.
+- **Mejora:** Botones flotantes y «Mostrar hechas y pasadas» más visibles sobre cualquier fondo, y el botón de agregar con un ícono propio en cada apartado.
+
+---
+
+## [1.7.10.97] - 2026-11-21
+
+**Tu agenda, más completa**
+
+- **Nuevo:** Ficha de cada evento de la agenda: estado, fecha, hora, lugar, materia, aviso y notas, con Editar, Marcar como hecha, Compartir y Eliminar.
+- **Mejora:** Lo que ya pasó y las tareas hechas ya no desaparecen: están en «Hechas y pasadas» y cada tarjeta dice si está Hecha, Vencida o Ya pasó.
+- **Mejora:** En PC, al elegir un día su panel aparece a la derecha del calendario y la lista.
+- **Mejora:** En Horario, «Próximos en tu agenda» ahora va debajo del horario.
+- **Nuevo:** Horario de asesoría de los profesores: elige los días y las horas con el reloj y se escribe solo.
+
+---
+
+## [1.7.10.96] - 2026-11-21
+
+**Calendario y reloj con tu estilo**
+
+- **Mejora:** Elegir fecha y hora ahora usa un calendario y un reloj de Material 3 con los colores de tu tema, iguales en el teléfono y en la PC.
+- **Mejora:** En el reloj eliges la hora y luego los minutos tocando o deslizando, o escríbelos con el teclado. Respeta el formato de 12 o 24 horas de Ajustes.
+
+---
+
+## [1.7.10.95] - 2026-11-21
+
+**Avisos que sí llegan**
+
+- **Corrección:** En Android 14 o más nuevo los avisos (de clases y de la agenda) no se programaban. Ahora llegan sin tener que activar nada en Ajustes del teléfono.
+- **Corrección:** El botón de agregar vuelve a su lugar de siempre en Horario y Agenda; solo sube en Materias y Biblioteca para dejar sitio a sus botones.
+- **Mejora:** Los títulos de la Agenda (Vencidas, Hoy, Mañana…) se leen mejor con cualquier tema y papel tapiz.
+
+---
+
+## [1.7.10.94] - 2026-11-21
+
+**Tus clases desde la Agenda**
+
+- **Mejora:** Al elegir un día en la Agenda, cada clase muestra el ícono de su materia y al tocarla se abre su ficha.
+- **Mejora:** El botón para salir del día ahora dice «Cerrar».
+
+---
+
+## [1.7.10.93] - 2026-11-21
+
+**Cambia de sección con un toque**
+
+- **Mejora:** En el teléfono, Materias | Profesores y Apuntes | Archivos ahora son botones flotantes debajo del botón de agregar: el elegido muestra su nombre y el otro solo su ícono.
+- **Mejora:** Si mueves el botón de agregar, esos botones lo siguen. En PC el selector sigue arriba.
+
+---
+
+## [1.7.10.92] - 2026-11-21
+
+**Nueva pestaña Agenda**
+
+- **Nuevo:** Agenda: anota tareas, exámenes, recordatorios y días libres, con calendario del mes y avisos a la hora, 1 hora, 1 día o 2 días antes.
+- **Nuevo:** Los días libres (feriados, vacaciones) silencian los avisos de tus clases.
+- **Nuevo:** En Horario, «Próximos en tu agenda» te muestra lo urgente y te lleva a ese día.
+- **Mejora:** Barra de 4 pestañas: Horario, Agenda, Materias (con Profesores) y Biblioteca (Apuntes y Archivos). Se cambia con el selector de arriba.
+- **Mejora:** Las copias de seguridad y el paso de datos por QR incluyen la agenda.
+
+---
+
+## [1.7.10.91] - 2026-11-21
+
+**Horario semanal con tu estilo**
+
+- **Corrección:** En la vista Semana del horario (la de PC), las tarjetas ahora tienen el color de cada materia, la sombra de Elevada y el mismo diseño que el resto de la app.
+
+---
+
+## [1.7.10.90] - 2026-11-21
+
+**Contactos y tarjetas con tu color**
+
+- **Nuevo:** Contacto del profesor: elige llamar, abrir WhatsApp o Telegram, guardarlo en tus contactos o enviarlo a otra app.
+- **Mejora:** Las tarjetas de Horario, Materias y Profesores toman el color que elegiste, en una variante clara en modo claro y una profunda en modo oscuro.
+- **Mejora:** Con el acabado Elevada, todas las tarjetas (también las de Ajustes) se ven de verdad elevadas.
+- **Mejora:** Apuntes y Archivos siguen ahora tu paleta y tu acabado de tarjetas, igual que el resto de la app.
+
+---
+
+## [1.7.10.89] - 2026-11-21
+
+**Cristal sin tirones**
+
+- **Mejora:** El acabado Cristal ahora va igual de fluido que el sólido en teléfonos y tabletas, con el mismo aspecto esmerilado.
+- **Mejora:** La barra de búsqueda flota sola al bajar, sin la franja de fondo de lado a lado.
+
+---
+
+## [1.7.10.88] - 2026-11-21
+
+**Más fluida en todos lados**
+
+- **Mejora:** Desplazarte y cambiar de sección es más rápido, sobre todo en teléfonos: la app ya no redibuja todo al moverte por la pantalla.
+- **Mejora:** En Android se quitaron los desenfoques pesados que frenaban el scroll, sin cambiar el aspecto general.
+- **Mejora:** En teléfonos con poca memoria (3 GB o menos) el Modo Ultra Fluidez se activa solo. Puedes apagarlo en Ajustes cuando quieras.
+
+---
+
+## [1.7.10.87] - 2026-11-21
+
+**Tu perfil, más a mano**
+
+- **Mejora:** Toca tu foto en la barra superior para ir directo a Mi perfil.
+- **Mejora:** En Mi perfil, el botón Guardar está arriba y, si sales con cambios sin guardar, la app te pregunta antes.
+
+---
+
+## [1.7.10.86] - 2026-11-16
+
+**Tu estilo, a tu manera**
+
+- **Mejora:** Crea tu paleta: tus colores se usan exactos, ahora puedes elegir también el color del texto, y hay vista previa arriba y un botón para restablecer.
+- **Mejora:** Los acabados de tarjeta (Elevada, Cristal y Con borde) ahora se distinguen claramente y tienen vista previa.
+- **Mejora:** La intensidad del papel tapiz llega al 100 % y tiene atajos: Sutil, Medio, Intenso y Máximo.
+
+---
+
+## [1.7.10.85] - 2026-11-16
+
+**De teléfono a teléfono**
+
+- **Nuevo:** Pasa tus datos de un teléfono a otro con un código QR: en el inicio, Compartir → Pasar datos con otro dispositivo. Funciona por wifi o con el punto de acceso de uno de los teléfonos, sin internet.
+- **Mejora:** Se pasa todo, incluida la sección Archivos, cifrado y con un código que sirve una sola vez.
+
+---
+
+## [1.7.10.84] - 2026-11-16
+
+**Tus archivos también viajan**
+
+- **Mejora:** Al pasar datos entre el teléfono y la PC ahora también se pasa la sección Archivos (PDF, documentos y enlaces de cada materia).
+- **Mejora:** En el inicio, el menú de tres puntos ahora es el botón «Compartir», y los ⋮ de las tarjetas se ven como botones.
+
+---
+
+## [1.7.10.83] - 2026-11-16
+
+**20 fondos y fiestas de fin de año**
+
+- **Nuevo:** 15 papeles tapiz nuevos (Cuaderno, Matemáticas, Química, Panal, Olas, Espacio, Circuito y más), ordenados por categorías en Ajustes → Apariencia y tema.
+- **Nuevo:** Navidad (1–30 de diciembre): fondo navideño, nieve, gorrito en tu foto y cuenta atrás para Navidad.
+- **Nuevo:** Año Nuevo (31 de diciembre – 31 de enero): fuegos artificiales, chispas de fogata y un fondo con el año viejo, las 12 uvas y el reloj.
+- **Mejora:** Pasar datos entre el teléfono y la PC ahora también está en el menú ⋮ del inicio.
+
+---
+
+## [1.7.10.82] - 2026-11-16
+
+**Más fácil de leer y de tocar**
+
+- **Nuevo:** Ajustes → General → Tamaño del texto: elige Pequeño, Normal, Grande o Muy grande y las letras de toda la app cambian al instante.
+- **Mejora:** Los botones de las ventanas (Cancelar, Guardar, Eliminar…) y las opciones del menú ⋮ son más grandes y fáciles de tocar; «Cancelar» ahora tiene contorno.
+- **Mejora:** La clase en curso se resalta con el color de tu tema (sin el borde verde brillante) y muestra cuánto falta para que termine.
+
+---
+
+## [1.7.10.81] - 2026-11-15
+
+**Pasa tus datos entre el teléfono y la PC**
+
+- **Nuevo:** Pasa tus materias, horario y apuntes entre el teléfono y la computadora por tu wifi: la app de Windows muestra un código QR y el teléfono lo escanea. Sin cables ni internet.
+- **Nuevo:** Los datos viajan cifrados y el código sirve una sola vez. Antes de reemplazar nada, el dispositivo que recibe te muestra lo que llega y te pide confirmar.
+
+---
+
+## [1.7.10.80] - 2026-11-15
+
+**Ajustes más completos y bloqueo con PIN**
+
+- **Nuevo:** Bloqueo de la app con PIN (y huella en Android), con un código de recuperación por si lo olvidas.
+- **Nuevo:** Ajustes → General: elige ver las horas en formato de 12 o de 24 horas. «Iniciar con Windows» ahora está aquí.
+- **Nuevo:** Resumen del día: un aviso a la hora que elijas con las clases que tienes hoy.
+- **Mejora:** Elige con cuánta anticipación te avisa cada clase: 5, 10, 15, 30 minutos o 1 hora.
+- **Nuevo:** Copia de seguridad automática cada semana (teléfono y Windows) y un recordatorio si llevas tiempo sin hacer una.
+
+---
+
+## [1.7.10.79] - 2026-11-15
+
+**Tu próxima clase, con su ícono**
+
+- **Mejora:** En el horario, «Próxima clase» y «En curso» muestran el ícono y el color de la materia.
+- **Mejora:** En los avisos de clase del teléfono, arriba va el ícono de la agenda y al lado del texto el ícono de la materia en su color.
+
+---
+
+## [1.7.10.78] - 2026-11-15
+
+**Íconos de tus materias**
+
+- **Mejora:** Los avisos de clase muestran el ícono y el color de la materia, en el teléfono y en la computadora.
+- **Mejora:** Los widgets muestran el ícono de cada materia junto a sus clases y apuntes.
+- **Corrección:** El widget de horario por día solo muestra los días que usas (Ajustes → Días visibles y los días con clases).
+
+---
+
+## [1.7.10.77] - 2026-11-15
+
+**Un mensaje para ti**
+
+- **Nuevo:** En Ajustes → Acerca de la agenda hay un mensaje de ánimo para ti: no te rindas, siempre hay una razón para seguir adelante.
+
+---
+
+## [1.7.10.76] - 2026-11-15
+
+**Borra clases desde la ficha**
+
+- **Nuevo:** Elimina una clase del horario desde el menú ⋮ de la ficha de la materia o con «Eliminar esta clase» al editarla.
+- **Mejora:** Antes de borrar, la app te dice exactamente qué clase se quita (materia, día y horas).
+
+---
+
+## [1.7.10.75] - 2026-11-15
+
+**Edita desde la ficha de la materia**
+
+- **Nuevo:** En la ficha de una materia, toca una clase del horario para editarla o usa «+» para agregar clases con la materia, el docente y el aula ya elegidos.
+- **Mejora:** Cada tarjeta de la ficha lleva a su propia edición: un lápiz para los datos de la asignatura y «Asignar catedrático» si aún no tiene.
+- **Corrección:** En el teléfono, los selectores vuelven a mostrar el nombre de la materia o del docente elegido.
+
+---
+
+## [1.7.10.74] - 2026-11-15
+
+**Horario más rápido de armar**
+
+- **Nuevo:** Al crear una clase puedes marcar todos los días en que la tienes, con el mismo horario o uno distinto para cada día.
+- **Mejora:** Las tarjetas de la vista semanal muestran el ícono de cada materia y su nombre completo.
+
+---
+
+## [1.7.10.73] - 2026-11-15
+
+**Horario semanal renovado**
+
+- **Corrección:** El horario respeta los «Días visibles» de Ajustes: con «Lun - Sáb» ya no aparece el domingo, y si hoy queda fuera se abre el siguiente día.
+- **Mejora:** Las tarjetas de la vista semanal tienen un diseño más claro: color de la materia, hora, aula y docente con iconos, y «En curso» en la clase actual.
+
+---
+
+## [1.7.10.72] - 2026-11-15
+
+**Actualizaciones en PC**
+
+- **Corrección:** En la computadora, «Descargar y actualizar» ya instala la nueva versión: antes la agenda se cerraba y no se actualizaba.
+- **Mejora:** Al actualizar en la computadora se ve el asistente con el progreso de la instalación, y al pulsar «Terminar» la agenda se abre actualizada.
+
+---
+
+## [1.7.10.71] - 2026-11-15
+
+**Audios y fotos en el texto**
+
+- **Nuevo:** Las notas de voz ahora van dentro del texto del apunte, donde estaba el cursor, y se escuchan ahí mismo.
+- **Nuevo:** Mueve fotos y notas de voz a cualquier parte del apunte: tócalas, elige «Mover» y toca el sitio nuevo.
+- **Nuevo:** Cambia el tamaño de las fotos arrastrando su esquina y ponlas a un lado con el texto alrededor.
+- **Nuevo:** Edita tus fotos como en WhatsApp: recorta, gira, dibuja y escribe encima.
+- **Mejora:** En PC y en la web, el cursor muestra la mano sobre todo lo que se puede tocar.
+
+---
+
+## [1.7.10.70] - 2026-11-15
+
+**Apuntes personales**
+
+- **Nuevo:** Ahora puedes crear apuntes personales que no pertenecen a ninguna materia: elige «Personal» en el selector del apunte.
+- **Nuevo:** En Apuntes, la pastilla «Personal» junto a «Todos» reúne tus ideas, pendientes y notas sin materia.
+- **Mejora:** Al crear un apunte con una materia o «Personal» abiertos, ya viene elegida esa clasificación.
+
+---
+
+## [1.7.10.69] - 2026-11-14
+
+**Fotos HEIC, sin problema**
+
+- **Nuevo:** Ya puedes usar fotos HEIC/HEIF (el formato de iPhone y de muchos Samsung) en tu foto de perfil, en los apuntes y en el papel tapiz. Se convierten en tu teléfono, sin internet.
+
+---
+
+## [1.7.10.68] - 2026-11-14
+
+**Tu perfil, a tu estilo**
+
+- **Mejora:** En Ajustes, la tarjeta «Mi perfil» invita a personalizarlo: tócala para cambiar tu foto, nombre, carrera y meta.
+- **Nuevo:** Al elegir tu foto de perfil puedes moverla y acercarla para encuadrar solo la parte que quieres, como en WhatsApp.
+
+---
+
+## [1.7.10.67] - 2026-11-14
+
+**Ves lo que escribes**
+
+- **Corrección:** Al escribir o editar un apunte largo, el cursor ya no queda escondido detrás de la barra de formato ni del teclado: el texto sube solo para que veas lo que escribes.
+
+---
+
+## [1.7.10.66] - 2026-11-14
+
+**Listas de tareas en tus apuntes**
+
+- **Nuevo:** Crea listas de tareas con casillas en tus apuntes (botón «Lista de tareas» de la barra). Al marcar una casilla se tacha todo el texto de esa tarea.
+- **Mejora:** Puedes marcar y desmarcar tareas también desde el modo lectura, sin entrar al editor.
+
+---
+
+## [1.7.10.65] - 2026-11-14
+
+**Resaltador de colores**
+
+- **Nuevo:** Resalta texto en tus apuntes con 7 colores: amarillo, verde, celeste, rosa, naranja, morado y rojo. Está junto a negrita, cursiva y subrayado.
+- **Mejora:** Los resaltados se leen bien en modo claro y oscuro, y la app recuerda el último color que usaste.
+
+---
+
+## [1.7.10.64] - 2026-11-14
+
+**Barra de apuntes más práctica**
+
+- **Mejora:** Cámara, galería y micrófono quedan siempre a la vista en la barra del editor; el formato se ordena por uso (negrita, cursiva y listas primero).
+- **Corrección:** Los avisos como «Nota de voz guardada en el apunte» ya se ocultan solos y no tapan la barra.
+
+---
+
+## [1.7.10.63] - 2026-11-13
+
+**Notas de voz en tus apuntes**
+
+- **Nuevo:** Graba notas de voz dentro de un apunte: desde el menú ⋮ del apunte o con el micrófono de la barra del editor. Puedes pausar, escucharla y ponerle nombre antes de guardarla.
+- **Nuevo:** Cada grabación tiene su reproductor para escucharla, adelantar, cambiarle el nombre o eliminarla.
+- **Mejora:** Las notas de voz se incluyen en las copias de seguridad y al compartir un apunte.
+- **Corrección:** Al borrar una materia también se borran las fotos y grabaciones de sus apuntes, que antes quedaban ocupando espacio.
+
+---
+
+## [1.7.10.62] - 2026-11-13
+
+**Ventanas más cómodas en celular y PC**
+
+- **Mejora:** En el celular, las ventanas emergentes salen desde abajo, a todo el ancho; en la computadora siguen centradas.
+- **Mejora:** Los botones «Cancelar», «Guardar» o «Siguiente» quedan siempre a la vista, aunque el contenido sea largo.
+- **Corrección:** Las listas para elegir (materia, orden…) ya no salen cortadas dentro de las ventanas. En el celular se abren desde abajo con opciones grandes.
+
+---
+
+## [1.7.10.61] - 2026-11-13
+
+**Instalador de Windows con opciones**
+
+- **Nuevo:** El instalador de Windows te deja elegir para quién y en qué carpeta instalar, y al terminar puedes abrir la agenda o solo finalizar.
+- **Corrección:** Las actualizaciones de Windows esperan a que el sistema libere los archivos en vez de pedir «Reintentar».
+- **Mejora:** La versión de Windows pesa menos y se instala más rápido.
+
+---
+
+## [1.7.10.60] - 2026-11-13
+
+**Instalación sin errores en Windows**
+
+- **Corrección:** El instalador de Windows ya no muestra «No se puede cerrar Agenda Universitaria»: cierra la agenda, espera a que termine y la vuelve a abrir al instalar.
+- **Mejora:** En «Aplicaciones instaladas» de Windows la agenda aparece con su nombre y su versión real.
+
+---
+
+## [1.7.10.59] - 2026-11-13
+
+**Instalador y actualizaciones para Windows**
+
+- **Nuevo:** Instalador para Windows: crea accesos en el escritorio y en el menú Inicio, y se abre más rápido que la versión portable.
+- **Nuevo:** En Windows, las actualizaciones se descargan e instalan desde la app, como en Android: la agenda se cierra y vuelve a abrirse ya actualizada.
+
+---
+
+## [1.7.10.58] - 2026-11-13
+
+**Guarda sin salir del apunte**
+
+- **Mejora:** «Guardar» ya no cierra el apunte: guarda y puedes seguir escribiendo. Para salir, usa la flecha «Volver».
+- **Mejora:** La cabecera del apunte muestra «Guardado a las HH:mm ✓» después de cada guardado.
+- **Nuevo:** Si sales con cambios sin guardar, ahora puedes elegir «Guardar y salir».
+- **Nuevo:** Versión portable para Windows: avisa de tus clases aunque cierres la ventana y pide permiso para enviar notificaciones.
+
+---
+
+## [1.7.10.57] - 2026-11-12
+
+**Selector de color propio**
+
+- **Mejora:** El gotero de «Crea tu paleta» abre el selector de color de la app en vez del de Android.
+- **Nuevo:** El selector tiene un cuadro de intensidad y brillo para llegar a cualquier color, además del matiz, tonos sugeridos y el código HEX.
+- **Mejora:** El color de las materias usa el mismo selector mejorado.
+
+---
+
+## [1.7.10.56] - 2026-11-12
+
+**Tu paleta, a tu manera**
+
+- **Nuevo:** «Crea tu paleta» ahora tiene tres colores: Principal, Acento y Fondo. El fondo puede ser neutro, suave o marcado, y tomar el tono que quieras.
+- **Nuevo:** Cinco estilos para tu paleta: Equilibrado, Vibrante, Expresivo, Fiel y Monocromo.
+- **Mejora:** El color de acento se ve en el botón flotante, la pestaña activa y las etiquetas. El texto siempre queda legible, combines los colores que combines.
+
+---
+
+## [1.7.10.55] - 2026-11-12
+
+**Apariencia más ordenada**
+
+- **Mejora:** Apariencia y tema está dividida en tres bloques: Color, Fondo y Tarjetas y rendimiento.
+- **Mejora:** Las paletas se muestran como círculos de color; el «+» al final abre «Crea tu paleta».
+- **Mejora:** Los controles finos del papel tapiz (intensidad, escala y desenfoque) quedan dentro de «Ajustar fondo».
+
+---
+
+## [1.7.10.54] - 2026-11-12
+
+**Más colores y tu propia paleta**
+
+- **Nuevo:** 10 paletas nuevas en Ajustes → Apariencia y tema: Coral Tropical, Mostaza Retro, Lima Neón, Menta Fresca, Cielo Glaciar, Índigo Nocturno, Orquídea, Mocha Café, Arena del Desierto y Piedra Cálida.
+- **Nuevo:** «Crea tu paleta»: elige cualquier color, mira cómo queda en claro y oscuro, y la app calcula el resto. Aparece como «Tu paleta» y también colorea el widget.
+- **Mejora:** La barra superior, el selector Semana/Día y la lista de Profesores ahora siguen los colores de la paleta elegida.
+
+---
+
+## [1.7.10.53] - 2026-11-12
+
+**Novedades dentro de la app**
+
+- **Nuevo:** Consulta lo que trajo cada versión en Ajustes → Acerca de la agenda → Novedades de la versión, también sin internet.
+- **Nuevo:** Después de actualizar, un aviso «Lo nuevo» te cuenta qué cambió. Aparece una sola vez por versión.
+
+---
+
+## [1.7.10.52] - 2026-11-12
+
+**Fin de semestre e historial de materias**
+
+- **Nuevo:** Finaliza el semestre desde Ajustes → Semestre y horario: guarda un respaldo, pon el nombre del nuevo semestre y elige si limpiar el horario y archivar las materias.
+- **Nuevo:** Materias tiene dos pestañas, «En curso» e «Historial». Las archivadas muestran su semestre y conservan apuntes y archivos.
+- **Mejora:** ¿Archivaste algo por error? Menú ⋮ → «Mover a en curso».
+- **Mejora:** Al programar una clase nueva solo aparecen las materias en curso.
+
+---
+
+## [1.7.10.51] - 2026-11-12
+
+**Encabezados más limpios**
+
+- **Corrección:** Los encabezados fijos ya no muestran un fondo cuadrado al hacer scroll: solo la cápsula redondeada, flotando.
+
+---
+
+## [1.7.10.50] - 2026-11-12
+
+**Íconos de tus materias**
+
+- **Corrección:** Cada materia muestra su ícono personalizado al leer un apunte, en Profesores, en la ficha del catedrático y al elegir sus materias.
+
+---
+
+## [1.7.10.49] - 2026-11-12
+
+**Fichas con animación**
+
+- **Mejora:** Las fichas de materia y de catedrático se cierran con una animación suave, también con el botón atrás del teléfono.
+
+---
+
+## [1.7.10.48] - 2026-11-12
+
+**Fichas de materias y catedráticos**
+
+- **Nuevo:** Toca una materia (o una clase en el Horario) para ver su ficha: horario semanal, catedrático y accesos a apuntes y archivos.
+- **Nuevo:** Toca un catedrático para llamar, escribir o compartir su contacto y ver su cubículo, asesorías y materias.
+- **Mejora:** Las fichas se enlazan entre sí y el botón atrás te devuelve paso a paso a donde estabas.
+
+---
+
+## [1.7.10.47] - 2026-11-12
+
+**Encabezados fijos**
+
+- **Mejora:** Los encabezados de Ajustes, formularios, apuntes y fichas se quedan arriba al hacer scroll, con sus acciones siempre a mano.
+- **Mejora:** En el editor de apuntes, en teléfonos angostos «Guardar» se muestra como ✓ para que el título se lea mejor.
+
+---
+
+## [1.7.10.46] - 2026-11-12
+
+**Buscador renovado**
+
+- **Corrección:** Ya no aparece una franja oscura detrás del buscador al volver desde otra pestaña.
+- **Mejora:** El buscador es igual en Profesores, Apuntes y Archivos: más alto, fácil de tocar y con textos que no se cortan.
+
+---
+
+## [1.7.10.45] - 2026-11-12
+
+**Buscador siempre a mano**
+
+- **Nuevo:** En Profesores, Apuntes y Archivos el buscador se queda fijo arriba al hacer scroll. En Archivos, el orden también.
+
+---
+
+## [1.7.10.44] - 2026-11-12
+
+**Tarjetas más claras**
+
+- **Mejora:** En Materias, Horario y Profesores el nombre de la materia y del catedrático van primero; código, aula y créditos pasan a chips discretos.
+- **Mejora:** En Profesores, el cubículo y las asesorías se leen completos.
+
+---
+
+## [1.7.10.43] - 2026-11-12
+
+**Comparte materias y tu horario**
+
+- **Nuevo:** Comparte una materia con su horario y catedrático (.agclass) desde su menú ⋮.
+- **Nuevo:** Comparte tu horario completo (.agschedule) desde el menú ⋮ del Horario.
+- **Nuevo:** Al abrirlos ves qué se agrega, qué ya tenías y qué choca con tu horario, y eliges fusionar o reemplazar.
+
+---
+
+## [1.7.10.42] - 2026-11-11
+
+**Comparte catedráticos**
+
+- **Nuevo:** Comparte un catedrático como archivo .agcontact: quien lo recibe lo abre directo en su agenda.
+- **Nuevo:** Botón «Importar (.agcontact)» en Profesores.
+- **Corrección:** Al asignar una materia a otro catedrático ya no queda repetida en el anterior.
+
+---
+
+## [1.7.10.41] - 2026-11-11
+
+**Actualiza desde la app**
+
+- **Nuevo:** Descarga e instala las actualizaciones sin salir de la app, con barra de progreso y verificación de autenticidad.
+
+---
+
+## [1.7.10.40] - 2026-11-11
+
+**Comparte archivos y contactos**
+
+- **Nuevo:** Comparte cualquier archivo de tus materias (PDF, Word, imágenes…) con su contenido real.
+- **Nuevo:** Comparte el contacto de un catedrático listo para WhatsApp.
+- **Mejora:** Las actualizaciones viven ahora en Ajustes → Acerca de la agenda.
+
+---
+
+## [1.7.10.39] - 2026-11-11
+
+**Comparte apuntes**
+
+- **Nuevo:** Comparte e importa apuntes (.agnote) por WhatsApp, Telegram o Drive.
+- **Nuevo:** Copia fotos de tus apuntes a otras apps y pega imágenes dentro del apunte.
+- **Nuevo:** 20 tonos de notificación, modo Ultra Fluidez y perfil estudiantil con foto.
+- **Corrección:** El respaldo enviado por WhatsApp ya no llega vacío.
+
+---
+
 ## [1.7.10.22] - 2026-11-02
 
 ### Añadido & Optimizado

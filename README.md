@@ -11,7 +11,7 @@
 
   <br />
 
-  [![Versión](https://img.shields.io/badge/Versión-v1.7.9.12-00639B?style=for-the-badge&logo=tag&logoColor=white)](VERSIONING.md)
+  [![Versión](https://img.shields.io/badge/Versión-v1.7.11.11-00639B?style=for-the-badge&logo=tag&logoColor=white)](VERSIONING.md)
   [![Licencia](https://img.shields.io/badge/Licencia-MIT-emerald?style=for-the-badge&logo=open-source-initiative&logoColor=white)](LICENSE)
   [![Offline First](https://img.shields.io/badge/Arquitectura-Offline--First-violet?style=for-the-badge&logo=pwa&logoColor=white)](docs/architecture/overview.md)
   [![React](https://img.shields.io/badge/React-19.x-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
@@ -56,21 +56,34 @@ El mismo núcleo de código frontend está optimizado para tres entornos de dist
 
 | Plataforma | Formato de Entrega | Características Nativas | Estado |
 | :--- | :--- | :--- | :--- |
-| **Navegador Web (PWA)** | Despliegue en **GitHub Pages** | Cacheo con Workbox, instalable como app en Chrome/Safari/Edge, soporte para teclado y ratón. | ✅ Estable (`v1.7.9.12`) |
-| **Teléfono Móvil (Android)** | Archivo ejecutable **`.apk`** | Integración con `AlarmManager`, Storage Access Framework (SAF) para respaldos, soporte para Display Cutout (Edge-to-Edge) y botón físico "Atrás". | ✅ Estable (`v1.7.9.12`) |
-| **Computadora (Windows PC)** | Instalador **`.exe`** (NSIS) | Ventana nativa con Electron v45, apertura de PDFs/Office con visor predeterminado del SO (`shell.openPath`), sin procesos huérfanos. | ✅ Estable (`v1.7.9.12`) |
+| **Navegador Web (PWA)** | Despliegue en **GitHub Pages** | Cacheo con Workbox, instalable como app en Chrome/Safari/Edge, soporte para teclado y ratón. | ✅ Estable (`v1.7.11.11`) |
+| **Teléfono Móvil (Android)** | **`.apk`** en [GitHub Releases](https://github.com/JorgeBarrera117/Agenda-Universitaria/releases) | Avisos de clases y agenda, widgets de inicio, respaldos (SAF), Sala Local (wifi y Bluetooth), botón "Atrás" y actualización desde la app. | ✅ Estable (`v1.7.11.11`) |
+| **Computadora (Windows PC)** | Instalador **`.exe`** (NSIS) y versión portable | Bandeja del sistema y recordatorios, apertura de PDFs/Office con el visor del sistema, actualización desde la app y conexión con asistentes de IA (MCP, prototipo). | ✅ Estable (`v1.7.11.11`) |
+| **Google Play** | Variante `play` (AAB) | Preparada, sin el actualizador propio. | ⏳ Sin publicar |
 
 ---
 
 ## 🎯 Módulos y Características Principales
 
 ```
-┌────────────────────────────────────────────────────────────────────────┐
-│                        AGENDA UNIVERSITARIA                            │
-├──────────────┬──────────────┬──────────────┬─────────────┬─────────────┤
-│  📅 HORARIO  │  📚 MATERIAS │ 👥 PROFESORES│  📝 APUNTES │ 📁 ARCHIVOS │
-└──────────────┴──────────────┴──────────────┴─────────────┴─────────────┘
+┌──────────────────────────────────────────────────────────────────────────┐
+│                          AGENDA UNIVERSITARIA                            │
+├────────────┬────────────┬─────────────┬──────────────────────┬───────────┤
+│ 📅 HORARIO │ ✅ AGENDA  │ 📚 MATERIAS │ 📝 BIBLIOTECA        │ ⏱ ESTUDIO │
+│            │            │ y docentes  │ apuntes y archivos   │           │
+└────────────┴────────────┴─────────────┴──────────────────────┴───────────┘
+   + Sala Local (compartir en clase) · Pasar datos por QR · Ajustes · Asistentes de IA (MCP)
 ```
+
+### Agenda (`agenda`)
+- Tareas, exámenes, recordatorios y días libres con avisos; calendario mensual (en el teléfono, plegado a la semana actual), series que se repiten y subtareas.
+
+### Modo Estudio (`study`)
+- Temporizador Pomodoro con estadísticas por materia; en Android sigue corriendo con una notificación persistente.
+
+### Sala de Intercambio Local (`localRoom`) y Pasar datos (`transfer`)
+- Compartir horarios, materias, contactos, apuntes y archivos con compañeros en clase, sin internet (wifi o Bluetooth, cifrado con PIN).
+- Pasar todos los datos entre el teléfono y la PC con un código QR.
 
 ### 1. 📅 Horario Académico Inteligente (`schedule`)
 - **Detección de Cátedra en Vivo (Hero Card):** Identifica automáticamente si te encuentras en horario de clase en este momento y calcula el tiempo restante para el siguiente bloque lectivo.
@@ -87,7 +100,7 @@ El mismo núcleo de código frontend está optimizado para tres entornos de dist
 - Avatares de alta resolución personalizables.
 
 ### 4. 📝 Cuaderno de Apuntes Universitario (`notes`)
-- **Editor WYSIWYG Full-Bleed (TipTap):** Lienzo editorial sin bordes distractores, inspirado en Google Docs Mobile.
+- **Editor tipo Word (TipTap):** cinta Inicio/Insertar/Vista/APA/Archivo, vista Hoja A4 con paginación real, normas APA 7, fórmulas matemáticas (KaTeX + MathLive), tablas, autoguardado y exportación a Word, Markdown e impresión/PDF.
 - **Fotos del Pizarrón Comprimidas:** Captura o sube fotos directo desde la cámara. Las imágenes de 48 MPx se comprimen en GPU a resoluciones web optimizadas para evitar sobrecalentamiento y saturación de memoria.
 - **Visor Lightbox Multitáctil:** Zoom interactivo, rotación y previsualización en alta calidad.
 
@@ -111,12 +124,12 @@ El sistema está estructurado bajo **Clean Architecture & Feature-First**:
 flowchart TD
     subgraph UI["Capa de Presentación (React 19)"]
         A["Navbar / BottomNav"]
-        B["Vistas: Schedule, Subjects, Professors, Notes, Documents"]
+        B["Vistas: Horario, Agenda, Materias, Docentes, Apuntes, Archivos, Estudio, Sala Local, Ajustes"]
         C["ErrorBoundary (Tolerancia a Fallos)"]
     end
 
     subgraph Domain["Capa de Dominio & Lógica"]
-        D["Custom Hooks: useSchedule, useSubjects, useProfessors, useNotes, useSubjectDocuments"]
+        D["Custom Hooks: useSchedule, useAgenda, useSubjects, useProfessors, useNotes, useStudyStats, useLocalRoom"]
         E["Cálculo de Cátedra Activa & Validadores"]
     end
 
@@ -152,7 +165,7 @@ Para una explicación exhaustiva de las decisiones técnicas y patrones de dise�
 
 ### 1. Clonar e Instalar
 ```bash
-git clone https://github.com/TU_USUARIO/Agenda-Universitaria.git
+git clone https://github.com/JorgeBarrera117/Agenda-Universitaria.git
 cd "Agenda-Universitaria"
 npm install
 ```
@@ -171,17 +184,18 @@ npm run electron:dev
 # Compilar versión Web para GitHub Pages / Hosting
 npm run build
 
-# Compilar instalador ejecutable para Windows (.exe)
+# Compilar instalador y portable para Windows (.exe)
 npm run electron:build
 
-# Compilar paquete Android APK (.apk)
-npx cap sync android
-$env:JAVA_HOME = "C:\Program Files\Java\jdk-24" # en PowerShell
-.\android\gradlew.bat assembleDebug -p android
+# Compilar el APK de GitHub (variante "github")
+npm run android:github
 ```
 
+> [!IMPORTANT]
+> Para **publicar** una versión hay que seguir [docs/release-process.md](docs/release-process.md) y usar la llave de firma de Android original (ver [SETUP.md](SETUP.md) §5). Un APK firmado con otra llave no se instala encima de la app de los estudiantes.
+
 > [!TIP]
-> Consulta la guía detallada [SETUP.md](SETUP.md) para configurar el entorno desde cero en una máquina nueva, incluyendo variables de entorno y solución de problemas comunes.
+> ¿Vas a continuar el proyecto en otra computadora (persona o IA)? Empieza por la **[Guía de traspaso](docs/HANDOFF.md)** y luego [SETUP.md](SETUP.md).
 
 ---
 
@@ -191,10 +205,13 @@ $env:JAVA_HOME = "C:\Program Files\Java\jdk-24" # en PowerShell
 Agenda-Universitaria/
 ├── .github/                 # Workflows de CI/CD (GitHub Pages y validación de PRs)
 ├── android/                 # Proyecto nativo Android (Capacitor Bridge & Java Plugins)
-├── docs/                    # Documentación formal de arquitectura y ADRs
-│   ├── architecture/        # Visión arquitectónica y diagramas Mermaid
-│   └── decisions/           # Architecture Decision Records (ADRs)
-├── electron/                # Proceso principal de Electron (main.cjs, preload.cjs, installer.nsh)
+├── docs/                    # Documentación
+│   ├── HANDOFF.md           # Guía de traspaso (empieza aquí)
+│   ├── release-process.md   # Cómo publicar una versión
+│   ├── architecture/        # Visión arquitectónica y mapa del proyecto
+│   ├── decisions/           # ADRs (serie completa en decisions/adr/)
+│   └── play-store/          # Ficha y guía de Google Play
+├── electron/                # Proceso principal de Windows (main, preload, servidores de QR, Sala Local y MCP)
 ├── public/                  # Íconos vectoriales SVG, logotipos y manifest PWA
 ├── src/
 │   ├── features/            # Módulos organizados por dominio (Feature-First)
@@ -203,6 +220,7 @@ Agenda-Universitaria/
 │   └── main.tsx             # Punto de entrada React 19 con ErrorBoundary global
 ├── CHANGELOG.md             # Historial completo de versiones
 ├── CONTRIBUTING.md          # Guía de contribución y buenas prácticas
+├── AGENTS.md / CLAUDE.md    # Reglas para asistentes de IA
 ├── LICENSE                  # Licencia de código abierto MIT
 ├── README.md                # Presentación principal del repositorio
 ├── SETUP.md                 # Guía de configuración y onboarding en máquinas nuevas
@@ -215,15 +233,16 @@ Agenda-Universitaria/
 
 ## 📚 Documentación y Recursos
 
+* 🧭 **[Guía de traspaso](docs/HANDOFF.md):** reglas que no se pueden romper, trampas conocidas y estado del proyecto.
+* 🗺️ **[Mapa del proyecto](docs/architecture/project-map.md):** carpetas, módulos, modelo de datos y puentes nativos.
+* 🚀 **[Cómo publicar](docs/release-process.md):** changelog, compilación, firma, GitHub Releases y version.json.
 * 🛠️ **[SETUP.md](SETUP.md):** Manual completo de instalación del entorno de desarrollo.
 * 🏷️ **[VERSIONING.md](VERSIONING.md):** Política de versiones sincronizada entre Web, Android y Windows.
-* 📜 **[CHANGELOG.md](CHANGELOG.md):** Registro histórico de todas las versiones publicadas.
+* 📜 **[CHANGELOG.md](CHANGELOG.md):** historial de versiones (las entradas recientes salen de `src/shared/constants/changelog.ts`).
+* 🤖 **[AGENTS.md](AGENTS.md):** reglas para asistentes de IA · **[Asistentes de IA por MCP](docs/mcp-asistentes-ia.md)**.
 * 🤝 **[CONTRIBUTING.md](CONTRIBUTING.md):** Convenciones de commits, estilo de código y flujo de ramas.
 * 🏛️ **[Visión Arquitectónica](docs/architecture/overview.md):** Diagramas y diseño de capas del sistema.
-* 📝 **[ADRs (Decisiones de Arquitectura)](docs/decisions/):**
-  - [ADR-001: Persistencia Offline-First con Dexie.js e IndexedDB](docs/decisions/ADR-001-offline-first-dexie-indexeddb.md)
-  - [ADR-002: Estrategia Multiplataforma con Capacitor y Electron](docs/decisions/ADR-002-multiplatform-capacitor-and-electron.md)
-  - [ADR-003: Adopción de Material Design 3 y Motor de Paletas Material You](docs/decisions/ADR-003-material-design-3-and-dynamic-theming.md)
+* 📝 **[ADRs (Decisiones de Arquitectura)](docs/decisions/README.md):** índice de las 15 decisiones vigentes (stack, widgets, botón Atrás, seguridad, tokens, respaldos, distribución, QR, accesibilidad, agenda, estudio, Sala Local, editor y MCP).
 
 ---
 

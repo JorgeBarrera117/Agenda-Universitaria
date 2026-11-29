@@ -1,0 +1,177 @@
+# Cómo publicar una versión
+
+Procedimiento completo para publicar Android + Windows en GitHub Releases y avisar a las apps
+instaladas. Es el mismo que se usó en la 1.7.11.11. **Publicar es público e irreversible para quien
+actualice:** sigue el orden y no te saltes las comprobaciones.
+
+> Requisitos: entorno de [SETUP.md](../SETUP.md), `gh` (GitHub CLI) con sesión iniciada y la **llave
+> de firma de Android** restaurada en `%USERPROFILE%\.android\debug.keystore` (ver SETUP §5).
+
+---
+
+## 0. Esquema de versiones
+
+- Versión de 4 números: `1.7.11.N` (ver [VERSIONING.md](../VERSIONING.md)).
+- `versionCode` de Android: el anterior **+ 1**, nunca se repite (1.7.11.10 → 171116, 1.7.11.11 → 171117).
+- **Versiones de prueba privadas:** quinto número (`1.7.11.11.1`), `versionCode` siguiente, Release en
+  **borrador** y **sin tocar `public/version.json`** (ver §7).
+
+## 1. Novedades (changelog)
+
+Añade la entrada **arriba** de `CHANGELOG` en `src/shared/constants/changelog.ts`:
+
+```ts
+{
+  version: '1.7.11.12',
+  date: '2026-12-01',
+  title: 'Tema de la versión en pocas palabras',
+  changes: [
+    { kind: 'nuevo', text: 'Qué puede hacer ahora el estudiante.' },
+    { kind: 'mejora', text: '…' },
+    { kind: 'correccion', text: '…' },
+  ],
+},
+```
+
+Textos en español, pensados para estudiantes (qué cambia para ellos, no detalles técnicos). Esta
+entrada es la fuente de: la sección Novedades y el aviso «Lo nuevo» de la app, las notas de la Release
+y los `highlights` de `version.json`.
+
+Añade también la misma entrada arriba de [CHANGELOG.md](../CHANGELOG.md) (formato `## [versión] - fecha`, con **Nuevo / Mejora / Corrección**).
+
+## 2. Subir la versión (4 archivos)
+
+| Archivo | Qué cambiar |
+|---|---|
+| `android/app/build.gradle` | `versionCode` (+1) y `versionName "1.7.11.12"` |
+| `package.json` | `"version"`, `build.nsis.artifactName` (`…Setup-v1.7.11.12.${ext}`), `build.portable.artifactName` (`…Portable-v1.7.11.12.${ext}`) y `build.buildVersion` |
+| `src/shared/constants/appInfo.ts` | `version: '1.7.11.12'` |
+| `src/shared/constants/changelog.ts` | La entrada del paso 1 |
+
+> Los `artifactName` van escritos a mano porque electron-builder deforma las versiones de 4 números.
+
+Comprueba y guarda:
+
+```powershell
+npx tsc -b --noEmit
+npx oxlint            # la línea base actual es de 16 avisos; no añadas nuevos
+git add android/app/build.gradle package.json src/shared/constants/appInfo.ts src/shared/constants/changelog.ts
+git commit -m "chore(release): bump version to 1.7.11.12"
+git push origin main
+```
+
+## 3. Compilar Android
+
+Encadenado: cada paso solo corre si el anterior terminó bien.
+
+```powershell
+npm run build
+npx cap sync android
+cd android
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-24"
+.\gradlew.bat assembleGithubDebug --no-daemon
+cd ..
+Copy-Item android\app\build\outputs\apk\github\debug\app-github-debug.apk Agenda-Universitaria-v1.7.11.12.apk
+```
+
+**Copia el APK solo si Gradle terminó con «BUILD SUCCESSFUL».** Una vez, un build fallido dejó el APK
+de la versión anterior y casi se publicó con el nombre nuevo.
+
+Verifica antes de publicar (las herramientas están en `%LOCALAPPDATA%\Android\Sdk\build-tools\<versión>\`):
+
+```powershell
+aapt2 dump badging Agenda-Universitaria-v1.7.11.12.apk | Select-Object -First 1   # versionCode y versionName nuevos
+apksigner verify --print-certs Agenda-Universitaria-v1.7.11.12.apk               # SHA-256 1f386dcf…fdda69
+```
+
+- El SHA-256 del certificado **debe** ser `1f386dcffa5ac39e6ee1638e14bb75b6cb1414ab7dcffc2660456afe93fdda69`. Si es otro, no publiques: las apps instaladas no podrían actualizarse.
+- Comprueba que el APK lleva la web nueva: dentro de `assets/public/assets/appInfo-*.js` debe aparecer la versión nueva.
+
+## 4. Compilar Windows
+
+```powershell
+npx electron-builder --win --config.directories.output=release/v1.7.11.12
+Copy-Item release\v1.7.11.12\Agenda-Universitaria-Setup-v1.7.11.12.exe, release\v1.7.11.12\Agenda-Universitaria-Portable-v1.7.11.12.exe .
+```
+
+- Usa una carpeta de salida propia (`release/v<versión>`): si la app de escritorio está abierta desde `release/win-unpacked`, electron-builder falla con `EBUSY`. No cierres la app de nadie para compilar.
+- Usa `dist/` del paso 3 (no hace falta volver a compilar la web).
+- Opcional: comprobar que `release/v…/win-unpacked/resources/app.asar` lleva el `appInfo-*.js` nuevo. Con `@electron/asar`, extrae **siempre en una carpeta temporal**, nunca en la raíz del repositorio (puede sobrescribir `index.html`).
+
+## 5. Publicar la Release
+
+```powershell
+Get-FileHash Agenda-Universitaria-v1.7.11.12.apk, Agenda-Universitaria-Setup-v1.7.11.12.exe, Agenda-Universitaria-Portable-v1.7.11.12.exe -Algorithm SHA256
+$sha = git rev-parse HEAD   # el SHA completo: gh rechaza el corto
+gh release create v1.7.11.12 Agenda-Universitaria-v1.7.11.12.apk Agenda-Universitaria-Setup-v1.7.11.12.exe Agenda-Universitaria-Portable-v1.7.11.12.exe --target $sha --title "v1.7.11.12 — <tema>" --notes-file notas.md --latest
+```
+
+Plantilla de `notas.md`: las secciones del changelog (Nuevo / Mejora / Corrección) y al final:
+
+```markdown
+## Descargas (SHA-256)
+- Android: `Agenda-Universitaria-v1.7.11.12.apk` — `<sha>`
+- Windows (instalador): `Agenda-Universitaria-Setup-v1.7.11.12.exe` — `<sha>`
+- Windows (portable): `Agenda-Universitaria-Portable-v1.7.11.12.exe` — `<sha>`
+
+Las apps instaladas se actualizan solas desde Ajustes → Acerca de la agenda → Buscar actualizaciones.
+```
+
+**Verifica la publicación:** descarga los tres archivos desde
+`https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.12/<archivo>`
+(en una carpeta temporal) y comprueba que sus SHA-256 coinciden con los locales. Comprueba también que
+`gh api repos/JorgeBarrera117/Agenda-Universitaria/releases/latest --jq .tag_name` devuelve la nueva.
+
+## 6. Avisar a las apps: `public/version.json` (siempre al final)
+
+```json
+{
+  "latestVersion": "1.7.11.12",
+  "releaseDate": "2026-12-01",
+  "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.12/Agenda-Universitaria-v1.7.11.12.apk",
+  "apkSha256": "<sha del APK>",
+  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.12/Agenda-Universitaria-Setup-v1.7.11.12.exe",
+  "desktopSha256": "<sha del instalador Setup>",
+  "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
+  "highlights": ["2 o 3 frases cortas sacadas del changelog"]
+}
+```
+
+```powershell
+git add public/version.json
+git commit -m "chore(release): announce v1.7.11.12 in version.json"
+git push origin main
+```
+
+**¿Por qué al final?** Las apps leen este archivo desde `main`. Si se publica antes que la Release,
+anuncian una descarga que todavía no existe. Si una versión no trae instalador de Windows nuevo, deja
+los campos `desktop*` apuntando al último instalador publicado solo si sigue siendo el más reciente;
+si no, quítalos.
+
+## 7. Versiones de prueba privadas
+
+Para probar en tus dispositivos sin avisar a nadie:
+
+- Versión `1.7.11.12.1`, `versionCode` siguiente.
+- `gh release create v1.7.11.12.1 … --draft` (sin `--latest`). Los borradores solo los ven los colaboradores.
+- **No se toca `public/version.json`.**
+- Cuando la prueba termine, se puede borrar el borrador.
+
+## 8. Limpieza local
+
+Solo se guarda en disco la última versión (`*.apk`, `*.exe` en la raíz y `release/v<versión>`); las
+anteriores siguen en GitHub Releases. Borra las viejas solo cuando la nueva esté publicada y verificada.
+
+---
+
+## Problemas conocidos al compilar
+
+| Síntoma | Causa y solución |
+|---|---|
+| `Gradle build daemon disappeared unexpectedly` | Poca RAM libre. Cierra servidores de desarrollo propios y usa `--no-daemon`. No cierres programas de otros. |
+| electron-builder: `EBUSY` | La app corre desde `release/win-unpacked`. Usa `--config.directories.output=release/v<versión>`. |
+| electron-builder: `WebAssembly.Memory(): could not allocate memory` | Poca memoria: `cd android; .\gradlew.bat --stop` antes de compilar Windows. |
+| `gh release create`: `target_commitish is invalid` | Usa el SHA completo (`git rev-parse HEAD`), no el corto. |
+| La app instalada no ofrece la actualización | ¿Se subió `version.json` a `main`? ¿`latestVersion` es mayor? ¿Los SHA-256 coinciden con los archivos publicados? |
+| «signing with signtool.exe» en el registro | Es solo un mensaje: sin certificado, los `.exe` no se firman (no hay llave de Windows). |

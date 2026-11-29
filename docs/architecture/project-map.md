@@ -1,0 +1,206 @@
+# Mapa del proyecto
+
+Referencia de **dónde está cada cosa** y **cómo se conectan las piezas**. Estado al 29 nov 2026,
+versión 1.7.11.11. Para el *porqué* de cada decisión, ver [`docs/decisions/`](../decisions/README.md).
+
+---
+
+## 1. Vista general
+
+Una sola base de código React/TypeScript se distribuye en tres plataformas. Todos los datos viven en
+el dispositivo (IndexedDB); no hay servidor propio.
+
+```mermaid
+flowchart LR
+  subgraph Web["Código común (src/)"]
+    UI["Vistas por feature<br/>(React 19 + Tailwind v4, M3)"]
+    Hooks["Hooks (useLiveQuery)"]
+    Repos["Repositorios"]
+    DB[("IndexedDB<br/>Dexie: AgendaUniversitariaDB<br/>+ AgendaDocsCacheDB")]
+    UI --> Hooks --> Repos --> DB
+  end
+  subgraph PWA["Web / PWA"]
+    SW["Service Worker (Workbox)"]
+  end
+  subgraph Android["Android (Capacitor 8)"]
+    Plugins["Plugins Java: WidgetBridge, LocalRoom,<br/>StudyTimer + LocalNotifications"]
+    Widgets["Widgets de inicio"]
+  end
+  subgraph Windows["Windows (Electron 45)"]
+    Main["electron/main.cjs<br/>(proceso principal)"]
+    Preload["preload.cjs → window.electronAPI"]
+  end
+  UI -. "window.electronAPI (IPC)" .-> Preload --> Main
+  UI -. "registerPlugin" .-> Plugins --> Widgets
+  Web --- SW
+  GH["GitHub (main)<br/>public/version.json + Releases"] -. "buscar actualizaciones" .-> UI
+```
+
+| Plataforma | Entrega | Cómo se actualiza |
+|---|---|---|
+| Web (PWA) | GitHub Pages (`deploy-pages.yml`) | Service Worker al recargar |
+| Android | APK en GitHub Releases (variante `github`) | La app lee `version.json`, descarga el APK y verifica su SHA-256 |
+| Windows | Instalador NSIS + portable en GitHub Releases | La app descarga el instalador, verifica el SHA-256 y lo ejecuta |
+| Google Play | Variante `play` preparada (`bundlePlayRelease`) | **No publicada todavía** (falta la llave de Play) |
+
+---
+
+## 2. Estructura de carpetas
+
+```
+Agenda Universitaria/
+├── .github/workflows/      ci.yml (lint + build en cada push) · deploy-pages.yml (PWA en GitHub Pages)
+├── android/                Proyecto nativo (Capacitor). Código Java en app/src/main/java/com/agenda/universitaria/
+├── docs/                   Documentación (este mapa, ADR, release, MCP, Play Store)
+├── electron/               Proceso principal de Windows (ver §6)
+├── public/                 Íconos, manifest PWA y version.json (manifiesto de actualizaciones)
+├── src/
+│   ├── App.tsx             Raíz: pestañas «keep-alive», modales globales, servicios de fondo
+│   ├── main.tsx            Entrada (ErrorBoundary global, Service Worker)
+│   ├── electron.d.ts       Tipos de window.electronAPI (contrato con preload.cjs)
+│   ├── features/           Un módulo por dominio (ver §3)
+│   └── shared/             Componentes, base de datos, servicios y utilidades comunes (ver §4)
+├── AGENTS.md / CLAUDE.md   Reglas para asistentes de IA
+├── capacitor.config.ts     appId com.agenda.universitaria, webDir dist, esquema https
+├── package.json            Scripts, dependencias y configuración de electron-builder (build.*)
+└── vite.config.ts          Vite + VitePWA; base './' (sirve igual en Pages, file:// y Capacitor)
+```
+
+Carpetas generadas (en `.gitignore`): `dist/`, `release/`, `android/app/build/`, `*.apk`, `*.exe`.
+También se ignoran las llaves: `android/keystore.properties`, `*.jks`, `*.keystore`.
+
+---
+
+## 3. Módulos (`src/features/`)
+
+Cada módulo sigue la misma forma (no todos tienen todas las capas):
+
+```
+feature/
+├── components/    Vistas y piezas de UI (no tocan Dexie)
+├── hooks/         useX(): datos reactivos (useLiveQuery) y acciones
+├── repositories/  Única capa que lee y escribe en Dexie (interfaz + implementación)
+├── services/      Lógica sin UI: compartir, exportar, notificaciones, protocolos
+├── types/         Modelos y DTO (sin any)
+└── utils/         Funciones puras
+```
+
+| Módulo | Qué hace | Archivos clave |
+|---|---|---|
+| `schedule` | Horario semanal/diario, clase en curso, importar/compartir horario (`.agschedule`) | `ScheduleView.tsx`, `useSchedule.ts`, `scheduleRepository.ts`, `agscheduleFormat.ts`, `academicBundle.ts` |
+| `agenda` | Tareas, exámenes, recordatorios y días libres; calendario mensual; series y subtareas | `AgendaView.tsx`, `MonthCalendar.tsx`, `AgendaEventForm.tsx`, `agendaRepository.ts`, `agendaDates.ts`, `agendaNotifications.ts` |
+| `subjects` | Materias (color, ícono, créditos), documentos por materia, fin de semestre | `SubjectsView.tsx`, `subjectRepository.ts`, `documentStorage.ts` (AgendaDocsCacheDB), `academicCycleService.ts` |
+| `professors` | Directorio de docentes, asesorías, contacto | `ProfessorsView.tsx`, `professorRepository.ts`, `professorContactService.ts` |
+| `notes` | Apuntes: editor Tiptap con cinta tipo Word, vista Hoja A4 paginada, APA 7, fórmulas (KaTeX/MathLive), fotos, notas de voz, exportar Word/Markdown/PDF | `NoteEditor.tsx`, `RichTextEditor.tsx`, `extensions/Pagination.ts`, `noteRepository.ts`, `noteExportService.ts`, `notePrintService.ts` |
+| `documents` | Biblioteca de archivos (PDF, Office) y enlaces, vinculados a materias | `DocumentsView.tsx`, `DocumentDetailView.tsx` |
+| `study` | Modo estudio (Pomodoro), estadísticas por materia; temporizador nativo en Android | `StudyView.tsx`, `studyTimerStore.ts`, `studyNativeTimer.ts` |
+| `localRoom` | Sala de Intercambio Local: compartir elementos en clase por wifi/Bluetooth, cifrado con PIN | `roomHostEngine.ts` (reglas), `roomProtocol.ts`, `roomCrypto.ts`, `roomTransports.ts`, `LocalRoomScreen.tsx` |
+| `transfer` | Pasar todos los datos entre teléfono y PC con un QR | `hostTransferService.ts`, `phoneTransferClient.ts`, `transferCrypto.ts` |
+| `security` | Bloqueo de la app con PIN o huella | `useAppLock.ts`, `appLockService.ts`, `biometricService.ts` |
+| `settings` | Ajustes: tema y paletas, papel tapiz, perfil, respaldos, notificaciones, actualizaciones, asistentes de IA | `SettingsView.tsx`, `useAppSettings.ts`, `GeneralSettings.tsx`, `BackupSection.tsx`, `UpdateSettings.tsx` |
+| `mcp` | Herramientas de solo lectura para asistentes de IA (solo Windows, ver §6.3) | `mcpTools.ts`, `mcpBridgeService.ts` |
+
+**Navegación:** cuatro pestañas principales (Horario, Agenda, Materias, Biblioteca) más Estudio; la
+configuración vive en `src/shared/navigation/sections.ts`. Las pestañas no se desmontan al cambiar
+(«keep-alive»): las ocultas llevan `.tab-hidden` (`content-visibility: hidden`).
+
+---
+
+## 4. Código compartido (`src/shared/`)
+
+| Carpeta | Contenido |
+|---|---|
+| `db/AppDatabase.ts` | Esquema Dexie y datos de demostración (`seedInitialDataIfEmpty`) |
+| `components/` | Navbar, BottomNav, `Modal`, `PageHeader`, `ContextualToast`, `DraggableFAB`, `M3Select`, `ErrorBoundary`, átomos (`Button`, `Card`, `Badge`) y formularios (`FormSheet`, `FormField`…) |
+| `constants/` | `appInfo.ts` (versión visible) y `changelog.ts` (Novedades dentro de la app; fuente de las notas de cada versión) |
+| `hooks/` | `useBackButton` (pila LIFO del botón Atrás), `useInAppUpdate`, `useSwipeNavigation`, `useMediaQuery`… |
+| `services/` | `updateService.ts` (lee version.json), `notificationService.ts`, `widgetSyncService.ts`, `backupScheduleService.ts`, `whatsNewService.ts` |
+| `plugins/` | Envoltorios TypeScript de los plugins nativos de Android (`widgetBridge.ts`, `localRoom.ts`) |
+| `utils/` | `backup.ts` (formato de respaldo v2 y su validación), `sanitizeHtml.ts` (DOMPurify), `theme.ts` y `paletteGenerator.ts` (Material You), `calendarDates.ts`, `version.ts` |
+| `styles/`, `theme/` | Clases de superficie comunes y tokens |
+| `seasons/`, `wallpapers/` | Efectos de temporada y patrones del papel tapiz |
+
+---
+
+## 5. Modelo de datos
+
+### 5.1 `AgendaUniversitariaDB` (Dexie, `src/shared/db/AppDatabase.ts`)
+
+| Tabla | Clave e índices | Modelo (tipo) | Desde |
+|---|---|---|---|
+| `subjects` | `id, name, code, professorId` | `Subject` (`features/subjects/types`) | v1 (índice `professorId` en v3) |
+| `professors` | `id, name, *subjectIds` | `Professor` | v1 |
+| `scheduleSlots` | `id, subjectId, professorId, dayOfWeek, startTime` | `ScheduleSlot` (`dayOfWeek` 1=lunes…7=domingo, horas "HH:mm") | v1 |
+| `notes` | `id, subjectId, title, updatedAt, *tags` | `Note` (`content` = HTML de Tiptap; `subjectId` '' = personal) | v1 |
+| `noteImages` | `id, noteId, createdAt` | `NoteImage` (Blob) | v2 |
+| `noteAudios` | `id, noteId, createdAt` | `NoteAudio` (Blob) | v4 |
+| `agendaEvents` | `id, date, type, subjectId` | `AgendaEvent` (`date` "AAAA-MM-DD" local; `type` task/exam/reminder/holiday) | v5 |
+| `studySessions` | `id, subjectId, startedAt` | `StudySession` | v6 |
+| `roomContacts` | `deviceId, lastSeen, name` | `RoomContact` | v7 |
+
+**Regla de migraciones:** nunca modificar ni borrar un `this.version(n)` existente. Un cambio de esquema
+es siempre un `this.version(n+1)` nuevo que solo añade (tablas o índices). Los datos de los estudiantes
+existen solo en sus dispositivos: una migración rota los destruye.
+
+### 5.2 Otros almacenes
+- **`AgendaDocsCacheDB`** (IndexedDB nativo, `features/subjects/services/documentStorage.ts`): binarios de los documentos de la Biblioteca, separados para no frenar las consultas del horario.
+- **`localStorage`**: preferencias y estado de UI (claves con sufijo `_v1`, `_v2`…). Ajustes: `SETTINGS_STORAGE_KEY` en `features/settings`.
+- **Respaldos:** JSON con `version: 2` (`shared/utils/backup.ts`), validado al importar. Mantener la compatibilidad con respaldos anteriores.
+- **Windows:** `desktop-permissions.json` y, si el MCP está activo, `mcp-endpoint.json` en `%APPDATA%\agenda-universitaria`.
+
+### 5.3 Fechas
+Todas las fechas de agenda son claves locales `AAAA-MM-DD` (`toDateKey`/`fromDateKey` en
+`shared/utils/calendarDates.ts`). No usar `toISOString()` para fechas de calendario: corre el día por la zona horaria.
+
+---
+
+## 6. Puentes nativos
+
+### 6.1 Windows (Electron) — `electron/`
+
+| Archivo | Responsabilidad |
+|---|---|
+| `main.cjs` | Ventana única (instancia única), bandeja del sistema, recordatorios (cada 15 s), permisos de notificación, respaldos en Documentos, actualizaciones (descarga + SHA-256 + instalador), apertura segura de documentos, y los servidores de abajo |
+| `preload.cjs` | `contextBridge` → `window.electronAPI` (contrato tipado en `src/electron.d.ts`) |
+| `transferServer.cjs` | Servidor temporal del QR (ADR 009) |
+| `roomServer.cjs` | Servidor de la Sala Local en la red (ADR 013) |
+| `mcpServer.cjs` / `mcpBridge.cjs` | Asistentes de IA por MCP (ADR 015) |
+| `installer.nsh` | Macros NSIS (cerrar la app antes de instalar) |
+
+Canales IPC (`ipcMain.handle`): `sync-reminders`, `show-notification`, `open-notification-settings`,
+`save-backup-file`, `transfer-start/stop`, `room-host-*`, `room-client-*`, `room-notify`,
+`mcp-get-status`, `mcp-set-enabled`, `mcp-respond`, `get/set-launch-at-login`, `download-update`,
+`install-update`, `open-document`. Al añadir uno: `main.cjs` + `preload.cjs` + `src/electron.d.ts`.
+
+Seguridad: `contextIsolation: true`, `nodeIntegration: false`, CSP en `index.html`
+(`connect-src 'self' https:`), enlaces externos solo `http/https/mailto/tel`, documentos solo con
+extensiones permitidas (`OPENABLE_DOCUMENT_EXTENSIONS`).
+
+### 6.2 Android (Capacitor) — `android/app/src/main/java/com/agenda/universitaria/`
+
+| Clase | Responsabilidad |
+|---|---|
+| `MainActivity.java` | Actividad de Capacitor; registra los plugins |
+| `WidgetBridgePlugin.java` | Puente nativo general (pese al nombre): datos de widgets, descargas y respaldos (SAF), compartir archivos y texto, portapapeles de imágenes, descarga e instalación de actualizaciones, servidor del QR, huella (biometría), contactos, abrir documentos y enlaces, imprimir (PrintManager) |
+| `AgendaWidgetProvider/Service`, `ScheduleDayWidgetProvider/Service` | Widgets de pantalla de inicio (RemoteViews) |
+| `StudyTimerPlugin/Notifier/Receiver` | Temporizador de estudio con notificación persistente |
+| `room/LocalRoomPlugin`, `LocalRoomServer`, `LocalRoomForegroundService`, `NearbyRoomTransport` | Sala Local (servidor, servicio en primer plano, Nearby Connections) |
+| `LocalTransferServer.java` | Servidor del QR teléfono ↔ PC |
+
+Variantes (`android/app/build.gradle`): `github` (actualizador propio, permiso de instalar paquetes) y
+`play` (sin actualizador). Mismo `applicationId`.
+
+### 6.3 Asistentes de IA (MCP, solo Windows)
+`Claude Desktop → mcpBridge.cjs (stdio) → mcpServer.cjs (127.0.0.1 + token) → IPC → features/mcp`.
+Desactivado por defecto. Guía de usuario: [`docs/mcp-asistentes-ia.md`](../mcp-asistentes-ia.md).
+
+---
+
+## 7. Actualizaciones dentro de la app
+
+1. `updateService.ts` lee `https://raw.githubusercontent.com/JorgeBarrera117/Agenda-Universitaria/main/public/version.json`.
+2. Si `latestVersion` es mayor que `APP_INFO.version`, ofrece actualizar.
+3. Android descarga `apkDownloadUrl` y verifica `apkSha256`; Windows descarga `desktopDownloadUrl` y verifica `desktopSha256`. Solo se aceptan enlaces de los Releases del repositorio.
+
+Por eso **`version.json` se actualiza siempre al final**, cuando la Release ya existe (ver
+[`docs/release-process.md`](../release-process.md)).

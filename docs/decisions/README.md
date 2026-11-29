@@ -1,0 +1,39 @@
+# Decisiones de arquitectura (ADR)
+
+Un **ADR** (Architecture Decision Record) explica *por qué* el proyecto es como es: el contexto, la
+decisión, las alternativas descartadas y sus consecuencias. Antes de cambiar algo estructural, lee el
+ADR correspondiente; si lo cambias, actualízalo o escribe uno nuevo.
+
+## Dónde viven
+
+- **Fuente principal:** la bóveda de Obsidian del autor
+  (`01_Proyectos/Agenda-Universitaria/02-Decisiones/`). Ahí se escriben primero.
+- **Copia en el repositorio:** [`adr/`](adr/) contiene la serie completa (001–015) copiada tal cual, para
+  que cualquier persona o IA que clone el proyecto en otra computadora la tenga. Los enlaces
+  `[[Nombre]]` son enlaces internos de Obsidian: el nombre indica la nota (las de conceptos no están en
+  el repositorio).
+- **Serie original en inglés** (ADR-001 a ADR-003, en esta carpeta): las primeras decisiones, anteriores
+  a la serie de Obsidian. Se conservan por historia; la serie de `adr/` es la vigente.
+
+Al crear un ADR nuevo: escríbelo en Obsidian y cópialo a `adr/` con el mismo nombre de archivo, y
+añádelo a la tabla de abajo.
+
+## Serie vigente
+
+| ADR | Decisión | Estado |
+|---|---|---|
+| [001](adr/ADR_001_Seleccion_Stack_y_Arquitectura.md) | Stack (React, TS, Vite, Dexie, Capacitor, Electron) y arquitectura offline-first | Completado |
+| [002](adr/ADR_002_Widget_Nativo_Android_RemoteViews.md) | Widgets nativos de Android con RemoteViews | Completado |
+| [003](adr/ADR_003_Navegacion_LIFO_Hardware_Back_Button.md) | Botón «Atrás» con pila LIFO centralizada (`useBackButton`) | Completado |
+| [004](adr/ADR_004_Seguridad_Anti_XSS_y_CSP.md) | Defensa en profundidad: DOMPurify, CSP y ProGuard | Completado |
+| [005](adr/ADR_005_Atomic_Design_Tokens_y_Diseno_Visual.md) | Tokens de diseño y componentes atómicos (Material Design 3) | Completado |
+| [006](adr/ADR_006_Estrategia_Multicanal_de_Respaldo_Local_First.md) | Respaldos locales multicanal y descargas en Android | Completado |
+| [007](adr/ADR_007_Diseno_Responsivo_Multi_Resolucion_y_Orientacion_Landscape.md) | Diseño responsivo, densidad y orientación horizontal | Completado |
+| [008](adr/ADR_008_Distribucion_Dual_GitHub_y_Google_Play.md) | Android en GitHub y Google Play con *product flavors* | Completado |
+| [009](adr/ADR_009_Transferencia_Local_por_QR_entre_Telefono_y_PC.md) | Pasar datos teléfono ↔ PC por wifi con un QR | Completado |
+| [010](adr/ADR_010_Accesibilidad_Tamano_de_Texto_y_Areas_Tactiles.md) | Tamaño de texto ajustable y áreas táctiles accesibles | Completado |
+| [011](adr/ADR_011_Navegacion_Agrupada_y_Modulo_Agenda.md) | Navegación de 4 pestañas y módulo Agenda | Completado |
+| [012](adr/ADR_012_Modo_Estudio_y_Agenda_con_Series_y_Subtareas.md) | Modo estudio (Pomodoro), series y subtareas en la agenda | Completado |
+| [013](adr/ADR_013_Sala_de_Intercambio_Local.md) | Sala de Intercambio Local (anfitrión en estrella, SSE, cifrado con PIN) | Completado |
+| [014](adr/ADR_014_Autoguardado_de_Apuntes_y_Editor_Ampliado.md) | Autoguardado de apuntes y editor ampliado (cinta, A4, APA, fórmulas) | Implementado |
+| [015](adr/ADR_015_Servidor_MCP_de_Solo_Lectura_en_Escritorio.md) | Servidor MCP de solo lectura en escritorio (asistentes de IA) | Prototipo |

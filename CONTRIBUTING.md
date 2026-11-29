@@ -13,14 +13,15 @@ En este proyecto aplicamos el principio **Anti-Vibecoding**:
 
 - No introducimos dependencias externas para tareas que puedan resolverse de forma nativa y limpia.
 - Toda entidad de base de datos o contrato de interfaz debe diseñarse pensando en la resiliencia offline y la sincronización con el sistema operativo.
-- Las decisiones arquitectónicas importantes se documentan en un **ADR (Architectural Decision Record)** en `docs/decisions/`.
+- Las decisiones arquitectónicas importantes se documentan en un **ADR (Architectural Decision Record)**: índice en [`docs/decisions/README.md`](docs/decisions/README.md), archivos en `docs/decisions/adr/`.
+- Antes de empezar, lee la [guía de traspaso](docs/HANDOFF.md): reglas que no se pueden romper y trampas conocidas.
 
 ---
 
 ## 🧱 2. Principios Arquitectónicos
 
 1. **Clean Architecture & Feature-First:**
-   - La lógica de negocio está organizada por dominios en `src/features/` (`schedule`, `subjects`, `professors`, `notes`, `documents`, `settings`).
+   - La lógica de negocio está organizada por dominios en `src/features/` (`schedule`, `agenda`, `subjects`, `professors`, `notes`, `documents`, `study`, `localRoom`, `transfer`, `security`, `settings`, `mcp`). Ver el [mapa del proyecto](docs/architecture/project-map.md).
    - La interfaz de usuario no interactúa directamente con la persistencia en bajo nivel; se usa el **Patrón Repositorio** y Custom Hooks reactivos con `Dexie.js`.
 2. **Tipado Estricto (TypeScript):**
    - No está permitido el uso del tipo `any`.
@@ -37,8 +38,9 @@ En este proyecto aplicamos el principio **Anti-Vibecoding**:
 ## 🌿 3. Flujo de Ramas (Git Workflow)
 
 1. **Ramas Principales:**
-   - `main`: Código en producción, estable y verificado.
-   - `develop` o ramas de feature: Desarrollo activo de nuevas capacidades.
+   - `main`: código estable. El dueño del proyecto trabaja directamente sobre `main`; cada push pasa por la CI (`.github/workflows/ci.yml`: lint + build) y despliega la PWA (`deploy-pages.yml`).
+   - Colaboradores externos: rama propia y Pull Request hacia `main`.
+   - `public/version.json` en `main` es lo que leen las apps instaladas para actualizarse: solo se cambia al publicar ([docs/release-process.md](docs/release-process.md)).
 2. **Convención de Nombres de Ramas:**
    - `feature/nombre-de-la-funcionalidad` (ej. `feature/export-pdf-schedule`)
    - `fix/descripcion-del-bug` (ej. `fix/weekly-scroll-padding`)
@@ -49,7 +51,7 @@ En este proyecto aplicamos el principio **Anti-Vibecoding**:
 
 ## 💬 4. Convención de Commits (Conventional Commits)
 
-Seguimos el estándar [Conventional Commits](https://www.conventionalcommits.org/):
+Seguimos el estándar [Conventional Commits](https://www.conventionalcommits.org/), con la descripción **en español** (p. ej. `fix(notes): Enter al final de la hoja pasa a la página siguiente`):
 
 $$\text{tipo}(\text{alcance}): \text{descripción concisa en minúsculas y presente}$$
 
@@ -69,13 +71,16 @@ $$\text{tipo}(\text{alcance}): \text{descripción concisa en minúsculas y prese
 
 Antes de abrir un Pull Request, ejecuta en tu terminal:
 
-1. **Linter de código:**
+1. **Tipos y linter:**
    ```bash
+   npx tsc -b --noEmit
    npm run lint
    ```
+   *La línea base actual de oxlint es de 16 avisos: no añadas nuevos.*
 2. **Compilación de TypeScript y Vite:**
    ```bash
    npm run build
    ```
    *Ambos comandos deben finalizar con código 0 y sin errores.*
-3. **Comprobación multiplataforma:** Verifica que tus cambios funcionen correctamente en Web y no rompan la experiencia móvil ni de escritorio.
+3. **Comprobación multiplataforma:** verifica tus cambios en la plataforma afectada (web a 375×812 y 1366×768; escritorio con un perfil temporal `--user-data-dir`; Android con `npm run android:github`). No uses datos reales para probar.
+4. **Esquema de datos:** si tocaste `src/shared/db/AppDatabase.ts`, el cambio debe ser una versión nueva que solo añade (nunca editar versiones anteriores).

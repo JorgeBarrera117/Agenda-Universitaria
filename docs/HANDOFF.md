@@ -1,0 +1,126 @@
+# Guía de traspaso
+
+Para quien continúe **Agenda Universitaria** en otra computadora: una persona o un asistente de IA.
+Léela entera antes de cambiar código. Estado al **29 nov 2026**, versión publicada **1.7.11.11**.
+
+---
+
+## 1. El proyecto en un minuto
+
+- **Qué es:** agenda académica para estudiantes universitarios (horario, agenda de tareas y exámenes, materias, docentes, apuntes, archivos, modo estudio, compartir en clase).
+- **Principio rector:** *offline-first*. Todo vive en el dispositivo (IndexedDB con Dexie). No hay servidor ni cuentas. La única conexión a internet es para buscar actualizaciones en GitHub.
+- **Plataformas:** Web/PWA (GitHub Pages), Android (APK en GitHub Releases) y Windows (instalador y portable en GitHub Releases). Google Play está preparado pero **no publicado**.
+- **Stack:** React 19, TypeScript 6 (estricto, sin `any`), Vite 8, Tailwind v4, Dexie 4, Tiptap 3, Capacitor 8, Electron 45.
+- **Idioma:** la interfaz, los comentarios, la documentación y los commits están en **español**.
+
+## 2. Primer día
+
+1. Prepara el entorno con [SETUP.md](../SETUP.md) (Node 24, JDK 24, Android SDK 36, `gh`).
+2. `npm ci` y `npm run dev` → `http://localhost:5173` (la primera vez carga datos de demostración).
+3. Lee el [mapa del proyecto](architecture/project-map.md): dónde está cada cosa.
+4. Ojea las [decisiones de arquitectura](decisions/README.md), sobre todo la 001 (stack), 003 (botón Atrás), 004 (seguridad), 005 (tokens de diseño) y 008 (distribución).
+5. Si vas a publicar: consigue la **llave de firma de Android** (SETUP §5) y lee [release-process.md](release-process.md).
+
+## 3. Reglas que no se pueden romper
+
+Estas reglas protegen los datos y las actualizaciones de los estudiantes. Romper una puede hacer que
+alguien pierda su información o no pueda actualizar nunca más.
+
+| # | Regla | Por qué |
+|---|---|---|
+| 1 | **Migraciones de Dexie solo aditivas.** Nunca editar ni borrar un `this.version(n)`; los cambios van en `version(n+1)`. | Los datos solo existen en cada dispositivo; una migración rota los borra. |
+| 2 | **La UI no toca Dexie.** Componentes → hooks → repositorios (`features/*/repositories`). | Patrón Repositorio (AGENTS.md). |
+| 3 | **TypeScript estricto, sin `any`.** | Regla del proyecto; el modelo de datos es el contrato con los respaldos. |
+| 4 | **La misma llave de firma de Android siempre** (huella `1f386dcf…fdda69`). | Android no instala actualizaciones firmadas con otra llave. |
+| 5 | **`public/version.json` se actualiza al final**, después de publicar y verificar la Release. | Las apps lo leen desde `main`; si va antes, anuncian una descarga inexistente. |
+| 6 | **`versionCode` solo crece** (+1 por cada APK, también los de prueba). | Android rechaza un código menor o igual. |
+| 7 | **Compatibilidad con respaldos:** el formato `version: 2` de `shared/utils/backup.ts` debe seguir importando respaldos anteriores. | Los estudiantes restauran respaldos viejos. |
+| 8 | **Nunca subir secretos** (`*.keystore`, `*.jks`, `android/keystore.properties`). Están en `.gitignore`. | El repositorio es público. |
+| 9 | **Seguridad del HTML:** el contenido de apuntes pasa por DOMPurify (`shared/utils/sanitizeHtml.ts`); no relajar la CSP de `index.html` ni las validaciones IPC de `electron/main.cjs`. | ADR 004. |
+| 10 | **Fechas de calendario como claves locales `AAAA-MM-DD`** (`toDateKey`/`fromDateKey`), nunca `toISOString()`. | `toISOString` corre el día por la zona horaria. |
+| 11 | **Cada modal, editor o subvista registra el botón Atrás** con `useBackButton` y su prioridad. | En Android el botón Atrás cerraría la app (ADR 003). |
+| 12 | **Colores con tokens** (`var(--color-md-…)`), no colores fijos de Tailwind en superficies. | Temas claro/oscuro y paletas Material You (ADR 005). |
+
+## 4. Cómo trabajar sin romper nada
+
+**Antes de cambiar:** busca dónde se usa lo que vas a tocar (`grep`, o el grafo de `graphify-out/` si
+existe) y lee el ADR del área.
+
+**Después de cambiar**, siempre:
+
+```powershell
+npx tsc -b --noEmit   # sin errores
+npm run lint          # 16 avisos de línea base; no añadas nuevos
+npm run build         # lo mismo que la CI
+```
+
+Y **prueba en la plataforma afectada**:
+- **Web:** `npm run dev`. Revisa también el tamaño de teléfono (375×812) y de PC (1366×768).
+- **Escritorio:** usa un perfil temporal para no tocar tus datos (`--user-data-dir`, SETUP §3).
+- **Android:** `npm run android:github` e instala el APK en un teléfono.
+
+**Al probar, no destruyas datos:**
+- No edites ni borres apuntes o eventos reales.
+- Crea datos de prueba marcados («(prueba)») y bórralos al terminar.
+- No borres un apunte que esté abierto en el editor, porque provoca «Este apunte ya no existe».
+
+**Commits:** *Conventional Commits* en español (`feat(agenda): …`, `fix(notes): …`,
+`chore(release): …`). El autor trabaja directamente sobre `main`.
+
+**Decisiones nuevas:** si añades una pieza de arquitectura (un servidor, una tabla, un plugin
+nativo), escribe un ADR (ver [decisions/README.md](decisions/README.md)).
+
+## 5. Publicar
+
+Resumen (el detalle con comprobaciones está en [release-process.md](release-process.md)):
+
+1. Entrada en `src/shared/constants/changelog.ts` (y la misma en `CHANGELOG.md`).
+2. Subir la versión en `build.gradle`, `package.json` y `appInfo.ts`; commit y push.
+3. Compilar el APK (`assembleGithubDebug`) y verificar la versión y la firma.
+4. Compilar Windows en `release/v<versión>`.
+5. Crear la Release en GitHub con los tres archivos y verificar los hashes descargados.
+6. Actualizar `public/version.json`; commit y push.
+
+## 6. Secretos y lo que no está en el repositorio
+
+| Qué | Dónde | Nota |
+|---|---|---|
+| Llave de firma de Android (`debug.keystore`) | Fuera del repo; copia del autor en una carpeta privada | Imprescindible para publicar actualizaciones |
+| Llave de Google Play | No existe todavía | Irá en `android/keystore.properties` + `.jks` (ignorados) |
+| Certificado de Windows | No existe | Los `.exe` no están firmados; integridad por SHA-256 |
+| Decisiones (ADR) | Obsidian del autor + copia en `docs/decisions/adr/` | La copia del repo está completa |
+| Datos de usuarios | Solo en sus dispositivos | No hay servidor ni copia central |
+
+## 7. Trampas conocidas
+
+- **Vista Hoja de apuntes:** la paginación se calcula midiendo el DOM con `requestAnimationFrame`. En pestañas en segundo plano no corre (al probar, mantén la pestaña visible). Los párrafos sin texto se paginan como bloque (`extensions/Pagination.ts`).
+- **Pestañas «keep-alive»:** las ocultas siguen montadas con `content-visibility: hidden`. Las herramientas que miden el DOM pueden contar contenido oculto.
+- **Vite y dependencias cargadas bajo demanda** (MathLive, KaTeX…): deben estar en `optimizeDeps.include` o da `504 Outdated Optimize Dep`.
+- **Electron:** el paquete **no** incluye `node_modules` (`"!node_modules/**/*"`). El código de `electron/` solo puede usar módulos de Node y Electron, no librerías npm.
+- **electron-builder** deforma las versiones de cuatro números: por eso los `artifactName` van escritos a mano en `package.json`.
+- **No extraer `app.asar` en la raíz del repositorio:** `@electron/asar extract-file` escribe en la carpeta actual y puede sobrescribir `index.html`.
+- **Datos de la app de escritorio:** la instalada y la de desarrollo comparten `%APPDATA%\agenda-universitaria`. Para pruebas, usa `--user-data-dir`.
+- **Android 7 (minSdk 24):** `java.util.Base64` no existe; el código nativo usa hexadecimal.
+
+## 8. Estado y pendientes
+
+- **Publicado:** 1.7.11.11 (Android + Windows + Web).
+- **En `main` sin publicar:** servidor **MCP** para asistentes de IA (prototipo, solo Windows, desactivado por defecto; [ADR 015](decisions/adr/ADR_015_Servidor_MCP_de_Solo_Lectura_en_Escritorio.md), [guía](mcp-asistentes-ia.md)). Falta probarlo con Claude Desktop en una versión instalada.
+- **Preparado, no hecho:** publicación en Google Play (variante `play`, ficha en `docs/play-store/`).
+- **Ideas recogidas en auditorías:** buscar y reemplazar en apuntes, índice o esquema del apunte, completar exámenes y recordatorios en la agenda.
+
+## 9. Documentos de referencia
+
+| Documento | Para qué |
+|---|---|
+| [README.md](../README.md) | Presentación del proyecto |
+| [SETUP.md](../SETUP.md) | Entorno, compilación y llave de firma |
+| [architecture/project-map.md](architecture/project-map.md) | Mapa de carpetas, módulos, datos y puentes nativos |
+| [architecture/overview.md](architecture/overview.md) | Capas y principios |
+| [release-process.md](release-process.md) | Publicar paso a paso |
+| [../VERSIONING.md](../VERSIONING.md) | Esquema de versiones |
+| [../CONTRIBUTING.md](../CONTRIBUTING.md) | Convenciones de código y commits |
+| [../AGENTS.md](../AGENTS.md) | Reglas para asistentes de IA |
+| [decisions/README.md](decisions/README.md) | Índice de ADR |
+| [mcp-asistentes-ia.md](mcp-asistentes-ia.md) | Conectar asistentes de IA (MCP) |
+| [play-store/](play-store/) | Ficha y guía de Google Play |

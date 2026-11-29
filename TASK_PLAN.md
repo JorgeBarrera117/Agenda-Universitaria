@@ -1,3 +1,8 @@
+> [!WARNING]
+> **Documento histórico (no vigente).** Plan de trabajo de una etapa anterior (versión base 1.7.34 de
+> otro esquema de numeración). Algunas rutas y decisiones ya cambiaron. Para el estado actual, las
+> reglas y el mapa del proyecto, ver [docs/HANDOFF.md](docs/HANDOFF.md).
+
 # 📋 TASK_PLAN.md — Plan Maestro de Evolución: Agenda Universitaria PWA
 
 > **Documento Puente de Colaboración Agéntica (Antigravity 🧠 ↔ Claude 🔨)**  
