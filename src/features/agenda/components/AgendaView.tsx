@@ -47,12 +47,19 @@ const FILTERS: { value: Filter; label: string }[] = [
 
 const CALENDAR_OPEN_KEY = 'agenda_calendar_open_v1';
 
+/**
+ * Si el estudiante ya eligió, se respeta. Si no: abierto en PC (columna propia) y plegado a una
+ * semana en el teléfono, donde el mes completo empujaba lo pendiente fuera de la primera pantalla.
+ */
 function readCalendarOpen(): boolean {
+  let stored: string | null = null;
   try {
-    return localStorage.getItem(CALENDAR_OPEN_KEY) !== '0';
+    stored = localStorage.getItem(CALENDAR_OPEN_KEY);
   } catch {
-    return true;
+    // Sin almacenamiento: se decide por el tamaño de pantalla
   }
+  if (stored !== null) return stored !== '0';
+  return typeof window.matchMedia !== 'function' || window.matchMedia('(min-width: 1024px)').matches;
 }
 
 interface Group {
@@ -111,6 +118,11 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
   }, [isFullScreen, onEditorActiveChange]);
 
   const toggleCalendar = () => {
+    // Al desplegar, el mes que se ve es el de la semana que estaba a la vista
+    if (!isCalendarOpen) {
+      const anchor = fromDateKey(selectedDay ?? todayKey);
+      setVisibleMonth({ year: anchor.getFullYear(), month: anchor.getMonth() });
+    }
     setIsCalendarOpen((open) => {
       try {
         localStorage.setItem(CALENDAR_OPEN_KEY, open ? '0' : '1');

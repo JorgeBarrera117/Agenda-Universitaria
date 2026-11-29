@@ -1,7 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { AgendaEvent } from '../types';
-import { MONTHS_LONG, eventCoversDay, longDayLabel, monthGrid } from '../utils/agendaDates';
+import { MONTHS_LONG, addDaysToKey, eventCoversDay, fromDateKey, longDayLabel, monthGrid, scheduleWeekday, toDateKey } from '../utils/agendaDates';
 
 interface MonthCalendarProps {
   year: number;
@@ -18,6 +18,7 @@ interface MonthCalendarProps {
 
 const WEEKDAY_HEADERS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const WEEKDAY_NAMES = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+const KEYBOARD_HINT_ID = 'agenda-calendar-keys';
 
 type DotTone = 'pending' | 'overdue' | 'done';
 
@@ -28,14 +29,46 @@ const DOT_CLASS: Record<DotTone, string> = {
   done: 'bg-[var(--color-md-outline)] opacity-45',
 };
 
+/** Día libre: el número con fondo rojo suave (forma distinta del punto rojo de «vencida»). */
+const HOLIDAY_NUMBER_CLASS = 'bg-[#FFDAD6] text-[#410002] font-bold dark:bg-[#93000A] dark:text-[#FFDAD6]';
+
 /** Botón de icono circular tonal (40×40) para cambiar de mes. */
 const NAV_BUTTON_CLASS =
   'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-on-surface)]/[0.06] text-[var(--color-md-on-surface)] transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-on-surface)]/[0.12] active:scale-95';
 
+interface DayCell {
+  key: string;
+  day: number;
+  inMonth: boolean;
+}
+
+/** Los 7 días (lunes a domingo) de la semana que contiene `key`. */
+function weekOf(key: string): DayCell[] {
+  const monday = addDaysToKey(key, 1 - scheduleWeekday(key));
+  const anchorMonth = fromDateKey(key).getMonth();
+  return Array.from({ length: 7 }, (_, index) => {
+    const dayKey = addDaysToKey(monday, index);
+    const date = fromDateKey(dayKey);
+    return { key: dayKey, day: date.getDate(), inMonth: date.getMonth() === anchorMonth };
+  });
+}
+
+/** El mismo día un mes antes o después (31 de marzo → 28/29 de febrero). */
+function shiftMonthKey(key: string, delta: number): string {
+  const date = fromDateKey(key);
+  const target = new Date(date.getFullYear(), date.getMonth() + delta, 1);
+  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  target.setDate(Math.min(date.getDate(), lastDay));
+  return toDateKey(target);
+}
+
 /**
  * Calendario del mes (empieza en lunes). Bajo cada número, hasta 3 puntos según el estado de lo
- * que hay ese día (pendiente, vencido o hecho); los días libres van en rojo. Hoy lleva un anillo y
- * el día elegido, relleno sólido. Plegable: plegado deja más espacio a la lista.
+ * que hay ese día (pendiente, vencido o hecho), explicados en una leyenda; los días libres llevan el
+ * número sobre fondo rojo suave. Hoy lleva un anillo y el día elegido, relleno sólido.
+ * Plegado muestra solo la semana del día elegido (o de hoy), con los mismos puntos.
+ * Teclado: una sola parada de tabulación; las flechas mueven de día (arriba/abajo, de semana),
+ * Inicio/Fin van al lunes/domingo y RePág/AvPág cambian de mes.
  */
 export const MonthCalendar: React.FC<MonthCalendarProps> = ({
   year,
@@ -49,29 +82,95 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
   onGoToday,
   onSelectDay,
 }) => {
-  const cells = useMemo(() => {
-    const grid = monthGrid(year, month);
-    return grid.map((cell) => {
-      const dayEvents = events.filter((event) => eventCoversDay(event, cell.key));
-      const isHoliday = dayEvents.some((event) => event.type === 'holiday');
-      const items = dayEvents.filter((event) => event.type !== 'holiday');
-      const toneOf = (event: AgendaEvent): DotTone => {
-        if (event.type === 'task' && !event.done && event.date < todayKey) return 'overdue';
-        if (event.done || (event.type !== 'task' && (event.endDate ?? event.date) < todayKey)) return 'done';
-        return 'pending';
-      };
-      // Primero lo vencido, luego lo pendiente: con más de 3 cosas, se ve lo importante
-      const order: Record<DotTone, number> = { overdue: 0, pending: 1, done: 2 };
-      const dots = items
-        .map((event) => ({ id: event.id, tone: toneOf(event) }))
-        .sort((a, b) => order[a.tone] - order[b.tone])
-        .slice(0, 3);
-      const hasOverdue = dots.some((dot) => dot.tone === 'overdue');
-      return { ...cell, isHoliday, dots, hasOverdue, pending: items.length };
-    });
-  }, [year, month, events, todayKey]);
+  const anchorKey = selectedKey ?? todayKey;
+  const baseCells = useMemo<DayCell[]>(() => (isOpen ? monthGrid(year, month) : weekOf(anchorKey)), [isOpen, year, month, anchorKey]);
 
-  const title = `${MONTHS_LONG[month]} ${year}`;
+  const cells = useMemo(
+    () =>
+      baseCells.map((cell) => {
+        const dayEvents = events.filter((event) => eventCoversDay(event, cell.key));
+        const isHoliday = dayEvents.some((event) => event.type === 'holiday');
+        const items = dayEvents.filter((event) => event.type !== 'holiday');
+        const toneOf = (event: AgendaEvent): DotTone => {
+          if (event.type === 'task' && !event.done && event.date < todayKey) return 'overdue';
+          if (event.done || (event.type !== 'task' && (event.endDate ?? event.date) < todayKey)) return 'done';
+          return 'pending';
+        };
+        // Primero lo vencido, luego lo pendiente: con más de 3 cosas, se ve lo importante
+        const order: Record<DotTone, number> = { overdue: 0, pending: 1, done: 2 };
+        const dots = items
+          .map((event) => ({ id: event.id, tone: toneOf(event) }))
+          .sort((a, b) => order[a.tone] - order[b.tone])
+          .slice(0, 3);
+        const hasOverdue = dots.some((dot) => dot.tone === 'overdue');
+        return { ...cell, isHoliday, dots, hasOverdue, pending: items.length };
+      }),
+    [baseCells, events, todayKey]
+  );
+
+  // Tabulación itinerante (roving tabindex): un solo día es alcanzable con Tab; el resto, con flechas
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [activeKey, setActiveKey] = useState<string | null>(null);
+  const pendingFocusRef = useRef<string | null>(null);
+  const keys = cells.map((cell) => cell.key);
+  const rovingKey =
+    (activeKey && keys.includes(activeKey) && activeKey) ||
+    (selectedKey && keys.includes(selectedKey) && selectedKey) ||
+    (keys.includes(todayKey) && todayKey) ||
+    (cells.find((cell) => cell.inMonth) ?? cells[0])?.key;
+
+  const focusDay = (key: string) => gridRef.current?.querySelector<HTMLButtonElement>(`[data-day="${key}"]`)?.focus();
+
+  // Tras cambiar de mes con el teclado, el foco sigue en el día al que se movió
+  useEffect(() => {
+    const key = pendingFocusRef.current;
+    if (!key) return;
+    pendingFocusRef.current = null;
+    gridRef.current?.querySelector<HTMLButtonElement>(`[data-day="${key}"]`)?.focus();
+  }, [year, month]);
+
+  const moveTo = (target: string) => {
+    setActiveKey(target);
+    if (keys.includes(target)) {
+      focusDay(target);
+      return;
+    }
+    // Plegado (una semana): no se sale de esa semana con el teclado
+    if (!isOpen) return;
+    pendingFocusRef.current = target;
+    onChangeMonth(target < keys[0] ? -1 : 1);
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, key: string) => {
+    const weekday = scheduleWeekday(key);
+    const moves: Record<string, () => string> = {
+      ArrowLeft: () => addDaysToKey(key, -1),
+      ArrowRight: () => addDaysToKey(key, 1),
+      ArrowUp: () => addDaysToKey(key, -7),
+      ArrowDown: () => addDaysToKey(key, 7),
+      Home: () => addDaysToKey(key, 1 - weekday),
+      End: () => addDaysToKey(key, 7 - weekday),
+      PageUp: () => shiftMonthKey(key, -1),
+      PageDown: () => shiftMonthKey(key, 1),
+    };
+    const move = moves[event.key];
+    if (!move) return;
+    // En la semana plegada, arriba/abajo y cambiar de mes no aplican
+    if (!isOpen && ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown'].includes(event.key)) return;
+    event.preventDefault();
+    const target = move();
+    if (isOpen && (event.key === 'PageUp' || event.key === 'PageDown')) {
+      setActiveKey(target);
+      pendingFocusRef.current = target;
+      onChangeMonth(event.key === 'PageUp' ? -1 : 1);
+      return;
+    }
+    moveTo(target);
+  };
+
+  const anchorDate = fromDateKey(anchorKey);
+  const title = isOpen ? `${MONTHS_LONG[month]} ${year}` : `${MONTHS_LONG[anchorDate.getMonth()]} ${anchorDate.getFullYear()}`;
+  const hasDots = cells.some((cell) => cell.dots.length > 0 || cell.isHoliday);
 
   return (
     <section className="md-card rounded-[24px] border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-2.5 sm:p-3">
@@ -88,7 +187,7 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
             className={`h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)] transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
             aria-hidden="true"
           />
-          <span className="sr-only">{isOpen ? 'Ocultar calendario' : 'Mostrar calendario'}</span>
+          <span className="sr-only">{isOpen ? 'Ver solo esta semana' : 'Ver el mes completo'}</span>
         </button>
         {isOpen && (
           <>
@@ -110,52 +209,80 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
         )}
       </div>
 
-      {isOpen && (
-        <>
-          <div className="mt-1 grid grid-cols-7" aria-hidden="true">
-            {WEEKDAY_HEADERS.map((label, index) => (
-              <span key={WEEKDAY_NAMES[index]} className="py-1 text-center text-xs font-bold text-[var(--color-md-on-surface-variant)]">
-                {label}
+      <div className="mt-1 grid grid-cols-7" aria-hidden="true">
+        {WEEKDAY_HEADERS.map((label, index) => (
+          <span key={WEEKDAY_NAMES[index]} className="py-1 text-center text-xs font-bold text-[var(--color-md-on-surface-variant)]">
+            {label}
+          </span>
+        ))}
+      </div>
+      <p id={KEYBOARD_HINT_ID} className="sr-only">
+        {isOpen
+          ? 'Usa las flechas para cambiar de día y RePág o AvPág para cambiar de mes.'
+          : 'Usa las flechas izquierda y derecha para cambiar de día.'}
+      </p>
+      <div ref={gridRef} className="grid grid-cols-7" role="group" aria-label={isOpen ? title : `Semana del ${longDayLabel(cells[0].key).toLowerCase()}`}>
+        {cells.map((cell) => {
+          const isToday = cell.key === todayKey;
+          const isSelected = cell.key === selectedKey;
+          const numberClass = isSelected
+            ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] font-bold'
+            : isToday
+              ? 'text-[var(--color-md-primary)] font-bold ring-[1.5px] ring-inset ring-[var(--color-md-primary)]'
+              : cell.isHoliday
+                ? HOLIDAY_NUMBER_CLASS
+                : cell.inMonth
+                  ? 'text-[var(--color-md-on-surface)]'
+                  : 'text-[var(--color-md-on-surface-variant)] opacity-45';
+          const label = `${longDayLabel(cell.key)}${cell.isHoliday ? ', día libre' : ''}${
+            cell.pending ? `, ${cell.pending} en la agenda` : ''
+          }${cell.hasOverdue ? ', con algo vencido' : ''}`;
+          return (
+            <button
+              key={cell.key}
+              type="button"
+              data-day={cell.key}
+              tabIndex={cell.key === rovingKey ? 0 : -1}
+              onClick={() => onSelectDay(cell.key)}
+              onFocus={() => setActiveKey(cell.key)}
+              onKeyDown={(event) => handleKeyDown(event, cell.key)}
+              aria-label={label}
+              aria-describedby={KEYBOARD_HINT_ID}
+              aria-pressed={isSelected}
+              aria-current={isToday ? 'date' : undefined}
+              className="flex h-12 flex-col items-center gap-0.5 rounded-xl pt-0.5 transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-on-surface)]/5 active:scale-95"
+            >
+              <span className={`flex h-8 w-8 items-center justify-center rounded-full text-13px ${numberClass}`}>{cell.day}</span>
+              <span className="flex h-2 items-center gap-[3px]" aria-hidden="true">
+                {cell.dots.map((dot) => (
+                  <span key={dot.id} className={`h-2 w-2 rounded-full ${DOT_CLASS[dot.tone]}`} />
+                ))}
               </span>
-            ))}
-          </div>
-          <div className="grid grid-cols-7" role="group" aria-label={title}>
-            {cells.map((cell) => {
-              const isToday = cell.key === todayKey;
-              const isSelected = cell.key === selectedKey;
-              const numberClass = isSelected
-                ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] font-bold'
-                : isToday
-                  ? 'text-[var(--color-md-primary)] font-bold ring-[1.5px] ring-inset ring-[var(--color-md-primary)]'
-                  : cell.isHoliday
-                    ? 'text-[#BA1A1A] dark:text-[#FFB4AB] font-bold'
-                    : cell.inMonth
-                      ? 'text-[var(--color-md-on-surface)]'
-                      : 'text-[var(--color-md-on-surface-variant)] opacity-45';
-              const label = `${longDayLabel(cell.key)}${cell.isHoliday ? ', día libre' : ''}${
-                cell.pending ? `, ${cell.pending} en la agenda` : ''
-              }${cell.hasOverdue ? ', con algo vencido' : ''}`;
-              return (
-                <button
-                  key={cell.key}
-                  type="button"
-                  onClick={() => onSelectDay(cell.key)}
-                  aria-label={label}
-                  aria-pressed={isSelected}
-                  aria-current={isToday ? 'date' : undefined}
-                  className="flex h-12 flex-col items-center gap-0.5 rounded-xl pt-0.5 transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-on-surface)]/5 active:scale-95"
-                >
-                  <span className={`flex h-8 w-8 items-center justify-center rounded-full text-13px ${numberClass}`}>{cell.day}</span>
-                  <span className="flex h-1.5 items-center gap-[3px]" aria-hidden="true">
-                    {cell.dots.map((dot) => (
-                      <span key={dot.id} className={`h-1.5 w-1.5 rounded-full ${DOT_CLASS[dot.tone]}`} />
-                    ))}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Leyenda: qué significa cada marca (solo si hay alguna a la vista) */}
+      {hasDots && (
+        <ul className="mt-1.5 flex flex-wrap justify-center gap-x-3 gap-y-1 border-t border-[var(--color-md-outline-variant)]/60 pt-2 text-11px text-[var(--color-md-on-surface-variant)]" aria-hidden="true">
+          <li className="inline-flex items-center gap-1">
+            <span className={`h-2 w-2 rounded-full ${DOT_CLASS.pending}`} />
+            Pendiente
+          </li>
+          <li className="inline-flex items-center gap-1">
+            <span className={`h-2 w-2 rounded-full ${DOT_CLASS.overdue}`} />
+            Vencida
+          </li>
+          <li className="inline-flex items-center gap-1">
+            <span className={`h-2 w-2 rounded-full ${DOT_CLASS.done}`} />
+            Hecha o pasada
+          </li>
+          <li className="inline-flex items-center gap-1">
+            <span className={`inline-flex h-4 w-4 items-center justify-center rounded-full text-[9px] ${HOLIDAY_NUMBER_CLASS}`}>1</span>
+            Día libre
+          </li>
+        </ul>
       )}
     </section>
   );
