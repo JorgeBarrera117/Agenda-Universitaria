@@ -15,6 +15,13 @@ export interface ContextualToastProps {
    * 0 = se queda hasta que se toque o el componente que lo muestra lo quite.
    */
   durationMs?: number;
+  /** Acción opcional junto al texto (p. ej. «Deshacer»). Con acción, el aviso dura al menos 6 s. */
+  action?: ToastAction;
+}
+
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
 }
 
 /** Tiempo de lectura según la importancia: los errores se quedan un poco más. */
@@ -124,6 +131,7 @@ export const ContextualToast: React.FC<ContextualToastProps> = ({
   bottomOffset = 'nav',
   onClose,
   durationMs,
+  action,
 }) => {
   // onClose suele ser una función en línea (cambia en cada render): se lee desde una ref para que
   // el temporizador no se reinicie con cada render del componente que muestra el aviso
@@ -133,7 +141,9 @@ export const ContextualToast: React.FC<ContextualToastProps> = ({
   }, [onClose]);
 
   const resolvedVariant = message ? (variant ?? inferToastVariant(message)) : 'info';
-  const visibleMs = durationMs ?? DEFAULT_DURATION_MS[resolvedVariant];
+  const baseMs = durationMs ?? DEFAULT_DURATION_MS[resolvedVariant];
+  // Con una acción hace falta tiempo para leer y alcanzar el botón (0 sigue significando «sin límite»)
+  const visibleMs = action && baseMs > 0 ? Math.max(baseMs, 6000) : baseMs;
 
   // Se oculta solo (como el snackbar de Material Design 3); cada mensaje nuevo reinicia el tiempo
   useEffect(() => {
@@ -169,6 +179,19 @@ export const ContextualToast: React.FC<ContextualToastProps> = ({
         <span className="text-xs sm:text-sm font-semibold tracking-tight leading-snug text-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
           {message}
         </span>
+        {action && (
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              action.onClick();
+              onClose?.();
+            }}
+            className="-my-1 -mr-2 ml-1 min-h-9 shrink-0 rounded-full px-3 text-xs font-black uppercase tracking-wide text-sky-300 transition-colors hover:bg-white/10 sm:text-13px"
+          >
+            {action.label}
+          </button>
+        )}
       </div>
     </div>
   );

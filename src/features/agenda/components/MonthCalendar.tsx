@@ -142,6 +142,7 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
                   onClick={() => onSelectDay(cell.key)}
                   aria-label={label}
                   aria-pressed={isSelected}
+                  aria-current={isToday ? 'date' : undefined}
                   className="flex h-12 flex-col items-center gap-0.5 rounded-xl pt-0.5 transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-on-surface)]/5 active:scale-95"
                 >
                   <span className={`flex h-8 w-8 items-center justify-center rounded-full text-13px ${numberClass}`}>{cell.day}</span>

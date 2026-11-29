@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Bell, BellOff, CalendarDays, Check, Clock, ListChecks, Plus, Repeat, X } from 'lucide-react';
 import { FormField, FormSection, FormSheet, SegmentedControl, formInputClass } from '../../../shared/components/form';
 import { M3Select } from '../../../shared/components/M3Select';
@@ -86,6 +86,9 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
   const [repeatUntil, setRepeatUntil] = useState(() => addDaysToKey(initialData?.date ?? defaultDate, 7 * 8));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Error del título: junto al campo, anunciado y con el foco en él (no en el aviso flotante)
+  const [titleError, setTitleError] = useState<string | null>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
 
   const isHoliday = type === 'holiday';
   const canRepeat = !initialData && !isHoliday;
@@ -115,7 +118,8 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!title.trim()) {
-      setError('Escribe un título.');
+      setTitleError('Escribe un título.');
+      titleRef.current?.focus();
       return;
     }
     if (!isDateKey(date)) {
@@ -229,15 +233,22 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
       </FormSection>
 
       <FormSection>
-        <FormField htmlFor="agenda-title" label="Título" required>
+        <FormField htmlFor="agenda-title" label="Título" required error={titleError}>
           <input
+            ref={titleRef}
             id="agenda-title"
             type="text"
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              if (titleError) setTitleError(null);
+            }}
+            aria-required="true"
+            aria-invalid={titleError ? true : undefined}
+            aria-describedby={titleError ? 'agenda-title-error' : undefined}
             placeholder={TITLE_HINT[type]}
             maxLength={140}
-            className={formInputClass}
+            className={`${formInputClass} aria-invalid:border-[#BA1A1A] dark:aria-invalid:border-[#FFB4AB]`}
             autoComplete="off"
           />
         </FormField>

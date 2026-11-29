@@ -203,12 +203,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <span className="truncate">{customStatus}</span>
                   </span>
                 ) : isOnline ? (
-                  <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-11px lg:text-xs font-semibold shrink-0">
+                  <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 text-11px lg:text-xs font-semibold shrink-0">
                     <Wifi className="w-3 h-3 lg:w-3.5 lg:h-3.5" />
                     En línea
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 text-11px lg:text-xs font-semibold shrink-0">
+                  <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400 text-11px lg:text-xs font-semibold shrink-0">
                     <WifiOff className="w-3 h-3 lg:w-3.5 lg:h-3.5" />
                     Offline
                   </span>

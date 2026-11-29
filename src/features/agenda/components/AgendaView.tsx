@@ -14,7 +14,7 @@ import { AgendaEventDetail } from './AgendaEventDetail';
 import { shareText } from '../../../shared/utils/shareText';
 import { formatClockTime } from '../../../shared/utils/timeFormat';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
-import { ContextualToast } from '../../../shared/components/ContextualToast';
+import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
 import { ErrorBoundary } from '../../../shared/components/ErrorBoundary';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { HEADER_SCRIM_CLASS } from '../../../shared/styles/surfaces';
@@ -86,8 +86,11 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
   // Ficha abierta (id): se lee de la lista en vivo para que refleje "hecha" y los cambios al editar
   const [detailId, setDetailId] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<AgendaEvent | null>(null);
-  const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
-  const showToast = useCallback((text: string) => setToast((prev) => ({ id: (prev?.id ?? 0) + 1, text })), []);
+  const [toast, setToast] = useState<{ id: number; text: string; action?: ToastAction } | null>(null);
+  const showToast = useCallback(
+    (text: string, action?: ToastAction) => setToast((prev) => ({ id: (prev?.id ?? 0) + 1, text, action })),
+    []
+  );
 
   // Pedido de otra pestaña: se atiende durante el render al cambiar el nonce (sin efectos)
   const [seenFocusNonce, setSeenFocusNonce] = useState<number | null>(null);
@@ -219,7 +222,8 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
   const toggleDone = useCallback(
     (event: AgendaEvent) => {
       void setDone(event.id, !event.done).then(() => {
-        if (!event.done) showToast(`«${event.title}» marcada como hecha.`);
+        // Un toque equivocado no la pierde: la tarea sale de la lista, pero se puede deshacer
+        if (!event.done) showToast(`«${event.title}» marcada como hecha.`, { label: 'Deshacer', onClick: () => void setDone(event.id, false) });
       });
     },
     [setDone, showToast]
@@ -342,7 +346,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
   if (detailEvent) {
     return (
       <div className="w-full">
-        <ContextualToast message={toast?.text ?? null} bottomOffset="compact" onClose={() => setToast(null)} />
+        <ContextualToast message={toast?.text ?? null} action={toast?.action} bottomOffset="compact" onClose={() => setToast(null)} />
         <AgendaEventDetail
           event={detailEvent}
           subjects={subjects}
@@ -372,7 +376,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
 
   return (
     <div className="glass-legible w-full space-y-3.5">
-      <ContextualToast message={toast?.text ?? null} bottomOffset="nav" onClose={() => setToast(null)} />
+      <ContextualToast message={toast?.text ?? null} action={toast?.action} bottomOffset="nav" onClose={() => setToast(null)} />
 
       {/* Cabecera */}
       <div className={`flex flex-wrap items-center justify-between gap-2 ${HEADER_SCRIM_CLASS}`}>
@@ -582,7 +586,8 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                     <span className="rounded-full bg-black/10 px-1.5 text-11px dark:bg-white/15">{group.events.length}</span>
                   </span>
                 </h3>
-                <div className="grid grid-cols-1 gap-2.5 sm:gap-3 xl:grid-cols-2">
+                {/* Una sola columna en todos los tamaños: se lee en orden y una tarjeta sola no deja media fila vacía */}
+                <div className="grid grid-cols-1 gap-2.5 sm:gap-3">
                   {group.events.map((event) => (
                     <AgendaEventCard
                       key={event.id}

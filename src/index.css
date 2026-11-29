@@ -353,6 +353,25 @@ body {
 }
 
 @layer base {
+  /* Foco con teclado bien visible (WCAG 1.4.11 pide 3:1): el anillo por defecto del navegador
+     (1px naranja) daba 2,3:1 sobre las superficies claras. Va en la capa base y sin especificidad
+     (:where): los componentes con su propio anillo (focus-visible:ring-…, outline-none) lo conservan. */
+  :where(
+      button,
+      a[href],
+      summary,
+      select,
+      input:is([type='checkbox'], [type='radio']),
+      [role='button'],
+      [role='tab'],
+      [role='switch'],
+      [role='gridcell'],
+      [role='menuitem']
+    ):focus-visible {
+    outline: 2px solid var(--color-md-primary);
+    outline-offset: 2px;
+  }
+
   /* Cursor de mano en todo lo que se puede tocar (PC instalable, portable y web). Tailwind v4 dejó
      de ponerlo en los botones por defecto, así que las tarjetas (su botón estirado), los menús y las
      opciones mostraban la flecha. Va en la capa base: una clase cursor-* del componente
