@@ -212,9 +212,12 @@ function paginate(view: EditorView): PaginationResult | null {
       continue;
     }
 
-    if (unit.kind === 'text') {
-      // Párrafo que cruza el final de la página: se parte en la primera línea que no cabe
-      const lines = measureLines(view, unit.dom, toY);
+    // Párrafo que cruza el final de la página: se parte en la primera línea que no cabe. Un párrafo
+    // sin texto (el vacío que crea Enter al final de la hoja, o uno con solo una fórmula) no tiene
+    // líneas que medir: se trata como un bloque entero (abajo) y pasa completo a la página siguiente.
+    // Antes se quedaba en el margen inferior, con el cursor en la zona del pie de página.
+    const lines = unit.kind === 'text' ? measureLines(view, unit.dom, toY) : [];
+    if (lines.length > 0) {
       lines.forEach((line, index) => {
         const lineTop = natural(line.top) + offset;
         const lineBottom = natural(line.bottom) + offset;
@@ -235,7 +238,7 @@ function paginate(view: EditorView): PaginationResult | null {
       continue;
     }
 
-    // Foto, tabla o línea: si cabe en una página, pasa entera a la siguiente
+    // Foto, tabla, línea o párrafo sin texto: si cabe en una página, pasa entero a la siguiente
     const height = bottom - top;
     if (height <= pageContent()) {
       let shift = 0;
