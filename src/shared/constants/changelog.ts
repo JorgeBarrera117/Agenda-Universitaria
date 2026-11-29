@@ -32,6 +32,15 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.11.1',
+    date: '2026-11-29',
+    title: 'Asistentes de IA en la PC (prueba)',
+    changes: [
+      { kind: 'nuevo', text: 'Windows: un asistente de IA como Claude Desktop puede consultar tu horario, tu agenda y tus apuntes. Actívalo en Ajustes → General → Asistentes de IA y copia la configuración para Claude Desktop.' },
+      { kind: 'nuevo', text: 'Solo puede leer: no cambia ni borra nada. Viene desactivado y no responde si la agenda está bloqueada con PIN o huella.' },
+    ],
+  },
+  {
     version: '1.7.11.11',
     date: '2026-11-29',
     title: 'Agenda, apuntes y Sala Local más cómodos',
