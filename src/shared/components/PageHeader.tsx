@@ -11,6 +11,11 @@ interface PageHeaderProps {
   actions?: React.ReactNode;
   /** h1 en pantallas principales (Ajustes); h2 en formularios y sub-páginas. */
   titleAs?: 'h1' | 'h2';
+  /**
+   * Oculta el título a la vista (sigue para el lector de pantalla): para pantallas que ya muestran
+   * el título en grande debajo y solo lo suben a la cápsula al desplazarse (editor de apuntes).
+   */
+  hideTitle?: boolean;
   /** Para anular el ancho de borde a borde (-mx-4/px-4) donde el contenedor no tiene margen. */
   className?: string;
   style?: React.CSSProperties;
@@ -45,6 +50,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   backLabel,
   actions,
   titleAs: Title = 'h2',
+  hideTitle = false,
   className = '-mx-4 px-4',
   style,
 }) => {
@@ -77,7 +83,13 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         </button>
 
         <div className="min-w-0 flex-1">
-          <Title className="truncate text-base font-black tracking-tight text-[var(--color-md-on-surface)] sm:text-lg">{title}</Title>
+          <Title
+            className={
+              hideTitle ? 'sr-only' : 'm3-menu-enter truncate text-base font-black tracking-tight text-[var(--color-md-on-surface)] sm:text-lg'
+            }
+          >
+            {title}
+          </Title>
           {subtitle && (
             <p className="truncate text-11px font-medium text-[var(--color-md-on-surface-variant)]">{subtitle}</p>
           )}

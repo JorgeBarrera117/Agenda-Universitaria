@@ -189,6 +189,25 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
     el.style.height = `${el.scrollHeight + 2}px`;
   }, []);
 
+  // El título va en grande arriba del texto: la cápsula solo lo repite cuando ese título sale de la
+  // vista al desplazarse (antes se veía dos veces, el de arriba recortado)
+  const [titleField, setTitleField] = useState<HTMLTextAreaElement | null>(null);
+  const [isTitleInView, setIsTitleInView] = useState(true);
+  const titleRef = useCallback(
+    (el: HTMLTextAreaElement | null) => {
+      autoSizeTitle(el);
+      setTitleField(el);
+    },
+    [autoSizeTitle]
+  );
+  useEffect(() => {
+    if (!titleField || typeof IntersectionObserver === 'undefined') return;
+    // Margen superior = alto de la cápsula fija: el título cuenta como fuera de vista al pasar por debajo
+    const observer = new IntersectionObserver(([entry]) => setIsTitleInView(entry.isIntersecting), { rootMargin: '-80px 0px 0px 0px' });
+    observer.observe(titleField);
+    return () => observer.disconnect();
+  }, [titleField]);
+
   // «Personal» primero: está siempre, aunque el estudiante aún no tenga materias
   const subjectOptions: M3SelectOption[] = useMemo(
     () => [
@@ -525,10 +544,12 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
               : isSubmitting || isDirty
                 ? 'Guardando…'
                 : lastSavedTime
-                  ? `Guardado automáticamente · ${lastSavedTime}`
+                  ? `Guardado · ${lastSavedTime}`
                   : 'Autoguardado activo'}
           </span>
         }
+        titleAs="h1"
+        hideTitle={isTitleInView}
         onBack={handleBack}
         backLabel="Volver"
         className="mx-auto w-full max-w-3xl shrink-0 sm:px-6"
@@ -629,7 +650,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
         {/* Textarea de una línea que crece: los títulos largos se ajustan en vez de cortarse */}
         <textarea
           id="note-title"
-          ref={autoSizeTitle}
+          ref={titleRef}
           rows={1}
           value={title}
           onChange={(e) => {

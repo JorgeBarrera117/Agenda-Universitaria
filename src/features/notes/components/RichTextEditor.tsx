@@ -63,6 +63,7 @@ import {
   ListChecks,
   Quote,
   Camera,
+  Plus,
   Image as ImageIcon,
   Mic,
   Loader2,
@@ -341,7 +342,14 @@ const TOOLBAR_SECTIONS: { id: ToolbarSection; label: string }[] = [
 ];
 
 /** Menús que salen sobre la barra (uno a la vez). */
-type ToolbarMenuId = 'block' | 'highlight' | 'color' | 'shade' | 'font' | 'size' | 'symbol' | 'case';
+type ToolbarMenuId = 'block' | 'highlight' | 'color' | 'shade' | 'font' | 'size' | 'symbol' | 'case' | 'media';
+
+/** Opciones del botón «+» de fotos y voz (teléfono): mismos nombres que en Insertar. */
+const MEDIA_MENU_ITEMS: readonly { id: 'camera' | 'gallery' | 'voice'; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'camera', label: 'Foto con la cámara', icon: Camera },
+  { id: 'gallery', label: 'Imagen de la galería', icon: ImageIcon },
+  { id: 'voice', label: 'Nota de voz', icon: Mic },
+];
 
 const TOOLBAR_MENU_CLASS =
   'm3-menu-enter absolute bottom-[calc(100%+10px)] z-10 max-w-[calc(100vw-1rem)] origin-bottom rounded-[22px] border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] p-3 shadow-[0_8px_24px_rgba(0,0,0,0.18)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]';
@@ -1292,8 +1300,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       {
         label: 'Fotos y voz',
         actions: [
-          { id: 'ins-gallery', label: 'Imagen de la galería', icon: ImagePlus, run: openGallery, disabled: isProcessingImage },
           { id: 'ins-camera', label: 'Foto con la cámara', icon: Camera, run: openCamera, disabled: isProcessingImage },
+          { id: 'ins-gallery', label: 'Imagen de la galería', icon: ImagePlus, run: openGallery, disabled: isProcessingImage },
           ...(onRecordVoice ? [{ id: 'ins-voice', label: 'Nota de voz', icon: Mic, run: onRecordVoice }] : []),
           // En Android siempre visible: lee el portapapeles del teléfono (fotos copiadas aquí o en
           // otra app); en la web, solo cuando hay una foto copiada dentro del editor
@@ -1427,7 +1435,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       >
         {moving ? (
           /* Modo «Mover»: el siguiente toque en el texto elige el sitio nuevo */
-          <div role="status" className="m3-menu-enter mx-auto flex max-w-3xl items-center gap-2 py-0.5">
+          <div role="status" className="m3-menu-enter mx-auto flex max-w-3xl items-center gap-2 py-0.5 lg:max-w-[1280px]">
             <span className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]">
               <Move className="h-[18px] w-[18px]" aria-hidden="true" />
             </span>
@@ -1445,7 +1453,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           </div>
         ) : selectedMedia && mediaKind ? (
           /* Barra contextual de la foto o nota de voz: reemplaza la de formato mientras está seleccionada */
-          <div className="relative mx-auto max-w-3xl">
+          <div className="relative mx-auto max-w-3xl lg:max-w-[1280px]">
             {isSizeMenuOpen && imageAttrs && (
               <div
                 ref={sizeMenuRef}
@@ -1512,7 +1520,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         ) : (
         <>
         {/* Apartados, como las pestañas de Word en el teléfono */}
-        <div role="tablist" aria-label="Apartados de herramientas" className="mx-auto flex max-w-3xl items-center gap-1 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div role="tablist" aria-label="Apartados de herramientas" className="mx-auto flex max-w-3xl lg:max-w-[1280px] items-center gap-1 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {visibleSections.map((item) => {
             const selected = activeSection === item.id;
             return (
@@ -1536,7 +1544,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             );
           })}
         </div>
-        <div role="toolbar" aria-label={`Herramientas: ${TOOLBAR_SECTIONS.find((item) => item.id === activeSection)?.label ?? ''}`} className="relative mx-auto flex max-w-3xl items-center gap-2 py-0.5">
+        <div role="toolbar" aria-label={`Herramientas: ${TOOLBAR_SECTIONS.find((item) => item.id === activeSection)?.label ?? ''}`} className="relative mx-auto flex max-w-3xl items-center gap-2 py-0.5 lg:max-w-[1280px]">
           {/* Tipo de bloque: texto normal, títulos 1 a 3, cita y bloque de código */}
           {openMenu === 'block' && (
             <div ref={menuRef} role="menu" aria-label="Tipo de bloque" className={`${TOOLBAR_MENU_CLASS} left-0 w-56 p-1.5`}>
@@ -1597,6 +1605,30 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                   </button>
                 );
               })}
+            </div>
+          )}
+          {/* Teléfono: el botón «+» de fotos y voz */}
+          {openMenu === 'media' && (
+            <div ref={menuRef} role="menu" aria-label="Añadir foto o nota de voz" className={`${TOOLBAR_MENU_CLASS} right-0 w-60 p-1.5`}>
+              {MEDIA_MENU_ITEMS.filter((item) => item.id !== 'voice' || onRecordVoice).map(({ id, label, icon: ItemIcon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="menuitem"
+                  disabled={id !== 'voice' && isProcessingImage}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    setOpenMenu(null);
+                    if (id === 'camera') openCamera();
+                    else if (id === 'gallery') openGallery();
+                    else onRecordVoice?.();
+                  }}
+                  className="flex min-h-[44px] w-full items-center gap-3 rounded-2xl px-3 text-left text-sm text-[var(--color-md-on-surface)] transition-colors hover:bg-[var(--color-md-surface-container)] disabled:opacity-40"
+                >
+                  <ItemIcon className="h-[18px] w-[18px] shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
+                  {label}
+                </button>
+              ))}
             </div>
           )}
           {/* Cambiar mayúsculas y minúsculas (selección o palabra del cursor) */}
@@ -1844,22 +1876,28 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             )}
           </div>
 
-          {/* Fotos y voz: siempre a la vista, en un contenedor tonal M3 al alcance del pulgar */}
-          <div
-            role="group"
-            aria-label="Fotos y voz"
-            // En el teléfono solo en Inicio: los demás apartados necesitan el ancho (Insertar ya los trae)
-            className={`${activeSection === 'inicio' ? 'flex' : 'hidden sm:flex'} shrink-0 items-center gap-0.5 rounded-2xl bg-[var(--color-md-secondary-container)] p-0.5`}
-          >
-            <ToolbarButton tonal label="Tomar foto con la cámara" icon={Camera} onClick={openCamera} disabled={isProcessingImage} />
-            <ToolbarButton tonal label="Imagen de la galería" icon={ImageIcon} onClick={openGallery} disabled={isProcessingImage} />
-            {onRecordVoice && <ToolbarButton tonal label="Grabar nota de voz" icon={Mic} onClick={onRecordVoice} />}
-          </div>
+          {/* Fotos y voz: a la vista en un contenedor tonal M3. En Insertar no se repiten (ya están ahí,
+              con los mismos nombres). En el teléfono solo en Inicio y como un único botón «+», para que
+              la fila de formato tenga sitio (los tres botones ocupaban un tercio del ancho) */}
+          {activeSection !== 'insertar' && (
+            <>
+              {activeSection === 'inicio' && (
+                <div className="shrink-0 rounded-2xl bg-[var(--color-md-secondary-container)] p-0.5 sm:hidden">
+                  <ToolbarButton tonal menuTrigger isActive={openMenu === 'media'} label="Añadir foto o nota de voz" icon={Plus} onClick={() => toggleMenu('media')} />
+                </div>
+              )}
+              <div role="group" aria-label="Fotos y voz" className="hidden shrink-0 items-center gap-0.5 rounded-2xl bg-[var(--color-md-secondary-container)] p-0.5 sm:flex">
+                <ToolbarButton tonal label="Foto con la cámara" icon={Camera} onClick={openCamera} disabled={isProcessingImage} />
+                <ToolbarButton tonal label="Imagen de la galería" icon={ImageIcon} onClick={openGallery} disabled={isProcessingImage} />
+                {onRecordVoice && <ToolbarButton tonal label="Nota de voz" icon={Mic} onClick={onRecordVoice} />}
+              </div>
+            </>
+          )}
         </div>
         </>
         )}
 
-        <div className="mx-auto flex max-w-3xl items-center justify-end gap-2 px-1 pt-0.5 text-11px font-medium text-[var(--color-md-on-surface-variant)]">
+        <div className="mx-auto flex max-w-3xl items-center justify-end gap-2 px-1 pt-0.5 text-11px lg:max-w-[1280px] font-medium text-[var(--color-md-on-surface-variant)]">
           {notice && (
             <span className="mr-auto line-clamp-2 text-[var(--color-md-on-surface)]" role="status">
               {notice.text}
