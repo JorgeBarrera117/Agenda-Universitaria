@@ -14,7 +14,7 @@ madurez: 🌱 semilla
 ## Estado
 Prototipo (2026-11-29). Solo Windows (Electron), desactivado por defecto.
 - **Fase 1, lectura** (versión de prueba privada 1.7.11.11.1): cinco herramientas. El autor la probó con sus datos reales: protocolo, lectura y el puente dentro de `app.asar`, todo correcto.
-- **Fase 2, cambios con aprobación** (§6): cuatro herramientas para crear y editar, detrás de un segundo permiso y con la aprobación del estudiante para cada cambio. Sin borrado.
+- **Fase 2, cambios con aprobación** (§6, versión de prueba privada 1.7.11.11.2): cuatro herramientas para crear y editar, detrás de un segundo permiso y con la aprobación del estudiante para cada cambio. Sin borrado. El autor la probó con Claude Desktop y la versión instalada: funciona.
 
 ---
 
@@ -151,7 +151,6 @@ botones por CDP):
 - «Deshacer» solo está disponible unos segundos (el aviso); después, el cambio se corrige a mano en la app.
 
 ## Siguientes pasos
-- Probar la fase 2 en Claude Desktop con la versión instalada (siguiente versión de prueba privada).
 - Si convence: clases del horario y materias (tienen más reglas: cruces de horario y docentes vinculados) y, con cuidado, borrar con doble confirmación.
 - Recursos MCP (por ejemplo el horario semanal como documento) además de herramientas.
 

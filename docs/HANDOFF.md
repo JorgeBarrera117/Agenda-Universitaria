@@ -107,7 +107,7 @@ Resumen (el detalle con comprobaciones está en [release-process.md](release-pro
 - **Publicado:** 1.7.11.11 (Android + Windows + Web).
 - **En `main` sin publicar:** servidor **MCP** para asistentes de IA (prototipo, solo Windows, desactivado por defecto; [ADR 015](decisions/adr/ADR_015_Servidor_MCP_de_Solo_Lectura_en_Escritorio.md), [guía](mcp-asistentes-ia.md)).
   - La lectura salió en la versión de prueba privada 1.7.11.11.1 y el autor la verificó con sus datos.
-  - Los cambios con aprobación (crear y editar eventos, marcar tareas, crear apuntes) están probados en desarrollo; falta probarlos en una versión instalada con Claude Desktop.
+  - Los cambios con aprobación (crear y editar eventos, marcar tareas, crear apuntes) salieron en la versión de prueba privada 1.7.11.11.2 y el autor los verificó con Claude Desktop.
   - La entrada «(prueba)» de `changelog.ts` se sustituye por la definitiva al publicar la versión oficial.
 - **Preparado, no hecho:** publicación en Google Play (variante `play`, ficha en `docs/play-store/`).
 - **Ideas recogidas en auditorías:** buscar y reemplazar en apuntes, índice o esquema del apunte, completar exámenes y recordatorios en la agenda.
