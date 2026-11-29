@@ -1,7 +1,8 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { roomContactRepository } from '../repositories/roomContactRepository';
-import { ArrowLeft, Hourglass, LoaderCircle, LogOut, Radio, UsersRound } from 'lucide-react';
+import { Hourglass, LoaderCircle, LogOut, Radio, UsersRound } from 'lucide-react';
 import { Modal } from '../../../shared/components/Modal';
+import { PageHeader } from '../../../shared/components/PageHeader';
 import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
 import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import type { IncomingSharedFile } from '../../../shared/hooks/useIncomingSharedFile';
@@ -27,7 +28,7 @@ import { PrivateChat } from './PrivateChat';
 import { RoomLobby } from './RoomLobby';
 import { RoomSidebar } from './RoomSidebar';
 import { RoomThread } from './RoomThread';
-import { ROOM_FILLED_BUTTON, ROOM_ICON_BUTTON, ROOM_TONAL_BUTTON } from './roomStyles';
+import { ROOM_FILLED_BUTTON, ROOM_TONAL_BUTTON } from './roomStyles';
 
 const RoomAttachSheet = lazy(() => import('./RoomAttachSheet').then((m) => ({ default: m.RoomAttachSheet })));
 const RoomDocumentSaveModal = lazy(() => import('./RoomDocumentSaveModal').then((m) => ({ default: m.RoomDocumentSaveModal })));
@@ -139,37 +140,36 @@ export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, s
       aria-modal="true"
       aria-label="Sala de Intercambio Local"
     >
-      {/* Cabecera */}
-      <header className="flex min-h-14 shrink-0 items-center gap-2 border-b border-[var(--color-md-outline-variant)]/50 bg-[var(--color-md-surface-container)] px-2 sm:px-4">
-        <button type="button" className={ROOM_ICON_BUTTON} onClick={() => setRoomScreenOpen(false)} aria-label="Volver a la agenda (la sala sigue abierta)" title="Volver a la agenda">
-          <ArrowLeft aria-hidden="true" />
-        </button>
-        <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] sm:flex">
-          <Radio className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="truncate text-base font-extrabold tracking-tight">{title}</h2>
-          {active && (
-            <p className="truncate text-xs text-[var(--color-md-on-surface-variant)]">
-              {isHost ? 'Eres el anfitrión' : `Anfitrión: ${active.snapshot.info.hostName}`} · {activeMembers} {activeMembers === 1 ? 'persona' : 'personas'}
-            </p>
-          )}
-        </div>
-        {active && !isWide && (
-          <button type="button" className={`${ROOM_TONAL_BUTTON} relative min-h-10 px-3`} onClick={() => setMembersOpen(true)} aria-label={isHost ? 'Participantes y controles' : 'Participantes'}>
-            <UsersRound aria-hidden="true" />
-            {activeMembers}
-            {pendingCount + privateCount > 0 && (
-              <span
-                className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-10px font-bold text-white"
-                aria-label={[pendingCount > 0 ? `${pendingCount} esperando` : '', privateCount > 0 ? `${privateCount} mensajes privados` : ''].filter(Boolean).join(', ')}
-              >
-                {pendingCount + privateCount}
-              </span>
-            )}
-          </button>
-        )}
-      </header>
+      {/* Cabecera: la misma cápsula que Ajustes y los formularios (volver · título y subtítulo · acciones) */}
+      <PageHeader
+        title={title}
+        subtitle={
+          active
+            ? `${isHost ? 'Eres el anfitrión' : `Anfitrión: ${active.snapshot.info.hostName}`} · ${activeMembers} ${activeMembers === 1 ? 'persona' : 'personas'}`
+            : session.phase === 'waiting'
+              ? 'Esperando al anfitrión'
+              : 'Comparte con compañeros en la misma red'
+        }
+        onBack={() => setRoomScreenOpen(false)}
+        backLabel="Volver (la sala sigue abierta)"
+        className="shrink-0 px-4 sm:px-6"
+        actions={
+          active && !isWide ? (
+            <button type="button" className={`${ROOM_TONAL_BUTTON} relative min-h-10 px-3`} onClick={() => setMembersOpen(true)} aria-label={isHost ? 'Participantes y controles' : 'Participantes'}>
+              <UsersRound aria-hidden="true" />
+              {activeMembers}
+              {pendingCount + privateCount > 0 && (
+                <span
+                  className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-10px font-bold text-white"
+                  aria-label={[pendingCount > 0 ? `${pendingCount} esperando` : '', privateCount > 0 ? `${privateCount} mensajes privados` : ''].filter(Boolean).join(', ')}
+                >
+                  {pendingCount + privateCount}
+                </span>
+              )}
+            </button>
+          ) : undefined
+        }
+      />
 
       {/* Contenido */}
       {(session.phase === 'idle' || session.phase === 'starting') && (
