@@ -32,6 +32,24 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.11',
+    date: '2026-11-29',
+    title: 'Agenda, apuntes y Sala Local más cómodos',
+    changes: [
+      { kind: 'mejora', text: 'Agenda: en el teléfono el calendario se pliega a la semana actual, así lo vencido y lo de hoy se ven sin desplazarte. Tócalo para ver el mes completo.' },
+      { kind: 'nuevo', text: 'Agenda: leyenda bajo el calendario (pendiente, vencida, hecha y día libre) y días libres con su propio color.' },
+      { kind: 'nuevo', text: 'Agenda: «Deshacer» en el aviso al marcar una tarea como hecha.' },
+      { kind: 'mejora', text: 'Agenda: en la PC la lista ocupa todo el ancho, sin media fila vacía.' },
+      { kind: 'mejora', text: 'Apuntes: en la PC la barra de herramientas muestra todas las herramientas a la vez.' },
+      { kind: 'mejora', text: 'Apuntes: en el teléfono, fotos y notas de voz van en un botón «+» y queda más espacio para el formato.' },
+      { kind: 'mejora', text: 'Apuntes: el título ya no se ve dos veces; sube a la barra superior al desplazarte.' },
+      { kind: 'correccion', text: 'Apuntes: en la vista de hoja, Enter en la última línea pasa a la página siguiente en vez de quedarse en el margen inferior.' },
+      { kind: 'mejora', text: 'Sala Local: usa tu papel tapiz, ocupa toda la pantalla y tiene la misma barra superior que el resto de la app.' },
+      { kind: 'mejora', text: 'Teclado: el foco se ve claramente en toda la app; el calendario y la barra del editor se recorren con las flechas.' },
+      { kind: 'correccion', text: 'Agenda: si falta el título al guardar, el aviso aparece junto al campo.' },
+    ],
+  },
+  {
     version: '1.7.11.10',
     date: '2026-11-28',
     title: 'Editor de fórmulas más cómodo en el teléfono',
