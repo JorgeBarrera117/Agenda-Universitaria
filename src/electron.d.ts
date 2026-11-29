@@ -70,6 +70,24 @@ export type ElectronRoomClientEvent =
   | { type: 'data'; streamId: string; data: string }
   | { type: 'end'; streamId: string; error?: string };
 
+/** Asistentes de IA (MCP, ADR 015): estado y bloque para la configuración de Claude Desktop. */
+export interface ElectronMcpStatus {
+  /** El estudiante activó la opción (se recuerda entre aperturas). */
+  enabled: boolean;
+  /** El punto de acceso local está abierto ahora. */
+  active: boolean;
+  config: { command: string; args: string[]; env: Record<string, string> };
+}
+
+/** Llamada de una herramienta que llega desde el puente MCP. */
+export interface ElectronMcpRequest {
+  id: string;
+  tool: string;
+  args: Record<string, unknown>;
+}
+
+export type ElectronMcpResponse = { id: string; ok: true; result: unknown } | { id: string; ok: false; error: string };
+
 export interface ElectronAPI {
   isElectron: boolean;
   platform: string;
@@ -112,6 +130,11 @@ export interface ElectronAPI {
   roomNotify: (options: { title: string; body: string; chat?: string }) => Promise<boolean>;
   /** Clic en un aviso de la sala: abrir la sala (y el chat privado si viene). */
   onRoomOpen: (callback: (payload: { chat: string | null }) => void) => () => void;
+  mcpGetStatus: () => Promise<ElectronMcpStatus>;
+  mcpSetEnabled: (enabled: boolean) => Promise<ElectronMcpStatus>;
+  mcpRespond: (response: ElectronMcpResponse) => Promise<void>;
+  /** Devuelve la función para dejar de escuchar. */
+  onMcpRequest: (callback: (request: ElectronMcpRequest) => void) => () => void;
 }
 
 declare global {

@@ -58,6 +58,7 @@ const loadSubjectsView = () => import('./features/subjects/components/SubjectsVi
 const loadProfessorsView = () => import('./features/professors/components/ProfessorsView');
 import type { NotesIntent, NotesRequest } from './features/notes/types/notesRequest';
 import { readOpenNote } from './features/notes/utils/openNoteMemory';
+import { startMcpBridge } from './features/mcp/services/mcpBridgeService';
 
 /** Una sola revisión por arranque del apunte que quedó abierto (ver el efecto en App). */
 let openNoteResumeChecked = false;
@@ -193,6 +194,14 @@ export function App() {
   const appLock = useAppLock();
 
   useEffect(() => preloadSecondaryViewsWhenIdle(), []);
+
+  // Asistentes de IA (MCP, solo en Windows y si se activó en Ajustes): la ventana responde sus consultas.
+  // El bloqueo se lee de una ref para no volver a suscribirse cada vez que cambia
+  const appLockedRef = useRef(appLock.locked);
+  useEffect(() => {
+    appLockedRef.current = appLock.locked;
+  }, [appLock.locked]);
+  useEffect(() => startMcpBridge(() => appLockedRef.current), []);
 
   // Sincronizar tema de apariencia (claro, oscuro o sistema) y paleta dinámica Material You
   useEffect(() => {

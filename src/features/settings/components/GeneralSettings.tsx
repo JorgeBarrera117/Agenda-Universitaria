@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { ALargeSmall, Clock, Monitor } from 'lucide-react';
+import { ALargeSmall, Bot, Check, Clock, Copy, Monitor } from 'lucide-react';
 import { M3Switch, SettingsBlock, SettingsCard } from './SettingsPrimitives';
 import { useAppSettings } from '../hooks/useAppSettings';
 import { TEXT_SCALE_FACTORS, type TextScale, type TimeFormat } from '../types';
+import type { ElectronMcpStatus } from '../../../electron';
 
 const TIME_FORMATS: { id: TimeFormat; label: string; example: string }[] = [
   { id: '24h', label: '24 horas', example: '15:00' },
@@ -21,6 +22,9 @@ export const GeneralSettings: React.FC = () => {
   const { settings, updateSettings } = useAppSettings();
   const desktop = window.electronAPI;
   const [launchAtLogin, setLaunchAtLogin] = useState<boolean | null>(null);
+  // Asistentes de IA (MCP, ADR 015): desactivado por defecto
+  const [mcp, setMcp] = useState<ElectronMcpStatus | null>(null);
+  const [mcpCopied, setMcpCopied] = useState(false);
 
   useEffect(() => {
     if (!desktop?.getLaunchAtLogin) return;
@@ -28,10 +32,22 @@ export const GeneralSettings: React.FC = () => {
     void desktop.getLaunchAtLogin().then((enabled) => {
       if (active) setLaunchAtLogin(enabled);
     });
+    void desktop.mcpGetStatus?.().then((status) => {
+      if (active) setMcp(status);
+    });
     return () => {
       active = false;
     };
   }, [desktop]);
+
+  /** Bloque para claude_desktop_config.json con la ruta real de esta instalación. */
+  const copyMcpConfig = async () => {
+    if (!mcp) return;
+    const config = { mcpServers: { 'agenda-universitaria': mcp.config } };
+    await navigator.clipboard.writeText(JSON.stringify(config, null, 2));
+    setMcpCopied(true);
+    window.setTimeout(() => setMcpCopied(false), 2500);
+  };
 
   const current = settings.timeFormat ?? '24h';
   const currentScale = settings.textScale ?? 'normal';
@@ -116,6 +132,41 @@ export const GeneralSettings: React.FC = () => {
               label="Iniciar con Windows"
             />
           </div>
+        </SettingsBlock>
+      )}
+
+      {desktop?.mcpGetStatus && mcp && (
+        <SettingsBlock
+          title="Asistentes de IA"
+          description="Permite que un asistente como Claude Desktop consulte tu horario, tu agenda y tus apuntes. Solo puede leer: no cambia ni borra nada."
+          icon={<Bot className="h-4 w-4" />}
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-[var(--color-md-on-surface)]">Conectar con asistentes de IA (MCP)</p>
+              <p className="text-11px text-[var(--color-md-on-surface-variant)]">La agenda debe estar abierta (o en la bandeja) para responder.</p>
+            </div>
+            <M3Switch checked={mcp.enabled} onChange={(enabled) => void desktop.mcpSetEnabled(enabled).then(setMcp)} label="Conectar con asistentes de IA" />
+          </div>
+          {mcp.enabled && (
+            <div className="mt-3 space-y-2 rounded-2xl bg-[var(--color-md-surface-container-high)] p-3">
+              <p className="text-xs text-[var(--color-md-on-surface)]">
+                Lo que el asistente lea de tu agenda lo envía a su servicio de IA. Si la agenda está bloqueada con PIN o huella, no responde.
+              </p>
+              <p className="text-xs text-[var(--color-md-on-surface-variant)]">
+                En Claude Desktop: Configuración → Desarrollador → Editar configuración. Pega este bloque en el archivo, guárdalo y reinicia Claude.
+              </p>
+              <button
+                type="button"
+                onClick={() => void copyMcpConfig()}
+                className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--color-md-primary)] px-4 text-sm font-bold text-[var(--color-md-on-primary)] transition-transform active:scale-[0.98]"
+              >
+                {mcpCopied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+                {mcpCopied ? 'Copiado' : 'Copiar configuración para Claude Desktop'}
+              </button>
+              {!mcp.active && <p className="text-xs font-semibold text-[#BA1A1A] dark:text-[#FFB4AB]">No se pudo abrir la conexión. Desactívala y vuelve a activarla.</p>}
+            </div>
+          )}
         </SettingsBlock>
       )}
     </SettingsCard>

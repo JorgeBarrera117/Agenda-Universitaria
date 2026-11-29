@@ -397,6 +397,89 @@ ipcMain.handle('room-notify', (_event, o) => {
   return true;
 });
 
+/* ----------------------------------------------------------------------------------------------
+ * Asistentes de IA (MCP, ADR 015): Claude Desktop lanza mcpBridge.cjs, que llama a este punto de
+ * acceso local; aquí solo se reenvía a la ventana, que responde con los repositorios (solo lectura).
+ * Desactivado por defecto: se activa en Ajustes → General.
+ * ---------------------------------------------------------------------------------------------- */
+const { createMcpEndpoint } = require('./mcpServer.cjs');
+const MCP_REQUEST_TIMEOUT_MS = 15000;
+const mcpEndpointFile = () => path.join(app.getPath('userData'), 'mcp-endpoint.json');
+let mcpEndpoint = null;
+let mcpRequestSeq = 0;
+const mcpPending = new Map();
+
+function mcpCall(tool, args) {
+  return new Promise((resolve, reject) => {
+    if (!mainWindow || mainWindow.isDestroyed() || mainWindow.webContents.isLoading()) {
+      reject(new Error('Agenda Universitaria se está abriendo. Inténtalo de nuevo en unos segundos.'));
+      return;
+    }
+    const id = String(++mcpRequestSeq);
+    const timer = setTimeout(() => {
+      mcpPending.delete(id);
+      reject(new Error('Agenda Universitaria no respondió a tiempo.'));
+    }, MCP_REQUEST_TIMEOUT_MS);
+    mcpPending.set(id, { resolve, reject, timer });
+    mainWindow.webContents.send('mcp-request', { id, tool, args });
+  });
+}
+
+ipcMain.handle('mcp-respond', (_event, o) => {
+  const id = o && String(o.id);
+  const pending = id && mcpPending.get(id);
+  if (!pending) return;
+  mcpPending.delete(id);
+  clearTimeout(pending.timer);
+  if (o.ok) pending.resolve(o.result);
+  else pending.reject(new Error(typeof o.error === 'string' ? o.error.slice(0, 500) : 'Error en la agenda'));
+});
+
+async function startMcpEndpoint() {
+  if (mcpEndpoint) return;
+  mcpEndpoint = await createMcpEndpoint(mcpCall);
+  // El puente lee aquí el puerto y el token en cada llamada (cambian al reabrir la app)
+  fs.writeFileSync(mcpEndpointFile(), JSON.stringify({ port: mcpEndpoint.port, token: mcpEndpoint.token, pid: process.pid, version: app.getVersion() }, null, 2));
+}
+
+function stopMcpEndpoint() {
+  if (mcpEndpoint) {
+    mcpEndpoint.stop();
+    mcpEndpoint = null;
+  }
+  try {
+    fs.unlinkSync(mcpEndpointFile());
+  } catch {
+    // No existía
+  }
+  for (const pending of mcpPending.values()) {
+    clearTimeout(pending.timer);
+    pending.reject(new Error('Se desactivó la conexión con asistentes de IA.'));
+  }
+  mcpPending.clear();
+}
+
+/** Estado para Ajustes, con el bloque exacto que va en la configuración de Claude Desktop. */
+function mcpStatus() {
+  return {
+    enabled: readPermissions().mcp === 'enabled',
+    active: Boolean(mcpEndpoint),
+    config: {
+      command: process.execPath,
+      args: [path.join(__dirname, 'mcpBridge.cjs'), '--endpoint', mcpEndpointFile()],
+      env: { ELECTRON_RUN_AS_NODE: '1' },
+    },
+  };
+}
+
+ipcMain.handle('mcp-get-status', () => mcpStatus());
+ipcMain.handle('mcp-set-enabled', async (_event, enabled) => {
+  savePermission('mcp', enabled === true ? 'enabled' : 'disabled');
+  if (enabled === true) await startMcpEndpoint();
+  else stopMcpEndpoint();
+  return mcpStatus();
+});
+
 ipcMain.handle('get-launch-at-login', () => app.getLoginItemSettings({ path: launcherPath(), args: [START_HIDDEN_ARG] }).openAtLogin);
 
 ipcMain.handle('set-launch-at-login', (_event, enabled) => {
@@ -664,6 +747,9 @@ if (!gotTheLock) {
     registerToastIdentity();
     createTray();
     createWindow(!process.argv.includes(START_HIDDEN_ARG));
+    if (readPermissions().mcp === 'enabled') {
+      startMcpEndpoint().catch((err) => console.warn('No se pudo abrir el acceso para asistentes de IA:', err));
+    }
 
     setInterval(checkReminders, 15000);
     powerMonitor.on('resume', checkReminders);
@@ -686,4 +772,5 @@ app.on('window-all-closed', () => {
 app.on('before-quit', () => {
   isQuitting = true;
   stopTransferSession();
+  stopMcpEndpoint();
 });

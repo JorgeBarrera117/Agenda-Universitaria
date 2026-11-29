@@ -47,6 +47,15 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('room-client-event', listener);
     return () => ipcRenderer.removeListener('room-client-event', listener);
   },
+  // Asistentes de IA (MCP, solo lectura): la ventana responde las herramientas con sus repositorios
+  mcpGetStatus: () => ipcRenderer.invoke('mcp-get-status'),
+  mcpSetEnabled: (enabled) => ipcRenderer.invoke('mcp-set-enabled', enabled),
+  mcpRespond: (response) => ipcRenderer.invoke('mcp-respond', response),
+  onMcpRequest: (callback) => {
+    const listener = (_event, request) => callback(request);
+    ipcRenderer.on('mcp-request', listener);
+    return () => ipcRenderer.removeListener('mcp-request', listener);
+  },
   // Actualizaciones: descarga verificada del instalador y su ejecución (la app se cierra y vuelve a abrir)
   downloadUpdate: (options) => ipcRenderer.invoke('download-update', options),
   installUpdate: () => ipcRenderer.invoke('install-update'),
