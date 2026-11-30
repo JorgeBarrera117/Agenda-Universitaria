@@ -676,7 +676,8 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
       {/* Lienzo: título y metadatos en línea, después el documento. En vista de hoja, todo va en
           hojas A4 reales (21 × 29,7 cm, márgenes de 2 cm) que pagina extensions/Pagination.ts; en
           pantallas angostas la hoja se ve a escala, como el diseño de impresión de Word móvil */}
-      <div ref={sheetWrapperRef} className={isSheetView ? 'flex flex-1 flex-col px-2 pb-28 pt-4 sm:px-6 sm:pt-6 lg:overflow-x-auto lg:pb-16' : 'flex flex-1 flex-col'}>
+      {/* PC: con el panel de navegación abierto, el lienzo se corre a la derecha (--note-nav-w) */}
+      <div ref={sheetWrapperRef} className={isSheetView ? 'flex flex-1 flex-col px-2 pb-28 pt-4 sm:px-6 sm:pt-6 lg:overflow-x-auto lg:pb-16 lg:pl-[calc(var(--note-nav-w,0px)+1.5rem)]' : 'flex flex-1 flex-col lg:pl-[var(--note-nav-w,0px)]'}>
       <div
         style={
           isSheetView

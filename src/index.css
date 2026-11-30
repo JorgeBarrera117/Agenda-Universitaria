@@ -1091,6 +1091,15 @@ body {
   padding-bottom: 0;
   min-height: 0;
 }
+/* Buscar y reemplazar (extensions/SearchReplace.ts): coincidencias y la actual, como en Word */
+.ProseMirror .note-search-match {
+  background-color: rgb(255 213 0 / 0.42);
+  border-radius: 2px;
+}
+.ProseMirror .note-search-current {
+  background-color: rgb(255 140 0 / 0.65);
+  box-shadow: 0 0 0 1px rgb(255 140 0 / 0.9);
+}
 /* Espaciador que empuja una línea o un bloque a la página siguiente (no se guarda en el apunte) */
 .note-page-spacer {
   display: block;
