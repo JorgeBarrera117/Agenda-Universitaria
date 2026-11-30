@@ -1,15 +1,15 @@
 {
-  "latestVersion": "1.7.11.12",
+  "latestVersion": "1.7.11.13",
   "releaseDate": "2026-11-30",
   "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
-  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.12/Agenda-Universitaria-v1.7.11.12.apk",
-  "apkSha256": "0f27cb52d6a44a4a8016444b369f1cb3b1a9c360523e9a0d6bb166946b27f851",
-  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.12/Agenda-Universitaria-Setup-v1.7.11.12.exe",
-  "desktopSha256": "0b7fc76e933592b2d0eb6b0812a3c6970a2cf4b3e3312f5f35c81a128fe2e1c9",
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.13/Agenda-Universitaria-v1.7.11.13.apk",
+  "apkSha256": "846252e3f59b81292d1a122198e94c264ac0d79b6152e56f3610feb4e7bc876b",
+  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.13/Agenda-Universitaria-Setup-v1.7.11.13.exe",
+  "desktopSha256": "36f8a0f9d9552690cd60e279a5db0e3c337c7f6a9d7846767ee9612c50d48f98",
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
   "highlights": [
-    "Apuntes: editor tipo Word en la PC y una sola barra abajo en el teléfono",
-    "Windows: un asistente de IA como Claude Desktop puede consultar y, con tu aprobación, anotar en tu agenda",
-    "Sala Local: encuentra las salas de tu wifi y vuelve a entrar sin pedir el PIN"
+    "Apuntes: mueve y cambia el tamaño de fotos y audios arrastrando, como en Word o Canva",
+    "Copia de seguridad completa: también tu perfil, tu foto, los colores y el fondo",
+    "Permisos en un solo lugar y notas de voz para compartir por WhatsApp o Telegram"
   ]
 }
