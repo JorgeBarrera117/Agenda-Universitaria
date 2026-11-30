@@ -194,7 +194,7 @@ export const RoomSidebar: React.FC<RoomSidebarProps> = ({ snapshot, invite, onLe
                   type="button"
                   onClick={() => onOpenChat(member.id)}
                   aria-label={`Chat privado con ${member.name}${unread > 0 ? `, ${unread} sin leer` : ''}`}
-                  className="-mx-2 flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/5 active:scale-[0.99]"
+                  className="-mx-2 flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/5 active:scale-[0.98]"
                 >
                   {content}
                 </button>

@@ -9,8 +9,7 @@ import {
   GraduationCap,
   Laptop,
   MapPin,
-  NotebookPen,
-  Pencil,
+  FilePlus2,
   Plus,
   Share2,
   Timer,
@@ -182,7 +181,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
           <DetailActions>
             <DetailAction
               variant="primary"
-              icon={<NotebookPen className="h-4 w-4" aria-hidden="true" />}
+              icon={<FilePlus2 className="h-4 w-4" aria-hidden="true" />}
               label={`Apuntes (${noteCount})`}
               ariaLabel={`Apuntes de la materia: ${noteCount}`}
               onClick={() => onNavigateToNotes(subject.id)}
@@ -277,7 +276,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                     </p>
                   </div>
                   {onEditSlot && !onDeleteSlot && (
-                    <Pencil className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
+                    <Edit2 className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
                   )}
                   </button>
                   {onDeleteSlot && (
@@ -290,7 +289,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                               {
                                 id: 'edit',
                                 label: 'Editar clase',
-                                icon: <Pencil className="h-3.5 w-3.5 text-[var(--color-md-primary)]" />,
+                                icon: <Edit2 className="h-3.5 w-3.5 text-[var(--color-md-primary)]" />,
                                 onClick: () => onEditSlot(slot),
                               },
                             ]

@@ -394,7 +394,7 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
           className={`flex items-center justify-center transition-transform duration-200 ${
             isDragging
               ? 'scale-110'
-              : 'scale-100 sm:scale-50 scrolled:sm:scale-100 group-active:scale-90'
+              : 'scale-100 sm:scale-50 scrolled:sm:scale-100 group-active:scale-95'
           }`}
         >
           {icon || <Plus className="w-6 h-6 stroke-[2.4]" />}

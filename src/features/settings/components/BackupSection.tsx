@@ -366,7 +366,7 @@ const ActionTile: React.FC<ActionTileProps> = ({ icon, title, subtitle, onClick,
     type="button"
     onClick={onClick}
     disabled={disabled}
-    className={`group flex min-h-[52px] items-center gap-3 rounded-xl border px-3 py-2 text-left shadow-2xs transition-[transform,box-shadow,border-color,background-color,filter] duration-150 ease-out hover:shadow-xs active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50 ${
+    className={`group flex min-h-[52px] items-center gap-3 rounded-xl border px-3 py-2 text-left shadow-2xs transition-[transform,box-shadow,border-color,background-color,filter] duration-150 ease-out hover:shadow-xs active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 ${
       tone === 'primary'
         ? 'border-[var(--color-md-primary)]/35 bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] hover:border-[var(--color-md-primary)]/70 hover:brightness-[0.98]'
         : 'border-[var(--color-md-outline)]/60 bg-[var(--color-md-card-bg)] text-[var(--color-md-on-surface)] hover:border-[var(--color-md-outline)] hover:bg-[var(--color-md-surface-container)]'

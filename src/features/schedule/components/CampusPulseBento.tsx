@@ -1,7 +1,6 @@
 import React, { useId, useState } from 'react';
-import { CalendarClock, CheckCircle2, ChevronDown, Clock, Coffee, FileEdit, FolderOpen, Laptop, MapPin, UserRound } from 'lucide-react';
+import { CalendarClock, CheckCircle2, ChevronDown, Clock, Coffee, FilePlus2, Laptop, MapPin, UserRound } from 'lucide-react';
 import { Button } from '../../../shared/components/atoms';
-import type { Subject } from '../../subjects/types';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
 import { DAY_NAMES } from '../types';
@@ -11,7 +10,6 @@ import { formatDuration } from '../utils/duration';
 interface CampusPulseBentoProps {
   pulse: CampusPulse;
   onTakeNote?: (subjectId: string) => void;
-  onOpenFiles?: (subject: Subject) => void;
 }
 
 const COLLAPSED_STORAGE_KEY = 'agenda_campus_pulse_collapsed';
@@ -88,7 +86,7 @@ function SubjectTitle({ info }: { info: PulseClass }) {
  * día (libre, hora libre, en curso o completado, con su avance); debajo, destacada, la clase en
  * curso o la próxima con su acción. Antes eran tres bloques apilados que repetían lo mismo.
  */
-export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTakeNote, onOpenFiles }) => {
+export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTakeNote }) => {
   const formatter = useTimeFormatter();
   const [isCollapsed, setIsCollapsed] = useState(readCollapsed);
   const contentId = useId();
@@ -227,7 +225,7 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
                       variant="primary"
                       size="sm"
                       onClick={() => onTakeNote(currentClass.slot.subjectId)}
-                      icon={<FileEdit className="h-4 w-4" />}
+                      icon={<FilePlus2 className="h-4 w-4" />}
                       aria-label={`Tomar apunte de ${currentClass.subject?.name || 'la clase en curso'}`}
                       className="min-h-10"
                     >
@@ -249,18 +247,6 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
                   <CalendarClock className="h-4 w-4" aria-hidden="true" />
                   {nextClassWhen(nextClass, formatter.time)}
                 </span>
-                {onOpenFiles && nextClass.subject && (
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => nextClass.subject && onOpenFiles(nextClass.subject)}
-                    icon={<FolderOpen className="h-4 w-4" />}
-                    aria-label={`Ver archivos de ${nextClass.subject.name}`}
-                    className="min-h-10"
-                  >
-                    Ver archivos
-                  </Button>
-                )}
               </div>
             </>
           ) : null}

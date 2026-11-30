@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import { Check, ChevronRight, DoorOpen, KeyRound, LoaderCircle, LogIn, MonitorSmartphone, Pencil, ScanQrCode, UserRound, Wifi } from 'lucide-react';
+import { Check, ChevronRight, DoorOpen, KeyRound, LoaderCircle, LogIn, MonitorSmartphone, Edit2, ScanQrCode, UserRound, Wifi } from 'lucide-react';
 import { CARD_SURFACE_CLASS } from '../../../shared/styles/surfaces';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { SegmentedControl } from '../../../shared/components/form';
@@ -220,7 +220,7 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
             </span>
           </span>
           <button type="button" className={`${ROOM_TONAL_BUTTON} min-h-10 px-3`} onClick={() => setEditing(true)}>
-            <Pencil aria-hidden="true" />
+            <Edit2 aria-hidden="true" />
             Editar
           </button>
         </section>
@@ -454,7 +454,7 @@ const IdentityEditor: React.FC<IdentityEditorProps> = ({ profile, name, hasProfi
             aria-checked={color === option}
             aria-label={`Color ${option}`}
             onClick={() => setColor(option)}
-            className="flex aspect-square w-full max-w-9 items-center justify-center justify-self-center rounded-full text-white ring-offset-2 ring-offset-[var(--color-md-surface-container)] transition-transform active:scale-90 aria-checked:ring-2 aria-checked:ring-[var(--color-md-primary)]"
+            className="flex aspect-square w-full max-w-9 items-center justify-center justify-self-center rounded-full text-white ring-offset-2 ring-offset-[var(--color-md-surface-container)] transition-transform active:scale-95 aria-checked:ring-2 aria-checked:ring-[var(--color-md-primary)]"
             style={{ backgroundColor: option }}
           >
             {color === option && <Check className="h-4 w-4" aria-hidden="true" />}

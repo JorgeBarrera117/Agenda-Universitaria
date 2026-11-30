@@ -309,7 +309,7 @@ export const ImageZoomModal: React.FC<ImageZoomModalProps> = ({
             onClick={() => void copyImage()}
             disabled={isCopying}
             aria-label="Copiar imagen"
-            className="p-2 hover:bg-white/20 active:scale-90 disabled:opacity-40 rounded-xl transition-all cursor-pointer"
+            className="p-2 hover:bg-white/20 active:scale-95 disabled:opacity-40 rounded-xl transition-all cursor-pointer"
             title="Copiar imagen (o mantén pulsada la foto)"
           >
             <Copy className="w-4 h-4" />
@@ -321,7 +321,7 @@ export const ImageZoomModal: React.FC<ImageZoomModalProps> = ({
             type="button"
             onClick={handleZoomOut}
             disabled={scale <= 1}
-            className="p-2 hover:bg-white/20 active:scale-90 disabled:opacity-30 rounded-xl transition-all cursor-pointer"
+            className="p-2 hover:bg-white/20 active:scale-95 disabled:opacity-30 rounded-xl transition-all cursor-pointer"
             title="Reducir zoom (-)"
           >
             <ZoomOut className="w-4 h-4" />
@@ -342,7 +342,7 @@ export const ImageZoomModal: React.FC<ImageZoomModalProps> = ({
             type="button"
             onClick={handleZoomIn}
             disabled={scale >= 8}
-            className="p-2 hover:bg-white/20 active:scale-90 disabled:opacity-30 rounded-xl transition-all cursor-pointer"
+            className="p-2 hover:bg-white/20 active:scale-95 disabled:opacity-30 rounded-xl transition-all cursor-pointer"
             title="Aumentar zoom (+)"
           >
             <ZoomIn className="w-4 h-4" />
@@ -355,7 +355,7 @@ export const ImageZoomModal: React.FC<ImageZoomModalProps> = ({
             type="button"
             onClick={handleReset}
             disabled={scale === 1 && position.x === 0 && position.y === 0}
-            className="p-2 hover:bg-white/20 active:scale-90 disabled:opacity-30 rounded-xl transition-all cursor-pointer"
+            className="p-2 hover:bg-white/20 active:scale-95 disabled:opacity-30 rounded-xl transition-all cursor-pointer"
             title="Restablecer vista"
           >
             <RotateCcw className="w-4 h-4" />

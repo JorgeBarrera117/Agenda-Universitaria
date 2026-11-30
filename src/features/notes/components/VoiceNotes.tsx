@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Check, CornerDownLeft, Mic, MicOff, Pause, Pencil, Play, Square, Trash2, X } from 'lucide-react';
+import { Check, CornerDownLeft, Mic, MicOff, Pause, Edit2, Play, Square, Trash2, X } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { M3KebabMenu, type KebabMenuItem } from '../../../shared/components/M3KebabMenu';
 import { Button } from '../../../shared/components/atoms';
@@ -372,7 +372,7 @@ export const VoiceNoteCard: React.FC<VoiceNoteCardProps> = ({ audio, onRename, o
         size="sm"
         ariaLabel={`Opciones de ${audio.name}`}
         items={[
-          { id: 'rename', label: 'Cambiar nombre', icon: <Pencil className="h-4 w-4 text-[var(--color-md-primary)]" />, onClick: onRename },
+          { id: 'rename', label: 'Cambiar nombre', icon: <Edit2 className="h-4 w-4 text-[var(--color-md-primary)]" />, onClick: onRename },
           ...extraMenuItems,
           { id: 'delete', label: 'Eliminar', icon: <Trash2 className="h-4 w-4" />, variant: 'destructive', onClick: onDelete },
         ]}

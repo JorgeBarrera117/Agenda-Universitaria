@@ -312,7 +312,7 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
                 onDragEnter={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
-                className={`flex w-full flex-col items-center gap-3 rounded-2xl border-2 border-dashed p-6 text-center transition-all duration-150 ease-out active:scale-[0.99] sm:p-8 ${
+                className={`flex w-full flex-col items-center gap-3 rounded-2xl border-2 border-dashed p-6 text-center transition-all duration-150 ease-out active:scale-[0.98] sm:p-8 ${
                   isDraggingOver
                     ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)]'
                     : 'border-[var(--color-md-outline)] hover:border-[var(--color-md-primary)] hover:bg-[var(--color-md-surface-container)]'

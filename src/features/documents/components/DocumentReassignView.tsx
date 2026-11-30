@@ -109,7 +109,7 @@ export const DocumentReassignView: React.FC<DocumentReassignViewProps> = ({
                   setTargetSubjectId(subj.id);
                   setErrorMessage(null);
                 }}
-                className={`flex min-h-14 items-center gap-3 rounded-2xl border p-3 text-left transition-[background-color,border-color,transform] active:scale-[0.99] ${
+                className={`flex min-h-14 items-center gap-3 rounded-2xl border p-3 text-left transition-[background-color,border-color,transform] active:scale-[0.98] ${
                   isSelected
                     ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
                     : 'border-[var(--color-md-outline-variant)] hover:bg-[var(--color-md-surface-container)]'

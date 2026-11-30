@@ -301,7 +301,7 @@ export const SubjectDocumentsModal: React.FC<SubjectDocumentsModalProps> = ({
                 <div
                   key={doc.id}
                   onClick={() => !isOpening && handleOpenDoc(doc)}
-                  className={`p-3 rounded-2xl bg-[#FDFBFF] dark:bg-[#1D2024] border border-[#C3C7D0]/60 dark:border-[#43474E]/60 flex items-center justify-between gap-3 shadow-2xs hover:shadow-xs hover:border-[#00639B]/40 transition-all group cursor-pointer active:scale-[0.99] select-none ${
+                  className={`p-3 rounded-2xl bg-[#FDFBFF] dark:bg-[#1D2024] border border-[#C3C7D0]/60 dark:border-[#43474E]/60 flex items-center justify-between gap-3 shadow-2xs hover:shadow-xs hover:border-[#00639B]/40 transition-all group cursor-pointer active:scale-[0.98] select-none ${
                     isOpening ? 'opacity-70 ring-2 ring-[#00639B]/40' : ''
                   }`}
                 >

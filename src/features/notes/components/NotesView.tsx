@@ -18,7 +18,7 @@ import {
   Share2,
   FileDown,
   Mic,
-  NotebookPen,
+  FilePlus2,
 } from 'lucide-react';
 import { useNotes } from '../hooks/useNotes';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
@@ -1295,7 +1295,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
           colorScheme="notes"
           onClick={handleOpenCreate}
           label="Nuevo apunte"
-          icon={<NotebookPen className="w-6 h-6 stroke-[2.2]" />}
+          icon={<FilePlus2 className="w-6 h-6 stroke-[2.2]" />}
         />
       )}
     </div>
@@ -1367,7 +1367,7 @@ const ThumbnailCard: React.FC<ThumbnailCardProps> = ({ image, onZoom, onDelete }
           e.stopPropagation();
           onDelete();
         }}
-        className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/75 hover:bg-red-600 text-white flex items-center justify-center shadow-md active:scale-90 transition-all z-10 cursor-pointer"
+        className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/75 hover:bg-red-600 text-white flex items-center justify-center shadow-md active:scale-95 transition-all z-10 cursor-pointer"
         title="Eliminar foto"
         aria-label="Eliminar fotografía"
       >

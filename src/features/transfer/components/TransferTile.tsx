@@ -17,7 +17,7 @@ export const TransferTile: React.FC<TransferTileProps> = ({ icon, title, subtitl
   <button
     type="button"
     onClick={onClick}
-    className="group flex min-h-[52px] w-full items-center gap-3 rounded-xl border border-[var(--color-md-primary)]/35 bg-[var(--color-md-primary-container)] px-3 py-2 text-left text-[var(--color-md-on-primary-container)] shadow-2xs transition-[transform,box-shadow,border-color,filter] duration-150 ease-out hover:border-[var(--color-md-primary)]/70 hover:shadow-xs hover:brightness-[0.98] active:scale-[0.99]"
+    className="group flex min-h-[52px] w-full items-center gap-3 rounded-xl border border-[var(--color-md-primary)]/35 bg-[var(--color-md-primary-container)] px-3 py-2 text-left text-[var(--color-md-on-primary-container)] shadow-2xs transition-[transform,box-shadow,border-color,filter] duration-150 ease-out hover:border-[var(--color-md-primary)]/70 hover:shadow-xs hover:brightness-[0.98] active:scale-[0.98]"
   >
     <span
       aria-hidden="true"

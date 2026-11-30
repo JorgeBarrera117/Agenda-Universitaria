@@ -198,7 +198,7 @@ export const NearbyRoomsCard: React.FC<NearbyRoomsCardProps> = ({
                       setPin('');
                     }}
                     disabled={disabled}
-                    className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/5 active:scale-[0.99] disabled:opacity-50"
+                    className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/5 active:scale-[0.98] disabled:opacity-50"
                   >
                     <Bluetooth className="h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
                     <span className="min-w-0 flex-1">

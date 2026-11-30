@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Calendar, CalendarRange, GraduationCap, Layers, MonitorSmartphone, Pencil, Save } from 'lucide-react';
+import { Calendar, CalendarRange, GraduationCap, Layers, MonitorSmartphone, Edit2, Save } from 'lucide-react';
 import { SegmentedControl, formInputClass, type SegmentedOption } from '../../../shared/components/form';
 import { SettingsBlock, SettingsCard } from './SettingsPrimitives';
 import type { AppSettings } from '../types';
@@ -66,7 +66,7 @@ export const ScheduleSettings: React.FC<ScheduleSettingsProps> = ({
               placeholder="ej. Semestre 2026-I"
               className={`${formInputClass} border-b-2 border-b-[var(--color-md-outline)] pr-10 hover:border-b-[var(--color-md-on-surface-variant)]`}
             />
-            <Pencil
+            <Edit2
               className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-md-on-surface-variant)]"
               aria-hidden="true"
             />

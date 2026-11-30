@@ -482,16 +482,6 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                   size="md"
                   className={ABOVE_STRETCHED_CLASS}
                   items={[
-                    ...(hasPhone
-                      ? [
-                          {
-                            id: 'contact',
-                            label: 'Contacto (llamar, WhatsApp…)',
-                            icon: <Phone className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
-                            onClick: () => setContactProf(prof),
-                          },
-                        ]
-                      : []),
                     {
                       id: 'share-agcontact',
                       label: 'Compartir contacto',

@@ -160,7 +160,7 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
               <button
                 type="button"
                 onClick={() => pickKind(k)}
-                className="flex min-h-16 w-full items-center gap-3.5 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-[var(--color-md-surface-container-high)] active:scale-[0.99]"
+                className="flex min-h-16 w-full items-center gap-3.5 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-[var(--color-md-surface-container-high)] active:scale-[0.98]"
               >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] [&>svg]:h-5 [&>svg]:w-5">
                   {ROOM_ITEM_ICON[k]}

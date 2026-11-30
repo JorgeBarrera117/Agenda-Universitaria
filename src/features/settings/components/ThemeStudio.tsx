@@ -134,7 +134,7 @@ export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
                   tabIndex={isSelected ? 0 : -1}
                   onClick={() => onPaletteChange(key)}
                   onKeyDown={(e) => handlePaletteKeyDown(e, index)}
-                  className={`mx-auto flex aspect-square w-full max-w-11 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-90 ${
+                  className={`mx-auto flex aspect-square w-full max-w-11 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95 ${
                     isSelected
                       ? 'ring-2 ring-[var(--color-md-primary)] ring-offset-2 ring-offset-[var(--color-md-card-bg)]'
                       : 'ring-1 ring-[var(--color-md-outline-variant)]'
@@ -162,7 +162,7 @@ export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
             aria-controls="custom-palette-creator"
             aria-label={customPalette ? 'Editar tu paleta' : 'Crea tu paleta'}
             title={customPalette ? 'Editar tu paleta' : 'Crea tu paleta'}
-            className={`mx-auto flex aspect-square w-full max-w-11 items-center justify-center rounded-full border-2 border-dashed transition-all duration-150 ease-out active:scale-90 ${
+            className={`mx-auto flex aspect-square w-full max-w-11 items-center justify-center rounded-full border-2 border-dashed transition-all duration-150 ease-out active:scale-95 ${
               creatorOpen
                 ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
                 : 'border-[var(--color-md-outline)] text-[var(--color-md-on-surface-variant)] hover:border-[var(--color-md-primary)] hover:text-[var(--color-md-primary)]'

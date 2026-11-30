@@ -96,7 +96,7 @@ export const FloatingMenuButton: React.FC<FloatingMenuButtonProps> = ({ label, s
                 type="button"
                 onClick={() => choose(item)}
                 disabled={item.disabled}
-                className="flex min-h-16 w-full items-center gap-3.5 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-[var(--color-md-surface-container)] active:scale-[0.99] disabled:opacity-40"
+                className="flex min-h-16 w-full items-center gap-3.5 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-[var(--color-md-surface-container)] active:scale-[0.98] disabled:opacity-40"
               >
                 <span
                   className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white [&>svg]:h-5 [&>svg]:w-5 [&>svg]:text-current"

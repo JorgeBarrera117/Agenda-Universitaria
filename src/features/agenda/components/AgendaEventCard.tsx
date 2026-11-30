@@ -110,7 +110,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({ event, subje
             onClick={() => onToggleDone(event)}
             aria-pressed={Boolean(event.done)}
             aria-label={event.done ? `Marcar «${event.title}» como pendiente` : `Marcar «${event.title}» como hecha`}
-            className="flex h-10 w-10 items-center justify-center rounded-full transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-on-surface)]/5 active:scale-90"
+            className="flex h-10 w-10 items-center justify-center rounded-full transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-on-surface)]/5 active:scale-95"
           >
             <span
               className={`flex h-5 w-5 items-center justify-center rounded-md border-2 transition-colors ${

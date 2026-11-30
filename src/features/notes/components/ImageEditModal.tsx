@@ -333,7 +333,7 @@ export const ImageEditModal: React.FC<ImageEditModalProps> = ({ src, onCancel, o
           aria-label={option.label}
           title={option.label}
           onClick={() => setColor(option.value)}
-          className={`h-8 w-8 rounded-full border-2 transition-transform active:scale-90 ${
+          className={`h-8 w-8 rounded-full border-2 transition-transform active:scale-95 ${
             color === option.value ? 'scale-110 border-white ring-2 ring-white/50' : 'border-white/40'
           }`}
           style={{ backgroundColor: option.value }}

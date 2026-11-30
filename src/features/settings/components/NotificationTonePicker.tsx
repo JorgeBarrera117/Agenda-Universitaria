@@ -153,7 +153,7 @@ export const NotificationTonePicker: React.FC<NotificationTonePickerProps> = ({ 
           aria-checked={isSelected}
           aria-label={`${tone.label}, ${tone.badge}${usedLabel ? `, ahora en ${usedLabel}` : ''}`}
           onClick={() => onSelect(tone.id)}
-          className="flex min-h-[60px] min-w-0 flex-1 items-center gap-3 rounded-2xl py-2 pl-3 text-left transition-transform duration-150 ease-out active:scale-[0.99]"
+          className="flex min-h-[60px] min-w-0 flex-1 items-center gap-3 rounded-2xl py-2 pl-3 text-left transition-transform duration-150 ease-out active:scale-[0.98]"
         >
           {/* Radio M3: anillo exterior y punto interior al seleccionarse */}
           <span
@@ -214,7 +214,7 @@ export const NotificationTonePicker: React.FC<NotificationTonePickerProps> = ({ 
             }}
             aria-label={isPlaying ? `Detener ${tone.label}` : `Escuchar ${tone.label}`}
             aria-pressed={isPlaying}
-            className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color,transform] duration-150 ease-out active:scale-90 ${
+            className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color,transform] duration-150 ease-out active:scale-95 ${
               isPlaying
                 ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] shadow-xs'
                 : 'bg-[var(--color-md-primary)]/10 text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/20'

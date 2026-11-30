@@ -85,7 +85,7 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
                     aria-checked={isCompleting}
                     aria-label={`Marcar «${event.title}» como completada`}
                     onClick={() => complete(event.id)}
-                    className="-ml-1.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--color-md-on-surface)]/[0.06] active:scale-90"
+                    className="-ml-1.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--color-md-on-surface)]/[0.06] active:scale-95"
                   >
                     <span
                       aria-hidden="true"

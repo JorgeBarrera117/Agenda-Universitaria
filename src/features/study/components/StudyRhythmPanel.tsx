@@ -37,7 +37,7 @@ const Stepper: React.FC<StepperProps> = ({ id, label, icon, unit, value, min, ma
     if (Number.isFinite(n)) onChange(Math.min(max, Math.max(min, n)));
     setDraft(null);
   };
-  const stepButton = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] transition-transform active:scale-90 disabled:opacity-35';
+  const stepButton = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] transition-transform active:scale-95 disabled:opacity-35';
   return (
     <div className="space-y-1">
       <label htmlFor={id} className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-md-on-surface)]">
@@ -150,7 +150,7 @@ export const StudyRhythmPanel: React.FC = () => {
         onClick={() => setShowCustom((v) => !v)}
         aria-expanded={showCustom}
         aria-controls="study-custom-times"
-        className="flex min-h-11 w-full items-center gap-2.5 rounded-2xl bg-[var(--color-md-secondary-container)] px-3.5 text-left text-sm font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-95 active:scale-[0.99]"
+        className="flex min-h-11 w-full items-center gap-2.5 rounded-2xl bg-[var(--color-md-secondary-container)] px-3.5 text-left text-sm font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-95 active:scale-[0.98]"
       >
         <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span className="flex-1">Ajustar los tiempos a mano</span>

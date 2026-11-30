@@ -113,7 +113,7 @@ import {
   ArrowDownAZ,
   Move,
   Scaling,
-  PenLine,
+  Edit2,
   ArrowDownToLine,
   AlignHorizontalJustifyStart,
   AlignHorizontalJustifyCenter,
@@ -1089,7 +1089,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     {
       id: 'edit',
       label: 'Editar foto (recortar, girar, dibujar, texto)',
-      icon: PenLine,
+      icon: Edit2,
       run: () => {
         if (!selectedImage) return;
         setIsSizeMenuOpen(false);
@@ -1730,7 +1730,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => insertSymbol(symbol)}
                     aria-label={`Insertar ${symbol}`}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl text-base text-[var(--color-md-on-surface)] transition-colors hover:bg-[var(--color-md-surface-container)] active:scale-90"
+                    className="flex h-9 w-9 items-center justify-center rounded-xl text-base text-[var(--color-md-on-surface)] transition-colors hover:bg-[var(--color-md-surface-container)] active:scale-95"
                   >
                     {symbol}
                   </button>
@@ -1777,7 +1777,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                     onClick={() => applyShade(color.id)}
                     aria-label={`Sombrear en ${color.label.toLowerCase()}`}
                     title={color.label}
-                    className={`note-hl-swatch flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-90 ${
+                    className={`note-hl-swatch flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95 ${
                       activeShade === color.id
                         ? 'ring-2 ring-[var(--color-md-primary)] ring-offset-2 ring-offset-[var(--color-md-surface-container-high)]'
                         : 'ring-1 ring-black/10 dark:ring-white/15'
@@ -1815,7 +1815,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                       aria-pressed={isCurrent}
                       title={color.label}
                       style={{ backgroundColor: color.value }}
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-90 ${
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95 ${
                         isCurrent ? 'ring-2 ring-[var(--color-md-primary)] ring-offset-2 ring-offset-[var(--color-md-surface-container-high)]' : 'ring-1 ring-black/10 dark:ring-white/15'
                       }`}
                     >
@@ -1858,7 +1858,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                       aria-label={`Resaltar en ${color.label.toLowerCase()}`}
                       aria-pressed={isCurrent}
                       title={color.label}
-                      className={`note-hl-swatch flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-90 ${
+                      className={`note-hl-swatch flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95 ${
                         isCurrent
                           ? 'ring-2 ring-[var(--color-md-primary)] ring-offset-2 ring-offset-[var(--color-md-surface-container-high)]'
                           : color.id === lastHighlight

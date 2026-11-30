@@ -10,7 +10,7 @@ import {
   CalendarPlus,
   LayoutGrid,
   List,
-  FileEdit,
+  FilePlus2,
   Building2,
   Laptop,
   ChevronLeft,
@@ -415,7 +415,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                 disabled={!canScrollLeft}
                 className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${
                   canScrollLeft
-                    ? 'hover:bg-[var(--color-md-card-bg)] text-[var(--color-md-primary)] cursor-pointer active:scale-90'
+                    ? 'hover:bg-[var(--color-md-card-bg)] text-[var(--color-md-primary)] cursor-pointer active:scale-95'
                     : 'opacity-25 cursor-not-allowed text-slate-400'
                 }`}
                 title="Desplazar a la izquierda"
@@ -428,7 +428,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                 disabled={!canScrollRight}
                 className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${
                   canScrollRight
-                    ? 'hover:bg-[var(--color-md-card-bg)] text-[var(--color-md-primary)] cursor-pointer active:scale-90'
+                    ? 'hover:bg-[var(--color-md-card-bg)] text-[var(--color-md-primary)] cursor-pointer active:scale-95'
                     : 'opacity-25 cursor-not-allowed text-slate-400'
                 }`}
                 title="Desplazar a la derecha"
@@ -487,7 +487,6 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
         <CampusPulseBento
           pulse={pulse}
           onTakeNote={onNavigateToNotes ? (subjectId) => onNavigateToNotes(subjectId, 'compose') : undefined}
-          onOpenFiles={setSubjectForFiles}
         />
         {isWide && onOpenAgendaDay && onOpenAgenda && <AgendaUpcomingStrip onOpenDay={onOpenAgendaDay} onOpenAgenda={onOpenAgenda} />}
       </div>
@@ -657,7 +656,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                                           {
                                             id: 'notes',
                                             label: 'Tomar apunte',
-                                            icon: <FileEdit className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
+                                            icon: <FilePlus2 className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
                                             onClick: () => onNavigateToNotes(slot.subjectId, 'compose'),
                                           },
                                         ]
@@ -901,10 +900,10 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                         </Button>
                       )}
                       <div className="flex flex-wrap items-center justify-end gap-2">
-                      {/* Archivos de la materia: tonal (secundaria) */}
+                      {/* Archivos de la materia: botón de texto (terciario) */}
                       {subject && (
                         <Button
-                          variant="action-indigo"
+                          variant="ghost"
                           size="xs"
                           onClick={() => setSubjectForFiles(subject)}
                           aria-label={`Ver archivos de ${subject.name}`}
@@ -914,14 +913,14 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                           Archivos
                         </Button>
                       )}
-                      {/* Tomar apunte es la acción principal (rellena), salvo si hay que unirse a la clase */}
+                      {/* Tomar apunte es tonal: en una lista de tarjetas el relleno queda para unirse a la clase */}
                       {onNavigateToNotes && (
                         <Button
-                          variant={joinUrl ? 'action-indigo' : 'primary'}
+                          variant="secondary"
                           size="xs"
                           onClick={() => onNavigateToNotes(slot.subjectId, 'compose')}
                           aria-label={`Tomar apunte de ${subject?.name || 'la clase'}`}
-                          icon={<FileEdit className="h-4 w-4" />}
+                          icon={<FilePlus2 className="h-4 w-4" />}
                           className={`${ABOVE_STRETCHED_CLASS} min-h-10 shrink-0 whitespace-nowrap`}
                         >
                           Tomar apunte

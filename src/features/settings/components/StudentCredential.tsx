@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronRight, GraduationCap, Pencil, Target } from 'lucide-react';
+import { ChevronRight, GraduationCap, Edit2, Target } from 'lucide-react';
 import type { AppSettings } from '../types';
 import { StudentAvatar } from './StudentAvatar';
 
@@ -44,7 +44,7 @@ export const StudentCredential: React.FC<StudentCredentialProps> = ({ settings, 
             aria-hidden="true"
             className="absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] shadow-xs ring-2 ring-[var(--color-md-primary-container)] transition-transform duration-150 group-hover:scale-110"
           >
-            <Pencil className="h-3.5 w-3.5" />
+            <Edit2 className="h-3.5 w-3.5" />
           </span>
         </span>
 

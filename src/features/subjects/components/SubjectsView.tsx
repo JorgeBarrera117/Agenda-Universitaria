@@ -6,6 +6,7 @@ import {
   Trash2,
   BookOpen,
   BookPlus,
+  FilePlus2,
   MapPin,
   Award,
   Clock,
@@ -676,11 +677,11 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
 
                   {onNavigateToNotes ? (
                     <Button
-                      variant="primary"
+                      variant="secondary"
                       size="xs"
                       onClick={() => onNavigateToNotes(subject.id, 'compose')}
                       aria-label={`Tomar apunte de ${subject.name}`}
-                      icon={<BookPlus className="h-4 w-4 stroke-[2.2]" />}
+                      icon={<FilePlus2 className="h-4 w-4 stroke-[2.2]" />}
                       className={`${ABOVE_STRETCHED_CLASS} ml-auto min-h-10 shrink-0 whitespace-nowrap`}
                     >
                       Tomar apunte

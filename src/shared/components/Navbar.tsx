@@ -232,7 +232,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 >
                   <Icon
                     className={`w-4 h-4 lg:w-4.5 lg:h-4.5 xl:w-5 xl:h-5 shrink-0 transition-all duration-200 ease-out ${
-                      isActive ? 'stroke-[2.4] scale-110' : 'stroke-[1.9] group-hover:scale-105 group-active:scale-90'
+                      isActive ? 'stroke-[2.4] scale-110' : 'stroke-[1.9] group-hover:scale-105 group-active:scale-95'
                     }`}
                   />
                   <span>{item.label}</span>

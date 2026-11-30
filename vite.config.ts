@@ -55,7 +55,7 @@ export default defineConfig({
       manifest: {
         name: 'Agenda Universitaria',
         short_name: 'AgendaUni',
-        description: 'PWA Offline-First para horarios de clases, profesores y apuntes clasificados',
+        description: 'PWA Offline-First para horarios de clases, docentes y apuntes clasificados',
         theme_color: '#0F224C',
         background_color: '#f8fafc',
         display: 'standalone',

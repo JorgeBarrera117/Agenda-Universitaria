@@ -456,7 +456,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setFilter(option.value)}
-                  className={`h-9 shrink-0 rounded-lg px-3 text-13px font-bold transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] ${
+                  className={`h-9 shrink-0 rounded-lg px-3 text-13px font-bold transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] ${
                     selected
                       ? 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] shadow-2xs'
                       : 'md-card border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container-high)]'
@@ -623,7 +623,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
               type="button"
               onClick={() => setShowDone((v) => !v)}
               aria-expanded={showDone}
-              className="md-card flex h-12 w-full items-center gap-2.5 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-secondary-container)] px-4 text-sm font-bold text-[var(--color-md-on-secondary-container)] shadow-xs transition-[filter,transform] duration-150 hover:brightness-95 active:scale-[0.99] sm:w-auto"
+              className="md-card flex h-12 w-full items-center gap-2.5 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-secondary-container)] px-4 text-sm font-bold text-[var(--color-md-on-secondary-container)] shadow-xs transition-[filter,transform] duration-150 hover:brightness-95 active:scale-[0.98] sm:w-auto"
             >
               <History className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
               <span className="flex-1 text-left">{showDone ? 'Ocultar hechas y pasadas' : 'Mostrar hechas y pasadas'}</span>
