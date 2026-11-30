@@ -14,6 +14,7 @@ import {
   readFabDock,
   type DockPosition,
 } from './fabLayout';
+import { hideOnScrollDownClass } from './floatingStyles';
 
 export type FABColorScheme =
   | 'schedule'
@@ -326,7 +327,7 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
     livePosRef.current = snapCoords;
 
     if (btnRef.current) {
-      btnRef.current.style.transition = 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)';
+      btnRef.current.style.transition = 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1), translate 200ms ease-out, opacity 220ms ease';
       btnRef.current.style.transform = `translate3d(${Math.round(snapCoords.x)}px, ${Math.round(snapCoords.y)}px, 0)`;
     }
 
@@ -347,7 +348,7 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
     setIsDragging(false);
     if (btnRef.current) {
       const resetCoords = getDockedPosition(dock, fabViewportWidth(), window.innerHeight);
-      btnRef.current.style.transition = 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)';
+      btnRef.current.style.transition = 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1), translate 200ms ease-out, opacity 220ms ease';
       btnRef.current.style.transform = `translate3d(${Math.round(resetCoords.x)}px, ${Math.round(resetCoords.y)}px, 0)`;
     }
   };
@@ -380,13 +381,13 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
           )}px, 0) ${isActivating ? 'scale(0.9)' : 'scale(1)'}`,
           transition: isDragging
             ? 'none'
-            : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease',
+            : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), translate 200ms ease-out, opacity 220ms ease',
           touchAction: 'none',
         }}
         className={`fixed top-0 left-0 z-40 w-14 h-14 rounded-2xl flex items-center justify-center ${currentTheme.bg} ${currentTheme.text} ${currentTheme.shadow} border border-white/20 dark:border-white/10 touch-none select-none cursor-grab active:cursor-grabbing ${
           isDragging
             ? `shadow-2xl ${currentTheme.dragRing} opacity-95`
-            : 'opacity-100 sm:opacity-0 sm:pointer-events-none scrolled:sm:opacity-100 scrolled:sm:pointer-events-auto'
+            : `opacity-100 sm:opacity-0 sm:pointer-events-none scrolled:sm:opacity-100 scrolled:sm:pointer-events-auto ${hideOnScrollDownClass(dock.side === 'right')}`
         } ${className}`}
       >
         <span

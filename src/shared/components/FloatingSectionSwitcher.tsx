@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useBelowFabSlot } from '../hooks/useBelowFabSlot';
-import { FLOATING_BUTTON_SHADOW } from './floatingStyles';
+import { FLOATING_BUTTON_SHADOW, hideOnScrollDownClass } from './floatingStyles';
 
 export interface FloatingSectionOption<T extends string> {
   value: T;
@@ -44,7 +44,7 @@ export const FloatingSectionSwitcher = <T extends string>({ value, options, onCh
     <div
       role="radiogroup"
       aria-label={ariaLabel}
-      className={`transition-opacity duration-200 md:pointer-events-none md:opacity-0 scrolled:md:pointer-events-auto scrolled:md:opacity-100 fixed z-40 flex flex-col gap-1 rounded-full bg-[var(--color-md-surface-container-highest)] p-1 ${FLOATING_BUTTON_SHADOW} ${slot.onRight ? 'right-4' : 'left-4'}`}
+      className={`transition-[opacity,translate] duration-200 ease-out motion-reduce:transition-none md:pointer-events-none md:opacity-0 scrolled:md:pointer-events-auto scrolled:md:opacity-100 fixed z-40 flex flex-col gap-1 rounded-full bg-[var(--color-md-surface-container-highest)] p-1 ${FLOATING_BUTTON_SHADOW} ${slot.onRight ? 'right-4' : 'left-4'} ${hideOnScrollDownClass(slot.onRight)}`}
       style={{ top: slot.top }}
     >
       {options.map((option, index) => {

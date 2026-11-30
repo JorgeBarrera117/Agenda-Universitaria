@@ -216,7 +216,7 @@ export function App() {
   }, [settings.cardSurfaceStyle]);
 
   // Una sola marca de desplazamiento para toda la app (variante CSS scrolled:)
-  useScrolledAttribute();
+  useScrolledAttribute(activeTab);
 
   // Plataforma en :root (p. ej. menos efectos costosos en Android, ver index.css)
   useLayoutEffect(() => {

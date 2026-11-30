@@ -4,7 +4,7 @@ import { ChevronRight } from 'lucide-react';
 import { Modal } from './Modal';
 import type { KebabMenuItem } from './M3KebabMenu';
 import { useBelowFabSlot } from '../hooks/useBelowFabSlot';
-import { FLOATING_BUTTON_SHADOW } from './floatingStyles';
+import { FLOATING_BUTTON_SHADOW, hideOnScrollDownClass } from './floatingStyles';
 
 export interface FloatingMenuItem extends KebabMenuItem {
   /** Una línea que explica la opción (se ve en la hoja). */
@@ -22,8 +22,9 @@ interface FloatingMenuButtonProps {
 }
 
 /**
- * Botón flotante bajo el botón de agregar (solo en el teléfono), con la misma lógica que los de
- * sección: en reposo solo el ícono; al tocarlo se extiende con su nombre y abre una hoja con las
+ * Botón flotante de acción bajo el botón de agregar (solo en el teléfono). Es un círculo suelto,
+ * centrado bajo el botón de agregar: no se confunde con el selector de sección (cápsula de dos
+ * círculos). En reposo solo el ícono; al tocarlo se extiende con su nombre y abre una hoja con las
  * opciones grandes y explicadas (como la hoja de color e ícono). En tableta y PC no se muestra.
  */
 export const FloatingMenuButton: React.FC<FloatingMenuButtonProps> = ({ label, sheetTitle, icon, color, items }) => {
@@ -61,7 +62,10 @@ export const FloatingMenuButton: React.FC<FloatingMenuButtonProps> = ({ label, s
     <>
       {createPortal(
         // En PC aparece al desplazarse (arriba está el botón Compartir de la cabecera)
-        <div className={`transition-opacity duration-200 md:pointer-events-none md:opacity-0 scrolled:md:pointer-events-auto scrolled:md:opacity-100 fixed z-40 ${slot.onRight ? 'right-4' : 'left-4'}`} style={{ top: slot.top }}>
+        <div
+          className={`transition-[opacity,translate] duration-200 ease-out motion-reduce:transition-none md:pointer-events-none md:opacity-0 scrolled:md:pointer-events-auto scrolled:md:opacity-100 fixed z-40 ${slot.onRight ? 'right-5' : 'left-5'} ${hideOnScrollDownClass(slot.onRight)}`}
+          style={{ top: slot.top }}
+        >
           <button
             type="button"
             onClick={press}
@@ -69,7 +73,7 @@ export const FloatingMenuButton: React.FC<FloatingMenuButtonProps> = ({ label, s
             aria-haspopup="dialog"
             aria-expanded={isOpen}
             style={{ backgroundColor: color }}
-            className={`flex h-12 items-center justify-center gap-2 rounded-2xl text-sm font-bold text-white ${FLOATING_BUTTON_SHADOW} transition-[padding,filter] duration-200 ease-out hover:brightness-110 active:scale-95 [&>svg]:h-5 [&>svg]:w-5 ${
+            className={`flex h-12 items-center justify-center gap-2 rounded-full text-sm font-bold text-white ${FLOATING_BUTTON_SHADOW} transition-[padding,filter] duration-200 ease-out hover:brightness-110 active:scale-95 [&>svg]:h-5 [&>svg]:w-5 ${
               isExpanded ? 'px-4' : 'w-12'
             }`}
           >
