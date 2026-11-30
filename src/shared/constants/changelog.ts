@@ -31,13 +31,16 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 };
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
-  // Pendiente de publicar (oculta en la app hasta que la versión instalada sea 1.7.11.12). Al
-  // publicar se suman aquí los asistentes de IA y la Sala Local de las entradas «(prueba)».
   {
     version: '1.7.11.12',
-    date: '2026-12-01',
-    title: 'Interfaz más clara y editor tipo Word en la PC',
+    date: '2026-11-30',
+    title: 'Editor tipo Word, asistentes de IA y Sala Local',
     changes: [
+      { kind: 'nuevo', text: 'Windows: un asistente de IA como Claude Desktop puede consultar tu horario, tu agenda y tus apuntes. Actívalo en Ajustes → General → Asistentes de IA y copia la configuración para Claude Desktop. Viene desactivado y no responde si la agenda está bloqueada con PIN o huella.' },
+      { kind: 'nuevo', text: 'Windows: si lo permites, el asistente también puede crear y editar eventos de la agenda, marcar tareas como hechas y crear apuntes. Cada cambio te pide aprobación (Aprobar o Rechazar) y se puede deshacer; el asistente nunca borra nada.' },
+      { kind: 'nuevo', text: 'Sala Local: «Salas en esta red» muestra las salas abiertas en tu wifi; entras con el PIN sin escribir la dirección.' },
+      { kind: 'nuevo', text: 'Sala Local: si se cerró la app o saliste, la sala aparece con «Volver a entrar», sin pedir el PIN otra vez. Si saliste, el anfitrión te acepta desde su sala de espera.' },
+      { kind: 'mejora', text: 'Sala Local: al crear una sala decides si se ve en la red («Visible en esta red»).' },
       { kind: 'nuevo', text: 'PC: el editor de apuntes se parece a Word: barra de título con la cinta arriba, galería de estilos, fuente y tamaño a la vista, y barra de estado con las vistas Normal, Hoja y Enfoque y el zoom.' },
       { kind: 'nuevo', text: 'PC: buscar y reemplazar dentro del apunte (Ctrl+F y Ctrl+H).' },
       { kind: 'nuevo', text: 'PC: panel de navegación con los títulos del apunte para saltar entre secciones (Vista › Panel de navegación).' },
@@ -70,34 +73,6 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
       { kind: 'mejora', text: 'Botones sin extensiones de archivo («Importar materia», «Compartir contacto») y «Volver» en Ajustes, vengas de donde vengas.' },
       { kind: 'mejora', text: 'Accesibilidad: textos de al menos 11 px y animaciones que se detienen con «reducir movimiento».' },
       { kind: 'mejora', text: 'Íconos y botones más uniformes; se quitaron acciones repetidas.' },
-    ],
-  },
-  {
-    version: '1.7.11.11.3',
-    date: '2026-11-29',
-    title: 'Volver a la Sala Local sin interrumpir (prueba)',
-    changes: [
-      { kind: 'nuevo', text: 'Sala Local: «Salas en esta red» muestra las salas abiertas en tu wifi; entras con el PIN sin escribir la dirección.' },
-      { kind: 'nuevo', text: 'Si se cerró la app o saliste, la sala aparece con «Volver a entrar»: no hace falta pedir el PIN otra vez. Si saliste, el anfitrión te acepta desde su sala de espera.' },
-      { kind: 'mejora', text: 'Al crear una sala puedes decidir si se ve en la red («Visible en esta red»).' },
-    ],
-  },
-  {
-    version: '1.7.11.11.2',
-    date: '2026-11-29',
-    title: 'El asistente de IA también anota y edita (prueba)',
-    changes: [
-      { kind: 'nuevo', text: 'Windows: si lo permites en Ajustes → General → Asistentes de IA, el asistente puede crear y editar eventos de la agenda, marcar tareas como hechas y crear apuntes.' },
-      { kind: 'nuevo', text: 'Cada cambio te pide aprobación en la agenda (Aprobar o Rechazar) y, después, puedes deshacerlo. El asistente nunca borra nada.' },
-    ],
-  },
-  {
-    version: '1.7.11.11.1',
-    date: '2026-11-29',
-    title: 'Asistentes de IA en la PC (prueba)',
-    changes: [
-      { kind: 'nuevo', text: 'Windows: un asistente de IA como Claude Desktop puede consultar tu horario, tu agenda y tus apuntes. Actívalo en Ajustes → General → Asistentes de IA y copia la configuración para Claude Desktop.' },
-      { kind: 'nuevo', text: 'Solo puede leer: no cambia ni borra nada. Viene desactivado y no responde si la agenda está bloqueada con PIN o huella.' },
     ],
   },
   {

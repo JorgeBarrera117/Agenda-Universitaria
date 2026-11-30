@@ -10,10 +10,15 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
-## [Sin publicar]
+## [1.7.11.12] - 2026-11-30
 
-**Interfaz más clara y editor tipo Word en la PC** (rama `ux/auditoria-heuristica`; saldrá en la 1.7.11.12)
+**Editor tipo Word, asistentes de IA y Sala Local**
 
+- **Nuevo:** Windows: un asistente de IA como Claude Desktop puede consultar tu horario, tu agenda y tus apuntes. Actívalo en Ajustes → General → Asistentes de IA y copia la configuración para Claude Desktop. Viene desactivado y no responde si la agenda está bloqueada con PIN o huella.
+- **Nuevo:** Windows: si lo permites, el asistente también puede crear y editar eventos de la agenda, marcar tareas como hechas y crear apuntes. Cada cambio te pide aprobación (Aprobar o Rechazar) y se puede deshacer; el asistente nunca borra nada.
+- **Nuevo:** Sala Local: «Salas en esta red» muestra las salas abiertas en tu wifi; entras con el PIN sin escribir la dirección.
+- **Nuevo:** Sala Local: si se cerró la app o saliste, la sala aparece con «Volver a entrar», sin pedir el PIN otra vez. Si saliste, el anfitrión te acepta desde su sala de espera.
+- **Mejora:** Sala Local: al crear una sala decides si se ve en la red («Visible en esta red»).
 - **Nuevo:** PC: el editor de apuntes se parece a Word: barra de título con la cinta arriba, galería de estilos, fuente y tamaño a la vista, y barra de estado con las vistas Normal, Hoja y Enfoque y el zoom.
 - **Nuevo:** PC: buscar y reemplazar dentro del apunte (Ctrl+F y Ctrl+H).
 - **Nuevo:** PC: panel de navegación con los títulos del apunte para saltar entre secciones (Vista › Panel de navegación).
