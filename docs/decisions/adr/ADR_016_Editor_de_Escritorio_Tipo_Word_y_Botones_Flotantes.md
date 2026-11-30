@@ -1,0 +1,116 @@
+---
+title: "ADR 016: Editor de apuntes tipo Word en la PC y botones flotantes en cápsula"
+date_created: 2026-12-01
+date_modified: 2026-12-01
+type: permanente
+status: implementado
+tags: [programacion, adr, arquitectura, tiptap, prosemirror, react, ux, accesibilidad, editor, escritorio]
+project: "Agenda Universitaria"
+madurez: 🌱 semilla
+---
+
+# ADR 016: Editor de apuntes tipo Word en la PC y botones flotantes en cápsula
+
+## Estado
+Implementado en la rama `ux/auditoria-heuristica` (pendiente de unir a `main` y de versión; saldrá en la
+1.7.11.12). Probado en la vista previa web a 1366×768 y a 375×812. Falta probarlo en la app de escritorio
+y en un teléfono real.
+
+---
+
+## Contexto
+
+Una auditoría heurística de toda la app (29 nov 2026) encontró que los botones flotantes cambiaban de
+significado y de altura entre secciones, tapaban acciones de las tarjetas y que la interfaz llamaba a lo
+mismo de tres formas (docente, catedrático, profesor). Además, el autor pidió que el editor de apuntes
+**en la PC** se pareciera a Word, sin tocar el teléfono, donde la cinta abajo «en la zona del pulgar»
+funciona bien.
+
+El reto técnico: la misma base de código (React + Tiptap 3) sirve al teléfono y a la PC, y el editor ya
+tenía piezas delicadas: la cinta va en un **portal** a `<body>` (si un ancestro anima `transform`, un
+`position: fixed` deja de anclarse a la pantalla) y la vista Hoja escala con **`zoom` CSS**.
+
+## Decisión
+
+### 1. Un solo editor; el diseño de PC se activa por estructura desde 1024 px
+`NoteEditor` usa `useMediaQuery('(min-width: 1024px)')` (cambio de estructura, no solo de estilo):
+- La cabecera pasa a ser una **barra de título** plana (`PageHeader` con `desktopTitleBar`).
+- La cinta se **acopla debajo**: `RichTextEditor` recibe `toolbarHost` (un `div` vacío que `NoteEditor`
+  coloca bajo la barra de título) y hace el portal ahí en vez de a `<body>`. Sin `toolbarHost` (teléfono)
+  todo sigue como antes.
+- El envoltorio de barra de título + cinta es `contents lg:sticky lg:block`: en el teléfono no genera caja,
+  así la cabecera conserva su `sticky` propio.
+- El pie de la cinta (avisos y contador) va por otro portal, `statusHost`, a la **barra de estado**.
+
+Se descartó un editor aparte para la PC: duplicaría la configuración de Tiptap, los comandos y los
+arreglos del teléfono.
+
+### 2. Barra de estado, vistas y zoom
+Abajo: contador y avisos a la izquierda; vistas Normal, Hoja y Enfoque y zoom de la hoja (50–200 %) a la
+derecha. El zoom elegido se guarda en `localStorage` (`agenda_note_sheet_zoom`, preferencia del
+dispositivo); «100 %» vuelve a ajustar al ancho. En la vista Hoja el lienzo es gris liso
+(`surface-container-high`), sin papel tapiz.
+
+### 3. Cinta de Inicio en dos filas
+En la PC, Inicio se organiza como Word: galería de **Estilos** con vista previa, grupo **Fuente** en dos
+filas (fuente y tamaño como cuadros desplegables) y grupo **Párrafo** en dos filas, con botones de 32 px.
+Las acciones se declaran una sola vez (`actBold`, `actItalic`…) y se agrupan distinto según `docked`; los
+menús se abren hacia abajo y bajo su botón.
+
+### 4. Buscar y reemplazar con decoraciones (`extensions/SearchReplace.ts`)
+Extensión propia en lugar de una dependencia nueva. Las coincidencias son **decoraciones** de ProseMirror
+(no tocan el documento). Busca sin distinguir mayúsculas **dentro de cada bloque de texto**, así encuentra
+una palabra con dos formatos; los nodos que no son texto cortan la búsqueda. «Reemplazar todas» recorre
+las coincidencias de atrás hacia adelante en **una sola transacción** (un Ctrl+Z la deshace).
+Atajos Ctrl+F y Ctrl+H solo con la cinta acoplada.
+
+### 5. Interlineado como atributo del bloque (`extensions/LineHeight.ts`)
+Atributo global `lineHeight` en párrafos y títulos, guardado como `style="line-height: 1.5"`: viaja con el
+HTML del apunte (respaldos, compartir) y DOMPurify lo conserva como la alineación. Se descartó el
+`LineHeight` de `@tiptap/extension-text-style`, que lo aplica como **marca de texto** (por tramos, no por
+párrafo como Word); los comandos propios se llaman `setBlockLineHeight` para no chocar con los suyos.
+
+### 6. Panel de navegación, «Archivo» a pantalla completa y clic derecho
+- **Panel de navegación:** lista los títulos (H1–H3) a la izquierda; el lienzo se corre con la variable
+  CSS `--note-nav-w`. Abierto o cerrado se recuerda en el dispositivo.
+- **Archivo (Backstage):** `NoteBackstage` a pantalla completa con Información, Exportar, Compartir e
+  Imprimir. Reutiliza los comandos de «Archivo» y registra el botón Atrás (`BACK_PRIORITY.OVERLAY`).
+- **Clic derecho:** menú propio (cortar, copiar, pegar como texto, formato, buscar). Pegar usa
+  `navigator.clipboard.readText()`; en Electron el permiso se concede en `setupPermissions`.
+
+### 7. Botones flotantes en cápsula
+- `FabCapsule` agrupa lo que flota bajo el botón de agregar (selector de sección o Compartir de Horario).
+  La sección elegida sale de la cápsula con su nombre.
+- El botón de agregar **reserva solo lo que de verdad flota debajo** (`setFabBottomReserve`), así la
+  columna queda anclada sobre la barra inferior y en Agenda baja del todo. Posición de fábrica: lo más
+  abajo posible (`agenda_fab_dock_v3`).
+- El botón de agregar toma el color del área (`AREA_COLOR`) en Materias, Docentes, Apuntes y Archivos,
+  en el flotante y en la cabecera de la PC.
+
+### 8. Glosario único
+Materia, Docente, Clase, Apunte y Archivo en toda la interfaz; la subsección «Profesores» pasa a
+«Docentes». Sin extensiones de archivo en botones.
+
+## Consecuencias
+
+**Positivas**
+- La PC gana un editor reconocible para quien viene de Word sin cambiar nada en el teléfono.
+- Un solo editor y una sola configuración de Tiptap; las piezas nuevas son extensiones pequeñas.
+- El interlineado y el contenido siguen siendo HTML estándar (compatibles con respaldos anteriores).
+
+**Negativas / riesgos**
+- `RichTextEditor` crece (≈2 800 líneas) y tiene dos ramas de dibujo (`docked`). Candidato a dividirse.
+- El compilador de React marca como «refs durante el dibujo» filtrar arreglos de acciones que usan refs;
+  por eso el anclaje de menús busca la cinta en el DOM en lugar de leer un ref.
+- Al abrir un apunte, el editor lo guarda una vez para normalizar su HTML (mismo contenido).
+- No verificado: que la exportación a Word conserve el interlineado.
+
+## Siguientes pasos
+- Regla horizontal con márgenes (la de menor prioridad de la lista de Word).
+- Probar en la app de escritorio y en un teléfono real antes de unir la rama a `main`.
+
+## Relacionado
+- [[ADR_014_Autoguardado_de_Apuntes_y_Editor_Ampliado]] (cinta, hoja A4 y paginación)
+- [[ADR_005_Atomic_Design_Tokens_y_Diseno_Visual]] (tokens de color)
+- [[ADR_003_Navegacion_LIFO_Hardware_Back_Button]] (botón Atrás)
+- [[ADR_004_Seguridad_Anti_XSS_y_CSP]] (DOMPurify)

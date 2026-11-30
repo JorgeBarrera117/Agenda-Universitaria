@@ -91,7 +91,7 @@ feature/
 | `agenda` | Tareas, exámenes, recordatorios y días libres; calendario mensual; series y subtareas | `AgendaView.tsx`, `MonthCalendar.tsx`, `AgendaEventForm.tsx`, `agendaRepository.ts`, `agendaDates.ts`, `agendaNotifications.ts` |
 | `subjects` | Materias (color, ícono, créditos), documentos por materia, fin de semestre | `SubjectsView.tsx`, `subjectRepository.ts`, `documentStorage.ts` (AgendaDocsCacheDB), `academicCycleService.ts` |
 | `professors` | Directorio de docentes, asesorías, contacto | `ProfessorsView.tsx`, `professorRepository.ts`, `professorContactService.ts` |
-| `notes` | Apuntes: editor Tiptap con cinta tipo Word, vista Hoja A4 paginada, APA 7, fórmulas (KaTeX/MathLive), fotos, notas de voz, exportar Word/Markdown/PDF | `NoteEditor.tsx`, `RichTextEditor.tsx`, `extensions/Pagination.ts`, `noteRepository.ts`, `noteExportService.ts`, `notePrintService.ts` |
+| `notes` | Apuntes: editor Tiptap con cinta tipo Word (abajo en el teléfono; en la PC, acoplada arriba con barra de estado, zoom, buscar y reemplazar, panel de navegación, interlineado y «Archivo» a pantalla completa — ADR 016), vista Hoja A4 paginada, APA 7, fórmulas (KaTeX/MathLive), fotos, notas de voz, exportar Word/Markdown/PDF | `NoteEditor.tsx`, `RichTextEditor.tsx`, `NoteBackstage.tsx`, `extensions/Pagination.ts`, `extensions/SearchReplace.ts`, `extensions/LineHeight.ts`, `noteRepository.ts`, `noteExportService.ts`, `notePrintService.ts` |
 | `documents` | Biblioteca de archivos (PDF, Office) y enlaces, vinculados a materias | `DocumentsView.tsx`, `DocumentDetailView.tsx` |
 | `study` | Modo estudio (Pomodoro), estadísticas por materia; temporizador nativo en Android | `StudyView.tsx`, `studyTimerStore.ts`, `studyNativeTimer.ts` |
 | `localRoom` | Sala de Intercambio Local: compartir elementos en clase por wifi/Bluetooth, cifrado con PIN; «Salas en esta red» y volver a entrar | `roomHostEngine.ts` (reglas), `roomProtocol.ts`, `roomCrypto.ts`, `roomTransports.ts`, `roomLan.ts` (anuncio UDP), `roomRejoin.ts` (salas recordadas), `LocalRoomScreen.tsx`, `LanRoomsCard.tsx` |
@@ -111,7 +111,7 @@ configuración vive en `src/shared/navigation/sections.ts`. Las pestañas no se 
 | Carpeta | Contenido |
 |---|---|
 | `db/AppDatabase.ts` | Esquema Dexie y datos de demostración (`seedInitialDataIfEmpty`) |
-| `components/` | Navbar, BottomNav, `Modal`, `PageHeader`, `ContextualToast`, `DraggableFAB`, `M3Select`, `ErrorBoundary`, átomos (`Button`, `Card`, `Badge`) y formularios (`FormSheet`, `FormField`…) |
+| `components/` | Navbar, BottomNav, `Modal`, `PageHeader`, `ContextualToast`, `DraggableFAB` (botón de agregar) con `FabCapsule`, `FloatingSectionSwitcher` y `FloatingMenuButton` (lo que flota debajo; posición en `fabLayout.ts`, colores en `floatingStyles.ts` — ADR 016), `M3Select`, `ErrorBoundary`, átomos (`Button`, `Card`, `Badge`) y formularios (`FormSheet`, `FormField`…) |
 | `constants/` | `appInfo.ts` (versión visible) y `changelog.ts` (Novedades dentro de la app; fuente de las notas de cada versión) |
 | `hooks/` | `useBackButton` (pila LIFO del botón Atrás), `useInAppUpdate`, `useSwipeNavigation`, `useMediaQuery`… |
 | `services/` | `updateService.ts` (lee version.json), `notificationService.ts`, `widgetSyncService.ts`, `backupScheduleService.ts`, `whatsNewService.ts` |

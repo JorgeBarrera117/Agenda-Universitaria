@@ -1,7 +1,7 @@
 # Guía de traspaso
 
 Para quien continúe **Agenda Universitaria** en otra computadora: una persona o un asistente de IA.
-Léela entera antes de cambiar código. Estado al **29 nov 2026**, versión publicada **1.7.11.11**.
+Léela entera antes de cambiar código. Estado al **1 dic 2026**, versión publicada **1.7.11.11**.
 
 ---
 
@@ -101,6 +101,8 @@ Resumen (el detalle con comprobaciones está en [release-process.md](release-pro
 - **No extraer `app.asar` en la raíz del repositorio:** `@electron/asar extract-file` escribe en la carpeta actual y puede sobrescribir `index.html`.
 - **Datos de la app de escritorio:** la instalada y la de desarrollo comparten `%APPDATA%\agenda-universitaria`. Para pruebas, usa `--user-data-dir`.
 - **Android 7 (minSdk 24):** `java.util.Base64` no existe; el código nativo usa hexadecimal.
+- **Editor de apuntes en la PC:** desde 1024 px la cinta no va en un portal a `<body>` sino al hueco `toolbarHost` de `NoteEditor` (bajo la barra de título) y el pie a `statusHost`. No la metas dentro de la hoja: la vista Hoja usa `zoom` CSS y escalaría la cinta. Ver ADR 016.
+- **Lint:** la línea base son 16 **avisos**; revisa también que haya 0 **errores** y que `npm run lint` termine con código 0 (una regla de hooks rota sale como error, no como aviso).
 
 ## 8. Estado y pendientes
 
@@ -109,9 +111,10 @@ Resumen (el detalle con comprobaciones está en [release-process.md](release-pro
   - La lectura salió en la versión de prueba privada 1.7.11.11.1 y el autor la verificó con sus datos.
   - Los cambios con aprobación (crear y editar eventos, marcar tareas, crear apuntes) salieron en la versión de prueba privada 1.7.11.11.2 y el autor los verificó con Claude Desktop.
   - La entrada «(prueba)» de `changelog.ts` se sustituye por la definitiva al publicar la versión oficial.
+- **En la rama `ux/auditoria-heuristica` (sin unir a `main`):** arreglos de una auditoría heurística de toda la app (glosario único, botones flotantes en cápsula, colores por área, accesibilidad) y el editor de apuntes tipo Word en la PC ([ADR 016](decisions/adr/ADR_016_Editor_de_Escritorio_Tipo_Word_y_Botones_Flotantes.md)). Su entrada del changelog ya está como `1.7.11.12` (oculta en la app hasta publicar). Falta probarla en la app de escritorio y en un teléfono real; unirla necesita el visto bueno del autor.
 - **En `main` sin publicar:** «Salas en esta red» y volver a entrar en la Sala Local ([ADR 013](decisions/adr/ADR_013_Sala_de_Intercambio_Local.md), sección final). Falta probarlo entre teléfonos y PC reales.
 - **Preparado, no hecho:** publicación en Google Play (variante `play`, ficha en `docs/play-store/`).
-- **Ideas recogidas en auditorías:** buscar y reemplazar en apuntes, índice o esquema del apunte, completar exámenes y recordatorios en la agenda.
+- **Ideas recogidas en auditorías:** completar exámenes y recordatorios en la agenda; regla horizontal en el editor de la PC. (Buscar y reemplazar y el índice del apunte ya están en la rama `ux/auditoria-heuristica`, solo en la PC.)
 
 ## 9. Documentos de referencia
 

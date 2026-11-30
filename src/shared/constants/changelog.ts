@@ -31,6 +31,28 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 };
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  // Pendiente de publicar (oculta en la app hasta que la versión instalada sea 1.7.11.12). Al
+  // publicar se suman aquí los asistentes de IA y la Sala Local de las entradas «(prueba)».
+  {
+    version: '1.7.11.12',
+    date: '2026-12-01',
+    title: 'Interfaz más clara y editor tipo Word en la PC',
+    changes: [
+      { kind: 'nuevo', text: 'PC: el editor de apuntes se parece a Word: barra de título con la cinta arriba, galería de estilos, fuente y tamaño a la vista, y barra de estado con las vistas Normal, Hoja y Enfoque y el zoom.' },
+      { kind: 'nuevo', text: 'PC: buscar y reemplazar dentro del apunte (Ctrl+F y Ctrl+H).' },
+      { kind: 'nuevo', text: 'PC: panel de navegación con los títulos del apunte para saltar entre secciones (Vista › Panel de navegación).' },
+      { kind: 'nuevo', text: 'PC: interlineado (1,0 a 2,0) en el grupo Párrafo.' },
+      { kind: 'nuevo', text: 'PC: «Archivo» a pantalla completa con la información del apunte, exportar, compartir e imprimir.' },
+      { kind: 'nuevo', text: 'PC: menú propio al hacer clic derecho sobre el texto (cortar, copiar, pegar, formato y buscar).' },
+      { kind: 'mejora', text: 'Nombres claros en toda la app: Materia, Docente, Clase, Apunte y Archivo. «Profesores» pasa a «Docentes» y los botones flotantes dicen lo que abren («Nueva clase», «Nueva materia»…).' },
+      { kind: 'mejora', text: 'Botones flotantes: el selector Materias | Docentes y Apuntes | Archivos va en una cápsula con el nombre de la sección elegida, y la columna queda sobre la barra inferior.' },
+      { kind: 'mejora', text: 'El botón de agregar toma el color de la sección (Materias, Docentes, Apuntes y Archivos), también en la PC.' },
+      { kind: 'mejora', text: 'La barra inferior solo muestra el número de pendientes de la Agenda, y Estudio tiene su propio ícono para no confundirse con el reloj del Horario.' },
+      { kind: 'mejora', text: 'Botones sin extensiones de archivo («Importar materia», «Compartir contacto») y «Volver» en Ajustes, vengas de donde vengas.' },
+      { kind: 'mejora', text: 'Accesibilidad: textos de al menos 11 px y animaciones que se detienen con «reducir movimiento».' },
+      { kind: 'mejora', text: 'Íconos y botones más uniformes; se quitaron acciones repetidas.' },
+    ],
+  },
   {
     version: '1.7.11.11.3',
     date: '2026-11-29',

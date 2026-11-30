@@ -8,7 +8,7 @@ ADR correspondiente; si lo cambias, actualízalo o escribe uno nuevo.
 
 - **Fuente principal:** la bóveda de Obsidian del autor
   (`01_Proyectos/Agenda-Universitaria/02-Decisiones/`). Ahí se escriben primero.
-- **Copia en el repositorio:** [`adr/`](adr/) contiene la serie completa (001–015) copiada tal cual, para
+- **Copia en el repositorio:** [`adr/`](adr/) contiene la serie completa (001–016) copiada tal cual, para
   que cualquier persona o IA que clone el proyecto en otra computadora la tenga. Los enlaces
   `[[Nombre]]` son enlaces internos de Obsidian: el nombre indica la nota (las de conceptos no están en
   el repositorio).
@@ -37,3 +37,4 @@ añádelo a la tabla de abajo.
 | [013](adr/ADR_013_Sala_de_Intercambio_Local.md) | Sala de Intercambio Local (anfitrión en estrella, SSE, cifrado con PIN) | Completado |
 | [014](adr/ADR_014_Autoguardado_de_Apuntes_y_Editor_Ampliado.md) | Autoguardado de apuntes y editor ampliado (cinta, A4, APA, fórmulas) | Implementado |
 | [015](adr/ADR_015_Servidor_MCP_de_Solo_Lectura_en_Escritorio.md) | Servidor MCP en escritorio: lectura y cambios con aprobación del estudiante | Prototipo |
+| [016](adr/ADR_016_Editor_de_Escritorio_Tipo_Word_y_Botones_Flotantes.md) | Editor de apuntes tipo Word en la PC y botones flotantes en cápsula | Implementado (rama) |

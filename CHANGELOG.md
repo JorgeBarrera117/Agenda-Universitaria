@@ -10,6 +10,26 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [Sin publicar]
+
+**Interfaz más clara y editor tipo Word en la PC** (rama `ux/auditoria-heuristica`; saldrá en la 1.7.11.12)
+
+- **Nuevo:** PC: el editor de apuntes se parece a Word: barra de título con la cinta arriba, galería de estilos, fuente y tamaño a la vista, y barra de estado con las vistas Normal, Hoja y Enfoque y el zoom.
+- **Nuevo:** PC: buscar y reemplazar dentro del apunte (Ctrl+F y Ctrl+H).
+- **Nuevo:** PC: panel de navegación con los títulos del apunte para saltar entre secciones (Vista › Panel de navegación).
+- **Nuevo:** PC: interlineado (1,0 a 2,0) en el grupo Párrafo.
+- **Nuevo:** PC: «Archivo» a pantalla completa con la información del apunte, exportar, compartir e imprimir.
+- **Nuevo:** PC: menú propio al hacer clic derecho sobre el texto (cortar, copiar, pegar, formato y buscar).
+- **Mejora:** Nombres claros en toda la app: Materia, Docente, Clase, Apunte y Archivo. «Profesores» pasa a «Docentes» y los botones flotantes dicen lo que abren («Nueva clase», «Nueva materia»…).
+- **Mejora:** Botones flotantes: el selector Materias | Docentes y Apuntes | Archivos va en una cápsula con el nombre de la sección elegida, y la columna queda sobre la barra inferior.
+- **Mejora:** El botón de agregar toma el color de la sección (Materias, Docentes, Apuntes y Archivos), también en la PC.
+- **Mejora:** La barra inferior solo muestra el número de pendientes de la Agenda, y Estudio tiene su propio ícono para no confundirse con el reloj del Horario.
+- **Mejora:** Botones sin extensiones de archivo («Importar materia», «Compartir contacto») y «Volver» en Ajustes, vengas de donde vengas.
+- **Mejora:** Accesibilidad: textos de al menos 11 px y animaciones que se detienen con «reducir movimiento».
+- **Mejora:** Íconos y botones más uniformes; se quitaron acciones repetidas.
+
+---
+
 ## [1.7.11.11] - 2026-11-29
 
 **Agenda, apuntes y Sala Local más cómodos**
