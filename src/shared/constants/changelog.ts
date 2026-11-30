@@ -43,6 +43,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
       { kind: 'nuevo', text: 'PC: panel de navegación con los títulos del apunte para saltar entre secciones (Vista › Panel de navegación).' },
       { kind: 'nuevo', text: 'PC: interlineado (1,0 a 2,0) en el grupo Párrafo.' },
       { kind: 'nuevo', text: 'PC: «Archivo» a pantalla completa con la información del apunte, exportar, compartir e imprimir.' },
+      { kind: 'nuevo', text: 'La hoja del apunte es blanca, como el papel, también en modo oscuro. Puedes volver al color del tema en Vista › Hoja blanca.' },
+      { kind: 'mejora', text: 'PC: en pantallas grandes el editor ocupa todo el ancho y la cinta se alinea a la izquierda, como en Word.' },
       { kind: 'nuevo', text: 'PC: menú propio al hacer clic derecho sobre el texto (cortar, copiar, pegar, formato y buscar).' },
       { kind: 'mejora', text: 'Nombres claros en toda la app: Materia, Docente, Clase, Apunte y Archivo. «Profesores» pasa a «Docentes» y los botones flotantes dicen lo que abren («Nueva clase», «Nueva materia»…).' },
       { kind: 'mejora', text: 'Botones flotantes: el selector Materias | Docentes y Apuntes | Archivos va en una cápsula con el nombre de la sección elegida, y la columna queda sobre la barra inferior.' },

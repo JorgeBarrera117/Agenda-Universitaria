@@ -1,7 +1,9 @@
 import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Undo2, Redo2, X, Loader2, AlertTriangle, Share2, FileText, FileDown, FileCode2, Printer, Maximize2, Minimize2, AlignLeft, ZoomIn, ZoomOut, ArrowLeft } from 'lucide-react';
+import { Undo2, Redo2, X, Loader2, AlertTriangle, Share2, FileText, FileDown, FileCode2, Printer, Maximize2, Minimize2, AlignLeft, ZoomIn, ZoomOut, ArrowLeft, StickyNote } from 'lucide-react';
 import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
+import { useAppSettings } from '../../settings/hooks/useAppSettings';
+import { lightPaperVariables } from '../../../shared/utils/theme';
 import { PAGE_HEADER_ICON_BUTTON, PageHeader } from '../../../shared/components/PageHeader';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
@@ -102,6 +104,16 @@ const currentDate = () => new Date();
 /** PC: pasos del zoom de la hoja (barra de estado), como los de Word. */
 const ZOOM_STEPS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2] as const;
 const NOTE_ZOOM_KEY = 'agenda_note_sheet_zoom';
+/** Color de la hoja: 'white' (papel, de fábrica) o 'theme' (el color del tema). */
+const NOTE_PAPER_KEY = 'agenda_note_paper';
+
+function readWhitePaper(): boolean {
+  try {
+    return localStorage.getItem(NOTE_PAPER_KEY) !== 'theme';
+  } catch {
+    return true;
+  }
+}
 
 /** Zoom guardado en este dispositivo (null = ajustar al ancho). */
 function readSavedZoom(): number | null {
@@ -169,6 +181,24 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   // PC: «Archivo» a pantalla completa
   const [isBackstageOpen, setIsBackstageOpen] = useState(false);
   const [statusHost, setStatusHost] = useState<HTMLDivElement | null>(null);
+  // Hoja blanca (como papel) también en modo oscuro; se puede volver al color del tema en Vista
+  const { settings: appSettings } = useAppSettings();
+  const [whitePaper, setWhitePaper] = useState<boolean>(readWhitePaper);
+  const toggleWhitePaper = () => {
+    setWhitePaper((on) => {
+      const next = !on;
+      try {
+        localStorage.setItem(NOTE_PAPER_KEY, next ? 'white' : 'theme');
+      } catch {
+        // Sin almacenamiento: dura lo que dure la sesión
+      }
+      return next;
+    });
+  };
+  const paperStyle = useMemo(
+    () => (whitePaper ? (lightPaperVariables(appSettings.colorPalette, appSettings.customPalette) as React.CSSProperties) : undefined),
+    [whitePaper, appSettings.colorPalette, appSettings.customPalette]
+  );
   // Zoom elegido en la barra de estado (null = ajustar al ancho, como hasta ahora)
   const [userZoom, setUserZoom] = useState<number | null>(readSavedZoom);
   const effectiveZoom = isDesktop && userZoom !== null ? userZoom : sheetZoom;
@@ -549,6 +579,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   const viewCommands: EditorCommand[] = [
     { id: 'sheet', label: 'Vista de hoja', icon: FileText, run: toggleSheetView, isActive: isSheetView },
     { id: 'focus', label: 'Modo enfoque', icon: isFocusMode ? Minimize2 : Maximize2, run: toggleFocusMode, isActive: isFocusMode },
+    { id: 'paper', label: 'Hoja blanca', icon: StickyNote, run: toggleWhitePaper, isActive: whitePaper },
   ];
   const fileCommands: EditorCommand[] = [
     { id: 'share', label: 'Compartir', icon: Share2, run: () => void handleShare(), disabled: isSharing },
@@ -678,7 +709,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
       <div
         style={
           isSheetView
-            ? ({ zoom: effectiveZoom, '--sheet-margin': `${apa ? SHEET_PAGE.apaMarginPx : SHEET_PAGE.marginPx}px`, padding: 'var(--sheet-margin)' } as React.CSSProperties)
+            ? ({ ...paperStyle, zoom: effectiveZoom, '--sheet-margin': `${apa ? SHEET_PAGE.apaMarginPx : SHEET_PAGE.marginPx}px`, padding: 'var(--sheet-margin)' } as React.CSSProperties)
             : {
                 paddingLeft: 'max(1rem, env(safe-area-inset-left, 0px))',
                 paddingRight: 'max(1rem, env(safe-area-inset-right, 0px))',
@@ -686,7 +717,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
         }
         className={
           isSheetView
-            ? 'note-sheet mx-auto flex w-[21cm] shrink-0 flex-col'
+            ? `note-sheet mx-auto flex w-[21cm] shrink-0 flex-col ${whitePaper ? 'note-paper-light' : ''}`
             : 'mx-auto flex w-full max-w-3xl flex-1 flex-col pb-28 pt-4 sm:px-6 lg:pb-16'
         }
       >

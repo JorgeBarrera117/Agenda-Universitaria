@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* La hoja blanca del editor (.note-paper-light) se ve como papel también en modo oscuro */
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.note-paper-light, .note-paper-light *)));
 /* La página ya se desplazó (useScrolledAttribute fija data-scrolled en :root): para encoger botones
    de cabecera solo con CSS, sin volver a dibujar las pantallas */
 @custom-variant scrolled (&:where([data-scrolled='true'] *));
@@ -1062,6 +1063,16 @@ body {
 .dark .note-hl-swatch[data-color='morado'] { background-color: rgba(179, 136, 255, 0.34); }
 .dark :is(.ProseMirror, .note-content) mark[data-color='rojo'],
 .dark .note-hl-swatch[data-color='rojo'] { background-color: rgba(239, 83, 80, 0.34); }
+
+/* Hoja blanca en modo oscuro: el resaltado vuelve a los tonos claros (sobre papel blanco) */
+.dark .note-paper-light .ProseMirror mark,
+.dark .note-paper-light .ProseMirror mark[data-color='amarillo'] { background-color: #FFF59D; }
+.dark .note-paper-light .ProseMirror mark[data-color='verde'] { background-color: #C8E6C9; }
+.dark .note-paper-light .ProseMirror mark[data-color='celeste'] { background-color: #B3E5FC; }
+.dark .note-paper-light .ProseMirror mark[data-color='rosa'] { background-color: #F8BBD0; }
+.dark .note-paper-light .ProseMirror mark[data-color='naranja'] { background-color: #FFCC80; }
+.dark .note-paper-light .ProseMirror mark[data-color='morado'] { background-color: #D1C4E9; }
+.dark .note-paper-light .ProseMirror mark[data-color='rojo'] { background-color: #FFCDD2; }
 
 /* Vista de hoja (NoteEditor + extensions/Pagination.ts): hojas A4 reales de 21 × 29,7 cm con
    márgenes de 2 cm, separadas por un hueco donde se ve el fondo de pantalla de la app. La hoja es

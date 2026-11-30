@@ -622,6 +622,41 @@ export function applyPerformanceMode(enabled: boolean): void {
   }
 }
 
+/** Paleta seleccionada: la propia si es válida; si no, la predefinida (fallback seguro a 'default'). */
+function resolvePalette(colorPalette: MaterialColorTheme, customPalette?: CustomPaletteSettings) {
+  const custom = colorPalette === 'custom' && isValidCustomPalette(customPalette) ? customPalette : null;
+  return custom
+    ? { seed: custom.seed, light: custom.light, dark: custom.dark }
+    : (colorPalette !== 'custom' && MATERIAL_COLOR_PALETTES[colorPalette]) || MATERIAL_COLOR_PALETTES.default;
+}
+
+/**
+ * Variables de color de la variante CLARA de la paleta, con la superficie blanca: la «hoja blanca»
+ * del editor de apuntes las aplica a la hoja, así se ve como papel también en modo oscuro.
+ */
+export function lightPaperVariables(colorPalette: MaterialColorTheme, customPalette?: CustomPaletteSettings): Record<string, string> {
+  const t = resolvePalette(colorPalette, customPalette).light;
+  return {
+    '--color-md-primary': t.primary,
+    '--color-md-primary-hover': t.primaryHover,
+    '--color-md-on-primary': t.onPrimary,
+    '--color-md-primary-container': t.primaryContainer,
+    '--color-md-on-primary-container': t.onPrimaryContainer,
+    '--color-md-secondary-container': t.secondaryContainer,
+    '--color-md-on-secondary-container': t.onSecondaryContainer,
+    '--color-md-surface': '#ffffff',
+    '--color-md-card-bg': '#ffffff',
+    '--color-md-surface-container': t.surfaceContainer,
+    '--color-md-surface-container-high': t.surfaceContainerHigh,
+    '--color-md-on-surface': t.onSurface,
+    '--color-md-on-surface-variant': t.onSurfaceVariant,
+    '--color-md-outline': t.outline,
+    '--color-md-outline-variant': t.outlineVariant,
+    color: t.onSurface,
+    colorScheme: 'light',
+  };
+}
+
 export function applyTheme(
   theme: ThemeMode = 'light',
   colorPalette: MaterialColorTheme = 'default',
@@ -644,11 +679,7 @@ export function applyTheme(
     root.style.colorScheme = 'light';
   }
 
-  // Paleta seleccionada: la propia si es válida; si no, la predefinida (fallback seguro a 'default')
-  const custom = colorPalette === 'custom' && isValidCustomPalette(customPalette) ? customPalette : null;
-  const paletteDef = custom
-    ? { seed: custom.seed, light: custom.light, dark: custom.dark }
-    : (colorPalette !== 'custom' && MATERIAL_COLOR_PALETTES[colorPalette]) || MATERIAL_COLOR_PALETTES.default;
+  const paletteDef = resolvePalette(colorPalette, customPalette);
   const tokens = isDark ? paletteDef.dark : paletteDef.light;
 
   // Inyectar tokens semánticos Material You en :root

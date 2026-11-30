@@ -2121,7 +2121,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           aria-orientation="horizontal"
           onKeyDown={handleToolbarKeyDown}
           onFocus={handleToolbarFocus}
-          aria-label={`Herramientas: ${TOOLBAR_SECTIONS.find((item) => item.id === activeSection)?.label ?? ''}`} className="relative mx-auto flex max-w-3xl items-center gap-2 py-0.5 lg:max-w-[1280px]">
+          aria-label={`Herramientas: ${TOOLBAR_SECTIONS.find((item) => item.id === activeSection)?.label ?? ''}`} className={docked ? 'relative flex items-center gap-2 py-0.5' : 'relative mx-auto flex max-w-3xl items-center gap-2 py-0.5 lg:max-w-[1280px]'}>
           {/* Tipo de bloque: texto normal, títulos 1 a 3, cita y bloque de código */}
           {openMenu === 'block' && (
             <div ref={menuRef} role="menu" aria-label="Tipo de bloque" className={`${toolbarMenuClass} left-0 w-56 p-1.5`}>

@@ -51,6 +51,10 @@ derecha. El zoom elegido se guarda en `localStorage` (`agenda_note_sheet_zoom`, 
 dispositivo); «100 %» vuelve a ajustar al ancho. En la vista Hoja el lienzo es gris liso
 (`surface-container-high`), sin papel tapiz.
 
+### 2b. Todo el ancho y hoja blanca
+- Al editar un apunte en la PC, `App` quita el límite de 1600 px del contenido (`lg:max-w-none`) y la cinta se alinea a la izquierda: en monitores grandes no queda papel tapiz a los lados.
+- **Hoja blanca** (de fábrica, también en modo oscuro; Vista › Hoja blanca la desactiva, `agenda_note_paper`): la hoja recibe en línea las variables de la variante **clara** de la paleta con la superficie blanca (`lightPaperVariables` en `theme.ts`) y la clase `note-paper-light`. La variante `dark:` de Tailwind excluye ese subárbol y el resaltado vuelve a los tonos claros, así el texto se lee oscuro sobre papel blanco, como en Word.
+
 ### 3. Cinta de Inicio en dos filas
 En la PC, Inicio se organiza como Word: galería de **Estilos** con vista previa, grupo **Fuente** en dos
 filas (fuente y tamaño como cuadros desplegables) y grupo **Párrafo** en dos filas, con botones de 28 px.
