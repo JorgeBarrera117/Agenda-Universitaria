@@ -34,13 +34,3 @@ export const FabCapsule: React.FC<FabCapsuleProps> = ({ children }) => {
     document.body
   );
 };
-
-/**
- * Clases de un botón de 48 px dentro de la cápsula. Extendido, crece hacia fuera de la cápsula
- * con su nombre (la sección en la que estás, o la acción que vas a abrir).
- */
-export function capsuleButtonClass(onRight: boolean, extended: boolean): string {
-  return `absolute top-0 ${onRight ? 'right-0' : 'left-0'} flex h-12 items-center justify-center gap-2 rounded-full text-sm font-bold text-white transition-[padding,filter] duration-200 ease-out hover:brightness-110 active:scale-95 [&>svg]:h-5 [&>svg]:w-5 [&>svg]:shrink-0 ${
-    extended ? `px-4 ring-2 ring-inset ring-white/90 ${FLOATING_BUTTON_SHADOW}` : 'w-12'
-  }`;
-}

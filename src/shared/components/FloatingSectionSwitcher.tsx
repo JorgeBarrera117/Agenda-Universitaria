@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
-import { FabCapsule, capsuleButtonClass } from './FabCapsule';
+import { FabCapsule } from './FabCapsule';
+import { capsuleButtonClass } from './floatingStyles';
 
 export interface FloatingSectionOption<T extends string> {
   value: T;

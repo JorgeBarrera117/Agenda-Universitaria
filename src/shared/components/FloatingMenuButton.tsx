@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { Modal } from './Modal';
 import type { KebabMenuItem } from './M3KebabMenu';
-import { FabCapsule, capsuleButtonClass } from './FabCapsule';
+import { FabCapsule } from './FabCapsule';
+import { capsuleButtonClass } from './floatingStyles';
 
 export interface FloatingMenuItem extends KebabMenuItem {
   /** Una línea que explica la opción (se ve en la hoja). */

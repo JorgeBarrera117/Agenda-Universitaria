@@ -2,6 +2,16 @@
 export const FLOATING_BUTTON_SHADOW = 'shadow-[0_6px_16px_rgba(0,0,0,0.32),0_2px_4px_rgba(0,0,0,0.24)]';
 
 /**
+ * Clases de un botón de 48 px dentro de la cápsula. Extendido, crece hacia fuera de la cápsula
+ * con su nombre (la sección en la que estás, o la acción que vas a abrir).
+ */
+export function capsuleButtonClass(onRight: boolean, extended: boolean): string {
+  return `absolute top-0 ${onRight ? 'right-0' : 'left-0'} flex h-12 items-center justify-center gap-2 rounded-full text-sm font-bold text-white transition-[padding,filter] duration-200 ease-out hover:brightness-110 active:scale-95 [&>svg]:h-5 [&>svg]:w-5 [&>svg]:shrink-0 ${
+    extended ? `px-4 ring-2 ring-inset ring-white/90 ${FLOATING_BUTTON_SHADOW}` : 'w-12'
+  }`;
+}
+
+/**
  * Color propio de cada área para sus botones flotantes. No dependen del tema que elija el
  * estudiante, así cada área se reconoce siempre y el texto blanco se lee bien sobre ellos.
  */
