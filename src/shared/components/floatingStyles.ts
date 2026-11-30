@@ -1,14 +1,3 @@
-/**
- * En el teléfono, la columna flotante se desliza fuera de la pantalla al bajar y vuelve al subir
- * (patrón de Material): en reposo no tapa los botones de las tarjetas mientras se lee. Con el foco
- * del teclado dentro vuelve a verse.
- */
-export function hideOnScrollDownClass(onRight: boolean): string {
-  return onRight
-    ? 'max-sm:scrolldown:translate-x-[calc(100%+2rem)] max-sm:scrolldown:pointer-events-none focus-within:translate-x-0 focus-visible:translate-x-0'
-    : 'max-sm:scrolldown:-translate-x-[calc(100%+2rem)] max-sm:scrolldown:pointer-events-none focus-within:translate-x-0 focus-visible:translate-x-0';
-}
-
 /** Sombra de los botones flotantes bajo el botón de agregar: marcada para despegarlos de cualquier fondo. */
 export const FLOATING_BUTTON_SHADOW = 'shadow-[0_6px_16px_rgba(0,0,0,0.32),0_2px_4px_rgba(0,0,0,0.24)]';
 

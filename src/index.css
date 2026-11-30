@@ -4,8 +4,8 @@
 /* La página ya se desplazó (useScrolledAttribute fija data-scrolled en :root): para encoger botones
    de cabecera solo con CSS, sin volver a dibujar las pantallas */
 @custom-variant scrolled (&:where([data-scrolled='true'] *));
-/* Bajando (useScrolledAttribute fija data-scroll-dir): los flotantes del teléfono se apartan */
-@custom-variant scrolldown (&:where([data-scroll-dir='down'] *));
+/* Se está arrastrando el botón de agregar (DraggableFAB fija data-fab-dragging): la cápsula se aparta */
+@custom-variant fab-dragging (&:where([data-fab-dragging='true'] *));
 /* Texto Grande o Muy grande (Ajustes → General): para reacomodar lo que no cabe en fila */
 @custom-variant text-large (&:where([data-text-scale='large'] *, [data-text-scale='xlarge'] *));
 

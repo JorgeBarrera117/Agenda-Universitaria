@@ -42,10 +42,10 @@ export function readFabDock(): DockPosition {
   return DEFAULT_FAB_DOCK;
 }
 
-/** Separación entre el botón de agregar y lo que flota debajo. */
-export const FAB_BELOW_GAP = 12;
-/** Alto del selector de sección (cápsula con dos círculos de 48 px y 4 px de relleno). */
+/** Alto de la cápsula bajo el botón de agregar: dos círculos de 48 px con 4 px entre ellos y de borde. */
 export const FAB_SWITCHER_HEIGHT = 4 + 48 + 4 + 48 + 4;
+/** Aire entre la cápsula y la barra de navegación. */
+const FAB_BELOW_GAP = 12;
 /**
  * Espacio que el botón de agregar deja siempre libre debajo, haya o no algo flotando ahí. Antes
  * solo lo reservaban Materias y Biblioteca y el botón cambiaba de altura al cambiar de pestaña:
