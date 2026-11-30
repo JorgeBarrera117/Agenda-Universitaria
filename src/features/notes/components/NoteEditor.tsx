@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Undo2, Redo2, X, Loader2, AlertTriangle, Share2, FileText, FileDown, FileCode2, Printer, Maximize2, Minimize2, AlignLeft } from 'lucide-react';
+import { Undo2, Redo2, X, Loader2, AlertTriangle, Share2, FileText, FileDown, FileCode2, Printer, Maximize2, Minimize2, AlignLeft, ZoomIn, ZoomOut } from 'lucide-react';
+import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { PAGE_HEADER_ICON_BUTTON, PageHeader } from '../../../shared/components/PageHeader';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
@@ -94,6 +95,23 @@ function fallbackTitle(plainText: string): string {
   return firstLine.length > 60 ? `${firstLine.slice(0, 57).trimEnd()}…` : firstLine;
 }
 
+/** Fecha y hora actuales (fuera del componente: se usa en acciones, no al dibujar). */
+const currentDate = () => new Date();
+
+/** PC: pasos del zoom de la hoja (barra de estado), como los de Word. */
+const ZOOM_STEPS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2] as const;
+const NOTE_ZOOM_KEY = 'agenda_note_sheet_zoom';
+
+/** Zoom guardado en este dispositivo (null = ajustar al ancho). */
+function readSavedZoom(): number | null {
+  try {
+    const saved = Number(localStorage.getItem(NOTE_ZOOM_KEY));
+    return saved >= ZOOM_STEPS[0] && saved <= ZOOM_STEPS[ZOOM_STEPS.length - 1] ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
 /** ¿No hay nada escrito? (sin título, sin texto ni fotos y sin etiquetas) */
 function isDocumentEmpty(snapshot: NoteSnapshot, editor: Editor | null): boolean {
   const bodyEmpty = editor ? editor.isEmpty : !snapshot.content.replace(/<[^>]*>/g, '').trim();
@@ -143,6 +161,29 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   // Escala de la hoja A4: 1 si cabe en pantalla; menos en el teléfono (se ve entera, como en Word)
   const sheetWrapperRef = useRef<HTMLDivElement>(null);
   const [sheetZoom, setSheetZoom] = useState(1);
+  // PC (≥1024 px): diseño tipo Word. La cinta se acopla bajo la barra de título y abajo queda la
+  // barra de estado (contador, vistas y zoom). En el teléfono no cambia nada.
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const [toolbarHost, setToolbarHost] = useState<HTMLDivElement | null>(null);
+  const [statusHost, setStatusHost] = useState<HTMLDivElement | null>(null);
+  // Zoom elegido en la barra de estado (null = ajustar al ancho, como hasta ahora)
+  const [userZoom, setUserZoom] = useState<number | null>(readSavedZoom);
+  const effectiveZoom = isDesktop && userZoom !== null ? userZoom : sheetZoom;
+  const changeZoom = (next: number | null) => {
+    setUserZoom(next);
+    try {
+      if (next === null) localStorage.removeItem(NOTE_ZOOM_KEY);
+      else localStorage.setItem(NOTE_ZOOM_KEY, String(next));
+    } catch {
+      // Sin almacenamiento: el zoom dura lo que dure la sesión
+    }
+  };
+  const stepZoom = (direction: 1 | -1) => {
+    const current = effectiveZoom;
+    const next =
+      direction === 1 ? ZOOM_STEPS.find((step) => step > current + 0.001) : [...ZOOM_STEPS].reverse().find((step) => step < current - 0.001);
+    if (next !== undefined) changeZoom(next);
+  };
   useEffect(() => {
     const wrapper = sheetWrapperRef.current;
     if (!isSheetView || !wrapper) return;
@@ -433,7 +474,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
     }
     setIsSharing(true);
     try {
-      const now = new Date().toISOString();
+      const now = currentDate().toISOString();
       const draft: Note = {
         // Con el id real se incluyen también las fotos adjuntas del apunte guardado
         id: activeNote?.id ?? 'borrador',
@@ -486,7 +527,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
     try {
       const { printNote } = await import('../services/notePrintService');
       const subjectLabel = subjectOptions.find((option) => option.value === subjectChoice)?.label ?? PERSONAL_LABEL;
-      const created = activeNote ? new Date(activeNote.createdAt) : new Date();
+      const created = activeNote ? new Date(activeNote.createdAt) : currentDate();
       const dateLabel = created.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
       const meta = [subjectLabel, dateLabel, ...(tags.length > 0 ? [tags.map((tag) => `#${tag}`).join(' ')] : [])].join(' · ');
       await printNote(noteTitleForFiles(), content, meta, { apa });
@@ -535,7 +576,11 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
           deshacer, rehacer y el cambio de vista (normal u hoja). Compartir, exportar e imprimir
           están en el apartado «Archivo» de la barra; no hay botón Guardar porque todo se guarda solo. El editor ocupa todo el ancho (sin margen del <main>),
           así que la franja usa su propio relleno lateral respetando el área segura. */}
+      {/* PC: barra de título y cinta pegadas arriba en un solo bloque, como en Word. En el teléfono
+          este envoltorio no genera caja (contents) y el encabezado sigue fijo como siempre. */}
+      <div className="contents lg:sticky lg:top-0 lg:z-40 lg:block">
       <PageHeader
+        desktopTitleBar
         title={title.trim() || (activeNote ? 'Apunte sin título' : 'Nuevo apunte')}
         subtitle={
           <span aria-live="polite">
@@ -552,7 +597,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
         hideTitle={isTitleInView}
         onBack={handleBack}
         backLabel="Volver"
-        className="mx-auto w-full max-w-3xl shrink-0 sm:px-6"
+        className="mx-auto w-full max-w-3xl shrink-0 sm:px-6 lg:max-w-none lg:px-0 lg:py-0"
         style={{
           paddingLeft: 'max(0.5rem, env(safe-area-inset-left, 0px))',
           paddingRight: 'max(0.5rem, env(safe-area-inset-right, 0px))',
@@ -586,7 +631,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
             )}
             {/* Cambio de vista: Normal (texto a todo el ancho) u Hoja (páginas A4, como Word).
                 En teléfonos angostos (< 400px) quedan solo los íconos */}
-            <div role="radiogroup" aria-label="Vista del apunte" className="ml-1 flex shrink-0 items-center gap-0.5 rounded-full bg-[var(--color-md-surface-container-high)] p-0.5">
+            <div role="radiogroup" aria-label="Vista del apunte" className="ml-1 flex shrink-0 items-center lg:hidden gap-0.5 rounded-full bg-[var(--color-md-surface-container-high)] p-0.5">
               {(
                 [
                   { sheet: false, label: 'Normal', title: 'Vista normal', icon: AlignLeft },
@@ -621,6 +666,9 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
           </>
         }
       />
+      {/* PC: aquí se acopla la cinta del editor */}
+      <div ref={setToolbarHost} className="hidden lg:block" />
+      </div>
 
       <ContextualToast message={error} variant="error" bottomOffset="nav" onClose={() => setError(null)} />
       <ContextualToast message={shareNotice} bottomOffset="nav" onClose={() => setShareNotice(null)} />
@@ -628,11 +676,11 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
       {/* Lienzo: título y metadatos en línea, después el documento. En vista de hoja, todo va en
           hojas A4 reales (21 × 29,7 cm, márgenes de 2 cm) que pagina extensions/Pagination.ts; en
           pantallas angostas la hoja se ve a escala, como el diseño de impresión de Word móvil */}
-      <div ref={sheetWrapperRef} className={isSheetView ? 'flex flex-1 flex-col px-2 pb-28 pt-4 sm:px-6 sm:pt-6' : 'flex flex-1 flex-col'}>
+      <div ref={sheetWrapperRef} className={isSheetView ? 'flex flex-1 flex-col px-2 pb-28 pt-4 sm:px-6 sm:pt-6 lg:overflow-x-auto lg:pb-16' : 'flex flex-1 flex-col'}>
       <div
         style={
           isSheetView
-            ? ({ zoom: sheetZoom, '--sheet-margin': `${apa ? SHEET_PAGE.apaMarginPx : SHEET_PAGE.marginPx}px`, padding: 'var(--sheet-margin)' } as React.CSSProperties)
+            ? ({ zoom: effectiveZoom, '--sheet-margin': `${apa ? SHEET_PAGE.apaMarginPx : SHEET_PAGE.marginPx}px`, padding: 'var(--sheet-margin)' } as React.CSSProperties)
             : {
                 paddingLeft: 'max(1rem, env(safe-area-inset-left, 0px))',
                 paddingRight: 'max(1rem, env(safe-area-inset-right, 0px))',
@@ -641,7 +689,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
         className={
           isSheetView
             ? 'note-sheet mx-auto flex w-[21cm] shrink-0 flex-col'
-            : 'mx-auto flex w-full max-w-3xl flex-1 flex-col pb-28 pt-4 sm:px-6'
+            : 'mx-auto flex w-full max-w-3xl flex-1 flex-col pb-28 pt-4 sm:px-6 lg:pb-16'
         }
       >
         <label htmlFor="note-title" className="sr-only">
@@ -754,6 +802,8 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
             onEditorReady={handleEditorReady}
             onImageError={setError}
             toolbarMotionClass={isClosing ? 'm3-sheet-exit' : 'm3-sheet-enter'}
+            toolbarHost={isDesktop ? toolbarHost : null}
+            statusHost={isDesktop ? statusHost : null}
             onRecordVoice={() => void handleRecordVoice()}
             viewCommands={viewCommands}
             apa={{ enabled: apa, onToggle: () => setApa((on) => !on), cover: { title: noteTitleForFiles(), course: courseLabel } }}
@@ -769,6 +819,89 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
         </div>
       </div>
       </div>
+
+      {/* PC: barra de estado como la de Word: contador a la izquierda; vistas y zoom a la derecha */}
+      {isDesktop && (
+        <div
+          className={`fixed inset-x-0 bottom-0 z-30 flex h-9 items-center gap-3 border-t border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] px-4 text-11px font-medium text-[var(--color-md-on-surface-variant)] ${
+            isClosing ? 'm3-sheet-exit' : 'm3-sheet-enter'
+          }`}
+        >
+          <div ref={setStatusHost} className="flex min-w-0 flex-1 items-center" />
+          <div role="radiogroup" aria-label="Vista del apunte" className="flex items-center gap-0.5">
+            {(
+              [
+                { id: 'normal', label: 'Normal', icon: AlignLeft, selected: !isSheetView && !isFocusMode },
+                { id: 'sheet', label: 'Hoja', icon: FileText, selected: isSheetView && !isFocusMode },
+                { id: 'focus', label: 'Enfoque', icon: Maximize2, selected: isFocusMode },
+              ] as const
+            ).map((option) => {
+              const OptionIcon = option.icon;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={option.selected}
+                  title={option.id === 'focus' ? 'Modo enfoque: solo el título y el texto' : `Vista ${option.label.toLowerCase()}`}
+                  onClick={() => {
+                    if (option.id === 'focus') {
+                      toggleFocusMode();
+                      return;
+                    }
+                    if (isFocusMode) toggleFocusMode();
+                    if ((option.id === 'sheet') !== isSheetView) toggleSheetView();
+                  }}
+                  className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2 transition-colors duration-150 ${
+                    option.selected
+                      ? 'bg-[var(--color-md-secondary-container)] font-bold text-[var(--color-md-on-secondary-container)]'
+                      : 'hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)]'
+                  }`}
+                >
+                  <OptionIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+          {/* Zoom de la hoja (solo en la vista Hoja, donde hay páginas que escalar) */}
+          {isSheetView && (
+            <div className="flex items-center gap-0.5 border-l border-[var(--color-md-outline-variant)] pl-3" role="group" aria-label="Zoom de la hoja">
+              <button
+                type="button"
+                onClick={() => stepZoom(-1)}
+                disabled={effectiveZoom <= ZOOM_STEPS[0] + 0.001}
+                aria-label="Alejar"
+                title="Alejar"
+                className="flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] disabled:opacity-40"
+              >
+                <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => changeZoom(null)}
+                title="Ajustar al ancho de la ventana"
+                aria-label={`Zoom ${Math.round(effectiveZoom * 100)} %. Ajustar al ancho`}
+                className={`h-7 min-w-14 rounded-md px-1.5 tabular-nums transition-colors hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] ${
+                  userZoom === null ? '' : 'font-bold text-[var(--color-md-on-surface)]'
+                }`}
+              >
+                {Math.round(effectiveZoom * 100)} %
+              </button>
+              <button
+                type="button"
+                onClick={() => stepZoom(1)}
+                disabled={effectiveZoom >= ZOOM_STEPS[ZOOM_STEPS.length - 1] - 0.001}
+                aria-label="Acercar"
+                title="Acercar"
+                className="flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] disabled:opacity-40"
+              >
+                <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       <VoiceRecorderModal
         isOpen={isRecorderOpen}

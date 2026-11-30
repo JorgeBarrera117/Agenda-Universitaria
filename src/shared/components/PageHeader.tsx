@@ -16,6 +16,11 @@ interface PageHeaderProps {
    * el título en grande debajo y solo lo suben a la cápsula al desplazarse (editor de apuntes).
    */
   hideTitle?: boolean;
+  /**
+   * PC (≥1024 px): barra de título plana a todo el ancho, como la de Word, con el título siempre
+   * visible. Debajo se acopla la cinta del editor de apuntes.
+   */
+  desktopTitleBar?: boolean;
   /** Para anular el ancho de borde a borde (-mx-4/px-4) donde el contenedor no tiene margen. */
   className?: string;
   style?: React.CSSProperties;
@@ -36,6 +41,10 @@ const topEdge = () => 0;
 const CAPSULE_CLASS =
   'flex items-center gap-2.5 rounded-2xl border border-[var(--color-md-outline-variant)]/30 p-3 transition-[background-color,box-shadow] duration-200';
 
+/** PC: barra de título plana (sin cápsula flotante), sobre la cinta del editor. */
+const DESKTOP_TITLE_BAR_CLASS =
+  'lg:rounded-none lg:border-x-0 lg:border-t-0 lg:bg-[var(--color-md-surface-container)] lg:px-4 lg:py-2 lg:shadow-none lg:backdrop-blur-none';
+
 /**
  * Encabezado de pantalla con el estilo de Ajustes: cápsula translúcida con botón de volver
  * (cuadrado, flecha en color primario), título y subtítulo, y las acciones de cada pantalla.
@@ -51,6 +60,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   actions,
   titleAs: Title = 'h2',
   hideTitle = false,
+  desktopTitleBar = false,
   className = '-mx-4 px-4',
   style,
 }) => {
@@ -70,7 +80,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           isStuck
             ? 'bg-[var(--color-md-surface)]/92 shadow-md backdrop-blur-lg'
             : 'bg-[var(--color-md-surface)]/70 shadow-2xs backdrop-blur-md'
-        }`}
+        } ${desktopTitleBar ? DESKTOP_TITLE_BAR_CLASS : ''}`}
       >
         <button
           type="button"
@@ -85,7 +95,9 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         <div className="min-w-0 flex-1">
           <Title
             className={
-              hideTitle ? 'sr-only' : 'm3-menu-enter truncate text-base font-black tracking-tight text-[var(--color-md-on-surface)] sm:text-lg'
+              hideTitle
+                ? `sr-only ${desktopTitleBar ? 'lg:not-sr-only lg:truncate lg:text-base lg:font-black lg:tracking-tight lg:text-[var(--color-md-on-surface)]' : ''}`
+                : 'm3-menu-enter truncate text-base font-black tracking-tight text-[var(--color-md-on-surface)] sm:text-lg'
             }
           >
             {title}

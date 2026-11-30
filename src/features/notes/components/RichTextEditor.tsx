@@ -143,6 +143,13 @@ interface RichTextEditorProps {
   onImageError?: (message: string) => void;
   /** Clase de animación de la barra (va en un portal y no hereda la animación del editor). */
   toolbarMotionClass?: string;
+  /**
+   * PC: hueco bajo la barra de título donde se acopla la cinta, como en Word. Sin él (teléfono),
+   * la barra va fija abajo, en la zona del pulgar.
+   */
+  toolbarHost?: HTMLElement | null;
+  /** PC: hueco de la barra de estado inferior donde va el pie (avisos y contador). */
+  statusHost?: HTMLElement | null;
   /** Si existe, la barra muestra el micrófono para grabar una nota de voz. */
   onRecordVoice?: () => void;
   /** Apartado «Vista» de la barra (vista de hoja, modo enfoque…). */
@@ -374,6 +381,8 @@ function normalizeLinkUrl(raw: string): string | null {
  * y abajo la barra de formato con su pie (~100 px) más un respiro para leer lo que se escribe.
  */
 const CARET_SCROLL_MARGIN = { top: 96, bottom: 185, left: 0, right: 0 };
+/** PC: alto de la barra de estado inferior más aire, para que el cursor no quede debajo. */
+const DESKTOP_STATUS_BAR_SPACE = 64;
 
 /**
  * Lleva el cursor a la franja visible: debajo del encabezado fijo y encima de la barra de formato
@@ -390,9 +399,12 @@ function revealCaretInBand(view: EditorView, toolbar: HTMLElement | null): void 
   const viewport = window.visualViewport;
   const visibleTop = viewport ? viewport.offsetTop : 0;
   const visibleBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
-  const bandTop = visibleTop + CARET_SCROLL_MARGIN.top;
-  const toolbarTop = toolbar ? toolbar.getBoundingClientRect().top : visibleBottom - CARET_SCROLL_MARGIN.bottom;
-  const bandBottom = Math.min(visibleBottom, toolbarTop) - 24;
+  const toolbarRect = toolbar?.getBoundingClientRect();
+  // PC: la cinta está arriba (acoplada bajo la barra de título) y abajo queda la barra de estado
+  const toolbarOnTop = Boolean(toolbarRect && toolbarRect.bottom < (visibleTop + visibleBottom) / 2);
+  const bandTop = toolbarOnTop && toolbarRect ? toolbarRect.bottom + 16 : visibleTop + CARET_SCROLL_MARGIN.top;
+  const toolbarTop = toolbarRect ? toolbarRect.top : visibleBottom - CARET_SCROLL_MARGIN.bottom;
+  const bandBottom = toolbarOnTop ? visibleBottom - DESKTOP_STATUS_BAR_SPACE : Math.min(visibleBottom, toolbarTop) - 24;
   // Pantalla demasiado baja para una franja útil: no se pelea con el sistema
   if (bandBottom - bandTop < 40) return;
   if (caret.bottom > bandBottom) window.scrollBy({ top: caret.bottom - bandBottom });
@@ -421,6 +433,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   onEditorReady,
   onImageError,
   toolbarMotionClass = '',
+  toolbarHost = null,
+  statusHost = null,
   viewCommands = [],
   fileCommands = [],
   apa,
@@ -1458,6 +1472,27 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   };
   const toolbarGroups = sectionGroups[activeSection];
   const labeledSection = activeSection === 'vista' || activeSection === 'archivo' || activeSection === 'apa';
+  // PC: la cinta va acoplada arriba y sus menús se abren hacia abajo
+  const docked = toolbarHost !== null;
+  const toolbarMenuClass = docked
+    ? TOOLBAR_MENU_CLASS.replace('bottom-[calc(100%+10px)]', 'top-[calc(100%+10px)]').replace('origin-bottom', 'origin-top')
+    : TOOLBAR_MENU_CLASS;
+  const statusRow = (
+    <>
+      {notice && (
+        <span className="mr-auto line-clamp-2 text-[var(--color-md-on-surface)]" role="status">
+          {notice.text}
+        </span>
+      )}
+      {isProcessingImage && (
+        <span className="inline-flex items-center gap-1" role="status">
+          <Loader2 className="h-3 w-3 animate-spin text-[var(--color-md-primary)]" aria-hidden="true" />
+          Procesando imagen…
+        </span>
+      )}
+      {statusSlot}
+    </>
+  );
 
   return (
     <div className="relative flex w-full flex-1 flex-col">
@@ -1483,13 +1518,21 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       {createPortal(
       <div
         ref={toolbarRef}
-        style={{
-          paddingLeft: 'max(0.5rem, env(safe-area-inset-left, 0px))',
-          paddingRight: 'max(0.5rem, env(safe-area-inset-right, 0px))',
-          // Encima del teclado en el navegador del teléfono (ver keyboardInset)
-          bottom: keyboardInset,
-        }}
-        className={`fixed bottom-0 left-0 right-0 z-30 ${toolbarMotionClass} border-t border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)]/95 pb-[max(0.4rem,env(safe-area-inset-bottom))] pt-1 backdrop-blur-xl sm:px-6`}
+        style={
+          docked
+            ? undefined
+            : {
+                paddingLeft: 'max(0.5rem, env(safe-area-inset-left, 0px))',
+                paddingRight: 'max(0.5rem, env(safe-area-inset-right, 0px))',
+                // Encima del teclado en el navegador del teléfono (ver keyboardInset)
+                bottom: keyboardInset,
+              }
+        }
+        className={
+          docked
+            ? 'relative border-b border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] px-6 pb-1.5 pt-1'
+            : `fixed bottom-0 left-0 right-0 z-30 ${toolbarMotionClass} border-t border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)]/95 pb-[max(0.4rem,env(safe-area-inset-bottom))] pt-1 backdrop-blur-xl sm:px-6`
+        }
       >
         {moving ? (
           /* Modo «Mover»: el siguiente toque en el texto elige el sitio nuevo */
@@ -1517,7 +1560,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 ref={sizeMenuRef}
                 role="group"
                 aria-label="Tamaño de la imagen"
-                className="m3-menu-enter absolute bottom-[calc(100%+10px)] left-1/2 z-10 w-[min(20rem,calc(100vw-1rem))] origin-bottom -translate-x-1/2 rounded-[22px] border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] p-3 shadow-[0_8px_24px_rgba(0,0,0,0.18)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
+                className={`m3-menu-enter absolute ${docked ? 'top-[calc(100%+10px)] origin-top' : 'bottom-[calc(100%+10px)] origin-bottom'} left-1/2 z-10 w-[min(20rem,calc(100vw-1rem))] -translate-x-1/2 rounded-[22px] border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] p-3 shadow-[0_8px_24px_rgba(0,0,0,0.18)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]`}
               >
                 <div className="mb-2 flex items-center justify-between px-1 text-xs font-bold text-[var(--color-md-on-surface-variant)]">
                   <span>Tamaño</span>
@@ -1613,7 +1656,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           aria-label={`Herramientas: ${TOOLBAR_SECTIONS.find((item) => item.id === activeSection)?.label ?? ''}`} className="relative mx-auto flex max-w-3xl items-center gap-2 py-0.5 lg:max-w-[1280px]">
           {/* Tipo de bloque: texto normal, títulos 1 a 3, cita y bloque de código */}
           {openMenu === 'block' && (
-            <div ref={menuRef} role="menu" aria-label="Tipo de bloque" className={`${TOOLBAR_MENU_CLASS} left-0 w-56 p-1.5`}>
+            <div ref={menuRef} role="menu" aria-label="Tipo de bloque" className={`${toolbarMenuClass} left-0 w-56 p-1.5`}>
               {BLOCK_TYPES.map((block) => {
                 const BlockIcon = block.icon;
                 const isCurrent = block.id === currentBlock;
@@ -1641,7 +1684,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           )}
           {/* Fuente y tamaño: listas con vista previa */}
           {(openMenu === 'font' || openMenu === 'size') && (
-            <div ref={menuRef} role="menu" aria-label={openMenu === 'font' ? 'Fuente' : 'Tamaño de letra'} className={`${TOOLBAR_MENU_CLASS} left-0 w-56 p-1.5`}>
+            <div ref={menuRef} role="menu" aria-label={openMenu === 'font' ? 'Fuente' : 'Tamaño de letra'} className={`${toolbarMenuClass} left-0 w-56 p-1.5`}>
               {(openMenu === 'font' ? FONT_FAMILIES : FONT_SIZES).map((option) => {
                 const isCurrent = openMenu === 'font' ? option.id === activeFont.id : option.id === activeSize.id;
                 return (
@@ -1675,7 +1718,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           )}
           {/* Teléfono: el botón «+» de fotos y voz */}
           {openMenu === 'media' && (
-            <div ref={menuRef} role="menu" aria-label="Añadir foto o nota de voz" className={`${TOOLBAR_MENU_CLASS} right-0 w-60 p-1.5`}>
+            <div ref={menuRef} role="menu" aria-label="Añadir foto o nota de voz" className={`${toolbarMenuClass} right-0 w-60 p-1.5`}>
               {MEDIA_MENU_ITEMS.filter((item) => item.id !== 'voice' || onRecordVoice).map(({ id, label, icon: ItemIcon }) => (
                 <button
                   key={id}
@@ -1699,7 +1742,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           )}
           {/* Cambiar mayúsculas y minúsculas (selección o palabra del cursor) */}
           {openMenu === 'case' && (
-            <div ref={menuRef} role="menu" aria-label="Mayúsculas y minúsculas" className={`${TOOLBAR_MENU_CLASS} left-0 w-64 p-1.5`}>
+            <div ref={menuRef} role="menu" aria-label="Mayúsculas y minúsculas" className={`${toolbarMenuClass} left-0 w-64 p-1.5`}>
               {CASE_MODES.map((mode) => (
                 <button
                   key={mode.id}
@@ -1720,7 +1763,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           )}
           {/* Símbolos frecuentes */}
           {openMenu === 'symbol' && (
-            <div ref={menuRef} role="group" aria-label="Símbolos" className={`${TOOLBAR_MENU_CLASS} left-1/2 w-max -translate-x-1/2`}>
+            <div ref={menuRef} role="group" aria-label="Símbolos" className={`${toolbarMenuClass} left-1/2 w-max -translate-x-1/2`}>
               <p className="mb-2 px-1 text-xs font-bold text-[var(--color-md-on-surface-variant)]">Símbolos</p>
               <div className="grid grid-cols-8 gap-1">
                 {SYMBOLS.map((symbol) => (
@@ -1740,7 +1783,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           )}
           {/* Sombreado de tabla: a qué se aplica y el tono (los del resaltador) */}
           {openMenu === 'shade' && (
-            <div ref={menuRef} role="group" aria-label="Sombreado de la tabla" className={`${TOOLBAR_MENU_CLASS} left-0 w-max`}>
+            <div ref={menuRef} role="group" aria-label="Sombreado de la tabla" className={`${toolbarMenuClass} left-0 w-max`}>
               <p className="mb-2 px-1 text-xs font-bold text-[var(--color-md-on-surface-variant)]">Sombrear</p>
               <div role="radiogroup" aria-label="Aplicar a" className="mb-3 flex gap-1 rounded-full bg-[var(--color-md-surface-container)] p-1">
                 {(
@@ -1800,7 +1843,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           )}
           {/* Color del texto: 8 tonos y quitar color */}
           {openMenu === 'color' && (
-            <div ref={menuRef} role="group" aria-label="Colores del texto" className={`${TOOLBAR_MENU_CLASS} left-1/2 w-max -translate-x-1/2`}>
+            <div ref={menuRef} role="group" aria-label="Colores del texto" className={`${toolbarMenuClass} left-1/2 w-max -translate-x-1/2`}>
               <p className="mb-2 px-1 text-xs font-bold text-[var(--color-md-on-surface-variant)]">Color del texto</p>
               <div className="grid grid-cols-4 gap-2 min-[400px]:grid-cols-8">
                 {TEXT_COLORS.map((color) => {
@@ -1842,7 +1885,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               ref={menuRef}
               role="group"
               aria-label="Colores del resaltador"
-              className={`${TOOLBAR_MENU_CLASS} left-1/2 w-max -translate-x-1/2`}
+              className={`${toolbarMenuClass} left-1/2 w-max -translate-x-1/2`}
             >
               <p className="mb-2 px-1 text-xs font-bold text-[var(--color-md-on-surface-variant)]">Resaltador</p>
               <div className="flex items-center gap-2">
@@ -1963,23 +2006,16 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         </>
         )}
 
-        <div className="mx-auto flex max-w-3xl items-center justify-end gap-2 px-1 pt-0.5 text-11px lg:max-w-[1280px] font-medium text-[var(--color-md-on-surface-variant)]">
-          {notice && (
-            <span className="mr-auto line-clamp-2 text-[var(--color-md-on-surface)]" role="status">
-              {notice.text}
-            </span>
-          )}
-          {isProcessingImage && (
-            <span className="inline-flex items-center gap-1" role="status">
-              <Loader2 className="h-3 w-3 animate-spin text-[var(--color-md-primary)]" aria-hidden="true" />
-              Procesando imagen…
-            </span>
-          )}
-          {statusSlot}
-        </div>
+        {/* Pie: en el teléfono va bajo la barra; en la PC, en la barra de estado inferior */}
+        {!statusHost && (
+          <div className="mx-auto flex max-w-3xl items-center justify-end gap-2 px-1 pt-0.5 text-11px lg:max-w-[1280px] font-medium text-[var(--color-md-on-surface-variant)]">
+            {statusRow}
+          </div>
+        )}
       </div>,
-      document.body
+      toolbarHost ?? document.body
       )}
+      {statusHost && createPortal(<div className="flex min-w-0 flex-1 items-center gap-3">{statusRow}</div>, statusHost)}
 
       {/* Editor de fórmulas: insertar una nueva o cambiar / quitar la que se tocó */}
       {formulaEdit && (
