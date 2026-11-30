@@ -19,6 +19,7 @@ import {
   Trash2,
   RotateCcw,
   ChevronDown,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAppSettings } from '../hooks/useAppSettings';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
@@ -40,7 +41,9 @@ import { WallpaperPicker } from './WallpaperPicker';
 import { APP_INFO } from '../../../shared/constants/appInfo';
 import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
 import { useExitTransition, MOTION_EXIT_MS } from '../../../shared/hooks/useExitTransition';
-import { SettingsGroup, SettingsRow, M3Switch } from './SettingsPrimitives';
+import { SettingsCard, SettingsGroup, SettingsRow, M3Switch } from './SettingsPrimitives';
+import { PermissionsList } from './PermissionsList';
+import { useAppPermissions } from '../hooks/useAppPermissions';
 import { ScheduleSettings } from './ScheduleSettings';
 import { NotificationSettings } from './NotificationSettings';
 import { MediaSettings } from './MediaSettings';
@@ -66,7 +69,8 @@ export type SettingsCategory =
   | 'changelog'
   | 'profile'
   | 'general'
-  | 'security';
+  | 'security'
+  | 'permissions';
 
 interface SettingsViewProps {
   onBack: () => void;
@@ -86,6 +90,7 @@ const SUBVIEW_TITLES: Record<SettingsCategory, string> = {
   profile: 'Mi perfil',
   general: 'General',
   security: 'Bloqueo de la app',
+  permissions: 'Permisos',
 };
 
 const CARD_SURFACE_OPTIONS: { id: CardSurfaceStyle; label: string; description: string }[] = [
@@ -100,6 +105,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   initialSubView,
 }) => {
   const { settings, updateSettings, storageEstimate, refreshStorageEstimate } = useAppSettings();
+  // Permisos del sistema (también en la ventana del primer inicio)
+  const permissions = useAppPermissions();
   const { subjects } = useSubjects();
   const { slots } = useSchedule();
 
@@ -441,6 +448,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onClick={() => setActiveSubView('general')}
               />
               <SettingsRow
+                icon={<ShieldCheck className="h-4 w-4" />}
+                title="Permisos"
+                subtitle="Notificaciones, micrófono, cámara y más"
+                value={!permissions.loaded ? '…' : permissions.pendingCount === 0 ? 'Todo activado' : `${permissions.pendingCount} sin activar`}
+                valueTone={permissions.loaded && permissions.pendingCount === 0 ? 'active' : 'neutral'}
+                onClick={() => setActiveSubView('permissions')}
+              />
+              <SettingsRow
                 icon={<LockKeyhole className="h-4 w-4" />}
                 title="Bloqueo de la app"
                 subtitle="PIN o huella al abrir la agenda"
@@ -494,6 +509,21 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 ) : undefined
               }
             />
+
+            {/* ---------------- PERMISOS ---------------- */}
+            {activeSubView === 'permissions' && (
+              <SettingsCard>
+                <p className="text-xs leading-relaxed text-[var(--color-md-on-surface-variant)]">
+                  Lo que la agenda puede usar de tu dispositivo. Todo se queda en él: nada se envía a internet.
+                </p>
+                <PermissionsList
+                  items={permissions.items}
+                  busy={permissions.busy}
+                  onRequest={(id) => void permissions.request(id)}
+                  onOpenSettings={(id) => void permissions.openSettings(id)}
+                />
+              </SettingsCard>
+            )}
 
             {/* ---------------- SUB-VISTA 1: APARIENCIA ---------------- */}
             {activeSubView === 'appearance' && (

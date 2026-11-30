@@ -192,6 +192,11 @@ export interface AppSettings {
   autoBackupEnabled?: boolean;
   /** Avisar si hace tiempo que no se hace una copia de seguridad. */
   backupReminderEnabled?: boolean;
+  /**
+   * Qué guarda la copia de seguridad. 'full' (o sin valor): todo, también el perfil, los colores, el
+   * papel tapiz y los Archivos de las materias. 'data': solo materias, horario, apuntes y agenda.
+   */
+  backupScope?: BackupScope;
   /** Tamaño del texto de toda la app (accesibilidad). */
   textScale?: TextScale;
   /** Decoración de temporada (Navidad 1–30 dic, Año Nuevo 31 dic–31 ene). Activa salvo que se apague. */
@@ -199,6 +204,8 @@ export interface AppSettings {
 }
 
 export type TimeFormat = '24h' | '12h';
+
+export type BackupScope = 'full' | 'data';
 
 export type TextScale = 'small' | 'normal' | 'large' | 'xlarge';
 

@@ -83,6 +83,9 @@ const NotesView = lazy(() => loadNotesView().then((m) => ({ default: memo(m.Note
 const BackupReminderModal = lazy(() =>
   import('./shared/components/BackupReminderModal').then((m) => ({ default: m.BackupReminderModal }))
 );
+const PermissionsIntroModal = lazy(() =>
+  import('./features/settings/components/PermissionsIntroModal').then((m) => ({ default: m.PermissionsIntroModal }))
+);
 const WhatsNewModal = lazy(() =>
   import('./shared/components/WhatsNewModal').then((m) => ({ default: m.WhatsNewModal }))
 );
@@ -299,6 +302,26 @@ export function App() {
     };
   }, []);
   const closeWhatsNew = useCallback(() => setWhatsNew([]), []);
+
+  // Primer inicio: ventana con los permisos (notificaciones, micrófono, cámara…). Va antes que
+  // "Lo nuevo"; si se cierra, los permisos siguen en Ajustes → Permisos
+  const [showPermissionsIntro, setShowPermissionsIntro] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void import('./features/settings/services/appPermissions').then(({ shouldOfferPermissionsIntro }) => {
+        if (!cancelled && shouldOfferPermissionsIntro()) setShowPermissionsIntro(true);
+      });
+    }, 900);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
+  const closePermissionsIntro = useCallback(() => {
+    setShowPermissionsIntro(false);
+    void import('./features/settings/services/appPermissions').then(({ markPermissionsIntroDone }) => markPermissionsIntroDone());
+  }, []);
   const openChangelogFromWhatsNew = useCallback(() => {
     setWhatsNew([]);
     setSettingsInitialView('changelog');
@@ -550,21 +573,27 @@ export function App() {
       {/* Modo estudio: vigila el temporizador aunque su pantalla esté cerrada */}
       <StudyTimerHost />
 
-      {whatsNew.length > 0 && !incoming && (
+      {showPermissionsIntro && !incoming && !appLock.locked && (
+        <Suspense fallback={null}>
+          <PermissionsIntroModal onClose={closePermissionsIntro} />
+        </Suspense>
+      )}
+
+      {whatsNew.length > 0 && !incoming && !showPermissionsIntro && (
         <Suspense fallback={null}>
           <WhatsNewModal entries={whatsNew} onClose={closeWhatsNew} onOpenAll={openChangelogFromWhatsNew} />
         </Suspense>
       )}
 
       {/* El aviso de nueva versión espera a que se cierre "Lo nuevo" */}
-      {pendingUpdate && !incoming && whatsNew.length === 0 && (
+      {pendingUpdate && !incoming && whatsNew.length === 0 && !showPermissionsIntro && (
         <Suspense fallback={null}>
           <UpdateModal info={pendingUpdate} onDownload={downloadPendingUpdate} onLater={closeUpdateForToday} />
         </Suspense>
       )}
 
       {/* El recordatorio de copia espera a que no haya otro aviso abierto */}
-      {backupReminder && !incoming && whatsNew.length === 0 && !pendingUpdate && (
+      {backupReminder && !incoming && whatsNew.length === 0 && !pendingUpdate && !showPermissionsIntro && (
         <Suspense fallback={null}>
           <BackupReminderModal
             daysWithoutBackup={backupReminder.daysWithoutBackup}

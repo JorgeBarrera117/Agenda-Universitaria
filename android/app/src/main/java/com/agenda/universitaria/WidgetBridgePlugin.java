@@ -1,5 +1,6 @@
 package com.agenda.universitaria;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipDescription;
@@ -40,6 +41,7 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -55,7 +57,18 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-@CapacitorPlugin(name = "WidgetBridge")
+/*
+ * Permisos de cámara y micrófono: con estos alias, Capacitor da a la web checkPermissions() y
+ * requestPermissions() (la ventana «Permisos de la agenda» y Ajustes → Permisos). La grabación y la
+ * cámara siguen pidiéndolos también al usarse (BridgeWebChromeClient).
+ */
+@CapacitorPlugin(
+    name = "WidgetBridge",
+    permissions = {
+        @Permission(alias = "camera", strings = { Manifest.permission.CAMERA }),
+        @Permission(alias = "microphone", strings = { Manifest.permission.RECORD_AUDIO }),
+    }
+)
 public class WidgetBridgePlugin extends Plugin {
 
     private static final String TEMP_BACKUP_FILE = "export_backup_temp.json";
@@ -601,6 +614,20 @@ public class WidgetBridgePlugin extends Plugin {
             call.resolve();
         } catch (Exception e) {
             call.reject("No se pudieron abrir los ajustes de instalación: " + e.getMessage());
+        }
+    }
+
+    /** Abre la ficha de la app en los ajustes del sistema (para activar un permiso que se negó). */
+    @PluginMethod
+    public void openAppSettings(PluginCall call) {
+        try {
+            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            intent.setData(Uri.fromParts("package", getContext().getPackageName(), null));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(intent);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("No se pudieron abrir los ajustes de la app: " + e.getMessage());
         }
     }
 

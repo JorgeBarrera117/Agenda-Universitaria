@@ -97,7 +97,7 @@ feature/
 | `localRoom` | Sala de Intercambio Local: compartir elementos en clase por wifi/Bluetooth, cifrado con PIN; «Salas en esta red» y volver a entrar | `roomHostEngine.ts` (reglas), `roomProtocol.ts`, `roomCrypto.ts`, `roomTransports.ts`, `roomLan.ts` (anuncio UDP), `roomRejoin.ts` (salas recordadas), `LocalRoomScreen.tsx`, `LanRoomsCard.tsx` |
 | `transfer` | Pasar todos los datos entre teléfono y PC con un QR | `hostTransferService.ts`, `phoneTransferClient.ts`, `transferCrypto.ts` |
 | `security` | Bloqueo de la app con PIN o huella | `useAppLock.ts`, `appLockService.ts`, `biometricService.ts` |
-| `settings` | Ajustes: tema y paletas, papel tapiz, perfil, respaldos, notificaciones, actualizaciones, asistentes de IA | `SettingsView.tsx`, `useAppSettings.ts`, `GeneralSettings.tsx`, `BackupSection.tsx`, `UpdateSettings.tsx` |
+| `settings` | Ajustes: tema y paletas, papel tapiz, perfil, respaldos (completos o solo datos), permisos (ventana del primer inicio y Ajustes → Permisos — ADR 017), notificaciones, actualizaciones, asistentes de IA | `SettingsView.tsx`, `useAppSettings.ts`, `GeneralSettings.tsx`, `BackupSection.tsx`, `UpdateSettings.tsx`, `services/appPermissions.ts`, `services/settingsBackup.ts`, `PermissionsIntroModal.tsx` |
 | `mcp` | Asistentes de IA (solo Windows, ver §6.3): herramientas de lectura y de cambios con aprobación | `mcpTools.ts` (lectura), `mcpWriteTools.ts` (propuestas de cambio), `mcpArgs.ts` (validación), `mcpApprovalStore.ts` + `McpApprovalHost.tsx` (aprobar, rechazar, deshacer), `mcpBridgeService.ts` |
 
 **Navegación:** cuatro pestañas principales (Horario, Agenda, Materias, Biblioteca) más Estudio; la

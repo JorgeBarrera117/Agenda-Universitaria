@@ -20,6 +20,11 @@ import { WidgetBridge } from '../plugins/widgetBridge';
 import { sanitizeNoteHtml } from './sanitizeHtml';
 import { SAFE_AUDIO_DATA_URL, SAFE_IMAGE_DATA_URL, blobToDataUrl, dataUrlToBlob } from './dataUrl';
 import { exportDocuments, prepareDocuments, replaceAllDocuments } from '../../features/subjects/services/documentStorage';
+import { applySettingsBackup, collectSettingsForBackup, parseSettingsBackup } from '../../features/settings/services/settingsBackup';
+import { readStoredSettings } from '../../features/settings/hooks/useAppSettings';
+import { MARGIN_PRESETS, PAPER_SIZES } from '../../features/notes/utils/pageSetup';
+import type { NotePageSetup } from '../../features/notes/types';
+import type { BackupScope } from '../../features/settings/types';
 
 export interface ExportResult {
   method: 'downloads' | 'share' | 'file-picker' | 'clipboard' | 'download';
@@ -30,9 +35,20 @@ export interface ExportResult {
 export interface BackupOptions {
   /**
    * Incluir la sección Archivos (documentos de cada materia, con su contenido). La usa la
-   * transferencia entre dispositivos; las copias en archivo no la llevan para no crecer de más.
+   * transferencia entre dispositivos; la copia completa también la lleva.
    */
   includeDocuments?: boolean;
+  /**
+   * 'full': además, el perfil (nombre, carrera, foto), los colores, el papel tapiz (con su foto) y
+   * las preferencias, y los Archivos de las materias. 'data': solo los datos del semestre. Sin
+   * valor: lo elegido en Ajustes → Datos y copias de seguridad (de fábrica, 'full').
+   */
+  scope?: BackupScope;
+}
+
+/** Lo elegido en Ajustes para las copias (de fábrica, la completa). */
+export function currentBackupScope(): BackupScope {
+  return readStoredSettings().backupScope ?? 'full';
 }
 
 /**
@@ -47,6 +63,9 @@ export async function generateBackupData(options: BackupOptions = {}): Promise<{
   const rawAudios = await db.noteAudios.toArray();
   const agendaEvents = await db.agendaEvents.toArray();
   const studySessions = await db.studySessions.toArray();
+  const scope = options.scope ?? currentBackupScope();
+  const full = scope === 'full';
+  const personal = full ? collectSettingsForBackup() : null;
 
   const serializedImages = await Promise.all(
     rawImages.map(async (img) => ({
@@ -74,6 +93,8 @@ export async function generateBackupData(options: BackupOptions = {}): Promise<{
   const backupData = {
     version: 2,
     exportedAt: new Date().toISOString(),
+    // 'full' = con perfil y personalización (desde 1.7.11.13)
+    scope,
     data: {
       subjects,
       professors,
@@ -86,13 +107,15 @@ export async function generateBackupData(options: BackupOptions = {}): Promise<{
       agendaEvents,
       // Modo estudio; si falta (respaldo anterior), al restaurar no se toca el registro actual
       studySessions,
-      // Archivos de las materias: solo en la transferencia. Si falta, al restaurar no se tocan.
-      ...(options.includeDocuments ? { documents: await exportDocuments() } : {}),
+      // Archivos de las materias: en la copia completa y en la transferencia. Si falta, al restaurar no se tocan.
+      ...(options.includeDocuments || full ? { documents: await exportDocuments() } : {}),
+      // Perfil y personalización (copia completa, desde 1.7.11.13). Si falta, al restaurar no se tocan.
+      ...(personal ? { settings: personal.settings, ...(personal.wallpaperImage ? { wallpaperImage: personal.wallpaperImage } : {}) } : {}),
     },
   };
 
   const jsonString = JSON.stringify(backupData, null, 2);
-  const fileName = `agenda_universitaria_backup_${new Date().toISOString().split('T')[0]}.json`;
+  const fileName = `agenda_universitaria_${full ? 'copia_completa' : 'backup'}_${new Date().toISOString().split('T')[0]}.json`;
   return { jsonString, fileName };
 }
 
@@ -307,6 +330,8 @@ export async function restoreFromRawJson(rawText: string): Promise<void> {
   // Archivos: se validan y convierten ANTES de borrar nada (si algo falla, no se pierde nada)
   const rawDocuments = (parsed as { data?: { documents?: unknown } }).data?.documents;
   const documents = rawDocuments === undefined ? null : prepareDocuments(rawDocuments);
+  const rawData = (parsed as { data?: { settings?: unknown; wallpaperImage?: unknown } }).data;
+  const personal = parseSettingsBackup(rawData?.settings, rawData?.wallpaperImage);
 
   await db.transaction('rw', [db.subjects, db.professors, db.scheduleSlots, db.notes, db.noteImages, db.noteAudios, db.agendaEvents, db.studySessions], async () => {
     await db.subjects.clear();
@@ -334,6 +359,7 @@ export async function restoreFromRawJson(rawText: string): Promise<void> {
   });
 
   if (documents) await replaceAllDocuments(documents);
+  if (personal) applySettingsBackup(personal);
 }
 
 type UnknownRecord = Record<string, unknown>;
@@ -400,6 +426,8 @@ function parseBackupPayload(parsed: unknown): ParsedBackup {
       title: isString(raw.title) ? raw.title : '',
       content: isString(raw.content) ? sanitizeNoteHtml(raw.content) : '',
       tags: Array.isArray(raw.tags) ? raw.tags.filter(isString) : [],
+      ...(raw.docFormat === 'apa' ? { docFormat: 'apa' as const } : {}),
+      ...(parsePageSetup(raw.pageSetup) ?? {}),
       createdAt: isString(raw.createdAt) ? raw.createdAt : now,
       updatedAt: isString(raw.updatedAt) ? raw.updatedAt : now,
     };
@@ -436,6 +464,16 @@ function parseBackupPayload(parsed: unknown): ParsedBackup {
   }
 
   return { subjects, professors, scheduleSlots, notes, images, audios, agendaEvents: parseAgendaEvents(data), studySessions: parseStudySessions(data) };
+}
+
+/** Configuración de página de un apunte (tamaño, márgenes y número de página), si es válida. */
+function parsePageSetup(value: unknown): { pageSetup: NotePageSetup } | null {
+  if (!isRecord(value)) return null;
+  const pageSetup: NotePageSetup = {};
+  if (isString(value.size) && value.size in PAPER_SIZES) pageSetup.size = value.size as NotePageSetup['size'];
+  if (isString(value.margins) && value.margins in MARGIN_PRESETS) pageSetup.margins = value.margins as NotePageSetup['margins'];
+  if (typeof value.pageNumbers === 'boolean') pageSetup.pageNumbers = value.pageNumbers;
+  return Object.keys(pageSetup).length > 0 ? { pageSetup } : null;
 }
 
 /** Sesiones del modo estudio de un respaldo: solo las que tienen fecha y minutos válidos. */

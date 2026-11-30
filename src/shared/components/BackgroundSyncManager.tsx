@@ -10,7 +10,6 @@ import { NotificationService } from '../services/notificationService';
 import { WidgetSyncService } from '../services/widgetSyncService';
 
 const SYNC_DEBOUNCE_MS = 600;
-const DESKTOP_PERMISSION_ASKED_KEY = 'agenda_desktop_notification_asked';
 
 /**
  * Componente sin UI que mantiene sincronizados los recordatorios locales y el widget de Android.
@@ -35,25 +34,8 @@ export function BackgroundSyncManager(): null {
     return () => clearTimeout(timer);
   }, [slots, subjects, settings, events]);
 
-  // Escritorio: en el primer arranque la app pide permiso para avisar (como Android). Solo una vez;
-  // después se puede conceder desde Ajustes → Notificaciones.
-  useEffect(() => {
-    if (!window.electronAPI || !settings.notificationsEnabled) return;
-    try {
-      if (localStorage.getItem(DESKTOP_PERMISSION_ASKED_KEY)) return;
-    } catch {
-      return;
-    }
-    const timer = setTimeout(() => {
-      try {
-        localStorage.setItem(DESKTOP_PERMISSION_ASKED_KEY, '1');
-      } catch {
-        // Sin almacenamiento la pregunta podría repetirse; no es grave
-      }
-      void NotificationService.checkPermissions().then((granted) => (granted ? true : NotificationService.requestPermissions()));
-    }, 1500);
-    return () => clearTimeout(timer);
-  }, [settings.notificationsEnabled]);
+  // Escritorio: el permiso de notificaciones ya no se pide solo al arrancar; lo pide la ventana de
+  // permisos del primer inicio (features/settings/components/PermissionsIntroModal.tsx) o Ajustes.
 
   // Escritorio: el aviso de Windows sale en silencio y aquí suena el tono de su sección
   const { notificationSound, notificationTone } = settings;

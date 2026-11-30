@@ -20,6 +20,27 @@ function fromStored(stored: string): AppSettings {
   return merged;
 }
 
+/** Ajustes guardados (o los de fábrica), para quien los necesita fuera de un componente. */
+export function readStoredSettings(): AppSettings {
+  try {
+    const stored = localStorage.getItem(SETTINGS_STORAGE_KEY);
+    if (stored) return fromStored(stored);
+  } catch (e) {
+    console.warn('Error reading settings from localStorage:', e);
+  }
+  return DEFAULT_SETTINGS;
+}
+
+/** Guarda los ajustes completos y avisa a toda la app (p. ej. al restaurar una copia completa). */
+export function writeStoredSettings(next: AppSettings): void {
+  try {
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(next));
+  } catch (e) {
+    console.error('Error saving settings to localStorage:', e);
+  }
+  window.dispatchEvent(new CustomEvent('agenda_settings_updated', { detail: next }));
+}
+
 export function useAppSettings() {
   const [settings, setSettings] = useState<AppSettings>(() => {
     try {

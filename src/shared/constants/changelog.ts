@@ -35,8 +35,13 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     version: '1.7.11.13',
     date: '2026-12-01',
-    title: 'Compartir notas de voz',
-    changes: [{ kind: 'nuevo', text: 'Notas de voz: «Compartir» en su menú ⋮ las manda por WhatsApp, Telegram, correo o Drive, y en la PC «Guardar audio» las guarda como archivo. Van en su formato original (liviano); llegan como archivo de audio, no como nota de voz.' }],
+    title: 'Permisos, copia completa y notas de voz para compartir',
+    changes: [
+      { kind: 'nuevo', text: 'Al instalar la agenda, una ventana muestra los permisos que usa (notificaciones, micrófono, cámara y, en Android, dispositivos cercanos e instalar actualizaciones) con un botón para activar cada uno. Si la cierras, están en Ajustes → Permisos.' },
+      { kind: 'nuevo', text: 'Copia de seguridad completa: además de tus datos guarda tu perfil, tu foto, los colores, el papel tapiz (también tu foto de fondo), tus preferencias y los archivos de las materias. Elige «Copia completa» o «Solo datos» en Ajustes → Datos y copias de seguridad.' },
+      { kind: 'correccion', text: 'Al restaurar una copia, los apuntes conservan el formato APA y su configuración de página.' },
+      { kind: 'nuevo', text: 'Notas de voz: «Compartir» en su menú ⋮ las manda por WhatsApp, Telegram, correo o Drive, y en la PC «Guardar audio» las guarda como archivo. Van en su formato original (liviano); llegan como archivo de audio, no como nota de voz.' },
+    ],
   },
   {
     version: '1.7.11.12',

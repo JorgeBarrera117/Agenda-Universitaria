@@ -90,7 +90,7 @@ export async function startHostTransfer(direction: TransferDirection): Promise<H
   const key = createTransferKey();
   let payload: string | undefined;
   if (direction === 'to-phone') {
-    const { jsonString } = await generateBackupData({ includeDocuments: true });
+    const { jsonString } = await generateBackupData({ includeDocuments: true, scope: 'data' });
     payload = await sealTransferPayload(jsonString, key, 'to-phone');
   }
 

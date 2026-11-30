@@ -13,6 +13,8 @@ import {
   FileCode,
   AlertTriangle,
   ChevronRight,
+  Layers,
+  Database,
 } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import {
@@ -28,6 +30,23 @@ import { markBackupDone } from '../../../shared/services/backupScheduleService';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/atoms';
 import { formInputClass } from '../../../shared/components/form';
+import { useAppSettings } from '../hooks/useAppSettings';
+import type { BackupScope } from '../types';
+
+const SCOPE_OPTIONS: { id: BackupScope; title: string; description: string; icon: React.ReactNode }[] = [
+  {
+    id: 'full',
+    title: 'Copia completa',
+    description: 'Todo: tus datos, tu perfil y foto, los colores, el papel tapiz y los archivos de las materias.',
+    icon: <Layers className="h-4 w-4" />,
+  },
+  {
+    id: 'data',
+    title: 'Solo datos',
+    description: 'Materias, docentes, horario, apuntes y agenda. Más liviana.',
+    icon: <Database className="h-4 w-4" />,
+  },
+];
 
 interface BackupSectionProps {
   onShowToast: (message: string) => void;
@@ -43,6 +62,9 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
   compact = false,
 }) => {
   const [isExporting, setIsExporting] = useState(false);
+  // Qué guarda la copia (también la automática semanal); de fábrica, la completa
+  const { settings, updateSettings } = useAppSettings();
+  const scope: BackupScope = settings.backupScope ?? 'full';
   const [isImporting, setIsImporting] = useState(false);
   const [copiedRecently, setCopiedRecently] = useState(false);
   const [isPasteModalOpen, setIsPasteModalOpen] = useState(false);
@@ -219,6 +241,41 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
 
       <section className="space-y-2 border-t border-[var(--color-md-outline-variant)] pt-4" aria-label="Exportar respaldo">
         <h4 className="text-sm font-bold">Exportar respaldo</h4>
+        <div role="radiogroup" aria-label="Qué guarda la copia" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {SCOPE_OPTIONS.map((option) => {
+            const selected = scope === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => updateSettings({ backupScope: option.id })}
+                className={`flex items-start gap-3 rounded-xl border p-3 text-left transition-colors duration-150 ${
+                  selected
+                    ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
+                    : 'border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] text-[var(--color-md-on-surface)] hover:border-[var(--color-md-outline)]'
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                    selected ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]' : 'bg-[var(--color-md-surface-container-high)] text-[var(--color-md-primary)]'
+                  }`}
+                >
+                  {option.icon}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1.5 text-xs font-bold">
+                    {option.title}
+                    {selected && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+                  </span>
+                  <span className="mt-0.5 block text-11px leading-snug opacity-80">{option.description}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <ActionTile
             tone="primary"
@@ -257,7 +314,8 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
         <div>
           <h4 className="text-sm font-bold">Restaurar copia de seguridad</h4>
           <p className="text-xs text-[var(--color-md-on-surface-variant)]">
-            Reemplaza las materias, docentes, horarios y apuntes actuales por los del respaldo.
+            Reemplaza las materias, docentes, horarios y apuntes actuales por los del respaldo. Si es una copia completa,
+            también vuelven tu perfil, tu foto, los colores y el papel tapiz.
           </p>
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

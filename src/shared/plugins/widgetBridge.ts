@@ -1,4 +1,7 @@
-import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
+import { registerPlugin, type PermissionState, type PluginListenerHandle } from '@capacitor/core';
+
+export type MediaPermissionAlias = 'camera' | 'microphone';
+export type MediaPermissionStatus = Record<MediaPermissionAlias, PermissionState>;
 
 export interface WidgetBridgePlugin {
   updateWidgetData(options: { dataJson: string }): Promise<{ success: boolean }>;
@@ -45,6 +48,12 @@ export interface WidgetBridgePlugin {
   canInstallPackages(): Promise<{ allowed: boolean }>;
   /** Abre los ajustes del sistema para conceder ese permiso a esta app. */
   openInstallPermissionSettings(): Promise<void>;
+  /** Estado de los permisos de cámara y micrófono (alias del plugin en Android). */
+  checkPermissions(): Promise<MediaPermissionStatus>;
+  /** Pide los permisos indicados con el diálogo del sistema. */
+  requestPermissions(options: { permissions: MediaPermissionAlias[] }): Promise<MediaPermissionStatus>;
+  /** Abre la ficha de la app en los ajustes del sistema (permisos negados). */
+  openAppSettings(): Promise<void>;
   /**
    * Descarga el APK de una versión publicada (solo GitHub Releases del proyecto) y lo verifica:
    * huella SHA-256, mismo paquete y versión más nueva. Emite "updateDownloadProgress".
