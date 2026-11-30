@@ -2,6 +2,7 @@ import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react'
 import { Capacitor } from '@capacitor/core';
 import { Undo2, Redo2, X, Loader2, AlertTriangle, Share2, FileText, FileDown, FileCode2, Printer, Maximize2, Minimize2, AlignLeft, ZoomIn, ZoomOut, ArrowLeft, StickyNote, Ruler, File as FileIcon, MoveHorizontal, Edit2 } from 'lucide-react';
 import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
+import { WIDE_EDITOR_QUERY } from '../utils/editorLayout';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { lightPaperVariables } from '../../../shared/utils/theme';
 import { PAGE_HEADER_ICON_BUTTON, PageHeader } from '../../../shared/components/PageHeader';
@@ -194,9 +195,9 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   // Hojas de la vista Hoja (data-pages de la paginación), para numerarlas en el pie
   const [sheetPages, setSheetPages] = useState(1);
   const sheetRef = useRef<HTMLDivElement>(null);
-  // PC (≥1024 px): diseño tipo Word. La cinta se acopla bajo la barra de título y abajo queda la
-  // barra de estado (contador, vistas y zoom). En el teléfono no cambia nada.
-  const isDesktop = useMediaQuery('(min-width: 1024px)');
+  // Tableta y PC (≥768 × 560 px): diseño tipo Word. La cinta se acopla bajo la barra de título y
+  // abajo queda la barra de estado (contador, vistas y zoom). En el teléfono no cambia nada.
+  const isDesktop = useMediaQuery(WIDE_EDITOR_QUERY);
   const [toolbarHost, setToolbarHost] = useState<HTMLDivElement | null>(null);
   // PC: «Archivo» a pantalla completa
   const [isBackstageOpen, setIsBackstageOpen] = useState(false);
@@ -712,7 +713,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
 
   return (
     <div
-      className={`relative flex min-h-[100dvh] w-full flex-1 flex-col text-[var(--color-md-on-surface)] ${isSheetView ? 'bg-transparent lg:bg-[var(--color-md-surface-container-high)]' : 'bg-[var(--color-md-surface)]'} ${
+      className={`relative flex min-h-[100dvh] w-full flex-1 flex-col text-[var(--color-md-on-surface)] ${isSheetView ? 'bg-transparent wide:bg-[var(--color-md-surface-container-high)]' : 'bg-[var(--color-md-surface)]'} ${
         isClosing ? 'm3-sheet-exit' : 'm3-sheet-enter'
       }`}
     >
@@ -722,7 +723,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
           así que la franja usa su propio relleno lateral respetando el área segura. */}
       {/* PC: barra de título y cinta pegadas arriba en un solo bloque, como en Word. En el teléfono
           este envoltorio no genera caja (contents) y el encabezado sigue fijo como siempre. */}
-      <div className="contents lg:sticky lg:top-0 lg:z-40 lg:block">
+      <div className="contents wide:sticky wide:top-0 wide:z-40 wide:block">
       <PageHeader
         desktopTitleBar
         title={title.trim() || (activeNote ? 'Apunte sin título' : 'Nuevo apunte')}
@@ -732,7 +733,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
         titleActionLabel="Cambiar nombre, materia y etiquetas"
         onBack={handleBack}
         backLabel="Volver"
-        className="mx-auto w-full max-w-3xl shrink-0 sm:px-6 lg:hidden"
+        className="mx-auto w-full max-w-3xl shrink-0 sm:px-6 wide:hidden"
         style={{
           paddingLeft: 'max(0.5rem, env(safe-area-inset-left, 0px))',
           paddingRight: 'max(0.5rem, env(safe-area-inset-right, 0px))',
@@ -766,7 +767,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
             )}
             {/* Cambio de vista: Normal (texto a todo el ancho) u Hoja (páginas A4, como Word).
                 En teléfonos angostos (< 400px) quedan solo los íconos */}
-            <div role="radiogroup" aria-label="Vista del apunte" className="ml-1 flex shrink-0 items-center lg:hidden gap-0.5 rounded-full bg-[var(--color-md-surface-container-high)] p-0.5">
+            <div role="radiogroup" aria-label="Vista del apunte" className="ml-1 flex shrink-0 items-center wide:hidden gap-0.5 rounded-full bg-[var(--color-md-surface-container-high)] p-0.5">
               {(
                 [
                   { sheet: false, label: 'Normal', title: 'Vista normal', icon: AlignLeft },
@@ -802,11 +803,11 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
         }
       />
       {/* PC: aquí se acopla la cinta del editor */}
-      <div ref={setToolbarHost} className="hidden lg:block" />
+      <div ref={setToolbarHost} className="hidden wide:block" />
       {isDesktop && isSheetView && showRuler && !isFocusMode && (
         <div
           aria-hidden="true"
-          className="hidden overflow-hidden border-b border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] px-6 py-0.5 lg:flex lg:pl-[calc(var(--note-nav-w,0px)+1.5rem)]"
+          className="hidden overflow-hidden border-b border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] px-6 py-0.5 wide:flex wide:pl-[calc(var(--note-nav-w,0px)+1.5rem)]"
         >
           <div className="relative mx-auto h-5 shrink-0" style={{ zoom: effectiveZoom, width: `${page.widthCm}cm` }}>
             {(() => {
@@ -843,7 +844,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
           hojas A4 reales (21 × 29,7 cm, márgenes de 2 cm) que pagina extensions/Pagination.ts; en
           pantallas angostas la hoja se ve a escala, como el diseño de impresión de Word móvil */}
       {/* PC: con el panel de navegación abierto, el lienzo se corre a la derecha (--note-nav-w) */}
-      <div ref={sheetWrapperRef} className={isSheetView ? 'flex flex-1 flex-col px-2 pb-28 pt-4 sm:px-6 sm:pt-6 lg:overflow-x-auto lg:pb-16 lg:pl-[calc(var(--note-nav-w,0px)+1.5rem)]' : 'flex flex-1 flex-col lg:pl-[var(--note-nav-w,0px)]'}>
+      <div ref={sheetWrapperRef} className={isSheetView ? 'flex flex-1 flex-col px-2 pb-28 pt-4 sm:px-6 sm:pt-6 wide:overflow-x-auto wide:pb-16 wide:pl-[calc(var(--note-nav-w,0px)+1.5rem)]' : 'flex flex-1 flex-col wide:pl-[var(--note-nav-w,0px)]'}>
       <div
         ref={sheetRef}
         style={
@@ -865,7 +866,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
         className={
           isSheetView
             ? `note-sheet mx-auto flex shrink-0 flex-col ${whitePaper ? 'note-paper-light' : ''}`
-            : 'mx-auto flex w-full max-w-3xl flex-1 flex-col pb-28 pt-4 sm:px-6 lg:pb-16'
+            : 'mx-auto flex w-full max-w-3xl flex-1 flex-col pb-28 pt-4 sm:px-6 wide:pb-16'
         }
       >
         {/* Número de página en el pie de cada hoja (Insertar › Número de página) */}
@@ -931,7 +932,8 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
                     <span className="sr-only">: cambiar nombre, materia y etiquetas</span>
                   </button>
                 </h1>
-                <span className="shrink-0 text-11px text-[var(--color-md-on-surface-variant)]" aria-live="polite">
+                {/* En tableta vertical el título necesita el espacio: el estado queda para el lector de pantalla */}
+                <span className="sr-only shrink-0 text-11px text-[var(--color-md-on-surface-variant)] min-[1100px]:not-sr-only" aria-live="polite">
                   {saveStatus}
                 </span>
               </div>
@@ -1027,7 +1029,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
                   }`}
                 >
                   <OptionIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                  {option.label}
+                  <span className="hidden min-[1100px]:inline">{option.label}</span>
                 </button>
               );
             })}

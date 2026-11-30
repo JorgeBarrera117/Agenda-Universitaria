@@ -699,7 +699,7 @@ export function App() {
         ) : (
           // En monitores muy anchos el contenido no pasa de 1600 px: sin estirarse de lado a lado
           // El editor de apuntes (PC, como Word) sí ocupa todo el ancho de la ventana
-          <div className={`mx-auto w-full min-w-0 flex-1 ${isAnyEditorActive && activeTab === 'notes' ? 'lg:max-w-none' : 'max-w-[1600px]'}`}>
+          <div className={`mx-auto w-full min-w-0 flex-1 ${isAnyEditorActive && activeTab === 'notes' ? 'wide:max-w-none' : 'max-w-[1600px]'}`}>
             {/* Materias | Profesores y Apuntes | Archivos: se oculta en fichas, formularios y editores */}
             {!isAnyEditorActive && (
               <SectionSwitcher

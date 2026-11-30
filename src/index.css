@@ -7,6 +7,13 @@
 @custom-variant scrolled (&:where([data-scrolled='true'] *));
 /* Se está arrastrando el botón de agregar (DraggableFAB fija data-fab-dragging): la cápsula se aparta */
 @custom-variant fab-dragging (&:where([data-fab-dragging='true'] *));
+/* Editor de apuntes con el diseño de PC (tabletas y PC): igual que WIDE_EDITOR_QUERY
+   (features/notes/utils/editorLayout.ts) */
+@custom-variant wide {
+  @media (min-width: 768px) and (min-height: 560px) {
+    @slot;
+  }
+}
 /* Texto Grande o Muy grande (Ajustes → General): para reacomodar lo que no cabe en fila */
 @custom-variant text-large (&:where([data-text-scale='large'] *, [data-text-scale='xlarge'] *));
 

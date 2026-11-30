@@ -47,7 +47,7 @@ const CAPSULE_CLASS =
 
 /** PC: barra de título plana (sin cápsula flotante), sobre la cinta del editor. */
 const DESKTOP_TITLE_BAR_CLASS =
-  'lg:rounded-none lg:border-x-0 lg:border-t-0 lg:bg-[var(--color-md-surface-container)] lg:px-4 lg:py-2 lg:shadow-none lg:backdrop-blur-none';
+  'wide:rounded-none wide:border-x-0 wide:border-t-0 wide:bg-[var(--color-md-surface-container)] wide:px-4 wide:py-2 wide:shadow-none wide:backdrop-blur-none';
 
 /**
  * Encabezado de pantalla con el estilo de Ajustes: cápsula translúcida con botón de volver
@@ -102,7 +102,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           <Title
             className={
               hideTitle
-                ? `sr-only ${desktopTitleBar ? 'lg:not-sr-only lg:truncate lg:text-base lg:font-black lg:tracking-tight lg:text-[var(--color-md-on-surface)]' : ''}`
+                ? `sr-only ${desktopTitleBar ? 'wide:not-sr-only wide:truncate wide:text-base wide:font-black wide:tracking-tight wide:text-[var(--color-md-on-surface)]' : ''}`
                 : `m3-menu-enter font-black tracking-tight text-[var(--color-md-on-surface)] ${onTitleClick ? 'text-sm leading-snug sm:text-base' : 'truncate text-base sm:text-lg'}`
             }
           >

@@ -58,6 +58,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
       { kind: 'nuevo', text: 'Al crear un apunte eliges primero su nombre, materia y etiquetas en una ventana; la hoja queda solo para escribir (en el teléfono y en la PC).' },
       { kind: 'nuevo', text: 'El nombre del apunte, arriba, se toca para cambiar el nombre, la materia o las etiquetas mientras escribes.' },
       { kind: 'nuevo', text: '«Cambiar nombre» en el menú ⋮ de cada apunte, sin abrirlo.' },
+      { kind: 'mejora', text: 'Tabletas: el editor de apuntes usa el diseño de la PC (cinta arriba, barra de estado); en tableta vertical la cinta se compacta para caber.' },
       { kind: 'mejora', text: 'La exportación a Word conserva el tamaño de hoja, los márgenes, el número de página y la sangría, el espaciado y el interlineado de cada párrafo.' },
       { kind: 'mejora', text: 'Nombres claros en toda la app: Materia, Docente, Clase, Apunte y Archivo. «Profesores» pasa a «Docentes» y los botones flotantes dicen lo que abren («Nueva clase», «Nueva materia»…).' },
       { kind: 'mejora', text: 'Botones flotantes: el selector Materias | Docentes y Apuntes | Archivos va en una cápsula con el nombre de la sección elegida, y la columna queda sobre la barra inferior.' },

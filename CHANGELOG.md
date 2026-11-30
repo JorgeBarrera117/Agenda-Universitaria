@@ -34,6 +34,7 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 - **Nuevo:** Al crear un apunte eliges primero su nombre, materia y etiquetas en una ventana; la hoja queda solo para escribir (en el teléfono y en la PC).
 - **Nuevo:** El nombre del apunte, arriba, se toca para cambiar el nombre, la materia o las etiquetas mientras escribes.
 - **Nuevo:** «Cambiar nombre» en el menú ⋮ de cada apunte, sin abrirlo.
+- **Mejora:** Tabletas: el editor de apuntes usa el diseño de la PC (cinta arriba, barra de estado); en tableta vertical la cinta se compacta para caber.
 - **Mejora:** La exportación a Word conserva el tamaño de hoja, los márgenes, el número de página y la sangría, el espaciado y el interlineado de cada párrafo.
 - **Mejora:** Nombres claros en toda la app: Materia, Docente, Clase, Apunte y Archivo. «Profesores» pasa a «Docentes» y los botones flotantes dicen lo que abren («Nueva clase», «Nueva materia»…).
 - **Mejora:** Botones flotantes: el selector Materias | Docentes y Apuntes | Archivos va en una cápsula con el nombre de la sección elegida, y la columna queda sobre la barra inferior.

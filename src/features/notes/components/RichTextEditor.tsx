@@ -308,7 +308,7 @@ const ToolbarButton: React.FC<ToolbarButtonProps> = ({ label, shortLabel, labele
       aria-expanded={menuTrigger ? isActive : undefined}
       data-menu-trigger={menuTrigger ? 'true' : undefined}
       title={label}
-      className={`relative flex shrink-0 items-center justify-center transition-all ${compact ? 'h-7 rounded-md' : 'h-[38px] rounded-xl'} ${showLabel ? 'gap-2 px-3 text-xs font-bold' : compact ? 'w-7' : 'w-[38px]'} duration-150 ease-out active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${
+      className={`relative flex shrink-0 items-center justify-center transition-all ${compact ? 'h-7 rounded-md' : 'h-[38px] rounded-xl'} ${showLabel ? (compact ? 'w-7 gap-2 text-xs font-bold min-[1100px]:w-auto min-[1100px]:px-3' : 'gap-2 px-3 text-xs font-bold') : compact ? 'w-7' : 'w-[38px]'} duration-150 ease-out active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${
         isActive
           ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
           : tonal
@@ -318,7 +318,7 @@ const ToolbarButton: React.FC<ToolbarButtonProps> = ({ label, shortLabel, labele
     >
       <Icon className={compact ? 'h-4 w-4' : 'h-[18px] w-[18px]'} aria-hidden="true" />
       {/* El rótulo corto es para la cinta compacta de la PC; en el teléfono se lee el nombre completo */}
-      {showLabel && <span className="whitespace-nowrap">{compact && shortLabel ? shortLabel : label}</span>}
+      {showLabel && <span className={`whitespace-nowrap ${compact ? 'hidden min-[1100px]:inline' : ''}`}>{compact && shortLabel ? shortLabel : label}</span>}
       {indicatorColor && (
         <span
           data-color={indicatorColor}
@@ -2059,7 +2059,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         aria-expanded={open}
         title={id === 'font' ? 'Fuente' : 'Tamaño de letra'}
         className={`flex h-7 shrink-0 items-center justify-between gap-1 rounded-md border px-2 text-xs transition-colors duration-150 ${
-          id === 'font' ? 'w-36' : 'w-14'
+          id === 'font' ? 'w-24 min-[1100px]:w-36' : 'w-14'
         } ${
           open
             ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
@@ -2088,14 +2088,15 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         onClick={() => (searchMode ? closeSearch() : openSearch('find'))}
         aria-expanded={searchMode !== null}
         title="Buscar y reemplazar (Ctrl+F / Ctrl+H)"
-        className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-bold transition-colors ${
+        aria-label="Buscar y reemplazar"
+        className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2 text-xs font-bold transition-colors min-[1100px]:px-3 ${
           searchMode
             ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
             : 'text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)]'
         }`}
       >
         <Search className="h-3.5 w-3.5" aria-hidden="true" />
-        Buscar
+        <span className="hidden min-[1100px]:inline">Buscar</span>
       </button>
   ) : null;
   // PC: Disposición › Párrafo: sangría (cm) y espaciado (pt) del bloque donde está el cursor
@@ -2140,7 +2141,31 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   );
   // PC: galería de Estilos (grupo de Inicio, entre Párrafo y Edición)
   const stylesGallery = (
-    <div className="flex items-stretch gap-1">
+    <>
+    {/* Tableta vertical: el estilo actual y su menú */}
+    <button
+      type="button"
+      data-menu-trigger="true"
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={() => openAnchoredMenu('block', 'Tipo de bloque')}
+      aria-label={`Tipo de bloque: ${currentBlockInfo.label}`}
+      aria-haspopup="menu"
+      aria-expanded={openMenu === 'block'}
+      className={`flex h-[58px] w-20 flex-col items-center justify-center gap-0.5 rounded-md border px-1 min-[1100px]:hidden ${
+        openMenu === 'block'
+          ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
+          : 'border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface)] text-[var(--color-md-on-surface)] hover:border-[var(--color-md-outline)]'
+      }`}
+    >
+      <span className={`leading-none ${STYLE_PREVIEW_CLASS[currentBlock]}`} aria-hidden="true">
+        Aa
+      </span>
+      <span className="flex items-center gap-0.5 text-11px leading-none">
+        {currentBlockInfo.short}
+        <ChevronDown className="h-3 w-3" aria-hidden="true" />
+      </span>
+    </button>
+    <div className="hidden items-stretch gap-1 min-[1100px]:flex">
       {BLOCK_TYPES.map((block) => {
         const isCurrent = block.id === currentBlock;
         return (
@@ -2165,6 +2190,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         );
       })}
     </div>
+    </>
   );
   const statusRow = (
     <>
@@ -2497,7 +2523,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           aria-label={`Herramientas: ${visibleSections.find((item) => item.id === activeSection)?.label ?? ''}`} className={docked ? 'relative flex items-center gap-2 py-0.5' : 'relative mx-auto flex max-w-3xl items-center gap-2 py-0.5 lg:max-w-[1280px]'}>
           {/* Tipo de bloque: texto normal, títulos 1 a 3, cita y bloque de código */}
           {openMenu === 'block' && (
-            <div ref={menuRef} role="menu" aria-label="Tipo de bloque" className={`${toolbarMenuClass} left-0 w-56 p-1.5`}>
+            <div ref={menuRef} role="menu" aria-label="Tipo de bloque" className={`${toolbarMenuClass} left-0 w-56 p-1.5`} style={docked && comboAnchor !== null ? { left: comboAnchor } : undefined}>
               {BLOCK_TYPES.map((block) => {
                 const BlockIcon = block.icon;
                 const isCurrent = block.id === currentBlock;
@@ -2897,7 +2923,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           <div className="relative min-w-0 flex-1">
             <div
               ref={setFormatScroller}
-              className={`flex items-center overflow-x-auto ${docked ? 'gap-1' : 'gap-1.5'} [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+              className={`flex items-center overflow-x-auto ${docked ? 'gap-0.5 min-[1100px]:gap-1' : 'gap-1.5'} [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
             >
               {/* Tipo de bloque (solo en Inicio): muestra el actual (Texto, Título 1…) y abre el menú */}
               {!docked && activeSection === 'inicio' && (

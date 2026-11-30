@@ -114,6 +114,9 @@ En el teléfono las pestañas y sus botones no cambian; el rótulo corto solo se
 ### 11. Nombre, materia y etiquetas fuera de la hoja
 `NoteDetailsModal` reúne los datos del apunte y se abre al crear uno (modo `new`; «Cancelar» vuelve a la lista sin crear nada) y desde el título de arriba (modo `edit`): en la PC, el de la barra de la cinta; en el teléfono, el de la cabecera (`PageHeader` con `onTitleClick`, título siempre visible y en hasta dos líneas). La hoja ya no lleva título, materia, fecha ni etiquetas en ninguna plataforma (en la PC la fecha está en Archivo › Información y la materia y las etiquetas en la barra de estado). Desde la lista, el menú ⋮ tiene «Cambiar nombre» (modo `rename`, solo el nombre) sin abrir el apunte.
 
+### 12. Tabletas con el diseño de PC
+El corte del diseño de PC deja de ser 1024 px: es `WIDE_EDITOR_QUERY` (`utils/editorLayout.ts`, ancho ≥ 768 px y alto ≥ 560 px) y la variante `wide:` de `index.css`, que deben coincidir (el código decide dónde va la cinta y el CSS muestra su hueco). El alto mínimo deja a los teléfonos acostados con su diseño. Entre 768 y 1100 px la cinta se compacta como Word en ventanas estrechas: la galería de Estilos se pliega en «Texto ▾», los botones rotulados y las vistas de la barra de estado muestran solo el ícono (con su nombre como ayuda), el estado del guardado queda para el lector de pantalla y los grupos se juntan.
+
 ## Consecuencias
 
 **Positivas**
