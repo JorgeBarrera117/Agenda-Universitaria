@@ -112,7 +112,7 @@ En el teléfono las pestañas y sus botones no cambian; el rótulo corto solo se
 - **Exportación a Word:** `noteToDocxBlob` recibe el tamaño, los márgenes y el número de página (pie centrado; con APA sigue en el encabezado) y pasa la sangría (cm → twips), el espaciado (pt × 20) y el interlineado (× 240) de cada párrafo y título.
 
 ### 11. Nombre, materia y etiquetas fuera de la hoja
-`NoteDetailsModal` reúne los datos del apunte: en la PC se abre al crear uno (modo `new`; «Cancelar» vuelve a la lista sin crear nada) y desde el título de la barra (modo `edit`). La hoja de la PC ya no lleva el título ni la fecha (la fecha está en Archivo › Información). Desde la lista, el menú ⋮ tiene «Cambiar nombre» (modo `rename`, solo el nombre) sin abrir el apunte. En el teléfono el título sigue en la hoja.
+`NoteDetailsModal` reúne los datos del apunte y se abre al crear uno (modo `new`; «Cancelar» vuelve a la lista sin crear nada) y desde el título de arriba (modo `edit`): en la PC, el de la barra de la cinta; en el teléfono, el de la cabecera (`PageHeader` con `onTitleClick`, título siempre visible y en hasta dos líneas). La hoja ya no lleva título, materia, fecha ni etiquetas en ninguna plataforma (en la PC la fecha está en Archivo › Información y la materia y las etiquetas en la barra de estado). Desde la lista, el menú ⋮ tiene «Cambiar nombre» (modo `rename`, solo el nombre) sin abrir el apunte.
 
 ## Consecuencias
 

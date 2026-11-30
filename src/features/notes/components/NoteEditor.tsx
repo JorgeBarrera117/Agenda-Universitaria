@@ -51,7 +51,6 @@ interface NoteEditorProps {
 }
 
 /** ¿El navegador ajusta solo el alto de un textarea a su contenido? (Chromium 123+) */
-const TITLE_FIELD_SIZING = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('field-sizing', 'content');
 
 /** Tableta y PC: el mismo corte que usa el Horario (Semana en PC, Día en el teléfono). */
 const WIDE_QUERY = '(min-width: 768px)';
@@ -201,9 +200,9 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   const [toolbarHost, setToolbarHost] = useState<HTMLDivElement | null>(null);
   // PC: «Archivo» a pantalla completa
   const [isBackstageOpen, setIsBackstageOpen] = useState(false);
-  // PC: nombre, materia y etiquetas en una ventana (al crear el apunte o desde el título de la barra),
-  // así la hoja queda solo para escribir
-  const [detailsMode, setDetailsMode] = useState<'new' | 'edit' | null>(() => (isDesktop && !initialData ? 'new' : null));
+  // Nombre, materia y etiquetas en una ventana (al crear el apunte y desde el título de arriba, en la
+  // cabecera del teléfono o en la barra de la PC): así la hoja queda solo para escribir
+  const [detailsMode, setDetailsMode] = useState<'new' | 'edit' | null>(() => (initialData ? null : 'new'));
   const [statusHost, setStatusHost] = useState<HTMLDivElement | null>(null);
   // Hoja blanca (como papel) también en modo oscuro; se puede volver al color del tema en Vista
   const { settings: appSettings } = useAppSettings();
@@ -315,33 +314,6 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
     setEditorInstance(editor);
   }, []);
 
-  // Ajusta la altura del título a su contenido (también al montarse, vía callback ref)
-  // Con `field-sizing: content` el navegador ajusta solo el alto (también con la hoja a escala, donde
-  // scrollHeight se redondea hacia abajo y recortaba el título). Si no lo soporta, se mide a mano
-  const autoSizeTitle = useCallback((el: HTMLTextAreaElement | null) => {
-    if (!el || TITLE_FIELD_SIZING) return;
-    el.style.height = 'auto';
-    el.style.height = `${el.scrollHeight + 2}px`;
-  }, []);
-
-  // El título va en grande arriba del texto: la cápsula solo lo repite cuando ese título sale de la
-  // vista al desplazarse (antes se veía dos veces, el de arriba recortado)
-  const [titleField, setTitleField] = useState<HTMLTextAreaElement | null>(null);
-  const [isTitleInView, setIsTitleInView] = useState(true);
-  const titleRef = useCallback(
-    (el: HTMLTextAreaElement | null) => {
-      autoSizeTitle(el);
-      setTitleField(el);
-    },
-    [autoSizeTitle]
-  );
-  useEffect(() => {
-    if (!titleField || typeof IntersectionObserver === 'undefined') return;
-    // Margen superior = alto de la cápsula fija: el título cuenta como fuera de vista al pasar por debajo
-    const observer = new IntersectionObserver(([entry]) => setIsTitleInView(entry.isIntersecting), { rootMargin: '-80px 0px 0px 0px' });
-    observer.observe(titleField);
-    return () => observer.disconnect();
-  }, [titleField]);
 
   // «Personal» primero: está siempre, aunque el estudiante aún no tenga materias
   const subjectOptions: M3SelectOption[] = useMemo(
@@ -737,12 +709,6 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
     </div>
   );
 
-  const [createdLabel] = useState(() =>
-    (initialData ? new Date(initialData.createdAt) : new Date()).toLocaleDateString('es-ES', {
-      day: 'numeric',
-      month: 'short',
-    })
-  );
 
   return (
     <div
@@ -762,7 +728,8 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
         title={title.trim() || (activeNote ? 'Apunte sin título' : 'Nuevo apunte')}
         subtitle={<span aria-live={isDesktop ? 'off' : 'polite'}>{saveStatus}</span>}
         titleAs="h1"
-        hideTitle={isTitleInView}
+        onTitleClick={() => setDetailsMode('edit')}
+        titleActionLabel="Cambiar nombre, materia y etiquetas"
         onBack={handleBack}
         backLabel="Volver"
         className="mx-auto w-full max-w-3xl shrink-0 sm:px-6 lg:hidden"
@@ -914,54 +881,9 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
               {index + 1}
             </span>
           ))}
-        {/* En la PC el título va en la barra de arriba (ventana «Nombre, materia y etiquetas») */}
-        {!isDesktop && (
-        <>
-        <label htmlFor="note-title" className="sr-only">
-          Título del apunte
-        </label>
-        {/* Textarea de una línea que crece: los títulos largos se ajustan en vez de cortarse */}
-        <textarea
-          id="note-title"
-          ref={titleRef}
-          rows={1}
-          value={title}
-          onChange={(e) => {
-            setTitle(e.target.value.replace(/\n/g, ' '));
-            setError(null);
-            autoSizeTitle(e.target);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              editorInstance?.chain().focus('start').run();
-            }
-          }}
-          placeholder="Título del apunte"
-          autoFocus={!initialData}
-          enterKeyHint="next"
-          className="mb-2 w-full shrink-0 resize-none overflow-hidden border-none bg-transparent px-0 py-1 text-2xl font-black leading-tight tracking-tight [field-sizing:content] text-[var(--color-md-on-surface)] outline-none placeholder:text-[var(--color-md-on-surface-variant)] placeholder:opacity-50 focus:ring-0 sm:text-3xl"
-        />
-        </>
-        )}
-
         {/* En modo enfoque solo queda el título y el texto */}
         {!isFocusMode && (
         <>
-        {/* En la PC la fecha está en Archivo › Información */}
-        {!isDesktop && (
-        <div className="mb-2 flex shrink-0 flex-wrap items-center gap-2">
-          {subjectPicker}
-          <span className="text-xs font-medium text-[var(--color-md-on-surface-variant)]">
-            {initialData ? `Creado el ${createdLabel}` : `Hoy, ${createdLabel}`}
-          </span>
-        </div>
-        )}
-
-        {/* Etiquetas: píldoras editables; Enter o coma para añadir, Retroceso para quitar la última.
-            En la PC van en la barra de estado, junto a la materia */}
-        {!isDesktop && tagsEditor}
-
         {/* Notas de voz del apunte (solo aparecen cuando hay alguna) */}
         <VoiceNotesSection
           audios={looseAudios}
@@ -1150,7 +1072,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
       )}
 
       <NoteDetailsModal
-        isOpen={isDesktop && detailsMode !== null}
+        isOpen={detailsMode !== null}
         mode={detailsMode ?? 'edit'}
         initial={{ title, subjectChoice, tags }}
         subjectOptions={subjectOptions}

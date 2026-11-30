@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Edit2 } from 'lucide-react';
 import { useIsStuck } from '../hooks/useIsStuck';
 
 interface PageHeaderProps {
@@ -21,6 +21,10 @@ interface PageHeaderProps {
    * visible. Debajo se acopla la cinta del editor de apuntes.
    */
   desktopTitleBar?: boolean;
+  /** Si existe, el título es un botón con lápiz (p. ej. cambiar nombre, materia y etiquetas). */
+  onTitleClick?: () => void;
+  /** Ayuda del botón del título. */
+  titleActionLabel?: string;
   /** Para anular el ancho de borde a borde (-mx-4/px-4) donde el contenedor no tiene margen. */
   className?: string;
   style?: React.CSSProperties;
@@ -61,6 +65,8 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   titleAs: Title = 'h2',
   hideTitle = false,
   desktopTitleBar = false,
+  onTitleClick,
+  titleActionLabel,
   className = '-mx-4 px-4',
   style,
 }) => {
@@ -97,10 +103,24 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
             className={
               hideTitle
                 ? `sr-only ${desktopTitleBar ? 'lg:not-sr-only lg:truncate lg:text-base lg:font-black lg:tracking-tight lg:text-[var(--color-md-on-surface)]' : ''}`
-                : 'm3-menu-enter truncate text-base font-black tracking-tight text-[var(--color-md-on-surface)] sm:text-lg'
+                : `m3-menu-enter font-black tracking-tight text-[var(--color-md-on-surface)] ${onTitleClick ? 'text-sm leading-snug sm:text-base' : 'truncate text-base sm:text-lg'}`
             }
           >
-            {title}
+            {onTitleClick ? (
+              <button
+                type="button"
+                onClick={onTitleClick}
+                title={titleActionLabel}
+                className="-mx-1 inline-flex max-w-full items-center gap-1.5 rounded-md px-1 text-left transition-colors hover:bg-[var(--color-md-surface-container-high)]"
+              >
+                {/* Hasta dos líneas: en el teléfono las acciones dejan poco ancho */}
+                <span className="line-clamp-2 break-words">{title}</span>
+                <Edit2 className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
+                {titleActionLabel && <span className="sr-only">: {titleActionLabel.toLowerCase()}</span>}
+              </button>
+            ) : (
+              title
+            )}
           </Title>
           {subtitle && (
             <p className="truncate text-11px font-medium text-[var(--color-md-on-surface-variant)]">{subtitle}</p>
