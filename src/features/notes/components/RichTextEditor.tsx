@@ -159,6 +159,12 @@ interface RichTextEditorProps {
   toolbarHost?: HTMLElement | null;
   /** PC: hueco de la barra de estado inferior donde va el pie (avisos y contador). */
   statusHost?: HTMLElement | null;
+  /** PC: la barra de título va en la fila de pestañas, como en Word: a la izquierda (volver)… */
+  ribbonLeading?: React.ReactNode;
+  /** …en el centro (título y estado del guardado)… */
+  ribbonCenter?: React.ReactNode;
+  /** …y a la derecha (deshacer y rehacer, antes de «Buscar»). */
+  ribbonTrailing?: React.ReactNode;
   /** Si existe, la barra muestra el micrófono para grabar una nota de voz. */
   onRecordVoice?: () => void;
   /** Apartado «Vista» de la barra (vista de hoja, modo enfoque…). */
@@ -279,7 +285,7 @@ const ToolbarButton: React.FC<ToolbarButtonProps> = ({ label, icon: Icon, onClic
       aria-expanded={menuTrigger ? isActive : undefined}
       data-menu-trigger={menuTrigger ? 'true' : undefined}
       title={label}
-      className={`relative flex shrink-0 items-center justify-center transition-all ${compact ? 'h-8 rounded-lg' : 'h-[38px] rounded-xl'} ${showLabel ? 'gap-2 px-3 text-xs font-bold' : compact ? 'w-8' : 'w-[38px]'} duration-150 ease-out active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${
+      className={`relative flex shrink-0 items-center justify-center transition-all ${compact ? 'h-7 rounded-md' : 'h-[38px] rounded-xl'} ${showLabel ? 'gap-2 px-3 text-xs font-bold' : compact ? 'w-7' : 'w-[38px]'} duration-150 ease-out active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${
         isActive
           ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
           : tonal
@@ -333,12 +339,12 @@ const BLOCK_TYPES: { id: BlockType; label: string; short: string; icon: React.Co
 
 /** PC: vista previa de cada estilo en la galería («Aa» con el aspecto del bloque). */
 const STYLE_PREVIEW_CLASS: Record<BlockType, string> = {
-  paragraph: 'text-base',
-  h1: 'text-xl font-black',
-  h2: 'text-lg font-bold',
-  h3: 'text-base font-bold',
-  quote: 'border-l-2 border-current pl-1 text-base italic',
-  code: 'font-mono text-sm',
+  paragraph: 'text-sm',
+  h1: 'text-lg font-black',
+  h2: 'text-base font-bold',
+  h3: 'text-sm font-bold',
+  quote: 'border-l-2 border-current pl-1 text-sm italic',
+  code: 'font-mono text-xs',
 };
 
 /** Fuentes del menú «Fuente» (null = la de la app). */
@@ -468,6 +474,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   toolbarMotionClass = '',
   toolbarHost = null,
   statusHost = null,
+  ribbonLeading,
+  ribbonCenter,
+  ribbonTrailing,
   viewCommands = [],
   fileCommands = [],
   onOpenBackstage,
@@ -1744,7 +1753,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         aria-haspopup="menu"
         aria-expanded={open}
         title={id === 'font' ? 'Fuente' : 'Tamaño de letra'}
-        className={`flex h-8 shrink-0 items-center justify-between gap-1 rounded-lg border px-2 text-xs transition-colors duration-150 ${
+        className={`flex h-7 shrink-0 items-center justify-between gap-1 rounded-md border px-2 text-xs transition-colors duration-150 ${
           id === 'font' ? 'w-40' : 'w-14'
         } ${
           open
@@ -1766,6 +1775,24 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         {label}
       </span>
     ) : null;
+  // PC: «Buscar» al final de la fila de pestañas
+  const searchButton = docked ? (
+      <button
+        type="button"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => (searchMode ? closeSearch() : openSearch('find'))}
+        aria-expanded={searchMode !== null}
+        title="Buscar y reemplazar (Ctrl+F / Ctrl+H)"
+        className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-bold transition-colors ${
+          searchMode
+            ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
+            : 'text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)]'
+        }`}
+      >
+        <Search className="h-3.5 w-3.5" aria-hidden="true" />
+        Buscar
+      </button>
+  ) : null;
   const statusRow = (
     <>
       {notice && (
@@ -1839,7 +1866,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         }
         className={
           docked
-            ? 'relative border-b border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] px-6 pb-1.5 pt-1'
+            ? 'relative border-b border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] px-4 pb-1 pt-1'
             : `fixed bottom-0 left-0 right-0 z-30 ${toolbarMotionClass} border-t border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)]/95 pb-[max(0.4rem,env(safe-area-inset-bottom))] pt-1 backdrop-blur-xl sm:px-6`
         }
       >
@@ -1930,23 +1957,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         ) : (
         <>
         {/* Apartados, como las pestañas de Word en el teléfono */}
-        {docked && (
-          <button
-            type="button"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => (searchMode ? closeSearch() : openSearch('find'))}
-            aria-expanded={searchMode !== null}
-            title="Buscar y reemplazar (Ctrl+F / Ctrl+H)"
-            className={`absolute right-6 top-1 z-10 inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-bold transition-colors ${
-              searchMode
-                ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
-                : 'text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)]'
-            }`}
-          >
-            <Search className="h-3.5 w-3.5" aria-hidden="true" />
-            Buscar
-          </button>
-        )}
         {docked && searchMode && (
           <div
             role="search"
@@ -2044,6 +2054,40 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             )}
           </div>
         )}
+        {docked ? (
+          <div className="flex items-center gap-2 pb-1">
+            {ribbonLeading}
+            <div role="tablist" aria-label="Apartados de herramientas" className="flex shrink-0 items-center gap-0.5">
+              {visibleSections.map((item, index) => {
+                const selected = activeSection === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    tabIndex={selected ? 0 : -1}
+                    onKeyDown={(event) => handleTabKeyDown(event, index)}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => chooseSection(item.id)}
+                    className={`h-7 shrink-0 rounded-full px-3 text-xs font-bold transition-colors duration-150 ${
+                      selected
+                        ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
+                        : item.id === 'tabla'
+                          ? 'text-[var(--color-md-primary)] hover:bg-[var(--color-md-surface-container-high)]'
+                          : 'text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)]'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="min-w-0 flex-1 px-3">{ribbonCenter}</div>
+            {ribbonTrailing}
+            {searchButton}
+          </div>
+        ) : (
         <div role="tablist" aria-label="Apartados de herramientas" className="mx-auto flex max-w-3xl lg:max-w-[1280px] items-center gap-1 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {visibleSections.map((item, index) => {
             const selected = activeSection === item.id;
@@ -2070,6 +2114,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             );
           })}
         </div>
+        )}
         <div
           ref={formatToolbarRef}
           role="toolbar"
@@ -2415,7 +2460,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                             onClick={() => setBlockType(block.id)}
                             aria-pressed={isCurrent}
                             title={block.label}
-                            className={`flex h-[68px] w-16 flex-col items-center justify-center gap-1 rounded-lg border px-1 transition-colors duration-150 ${
+                            className={`flex h-[58px] w-14 flex-col items-center justify-center gap-0.5 rounded-md border px-1 transition-colors duration-150 ${
                               isCurrent
                                 ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
                                 : 'border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface)] text-[var(--color-md-on-surface)] hover:border-[var(--color-md-outline)]'
@@ -2431,7 +2476,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                     </div>
                     {groupCaption('Estilos')}
                   </div>
-                  <span className="mx-0.5 h-[84px] w-px shrink-0 bg-[var(--color-md-outline-variant)]" aria-hidden="true" />
+                  <span className="mx-0.5 h-[72px] w-px shrink-0 bg-[var(--color-md-outline-variant)]" aria-hidden="true" />
                 </>
               )}
               {!docked && activeSection === 'inicio' && (
@@ -2463,10 +2508,10 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               )}
               {toolbarGroups.map((group, index) => (
                 <React.Fragment key={group.label}>
-                  {index > 0 && <span className={`mx-0.5 w-px shrink-0 bg-[var(--color-md-outline-variant)] ${docked ? (group.rows ? 'h-[84px]' : 'h-10') : 'h-6'}`} aria-hidden="true" />}
+                  {index > 0 && <span className={`mx-0.5 w-px shrink-0 bg-[var(--color-md-outline-variant)] ${docked ? (group.rows ? 'h-[72px]' : 'h-10') : 'h-6'}`} aria-hidden="true" />}
                   <div role="group" aria-label={group.label} className={docked ? 'flex shrink-0 flex-col items-center' : 'flex shrink-0 items-center gap-1.5'}>
                     {group.rows ? (
-                      <div className="flex flex-col gap-1">
+                      <div className="flex flex-col gap-0.5">
                         {group.rows.map((row, rowIndex) => (
                           <div key={rowIndex} className="flex items-center gap-0.5">
                             {row.map(({ id, run, ...action }) =>
@@ -2508,7 +2553,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           {/* Fotos y voz: a la vista en un contenedor tonal M3. En Insertar no se repiten (ya están ahí,
               con los mismos nombres). En el teléfono solo en Inicio y como un único botón «+», para que
               la fila de formato tenga sitio (los tres botones ocupaban un tercio del ancho) */}
-          {activeSection !== 'insertar' && (
+          {activeSection !== 'insertar' && !docked && (
             <>
               {activeSection === 'inicio' && (
                 <div className="shrink-0 rounded-2xl bg-[var(--color-md-secondary-container)] p-0.5 sm:hidden">

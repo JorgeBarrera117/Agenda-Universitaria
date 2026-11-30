@@ -34,7 +34,7 @@ tenía piezas delicadas: la cinta va en un **portal** a `<body>` (si un ancestro
 
 ### 1. Un solo editor; el diseño de PC se activa por estructura desde 1024 px
 `NoteEditor` usa `useMediaQuery('(min-width: 1024px)')` (cambio de estructura, no solo de estilo):
-- La cabecera pasa a ser una **barra de título** plana (`PageHeader` con `desktopTitleBar`).
+- La cabecera del teléfono se oculta y la **barra de título se une a la fila de pestañas**, como en Word: volver, pestañas, título y estado del guardado al centro, deshacer/rehacer y «Buscar» a la derecha (`ribbonLeading`, `ribbonCenter`, `ribbonTrailing` de `RichTextEditor`). Así la parte superior ocupa 121 px.
 - La cinta se **acopla debajo**: `RichTextEditor` recibe `toolbarHost` (un `div` vacío que `NoteEditor`
   coloca bajo la barra de título) y hace el portal ahí en vez de a `<body>`. Sin `toolbarHost` (teléfono)
   todo sigue como antes.
@@ -53,7 +53,8 @@ dispositivo); «100 %» vuelve a ajustar al ancho. En la vista Hoja el lienzo es
 
 ### 3. Cinta de Inicio en dos filas
 En la PC, Inicio se organiza como Word: galería de **Estilos** con vista previa, grupo **Fuente** en dos
-filas (fuente y tamaño como cuadros desplegables) y grupo **Párrafo** en dos filas, con botones de 32 px.
+filas (fuente y tamaño como cuadros desplegables) y grupo **Párrafo** en dos filas, con botones de 28 px.
+«Fotos y voz» queda solo en Insertar (como las imágenes en Word), así todo cabe desde 1024 px.
 Las acciones se declaran una sola vez (`actBold`, `actItalic`…) y se agrupan distinto según `docked`; los
 menús se abren hacia abajo y bajo su botón.
 

@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Undo2, Redo2, X, Loader2, AlertTriangle, Share2, FileText, FileDown, FileCode2, Printer, Maximize2, Minimize2, AlignLeft, ZoomIn, ZoomOut } from 'lucide-react';
+import { Undo2, Redo2, X, Loader2, AlertTriangle, Share2, FileText, FileDown, FileCode2, Printer, Maximize2, Minimize2, AlignLeft, ZoomIn, ZoomOut, ArrowLeft } from 'lucide-react';
 import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { PAGE_HEADER_ICON_BUTTON, PageHeader } from '../../../shared/components/PageHeader';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
@@ -562,6 +562,10 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
     if (noteIdRef.current || (await persist({ force: true }))) setIsRecorderOpen(true);
   };
 
+  const saveStatus =
+    saveFailed && !isSubmitting ? 'No se pudo guardar' : isSubmitting || isDirty ? 'Guardando…' : lastSavedTime ? `Guardado · ${lastSavedTime}` : 'Autoguardado activo';
+  const noteHeading = title.trim() || (activeNote ? 'Apunte sin título' : 'Nuevo apunte');
+
   const [createdLabel] = useState(() =>
     (initialData ? new Date(initialData.createdAt) : new Date()).toLocaleDateString('es-ES', {
       day: 'numeric',
@@ -585,22 +589,12 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
       <PageHeader
         desktopTitleBar
         title={title.trim() || (activeNote ? 'Apunte sin título' : 'Nuevo apunte')}
-        subtitle={
-          <span aria-live="polite">
-            {saveFailed && !isSubmitting
-              ? 'No se pudo guardar'
-              : isSubmitting || isDirty
-                ? 'Guardando…'
-                : lastSavedTime
-                  ? `Guardado · ${lastSavedTime}`
-                  : 'Autoguardado activo'}
-          </span>
-        }
+        subtitle={<span aria-live={isDesktop ? 'off' : 'polite'}>{saveStatus}</span>}
         titleAs="h1"
         hideTitle={isTitleInView}
         onBack={handleBack}
         backLabel="Volver"
-        className="mx-auto w-full max-w-3xl shrink-0 sm:px-6 lg:max-w-none lg:px-0 lg:py-0"
+        className="mx-auto w-full max-w-3xl shrink-0 sm:px-6 lg:hidden"
         style={{
           paddingLeft: 'max(0.5rem, env(safe-area-inset-left, 0px))',
           paddingRight: 'max(0.5rem, env(safe-area-inset-right, 0px))',
@@ -808,6 +802,54 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
             toolbarMotionClass={isClosing ? 'm3-sheet-exit' : 'm3-sheet-enter'}
             toolbarHost={isDesktop ? toolbarHost : null}
             statusHost={isDesktop ? statusHost : null}
+            ribbonLeading={
+              <button
+                type="button"
+                onClick={handleBack}
+                title="Volver"
+                aria-label="Volver"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-surface-container-high)] active:scale-95"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+            }
+            ribbonCenter={
+              <div className="flex min-w-0 items-baseline justify-center gap-2">
+                <h1 className="truncate text-sm font-bold text-[var(--color-md-on-surface)]">{noteHeading}</h1>
+                <span className="shrink-0 text-11px text-[var(--color-md-on-surface-variant)]" aria-live="polite">
+                  {saveStatus}
+                </span>
+              </div>
+            }
+            ribbonTrailing={
+              <div className="flex shrink-0 items-center">
+                {(isSharing || isExporting) && (
+                  <span className="flex h-8 w-8 items-center justify-center" role="status" aria-label="Preparando el archivo…">
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => editorInstance?.chain().focus().undo().run()}
+                  disabled={!editorInstance || !editorInstance.can().undo()}
+                  aria-label="Deshacer"
+                  title="Deshacer (Ctrl+Z)"
+                  className="flex h-8 w-8 items-center justify-center rounded-md text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] disabled:opacity-40"
+                >
+                  <Undo2 className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => editorInstance?.chain().focus().redo().run()}
+                  disabled={!editorInstance || !editorInstance.can().redo()}
+                  aria-label="Rehacer"
+                  title="Rehacer (Ctrl+Y)"
+                  className="flex h-8 w-8 items-center justify-center rounded-md text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] disabled:opacity-40"
+                >
+                  <Redo2 className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            }
             onRecordVoice={() => void handleRecordVoice()}
             viewCommands={viewCommands}
             apa={{ enabled: apa, onToggle: () => setApa((on) => !on), cover: { title: noteTitleForFiles(), course: courseLabel } }}
