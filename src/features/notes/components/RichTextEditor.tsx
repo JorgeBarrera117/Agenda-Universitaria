@@ -412,7 +412,7 @@ const TOOLBAR_SECTIONS: { id: ToolbarSection; label: string }[] = [
 ];
 
 /** Menús que salen sobre la barra (uno a la vez). */
-type ToolbarMenuId = 'block' | 'highlight' | 'color' | 'shade' | 'font' | 'size' | 'symbol' | 'case' | 'media' | 'spacing' | 'tablegrid' | 'margins' | 'pagesize' | 'section' | 'more';
+type ToolbarMenuId = 'block' | 'highlight' | 'color' | 'shade' | 'font' | 'size' | 'symbol' | 'case' | 'media' | 'spacing' | 'tablegrid' | 'margins' | 'pagesize' | 'section' | 'more' | 'paragraph';
 
 /** Opciones del botón «+» de fotos y voz (teléfono): mismos nombres que en Insertar. */
 const MEDIA_MENU_ITEMS: readonly { id: 'camera' | 'gallery' | 'voice'; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
@@ -1502,11 +1502,11 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     if (inTable) setSection('tabla');
     else if (section === 'tabla') setSection('inicio');
   }
-  const orderedSections = docked
-    ? DOCKED_SECTION_ORDER.flatMap((id) => TOOLBAR_SECTIONS.filter((item) => item.id === id)).map((item) => (item.id === 'apa' ? { ...item, label: 'Referencias' } : item))
-    : TOOLBAR_SECTIONS;
+  const orderedSections = DOCKED_SECTION_ORDER.flatMap((id) => TOOLBAR_SECTIONS.filter((item) => item.id === id)).map((item) =>
+    item.id === 'apa' ? { ...item, label: 'Referencias' } : item
+  );
   const visibleSections = orderedSections.filter((item) =>
-    item.id === 'tabla' ? inTable : item.id === 'disposicion' ? docked && Boolean(pageLayout && onPageLayoutChange) : item.id === 'apa' ? Boolean(apa) : item.id === 'vista' ? docked && viewCommands.length > 0 : item.id === 'archivo' ? docked && fileCommands.length > 0 : true
+    item.id === 'tabla' ? inTable : item.id === 'disposicion' ? Boolean(pageLayout && onPageLayoutChange) : item.id === 'apa' ? Boolean(apa) : item.id === 'vista' ? viewCommands.length > 0 : item.id === 'archivo' ? docked && fileCommands.length > 0 : true
   );
   const activeSection: ToolbarSection = visibleSections.some((item) => item.id === section) ? section : 'inicio';
   const activeSectionLabel = visibleSections.find((item) => item.id === activeSection)?.label ?? 'Inicio';
@@ -1750,7 +1750,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       : [
           { label: 'Estilo de texto', actions: [actBold, actItalic, actUnderline, actHighlight, actColor] },
           { label: 'Listas', actions: [actBullet, actOrdered, actTasks, actOutdent, actIndent] },
-          { label: 'Alineación', actions: [alignLeft, alignCenter, alignRight, alignJustify] },
+          { label: 'Alineación', actions: [alignLeft, alignCenter, alignRight, alignJustify, actSpacing] },
           { label: 'Más formato', actions: [actStrike, actSubscript, actSuperscript, actCaseAct, actCode] },
           { label: 'Fuente', actions: [actFont, actSize, actClear] },
         ],
@@ -1965,6 +1965,10 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       : apa
       ? [
           {
+            label: 'Tabla de contenido',
+            actions: [{ id: 'toc', label: 'Tabla de contenido', icon: ListTree, run: insertTableOfContents }],
+          },
+          {
             label: 'Normas APA',
             actions: [
               { id: 'apa-format', label: apa.enabled ? 'Formato APA activado' : 'Formato APA', icon: GraduationCap, run: apa.onToggle, isActive: apa.enabled },
@@ -2026,6 +2030,43 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             },
             { label: 'Párrafo', actions: [], paragraphFields: true },
           ]
+        : pageLayout && onPageLayoutChange
+        ? [
+            {
+              label: 'Configurar página',
+              actions: [
+                {
+                  id: 'margins',
+                  label: pageLayout.apa ? 'Márgenes: APA' : `Márgenes: ${MARGIN_PRESETS[pageLayout.margins].label}`,
+                  icon: Scaling,
+                  run: () => toggleMenu('margins'),
+                  isActive: openMenu === 'margins',
+                  menuTrigger: true,
+                },
+                {
+                  id: 'pagesize',
+                  label: `Tamaño: ${PAPER_SIZES[pageLayout.size].label}`,
+                  icon: Columns2,
+                  run: () => toggleMenu('pagesize'),
+                  isActive: openMenu === 'pagesize',
+                  menuTrigger: true,
+                },
+                {
+                  id: 'page-numbers',
+                  label: 'Número de página',
+                  icon: Hash,
+                  run: () => onPageLayoutChange({ pageNumbers: !pageLayout.pageNumbers }),
+                  isActive: pageLayout.pageNumbers,
+                },
+              ],
+            },
+            {
+              label: 'Párrafo',
+              actions: [
+                { id: 'paragraph', label: 'Sangría y espaciado', icon: IndentIncrease, run: () => toggleMenu('paragraph'), isActive: openMenu === 'paragraph', menuTrigger: true },
+              ],
+            },
+          ]
         : [],
     vista: docked
       ? VIEW_GROUPS.map((groupName) => {
@@ -2040,7 +2081,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     archivo: [{ label: 'Archivo', actions: fileCommands }],
   };
   const toolbarGroups = sectionGroups[activeSection];
-  const labeledSection = activeSection === 'vista' || activeSection === 'archivo' || activeSection === 'apa';
+  const labeledSection = activeSection === 'vista' || activeSection === 'archivo' || activeSection === 'apa' || (!docked && activeSection === 'disposicion');
   // PC: los menús de la cinta se abren hacia abajo
   const toolbarMenuClass = docked
     ? TOOLBAR_MENU_CLASS.replace('bottom-[calc(100%+10px)]', 'top-[calc(100%+10px)]').replace('origin-bottom', 'origin-top')
@@ -2614,7 +2655,13 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               </div>
             </div>
           )}
-          {/* Disposición (PC): márgenes y tamaño de la hoja */}
+          {/* Teléfono: Disposición › Sangría y espaciado */}
+          {openMenu === 'paragraph' && (
+            <div ref={menuRef} role="group" aria-label="Sangría y espaciado del párrafo" className={`${toolbarMenuClass} left-0 w-max p-3`}>
+              {paragraphFields}
+            </div>
+          )}
+          {/* Disposición: márgenes y tamaño de la hoja */}
           {(openMenu === 'margins' || openMenu === 'pagesize') && pageLayout && onPageLayoutChange && (
             <div
               ref={menuRef}
@@ -3069,7 +3116,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               onClick={() => toggleMenu('more')}
               aria-haspopup="menu"
               aria-expanded={openMenu === 'more'}
-              aria-label="Más opciones: buscar, vista, compartir y exportar"
+              aria-label="Más opciones: buscar, compartir y exportar"
               title="Más opciones"
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors active:scale-95 ${
                 openMenu === 'more'
@@ -3087,7 +3134,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 {(
                   [
                     { id: 'search', label: 'Buscar y reemplazar', icon: Search, run: () => openSearch('find'), isActive: searchMode !== null },
-                    ...viewCommands.filter((command) => command.id !== 'sheet'),
                     ...fileCommands,
                   ] as EditorCommand[]
                 ).map((command, index) => {

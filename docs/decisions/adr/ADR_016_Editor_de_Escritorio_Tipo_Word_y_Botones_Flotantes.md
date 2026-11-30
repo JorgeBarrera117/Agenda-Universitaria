@@ -119,9 +119,9 @@ El corte del diseño de PC deja de ser 1024 px: es `WIDE_EDITOR_QUERY` (`utils/e
 
 ### 13. Teléfono: una sola barra, abajo
 En el teléfono la cabecera de arriba (`PageHeader`) y la barra de abajo (pestañas, herramientas y contador) se juntan en una sola barra en la zona del pulgar, de dos filas: ~99 px de controles en vez de ~185 px en un teléfono de 393 × 852.
-- **Fila de herramientas:** empieza con el selector de apartado «Inicio ▾» (menú `section`) en lugar de la fila de pestañas. En el teléfono los apartados son Inicio, Insertar, APA y Tabla (esta aparece sola dentro de una tabla).
+- **Fila de herramientas:** empieza con el selector de apartado «Inicio ▾» (menú `section`) en lugar de la fila de pestañas. Los apartados son los de la PC, en su orden y con sus nombres (Inicio, Insertar, Disposición, Referencias, Vista y Tabla, que aparece sola dentro de una tabla); Archivo va en el menú ⋮. En una fila: Disposición tiene márgenes, tamaño, número de página y «Sangría y espaciado» (menú `paragraph` con los mismos campos que la PC); Referencias, la tabla de contenido y las normas APA; Inicio suma el interlineado.
 - **Fila del documento:** volver, el nombre (se toca para abrir `NoteDetailsModal` en modo `edit`) con el estado del guardado debajo, deshacer, rehacer, la vista de hoja (`aria-pressed`) y «⋮ Más». Usa los mismos `ribbonLeading`, `ribbonCenter` y `ribbonTrailing` que la cinta de la PC; `NoteEditor` pasa una versión con botones de 40 px.
-- **Menú ⋮ (`more`):** el contador de palabras, «Buscar y reemplazar» (el panel de búsqueda ahora también existe en el teléfono, sobre la barra), Modo enfoque, Hoja blanca, Compartir, Exportar e Imprimir. Por eso Vista y Archivo ya no son apartados del teléfono.
+- **Menú ⋮ (`more`):** el contador de palabras, «Buscar y reemplazar» (el panel de búsqueda ahora también existe en el teléfono, sobre la barra), Compartir, Exportar e Imprimir. Por eso Archivo no es un apartado del teléfono.
 - **Avisos:** el pie bajo la barra solo aparece si hay un aviso o se procesa una imagen.
 - La vista Normal sigue siendo la de fábrica en el teléfono; la Hoja se recuerda si el usuario la elige.
 

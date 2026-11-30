@@ -35,8 +35,9 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 - **Nuevo:** El nombre del apunte, arriba, se toca para cambiar el nombre, la materia o las etiquetas mientras escribes.
 - **Nuevo:** «Cambiar nombre» en el menú ⋮ de cada apunte, sin abrirlo.
 - **Mejora:** Tabletas: el editor de apuntes usa el diseño de la PC (cinta arriba, barra de estado); en tableta vertical la cinta se compacta para caber.
-- **Mejora:** Teléfono: el editor de apuntes tiene una sola barra, abajo. Volver, el nombre, deshacer, la vista de hoja y el menú ⋮ (buscar, compartir y exportar) van junto a las herramientas, y el apartado se elige en «Inicio ▾»: queda mucho más alto para leer lo que escribes.
+- **Mejora:** Teléfono: el editor de apuntes tiene una sola barra, abajo. Volver, el nombre, deshacer, la vista de hoja y el menú ⋮ (buscar, compartir y exportar) van junto a las herramientas, y el apartado (Inicio, Insertar, Disposición, Referencias y Vista, como en la PC) se elige en «Inicio ▾»: queda mucho más alto para leer lo que escribes.
 - **Nuevo:** Teléfono: buscar y reemplazar dentro del apunte, desde el menú ⋮ del editor.
+- **Nuevo:** Teléfono: Disposición (márgenes, tamaño de hoja, número de página, sangría y espaciado), tabla de contenido en Referencias e interlineado en Inicio.
 - **Mejora:** La exportación a Word conserva el tamaño de hoja, los márgenes, el número de página y la sangría, el espaciado y el interlineado de cada párrafo.
 - **Mejora:** Nombres claros en toda la app: Materia, Docente, Clase, Apunte y Archivo. «Profesores» pasa a «Docentes» y los botones flotantes dicen lo que abren («Nueva clase», «Nueva materia»…).
 - **Mejora:** Botones flotantes: el selector Materias | Docentes y Apuntes | Archivos va en una cápsula con el nombre de la sección elegida, y la columna queda sobre la barra inferior.
