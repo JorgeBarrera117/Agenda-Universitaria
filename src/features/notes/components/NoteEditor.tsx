@@ -10,6 +10,7 @@ import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { RichTextEditor, type EditorCommand } from './RichTextEditor';
 import { NoteBackstage } from './NoteBackstage';
 import { SHEET_PAGE } from '../extensions/Pagination';
+import { PAPER_SIZES, compactPageSetup, resolvePageSetup, samePageSetup } from '../utils/pageSetup';
 import { VoiceNotesSection, VoiceRecorderModal } from './VoiceNotes';
 import { useNoteAudios } from '../hooks/useNoteAudios';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
@@ -19,7 +20,7 @@ import { ContextualToast } from '../../../shared/components/ContextualToast';
 import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
 import { useExitTransition, MOTION_EXIT_MS } from '../../../shared/hooks/useExitTransition';
 import type { Editor } from '@tiptap/react';
-import type { Note, CreateNoteDTO, NoteAudio } from '../types';
+import type { Note, CreateNoteDTO, NoteAudio, NotePageSetup } from '../types';
 import { insertBlockNodeInView } from '../utils/editorInsert';
 import { getEmbeddedAudioIds } from '../utils/voiceNoteEmbeds';
 import { exportNoteToAgnote } from '../services/noteShareService';
@@ -84,6 +85,8 @@ interface NoteSnapshot {
   tags: string[];
   /** Normas APA activadas en este apunte. */
   apa: boolean;
+  /** Tamaño, márgenes y número de página (Disposición). */
+  pageSetup?: NotePageSetup;
 }
 
 /** Normaliza una etiqueta escrita a mano: sin "#", sin espacios extremos y en minúsculas. */
@@ -108,7 +111,6 @@ const NOTE_ZOOM_KEY = 'agenda_note_sheet_zoom';
 const NOTE_PAPER_KEY = 'agenda_note_paper';
 /** Regla sobre la hoja (PC): visible de fábrica, como en Word. */
 const NOTE_RULER_KEY = 'agenda_note_ruler';
-const CM_PX = 96 / 2.54;
 
 function readRuler(): boolean {
   try {
@@ -143,7 +145,7 @@ function isDocumentEmpty(snapshot: NoteSnapshot, editor: Editor | null): boolean
 }
 
 function sameSnapshot(a: NoteSnapshot, b: NoteSnapshot): boolean {
-  return a.title === b.title && a.subjectChoice === b.subjectChoice && a.content === b.content && a.tags.join('|') === b.tags.join('|') && a.apa === b.apa;
+  return a.title === b.title && a.subjectChoice === b.subjectChoice && a.content === b.content && a.tags.join('|') === b.tags.join('|') && a.apa === b.apa && samePageSetup(a.pageSetup, b.pageSetup);
 }
 
 export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, onDiscardEmpty, onCancel, defaultSubjectChoice }) => {
@@ -157,6 +159,9 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   const [tags, setTags] = useState<string[]>(initialData?.tags ?? []);
   // Normas APA (fuente, interlineado, márgenes y sangría) en este apunte
   const [apa, setApa] = useState(initialData?.docFormat === 'apa');
+  // Configuración de página (PC: Disposición e Insertar › Número de página), guardada en el apunte
+  const [pageSetup, setPageSetup] = useState<NotePageSetup | undefined>(initialData?.pageSetup);
+  const page = resolvePageSetup(pageSetup, apa);
   const [tagDraft, setTagDraft] = useState('');
   // Guardados en curso (el autoguardado puede encadenar varios)
   const [pendingSaves, setPendingSaves] = useState(0);
@@ -175,6 +180,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
     content: initialData?.content || '',
     tags: initialData?.tags ?? [],
     apa: initialData?.docFormat === 'apa',
+    pageSetup: initialData?.pageSetup,
   }));
   const [lastSavedTime, setLastSavedTime] = useState<string | null>(null);
   // Modo enfoque: solo el texto (sin materia, etiquetas ni notas de voz sueltas)
@@ -185,6 +191,9 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   // Escala de la hoja A4: 1 si cabe en pantalla; menos en el teléfono (se ve entera, como en Word)
   const sheetWrapperRef = useRef<HTMLDivElement>(null);
   const [sheetZoom, setSheetZoom] = useState(1);
+  // Hojas de la vista Hoja (data-pages de la paginación), para numerarlas en el pie
+  const [sheetPages, setSheetPages] = useState(1);
+  const sheetRef = useRef<HTMLDivElement>(null);
   // PC (≥1024 px): diseño tipo Word. La cinta se acopla bajo la barra de título y abajo queda la
   // barra de estado (contador, vistas y zoom). En el teléfono no cambia nada.
   const isDesktop = useMediaQuery('(min-width: 1024px)');
@@ -231,7 +240,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   const zoomOnePage = () => {
     const top = toolbarHost?.getBoundingClientRect().bottom ?? 0;
     const available = window.innerHeight - top - (showRuler ? 24 : 0) - 36 - 40;
-    changeZoom(clampZoom(available / SHEET_PAGE.heightPx));
+    changeZoom(clampZoom(available / page.heightPx));
   };
   /** «Ancho de página»: la hoja ocupa el ancho disponible (puede pasar del 100 %). */
   const zoomPageWidth = () => {
@@ -239,7 +248,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
     if (!wrapper) return;
     const style = window.getComputedStyle(wrapper);
     const width = wrapper.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-    changeZoom(clampZoom(width / SHEET_PAGE.widthPx));
+    changeZoom(clampZoom(width / page.widthPx));
   };
   const changeZoom = (next: number | null) => {
     setUserZoom(next);
@@ -260,10 +269,19 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
     const wrapper = sheetWrapperRef.current;
     if (!isSheetView || !wrapper) return;
     const observer = new ResizeObserver(([entry]) => {
-      const zoom = Math.min(1, Math.max(0.3, entry.contentRect.width / SHEET_PAGE.widthPx));
+      const zoom = Math.min(1, Math.max(0.3, entry.contentRect.width / page.widthPx));
       setSheetZoom(Math.round(zoom * 1000) / 1000);
     });
     observer.observe(wrapper);
+    return () => observer.disconnect();
+  }, [isSheetView, page.widthPx]);
+  useEffect(() => {
+    const sheet = sheetRef.current;
+    if (!isSheetView || !sheet) return;
+    const read = () => setSheetPages(Math.max(1, Number(sheet.dataset.pages) || 1));
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(sheet, { attributes: true, attributeFilter: ['data-pages'] });
     return () => observer.disconnect();
   }, [isSheetView]);
   // Notas de voz del apunte (necesitan que el apunte exista: uno nuevo se guarda antes de grabar)
@@ -351,7 +369,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   }, [content, editorInstance]);
 
   // La etiqueta a medio escribir no cuenta: se guarda al confirmarla (Enter, coma o al salir del campo)
-  const isDirty = !sameSnapshot({ title, subjectChoice, content, tags, apa }, lastSavedSnapshot);
+  const isDirty = !sameSnapshot({ title, subjectChoice, content, tags, apa, pageSetup }, lastSavedSnapshot);
 
   const { isClosing, runExit } = useExitTransition(MOTION_EXIT_MS.sheet);
 
@@ -360,7 +378,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   // pasar la app a segundo plano y al salir. Así, si Android cierra la app mientras está en
   // segundo plano, no se pierde nada. Los guardados van en cadena (uno tras otro) y el editor
   // lleva el id de la nota, de modo que un apunte nuevo se crea una sola vez.
-  const latestRef = useRef<NoteSnapshot>({ title, subjectChoice, content, tags, apa });
+  const latestRef = useRef<NoteSnapshot>({ title, subjectChoice, content, tags, apa, pageSetup });
   const savedRef = useRef<NoteSnapshot>(lastSavedSnapshot);
   const noteIdRef = useRef<string | undefined>(initialData?.id);
   // ¿El autoguardado creó el apunte en esta edición? (si al salir quedó vacío, se borra)
@@ -370,7 +388,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   const editorRef = useRef<Editor | null>(null);
   const exitingRef = useRef(false);
   useEffect(() => {
-    latestRef.current = { title, subjectChoice, content, tags, apa };
+    latestRef.current = { title, subjectChoice, content, tags, apa, pageSetup };
     onSubmitRef.current = onSubmit;
     editorRef.current = editorInstance;
   });
@@ -400,6 +418,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
           content: snapshot.content,
           tags: snapshot.tags,
           docFormat: snapshot.apa ? ('apa' as const) : undefined,
+          pageSetup: compactPageSetup(snapshot.pageSetup),
         };
         let note: Note;
         try {
@@ -438,7 +457,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
     if (!isDirty) return;
     const timer = window.setTimeout(() => void persist(), AUTOSAVE_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [isDirty, title, subjectChoice, content, tags, apa, persist]);
+  }, [isDirty, title, subjectChoice, content, tags, apa, pageSetup, persist]);
 
   // Al pasar a segundo plano (cambiar de app, apagar la pantalla) o cerrar la ventana: ya mismo
   useEffect(() => {
@@ -602,7 +621,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
       const created = activeNote ? new Date(activeNote.createdAt) : currentDate();
       const dateLabel = created.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
       const meta = [subjectLabel, dateLabel, ...(tags.length > 0 ? [tags.map((tag) => `#${tag}`).join(' ')] : [])].join(' · ');
-      await printNote(noteTitleForFiles(), content, meta, { apa });
+      await printNote(noteTitleForFiles(), content, meta, { apa, pageSize: PAPER_SIZES[page.size].css, marginCm: page.marginCm, pageNumbers: page.pageNumbers });
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'No se pudo imprimir el apunte.');
     } finally {
@@ -812,10 +831,10 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
           aria-hidden="true"
           className="hidden overflow-hidden border-b border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] px-6 py-0.5 lg:flex lg:pl-[calc(var(--note-nav-w,0px)+1.5rem)]"
         >
-          <div className="relative mx-auto h-5 w-[21cm] shrink-0" style={{ zoom: effectiveZoom }}>
+          <div className="relative mx-auto h-5 shrink-0" style={{ zoom: effectiveZoom, width: `${page.widthCm}cm` }}>
             {(() => {
-              const marginCm = (apa ? SHEET_PAGE.apaMarginPx : SHEET_PAGE.marginPx) / CM_PX;
-              const writable = Math.floor(21 - marginCm * 2);
+              const marginCm = page.marginCm;
+              const writable = Math.floor(page.widthCm - marginCm * 2);
               return (
                 <>
                   <div className="absolute inset-y-0" style={{ left: `${marginCm}cm`, right: `${marginCm}cm`, backgroundColor: whitePaper ? '#ffffff' : 'var(--color-md-surface)' }} />
@@ -849,9 +868,18 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
       {/* PC: con el panel de navegación abierto, el lienzo se corre a la derecha (--note-nav-w) */}
       <div ref={sheetWrapperRef} className={isSheetView ? 'flex flex-1 flex-col px-2 pb-28 pt-4 sm:px-6 sm:pt-6 lg:overflow-x-auto lg:pb-16 lg:pl-[calc(var(--note-nav-w,0px)+1.5rem)]' : 'flex flex-1 flex-col lg:pl-[var(--note-nav-w,0px)]'}>
       <div
+        ref={sheetRef}
         style={
           isSheetView
-            ? ({ ...paperStyle, zoom: effectiveZoom, '--sheet-margin': `${apa ? SHEET_PAGE.apaMarginPx : SHEET_PAGE.marginPx}px`, padding: 'var(--sheet-margin)' } as React.CSSProperties)
+            ? ({
+                ...paperStyle,
+                zoom: effectiveZoom,
+                width: `${page.widthPx}px`,
+                '--sheet-margin': `${page.marginPx}px`,
+                '--sheet-width': `${page.widthPx}px`,
+                '--sheet-height': `${page.heightPx}px`,
+                padding: 'var(--sheet-margin)',
+              } as React.CSSProperties)
             : {
                 paddingLeft: 'max(1rem, env(safe-area-inset-left, 0px))',
                 paddingRight: 'max(1rem, env(safe-area-inset-right, 0px))',
@@ -859,10 +887,23 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
         }
         className={
           isSheetView
-            ? `note-sheet mx-auto flex w-[21cm] shrink-0 flex-col ${whitePaper ? 'note-paper-light' : ''}`
+            ? `note-sheet mx-auto flex shrink-0 flex-col ${whitePaper ? 'note-paper-light' : ''}`
             : 'mx-auto flex w-full max-w-3xl flex-1 flex-col pb-28 pt-4 sm:px-6 lg:pb-16'
         }
       >
+        {/* Número de página en el pie de cada hoja (Insertar › Número de página) */}
+        {isSheetView &&
+          page.pageNumbers &&
+          Array.from({ length: sheetPages }, (_, index) => (
+            <span
+              key={index}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 text-center text-xs tabular-nums text-[var(--color-md-on-surface-variant)]"
+              style={{ top: index * (page.heightPx + SHEET_PAGE.gapPx) + page.heightPx - page.marginPx / 2 - 8 }}
+            >
+              {index + 1}
+            </span>
+          ))}
         <label htmlFor="note-title" className="sr-only">
           Título del apunte
         </label>
@@ -978,6 +1019,8 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
             apa={{ enabled: apa, onToggle: () => setApa((on) => !on), cover: { title: noteTitleForFiles(), course: courseLabel } }}
             fileCommands={fileCommands}
             onOpenBackstage={() => setIsBackstageOpen(true)}
+            pageLayout={{ size: page.size, margins: page.margins, pageNumbers: page.pageNumbers, apa }}
+            onPageLayoutChange={(change) => setPageSetup((current) => ({ ...current, ...change }))}
             placeholder="Comienza a redactar tu apunte aquí…"
             statusSlot={
               <span aria-live="off">

@@ -53,6 +53,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
       { kind: 'nuevo', text: 'PC: Insertar tabla eligiendo filas y columnas en una cuadrícula, y «Página en blanco».' },
       { kind: 'nuevo', text: 'PC: Referencias crea una tabla de contenido con los títulos del apunte; las normas APA pasan a esta pestaña.' },
       { kind: 'nuevo', text: 'PC: regla sobre la hoja y zoom de un toque (100 %, una página y ancho de página) en Vista.' },
+      { kind: 'nuevo', text: 'PC: pestaña Disposición con márgenes (normal, estrecho, moderado y ancho), tamaño de hoja (A4 o Carta) y la sangría y el espaciado del párrafo, como en Word.' },
+      { kind: 'nuevo', text: 'PC: número de página en el pie de cada hoja (Insertar › Número de página), también al imprimir.' },
       { kind: 'mejora', text: 'Nombres claros en toda la app: Materia, Docente, Clase, Apunte y Archivo. «Profesores» pasa a «Docentes» y los botones flotantes dicen lo que abren («Nueva clase», «Nueva materia»…).' },
       { kind: 'mejora', text: 'Botones flotantes: el selector Materias | Docentes y Apuntes | Archivos va en una cápsula con el nombre de la sección elegida, y la columna queda sobre la barra inferior.' },
       { kind: 'mejora', text: 'El botón de agregar toma el color de la sección (Materias, Docentes, Apuntes y Archivos), también en la PC.' },

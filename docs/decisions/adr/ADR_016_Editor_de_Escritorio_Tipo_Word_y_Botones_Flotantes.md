@@ -104,6 +104,13 @@ En la PC las pestañas siguen el orden de Word (`DOCKED_SECTION_ORDER`: Archivo,
 - **Vista:** los comandos llegan de `NoteEditor` con su `group` (Vistas, Mostrar, Zoom): regla sobre la hoja (alineada con el mismo relleno y zoom, preferencia `agenda_note_ruler`) y zoom 100 %, una página y ancho de página.
 En el teléfono las pestañas y sus botones no cambian; el rótulo corto solo se usa en la cinta compacta de la PC.
 
+### 10. Disposición y número de página (fase B)
+- **Configuración de página en el apunte:** `Note.pageSetup` (`size`: A4 o Carta; `margins`: normal 2 cm, estrecho 1,27, moderado 2,54, ancho 3,5; `pageNumbers`). Es un campo opcional sin índice: no hace falta una versión nueva de Dexie y los respaldos anteriores se siguen importando. Solo se guarda lo distinto de fábrica (`compactPageSetup`). Con APA los márgenes son siempre 2,54 cm.
+- **Paginación con tamaño variable:** `Pagination` lee `--sheet-width`, `--sheet-height` y `--sheet-margin` de la hoja (antes A4 fijo) y marca `data-pages`, con lo que `NoteEditor` dibuja el número en el pie de cada hoja. La hoja, la regla, el zoom y el fondo de páginas (`::before`) usan esas medidas.
+- **Párrafo:** extensión `ParagraphFormat` (sangría izquierda/derecha en cm y espaciado antes/después en pt, como estilo en línea del bloque), con campos numéricos en Disposición › Párrafo.
+- **Impresión:** `printNote` recibe el tamaño (`@page size`), los márgenes y el número de página (`@bottom-center`; con APA sigue arriba a la derecha).
+- No verificado: que la exportación a Word conserve márgenes, tamaño, sangría y espaciado.
+
 ## Consecuencias
 
 **Positivas**
@@ -119,7 +126,7 @@ En el teléfono las pestañas y sus botones no cambian; el rótulo corto solo se
 - No verificado: que la exportación a Word conserve el interlineado.
 
 ## Siguientes pasos
-- Fase B de la cinta: pestaña Disposición (márgenes, tamaño A4 o Carta, sangría y espaciado del párrafo) y número de página en el pie; tocan la paginación y la impresión.
+- Llevar la configuración de página y el formato del párrafo a la exportación a Word (.docx).
 - Probar en la app de escritorio y en un teléfono real antes de unir la rama a `main`.
 
 ## Relacionado

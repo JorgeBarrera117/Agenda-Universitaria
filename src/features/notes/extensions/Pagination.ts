@@ -27,12 +27,14 @@ export const SHEET_PAGE = {
   apaMarginPx: 2.54 * CM,
   gapPx: 24,
 };
-const STRIDE = SHEET_PAGE.heightPx + SHEET_PAGE.gapPx;
-// Margen de la hoja actual (2 cm, o 2,54 cm con APA): lo fija paginate() a partir de --sheet-margin
+// Hoja actual: alto y margen. Los fija paginate() a partir de --sheet-height y --sheet-margin (el
+// tamaño y los márgenes del apunte, ver utils/pageSetup.ts); de fábrica, A4 con 2 cm.
+let pageHeight = SHEET_PAGE.heightPx;
 let margin = SHEET_PAGE.marginPx;
-const pageContent = () => SHEET_PAGE.heightPx - 2 * margin;
+let STRIDE = pageHeight + SHEET_PAGE.gapPx;
+const pageContent = () => pageHeight - 2 * margin;
 const contentTop = (page: number) => page * STRIDE + margin;
-const contentBottom = (page: number) => page * STRIDE + SHEET_PAGE.heightPx - margin;
+const contentBottom = (page: number) => page * STRIDE + pageHeight - margin;
 const pageOf = (y: number) => Math.max(0, Math.floor(y / STRIDE));
 
 interface SpacerSpec {
@@ -140,8 +142,12 @@ function paginate(view: EditorView): PaginationResult | null {
   const sheetRect = sheet.getBoundingClientRect();
   if (sheetRect.width === 0) return null;
   // La hoja puede verse a escala (zoom) en pantallas angostas: se mide en píxeles de la hoja real
-  const zoom = sheetRect.width / SHEET_PAGE.widthPx;
-  margin = Number.parseFloat(getComputedStyle(sheet).getPropertyValue('--sheet-margin')) || SHEET_PAGE.marginPx;
+  const sheetStyle = getComputedStyle(sheet);
+  const pageWidth = Number.parseFloat(sheetStyle.getPropertyValue('--sheet-width')) || SHEET_PAGE.widthPx;
+  const zoom = sheetRect.width / pageWidth;
+  margin = Number.parseFloat(sheetStyle.getPropertyValue('--sheet-margin')) || SHEET_PAGE.marginPx;
+  pageHeight = Number.parseFloat(sheetStyle.getPropertyValue('--sheet-height')) || SHEET_PAGE.heightPx;
+  STRIDE = pageHeight + SHEET_PAGE.gapPx;
   const toY = (clientY: number) => (clientY - sheetRect.top) / zoom;
 
   // Espaciadores actuales: se descuentan para obtener la posición natural del contenido
@@ -290,9 +296,12 @@ export const Pagination = Extension.create({
             const result = paginate(view);
             if (result) {
               result.sheet.style.minHeight = `${result.pages * STRIDE - SHEET_PAGE.gapPx}px`;
+              // Cuántas hojas hay: NoteEditor dibuja con esto el número de página en el pie
+              result.sheet.dataset.pages = String(result.pages);
               lastSheet = result.sheet;
             } else if (lastSheet) {
               lastSheet.style.minHeight = '';
+              delete lastSheet.dataset.pages;
               lastSheet = null;
             }
             const signature = result ? result.specs.map((spec) => `${spec.pos}:${Math.round(spec.height)}:${spec.inline ? 'i' : 'b'}`).join('|') : '';

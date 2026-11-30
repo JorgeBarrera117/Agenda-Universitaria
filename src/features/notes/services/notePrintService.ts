@@ -80,6 +80,20 @@ ul, ol { margin: 0; }
 
 export interface PrintOptions {
   apa?: boolean;
+  /** Tamaño de @page ('A4' o 'letter') y márgenes en cm del apunte (Disposición). */
+  pageSize?: string;
+  marginCm?: number;
+  /** Número de página abajo al centro (con APA ya va arriba a la derecha). */
+  pageNumbers?: boolean;
+}
+
+/** Tamaño, márgenes y número de página del apunte (va al final: manda sobre los de fábrica). */
+function pageCss(options: PrintOptions): string {
+  if (!options.pageSize && options.marginCm === undefined && !options.pageNumbers) return '';
+  const size = options.pageSize ? `size: ${options.pageSize};` : '';
+  const margin = options.marginCm !== undefined ? `margin: ${options.marginCm}cm;` : '';
+  const numbers = options.pageNumbers && !options.apa ? "@bottom-center { content: counter(page); font: 10pt Arial, sans-serif; color: #5f6368; }" : '';
+  return `\n@page { ${size} ${margin} ${numbers} }`;
 }
 
 /** Documento HTML completo, en claro y A4, listo para imprimir (o guardar como PDF). */
@@ -99,7 +113,7 @@ export function buildPrintHtml(title: string, html: string, meta: string, option
     if (block) element.className = 'math-block';
   });
   const safeTitle = escapeHtml(title.trim() || 'Apunte');
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${safeTitle}</title><style>${PRINT_CSS}${options.apa ? APA_CSS : ''}</style></head><body><h1 class="note-title">${safeTitle}</h1><div class="note-meta">${escapeHtml(meta)}</div>${parsed.body.innerHTML}</body></html>`;
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${safeTitle}</title><style>${PRINT_CSS}${options.apa ? APA_CSS : ''}${pageCss(options)}</style></head><body><h1 class="note-title">${safeTitle}</h1><div class="note-meta">${escapeHtml(meta)}</div>${parsed.body.innerHTML}</body></html>`;
 }
 
 /** Abre el diálogo de impresión del sistema con el apunte. */

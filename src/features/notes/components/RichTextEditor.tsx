@@ -13,6 +13,9 @@ import { Pagination } from '../extensions/Pagination';
 import type { Mark as ProseMirrorMark } from '@tiptap/pm/model';
 import { SearchReplace, getSearchState } from '../extensions/SearchReplace';
 import { LineHeight, LINE_HEIGHTS } from '../extensions/LineHeight';
+import { ParagraphFormat, type ParagraphFormatValues } from '../extensions/ParagraphFormat';
+import { MARGIN_PRESETS, PAPER_SIZES } from '../utils/pageSetup';
+import type { NoteMargins, NotePageSetup, NotePaperSize } from '../types';
 import { BlockMath, InlineMath } from '@tiptap/extension-mathematics';
 import { FormulaModal, type FormulaKind } from './FormulaModal';
 import { HangingIndent } from '../extensions/HangingIndent';
@@ -60,6 +63,8 @@ import {
   UnfoldVertical,
   AArrowUp,
   AArrowDown,
+  Hash,
+  Columns2,
   Paintbrush,
   ListTree,
   FileX2,
@@ -179,6 +184,9 @@ interface RichTextEditorProps {
   fileCommands?: EditorCommand[];
   /** PC: «Archivo» abre una pantalla completa (como la de Word) en vez de una fila de la cinta. */
   onOpenBackstage?: () => void;
+  /** PC: configuración de página del apunte (pestaña Disposición y número de página en Insertar). */
+  pageLayout?: { size: NotePaperSize; margins: NoteMargins; pageNumbers: boolean; apa: boolean };
+  onPageLayoutChange?: (change: NotePageSetup) => void;
   /** Normas APA del apunte: si existe, la barra muestra el apartado «APA». */
   apa?: { enabled: boolean; onToggle: () => void; cover: CoverInfo };
 }
@@ -383,15 +391,16 @@ const FONT_SIZES = [
 const SYMBOLS = ['±', '×', '÷', '≈', '≠', '≤', '≥', '∞', '√', '∑', '∫', '∂', 'π', 'α', 'β', 'γ', 'δ', 'θ', 'λ', 'μ', 'σ', 'Ω', 'Δ', '∇', '→', '←', '↔', '⇒', '⇔', '∈', '∉', '⊂', '∪', '∩', '∀', '∃', '°', '²', '³', '½'];
 
 /** Apartados de la barra, como las pestañas de Word en el teléfono. «Tabla» solo dentro de una tabla. */
-type ToolbarSection = 'inicio' | 'insertar' | 'tabla' | 'apa' | 'vista' | 'archivo';
+type ToolbarSection = 'inicio' | 'insertar' | 'disposicion' | 'tabla' | 'apa' | 'vista' | 'archivo';
 /** PC: el orden de Word (Archivo primero; «APA» se llama Referencias). */
-const DOCKED_SECTION_ORDER: ToolbarSection[] = ['archivo', 'inicio', 'insertar', 'tabla', 'apa', 'vista'];
+const DOCKED_SECTION_ORDER: ToolbarSection[] = ['archivo', 'inicio', 'insertar', 'disposicion', 'apa', 'vista', 'tabla'];
 /** PC: grupos de la pestaña Vista, como en Word. */
 const VIEW_GROUPS = ['Vistas', 'Mostrar', 'Zoom'];
 
 const TOOLBAR_SECTIONS: { id: ToolbarSection; label: string }[] = [
   { id: 'inicio', label: 'Inicio' },
   { id: 'insertar', label: 'Insertar' },
+  { id: 'disposicion', label: 'Disposición' },
   { id: 'tabla', label: 'Tabla' },
   { id: 'vista', label: 'Vista' },
   { id: 'apa', label: 'APA' },
@@ -399,7 +408,7 @@ const TOOLBAR_SECTIONS: { id: ToolbarSection; label: string }[] = [
 ];
 
 /** Menús que salen sobre la barra (uno a la vez). */
-type ToolbarMenuId = 'block' | 'highlight' | 'color' | 'shade' | 'font' | 'size' | 'symbol' | 'case' | 'media' | 'spacing' | 'tablegrid';
+type ToolbarMenuId = 'block' | 'highlight' | 'color' | 'shade' | 'font' | 'size' | 'symbol' | 'case' | 'media' | 'spacing' | 'tablegrid' | 'margins' | 'pagesize';
 
 /** Opciones del botón «+» de fotos y voz (teléfono): mismos nombres que en Insertar. */
 const MEDIA_MENU_ITEMS: readonly { id: 'camera' | 'gallery' | 'voice'; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
@@ -501,6 +510,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   viewCommands = [],
   fileCommands = [],
   onOpenBackstage,
+  pageLayout,
+  onPageLayoutChange,
   apa,
 }) => {
   const [isProcessingImage, setIsProcessingImage] = useState(false);
@@ -589,6 +600,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       SearchReplace,
       // Interlineado de párrafos y títulos
       LineHeight,
+      // Sangría y espaciado del párrafo (Disposición en la PC)
+      ParagraphFormat,
       // Tablas con fila de encabezado; en el teléfono se desplazan de lado si no caben
       // Las celdas son las propias (NoteTableCell/Header): suman el sombreado por nombre de tono
       TableKit.configure({ table: { resizable: false }, tableCell: false, tableHeader: false }),
@@ -1489,7 +1502,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     ? DOCKED_SECTION_ORDER.flatMap((id) => TOOLBAR_SECTIONS.filter((item) => item.id === id)).map((item) => (item.id === 'apa' ? { ...item, label: 'Referencias' } : item))
     : TOOLBAR_SECTIONS;
   const visibleSections = orderedSections.filter((item) =>
-    item.id === 'tabla' ? inTable : item.id === 'apa' ? Boolean(apa) : item.id === 'vista' ? viewCommands.length > 0 : item.id === 'archivo' ? fileCommands.length > 0 : true
+    item.id === 'tabla' ? inTable : item.id === 'disposicion' ? docked && Boolean(pageLayout && onPageLayoutChange) : item.id === 'apa' ? Boolean(apa) : item.id === 'vista' ? viewCommands.length > 0 : item.id === 'archivo' ? fileCommands.length > 0 : true
   );
   const activeSection: ToolbarSection = visibleSections.some((item) => item.id === section) ? section : 'inicio';
   const chooseSection = (next: ToolbarSection) => {
@@ -1705,7 +1718,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   };
 
   // tomar apuntes: lo frecuente queda a la vista sin desplazar la barra
-  const sectionGroups: Record<ToolbarSection, { label: string; actions: ToolbarAction[]; rows?: ToolbarAction[][]; gallery?: boolean }[]> = {
+  const sectionGroups: Record<ToolbarSection, { label: string; actions: ToolbarAction[]; rows?: ToolbarAction[][]; gallery?: boolean; paragraphFields?: boolean }[]> = {
     inicio: docked
       ? [
           // PC: como la cinta de Word: Portapapeles, Fuente, Párrafo, Estilos y Edición
@@ -1803,6 +1816,27 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               [{ id: 'divider', label: 'Línea divisoria', shortLabel: 'Línea', icon: SeparatorHorizontal, labeled: true, run: () => chain().setHorizontalRule().run() }],
             ],
           },
+          ...(pageLayout && onPageLayoutChange
+            ? [
+                {
+                  label: 'Encabezado y pie',
+                  actions: [],
+                  rows: [
+                    [
+                      {
+                        id: 'page-numbers',
+                        label: pageLayout.pageNumbers ? 'Número de página (activado)' : 'Número de página',
+                        shortLabel: 'Número de página',
+                        icon: Hash,
+                        labeled: true,
+                        run: () => onPageLayoutChange({ pageNumbers: !pageLayout.pageNumbers }),
+                        isActive: pageLayout.pageNumbers,
+                      },
+                    ],
+                  ],
+                },
+              ]
+            : []),
           {
             label: 'Símbolos',
             actions: [],
@@ -1954,6 +1988,40 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           },
         ]
       : [],
+    disposicion:
+      docked && pageLayout && onPageLayoutChange
+        ? [
+            {
+              label: 'Configurar página',
+              actions: [],
+              rows: [
+                [
+                  {
+                    id: 'margins',
+                    label: pageLayout.apa ? 'Márgenes (APA: 2,54 cm)' : `Márgenes: ${MARGIN_PRESETS[pageLayout.margins].label}`,
+                    shortLabel: 'Márgenes',
+                    icon: Scaling,
+                    labeled: true,
+                    run: () => openAnchoredMenu('margins', 'Márgenes'),
+                    isActive: openMenu === 'margins',
+                    menuTrigger: true,
+                  },
+                  {
+                    id: 'pagesize',
+                    label: `Tamaño de la hoja: ${PAPER_SIZES[pageLayout.size].label}`,
+                    shortLabel: 'Tamaño',
+                    icon: Columns2,
+                    labeled: true,
+                    run: () => openAnchoredMenu('pagesize', 'Tamaño de la hoja'),
+                    isActive: openMenu === 'pagesize',
+                    menuTrigger: true,
+                  },
+                ],
+              ],
+            },
+            { label: 'Párrafo', actions: [], paragraphFields: true },
+          ]
+        : [],
     vista: docked
       ? VIEW_GROUPS.map((groupName) => {
           const actions: ToolbarAction[] = [
@@ -2030,6 +2098,46 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         Buscar
       </button>
   ) : null;
+  // PC: Disposición › Párrafo: sangría (cm) y espaciado (pt) del bloque donde está el cursor
+  const blockFormat = (editor.isActive('heading') ? editor.getAttributes('heading') : editor.getAttributes('paragraph')) as Partial<ParagraphFormatValues>;
+  const paragraphField = (key: keyof ParagraphFormatValues, label: string, unit: 'cm' | 'pt', step: number, max: number) => {
+    const value = blockFormat[key];
+    return (
+      <label className="flex items-center gap-1.5 text-11px text-[var(--color-md-on-surface-variant)]">
+        <span className="w-16 shrink-0">{label}</span>
+        <input
+          type="number"
+          min={0}
+          max={max}
+          step={step}
+          value={typeof value === 'number' ? value : ''}
+          placeholder={unit === 'pt' ? 'Auto' : '0'}
+          onChange={(event) => {
+            const raw = event.target.value;
+            const next = raw === '' ? null : Math.min(max, Math.max(0, Number(raw)));
+            editor.commands.setParagraphFormat({ [key]: next });
+          }}
+          aria-label={`${label} (${unit})`}
+          className="h-7 w-16 rounded-md border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface)] px-1.5 text-xs tabular-nums text-[var(--color-md-on-surface)] outline-none focus:border-[var(--color-md-primary)] focus:ring-0"
+        />
+        <span className="w-4">{unit}</span>
+      </label>
+    );
+  };
+  const paragraphFields = (
+    <div className="flex items-start gap-4">
+      <div className="flex flex-col gap-0.5">
+        <span className="text-11px font-bold text-[var(--color-md-on-surface)]">Aplicar sangría</span>
+        {paragraphField('indentLeft', 'Izquierda', 'cm', 0.5, 10)}
+        {paragraphField('indentRight', 'Derecha', 'cm', 0.5, 10)}
+      </div>
+      <div className="flex flex-col gap-0.5">
+        <span className="text-11px font-bold text-[var(--color-md-on-surface)]">Espaciado</span>
+        {paragraphField('spaceBefore', 'Antes', 'pt', 6, 72)}
+        {paragraphField('spaceAfter', 'Después', 'pt', 6, 72)}
+      </div>
+    </div>
+  );
   // PC: galería de Estilos (grupo de Inicio, entre Párrafo y Edición)
   const stylesGallery = (
     <div className="flex items-stretch gap-1">
@@ -2497,6 +2605,46 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               </div>
             </div>
           )}
+          {/* Disposición (PC): márgenes y tamaño de la hoja */}
+          {(openMenu === 'margins' || openMenu === 'pagesize') && pageLayout && onPageLayoutChange && (
+            <div
+              ref={menuRef}
+              role="menu"
+              aria-label={openMenu === 'margins' ? 'Márgenes' : 'Tamaño de la hoja'}
+              className={`${toolbarMenuClass} left-0 w-60 p-1.5`}
+              style={docked && comboAnchor !== null ? { left: comboAnchor } : undefined}
+            >
+              {openMenu === 'margins' && pageLayout.apa && (
+                <p className="px-3 pb-1.5 pt-1 text-11px text-[var(--color-md-on-surface-variant)]">Con las normas APA los márgenes son de 2,54 cm.</p>
+              )}
+              {(openMenu === 'margins'
+                ? (Object.keys(MARGIN_PRESETS) as NoteMargins[]).map((id) => ({ id, label: MARGIN_PRESETS[id].label, detail: `${String(MARGIN_PRESETS[id].cm).replace('.', ',')} cm`, current: pageLayout.margins === id }))
+                : (Object.keys(PAPER_SIZES) as NotePaperSize[]).map((id) => ({ id, label: PAPER_SIZES[id].label, detail: PAPER_SIZES[id].detail, current: pageLayout.size === id }))
+              ).map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={option.current}
+                  disabled={openMenu === 'margins' && pageLayout.apa}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    onPageLayoutChange(openMenu === 'margins' ? { margins: option.id as NoteMargins } : { size: option.id as NotePaperSize });
+                    setOpenMenu(null);
+                  }}
+                  className={`flex min-h-[40px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm transition-colors disabled:opacity-40 ${
+                    option.current
+                      ? 'bg-[var(--color-md-primary-container)] font-bold text-[var(--color-md-on-primary-container)]'
+                      : 'text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container)]'
+                  }`}
+                >
+                  <span className="flex-1">{option.label}</span>
+                  <span className="text-xs tabular-nums text-[var(--color-md-on-surface-variant)]">{option.detail}</span>
+                  {option.current && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                </button>
+              ))}
+            </div>
+          )}
           {/* Interlineado (PC) */}
           {openMenu === 'spacing' && (
             <div
@@ -2781,10 +2929,12 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               )}
               {toolbarGroups.map((group, index) => (
                 <React.Fragment key={group.label}>
-                  {index > 0 && <span className={`mx-0.5 w-px shrink-0 bg-[var(--color-md-outline-variant)] ${docked ? (group.rows || group.gallery ? 'h-[72px]' : 'h-10') : 'h-6'}`} aria-hidden="true" />}
+                  {index > 0 && <span className={`mx-0.5 w-px shrink-0 bg-[var(--color-md-outline-variant)] ${docked ? (group.rows || group.gallery || group.paragraphFields ? 'h-[72px]' : 'h-10') : 'h-6'}`} aria-hidden="true" />}
                   <div role="group" aria-label={group.label} className={docked ? 'flex shrink-0 flex-col items-center' : 'flex shrink-0 items-center gap-1.5'}>
                     {group.gallery ? (
                       stylesGallery
+                    ) : group.paragraphFields ? (
+                      paragraphFields
                     ) : group.rows ? (
                       <div className="flex flex-col gap-0.5">
                         {group.rows.map((row, rowIndex) => (
