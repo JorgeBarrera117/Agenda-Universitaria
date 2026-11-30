@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Plus } from 'lucide-react';
 import {
+  FAB_BELOW_RESERVE,
   FAB_BUTTON_SIZE as BUTTON_SIZE,
   FAB_DOCK_EVENT,
   FAB_EDGE_OFFSET as EDGE_OFFSET,
@@ -11,7 +12,6 @@ import {
   fabViewportWidth,
   fabSafeBottom,
   readFabDock,
-  useFabBottomReserve,
   type DockPosition,
 } from './fabLayout';
 
@@ -116,8 +116,8 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
   // Cargar posición inicial guardada en localStorage o usar posición por defecto (inferior derecha)
   // Por defecto: apegado al borde derecho, justo sobre la barra de navegación inferior (~80% de altura)
   const [dock, setDock] = useState<DockPosition>(readFabDock);
-  // Espacio para lo que flota debajo (selector de secciones en el teléfono, ver fabLayout.ts)
-  const bottomReserve = useFabBottomReserve();
+  // Espacio para lo que flota debajo: el mismo en todas las secciones (ver fabLayout.ts)
+  const bottomReserve = FAB_BELOW_RESERVE;
 
   // Estado de arrastre activo y estado de espera de activación segura (previene clics fantasma o por error)
   const [isDragging, setIsDragging] = useState(false);
@@ -313,9 +313,8 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
     const screenMidX = vw / 2;
     const newSide: 'left' | 'right' = btnCenterX < screenMidX ? 'left' : 'right';
 
-    // Se guarda dónde lo soltó el estudiante sin contar el espacio que reservan Materias y Biblioteca:
-    // así en Horario y Agenda el botón vuelve a su altura y solo en esas dos pestañas se acomoda arriba
-    const clampedY = Math.min(Math.max(finalPos.y, SAFE_TOP), fabSafeBottom(vh, vw, 0));
+    // Se guarda dónde lo soltó el estudiante, sin bajar del espacio que queda libre debajo
+    const clampedY = Math.min(Math.max(finalPos.y, SAFE_TOP), fabSafeBottom(vh, vw, bottomReserve));
     const newYRatio = clampedY / vh;
 
     const newDock: DockPosition = {

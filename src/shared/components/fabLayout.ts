@@ -1,8 +1,6 @@
-import { useSyncExternalStore } from 'react';
-
 /**
  * Posición del botón flotante de agregar (DraggableFAB) compartida con lo que flota a su lado:
- * el selector Materias | Profesores y Apuntes | Archivos del teléfono va justo debajo y lo sigue
+ * el selector Materias | Docentes y Apuntes | Archivos del teléfono va justo debajo y lo sigue
  * si el estudiante lo arrastra a la izquierda o más arriba.
  */
 
@@ -44,25 +42,16 @@ export function readFabDock(): DockPosition {
   return DEFAULT_FAB_DOCK;
 }
 
-/* Espacio reservado bajo el botón (lo que flota debajo); el botón no baja de ahí. */
-let bottomReserve = 0;
-const reserveListeners = new Set<() => void>();
-
-export function setFabBottomReserve(px: number): void {
-  if (px === bottomReserve) return;
-  bottomReserve = px;
-  reserveListeners.forEach((listener) => listener());
-}
-
-export function useFabBottomReserve(): number {
-  return useSyncExternalStore(
-    (listener) => {
-      reserveListeners.add(listener);
-      return () => reserveListeners.delete(listener);
-    },
-    () => bottomReserve
-  );
-}
+/** Separación entre el botón de agregar y lo que flota debajo. */
+export const FAB_BELOW_GAP = 12;
+/** Alto del selector de sección (cápsula con dos círculos de 48 px y 4 px de relleno). */
+export const FAB_SWITCHER_HEIGHT = 4 + 48 + 4 + 48 + 4;
+/**
+ * Espacio que el botón de agregar deja siempre libre debajo, haya o no algo flotando ahí. Antes
+ * solo lo reservaban Materias y Biblioteca y el botón cambiaba de altura al cambiar de pestaña:
+ * el pulgar iba al mismo sitio y ya no estaba. Ahora ocupa la misma altura en todas las secciones.
+ */
+export const FAB_BELOW_RESERVE = FAB_SWITCHER_HEIGHT + FAB_BELOW_GAP;
 
 /** Borde inferior más bajo para el botón (y en px desde arriba). */
 export function fabSafeBottom(vh: number, vw: number, reserve: number): number {

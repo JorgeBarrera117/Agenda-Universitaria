@@ -18,17 +18,17 @@ interface FloatingSectionSwitcherProps<T extends string> {
   ariaLabel: string;
 }
 
-const ITEM_SIZE = 48;
-const ITEM_GAP = 12;
-
 /**
- * Selector de sección (Materias | Profesores, Apuntes | Archivos) como botones flotantes justo
- * debajo del botón de agregar, del mismo lado. En el teléfono siempre; en PC al bajar (arriba ya
- * está el selector de la cabecera). Cada área tiene su propio color
- * sólido (sin contorno); la elegida se extiende con su nombre y la otra muestra solo el ícono.
+ * Selector de sección (Materias | Docentes, Apuntes | Archivos) justo debajo del botón de agregar,
+ * del mismo lado. En el teléfono siempre; en PC al bajar (arriba ya está el selector de la cabecera).
+ *
+ * Es una cápsula vertical con dos círculos unidos: se lee como «elige uno» y no se confunde con un
+ * botón de acción suelto (como Compartir en Horario). Cada área conserva su color sólido; la elegida
+ * lleva un aro blanco. Ya no se extiende con su nombre: la cabecera dice dónde estás y así no tapa
+ * los botones de las tarjetas.
  */
 export const FloatingSectionSwitcher = <T extends string>({ value, options, onChange, ariaLabel }: FloatingSectionSwitcherProps<T>) => {
-  const slot = useBelowFabSlot(options.length * ITEM_SIZE + (options.length - 1) * ITEM_GAP);
+  const slot = useBelowFabSlot();
   const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
 
   const handleKeyDown = (event: React.KeyboardEvent, index: number) => {
@@ -44,7 +44,7 @@ export const FloatingSectionSwitcher = <T extends string>({ value, options, onCh
     <div
       role="radiogroup"
       aria-label={ariaLabel}
-      className={`transition-opacity duration-200 md:pointer-events-none md:opacity-0 scrolled:md:pointer-events-auto scrolled:md:opacity-100 fixed z-40 flex flex-col gap-3 ${slot.onRight ? 'right-4 items-end' : 'left-4 items-start'}`}
+      className={`transition-opacity duration-200 md:pointer-events-none md:opacity-0 scrolled:md:pointer-events-auto scrolled:md:opacity-100 fixed z-40 flex flex-col gap-1 rounded-full bg-[var(--color-md-surface-container-highest)] p-1 ${FLOATING_BUTTON_SHADOW} ${slot.onRight ? 'right-4' : 'left-4'}`}
       style={{ top: slot.top }}
     >
       {options.map((option, index) => {
@@ -59,20 +59,16 @@ export const FloatingSectionSwitcher = <T extends string>({ value, options, onCh
             role="radio"
             aria-checked={selected}
             aria-label={option.label}
+            title={option.label}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(option.value)}
             onKeyDown={(e) => handleKeyDown(e, index)}
             style={{ backgroundColor: option.color }}
-            className={`flex h-12 items-center justify-center gap-2 rounded-2xl text-sm font-bold text-white ${FLOATING_BUTTON_SHADOW} transition-[padding,filter] duration-200 ease-out hover:brightness-110 active:scale-95 ${
-              selected ? 'px-4' : 'w-12'
+            className={`flex h-12 w-12 items-center justify-center rounded-full text-white transition-[box-shadow,filter] duration-200 ease-out hover:brightness-110 active:scale-95 ${
+              selected ? 'ring-[3px] ring-inset ring-white' : ''
             }`}
           >
             {option.icon}
-            {selected && (
-              <span className="whitespace-nowrap" aria-hidden="true">
-                {option.label}
-              </span>
-            )}
           </button>
         );
       })}

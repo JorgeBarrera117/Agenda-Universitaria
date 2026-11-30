@@ -27,7 +27,7 @@ interface FloatingMenuButtonProps {
  * opciones grandes y explicadas (como la hoja de color e ícono). En tableta y PC no se muestra.
  */
 export const FloatingMenuButton: React.FC<FloatingMenuButtonProps> = ({ label, sheetTitle, icon, color, items }) => {
-  const slot = useBelowFabSlot(48);
+  const slot = useBelowFabSlot();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
