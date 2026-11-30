@@ -6,6 +6,7 @@ import { PAGE_HEADER_ICON_BUTTON, PageHeader } from '../../../shared/components/
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { RichTextEditor, type EditorCommand } from './RichTextEditor';
+import { NoteBackstage } from './NoteBackstage';
 import { SHEET_PAGE } from '../extensions/Pagination';
 import { VoiceNotesSection, VoiceRecorderModal } from './VoiceNotes';
 import { useNoteAudios } from '../hooks/useNoteAudios';
@@ -165,6 +166,8 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   // barra de estado (contador, vistas y zoom). En el teléfono no cambia nada.
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [toolbarHost, setToolbarHost] = useState<HTMLDivElement | null>(null);
+  // PC: «Archivo» a pantalla completa
+  const [isBackstageOpen, setIsBackstageOpen] = useState(false);
   const [statusHost, setStatusHost] = useState<HTMLDivElement | null>(null);
   // Zoom elegido en la barra de estado (null = ajustar al ancho, como hasta ahora)
   const [userZoom, setUserZoom] = useState<number | null>(readSavedZoom);
@@ -809,6 +812,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
             viewCommands={viewCommands}
             apa={{ enabled: apa, onToggle: () => setApa((on) => !on), cover: { title: noteTitleForFiles(), course: courseLabel } }}
             fileCommands={fileCommands}
+            onOpenBackstage={() => setIsBackstageOpen(true)}
             placeholder="Comienza a redactar tu apunte aquí…"
             statusSlot={
               <span aria-live="off">
@@ -902,6 +906,20 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
             </div>
           )}
         </div>
+      )}
+
+      {isDesktop && isBackstageOpen && (
+        <NoteBackstage
+          onClose={() => setIsBackstageOpen(false)}
+          title={title.trim() || 'Apunte sin título'}
+          subjectLabel={subjectOptions.find((option) => option.value === subjectChoice)?.label ?? PERSONAL_LABEL}
+          createdLabel={(activeNote ? new Date(activeNote.createdAt) : currentDate()).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}
+          savedLabel={saveFailed ? 'No se pudo guardar' : isSubmitting || isDirty ? 'Guardando…' : lastSavedTime ? `Hoy a las ${lastSavedTime}` : 'Al día'}
+          words={stats.words}
+          chars={stats.chars}
+          tags={tags}
+          commands={fileCommands}
+        />
       )}
 
       <VoiceRecorderModal

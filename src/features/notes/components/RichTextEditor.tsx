@@ -57,6 +57,7 @@ import {
   X,
   ChevronUp,
   UnfoldVertical,
+  TextSelect,
   Search,
   PanelLeft,
   Replace,
@@ -164,6 +165,8 @@ interface RichTextEditorProps {
   viewCommands?: EditorCommand[];
   /** Apartado «Archivo» de la barra (compartir, exportar, imprimir…). */
   fileCommands?: EditorCommand[];
+  /** PC: «Archivo» abre una pantalla completa (como la de Word) en vez de una fila de la cinta. */
+  onOpenBackstage?: () => void;
   /** Normas APA del apunte: si existe, la barra muestra el apartado «APA». */
   apa?: { enabled: boolean; onToggle: () => void; cover: CoverInfo };
 }
@@ -467,6 +470,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   statusHost = null,
   viewCommands = [],
   fileCommands = [],
+  onOpenBackstage,
   apa,
 }) => {
   const [isProcessingImage, setIsProcessingImage] = useState(false);
@@ -778,6 +782,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   // PC: panel de navegación (títulos del apunte), recordado en el dispositivo
   const [navOpen, setNavOpen] = useState(readNavOpen);
   const [chromeBottom, setChromeBottom] = useState(0);
+  // PC: menú del clic derecho en el texto (posición en pantalla; con teclado se enfoca el primero)
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; fromKeyboard: boolean } | null>(null);
+  const contextMenuRef = useRef<HTMLDivElement>(null);
   const [keyboardInset, setKeyboardInset] = useState(0);
 
   // PC: Ctrl+F busca y Ctrl+H reemplaza, como en Word (solo con la cinta acoplada)
@@ -819,6 +826,41 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       root.style.removeProperty('--note-nav-w');
     };
   }, [docked, navOpen]);
+
+  // PC: el menú del clic derecho se cierra al tocar fuera, con Escape o al desplazarse
+  useEffect(() => {
+    if (!contextMenu) return;
+    const menu = contextMenuRef.current;
+    if (contextMenu.fromKeyboard) menu?.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')?.focus();
+    const close = () => setContextMenu(null);
+    const onPointerDown = (event: PointerEvent) => {
+      if (!menu?.contains(event.target as Node)) close();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+        editor?.commands.focus();
+        return;
+      }
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      event.preventDefault();
+      const items = Array.from(menu?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)') ?? []);
+      const index = items.indexOf(document.activeElement as HTMLElement);
+      const next = event.key === 'ArrowDown' ? (index + 1) % items.length : (index - 1 + items.length) % items.length;
+      items[next]?.focus();
+    };
+    window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('resize', close);
+    };
+  }, [contextMenu, editor]);
 
   // PC: el panel empieza bajo la barra de título y la cinta
   useEffect(() => {
@@ -1390,6 +1432,11 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   );
   const activeSection: ToolbarSection = visibleSections.some((item) => item.id === section) ? section : 'inicio';
   const chooseSection = (next: ToolbarSection) => {
+    if (next === 'archivo' && docked && onOpenBackstage) {
+      setOpenMenu(null);
+      onOpenBackstage();
+      return;
+    }
     setSection(next);
     setOpenMenu(null);
     formatScroller?.scrollTo({ left: 0 });
@@ -1410,6 +1457,39 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     setSearchMode(mode);
     setSearchOpenCount((count) => count + 1);
   };
+  // ── PC: menú del clic derecho ───────────────────────────────────────────
+  const hasSelection = !editor.state.selection.empty;
+  /** Copiar y cortar usan la selección real del texto: primero se le devuelve el foco. */
+  const clipboardCommand = (command: 'copy' | 'cut') => {
+    editor.view.focus();
+    if (!document.execCommand(command)) showNotice(command === 'copy' ? 'Para copiar, usa Ctrl+C.' : 'Para cortar, usa Ctrl+X.');
+  };
+  const pastePlainText = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) editor.chain().focus().insertContent(text.replace(/\r\n/g, '\n').split('\n').map((line) => ({ type: 'paragraph', content: line ? [{ type: 'text', text: line }] : [] }))).run();
+    } catch {
+      showNotice('Para pegar, usa Ctrl+V.');
+    }
+  };
+  const contextMenuSections: { id: string; label: string; icon: React.ComponentType<{ className?: string }>; run: () => void; disabled?: boolean; shortcut?: string }[][] = [
+    [
+      { id: 'cut', label: 'Cortar', icon: Scissors, run: () => clipboardCommand('cut'), disabled: !hasSelection, shortcut: 'Ctrl+X' },
+      { id: 'copy', label: 'Copiar', icon: Copy, run: () => clipboardCommand('copy'), disabled: !hasSelection, shortcut: 'Ctrl+C' },
+      { id: 'paste', label: 'Pegar como texto', icon: ClipboardPaste, run: () => void pastePlainText(), shortcut: 'Ctrl+V' },
+    ],
+    [
+      { id: 'bold', label: 'Negrita', icon: Bold, run: () => chain().toggleBold().run(), shortcut: 'Ctrl+B' },
+      { id: 'italic', label: 'Cursiva', icon: Italic, run: () => chain().toggleItalic().run(), shortcut: 'Ctrl+I' },
+      { id: 'underline', label: 'Subrayado', icon: Underline, run: () => chain().toggleUnderline().run(), shortcut: 'Ctrl+U' },
+      { id: 'clear', label: 'Borrar formato', icon: RemoveFormatting, run: () => chain().unsetAllMarks().clearNodes().run() },
+    ],
+    [
+      { id: 'search', label: hasSelection ? 'Buscar la selección' : 'Buscar en el apunte', icon: Search, run: () => openSearch('find'), shortcut: 'Ctrl+F' },
+      { id: 'select-all', label: 'Seleccionar todo', icon: TextSelect, run: () => chain().selectAll().run(), shortcut: 'Ctrl+A' },
+    ],
+  ];
+
   const closeSearch = () => {
     setSearchMode(null);
     editor.commands.setSearchQuery('');
@@ -1713,6 +1793,26 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           // Los controles de una nota de voz no deben llevar el cursor (ni el scroll) a otra parte
           if (event.target instanceof Element && event.target.closest('button, input, [data-node-view-wrapper]')) return;
           if (!editor.isFocused) editor.chain().focus().run();
+        }}
+        onContextMenu={(event) => {
+          // Teléfono: menú del sistema. Fotos y notas de voz conservan su propio comportamiento
+          if (!docked) return;
+          if (event.target instanceof Element && event.target.closest('img, [data-node-view-wrapper], input, button')) return;
+          event.preventDefault();
+          const fromKeyboard = event.clientX === 0 && event.clientY === 0;
+          let x = event.clientX;
+          let y = event.clientY;
+          if (fromKeyboard) {
+            // Desde el teclado: junto al cursor del texto
+            try {
+              const caret = editor.view.coordsAtPos(editor.state.selection.head);
+              x = caret.left;
+              y = caret.bottom;
+            } catch {
+              // Sin coordenadas: el menú se coloca arriba a la izquierda del área visible
+            }
+          }
+          setContextMenu({ x, y, fromKeyboard });
         }}
         className={`flex w-full flex-1 cursor-text flex-col ${apa?.enabled ? 'note-apa' : ''}`}
       >
@@ -2476,6 +2576,45 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               </ul>
             )}
           </nav>,
+          document.body
+        )}
+      {docked &&
+        contextMenu &&
+        createPortal(
+          <div
+            ref={contextMenuRef}
+            role="menu"
+            aria-label="Opciones del texto"
+            className="m3-menu-enter fixed z-50 w-60 rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.18)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
+            style={{ left: Math.max(8, Math.min(contextMenu.x, window.innerWidth - 248)), top: Math.max(8, Math.min(contextMenu.y, window.innerHeight - 360)) }}
+          >
+            {contextMenuSections.map((section, sectionIndex) => (
+              <React.Fragment key={sectionIndex}>
+                {sectionIndex > 0 && <div className="my-1 h-px bg-[var(--color-md-outline-variant)]" role="separator" />}
+                {section.map((item) => {
+                  const ItemIcon = item.icon;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="menuitem"
+                      disabled={item.disabled}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        setContextMenu(null);
+                        item.run();
+                      }}
+                      className="flex min-h-[34px] w-full items-center gap-3 rounded-lg px-2.5 text-left text-sm text-[var(--color-md-on-surface)] transition-colors hover:bg-[var(--color-md-surface-container)] focus-visible:bg-[var(--color-md-surface-container)] disabled:opacity-40"
+                    >
+                      <ItemIcon className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
+                      <span className="flex-1">{item.label}</span>
+                      {item.shortcut && <span className="text-11px text-[var(--color-md-on-surface-variant)]">{item.shortcut}</span>}
+                    </button>
+                  );
+                })}
+              </React.Fragment>
+            ))}
+          </div>,
           document.body
         )}
       {statusHost && createPortal(<div className="flex min-w-0 flex-1 items-center gap-3">{statusRow}</div>, statusHost)}
