@@ -597,6 +597,67 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
     saveFailed && !isSubmitting ? 'No se pudo guardar' : isSubmitting || isDirty ? 'Guardando…' : lastSavedTime ? `Guardado · ${lastSavedTime}` : 'Autoguardado activo';
   const noteHeading = title.trim() || (activeNote ? 'Apunte sin título' : 'Nuevo apunte');
 
+  // Materia y etiquetas: en el teléfono van en la hoja; en la PC, en la barra de estado (así la
+  // hoja queda como la de Word y el desplegable no compite con la paginación)
+  const subjectPicker = (
+    <M3Select
+      variant="pill"
+      dense={isDesktop}
+      value={subjectChoice}
+      onChange={(val) => {
+        setSubjectChoice(val);
+        setError(null);
+      }}
+      options={subjectOptions}
+      placeholder="Materia o personal *"
+    />
+  );
+  const tagsEditor = (
+    <div
+      onClick={() => tagInputRef.current?.focus()}
+      className={isDesktop ? 'flex min-w-0 cursor-text items-center gap-1 overflow-hidden' : 'mb-3 flex shrink-0 cursor-text flex-wrap items-center gap-1.5 border-b border-[var(--color-md-outline-variant)] pb-3'}
+    >
+      {tags.map((tag) => (
+        <span
+          key={tag}
+          className="inline-flex items-center gap-0.5 rounded-full bg-[var(--color-md-secondary-container)] py-0.5 pl-2.5 pr-1 text-xs font-semibold text-[var(--color-md-on-secondary-container)]"
+        >
+          #{tag}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setTags(tags.filter((t) => t !== tag));
+            }}
+            aria-label={`Quitar etiqueta ${tag}`}
+            className="flex h-5 w-5 items-center justify-center rounded-full transition-colors duration-150 hover:bg-[var(--color-md-card-bg)]"
+          >
+            <X className="h-3 w-3" aria-hidden="true" />
+          </button>
+        </span>
+      ))}
+      <label htmlFor="note-tag-input" className="sr-only">
+        Añadir etiqueta
+      </label>
+      <input
+        id="note-tag-input"
+        ref={tagInputRef}
+        type="text"
+        value={tagDraft}
+        onChange={(e) => {
+          const value = e.target.value;
+          if (value.includes(',')) commitTags(value);
+          else setTagDraft(value);
+        }}
+        onKeyDown={handleTagKeyDown}
+        onBlur={() => commitTags(tagDraft)}
+        placeholder={tags.length === 0 ? '#Añadir etiqueta' : '#etiqueta'}
+        enterKeyHint="done"
+        className="min-w-[120px] flex-1 border-none bg-transparent p-0 text-xs font-medium text-[var(--color-md-on-surface)] outline-none placeholder:text-[var(--color-md-on-surface-variant)] focus:ring-0"
+      />
+    </div>
+  );
+
   const [createdLabel] = useState(() =>
     (initialData ? new Date(initialData.createdAt) : new Date()).toLocaleDateString('es-ES', {
       day: 'numeric',
@@ -750,66 +811,16 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
         {/* En modo enfoque solo queda el título y el texto */}
         {!isFocusMode && (
         <>
-        <div className="mb-2 flex shrink-0 flex-wrap items-center gap-2">
-          <M3Select
-            variant="pill"
-            value={subjectChoice}
-            onChange={(val) => {
-              setSubjectChoice(val);
-              setError(null);
-            }}
-            options={subjectOptions}
-            placeholder="Materia o personal *"
-          />
+        <div className={isDesktop ? 'mb-3 flex shrink-0 items-center gap-2 border-b border-[var(--color-md-outline-variant)] pb-3' : 'mb-2 flex shrink-0 flex-wrap items-center gap-2'}>
+          {!isDesktop && subjectPicker}
           <span className="text-xs font-medium text-[var(--color-md-on-surface-variant)]">
             {initialData ? `Creado el ${createdLabel}` : `Hoy, ${createdLabel}`}
           </span>
         </div>
 
-        {/* Etiquetas: píldoras editables; Enter o coma para añadir, Retroceso para quitar la última */}
-        <div
-          onClick={() => tagInputRef.current?.focus()}
-          className="mb-3 flex shrink-0 cursor-text flex-wrap items-center gap-1.5 border-b border-[var(--color-md-outline-variant)] pb-3"
-        >
-          {tags.map((tag) => (
-            <span
-              key={tag}
-              className="inline-flex items-center gap-0.5 rounded-full bg-[var(--color-md-secondary-container)] py-0.5 pl-2.5 pr-1 text-xs font-semibold text-[var(--color-md-on-secondary-container)]"
-            >
-              #{tag}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setTags(tags.filter((t) => t !== tag));
-                }}
-                aria-label={`Quitar etiqueta ${tag}`}
-                className="flex h-5 w-5 items-center justify-center rounded-full transition-colors duration-150 hover:bg-[var(--color-md-card-bg)]"
-              >
-                <X className="h-3 w-3" aria-hidden="true" />
-              </button>
-            </span>
-          ))}
-          <label htmlFor="note-tag-input" className="sr-only">
-            Añadir etiqueta
-          </label>
-          <input
-            id="note-tag-input"
-            ref={tagInputRef}
-            type="text"
-            value={tagDraft}
-            onChange={(e) => {
-              const value = e.target.value;
-              if (value.includes(',')) commitTags(value);
-              else setTagDraft(value);
-            }}
-            onKeyDown={handleTagKeyDown}
-            onBlur={() => commitTags(tagDraft)}
-            placeholder={tags.length === 0 ? '#Añadir etiqueta' : '#etiqueta'}
-            enterKeyHint="done"
-            className="min-w-[120px] flex-1 border-none bg-transparent p-0 text-xs font-medium text-[var(--color-md-on-surface)] outline-none placeholder:text-[var(--color-md-on-surface-variant)] focus:ring-0"
-          />
-        </div>
+        {/* Etiquetas: píldoras editables; Enter o coma para añadir, Retroceso para quitar la última.
+            En la PC van en la barra de estado, junto a la materia */}
+        {!isDesktop && tagsEditor}
 
         {/* Notas de voz del apunte (solo aparecen cuando hay alguna) */}
         <VoiceNotesSection
@@ -905,7 +916,11 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
             isClosing ? 'm3-sheet-exit' : 'm3-sheet-enter'
           }`}
         >
-          <div ref={setStatusHost} className="flex min-w-0 flex-1 items-center" />
+          <div ref={setStatusHost} className="flex shrink-0 items-center" />
+          <div className="flex min-w-0 flex-1 items-center gap-2 border-l border-[var(--color-md-outline-variant)] pl-3" role="group" aria-label="Materia y etiquetas del apunte">
+            {subjectPicker}
+            {tagsEditor}
+          </div>
           <div role="radiogroup" aria-label="Vista del apunte" className="flex items-center gap-0.5">
             {(
               [

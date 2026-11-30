@@ -21,6 +21,8 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 - **Nuevo:** PC: «Archivo» a pantalla completa con la información del apunte, exportar, compartir e imprimir.
 - **Nuevo:** La hoja del apunte es blanca, como el papel, también en modo oscuro. Puedes volver al color del tema en Vista › Hoja blanca.
 - **Mejora:** PC: en pantallas grandes el editor ocupa todo el ancho y la cinta se alinea a la izquierda, como en Word.
+- **Mejora:** PC: la materia y las etiquetas del apunte pasan a la barra de estado y dejan la hoja libre.
+- **Corrección:** Las listas desplegables ya no hacen saltar la página al abrirse (por ejemplo, al cambiar la materia de un apunte).
 - **Nuevo:** PC: menú propio al hacer clic derecho sobre el texto (cortar, copiar, pegar, formato y buscar).
 - **Mejora:** Nombres claros en toda la app: Materia, Docente, Clase, Apunte y Archivo. «Profesores» pasa a «Docentes» y los botones flotantes dicen lo que abren («Nueva clase», «Nueva materia»…).
 - **Mejora:** Botones flotantes: el selector Materias | Docentes y Apuntes | Archivos va en una cápsula con el nombre de la sección elegida, y la columna queda sobre la barra inferior.

@@ -45,6 +45,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
       { kind: 'nuevo', text: 'PC: «Archivo» a pantalla completa con la información del apunte, exportar, compartir e imprimir.' },
       { kind: 'nuevo', text: 'La hoja del apunte es blanca, como el papel, también en modo oscuro. Puedes volver al color del tema en Vista › Hoja blanca.' },
       { kind: 'mejora', text: 'PC: en pantallas grandes el editor ocupa todo el ancho y la cinta se alinea a la izquierda, como en Word.' },
+      { kind: 'mejora', text: 'PC: la materia y las etiquetas del apunte pasan a la barra de estado y dejan la hoja libre.' },
+      { kind: 'correccion', text: 'Las listas desplegables ya no hacen saltar la página al abrirse (por ejemplo, al cambiar la materia de un apunte).' },
       { kind: 'nuevo', text: 'PC: menú propio al hacer clic derecho sobre el texto (cortar, copiar, pegar, formato y buscar).' },
       { kind: 'mejora', text: 'Nombres claros en toda la app: Materia, Docente, Clase, Apunte y Archivo. «Profesores» pasa a «Docentes» y los botones flotantes dicen lo que abren («Nueva clase», «Nueva materia»…).' },
       { kind: 'mejora', text: 'Botones flotantes: el selector Materias | Docentes y Apuntes | Archivos va en una cápsula con el nombre de la sección elegida, y la columna queda sobre la barra inferior.' },

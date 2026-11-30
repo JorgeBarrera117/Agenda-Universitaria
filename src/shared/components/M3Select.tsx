@@ -31,6 +31,8 @@ export interface M3SelectProps<T extends string | number = string> {
   menuAlign?: 'left' | 'right';
   /** Solo 'pill': en el teléfono muestra solo el ícono (el valor sigue disponible para lectores de pantalla). */
   compactOnPhone?: boolean;
+  /** Solo 'pill': 28 px de alto, para barras densas (la barra de estado del editor en la PC). */
+  dense?: boolean;
 }
 
 /** Mismo corte que Modal (sm = 640 px): por debajo, la lista se abre como hoja inferior. */
@@ -67,6 +69,7 @@ export const M3Select = <T extends string | number = string>({
   leadingIcon,
   menuAlign = 'left',
   compactOnPhone = false,
+  dense = false,
 }: M3SelectProps<T>) => {
   const [isOpen, setIsOpen] = useState(false);
   const [presentation, setPresentation] = useState<Presentation>('menu');
@@ -105,7 +108,9 @@ export const M3Select = <T extends string | number = string>({
   const openMenu = () => {
     if (disabled) return;
     setPresentation(window.matchMedia(PHONE_QUERY).matches ? 'sheet' : 'menu');
-    setMenuStyle({ visibility: 'hidden' });
+    // Fija y oculta desde el primer dibujo: si naciera en el flujo (al final de <body>), mostrar la
+    // opción activa con scrollIntoView desplazaría la página entera hasta el final
+    setMenuStyle({ position: 'fixed', top: 0, left: 0, visibility: 'hidden' });
     setActiveIndex(selectedIndex >= 0 && !options[selectedIndex].disabled ? selectedIndex : enabledIndex(-1, 1));
     setIsOpen(true);
   };
@@ -381,7 +386,7 @@ export const M3Select = <T extends string | number = string>({
         aria-required={required || undefined}
         aria-invalid={error ? true : undefined}
         className={`flex w-full cursor-pointer select-none items-center justify-between border text-left transition-all ${
-          isPill ? 'h-10 gap-2 rounded-full px-3.5 text-xs font-bold shadow-2xs sm:h-11' : 'gap-2.5 rounded-2xl px-3.5 py-2.5'
+          isPill ? (dense ? 'h-7 gap-1.5 rounded-full px-2.5 text-xs font-bold' : 'h-10 gap-2 rounded-full px-3.5 text-xs font-bold shadow-2xs sm:h-11') : 'gap-2.5 rounded-2xl px-3.5 py-2.5'
         } ${
           isOpen
             ? 'border-[var(--color-md-primary)] bg-[var(--color-md-card-bg)] shadow-xs ring-2 ring-[var(--color-md-primary)]/20'
