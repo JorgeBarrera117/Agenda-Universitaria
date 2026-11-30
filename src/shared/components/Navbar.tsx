@@ -4,7 +4,7 @@ import {
   Clock,
   BookOpen,
   Library,
-  Timer,
+  Brain,
   Wifi,
   WifiOff,
   Settings,
@@ -117,7 +117,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'agenda', label: 'Agenda', icon: CalendarCheck },
     { id: 'courses', label: 'Materias', icon: BookOpen },
     { id: 'library', label: 'Biblioteca', icon: Library },
-    { id: 'study', label: 'Estudio', icon: Timer },
+    { id: 'study', label: 'Estudio', icon: Brain },
   ];
   const activeNavTab = NAV_TAB_OF[activeTab];
 

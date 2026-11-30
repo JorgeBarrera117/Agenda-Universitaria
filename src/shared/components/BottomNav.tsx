@@ -1,5 +1,5 @@
 import React from 'react';
-import { CalendarCheck, Clock, BookOpen, Library, Timer } from 'lucide-react';
+import { CalendarCheck, Clock, BookOpen, Library, Brain } from 'lucide-react';
 import type { TabType } from './Navbar';
 import { NAV_TAB_OF, navTabAccessibleName, type NavTabId } from '../navigation/sections';
 
@@ -25,7 +25,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     { id: 'agenda', label: 'Agenda', icon: CalendarCheck },
     { id: 'courses', label: 'Materias', icon: BookOpen },
     { id: 'library', label: 'Biblioteca', icon: Library },
-    { id: 'study', label: 'Estudio', icon: Timer },
+    { id: 'study', label: 'Estudio', icon: Brain },
   ];
   const activeNavTab = NAV_TAB_OF[activeTab];
 
