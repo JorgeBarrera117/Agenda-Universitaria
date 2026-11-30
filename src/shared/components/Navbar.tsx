@@ -265,7 +265,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               aria-label="Abrir Ajustes"
               className="flex items-center justify-center gap-2 w-10 h-10 lg:w-auto lg:px-5 lg:h-11 xl:h-12 rounded-full bg-[var(--color-md-surface-container-high)] hover:bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-surface)] transition-all duration-200 active:scale-95 cursor-pointer shadow-2xs group"
             >
-              <div className="w-5 h-5 flex items-center justify-center text-[var(--color-md-primary)] group-hover:rotate-90 transition-transform duration-300">
+              <div className="w-5 h-5 flex items-center justify-center text-[var(--color-md-on-surface-variant)] group-hover:rotate-90 transition-transform duration-300">
                 <Settings className="w-4 h-4 lg:w-5 lg:h-5" />
               </div>
               <span className="text-xs lg:text-sm font-bold hidden lg:inline">
