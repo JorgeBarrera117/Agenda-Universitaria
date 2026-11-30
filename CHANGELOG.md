@@ -24,6 +24,11 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 - **Mejora:** PC: la materia y las etiquetas del apunte pasan a la barra de estado y dejan la hoja libre.
 - **Corrección:** Las listas desplegables ya no hacen saltar la página al abrirse (por ejemplo, al cambiar la materia de un apunte).
 - **Nuevo:** PC: menú propio al hacer clic derecho sobre el texto (cortar, copiar, pegar, formato y buscar).
+- **Nuevo:** PC: la cinta se ordena como Word (Archivo, Inicio, Insertar, Referencias y Vista) y sus grupos llevan nombre.
+- **Nuevo:** PC: Inicio suma Portapapeles (pegar, cortar, copiar y copiar formato con la brocha), agrandar y achicar la fuente, mostrar las marcas de párrafo (¶) y el grupo Edición.
+- **Nuevo:** PC: Insertar tabla eligiendo filas y columnas en una cuadrícula, y «Página en blanco».
+- **Nuevo:** PC: Referencias crea una tabla de contenido con los títulos del apunte; las normas APA pasan a esta pestaña.
+- **Nuevo:** PC: regla sobre la hoja y zoom de un toque (100 %, una página y ancho de página) en Vista.
 - **Mejora:** Nombres claros en toda la app: Materia, Docente, Clase, Apunte y Archivo. «Profesores» pasa a «Docentes» y los botones flotantes dicen lo que abren («Nueva clase», «Nueva materia»…).
 - **Mejora:** Botones flotantes: el selector Materias | Docentes y Apuntes | Archivos va en una cápsula con el nombre de la sección elegida, y la columna queda sobre la barra inferior.
 - **Mejora:** El botón de agregar toma el color de la sección (Materias, Docentes, Apuntes y Archivos), también en la PC.

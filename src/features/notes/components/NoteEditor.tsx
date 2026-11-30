@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Undo2, Redo2, X, Loader2, AlertTriangle, Share2, FileText, FileDown, FileCode2, Printer, Maximize2, Minimize2, AlignLeft, ZoomIn, ZoomOut, ArrowLeft, StickyNote } from 'lucide-react';
+import { Undo2, Redo2, X, Loader2, AlertTriangle, Share2, FileText, FileDown, FileCode2, Printer, Maximize2, Minimize2, AlignLeft, ZoomIn, ZoomOut, ArrowLeft, StickyNote, Ruler, File as FileIcon, MoveHorizontal } from 'lucide-react';
 import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { lightPaperVariables } from '../../../shared/utils/theme';
@@ -106,6 +106,17 @@ const ZOOM_STEPS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2] as co
 const NOTE_ZOOM_KEY = 'agenda_note_sheet_zoom';
 /** Color de la hoja: 'white' (papel, de fábrica) o 'theme' (el color del tema). */
 const NOTE_PAPER_KEY = 'agenda_note_paper';
+/** Regla sobre la hoja (PC): visible de fábrica, como en Word. */
+const NOTE_RULER_KEY = 'agenda_note_ruler';
+const CM_PX = 96 / 2.54;
+
+function readRuler(): boolean {
+  try {
+    return localStorage.getItem(NOTE_RULER_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
 
 function readWhitePaper(): boolean {
   try {
@@ -202,6 +213,34 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   // Zoom elegido en la barra de estado (null = ajustar al ancho, como hasta ahora)
   const [userZoom, setUserZoom] = useState<number | null>(readSavedZoom);
   const effectiveZoom = isDesktop && userZoom !== null ? userZoom : sheetZoom;
+  // Regla sobre la hoja (PC, vista Hoja)
+  const [showRuler, setShowRuler] = useState<boolean>(readRuler);
+  const toggleRuler = () => {
+    setShowRuler((on) => {
+      const next = !on;
+      try {
+        localStorage.setItem(NOTE_RULER_KEY, next ? 'on' : 'off');
+      } catch {
+        // Sin almacenamiento: dura lo que dure la sesión
+      }
+      return next;
+    });
+  };
+  const clampZoom = (value: number) => Math.round(Math.min(2, Math.max(0.3, value)) * 100) / 100;
+  /** «Una página»: la hoja entera cabe en el alto disponible (bajo la cinta y la regla, sobre la barra de estado). */
+  const zoomOnePage = () => {
+    const top = toolbarHost?.getBoundingClientRect().bottom ?? 0;
+    const available = window.innerHeight - top - (showRuler ? 24 : 0) - 36 - 40;
+    changeZoom(clampZoom(available / SHEET_PAGE.heightPx));
+  };
+  /** «Ancho de página»: la hoja ocupa el ancho disponible (puede pasar del 100 %). */
+  const zoomPageWidth = () => {
+    const wrapper = sheetWrapperRef.current;
+    if (!wrapper) return;
+    const style = window.getComputedStyle(wrapper);
+    const width = wrapper.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    changeZoom(clampZoom(width / SHEET_PAGE.widthPx));
+  };
   const changeZoom = (next: number | null) => {
     setUserZoom(next);
     try {
@@ -577,9 +616,20 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   const courseLabel = currentSubject ? [currentSubject.code, currentSubject.name].filter(Boolean).join(' ') : '';
 
   const viewCommands: EditorCommand[] = [
-    { id: 'sheet', label: 'Vista de hoja', icon: FileText, run: toggleSheetView, isActive: isSheetView },
-    { id: 'focus', label: 'Modo enfoque', icon: isFocusMode ? Minimize2 : Maximize2, run: toggleFocusMode, isActive: isFocusMode },
-    { id: 'paper', label: 'Hoja blanca', icon: StickyNote, run: toggleWhitePaper, isActive: whitePaper },
+    { id: 'sheet', label: 'Vista de hoja', shortLabel: 'Hoja', icon: FileText, run: toggleSheetView, isActive: isSheetView, group: 'Vistas' },
+    { id: 'focus', label: 'Modo enfoque', shortLabel: 'Enfoque', icon: isFocusMode ? Minimize2 : Maximize2, run: toggleFocusMode, isActive: isFocusMode, group: 'Vistas' },
+    // PC: la regla y el zoom, como en Word (en el teléfono la hoja ya se ajusta al ancho)
+    ...(isDesktop
+      ? [{ id: 'ruler', label: 'Regla', icon: Ruler, run: toggleRuler, isActive: showRuler, disabled: !isSheetView, group: 'Mostrar' }]
+      : []),
+    { id: 'paper', label: 'Hoja blanca', icon: StickyNote, run: toggleWhitePaper, isActive: whitePaper, group: 'Mostrar' },
+    ...(isDesktop
+      ? [
+          { id: 'zoom-100', label: 'Zoom al 100 %', shortLabel: '100 %', icon: ZoomIn, run: () => changeZoom(1), disabled: !isSheetView, group: 'Zoom' },
+          { id: 'zoom-page', label: 'Una página entera a la vista', shortLabel: 'Una página', icon: FileIcon, run: zoomOnePage, disabled: !isSheetView, group: 'Zoom' },
+          { id: 'zoom-width', label: 'Ancho de página', icon: MoveHorizontal, run: zoomPageWidth, disabled: !isSheetView, group: 'Zoom' },
+        ]
+      : []),
   ];
   const fileCommands: EditorCommand[] = [
     { id: 'share', label: 'Compartir', icon: Share2, run: () => void handleShare(), disabled: isSharing },
@@ -757,6 +807,37 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
       />
       {/* PC: aquí se acopla la cinta del editor */}
       <div ref={setToolbarHost} className="hidden lg:block" />
+      {isDesktop && isSheetView && showRuler && !isFocusMode && (
+        <div
+          aria-hidden="true"
+          className="hidden overflow-hidden border-b border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] px-6 py-0.5 lg:flex lg:pl-[calc(var(--note-nav-w,0px)+1.5rem)]"
+        >
+          <div className="relative mx-auto h-5 w-[21cm] shrink-0" style={{ zoom: effectiveZoom }}>
+            {(() => {
+              const marginCm = (apa ? SHEET_PAGE.apaMarginPx : SHEET_PAGE.marginPx) / CM_PX;
+              const writable = Math.floor(21 - marginCm * 2);
+              return (
+                <>
+                  <div className="absolute inset-y-0" style={{ left: `${marginCm}cm`, right: `${marginCm}cm`, backgroundColor: whitePaper ? '#ffffff' : 'var(--color-md-surface)' }} />
+                  <div
+                    className="absolute inset-x-0 bottom-0 h-1.5"
+                    style={{ backgroundImage: 'repeating-linear-gradient(to right, var(--color-md-outline) 0 1px, transparent 1px 0.25cm)' }}
+                  />
+                  {Array.from({ length: writable }, (_, index) => index + 1).map((cm) => (
+                    <span
+                      key={cm}
+                      className="absolute top-0 -translate-x-1/2 text-11px leading-none text-[var(--color-md-on-surface-variant)]"
+                      style={{ left: `${marginCm + cm}cm` }}
+                    >
+                      {cm}
+                    </span>
+                  ))}
+                </>
+              );
+            })()}
+          </div>
+        </div>
+      )}
       </div>
 
       <ContextualToast message={error} variant="error" bottomOffset="nav" onClose={() => setError(null)} />

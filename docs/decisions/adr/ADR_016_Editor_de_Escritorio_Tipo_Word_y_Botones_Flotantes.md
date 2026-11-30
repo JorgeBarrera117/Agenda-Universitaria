@@ -96,6 +96,14 @@ párrafo como Word); los comandos propios se llaman `setBlockLineHeight` para no
 Materia, Docente, Clase, Apunte y Archivo en toda la interfaz; la subsección «Profesores» pasa a
 «Docentes». Sin extensiones de archivo en botones.
 
+### 9. Cinta como la de Word (fase A)
+En la PC las pestañas siguen el orden de Word (`DOCKED_SECTION_ORDER`: Archivo, Inicio, Insertar, Tabla, Referencias, Vista; la pestaña «APA» se llama Referencias) y cada una tiene sus grupos:
+- **Inicio:** Portapapeles (pegar como texto, cortar, copiar y «Copiar formato», que guarda las marcas de la selección y las aplica al soltar el ratón sobre el texto elegido), Fuente (con agrandar y achicar), Párrafo (con «mostrar marcas», un `::after` con ¶ solo a la vista), Estilos y Edición.
+- **Insertar:** Páginas (portada, página en blanco, salto), Tablas (cuadrícula de filas × columnas), Ilustraciones, Vínculos, Texto y Símbolos, con botones rotulados (`labeled`, `shortLabel`).
+- **Referencias:** tabla de contenido estática hecha con los títulos (lista anidada por nivel) y las herramientas APA.
+- **Vista:** los comandos llegan de `NoteEditor` con su `group` (Vistas, Mostrar, Zoom): regla sobre la hoja (alineada con el mismo relleno y zoom, preferencia `agenda_note_ruler`) y zoom 100 %, una página y ancho de página.
+En el teléfono las pestañas y sus botones no cambian; el rótulo corto solo se usa en la cinta compacta de la PC.
+
 ## Consecuencias
 
 **Positivas**
@@ -111,7 +119,7 @@ Materia, Docente, Clase, Apunte y Archivo en toda la interfaz; la subsección «
 - No verificado: que la exportación a Word conserve el interlineado.
 
 ## Siguientes pasos
-- Regla horizontal con márgenes (la de menor prioridad de la lista de Word).
+- Fase B de la cinta: pestaña Disposición (márgenes, tamaño A4 o Carta, sangría y espaciado del párrafo) y número de página en el pie; tocan la paginación y la impresión.
 - Probar en la app de escritorio y en un teléfono real antes de unir la rama a `main`.
 
 ## Relacionado

@@ -10,6 +10,7 @@ import { Subscript as SubscriptMark } from '@tiptap/extension-subscript';
 import { Superscript as SuperscriptMark } from '@tiptap/extension-superscript';
 import { PageBreak } from '../extensions/PageBreak';
 import { Pagination } from '../extensions/Pagination';
+import type { Mark as ProseMirrorMark } from '@tiptap/pm/model';
 import { SearchReplace, getSearchState } from '../extensions/SearchReplace';
 import { LineHeight, LINE_HEIGHTS } from '../extensions/LineHeight';
 import { BlockMath, InlineMath } from '@tiptap/extension-mathematics';
@@ -57,6 +58,11 @@ import {
   X,
   ChevronUp,
   UnfoldVertical,
+  AArrowUp,
+  AArrowDown,
+  Paintbrush,
+  ListTree,
+  FileX2,
   TextSelect,
   Search,
   PanelLeft,
@@ -181,6 +187,10 @@ interface RichTextEditorProps {
 export interface EditorCommand {
   id: string;
   label: string;
+  /** PC: texto del botón rotulado (el `label` sigue siendo el nombre accesible y la ayuda). */
+  shortLabel?: string;
+  /** PC: grupo de la cinta en el que va (Vista: «Vistas», «Mostrar» o «Zoom»). */
+  group?: string;
   icon: React.ComponentType<{ className?: string }>;
   run: () => void;
   isActive?: boolean;
@@ -190,6 +200,10 @@ export interface EditorCommand {
 interface ToolbarAction {
   id: string;
   label: string;
+  /** PC: texto del botón cuando va rotulado (`labeled`). */
+  shortLabel?: string;
+  /** PC: botón con ícono y texto, como los de Insertar en Word. */
+  labeled?: boolean;
   icon: React.ComponentType<{ className?: string }>;
   run: () => void;
   isActive?: boolean;
@@ -270,8 +284,9 @@ type ToolbarButtonProps = Omit<ToolbarAction, 'id' | 'run'> & {
   compact?: boolean;
 };
 
-const ToolbarButton: React.FC<ToolbarButtonProps> = ({ label, icon: Icon, onClick, isActive, disabled, tonal = false, indicatorColor, indicatorHex, menuTrigger, showLabel = false, compact = false }) => {
+const ToolbarButton: React.FC<ToolbarButtonProps> = ({ label, shortLabel, labeled = false, icon: Icon, onClick, isActive, disabled, tonal = false, indicatorColor, indicatorHex, menuTrigger, showLabel: showLabelProp = false, compact = false }) => {
   const isToggle = isActive !== undefined;
+  const showLabel = showLabelProp || labeled;
   return (
     <button
       type="button"
@@ -294,7 +309,8 @@ const ToolbarButton: React.FC<ToolbarButtonProps> = ({ label, icon: Icon, onClic
       }`}
     >
       <Icon className={compact ? 'h-4 w-4' : 'h-[18px] w-[18px]'} aria-hidden="true" />
-      {showLabel && <span className="whitespace-nowrap">{label}</span>}
+      {/* El rótulo corto es para la cinta compacta de la PC; en el teléfono se lee el nombre completo */}
+      {showLabel && <span className="whitespace-nowrap">{compact && shortLabel ? shortLabel : label}</span>}
       {indicatorColor && (
         <span
           data-color={indicatorColor}
@@ -368,6 +384,11 @@ const SYMBOLS = ['±', '×', '÷', '≈', '≠', '≤', '≥', '∞', '√', '�
 
 /** Apartados de la barra, como las pestañas de Word en el teléfono. «Tabla» solo dentro de una tabla. */
 type ToolbarSection = 'inicio' | 'insertar' | 'tabla' | 'apa' | 'vista' | 'archivo';
+/** PC: el orden de Word (Archivo primero; «APA» se llama Referencias). */
+const DOCKED_SECTION_ORDER: ToolbarSection[] = ['archivo', 'inicio', 'insertar', 'tabla', 'apa', 'vista'];
+/** PC: grupos de la pestaña Vista, como en Word. */
+const VIEW_GROUPS = ['Vistas', 'Mostrar', 'Zoom'];
+
 const TOOLBAR_SECTIONS: { id: ToolbarSection; label: string }[] = [
   { id: 'inicio', label: 'Inicio' },
   { id: 'insertar', label: 'Insertar' },
@@ -378,7 +399,7 @@ const TOOLBAR_SECTIONS: { id: ToolbarSection; label: string }[] = [
 ];
 
 /** Menús que salen sobre la barra (uno a la vez). */
-type ToolbarMenuId = 'block' | 'highlight' | 'color' | 'shade' | 'font' | 'size' | 'symbol' | 'case' | 'media' | 'spacing';
+type ToolbarMenuId = 'block' | 'highlight' | 'color' | 'shade' | 'font' | 'size' | 'symbol' | 'case' | 'media' | 'spacing' | 'tablegrid';
 
 /** Opciones del botón «+» de fotos y voz (teléfono): mismos nombres que en Insertar. */
 const MEDIA_MENU_ITEMS: readonly { id: 'camera' | 'gallery' | 'voice'; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
@@ -791,6 +812,12 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   // PC: panel de navegación (títulos del apunte), recordado en el dispositivo
   const [navOpen, setNavOpen] = useState(readNavOpen);
   const [chromeBottom, setChromeBottom] = useState(0);
+  // PC: «Copiar formato» (la brocha de Word): marcas copiadas hasta que se elige el texto de destino
+  const [painterMarks, setPainterMarks] = useState<readonly ProseMirrorMark[] | null>(null);
+  // PC: mostrar las marcas de párrafo (¶), solo a la vista
+  const [showMarks, setShowMarks] = useState(false);
+  // PC: tamaño elegido en la cuadrícula de «Insertar tabla»
+  const [tableGridHover, setTableGridHover] = useState({ rows: 0, cols: 0 });
   // PC: menú del clic derecho en el texto (posición en pantalla; con teclado se enfoca el primero)
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; fromKeyboard: boolean } | null>(null);
   const contextMenuRef = useRef<HTMLDivElement>(null);
@@ -870,6 +897,28 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       window.removeEventListener('resize', close);
     };
   }, [contextMenu, editor]);
+
+  // PC: «Copiar formato» se aplica al soltar el ratón sobre el texto elegido (y se desactiva)
+  useEffect(() => {
+    if (!editor || !painterMarks) return;
+    const dom = editor.view.dom;
+    const apply = () => {
+      window.setTimeout(() => {
+        const { from, to, empty } = editor.state.selection;
+        if (empty) return;
+        const tr = editor.state.tr;
+        // Se cambia el formato, no los enlaces
+        Object.values(editor.schema.marks).forEach((type) => {
+          if (type.name !== 'link') tr.removeMark(from, to, type);
+        });
+        painterMarks.forEach((mark) => tr.addMark(from, to, mark));
+        editor.view.dispatch(tr);
+        setPainterMarks(null);
+      }, 0);
+    };
+    dom.addEventListener('mouseup', apply);
+    return () => dom.removeEventListener('mouseup', apply);
+  }, [editor, painterMarks]);
 
   // PC: el panel empieza bajo la barra de título y la cinta
   useEffect(() => {
@@ -1436,7 +1485,10 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     if (inTable) setSection('tabla');
     else if (section === 'tabla') setSection('inicio');
   }
-  const visibleSections = TOOLBAR_SECTIONS.filter((item) =>
+  const orderedSections = docked
+    ? DOCKED_SECTION_ORDER.flatMap((id) => TOOLBAR_SECTIONS.filter((item) => item.id === id)).map((item) => (item.id === 'apa' ? { ...item, label: 'Referencias' } : item))
+    : TOOLBAR_SECTIONS;
+  const visibleSections = orderedSections.filter((item) =>
     item.id === 'tabla' ? inTable : item.id === 'apa' ? Boolean(apa) : item.id === 'vista' ? viewCommands.length > 0 : item.id === 'archivo' ? fileCommands.length > 0 : true
   );
   const activeSection: ToolbarSection = visibleSections.some((item) => item.id === section) ? section : 'inicio';
@@ -1541,6 +1593,67 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   });
 
   // Cada apartado con sus grupos (separados por una línea fina), de lo más usado a lo menos usado al
+  // ── PC: acciones nuevas de la cinta tipo Word ────────────────────────────
+  const sizeIndex = FONT_SIZES.findIndex((option) => option.id === activeSize.id);
+  const applySizeAt = (index: number) => {
+    const option = FONT_SIZES[Math.min(Math.max(index, 0), FONT_SIZES.length - 1)];
+    if (option.value) chain().setFontSize(option.value).run();
+    else chain().unsetFontSize().run();
+  };
+  const noSelection = editor.state.selection.empty;
+  const actPaste: ToolbarAction = { id: 'paste', label: 'Pegar como texto (Ctrl+V pega con formato)', icon: ClipboardPaste, run: () => void pastePlainText() };
+  const actCut: ToolbarAction = { id: 'cut', label: 'Cortar (Ctrl+X)', icon: Scissors, run: () => clipboardCommand('cut'), disabled: noSelection };
+  const actCopy: ToolbarAction = { id: 'copy', label: 'Copiar (Ctrl+C)', icon: Copy, run: () => clipboardCommand('copy'), disabled: noSelection };
+  const actPainter: ToolbarAction = {
+    id: 'painter',
+    label: painterMarks ? 'Copiar formato: selecciona el texto al que quieres darle este formato' : 'Copiar formato',
+    icon: Paintbrush,
+    run: () => setPainterMarks((current) => (current ? null : editor.state.selection.$from.marks().filter((mark) => mark.type.name !== 'link'))),
+    isActive: painterMarks !== null,
+  };
+  const actGrow: ToolbarAction = { id: 'grow', label: 'Agrandar fuente', icon: AArrowUp, run: () => applySizeAt(sizeIndex + 1), disabled: sizeIndex >= FONT_SIZES.length - 1 };
+  const actShrink: ToolbarAction = { id: 'shrink', label: 'Achicar fuente', icon: AArrowDown, run: () => applySizeAt(sizeIndex - 1), disabled: sizeIndex <= 0 };
+  const actMarks: ToolbarAction = { id: 'marks', label: 'Mostrar marcas de párrafo (¶)', icon: Pilcrow, run: () => setShowMarks((on) => !on), isActive: showMarks };
+  const actFind: ToolbarAction = { id: 'find', label: 'Buscar (Ctrl+F)', icon: Search, run: () => openSearch('find') };
+  const actReplace: ToolbarAction = { id: 'replace', label: 'Reemplazar (Ctrl+H)', icon: Replace, run: () => openSearch('replace') };
+  const actSelectAll: ToolbarAction = { id: 'select-all', label: 'Seleccionar todo (Ctrl+A)', icon: TextSelect, run: () => chain().selectAll().run() };
+  /** Tabla de contenido con los títulos del apunte (lista anidada por nivel), donde está el cursor. */
+  const insertTableOfContents = () => {
+    const found: { level: number; text: string }[] = [];
+    editor.state.doc.descendants((node) => {
+      if (node.type.name === 'heading') {
+        const text = node.textContent.trim();
+        if (text) found.push({ level: Number(node.attrs.level) || 1, text });
+        return false;
+      }
+      return node.isBlock && !node.isTextblock;
+    });
+    if (found.length === 0) {
+      showNotice('Agrega títulos (Título 1, 2 o 3) para crear la tabla de contenido.');
+      return;
+    }
+    type TocItem = { text: string; children: TocItem[] };
+    const rootItems: TocItem[] = [];
+    const stack: { level: number; list: TocItem[] }[] = [{ level: 0, list: rootItems }];
+    found.forEach(({ level, text }) => {
+      while (stack.length > 1 && stack[stack.length - 1].level >= level) stack.pop();
+      const item: TocItem = { text, children: [] };
+      stack[stack.length - 1].list.push(item);
+      stack.push({ level, list: item.children });
+    });
+    const toList = (items: TocItem[]): Record<string, unknown> => ({
+      type: 'bulletList',
+      content: items.map((item) => ({
+        type: 'listItem',
+        content: [{ type: 'paragraph', content: [{ type: 'text', text: item.text }] }, ...(item.children.length > 0 ? [toList(item.children)] : [])],
+      })),
+    });
+    chain()
+      .insertContent([{ type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Contenido' }] }, toList(rootItems)])
+      .run();
+    showNotice('Tabla de contenido creada con los títulos actuales.');
+  };
+
   // Acciones de Inicio: las mismas en el teléfono (una fila) y en la PC (dos filas, como Word)
   const actBold: ToolbarAction = { id: 'bold', label: 'Negrita (Ctrl+B)', icon: Bold, run: () => chain().toggleBold().run(), isActive: editor.isActive('bold') };
   const actItalic: ToolbarAction = { id: 'italic', label: 'Cursiva (Ctrl+I)', icon: Italic, run: () => chain().toggleItalic().run(), isActive: editor.isActive('italic') };
@@ -1592,15 +1705,16 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   };
 
   // tomar apuntes: lo frecuente queda a la vista sin desplazar la barra
-  const sectionGroups: Record<ToolbarSection, { label: string; actions: ToolbarAction[]; rows?: ToolbarAction[][] }[]> = {
+  const sectionGroups: Record<ToolbarSection, { label: string; actions: ToolbarAction[]; rows?: ToolbarAction[][]; gallery?: boolean }[]> = {
     inicio: docked
       ? [
-          // PC: como la cinta de Word, Fuente y Párrafo en dos filas (la galería de Estilos va aparte)
+          // PC: como la cinta de Word: Portapapeles, Fuente, Párrafo, Estilos y Edición
+          { label: 'Portapapeles', actions: [], rows: [[actPaste, actCut], [actCopy, actPainter]] },
           {
             label: 'Fuente',
             actions: [],
             rows: [
-              [actFont, actSize, actClear],
+              [actFont, actSize, actGrow, actShrink, actClear],
               [actBold, actItalic, actUnderline, actStrike, actSubscript, actSuperscript, actCaseAct, actCode, actHighlight, actColor],
             ],
           },
@@ -1608,10 +1722,12 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             label: 'Párrafo',
             actions: [],
             rows: [
-              [actBullet, actOrdered, actTasks, actOutdent, actIndent],
+              [actBullet, actOrdered, actTasks, actOutdent, actIndent, actMarks],
               [alignLeft, alignCenter, alignRight, alignJustify, actSpacing],
             ],
           },
+          { label: 'Estilos', actions: [], gallery: true },
+          { label: 'Edición', actions: [], rows: [[actFind, actReplace], [actSelectAll]] },
         ]
       : [
           { label: 'Estilo de texto', actions: [actBold, actItalic, actUnderline, actHighlight, actColor] },
@@ -1620,7 +1736,83 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           { label: 'Más formato', actions: [actStrike, actSubscript, actSuperscript, actCaseAct, actCode] },
           { label: 'Fuente', actions: [actFont, actSize, actClear] },
         ],
-    insertar: [
+    insertar: docked
+      ? [
+          {
+            label: 'Páginas',
+            actions: [],
+            rows: [
+              [
+                ...(apa ? [{ id: 'cover', label: 'Portada', icon: FilePlus2, labeled: true, run: () => insertCoverPage(editor, apa.cover) }] : []),
+                {
+                  id: 'blank-page',
+                  label: 'Página en blanco',
+                  icon: FileX2,
+                  labeled: true,
+                  run: () => chain().insertContent([{ type: 'pageBreak' }, { type: 'paragraph' }, { type: 'pageBreak' }]).run(),
+                },
+              ],
+              [{ id: 'page-break', label: 'Salto de página (Ctrl+Enter)', shortLabel: 'Salto de página', icon: ScissorsLineDashed, labeled: true, run: () => chain().setPageBreak().run() }],
+            ],
+          },
+          {
+            label: 'Tablas',
+            actions: [],
+            rows: [
+              [
+                {
+                  id: 'table-grid',
+                  label: 'Insertar tabla',
+                  shortLabel: 'Tabla',
+                  icon: TableIcon,
+                  labeled: true,
+                  run: () => openAnchoredMenu('tablegrid', 'Insertar tabla'),
+                  isActive: openMenu === 'tablegrid',
+                  menuTrigger: true,
+                  disabled: inTable,
+                },
+              ],
+            ],
+          },
+          {
+            label: 'Ilustraciones',
+            actions: [],
+            rows: [
+              [
+                { id: 'ins-gallery', label: 'Imagen de la galería', shortLabel: 'Imagen', icon: ImagePlus, labeled: true, run: openGallery, disabled: isProcessingImage },
+                { id: 'ins-camera', label: 'Foto con la cámara', shortLabel: 'Foto', icon: Camera, labeled: true, run: openCamera, disabled: isProcessingImage },
+              ],
+              [
+                ...(onRecordVoice ? [{ id: 'ins-voice', label: 'Nota de voz', icon: Mic, labeled: true, run: onRecordVoice }] : []),
+                ...(imageClip || Capacitor.isNativePlatform()
+                  ? [{ id: 'paste-image', label: 'Pegar imagen', icon: ClipboardPaste, labeled: true, run: () => void pasteImage(), disabled: isProcessingImage }]
+                  : []),
+              ],
+            ],
+          },
+          {
+            label: 'Vínculos',
+            actions: [],
+            rows: [[{ id: 'link', label: editor.isActive('link') ? 'Editar vínculo' : 'Vínculo', icon: LinkIcon, labeled: true, run: openLinkDialog, isActive: editor.isActive('link') }]],
+          },
+          {
+            label: 'Texto',
+            actions: [],
+            rows: [
+              [{ id: 'date', label: 'Fecha (calendario)', shortLabel: 'Fecha', icon: CalendarPlus, labeled: true, run: () => setIsDatePickerOpen(true) }],
+              [{ id: 'divider', label: 'Línea divisoria', shortLabel: 'Línea', icon: SeparatorHorizontal, labeled: true, run: () => chain().setHorizontalRule().run() }],
+            ],
+          },
+          {
+            label: 'Símbolos',
+            actions: [],
+            rows: [
+              [{ id: 'formula', label: 'Ecuación (fórmula matemática)', shortLabel: 'Ecuación', icon: Radical, labeled: true, run: () => setFormulaEdit({ latex: '', kind: 'inline' }) }],
+              [{ id: 'symbol', label: 'Símbolo (π, ±, √…)', shortLabel: 'Símbolo', icon: Omega, labeled: true, run: () => toggleMenu('symbol'), isActive: openMenu === 'symbol', menuTrigger: true }],
+            ],
+          },
+        ]
+      : [
       {
         label: 'Fotos y voz',
         actions: [
@@ -1688,7 +1880,50 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         ],
       },
     ],
-    apa: apa
+    apa: apa && docked
+      ? [
+          {
+            label: 'Tabla de contenido',
+            actions: [],
+            rows: [[{ id: 'toc', label: 'Insertar tabla de contenido (con los títulos actuales)', shortLabel: 'Tabla de contenido', icon: ListTree, labeled: true, run: insertTableOfContents }]],
+          },
+          {
+            label: 'Citas y bibliografía',
+            actions: [],
+            rows: [
+              [
+                { id: 'apa-format', label: apa.enabled ? 'Formato APA activado' : 'Formato APA', shortLabel: 'Formato APA', icon: GraduationCap, labeled: true, run: apa.onToggle, isActive: apa.enabled },
+                { id: 'apa-new-ref', label: 'Nueva referencia', icon: BookPlus, labeled: true, run: () => setIsReferenceOpen(true) },
+                {
+                  id: 'apa-references',
+                  label: 'Ir a las referencias',
+                  shortLabel: 'Referencias',
+                  icon: Library,
+                  labeled: true,
+                  run: () => {
+                    ensureReferencesSection(editor);
+                    focusReferences(editor);
+                  },
+                },
+              ],
+              [
+                {
+                  id: 'apa-sort',
+                  label: 'Ordenar las referencias A–Z',
+                  shortLabel: 'Ordenar A–Z',
+                  icon: ArrowDownAZ,
+                  labeled: true,
+                  run: () => {
+                    const count = sortReferences(editor);
+                    showNotice(count > 1 ? `Referencias ordenadas (${count}).` : 'No hay referencias para ordenar.');
+                  },
+                },
+                { id: 'apa-hanging', label: 'Sangría francesa', icon: WrapText, labeled: true, run: () => chain().toggleHangingIndent().run(), isActive: editor.isActive('paragraph', { hanging: true }) },
+              ],
+            ],
+          },
+        ]
+      : apa
       ? [
           {
             label: 'Normas APA',
@@ -1719,14 +1954,16 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           },
         ]
       : [],
-    vista: [
-      {
-        label: 'Vista',
-        actions: docked
-          ? [...viewCommands, { id: 'nav-panel', label: 'Panel de navegación', icon: PanelLeft, run: toggleNav, isActive: navOpen }]
-          : viewCommands,
-      },
-    ],
+    vista: docked
+      ? VIEW_GROUPS.map((groupName) => {
+          const actions: ToolbarAction[] = [
+            ...viewCommands.filter((command) => (command.group ?? 'Vistas') === groupName).map((command) => ({ ...command, labeled: true })),
+            ...(groupName === 'Mostrar' ? [{ id: 'nav-panel', label: 'Panel de navegación', icon: PanelLeft, labeled: true, run: toggleNav, isActive: navOpen }] : []),
+          ];
+          const half = Math.ceil(actions.length / 2);
+          return { label: groupName, actions: [], rows: [actions.slice(0, half), actions.slice(half)].filter((row) => row.length > 0) };
+        })
+      : [{ label: 'Vista', actions: viewCommands }],
     archivo: [{ label: 'Archivo', actions: fileCommands }],
   };
   const toolbarGroups = sectionGroups[activeSection];
@@ -1754,7 +1991,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         aria-expanded={open}
         title={id === 'font' ? 'Fuente' : 'Tamaño de letra'}
         className={`flex h-7 shrink-0 items-center justify-between gap-1 rounded-md border px-2 text-xs transition-colors duration-150 ${
-          id === 'font' ? 'w-40' : 'w-14'
+          id === 'font' ? 'w-36' : 'w-14'
         } ${
           open
             ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
@@ -1793,6 +2030,34 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         Buscar
       </button>
   ) : null;
+  // PC: galería de Estilos (grupo de Inicio, entre Párrafo y Edición)
+  const stylesGallery = (
+    <div className="flex items-stretch gap-1">
+      {BLOCK_TYPES.map((block) => {
+        const isCurrent = block.id === currentBlock;
+        return (
+          <button
+            key={block.id}
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => setBlockType(block.id)}
+            aria-pressed={isCurrent}
+            title={block.label}
+            className={`flex h-[58px] w-14 flex-col items-center justify-center gap-0.5 rounded-md border px-1 transition-colors duration-150 ${
+              isCurrent
+                ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
+                : 'border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface)] text-[var(--color-md-on-surface)] hover:border-[var(--color-md-outline)]'
+            }`}
+          >
+            <span className={`leading-none ${STYLE_PREVIEW_CLASS[block.id]}`} aria-hidden="true">
+              Aa
+            </span>
+            <span className="w-full truncate text-center text-11px leading-none">{block.short}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
   const statusRow = (
     <>
       {notice && (
@@ -1841,7 +2106,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           }
           setContextMenu({ x, y, fromKeyboard });
         }}
-        className={`flex w-full flex-1 cursor-text flex-col ${apa?.enabled ? 'note-apa' : ''}`}
+        className={`flex w-full flex-1 cursor-text flex-col ${apa?.enabled ? 'note-apa' : ''} ${showMarks ? 'note-show-marks' : ''} ${painterMarks ? 'note-painter' : ''}`}
       >
         <EditorContent
           editor={editor}
@@ -2121,7 +2386,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           aria-orientation="horizontal"
           onKeyDown={handleToolbarKeyDown}
           onFocus={handleToolbarFocus}
-          aria-label={`Herramientas: ${TOOLBAR_SECTIONS.find((item) => item.id === activeSection)?.label ?? ''}`} className={docked ? 'relative flex items-center gap-2 py-0.5' : 'relative mx-auto flex max-w-3xl items-center gap-2 py-0.5 lg:max-w-[1280px]'}>
+          aria-label={`Herramientas: ${visibleSections.find((item) => item.id === activeSection)?.label ?? ''}`} className={docked ? 'relative flex items-center gap-2 py-0.5' : 'relative mx-auto flex max-w-3xl items-center gap-2 py-0.5 lg:max-w-[1280px]'}>
           {/* Tipo de bloque: texto normal, títulos 1 a 3, cita y bloque de código */}
           {openMenu === 'block' && (
             <div ref={menuRef} role="menu" aria-label="Tipo de bloque" className={`${toolbarMenuClass} left-0 w-56 p-1.5`}>
@@ -2189,6 +2454,47 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                   </button>
                 );
               })}
+            </div>
+          )}
+          {/* Insertar tabla con cuadrícula (PC): se elige filas × columnas como en Word */}
+          {openMenu === 'tablegrid' && (
+            <div
+              ref={menuRef}
+              role="group"
+              aria-label="Insertar tabla"
+              className={`${toolbarMenuClass} left-0 w-max p-3`}
+              style={docked && comboAnchor !== null ? { left: comboAnchor } : undefined}
+            >
+              <p className="mb-2 text-xs font-bold text-[var(--color-md-on-surface)]" aria-live="polite">
+                {tableGridHover.rows > 0 ? `Tabla de ${tableGridHover.rows} × ${tableGridHover.cols}` : 'Elige filas y columnas'}
+              </p>
+              <div className="grid grid-cols-8 gap-1" onMouseLeave={() => setTableGridHover({ rows: 0, cols: 0 })}>
+                {Array.from({ length: 48 }, (_, index) => {
+                  const rows = Math.floor(index / 8) + 1;
+                  const cols = (index % 8) + 1;
+                  const on = rows <= tableGridHover.rows && cols <= tableGridHover.cols;
+                  return (
+                    <button
+                      key={index}
+                      type="button"
+                      aria-label={`Tabla de ${rows} filas y ${cols} columnas`}
+                      onMouseEnter={() => setTableGridHover({ rows, cols })}
+                      onFocus={() => setTableGridHover({ rows, cols })}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        chain().insertTable({ rows, cols, withHeaderRow: true }).run();
+                        setOpenMenu(null);
+                        setTableGridHover({ rows: 0, cols: 0 });
+                      }}
+                      className={`h-4 w-4 rounded-[3px] border transition-colors ${
+                        on
+                          ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)]'
+                          : 'border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface)]'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
             </div>
           )}
           {/* Interlineado (PC) */}
@@ -2446,39 +2752,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               className={`flex items-center overflow-x-auto ${docked ? 'gap-1' : 'gap-1.5'} [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
             >
               {/* Tipo de bloque (solo en Inicio): muestra el actual (Texto, Título 1…) y abre el menú */}
-              {docked && activeSection === 'inicio' && (
-                <>
-                  <div className="flex shrink-0 flex-col items-center">
-                    <div role="group" aria-label="Estilos" className="flex items-stretch gap-1">
-                      {BLOCK_TYPES.map((block) => {
-                        const isCurrent = block.id === currentBlock;
-                        return (
-                          <button
-                            key={block.id}
-                            type="button"
-                            onMouseDown={(e) => e.preventDefault()}
-                            onClick={() => setBlockType(block.id)}
-                            aria-pressed={isCurrent}
-                            title={block.label}
-                            className={`flex h-[58px] w-14 flex-col items-center justify-center gap-0.5 rounded-md border px-1 transition-colors duration-150 ${
-                              isCurrent
-                                ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
-                                : 'border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface)] text-[var(--color-md-on-surface)] hover:border-[var(--color-md-outline)]'
-                            }`}
-                          >
-                            <span className={`leading-none ${STYLE_PREVIEW_CLASS[block.id]}`} aria-hidden="true">
-                              Aa
-                            </span>
-                            <span className="w-full truncate text-center text-11px leading-none">{block.short}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                    {groupCaption('Estilos')}
-                  </div>
-                  <span className="mx-0.5 h-[72px] w-px shrink-0 bg-[var(--color-md-outline-variant)]" aria-hidden="true" />
-                </>
-              )}
               {!docked && activeSection === 'inicio' && (
               <>
               <div className={docked ? 'flex shrink-0 flex-col items-center' : 'contents'}>
@@ -2508,9 +2781,11 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               )}
               {toolbarGroups.map((group, index) => (
                 <React.Fragment key={group.label}>
-                  {index > 0 && <span className={`mx-0.5 w-px shrink-0 bg-[var(--color-md-outline-variant)] ${docked ? (group.rows ? 'h-[72px]' : 'h-10') : 'h-6'}`} aria-hidden="true" />}
+                  {index > 0 && <span className={`mx-0.5 w-px shrink-0 bg-[var(--color-md-outline-variant)] ${docked ? (group.rows || group.gallery ? 'h-[72px]' : 'h-10') : 'h-6'}`} aria-hidden="true" />}
                   <div role="group" aria-label={group.label} className={docked ? 'flex shrink-0 flex-col items-center' : 'flex shrink-0 items-center gap-1.5'}>
-                    {group.rows ? (
+                    {group.gallery ? (
+                      stylesGallery
+                    ) : group.rows ? (
                       <div className="flex flex-col gap-0.5">
                         {group.rows.map((row, rowIndex) => (
                           <div key={rowIndex} className="flex items-center gap-0.5">
@@ -2531,7 +2806,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                       )}
                     </div>
                     )}
-                    {!labeledSection && groupCaption(group.label)}
+                    {(docked || !labeledSection) && groupCaption(group.label)}
                   </div>
                 </React.Fragment>
               ))}
