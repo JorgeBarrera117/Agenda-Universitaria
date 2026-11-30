@@ -1,13 +1,12 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { useBelowFabSlot } from '../hooks/useBelowFabSlot';
-import { FAB_BUTTON_SIZE } from './fabLayout';
+import { FAB_BELOW_GAP, FAB_BUTTON_SIZE } from './fabLayout';
 import { FLOATING_BUTTON_SHADOW } from './floatingStyles';
 
-/** Separación entre el botón de agregar y la cápsula. */
-const GAP_BELOW_FAB = 12;
-
 interface FabCapsuleProps {
+  /** Cuántos botones de 48 px lleva (alto de la cápsula). */
+  items: number;
   /** Lo que va en la cápsula; recibe de qué lado está para que las píldoras crezcan hacia dentro. */
   children: (onRight: boolean) => React.ReactNode;
 }
@@ -19,15 +18,16 @@ interface FabCapsuleProps {
  *
  * En PC aparece al desplazarse, como el botón de agregar.
  */
-export const FabCapsule: React.FC<FabCapsuleProps> = ({ children }) => {
-  const slot = useBelowFabSlot();
+export const FabCapsule: React.FC<FabCapsuleProps> = ({ items, children }) => {
+  // 4 px de borde arriba y abajo, 4 px entre botones
+  const slot = useBelowFabSlot(8 + items * 48 + (items - 1) * 4);
 
   return createPortal(
     <div
       className={`fixed z-40 flex flex-col items-center gap-1 rounded-[28px] bg-[var(--color-md-surface-container-highest)] p-1 ${FLOATING_BUTTON_SHADOW} transition-opacity duration-200 md:pointer-events-none md:opacity-0 scrolled:md:pointer-events-auto scrolled:md:opacity-100 fab-dragging:pointer-events-none fab-dragging:opacity-0 ${
         slot.onRight ? 'right-4' : 'left-4'
       }`}
-      style={{ top: slot.fabTop + FAB_BUTTON_SIZE + GAP_BELOW_FAB }}
+      style={{ top: slot.fabTop + FAB_BUTTON_SIZE + FAB_BELOW_GAP }}
     >
       {children(slot.onRight)}
     </div>,

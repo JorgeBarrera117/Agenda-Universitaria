@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react';
+
 /**
  * Posición del botón flotante de agregar (DraggableFAB) compartida con lo que flota a su lado:
  * el selector Materias | Docentes y Apuntes | Archivos del teléfono va justo debajo y lo sigue
@@ -10,8 +12,11 @@ export interface DockPosition {
   yRatio: number;
 }
 
-/** v2: la v1 pudo guardar la altura reservada de Materias y Biblioteca; se vuelve a la posición de fábrica. */
-export const FAB_STORAGE_KEY = 'agenda_fab_dock_v2';
+/**
+ * v3: la posición de fábrica pasa a ser lo más abajo posible (la columna se ancla sobre la barra
+ * de navegación); se descarta la guardada con la v2.
+ */
+export const FAB_STORAGE_KEY = 'agenda_fab_dock_v3';
 export const FAB_DOCK_EVENT = 'agenda_fab_dock_updated';
 export const FAB_BUTTON_SIZE = 56;
 export const FAB_EDGE_OFFSET = 16;
@@ -20,7 +25,8 @@ export const FAB_SAFE_TOP = 72;
 /** Margen inferior en el teléfono: sobre la barra de navegación. */
 const PHONE_BOTTOM_MARGIN = 144;
 
-export const DEFAULT_FAB_DOCK: DockPosition = { side: 'right', yRatio: 0.78 };
+/** Abajo a la derecha: con yRatio 1 el botón baja hasta donde lo deja lo que flota debajo. */
+export const DEFAULT_FAB_DOCK: DockPosition = { side: 'right', yRatio: 1 };
 
 export function readFabDock(): DockPosition {
   try {
@@ -42,16 +48,32 @@ export function readFabDock(): DockPosition {
   return DEFAULT_FAB_DOCK;
 }
 
-/** Alto de la cápsula bajo el botón de agregar: dos círculos de 48 px con 4 px entre ellos y de borde. */
-export const FAB_SWITCHER_HEIGHT = 4 + 48 + 4 + 48 + 4;
-/** Aire entre la cápsula y la barra de navegación. */
-const FAB_BELOW_GAP = 12;
+/** Separación entre el botón de agregar y la cápsula de debajo. */
+export const FAB_BELOW_GAP = 12;
+
 /**
- * Espacio que el botón de agregar deja siempre libre debajo, haya o no algo flotando ahí. Antes
- * solo lo reservaban Materias y Biblioteca y el botón cambiaba de altura al cambiar de pestaña:
- * el pulgar iba al mismo sitio y ya no estaba. Ahora ocupa la misma altura en todas las secciones.
+ * Espacio que el botón de agregar deja libre debajo: solo lo que de verdad flota ahí (la cápsula
+ * de Materias, Biblioteca u Horario). Así la columna queda anclada sobre la barra de navegación y,
+ * donde no hay nada debajo (Agenda), el botón baja hasta ahí.
  */
-export const FAB_BELOW_RESERVE = FAB_SWITCHER_HEIGHT + FAB_BELOW_GAP;
+let bottomReserve = 0;
+const reserveListeners = new Set<() => void>();
+
+export function setFabBottomReserve(px: number): void {
+  if (px === bottomReserve) return;
+  bottomReserve = px;
+  reserveListeners.forEach((listener) => listener());
+}
+
+export function useFabBottomReserve(): number {
+  return useSyncExternalStore(
+    (listener) => {
+      reserveListeners.add(listener);
+      return () => reserveListeners.delete(listener);
+    },
+    () => bottomReserve
+  );
+}
 
 /** Borde inferior más bajo para el botón (y en px desde arriba). */
 export function fabSafeBottom(vh: number, vw: number, reserve: number): number {

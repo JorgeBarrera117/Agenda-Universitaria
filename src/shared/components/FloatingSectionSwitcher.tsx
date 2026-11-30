@@ -38,7 +38,7 @@ export const FloatingSectionSwitcher = <T extends string>({ value, options, onCh
   };
 
   return (
-    <FabCapsule>
+    <FabCapsule items={options.length}>
       {(onRight) => (
         <div role="radiogroup" aria-label={ariaLabel} className="flex flex-col gap-1">
           {options.map((option, index) => {

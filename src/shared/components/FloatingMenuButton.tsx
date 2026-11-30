@@ -58,7 +58,7 @@ export const FloatingMenuButton: React.FC<FloatingMenuButtonProps> = ({ label, s
   return (
     <>
       {/* En PC aparece al desplazarse (arriba está el botón Compartir de la cabecera) */}
-      <FabCapsule>
+      <FabCapsule items={1}>
         {(onRight) => (
           <div className="relative h-12 w-12">
             <button
