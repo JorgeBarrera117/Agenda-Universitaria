@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Undo2, Redo2, X, Loader2, AlertTriangle, Share2, FileText, FileDown, FileCode2, Printer, Maximize2, Minimize2, AlignLeft, ZoomIn, ZoomOut, ArrowLeft, StickyNote, Ruler, File as FileIcon, MoveHorizontal } from 'lucide-react';
+import { Undo2, Redo2, X, Loader2, AlertTriangle, Share2, FileText, FileDown, FileCode2, Printer, Maximize2, Minimize2, AlignLeft, ZoomIn, ZoomOut, ArrowLeft, StickyNote, Ruler, File as FileIcon, MoveHorizontal, Edit2 } from 'lucide-react';
 import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { lightPaperVariables } from '../../../shared/utils/theme';
@@ -9,6 +9,7 @@ import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { RichTextEditor, type EditorCommand } from './RichTextEditor';
 import { NoteBackstage } from './NoteBackstage';
+import { NoteDetailsModal, type NoteDetails } from './NoteDetailsModal';
 import { SHEET_PAGE } from '../extensions/Pagination';
 import { PAPER_SIZES, compactPageSetup, resolvePageSetup, samePageSetup } from '../utils/pageSetup';
 import { VoiceNotesSection, VoiceRecorderModal } from './VoiceNotes';
@@ -200,6 +201,9 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   const [toolbarHost, setToolbarHost] = useState<HTMLDivElement | null>(null);
   // PC: «Archivo» a pantalla completa
   const [isBackstageOpen, setIsBackstageOpen] = useState(false);
+  // PC: nombre, materia y etiquetas en una ventana (al crear el apunte o desde el título de la barra),
+  // así la hoja queda solo para escribir
+  const [detailsMode, setDetailsMode] = useState<'new' | 'edit' | null>(() => (isDesktop && !initialData ? 'new' : null));
   const [statusHost, setStatusHost] = useState<HTMLDivElement | null>(null);
   // Hoja blanca (como papel) también en modo oscuro; se puede volver al color del tema en Vista
   const { settings: appSettings } = useAppSettings();
@@ -910,6 +914,9 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
               {index + 1}
             </span>
           ))}
+        {/* En la PC el título va en la barra de arriba (ventana «Nombre, materia y etiquetas») */}
+        {!isDesktop && (
+        <>
         <label htmlFor="note-title" className="sr-only">
           Título del apunte
         </label>
@@ -935,16 +942,21 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
           enterKeyHint="next"
           className="mb-2 w-full shrink-0 resize-none overflow-hidden border-none bg-transparent px-0 py-1 text-2xl font-black leading-tight tracking-tight [field-sizing:content] text-[var(--color-md-on-surface)] outline-none placeholder:text-[var(--color-md-on-surface-variant)] placeholder:opacity-50 focus:ring-0 sm:text-3xl"
         />
+        </>
+        )}
 
         {/* En modo enfoque solo queda el título y el texto */}
         {!isFocusMode && (
         <>
-        <div className={isDesktop ? 'mb-3 flex shrink-0 items-center gap-2 border-b border-[var(--color-md-outline-variant)] pb-3' : 'mb-2 flex shrink-0 flex-wrap items-center gap-2'}>
-          {!isDesktop && subjectPicker}
+        {/* En la PC la fecha está en Archivo › Información */}
+        {!isDesktop && (
+        <div className="mb-2 flex shrink-0 flex-wrap items-center gap-2">
+          {subjectPicker}
           <span className="text-xs font-medium text-[var(--color-md-on-surface-variant)]">
             {initialData ? `Creado el ${createdLabel}` : `Hoy, ${createdLabel}`}
           </span>
         </div>
+        )}
 
         {/* Etiquetas: píldoras editables; Enter o coma para añadir, Retroceso para quitar la última.
             En la PC van en la barra de estado, junto a la materia */}
@@ -985,7 +997,18 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
             }
             ribbonCenter={
               <div className="flex min-w-0 items-baseline justify-center gap-2">
-                <h1 className="truncate text-sm font-bold text-[var(--color-md-on-surface)]">{noteHeading}</h1>
+                <h1 className="min-w-0 text-sm font-bold text-[var(--color-md-on-surface)]">
+                  <button
+                    type="button"
+                    onClick={() => setDetailsMode('edit')}
+                    title="Cambiar nombre, materia y etiquetas"
+                    className="group inline-flex max-w-full items-center gap-1.5 rounded-md px-1.5 py-0.5 transition-colors hover:bg-[var(--color-md-surface-container-high)]"
+                  >
+                    <span className="truncate">{noteHeading}</span>
+                    <Edit2 className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-on-surface-variant)] opacity-60 group-hover:opacity-100" aria-hidden="true" />
+                    <span className="sr-only">: cambiar nombre, materia y etiquetas</span>
+                  </button>
+                </h1>
                 <span className="shrink-0 text-11px text-[var(--color-md-on-surface-variant)]" aria-live="polite">
                   {saveStatus}
                 </span>
@@ -1125,6 +1148,31 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
           )}
         </div>
       )}
+
+      <NoteDetailsModal
+        isOpen={isDesktop && detailsMode !== null}
+        mode={detailsMode ?? 'edit'}
+        initial={{ title, subjectChoice, tags }}
+        subjectOptions={subjectOptions}
+        onConfirm={(details: NoteDetails) => {
+          setTitle(details.title);
+          setSubjectChoice(details.subjectChoice);
+          setTags(details.tags);
+          setError(null);
+          setDetailsMode(null);
+          // A escribir: el cursor va al texto
+          window.setTimeout(() => editorInstance?.commands.focus('start'), 0);
+        }}
+        onClose={() => {
+          // Cancelar un apunte nuevo es no crearlo: se vuelve a la lista (el vacío no se guarda)
+          if (detailsMode === 'new') {
+            setDetailsMode(null);
+            handleBack();
+            return;
+          }
+          setDetailsMode(null);
+        }}
+      />
 
       {isDesktop && isBackstageOpen && (
         <NoteBackstage

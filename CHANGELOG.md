@@ -31,6 +31,9 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 - **Nuevo:** PC: regla sobre la hoja y zoom de un toque (100 %, una página y ancho de página) en Vista.
 - **Nuevo:** PC: pestaña Disposición con márgenes (normal, estrecho, moderado y ancho), tamaño de hoja (A4 o Carta) y la sangría y el espaciado del párrafo, como en Word.
 - **Nuevo:** PC: número de página en el pie de cada hoja (Insertar › Número de página), también al imprimir.
+- **Nuevo:** PC: al crear un apunte eliges primero su nombre, materia y etiquetas en una ventana; la hoja queda solo para escribir.
+- **Nuevo:** PC: el nombre del apunte en la barra de arriba se toca para cambiar el nombre, la materia o las etiquetas mientras escribes.
+- **Nuevo:** «Cambiar nombre» en el menú ⋮ de cada apunte, sin abrirlo.
 - **Mejora:** La exportación a Word conserva el tamaño de hoja, los márgenes, el número de página y la sangría, el espaciado y el interlineado de cada párrafo.
 - **Mejora:** Nombres claros en toda la app: Materia, Docente, Clase, Apunte y Archivo. «Profesores» pasa a «Docentes» y los botones flotantes dicen lo que abren («Nueva clase», «Nueva materia»…).
 - **Mejora:** Botones flotantes: el selector Materias | Docentes y Apuntes | Archivos va en una cápsula con el nombre de la sección elegida, y la columna queda sobre la barra inferior.

@@ -4,6 +4,7 @@ import { IMAGE_ACCEPT } from '../../../shared/utils/imageFormats';
 import {
   Plus,
   Edit2,
+  TextCursorInput,
   Trash2,
   FileText,
   BookOpen,
@@ -25,6 +26,7 @@ import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { SubjectBadge, SubjectIcon } from '../../subjects/components/SubjectIcon';
 import { useNoteImages } from '../hooks/useNoteImages';
 import { NoteEditor } from './NoteEditor';
+import { NoteDetailsModal } from './NoteDetailsModal';
 import { VoiceNoteEmbed, VoiceNotesSection, VoiceRecorderModal } from './VoiceNotes';
 import { useNoteAudios, useNoteAudioCounts } from '../hooks/useNoteAudios';
 import { useVoiceNoteSlots } from '../hooks/useVoiceNoteSlots';
@@ -178,6 +180,8 @@ export const NotesView: React.FC<NotesViewProps> = ({
   }, [resumeNoteId, getNote]);
   const [readingNote, setReadingNote] = useState<Note | null>(null);
   const [noteToDelete, setNoteToDelete] = useState<Note | null>(null);
+  // «Cambiar nombre» desde el menú ⋮, sin abrir el apunte
+  const [noteToRename, setNoteToRename] = useState<Note | null>(null);
   const [zoomedImage, setZoomedImage] = useState<NoteImage | null>(null);
   const [zoomedInlineImage, setZoomedInlineImage] = useState<{ src: string; alt?: string } | null>(null);
   const [imageToDelete, setImageToDelete] = useState<NoteImage | null>(null);
@@ -1051,6 +1055,12 @@ export const NotesView: React.FC<NotesViewProps> = ({
                         onClick: () => handleOpenEdit(note),
                       },
                       {
+                        id: 'rename',
+                        label: 'Cambiar nombre',
+                        icon: <TextCursorInput className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
+                        onClick: () => setNoteToRename(note),
+                      },
+                      {
                         id: 'share',
                         label: 'Compartir apunte',
                         icon: <Share2 className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
@@ -1242,6 +1252,12 @@ export const NotesView: React.FC<NotesViewProps> = ({
                         onClick: () => handleOpenEdit(note),
                       },
                       {
+                        id: 'rename',
+                        label: 'Cambiar nombre',
+                        icon: <TextCursorInput className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
+                        onClick: () => setNoteToRename(note),
+                      },
+                      {
                         id: 'share',
                         label: 'Compartir apunte',
                         icon: <Share2 className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
@@ -1262,6 +1278,18 @@ export const NotesView: React.FC<NotesViewProps> = ({
           })}
         </div>
       )}
+
+      <NoteDetailsModal
+        isOpen={noteToRename !== null}
+        mode="rename"
+        initial={{ title: noteToRename?.title ?? '', subjectChoice: '', tags: [] }}
+        onConfirm={({ title: newTitle }) => {
+          const target = noteToRename;
+          setNoteToRename(null);
+          if (target && newTitle && newTitle !== target.title) void updateNote(target.id, { title: newTitle });
+        }}
+        onClose={() => setNoteToRename(null)}
+      />
 
       {/* Modal Confirmar Eliminación */}
       <Modal
