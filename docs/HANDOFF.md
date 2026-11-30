@@ -1,7 +1,7 @@
 # Guía de traspaso
 
 Para quien continúe **Agenda Universitaria** en otra computadora: una persona o un asistente de IA.
-Léela entera antes de cambiar código. Estado al **1 dic 2026**, versión publicada **1.7.11.11**.
+Léela entera antes de cambiar código. Estado al **1 dic 2026**, versión publicada **1.7.11.12**.
 
 ---
 
@@ -106,15 +106,14 @@ Resumen (el detalle con comprobaciones está en [release-process.md](release-pro
 
 ## 8. Estado y pendientes
 
-- **Publicado:** 1.7.11.11 (Android + Windows + Web).
-- **En `main` sin publicar:** servidor **MCP** para asistentes de IA (prototipo, solo Windows, desactivado por defecto; [ADR 015](decisions/adr/ADR_015_Servidor_MCP_de_Solo_Lectura_en_Escritorio.md), [guía](mcp-asistentes-ia.md)).
-  - La lectura salió en la versión de prueba privada 1.7.11.11.1 y el autor la verificó con sus datos.
-  - Los cambios con aprobación (crear y editar eventos, marcar tareas, crear apuntes) salieron en la versión de prueba privada 1.7.11.11.2 y el autor los verificó con Claude Desktop.
-  - La entrada «(prueba)» de `changelog.ts` se sustituye por la definitiva al publicar la versión oficial.
-- **En la rama `ux/auditoria-heuristica` (sin unir a `main`):** arreglos de una auditoría heurística de toda la app (glosario único, botones flotantes en cápsula, colores por área, accesibilidad) y el editor de apuntes tipo Word en la PC ([ADR 016](decisions/adr/ADR_016_Editor_de_Escritorio_Tipo_Word_y_Botones_Flotantes.md)). Su entrada del changelog ya está como `1.7.11.12` (oculta en la app hasta publicar). Falta probarla en la app de escritorio y en un teléfono real; unirla necesita el visto bueno del autor.
-- **En `main` sin publicar:** «Salas en esta red» y volver a entrar en la Sala Local ([ADR 013](decisions/adr/ADR_013_Sala_de_Intercambio_Local.md), sección final). Falta probarlo entre teléfonos y PC reales.
+- **Publicado:** 1.7.11.12 (Android + Windows + Web, 30 nov 2026). Incluye:
+  - el servidor **MCP** para asistentes de IA (solo Windows, desactivado por defecto; [ADR 015](decisions/adr/ADR_015_Servidor_MCP_de_Solo_Lectura_en_Escritorio.md), [guía](mcp-asistentes-ia.md)), verificado por el autor con Claude Desktop en las versiones de prueba 1.7.11.11.1 y .2;
+  - «Salas en esta red» y volver a entrar en la Sala Local ([ADR 013](decisions/adr/ADR_013_Sala_de_Intercambio_Local.md), sección final);
+  - la rama `ux/auditoria-heuristica`, ya unida a `main`: auditoría heurística de toda la app y el editor de apuntes tipo Word en tableta y PC, con una sola barra abajo en el teléfono ([ADR 016](decisions/adr/ADR_016_Editor_de_Escritorio_Tipo_Word_y_Botones_Flotantes.md)).
+- **Falta probar en dispositivos reales:** la Sala Local entre teléfonos y PC, el editor nuevo en un teléfono y en la app de escritorio, y abrir en Word y Google Docs un .docx exportado con la configuración de página.
+- **Borradores viejos:** las Releases de prueba v1.7.11.11.1 a .3 siguen como borrador en GitHub; se pueden borrar con el visto bueno del autor.
 - **Preparado, no hecho:** publicación en Google Play (variante `play`, ficha en `docs/play-store/`).
-- **Ideas recogidas en auditorías:** completar exámenes y recordatorios en la agenda; probar en Word y Google Docs los .docx exportados con la nueva configuración de página. (Buscar y reemplazar y el índice del apunte ya están en la rama `ux/auditoria-heuristica`, solo en la PC.)
+- **Ideas recogidas en auditorías:** completar exámenes y recordatorios en la agenda; probar en Word y Google Docs los .docx exportados con la nueva configuración de página.
 
 ## 9. Documentos de referencia
 
