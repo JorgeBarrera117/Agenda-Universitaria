@@ -32,6 +32,16 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.11.3',
+    date: '2026-11-29',
+    title: 'Volver a la Sala Local sin interrumpir (prueba)',
+    changes: [
+      { kind: 'nuevo', text: 'Sala Local: «Salas en esta red» muestra las salas abiertas en tu wifi; entras con el PIN sin escribir la dirección.' },
+      { kind: 'nuevo', text: 'Si se cerró la app o saliste, la sala aparece con «Volver a entrar»: no hace falta pedir el PIN otra vez. Si saliste, el anfitrión te acepta desde su sala de espera.' },
+      { kind: 'mejora', text: 'Al crear una sala puedes decidir si se ve en la red («Visible en esta red»).' },
+    ],
+  },
+  {
     version: '1.7.11.11.2',
     date: '2026-11-29',
     title: 'El asistente de IA también anota y edita (prueba)',
