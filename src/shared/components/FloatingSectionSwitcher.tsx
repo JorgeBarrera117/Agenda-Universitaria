@@ -21,8 +21,8 @@ interface FloatingSectionSwitcherProps<T extends string> {
  * Selector de sección (Materias | Docentes, Apuntes | Archivos) justo debajo del botón de agregar,
  * del mismo lado. En el teléfono siempre; en PC al bajar (arriba ya está el selector de la cabecera).
  *
- * Va en la cápsula del botón de agregar (FabCapsule): arriba el botón de agregar de la sección y
- * debajo las dos secciones. Cada área conserva su color sólido; la elegida sale de la cápsula con
+ * Va en una cápsula bajo el botón de agregar (FabCapsule), que queda suelto encima. Cada área
+ * conserva su color sólido; la elegida sale de la cápsula con
  * su nombre (así se sabe dónde estás) y la otra muestra solo el ícono.
  */
 export const FloatingSectionSwitcher = <T extends string>({ value, options, onChange, ariaLabel }: FloatingSectionSwitcherProps<T>) => {

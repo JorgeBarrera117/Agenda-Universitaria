@@ -21,7 +21,7 @@ interface FloatingMenuButtonProps {
 }
 
 /**
- * Botón flotante de acción bajo el botón de agregar, en su misma cápsula (FabCapsule). En reposo
+ * Botón flotante de acción en una cápsula bajo el botón de agregar (FabCapsule). En reposo
  * solo el ícono; al tocarlo se extiende con su nombre y abre una hoja con las
  * opciones grandes y explicadas (como la hoja de color e ícono). En tableta y PC no se muestra.
  */

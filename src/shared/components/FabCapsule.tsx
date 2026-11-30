@@ -1,34 +1,34 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { useBelowFabSlot } from '../hooks/useBelowFabSlot';
+import { FAB_BUTTON_SIZE } from './fabLayout';
 import { FLOATING_BUTTON_SHADOW } from './floatingStyles';
 
+/** Separación entre el botón de agregar y la cápsula. */
+const GAP_BELOW_FAB = 12;
+
 interface FabCapsuleProps {
-  /** Lo que va bajo el botón de agregar; recibe de qué lado está para que las píldoras crezcan hacia dentro. */
+  /** Lo que va en la cápsula; recibe de qué lado está para que las píldoras crezcan hacia dentro. */
   children: (onRight: boolean) => React.ReactNode;
 }
 
 /**
- * Cápsula vertical que une el botón de agregar de la sección (DraggableFAB, que se dibuja encima)
- * con lo que flota debajo: el selector de sección o el botón Compartir de Horario. La cápsula deja
- * arriba un hueco del tamaño del botón de agregar y lo envuelve con 4 px de borde; sigue su
- * posición si el estudiante lo arrastra y se oculta mientras lo arrastra.
+ * Cápsula vertical justo debajo del botón de agregar (que queda suelto, encima): el selector de
+ * sección o el botón Compartir de Horario. Tiene el mismo ancho que el botón de agregar (56 px) y
+ * lo sigue si el estudiante lo arrastra; mientras lo arrastra, se aparta.
  *
- * En PC aparece al desplazarse, como el botón de agregar. Entre 640 y 768 px el botón de agregar
- * se oculta arriba de la página (la cabecera tiene el suyo) y el hueco se cierra.
+ * En PC aparece al desplazarse, como el botón de agregar.
  */
 export const FabCapsule: React.FC<FabCapsuleProps> = ({ children }) => {
   const slot = useBelowFabSlot();
 
   return createPortal(
     <div
-      className={`fixed z-[39] flex flex-col items-center gap-1 rounded-[28px] bg-[var(--color-md-surface-container-highest)] p-1 ${FLOATING_BUTTON_SHADOW} transition-opacity duration-200 md:pointer-events-none md:opacity-0 scrolled:md:pointer-events-auto scrolled:md:opacity-100 fab-dragging:pointer-events-none fab-dragging:opacity-0 ${
-        slot.onRight ? 'right-3' : 'left-3'
+      className={`fixed z-40 flex flex-col items-center gap-1 rounded-[28px] bg-[var(--color-md-surface-container-highest)] p-1 ${FLOATING_BUTTON_SHADOW} transition-opacity duration-200 md:pointer-events-none md:opacity-0 scrolled:md:pointer-events-auto scrolled:md:opacity-100 fab-dragging:pointer-events-none fab-dragging:opacity-0 ${
+        slot.onRight ? 'right-4' : 'left-4'
       }`}
-      style={{ top: slot.fabTop - 4 }}
+      style={{ top: slot.fabTop + FAB_BUTTON_SIZE + GAP_BELOW_FAB }}
     >
-      {/* Hueco del botón de agregar (56 px) */}
-      <div aria-hidden="true" className="h-14 w-14 shrink-0 sm:h-0 scrolled:sm:h-14" />
       {children(slot.onRight)}
     </div>,
     document.body
