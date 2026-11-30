@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Check, CornerDownLeft, Mic, MicOff, Pause, Edit2, Play, Square, Trash2, X } from 'lucide-react';
+import { Check, CornerDownLeft, Download, Mic, MicOff, Pause, Edit2, Play, Share2, Square, Trash2, X } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { M3KebabMenu, type KebabMenuItem } from '../../../shared/components/M3KebabMenu';
 import { Button } from '../../../shared/components/atoms';
@@ -7,6 +7,7 @@ import { formInputClass } from '../../../shared/components/form/formStyles';
 import { LEVEL_BARS, formatDuration, useVoiceRecorder } from '../hooks/useVoiceRecorder';
 import { useNoteAudio } from '../hooks/useNoteAudios';
 import type { NoteAudio } from '../types';
+import { canSaveNoteAudio, canShareNoteAudio, saveNoteAudio, shareNoteAudio, type AudioShareOutcome } from '../services/noteAudioShareService';
 
 /* ---------------------------------------------------------------------------------------------
  * Grabadora (diálogo M3: hoja inferior en el teléfono, centrado en PC)
@@ -282,6 +283,28 @@ export const VoiceNoteCard: React.FC<VoiceNoteCardProps> = ({ audio, onRename, o
   const durationMs = Math.max(audio.durationMs, 1);
   const progress = Math.min(100, (currentMs / durationMs) * 100);
 
+  // Compartir (WhatsApp, Telegram…) o guardar el audio como archivo, en su formato original
+  const canShare = useMemo(() => canShareNoteAudio(audio), [audio]);
+  const canSave = canSaveNoteAudio();
+  const [fileStatus, setFileStatus] = useState<string | null>(null);
+  const statusTimerRef = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(statusTimerRef.current), []);
+  const showFileStatus = (text: string | null) => {
+    window.clearTimeout(statusTimerRef.current);
+    setFileStatus(text);
+    if (text) statusTimerRef.current = window.setTimeout(() => setFileStatus(null), 4000);
+  };
+  const runFileAction = async (action: (item: NoteAudio) => Promise<AudioShareOutcome>, failText: string) => {
+    setFileStatus('Preparando el audio…');
+    try {
+      const outcome = await action(audio);
+      showFileStatus(outcome === 'saved' ? 'Audio guardado' : null);
+    } catch (err) {
+      console.warn('Nota de voz:', err);
+      showFileStatus(failText);
+    }
+  };
+
   useEffect(() => {
     const onOtherPlay = (event: Event) => {
       if ((event as CustomEvent<string>).detail !== audio.id) audioRef.current?.pause();
@@ -364,8 +387,11 @@ export const VoiceNoteCard: React.FC<VoiceNoteCardProps> = ({ audio, onRename, o
             background: `linear-gradient(to right, var(--color-md-primary) ${progress}%, var(--color-md-outline-variant) ${progress}%)`,
           }}
         />
-        <p className="font-mono text-11px tabular-nums text-[var(--color-md-on-surface-variant)]">
-          {formatDuration(currentMs)} / {formatDuration(audio.durationMs)}
+        <p className="truncate text-11px text-[var(--color-md-on-surface-variant)]">
+          <span className="font-mono tabular-nums">
+            {formatDuration(currentMs)} / {formatDuration(audio.durationMs)}
+          </span>
+          <span role="status">{fileStatus ? ` · ${fileStatus}` : ''}</span>
         </p>
       </div>
       <M3KebabMenu
@@ -374,6 +400,28 @@ export const VoiceNoteCard: React.FC<VoiceNoteCardProps> = ({ audio, onRename, o
         items={[
           { id: 'rename', label: 'Cambiar nombre', icon: <Edit2 className="h-4 w-4 text-[var(--color-md-primary)]" />, onClick: onRename },
           ...extraMenuItems,
+          ...(canShare
+            ? [
+                {
+                  id: 'share',
+                  label: canSave ? 'Compartir' : 'Compartir o guardar',
+                  icon: <Share2 className="h-4 w-4 text-[var(--color-md-primary)]" />,
+                  onClick: () => void runFileAction(shareNoteAudio, 'No se pudo compartir'),
+                  disabled: fileStatus === 'Preparando el audio…',
+                },
+              ]
+            : []),
+          ...(canSave
+            ? [
+                {
+                  id: 'save',
+                  label: 'Guardar audio',
+                  icon: <Download className="h-4 w-4 text-[var(--color-md-primary)]" />,
+                  onClick: () => void runFileAction(saveNoteAudio, 'No se pudo guardar'),
+                  disabled: fileStatus === 'Preparando el audio…',
+                },
+              ]
+            : []),
           { id: 'delete', label: 'Eliminar', icon: <Trash2 className="h-4 w-4" />, variant: 'destructive', onClick: onDelete },
         ]}
       />

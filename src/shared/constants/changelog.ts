@@ -31,6 +31,13 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 };
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  // Pendiente de publicar (oculta en la app hasta que la versión instalada sea 1.7.11.13)
+  {
+    version: '1.7.11.13',
+    date: '2026-12-01',
+    title: 'Compartir notas de voz',
+    changes: [{ kind: 'nuevo', text: 'Notas de voz: «Compartir» en su menú ⋮ las manda por WhatsApp, Telegram, correo o Drive, y en la PC «Guardar audio» las guarda como archivo. Van en su formato original (liviano); llegan como archivo de audio, no como nota de voz.' }],
+  },
   {
     version: '1.7.11.12',
     date: '2026-11-30',

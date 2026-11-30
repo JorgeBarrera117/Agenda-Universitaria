@@ -10,6 +10,14 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [Sin publicar]
+
+**Compartir notas de voz** (saldrá en la 1.7.11.13)
+
+- **Nuevo:** Notas de voz: «Compartir» en su menú ⋮ las manda por WhatsApp, Telegram, correo o Drive, y en la PC «Guardar audio» las guarda como archivo. Van en su formato original (liviano); llegan como archivo de audio, no como nota de voz.
+
+---
+
 ## [1.7.11.12] - 2026-11-30
 
 **Editor tipo Word, asistentes de IA y Sala Local**
