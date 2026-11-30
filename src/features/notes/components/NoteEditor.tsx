@@ -568,7 +568,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
 
   return (
     <div
-      className={`relative flex min-h-[100dvh] w-full flex-1 flex-col text-[var(--color-md-on-surface)] ${isSheetView ? 'bg-transparent' : 'bg-[var(--color-md-surface)]'} ${
+      className={`relative flex min-h-[100dvh] w-full flex-1 flex-col text-[var(--color-md-on-surface)] ${isSheetView ? 'bg-transparent lg:bg-[var(--color-md-surface-container-high)]' : 'bg-[var(--color-md-surface)]'} ${
         isClosing ? 'm3-sheet-exit' : 'm3-sheet-enter'
       }`}
     >

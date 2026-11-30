@@ -327,11 +327,11 @@ const FONT_FAMILIES = [
 
 /** Tamaños del menú «Tamaño» (null = el normal del apunte). */
 const FONT_SIZES = [
-  { id: 'small', label: 'Pequeño', value: '13px' },
-  { id: 'normal', label: 'Normal', value: null },
-  { id: 'large', label: 'Grande', value: '19px' },
-  { id: 'xlarge', label: 'Muy grande', value: '24px' },
-  { id: 'huge', label: 'Enorme', value: '30px' },
+  { id: 'small', label: 'Pequeño', value: '13px', px: 13 },
+  { id: 'normal', label: 'Normal', value: null, px: 16 },
+  { id: 'large', label: 'Grande', value: '19px', px: 19 },
+  { id: 'xlarge', label: 'Muy grande', value: '24px', px: 24 },
+  { id: 'huge', label: 'Enorme', value: '30px', px: 30 },
 ] as const;
 
 /** Símbolos frecuentes en apuntes universitarios (matemática, física, griego, flechas). */
@@ -798,6 +798,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   // Menús sobre la barra (tipo de bloque, resaltador, color de texto): uno abierto a la vez.
   // Del resaltador se recuerda el último color usado entre apuntes
   const [openMenu, setOpenMenu] = useState<ToolbarMenuId | null>(null);
+  // PC: el menú de fuente o tamaño se abre bajo su cuadro (px desde el borde izquierdo de la cinta)
+  const [comboAnchor, setComboAnchor] = useState<number | null>(null);
   const toggleMenu = (menu: ToolbarMenuId) => setOpenMenu((current) => (current === menu ? null : menu));
   const [lastHighlight, setLastHighlight] = useState<HighlightColor>(readLastHighlight);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -1477,6 +1479,46 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const toolbarMenuClass = docked
     ? TOOLBAR_MENU_CLASS.replace('bottom-[calc(100%+10px)]', 'top-[calc(100%+10px)]').replace('origin-bottom', 'origin-top')
     : TOOLBAR_MENU_CLASS;
+  /** PC: la fuente y el tamaño se ven como cuadros desplegables con el valor actual. */
+  const renderCombo = (id: 'font' | 'size', run: () => void) => {
+    const open = openMenu === id;
+    return (
+      <button
+        key={id}
+        type="button"
+        data-menu-trigger="true"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={(event) => {
+          const toolbar = formatToolbarRef.current?.getBoundingClientRect();
+          setComboAnchor(toolbar ? event.currentTarget.getBoundingClientRect().left - toolbar.left : null);
+          run();
+        }}
+        aria-label={id === 'font' ? `Fuente: ${activeFont.label}` : `Tamaño de letra: ${activeSize.label} (${activeSize.px})`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        title={id === 'font' ? 'Fuente' : 'Tamaño de letra'}
+        className={`flex h-8 shrink-0 items-center justify-between gap-1 rounded-lg border px-2 text-xs transition-colors duration-150 ${
+          id === 'font' ? 'w-32' : 'w-14'
+        } ${
+          open
+            ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
+            : 'border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface)] text-[var(--color-md-on-surface)] hover:border-[var(--color-md-outline)]'
+        }`}
+      >
+        <span className="truncate" style={id === 'font' ? { fontFamily: activeFont.value ?? undefined } : undefined}>
+          {id === 'font' ? activeFont.label : activeSize.px}
+        </span>
+        <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </button>
+    );
+  };
+  /** PC: nombre del grupo bajo sus botones, como en la cinta de Word. */
+  const groupCaption = (label: string) =>
+    docked ? (
+      <span className="mt-0.5 whitespace-nowrap text-11px leading-none text-[var(--color-md-on-surface-variant)]" aria-hidden="true">
+        {label}
+      </span>
+    ) : null;
   const statusRow = (
     <>
       {notice && (
@@ -1684,7 +1726,13 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           )}
           {/* Fuente y tamaño: listas con vista previa */}
           {(openMenu === 'font' || openMenu === 'size') && (
-            <div ref={menuRef} role="menu" aria-label={openMenu === 'font' ? 'Fuente' : 'Tamaño de letra'} className={`${toolbarMenuClass} left-0 w-56 p-1.5`}>
+            <div
+              ref={menuRef}
+              role="menu"
+              aria-label={openMenu === 'font' ? 'Fuente' : 'Tamaño de letra'}
+              className={`${toolbarMenuClass} left-0 w-56 p-1.5`}
+              style={docked && comboAnchor !== null ? { left: comboAnchor } : undefined}
+            >
               {(openMenu === 'font' ? FONT_FAMILIES : FONT_SIZES).map((option) => {
                 const isCurrent = openMenu === 'font' ? option.id === activeFont.id : option.id === activeSize.id;
                 return (
@@ -1710,6 +1758,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                     }`}
                   >
                     <span className="flex-1">{option.label}</span>
+                    {'px' in option && <span className="text-xs tabular-nums text-[var(--color-md-on-surface-variant)]">{option.px}</span>}
                     {isCurrent && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
                   </button>
                 );
@@ -1933,11 +1982,12 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           <div className="relative min-w-0 flex-1">
             <div
               ref={setFormatScroller}
-              className="flex items-center gap-1.5 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className={`flex items-center overflow-x-auto ${docked ? 'gap-1' : 'gap-1.5'} [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
             >
               {/* Tipo de bloque (solo en Inicio): muestra el actual (Texto, Título 1…) y abre el menú */}
               {activeSection === 'inicio' && (
               <>
+              <div className={docked ? 'flex shrink-0 flex-col items-center' : 'contents'}>
               <button
                 type="button"
                 data-menu-trigger="true"
@@ -1957,16 +2007,25 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 <span className="whitespace-nowrap">{currentBlockInfo.short}</span>
                 <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 ${openMenu === 'block' ? 'rotate-180' : ''}`} aria-hidden="true" />
               </button>
-              <span className="mx-0.5 h-6 w-px shrink-0 bg-[var(--color-md-outline-variant)]" aria-hidden="true" />
+              {groupCaption('Estilos')}
+              </div>
+              <span className={`mx-0.5 w-px shrink-0 bg-[var(--color-md-outline-variant)] ${docked ? 'h-10' : 'h-6'}`} aria-hidden="true" />
               </>
               )}
               {toolbarGroups.map((group, index) => (
                 <React.Fragment key={group.label}>
-                  {index > 0 && <span className="mx-0.5 h-6 w-px shrink-0 bg-[var(--color-md-outline-variant)]" aria-hidden="true" />}
-                  <div role="group" aria-label={group.label} className="flex shrink-0 items-center gap-1.5">
-                    {group.actions.map(({ id, run, ...action }) => (
-                      <ToolbarButton key={id} {...action} onClick={run} showLabel={labeledSection} />
-                    ))}
+                  {index > 0 && <span className={`mx-0.5 w-px shrink-0 bg-[var(--color-md-outline-variant)] ${docked ? 'h-10' : 'h-6'}`} aria-hidden="true" />}
+                  <div role="group" aria-label={group.label} className={docked ? 'flex shrink-0 flex-col items-center' : 'flex shrink-0 items-center gap-1.5'}>
+                    <div className={docked ? 'flex items-center gap-0.5' : 'contents'}>
+                      {group.actions.map(({ id, run, ...action }) =>
+                        docked && (id === 'font' || id === 'size') ? (
+                          renderCombo(id, run)
+                        ) : (
+                          <ToolbarButton key={id} {...action} onClick={run} showLabel={labeledSection} />
+                        )
+                      )}
+                    </div>
+                    {!labeledSection && groupCaption(group.label)}
                   </div>
                 </React.Fragment>
               ))}
@@ -1995,10 +2054,13 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                   <ToolbarButton tonal menuTrigger isActive={openMenu === 'media'} label="Añadir foto o nota de voz" icon={Plus} onClick={() => toggleMenu('media')} />
                 </div>
               )}
+              <div className={docked ? 'flex shrink-0 flex-col items-center' : 'contents'}>
               <div role="group" aria-label="Fotos y voz" className="hidden shrink-0 items-center gap-0.5 rounded-2xl bg-[var(--color-md-secondary-container)] p-0.5 sm:flex">
                 <ToolbarButton tonal label="Foto con la cámara" icon={Camera} onClick={openCamera} disabled={isProcessingImage} />
                 <ToolbarButton tonal label="Imagen de la galería" icon={ImageIcon} onClick={openGallery} disabled={isProcessingImage} />
                 {onRecordVoice && <ToolbarButton tonal label="Nota de voz" icon={Mic} onClick={onRecordVoice} />}
+              </div>
+              {groupCaption('Fotos y voz')}
               </div>
             </>
           )}
