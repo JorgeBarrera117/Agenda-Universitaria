@@ -109,6 +109,7 @@ Resumen (el detalle con comprobaciones está en [release-process.md](release-pro
   - La lectura salió en la versión de prueba privada 1.7.11.11.1 y el autor la verificó con sus datos.
   - Los cambios con aprobación (crear y editar eventos, marcar tareas, crear apuntes) salieron en la versión de prueba privada 1.7.11.11.2 y el autor los verificó con Claude Desktop.
   - La entrada «(prueba)» de `changelog.ts` se sustituye por la definitiva al publicar la versión oficial.
+- **En `main` sin publicar:** «Salas en esta red» y volver a entrar en la Sala Local ([ADR 013](decisions/adr/ADR_013_Sala_de_Intercambio_Local.md), sección final). Falta probarlo entre teléfonos y PC reales.
 - **Preparado, no hecho:** publicación en Google Play (variante `play`, ficha en `docs/play-store/`).
 - **Ideas recogidas en auditorías:** buscar y reemplazar en apuntes, índice o esquema del apunte, completar exámenes y recordatorios en la agenda.
 

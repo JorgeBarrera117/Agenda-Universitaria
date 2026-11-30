@@ -376,6 +376,48 @@ ipcMain.handle('room-client-open', (event, o) => {
 });
 ipcMain.handle('room-client-close', (_event, o) => roomClient && o && roomClient.closeStream(String(o.streamId)));
 
+/* Salas en esta red (roomBeacon.cjs): el anfitrión se anuncia por UDP y los invitados escuchan */
+const roomBeacon = require('./roomBeacon.cjs');
+let lanBeacon = null;
+let lanDiscovery = null;
+
+function stopLanBeacon() {
+  if (lanBeacon) lanBeacon.stop();
+  lanBeacon = null;
+}
+
+function stopLanDiscovery() {
+  if (lanDiscovery) lanDiscovery.stop();
+  lanDiscovery = null;
+}
+
+/** payload = texto del anuncio (lo arma la interfaz); null lo apaga. */
+ipcMain.handle('room-lan-beacon', (event, payload) => {
+  if (typeof payload !== 'string' || payload.length === 0 || payload.length > 1024) {
+    stopLanBeacon();
+    return;
+  }
+  if (lanBeacon) {
+    lanBeacon.update(payload);
+    return;
+  }
+  lanBeacon = roomBeacon.startBeacon(payload);
+  event.sender.once('destroyed', stopLanBeacon);
+});
+
+ipcMain.handle('room-lan-discovery', (event, enabled) => {
+  if (enabled !== true) {
+    stopLanDiscovery();
+    return;
+  }
+  if (lanDiscovery) return;
+  const sender = event.sender;
+  lanDiscovery = roomBeacon.startDiscovery((room) => {
+    if (!sender.isDestroyed()) sender.send('room-lan-found', room);
+  });
+  sender.once('destroyed', stopLanDiscovery);
+});
+
 /**
  * Avisos de la Sala Local con la ventana minimizada, oculta en la bandeja o sin foco: mensajes,
  * chats privados, elementos y el cierre de la sala. Al hacer clic se muestra la ventana y la
@@ -827,4 +869,6 @@ app.on('before-quit', () => {
   isQuitting = true;
   stopTransferSession();
   stopMcpEndpoint();
+  stopLanBeacon();
+  stopLanDiscovery();
 });

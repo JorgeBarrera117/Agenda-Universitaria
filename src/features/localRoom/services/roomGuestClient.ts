@@ -27,6 +27,7 @@ import {
   type RoomEvent,
   type SealedCall,
 } from './roomProtocol';
+import { roomTagFromSalt } from './roomLan';
 
 /**
  * Cliente del invitado: entra a la sala, mantiene abierta la conexión SSE (y la reabre si se corta)
@@ -85,6 +86,8 @@ export class RoomGuestClient {
   private readonly key: CryptoKey;
   private readonly memberId: string;
   private readonly token: string;
+  /** Etiqueta pública de la sesión (la misma que anuncia el anfitrión en la red wifi). */
+  roomTag = '';
   private state: RoomGuestState;
   private readonly listeners = new Set<() => void>();
   private endListener: ((reason: RoomEndReason, message?: string) => void) | null = null;
@@ -106,6 +109,11 @@ export class RoomGuestClient {
     this.memberId = memberId;
     this.token = token;
     this.state = { phase: 'waiting', info, snapshot: null, connection: 'reconnecting' };
+  }
+
+  /** Dirección con la que se encontró al anfitrión (para volver a entrar más tarde). */
+  get address(): { host: string; port: number } {
+    return { host: this.host, port: this.port };
   }
 
   /** Busca al anfitrión en sus direcciones, valida el PIN al entrar y abre la conexión de eventos. */
@@ -147,6 +155,7 @@ export class RoomGuestClient {
       throw new RoomJoinError('El anfitrión no respondió como se esperaba.');
     }
     const client = new RoomGuestClient(transport, found.host, invite.port, key, result.memberId, result.token, found.info);
+    client.roomTag = await roomTagFromSalt(found.salt);
     await client.openEvents();
     return client;
   }

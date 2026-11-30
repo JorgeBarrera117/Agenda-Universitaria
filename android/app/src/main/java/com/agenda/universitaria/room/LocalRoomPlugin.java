@@ -309,6 +309,58 @@ public class LocalRoomPlugin extends Plugin {
 
     private LocalRoomServer server;
     private LocalRoomServer.Client client;
+
+    /* ------------------------------------------------------------------ Salas en esta red (LanBeacon) */
+
+    private LanBeacon lan;
+    /** La interfaz quiere escuchar anuncios (se pausa en segundo plano y se reanuda al volver). */
+    private volatile boolean lanDiscoveryWanted;
+
+    private synchronized LanBeacon lan() {
+        if (lan == null) lan = new LanBeacon(getContext());
+        return lan;
+    }
+
+    @PluginMethod
+    public void startLanBeacon(PluginCall call) {
+        String payload = call.getString("payload");
+        if (payload == null || payload.isEmpty()) {
+            call.reject("Falta el anuncio");
+            return;
+        }
+        // Si ya se anunciaba, solo cambia el contenido (p. ej. al bloquear la entrada)
+        lan().startBeacon(payload);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void stopLanBeacon(PluginCall call) {
+        lan().stopBeacon();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void startLanDiscovery(PluginCall call) {
+        lanDiscoveryWanted = true;
+        startLanDiscoveryInternal();
+        call.resolve();
+    }
+
+    private void startLanDiscoveryInternal() {
+        lan().startDiscovery((ip, payload) -> {
+            JSObject event = new JSObject();
+            event.put("ip", ip);
+            event.put("payload", payload);
+            notifyListeners("lanRoom", event);
+        });
+    }
+
+    @PluginMethod
+    public void stopLanDiscovery(PluginCall call) {
+        lanDiscoveryWanted = false;
+        lan().stopDiscovery();
+        call.resolve();
+    }
     private final ExecutorService requests = Executors.newCachedThreadPool();
 
     /* ------------------------------------------------------------------ Anfitrión */
@@ -701,6 +753,8 @@ public class LocalRoomPlugin extends Plugin {
         // Batería: en segundo plano no se BUSCAN salas. La sala abierta (anuncio y conexiones) sigue:
         // solo se sale con «Salir de la sala» o cuando el anfitrión la cierra.
         if (nearby != null) nearby.pause();
+        // Tampoco se escuchan anuncios de salas por wifi (el anuncio de una sala abierta sigue)
+        if (lanDiscoveryWanted) lan().stopDiscovery();
         super.handleOnPause();
     }
 
@@ -708,6 +762,7 @@ public class LocalRoomPlugin extends Plugin {
     protected void handleOnResume() {
         foreground = true;
         if (nearby != null) nearby.resumeAdvertising();
+        if (lanDiscoveryWanted) startLanDiscoveryInternal();
         clearMessageNotifications();
         super.handleOnResume();
     }
@@ -716,6 +771,7 @@ public class LocalRoomPlugin extends Plugin {
     protected void handleOnDestroy() {
         stopRoomServiceInternal();
         if (nearby != null) nearby.stopAll();
+        if (lan != null) lan.stopAll();
         stopServerInternal();
         synchronized (this) {
             if (client != null) client.closeAll();

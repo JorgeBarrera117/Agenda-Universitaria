@@ -51,6 +51,24 @@ export interface RoomMember {
   joinedAt: number;
   /** Huella verificada de su dispositivo (firma ECDSA): sirve para guardarlo como compañero. */
   peerId?: string;
+  /** Solo para el anfitrión: alguien que ya estuvo en esta sala, salió y pide volver a entrar. */
+  returning?: boolean;
+}
+
+/** Sala anunciada en la red wifi («Salas en esta red»): lo público que se ve antes de entrar. */
+export interface LanRoom {
+  /** Etiqueta de la sesión (de la sal de la sala): distingue esta sala de otra con el mismo nombre. */
+  tag: string;
+  /** Direcciones por las que se recibió el anuncio (una PC con varias redes puede tener varias). */
+  hosts: string[];
+  port: number;
+  roomName: string;
+  hostName: string;
+  /** Inicio de la huella del anfitrión (para reconocer a un compañero guardado). */
+  hostTag?: string;
+  /** El anfitrión bloqueó la entrada. */
+  locked: boolean;
+  lastSeen: number;
 }
 
 /** Ficha de un elemento compartido: lo que viaja en el hilo. El contenido se pide aparte. */

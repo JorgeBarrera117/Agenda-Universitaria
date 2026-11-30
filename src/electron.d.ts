@@ -129,6 +129,11 @@ export interface ElectronAPI {
   /** streamId lo elige la interfaz: así ningún evento llega antes de saber a qué conexión pertenece. */
   roomClientOpenStream: (options: { url: string; streamId: string }) => Promise<void>;
   roomClientCloseStream: (options: { streamId: string }) => Promise<void>;
+  /** Salas en esta red: anuncia la sala por UDP (null = dejar de anunciar). */
+  roomLanBeacon: (payload: string | null) => Promise<void>;
+  roomLanDiscovery: (enabled: boolean) => Promise<void>;
+  /** Un anuncio recibido (sin interpretar: lo valida parseLanBeacon). Devuelve la función para dejar de escuchar. */
+  onRoomLanFound: (callback: (room: { ip: string; payload: string }) => void) => () => void;
   onRoomClientEvent: (callback: (event: ElectronRoomClientEvent) => void) => () => void;
   /** Aviso de la Sala Local (solo si la ventana no está a la vista). true = se mostró. */
   roomNotify: (options: { title: string; body: string; chat?: string }) => Promise<boolean>;

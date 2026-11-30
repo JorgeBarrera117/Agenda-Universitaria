@@ -18,6 +18,7 @@ import {
   type RoomSnapshot,
 } from '../types/room';
 import { base64StringToBytes, bytesToBase64String, createPin, createSalt, deriveRoomKey, openJson, randomToken, sealJson, verifyIdentity } from './roomCrypto';
+import { buildLanBeacon, roomTagFromSalt } from './roomLan';
 import {
   chunkCount,
   isOtherProtocolVersion,
@@ -75,6 +76,8 @@ interface HostMember {
   avatar?: string;
   /** Huella verificada de su dispositivo (solo si firmó la entrada). */
   peerId?: string;
+  /** Ya estuvo en esta sala, salió y volvió a pedir entrar. */
+  returning?: boolean;
 }
 
 interface StoredItem {
@@ -164,6 +167,10 @@ export class RoomHostEngine {
   private readonly members = new Map<string, HostMember>();
   private readonly streamOwner = new Map<string, string>();
   private readonly blockedDevices = new Set<string>();
+  /** Dispositivos que salieron por su cuenta: si vuelven, el anfitrión lo ve («Ya estuvo en la sala»). */
+  private readonly formerDevices = new Set<string>();
+  /** Etiqueta pública de esta sesión (para el anuncio en la red wifi). */
+  private tag = '';
   private readonly pinFailures = new Map<string, { count: number; until: number }>();
   private messages: RoomMessage[] = [];
   private readonly items = new Map<string, StoredItem>();
@@ -192,6 +199,7 @@ export class RoomHostEngine {
   static async open(transport: HostTransport, options: RoomHostOptions): Promise<RoomHostEngine> {
     const engine = new RoomHostEngine(transport, options);
     engine.key = await deriveRoomKey(engine.pin, engine.salt);
+    engine.tag = await roomTagFromSalt(engine.salt);
     const { port, hosts, nearby } = await transport.start({
       onRequest: (request) => void engine.handleRequest(request),
       onStreamOpen: (stream) => void engine.handleStreamOpen(stream),
@@ -219,6 +227,17 @@ export class RoomHostEngine {
     this.endListener = listener;
   }
 
+  /**
+   * Anuncio para «Salas en esta red» con el estado actual (bloqueada o no). null si la sala no está
+   * en una red wifi (solo por cercanía) o ya terminó.
+   */
+  lanBeacon(): string | null {
+    const invite = this.invite;
+    if (this.ended || !invite || !this.tag || invite.hosts.length === 0) return null;
+    if (invite.port <= 0 && invite.hosts[0] !== 'dev') return null;
+    return buildLanBeacon({ tag: this.tag, roomName: this.info.name, hostName: this.info.hostName, port: invite.port, locked: this.rules.locked, hostTag: this.hostPeerId?.slice(0, 10) });
+  }
+
   private refreshView(): void {
     if (!this.invite) return;
     this.view = { snapshot: this.snapshotFor(HOST_MEMBER_ID), invite: this.invite };
@@ -242,6 +261,8 @@ export class RoomHostEngine {
         online: member.streams.size > 0,
         joinedAt: member.joinedAt,
         peerId: member.peerId,
+        // Solo lo ve el anfitrión (la lista con pendientes es la suya)
+        ...(includePending && member.returning ? { returning: true } : {}),
       });
     }
     return list;
@@ -425,6 +446,7 @@ export class RoomHostEngine {
       streams: new Set(),
       avatar: request.avatar,
       peerId,
+      returning: this.formerDevices.has(request.deviceId),
     };
     this.members.set(member.id, member);
     if (member.status === 'active') this.systemMessage(`${member.name} se unió a la sala`);
@@ -464,6 +486,7 @@ export class RoomHostEngine {
     const { call } = request;
 
     if (call.op === 'leave') {
+      this.formerDevices.add(member.deviceId);
       this.removeMember(member, `${member.name} salió de la sala`);
       return ok({ ok: true });
     }

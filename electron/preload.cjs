@@ -35,6 +35,14 @@ contextBridge.exposeInMainWorld('electronAPI', {
   roomClientRequest: (options) => ipcRenderer.invoke('room-client-request', options),
   roomClientOpenStream: (options) => ipcRenderer.invoke('room-client-open', options),
   roomClientCloseStream: (options) => ipcRenderer.invoke('room-client-close', options),
+  /** Salas en esta red: anunciar la sala (texto del anuncio o null para apagar) y escuchar anuncios. */
+  roomLanBeacon: (payload) => ipcRenderer.invoke('room-lan-beacon', payload),
+  roomLanDiscovery: (enabled) => ipcRenderer.invoke('room-lan-discovery', enabled),
+  onRoomLanFound: (callback) => {
+    const listener = (_event, room) => callback(room);
+    ipcRenderer.on('room-lan-found', listener);
+    return () => ipcRenderer.removeListener('room-lan-found', listener);
+  },
   /** Aviso de la sala si la ventana no está a la vista; al hacer clic llega onRoomOpen. */
   roomNotify: (options) => ipcRenderer.invoke('room-notify', options),
   onRoomOpen: (callback) => {

@@ -1,7 +1,7 @@
 ---
 title: "ADR 013: Sala de Intercambio Local (anfitrión en estrella, SSE y motor en TypeScript)"
 date_created: 2026-11-23
-date_modified: 2026-11-23
+date_modified: 2026-11-29
 type: permanente
 status: completado
 tags: [programacion, adr, arquitectura, electron, android, capacitor, red-local, sse, cifrado, tiempo-real]
@@ -226,7 +226,7 @@ Relacionado: [[ADR_009_Transferencia_Local_por_QR_entre_Telefono_y_PC]], [[Serve
 - **Recepción:** fila horizontal de compañeros guardados y «Administrar» para quitarlos.
   - **Punto verde:** el anfitrión anuncia por Nearby el inicio de su huella (10 caracteres); si coincide con un compañero guardado, aparece «cerca» y tocarlo elige su sala.
   - La búsqueda arranca sola **solo** si ya hay compañeros guardados y el permiso ya estaba concedido: nunca pregunta por su cuenta.
-  - ⚠️ **Por wifi no hay detección:** la red local no tiene descubrimiento (sin mDNS ni barridos de la red). Ahí se sigue entrando con QR o dirección y PIN.
+  - ~~Por wifi no hay detección~~ → resuelto el 2026-11-29 con «Salas en esta red» (ver la sección final).
 - **Regla del anfitrión** «Admitir compañeros guardados sin espera» (activada por defecto). Usa en vivo la lista del anfitrión (`liveQuery`): si guarda a alguien durante la sala, vale de inmediato.
 - No entra en los respaldos: son huellas de otros dispositivos y no aportan al pasar los datos a otro equipo propio.
 
@@ -294,3 +294,57 @@ Relacionado: [[ADR_009_Transferencia_Local_por_QR_entre_Telefono_y_PC]], [[Serve
   - minimizada, mostró «PC invitada · Chat privado» y «PC invitada · Sala…», comprobado en el historial de Windows y luego borrado;
   - el cierre llegó al invitado como «El anfitrión finalizó la sesión.».
 - **Pendiente en teléfonos reales:** las capas de ahorro de batería de los fabricantes (HyperOS, One UI, EMUI) pueden ser más agresivas que Android estándar. Si cortan la sala, se configura «Batería → Sin restricciones», como se indica en las notas de la versión.
+
+## Salas en esta red y volver a entrar (2026-11-29)
+
+### Problema
+En Android, si se cierra la app (o el sistema la mata), el invitado sale de la sala: la sala vive en
+la memoria del proceso. Para volver había que pedir otra vez la dirección y el PIN en voz alta,
+interrumpiendo la clase. Además, por wifi no había forma de ver qué salas estaban abiertas.
+
+### Decisión
+**1. Anuncio por UDP de difusión (descubrimiento por wifi).**
+- El anfitrión envía cada 2 s un datagrama al puerto **47811**, a la difusión general (`255.255.255.255`) y a la de cada red IPv4 privada del equipo.
+  - Android: `LanBeacon.java`.
+  - Windows: `electron/roomBeacon.cjs`, solo con `dgram`, sin librerías.
+- Los invitados con la recepción abierta lo escuchan y arman **«Salas en esta red»** (`roomLan.ts`, `LanRoomsCard.tsx`).
+- El anuncio es JSON público, como el de Nearby: aplicación, versión del protocolo, nombre de la sala, anfitrión, puerto, si está bloqueada, inicio de la huella del anfitrión (para reconocer compañeros) y una **etiqueta de la sesión**.
+  - La etiqueta es SHA-256 de «agenda-room-tag|sal», recortada a 12 caracteres: identifica la sesión sin revelar la sal.
+- **Nunca lleva el PIN.** Entrar sigue exigiendo la solicitud cifrada con él.
+- Validación al recibir: tamaño ≤ 1 KB, IPv4 privada, campos con forma y longitud fijas, misma versión del protocolo. Las salas que dejan de anunciarse desaparecen a los 7 s.
+- Una sala que llega por varias redes (por ejemplo wifi y una interfaz virtual) se junta por su etiqueta y guarda todas sus direcciones. Al entrar se prueban en orden, como con el QR.
+- **¿Por qué no mDNS/NSD?** Android tiene NsdManager, pero en Windows haría falta una librería de mDNS, y el paquete de Electron no lleva `node_modules`. Una difusión UDP propia son ~100 líneas en cada plataforma, con el mismo formato y sin dependencias.
+- Android: recibir difusiones exige un `MulticastLock` en muchos teléfonos.
+  - Se toma solo mientras se escucha (recepción abierta) y se suelta en segundo plano.
+  - El permiso `CHANGE_WIFI_MULTICAST_STATE` es normal: no le pregunta nada al estudiante.
+- El anfitrión decide con **«Visible en esta red»** al crear la sala (activado por defecto). El anuncio se actualiza al bloquear la entrada y se apaga al cerrar la sala.
+
+**2. Recordar la sala para volver** (`roomRejoin.ts`).
+- Al entrar por wifi se guarda la invitación (direcciones, puerto, PIN) junto con la etiqueta de la sesión, en `localStorage` de este dispositivo.
+- Se olvida si la sala **se cierra**, si te **retiran** o si **no te aceptan**. Se conserva si **saliste** por tu cuenta o **se cortó** la conexión, que es lo que permite pedir volver.
+- Seguridad: el PIN de una sala solo sirve para esa sesión (la sal cambia en cada sala) y la sala es efímera. Aun así se guarda como máximo **12 h**, hasta **5 salas**, y nunca sale del dispositivo.
+
+**3. Volver a entrar sin interrumpir.**
+- En «Salas en esta red», la sala recordada aparece primero con **«Estuviste aquí · Volver a entrar»**. Se envía la misma solicitud cifrada de siempre, sin preguntar el PIN.
+- **Si el anfitrión aún te tiene en la lista** (la app se cerró sin «Salir»): entras directo, porque el motor ya conservaba el lugar del mismo dispositivo.
+- **Si saliste:** la solicitud va a la **sala de espera** (si está activa) y el anfitrión decide. Esto es el «pedir permiso» por la app.
+  - El motor recuerda los dispositivos que salieron (`formerDevices`) y marca su solicitud con **«Ya estuvo en la sala»** (`RoomMember.returning`).
+  - Esa marca solo la ve el anfitrión, en su lista con pendientes.
+- Si el PIN ya no vale o el anfitrión bloqueó el dispositivo, la sala recordada se borra.
+
+### Pruebas
+- **Módulo UDP de Windows sobre la red real:** 12 anuncios en 5 s desde dos interfaces, todas IPv4 privadas; la actualización llega; `8.8.8.8` se rechaza.
+- **Interfaz real entre pestañas** (con el simulador de anuncio de desarrollo):
+  - la sala aparece en «Salas en esta red»;
+  - primera entrada con PIN → sala de espera → aceptar;
+  - **app cerrada a la fuerza** (recarga sin salir) → «Estuviste aquí · Volver a entrar» → entra directo sin PIN ni espera;
+  - **salir y pedir volver** → sala de espera, y el anfitrión ve «Ya estuvo en la sala»;
+  - el anfitrión **cierra** → la invitación se olvida y la sala desaparece de la lista.
+- **App de escritorio real** (perfil temporal):
+  - como invitado vio una sala anunciada desde Node;
+  - como anfitrión, Node recibió sus anuncios por la IP del wifi;
+  - al bloquear la entrada el anuncio pasó a `l=1`;
+  - al cerrar la sala, cero anuncios.
+- **Android:** el Java compila (`compileGithubDebugJavaWithJavac`).
+- **Pendiente:** probar entre dos teléfonos reales y entre teléfono y PC en una red real.
+  - Algunas redes de universidades aíslan a los clientes y bloquean la difusión. Ahí queda el QR, o el punto de acceso de un teléfono, donde la difusión sí funciona.

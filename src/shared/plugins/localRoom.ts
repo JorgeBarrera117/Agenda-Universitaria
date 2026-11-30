@@ -16,6 +16,12 @@ export interface LocalRoomPlugin {
   clientRequest(options: { url: string; body: string; timeoutMs: number }): Promise<{ status: number; body: string }>;
   clientOpenStream(options: { url: string; streamId: string }): Promise<void>;
   clientCloseStream(options: { streamId: string }): Promise<void>;
+  /** Salas en esta red: anunciar la sala por UDP (o cambiar lo anunciado) y dejar de anunciarla. */
+  startLanBeacon(options: { payload: string }): Promise<void>;
+  stopLanBeacon(): Promise<void>;
+  /** Escuchar anuncios de salas (evento lanRoom); se pausa sola en segundo plano. */
+  startLanDiscovery(): Promise<void>;
+  stopLanDiscovery(): Promise<void>;
 
   /* Por cercanía (Google Nearby Connections: Bluetooth y Wi-Fi Direct, sin red wifi) */
   /** permission: anunciar una sala · discoveryPermission: buscar salas (incluye ubicación precisa). */
@@ -43,6 +49,7 @@ export interface LocalRoomPlugin {
   addListener(eventName: 'roomStreamOpen', listener: (event: { streamId: string; query: string; remote: string }) => void): Promise<PluginListenerHandle>;
   addListener(eventName: 'roomStreamClosed', listener: (event: { streamId: string }) => void): Promise<PluginListenerHandle>;
   addListener(eventName: 'roomStopped', listener: (event: { reason: string }) => void): Promise<PluginListenerHandle>;
+  addListener(eventName: 'lanRoom', listener: (event: { ip: string; payload: string }) => void): Promise<PluginListenerHandle>;
   addListener(eventName: 'roomClientData', listener: (event: { streamId: string; data: string }) => void): Promise<PluginListenerHandle>;
   addListener(eventName: 'roomClientEnd', listener: (event: { streamId: string; error?: string }) => void): Promise<PluginListenerHandle>;
   addListener(eventName: 'nearbyFound', listener: (event: { endpointId: string; name: string }) => void): Promise<PluginListenerHandle>;

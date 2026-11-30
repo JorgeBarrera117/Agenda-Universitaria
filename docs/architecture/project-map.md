@@ -94,7 +94,7 @@ feature/
 | `notes` | Apuntes: editor Tiptap con cinta tipo Word, vista Hoja A4 paginada, APA 7, fórmulas (KaTeX/MathLive), fotos, notas de voz, exportar Word/Markdown/PDF | `NoteEditor.tsx`, `RichTextEditor.tsx`, `extensions/Pagination.ts`, `noteRepository.ts`, `noteExportService.ts`, `notePrintService.ts` |
 | `documents` | Biblioteca de archivos (PDF, Office) y enlaces, vinculados a materias | `DocumentsView.tsx`, `DocumentDetailView.tsx` |
 | `study` | Modo estudio (Pomodoro), estadísticas por materia; temporizador nativo en Android | `StudyView.tsx`, `studyTimerStore.ts`, `studyNativeTimer.ts` |
-| `localRoom` | Sala de Intercambio Local: compartir elementos en clase por wifi/Bluetooth, cifrado con PIN | `roomHostEngine.ts` (reglas), `roomProtocol.ts`, `roomCrypto.ts`, `roomTransports.ts`, `LocalRoomScreen.tsx` |
+| `localRoom` | Sala de Intercambio Local: compartir elementos en clase por wifi/Bluetooth, cifrado con PIN; «Salas en esta red» y volver a entrar | `roomHostEngine.ts` (reglas), `roomProtocol.ts`, `roomCrypto.ts`, `roomTransports.ts`, `roomLan.ts` (anuncio UDP), `roomRejoin.ts` (salas recordadas), `LocalRoomScreen.tsx`, `LanRoomsCard.tsx` |
 | `transfer` | Pasar todos los datos entre teléfono y PC con un QR | `hostTransferService.ts`, `phoneTransferClient.ts`, `transferCrypto.ts` |
 | `security` | Bloqueo de la app con PIN o huella | `useAppLock.ts`, `appLockService.ts`, `biometricService.ts` |
 | `settings` | Ajustes: tema y paletas, papel tapiz, perfil, respaldos, notificaciones, actualizaciones, asistentes de IA | `SettingsView.tsx`, `useAppSettings.ts`, `GeneralSettings.tsx`, `BackupSection.tsx`, `UpdateSettings.tsx` |
@@ -164,11 +164,12 @@ Todas las fechas de agenda son claves locales `AAAA-MM-DD` (`toDateKey`/`fromDat
 | `preload.cjs` | `contextBridge` → `window.electronAPI` (contrato tipado en `src/electron.d.ts`) |
 | `transferServer.cjs` | Servidor temporal del QR (ADR 009) |
 | `roomServer.cjs` | Servidor de la Sala Local en la red (ADR 013) |
+| `roomBeacon.cjs` | «Salas en esta red»: anuncio y escucha por UDP de difusión, puerto 47811 (ADR 013) |
 | `mcpServer.cjs` / `mcpBridge.cjs` | Asistentes de IA por MCP (ADR 015) |
 | `installer.nsh` | Macros NSIS (cerrar la app antes de instalar) |
 
 Canales IPC (`ipcMain.handle`): `sync-reminders`, `show-notification`, `open-notification-settings`,
-`save-backup-file`, `transfer-start/stop`, `room-host-*`, `room-client-*`, `room-notify`,
+`save-backup-file`, `transfer-start/stop`, `room-host-*`, `room-client-*`, `room-lan-beacon`, `room-lan-discovery`, `room-notify`,
 `mcp-get-status`, `mcp-set-enabled`, `mcp-set-write-enabled`, `mcp-respond`, `get/set-launch-at-login`, `download-update`,
 `install-update`, `open-document`. Al añadir uno: `main.cjs` + `preload.cjs` + `src/electron.d.ts`.
 
@@ -184,7 +185,7 @@ extensiones permitidas (`OPENABLE_DOCUMENT_EXTENSIONS`).
 | `WidgetBridgePlugin.java` | Puente nativo general (pese al nombre): datos de widgets, descargas y respaldos (SAF), compartir archivos y texto, portapapeles de imágenes, descarga e instalación de actualizaciones, servidor del QR, huella (biometría), contactos, abrir documentos y enlaces, imprimir (PrintManager) |
 | `AgendaWidgetProvider/Service`, `ScheduleDayWidgetProvider/Service` | Widgets de pantalla de inicio (RemoteViews) |
 | `StudyTimerPlugin/Notifier/Receiver` | Temporizador de estudio con notificación persistente |
-| `room/LocalRoomPlugin`, `LocalRoomServer`, `LocalRoomForegroundService`, `NearbyRoomTransport` | Sala Local (servidor, servicio en primer plano, Nearby Connections) |
+| `room/LocalRoomPlugin`, `LocalRoomServer`, `LocalRoomForegroundService`, `NearbyRoomTransport`, `LanBeacon` | Sala Local (servidor, servicio en primer plano, Nearby Connections, anuncio y escucha UDP en la red wifi) |
 | `LocalTransferServer.java` | Servidor del QR teléfono ↔ PC |
 
 Variantes (`android/app/build.gradle`): `github` (actualizador propio, permiso de instalar paquetes) y

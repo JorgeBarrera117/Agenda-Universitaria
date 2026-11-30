@@ -6,15 +6,18 @@ import { SegmentedControl } from '../../../shared/components/form';
 import { M3Switch } from '../../settings/components/SettingsPrimitives';
 import { canScanTransfer, hostKind } from '../../transfer/services/transferAvailability';
 import { parseManualInvite, parseRoomInviteText } from '../services/roomProtocol';
-import { ROOM_DEFAULT_NAME, ROOM_PROFILE_COLORS, createRoom, joinNearbyRoom, joinRoom, saveRoomProfile } from '../services/roomStore';
+import { ROOM_DEFAULT_NAME, ROOM_PROFILE_COLORS, createRoom, joinNearbyRoom, joinRoom, rejoinRoom, saveRoomProfile } from '../services/roomStore';
+import { isLanDiscoveryAvailable } from '../services/roomLan';
+import type { RejoinEntry } from '../services/roomRejoin';
 import { NEARBY_TAG_LENGTH, getNearbyStatus, isNearbyPlatform, requestNearbyPermission, type NearbyRoom, type NearbyStatus } from '../services/nearbyTransports';
 import { makeAvatarThumb } from '../services/roomAvatar';
 import { useRoomContacts } from '../hooks/useRoomContacts';
-import type { RoomContact, RoomInvite, RoomProfile } from '../types/room';
+import type { LanRoom, RoomContact, RoomInvite, RoomProfile } from '../types/room';
 import { ROOM_FILLED_BUTTON, ROOM_INPUT, ROOM_INPUT_INLINE, ROOM_TEXT_BUTTON, ROOM_TONAL_BUTTON } from './roomStyles';
 import { RoomAvatar } from './RoomAvatar';
 import { NearbyPermissionDialog } from './NearbyPermissionDialog';
 import { NearbyRoomsCard } from './NearbyRoomsCard';
+import { LanRoomsCard } from './LanRoomsCard';
 import { SavedCompanionsRow } from './SavedCompanionsRow';
 
 const QrScanner = lazy(() => import('../../transfer/components/QrScanner').then((m) => ({ default: m.QrScanner })));
@@ -49,6 +52,9 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
   const [roomName, setRoomName] = useState(() => `Sala de ${hasProfileName ? displayName.split(/\s+/)[0] : 'clase'}`);
   const [pinLength, setPinLength] = useState<4 | 6>(4);
   const [waitingRoom, setWaitingRoom] = useState(true);
+  // Salas en esta red: anunciar la sala propia y buscar las de los demás (wifi, sin permisos)
+  const [lanAvailable] = useState(isLanDiscoveryAvailable);
+  const [lanHost, setLanHost] = useState(true);
   const [address, setAddress] = useState('');
   const [pin, setPin] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -122,7 +128,7 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
     try {
       // Por cercanía solo si el teléfono puede y el estudiante da el permiso; si no, solo por wifi
       const nearby = nearbyAvailable === true && nearbyHost ? await ensureNearbyPermission('host') : false;
-      await createRoom({ roomName, pinLength, profile: fullProfile, rules: { waitingRoom }, nearby });
+      await createRoom({ roomName, pinLength, profile: fullProfile, rules: { waitingRoom }, nearby, lan: lanHost });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo abrir la sala.');
     }
@@ -134,6 +140,27 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
       await joinRoom(invite, fullProfile);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo entrar a la sala.');
+    }
+  };
+
+  /** Volver a una sala en la que ya estuviste (sin el PIN): entras directo o esperas a que te acepte. */
+  const rejoinLan = async (entry: RejoinEntry, room: LanRoom) => {
+    setError(null);
+    try {
+      await rejoinRoom(entry, fullProfile, room.hosts, room.port);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo volver a la sala.');
+      throw err;
+    }
+  };
+
+  const joinLan = async (room: LanRoom, roomPin: string) => {
+    setError(null);
+    try {
+      await joinRoom({ hosts: room.hosts, port: room.port, pin: roomPin, name: room.roomName }, fullProfile);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo entrar a la sala.');
+      throw err;
     }
   };
 
@@ -224,6 +251,7 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
 
         {tab === 'join' ? (
           <div className="mt-3 space-y-3">
+            {lanAvailable && <LanRoomsCard disabled={disabled} joining={busy === 'guest'} contacts={contacts} onRejoin={rejoinLan} onJoin={joinLan} />}
             {nearbyPlatform && (
               <NearbyRoomsCard
                 available={nearbyAvailable}
@@ -299,6 +327,9 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
               />
             </div>
             <ToggleRow title="Sala de espera" description="Apruebas a cada persona antes de que entre" checked={waitingRoom} onChange={setWaitingRoom} />
+            {lanAvailable && (
+              <ToggleRow title="Visible en esta red" description="Aparece en «Salas en esta red» y quien salió puede pedir volver" checked={lanHost} onChange={setLanHost} />
+            )}
             {nearbyAvailable === true && (
               <ToggleRow title="También por cercanía" description="Bluetooth, para teléfonos Android sin tu wifi" checked={nearbyHost} onChange={setNearbyHost} />
             )}

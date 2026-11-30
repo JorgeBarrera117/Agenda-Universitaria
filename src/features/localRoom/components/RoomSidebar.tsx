@@ -123,9 +123,13 @@ export const RoomSidebar: React.FC<RoomSidebarProps> = ({ snapshot, invite, onLe
             {pending.map((member) => (
               <li key={member.id} className="flex items-center gap-3 rounded-2xl bg-[var(--color-md-surface-container-high)] p-2 pl-3">
                 <RoomAvatar name={member.name} color={member.color} photo={snapshot.avatars[member.id]} size="sm" online={member.online} />
-                <span className="min-w-0 flex-1 truncate text-sm font-bold text-[var(--color-md-on-surface)]">
-                  {member.name}
-                  {isSaved(member) && <CompanionTag />}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-bold text-[var(--color-md-on-surface)]">
+                    {member.name}
+                    {isSaved(member) && <CompanionTag />}
+                  </span>
+                  {/* Salió y pidió volver desde «Salas en esta red» */}
+                  {member.returning && <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">Ya estuvo en la sala</span>}
                 </span>
                 <button type="button" className={ROOM_ICON_BUTTON} onClick={() => roomModeration.reject(member.id)} aria-label={`Rechazar a ${member.name}`} title="Rechazar">
                   <UserRoundX aria-hidden="true" />

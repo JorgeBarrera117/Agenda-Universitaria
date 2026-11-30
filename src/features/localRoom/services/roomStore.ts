@@ -22,6 +22,9 @@ import type { RoomMessage } from '../types/room';
 import { createGuestTransport, createHostTransport } from './roomTransports';
 import { combineHostTransports } from './nearbyLink';
 import { createNearbyGuestTransport, createNearbyHostTransport, type NearbyRoom } from './nearbyTransports';
+import { setLanBeacon } from './roomLan';
+import { forgetRoom, rejoinInvite, rememberRoom, type RejoinEntry } from './roomRejoin';
+import { ROOM_ERROR_MESSAGES } from './roomProtocol';
 
 /**
  * Estado global de la sala para este dispositivo (una sola sala a la vez). Vive fuera de React
@@ -194,9 +197,24 @@ function presenceFor(snapshot: RoomSnapshot, isHost: boolean): void {
   });
 }
 
+/** Anfitrión: lo que se anuncia ahora en «Salas en esta red» (null = no se anuncia). */
+let lanBeaconPayload: string | null = null;
+let lanBeaconEnabled = false;
+
+function syncLanBeacon(): void {
+  const next = lanBeaconEnabled && engine ? engine.lanBeacon() : null;
+  if (next === lanBeaconPayload) return;
+  lanBeaconPayload = next;
+  void setLanBeacon(next);
+}
+
+/** Invitado: etiqueta de la sala en la que está (para olvidarla si la sala se cierra o lo retiran). */
+let guestRoomTag: string | null = null;
+
 function syncFromEngine(): void {
   const view = engine?.getView();
   if (!view) return;
+  syncLanBeacon();
   emit({ session: { phase: 'active', role: 'host', snapshot: view.snapshot, invite: view.invite, connection: 'online' }, ...countUnread(view.snapshot) });
   presenceFor(view.snapshot, true);
 }
@@ -244,6 +262,15 @@ function resetRoomState(): Partial<RoomStoreState> {
 function ended(reason: RoomEndReason, message: string): void {
   // El anfitrión que cierra (o el invitado que sale) no necesita aviso; los demás, sí
   const wasHost = engine !== null;
+  if (wasHost) {
+    lanBeaconEnabled = false;
+    lanBeaconPayload = null;
+    void setLanBeacon(null);
+  }
+  // Ya no se puede volver: la sala terminó, te retiraron o no te aceptaron. Si saliste por tu
+  // cuenta o se cortó la red, se recuerda para pedir volver a entrar.
+  if (guestRoomTag && (reason === 'closed' || reason === 'kicked' || reason === 'rejected')) forgetRoom(guestRoomTag);
+  guestRoomTag = null;
   endRoomPresence(wasHost ? undefined : END_NOTICES[reason]);
   detach?.();
   detach = null;
@@ -263,6 +290,8 @@ export interface CreateRoomOptions {
   rules: Partial<RoomRules>;
   /** Android: anunciar la sala también por cercanía (Bluetooth / Wi-Fi Direct). */
   nearby?: boolean;
+  /** Anunciarla en «Salas en esta red» (wifi). Por defecto, sí. */
+  lan?: boolean;
 }
 
 function busy(): boolean {
@@ -284,6 +313,7 @@ export async function createRoom(options: CreateRoomOptions): Promise<void> {
       : createHostTransport();
     const created = await RoomHostEngine.open(transport, { ...options, peerId: identity.peerId, isTrusted: (peerId) => trustedPeers.has(peerId) });
     engine = created;
+    lanBeaconEnabled = options.lan !== false;
     detach = created.subscribe(syncFromEngine);
     created.onEnd((reason, message) =>
       ended(reason === 'closed' ? 'closed' : 'error', reason === 'closed' ? 'Cerraste la sala para todos.' : `La sala se cerró: ${message ?? 'se perdió la red local'}.`)
@@ -304,11 +334,32 @@ export async function joinRoom(invite: RoomInvite, profile: RoomProfile): Promis
   try {
     const joined = await RoomGuestClient.connect(createGuestTransport(), invite, profile, deviceId(), await loadRoomIdentity());
     client = joined;
+    // Se recuerda para «Volver a entrar» desde «Salas en esta red» (si la app se cierra o se corta)
+    guestRoomTag = joined.roomTag || null;
+    if (joined.roomTag) {
+      const { info } = joined.getState();
+      rememberRoom({ tag: joined.roomTag, roomName: info.name, hostName: info.hostName, hosts: [joined.address.host], port: joined.address.port, pin: invite.pin });
+    }
     detach = joined.subscribe(syncFromClient);
     joined.onEnd((reason, message) => ended(reason, message ?? (reason === 'left' ? 'Saliste de la sala.' : 'La sala terminó.')));
     syncFromClient();
   } catch (error) {
     emit({ session: { phase: 'idle' } });
+    throw error;
+  }
+}
+
+/**
+ * Volver a una sala recordada que se ve en «Salas en esta red», sin preguntar el PIN. Si el anfitrión
+ * aún te tiene en la lista entras directo; si saliste, esperas a que te acepte. Si el PIN ya no vale
+ * o el anfitrión no te deja volver, la sala se olvida.
+ */
+export async function rejoinRoom(entry: RejoinEntry, profile: RoomProfile, currentHosts?: readonly string[], currentPort?: number): Promise<void> {
+  try {
+    await joinRoom(rejoinInvite(entry, currentHosts, currentPort), profile);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
+    if (message === ROOM_ERROR_MESSAGES.pin || message === ROOM_ERROR_MESSAGES.blocked) forgetRoom(entry.tag);
     throw error;
   }
 }
