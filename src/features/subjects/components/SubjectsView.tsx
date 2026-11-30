@@ -375,7 +375,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
             onClick={agclassPicker.open}
             className="active:scale-95 whitespace-nowrap"
           >
-            Importar (.agclass)
+            Importar materia
           </Button>
           <Button
             variant="outline"
@@ -609,7 +609,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                         : []),
                       {
                         id: 'share-agclass',
-                        label: 'Compartir (.agclass)',
+                        label: 'Compartir materia',
                         icon: <Share2 className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
                         onClick: () => void handleShareAgclass(subject),
                       },

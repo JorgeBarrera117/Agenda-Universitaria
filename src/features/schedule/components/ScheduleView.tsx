@@ -337,7 +337,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
     {
       id: 'share-agschedule',
       label: 'Compartir horario',
-      description: 'Envía tu horario completo (.agschedule) por WhatsApp, correo…',
+      description: 'Envía tu horario completo por WhatsApp, correo…',
       icon: <Share2 className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
       onClick: () => void handleShareSchedule(),
     },

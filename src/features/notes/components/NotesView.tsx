@@ -837,7 +837,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
           size="sm"
           icon={<FileDown className="w-4 h-4" />}
           onClick={() => importInputRef.current?.click()}
-          title="Importar un apunte compartido (.agnote)"
+          title="Importar un apunte compartido"
           className="whitespace-nowrap active:scale-95"
         >
           Importar

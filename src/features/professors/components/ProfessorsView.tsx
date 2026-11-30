@@ -324,7 +324,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
             onClick={agcontactPicker.open}
             className="active:scale-95 whitespace-nowrap"
           >
-            Importar (.agcontact)
+            Importar docente
           </Button>
           {/* En móvil se registra con el botón flotante */}
           <div className="hidden sm:block">
@@ -494,7 +494,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                       : []),
                     {
                       id: 'share-agcontact',
-                      label: 'Compartir (.agcontact)',
+                      label: 'Compartir contacto',
                       icon: <Share2 className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
                       onClick: () => void handleShareAgcontact(prof),
                     },

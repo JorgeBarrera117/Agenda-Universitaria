@@ -384,7 +384,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               title="Ajustes"
               subtitle="Preferencias globales de la aplicación"
               onBack={onBack}
-              backLabel="Volver a la Agenda"
+              backLabel="Volver"
             />
 
             {/* Tarjeta "Mi perfil": abre el perfil (foto, nombre, carrera, meta y estado) */}
