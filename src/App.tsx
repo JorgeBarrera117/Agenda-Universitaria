@@ -542,9 +542,6 @@ export function App() {
           studentAvatarUrl={settings.studentAvatarUrl}
           studentStatusMode={settings.studentStatusMode}
           studentCustomStatus={settings.studentCustomStatus}
-          subjectCount={subjectCount}
-          notesCount={notesCount}
-          documentsCount={documentsCount}
           agendaDueCount={agendaDueCount}
           studyActive={studyActive}
         />
@@ -796,9 +793,6 @@ export function App() {
         <BottomNav
           activeTab={activeTab}
           onNavTabChange={handleNavTabChange}
-          subjectCount={subjectCount}
-          notesCount={notesCount}
-          documentsCount={documentsCount}
           agendaDueCount={agendaDueCount}
           studyActive={studyActive}
         />

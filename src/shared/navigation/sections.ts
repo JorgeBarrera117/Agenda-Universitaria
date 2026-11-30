@@ -66,3 +66,13 @@ export function saveLastSections(sections: LastSections): void {
     // Sin almacenamiento (modo privado): solo se pierde el recuerdo entre sesiones
   }
 }
+
+/**
+ * Nombre que anuncia el lector de pantalla para una pestaña de la barra. El globo y el punto
+ * son visuales (aria-hidden): sin esto se leería «3Agenda».
+ */
+export function navTabAccessibleName(label: string, dueCount: number, studyActive: boolean): string {
+  if (dueCount > 0) return `${label}, ${dueCount} ${dueCount === 1 ? 'pendiente' : 'pendientes'}`;
+  if (studyActive) return `${label}, sesión de estudio en marcha`;
+  return label;
+}

@@ -15,7 +15,7 @@ import type { StudentStatusMode } from '../../features/settings/types';
 import { useSeason } from '../seasons/useSeason';
 import { SantaHat } from '../seasons/SantaHat';
 import { PartyHat } from '../seasons/PartyHat';
-import { NAV_TAB_OF, type NavTabId, type SectionId } from '../navigation/sections';
+import { NAV_TAB_OF, navTabAccessibleName, type NavTabId, type SectionId } from '../navigation/sections';
 import { LocalRoomButton } from '../../features/localRoom/components/LocalRoomButton';
 
 /** Sección visible (ver navigation/sections.ts). Se conserva el nombre para no tocar todo el código. */
@@ -28,10 +28,7 @@ interface NavbarProps {
   onOpenSettings: () => void;
   /** Tocar la foto del estudiante abre directamente Mi perfil. */
   onOpenProfile?: () => void;
-  subjectCount?: number;
-  notesCount?: number;
-  documentsCount?: number;
-  /** Agenda: vencidas más lo de hoy. */
+  /** Agenda: vencidas más lo de hoy. Es el único globo: los totales ya se ven en cada sección. */
   agendaDueCount?: number;
   /** Hay una sesión del modo estudio en marcha (punto en la pestaña Estudio). */
   studyActive?: boolean;
@@ -48,9 +45,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onNavTabChange,
   onOpenSettings,
   onOpenProfile,
-  subjectCount = 0,
-  notesCount = 0,
-  documentsCount = 0,
   agendaDueCount = 0,
   studyActive = false,
   studentName,
@@ -127,19 +121,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   ];
   const activeNavTab = NAV_TAB_OF[activeTab];
 
-  // Materias cuenta las materias; Biblioteca, apuntes y archivos juntos
-  const getBadgeCount = (id: NavTabId): number => {
-    switch (id) {
-      case 'agenda':
-        return agendaDueCount;
-      case 'courses':
-        return subjectCount;
-      case 'library':
-        return notesCount + documentsCount;
-      default:
-        return 0;
-    }
-  };
+  // Solo lleva globo lo que pide atención (vencidas y de hoy en la Agenda)
+  const getBadgeCount = (id: NavTabId): number => (id === 'agenda' ? agendaDueCount : 0);
 
   return (
     <header className="sticky top-0 z-40 bg-[var(--color-md-surface-container)]/95 backdrop-blur-md border-b border-[var(--color-md-outline-variant)]/35 text-[var(--color-md-on-surface)] shadow-xs transition-colors duration-200">
@@ -239,6 +222,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   type="button"
                   role="tab"
                   aria-selected={isActive}
+                  aria-label={navTabAccessibleName(item.label, badgeCount, item.id === 'study' && studyActive)}
                   onClick={() => onNavTabChange(item.id)}
                   className={`group flex items-center gap-1.5 lg:gap-2 xl:gap-2.5 md:px-2.5 md:py-1.5 lg:px-3.5 lg:py-2 xl:px-4.5 xl:py-2 2xl:px-6 2xl:py-2.5 rounded-full text-xs lg:text-xs xl:text-sm 2xl:text-15px whitespace-nowrap relative z-10 transition-all duration-200 ease-out active:scale-95 cursor-pointer select-none ${
                     isActive
@@ -253,10 +237,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                   />
                   <span>{item.label}</span>
                   {item.id === 'study' && studyActive && (
-                    <span className="h-2 w-2 motion-safe:animate-pulse rounded-full bg-[#2E7D32]" aria-label="Sesión de estudio en marcha" />
+                    <span className="h-2 w-2 motion-safe:animate-pulse rounded-full bg-[#2E7D32]" aria-hidden="true" />
                   )}
                   {badgeCount > 0 && (
                     <span
+                      aria-hidden="true"
                       className={`ml-0.5 px-1.5 min-w-[16px] lg:min-w-[20px] h-4 lg:h-5 rounded-full text-11px lg:text-xs font-bold flex items-center justify-center transition-colors ${
                         isActive
                           ? 'bg-[var(--color-md-on-accent-container)] text-[var(--color-md-accent-container)]'
