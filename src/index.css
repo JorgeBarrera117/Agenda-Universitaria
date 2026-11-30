@@ -891,38 +891,135 @@ body {
   outline: 3px solid var(--color-md-primary);
   outline-offset: 3px;
 }
-/* Tirador para cambiar el tamaño arrastrando (solo con la foto seleccionada) */
+/* Foto seleccionada: un punto en cada esquina para cambiar el tamaño (como Word o Canva) */
 .note-image-handle {
   display: none;
   position: absolute;
-  right: -10px;
-  bottom: -10px;
-  width: 26px;
-  height: 26px;
+  width: 18px;
+  height: 18px;
   border-radius: 9999px;
-  background: var(--color-md-primary);
-  border: 3px solid var(--color-md-surface);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-  cursor: nwse-resize;
+  background: var(--color-md-surface);
+  border: 3px solid var(--color-md-primary);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
   touch-action: none;
-  z-index: 1;
+  z-index: 2;
 }
-/* Zona de toque más grande que el punto visible */
+/* Zona de toque más grande que el punto visible (44 px) */
 .note-image-handle::before {
   content: '';
   position: absolute;
-  inset: -10px;
+  inset: -13px;
 }
-.note-image[data-align='right'] .note-image-handle {
-  right: auto;
-  left: -10px;
+.note-image-handle[data-corner='nw'] {
+  top: -9px;
+  left: -9px;
+  cursor: nwse-resize;
+}
+.note-image-handle[data-corner='ne'] {
+  top: -9px;
+  right: -9px;
   cursor: nesw-resize;
 }
-.note-image.ProseMirror-selectednode .note-image-handle {
+.note-image-handle[data-corner='sw'] {
+  bottom: -9px;
+  left: -9px;
+  cursor: nesw-resize;
+}
+.note-image-handle[data-corner='se'] {
+  bottom: -9px;
+  right: -9px;
+  cursor: nwse-resize;
+}
+/* Asa para mover la foto a otro lugar del apunte (arriba, al centro) */
+.note-image-move {
+  display: none;
+  position: absolute;
+  top: -44px;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--color-md-primary);
+  color: var(--color-md-on-primary);
+  border: 3px solid var(--color-md-surface);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  cursor: grab;
+  touch-action: none;
+  z-index: 2;
+}
+.note-image-move::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.note-image.ProseMirror-selectednode :is(.note-image-handle) {
   display: block;
+}
+.note-image.ProseMirror-selectednode .note-image-move {
+  display: flex;
+}
+/* PC: la foto seleccionada también se arrastra para moverla */
+@media (pointer: fine) {
+  .ProseMirror .note-image.ProseMirror-selectednode img {
+    cursor: grab;
+  }
 }
 .note-image.is-resizing img {
   opacity: 0.85;
+}
+/* Mientras se arrastra una foto o nota de voz: el original atenuado, la línea donde quedará y la
+   miniatura que sigue al puntero (utils/blockDrag.ts) */
+:is(.note-image, .voice-note-node).is-dragging {
+  opacity: 0.35;
+}
+html.note-block-dragging,
+html.note-block-dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+.note-drop-indicator {
+  position: fixed;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 9999px;
+  background: var(--color-md-primary);
+  box-shadow: 0 0 0 2px var(--color-md-surface);
+  pointer-events: none;
+  z-index: 80;
+}
+.note-drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 14rem;
+  padding: 0.35rem 0.75rem 0.35rem 0.35rem;
+  border-radius: 9999px;
+  background: var(--color-md-surface-container-high);
+  color: var(--color-md-on-surface);
+  border: 1px solid var(--color-md-outline-variant);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  font-size: 0.75rem;
+  font-weight: 700;
+  pointer-events: none;
+  z-index: 81;
+}
+.note-drag-ghost img {
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: cover;
+  border-radius: 9999px;
+}
+.note-drag-ghost span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* Nota de voz dentro del texto (extensions/VoiceNoteNode.ts): bloque propio, nunca al lado de una foto */

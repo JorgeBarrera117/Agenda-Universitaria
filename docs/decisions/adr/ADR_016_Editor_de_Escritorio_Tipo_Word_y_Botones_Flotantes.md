@@ -125,6 +125,12 @@ En el teléfono la cabecera de arriba (`PageHeader`) y la barra de abajo (pesta�
 - **Avisos:** el pie bajo la barra solo aparece si hay un aviso o se procesa una imagen.
 - La vista Normal sigue siendo la de fábrica en el teléfono; la Hoja se recuerda si el usuario la elige.
 
+### 14. Mover y cambiar el tamaño de fotos y notas de voz (como Word o Canva)
+- **Foto seleccionada:** un punto en cada esquina (`.note-image-handle[data-corner]`) cambia el ancho arrastrando hacia afuera o hacia adentro; centrada crece por los dos lados. El asa ✥ de arriba (`.note-image-move`) la lleva a otro lugar. En la PC, con el mouse, también se arrastra la foto seleccionada (desde 6 px, para no confundir un clic). Puntos y asa tienen 44 px de zona de toque.
+- **Nota de voz:** asa ⋮⋮ a la izquierda del reproductor (un `<button>`, que el `stopEvent` del nodo ya deja al reproductor).
+- **`utils/blockDrag.ts`** hace el arrastre con Pointer Events (dedo, lápiz y mouse): línea indicadora entre bloques de primer nivel (nunca dentro de una lista o tabla, para no romper su estructura), miniatura que sigue al puntero, desplazamiento automático cerca de los bordes, Esc para cancelar. Al soltar usa `moveBlockNodeInView`: una transacción, que Deshacer revierte entera.
+- El modo «Mover» de la barra (tocar el destino) y Subir/Bajar siguen para quien no puede arrastrar (teclado, lector de pantalla).
+
 ## Consecuencias
 
 **Positivas**

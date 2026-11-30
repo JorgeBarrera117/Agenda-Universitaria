@@ -14,6 +14,7 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 
 **Permisos, copia completa y notas de voz para compartir** (saldrá en la 1.7.11.13)
 
+- **Nuevo:** Apuntes: las fotos se agrandan o achican con los puntos de sus esquinas y se mueven arrastrando el asa de arriba (en la PC, también arrastrando la foto), como en Word o Canva. Las notas de voz se mueven con el asa de su izquierda. En el teléfono y en la PC.
 - **Nuevo:** Al instalar la agenda, una ventana muestra los permisos que usa (notificaciones, micrófono, cámara y, en Android, dispositivos cercanos e instalar actualizaciones) con un botón para activar cada uno. Si la cierras, están en Ajustes → Permisos.
 - **Nuevo:** Copia de seguridad completa: además de tus datos guarda tu perfil, tu foto, los colores, el papel tapiz (también tu foto de fondo), tus preferencias y los archivos de las materias. Elige «Copia completa» o «Solo datos» en Ajustes → Datos y copias de seguridad.
 - **Corrección:** Al restaurar una copia, los apuntes conservan el formato APA y su configuración de página.

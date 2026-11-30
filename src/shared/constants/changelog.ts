@@ -37,6 +37,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     date: '2026-12-01',
     title: 'Permisos, copia completa y notas de voz para compartir',
     changes: [
+      { kind: 'nuevo', text: 'Apuntes: las fotos se agrandan o achican con los puntos de sus esquinas y se mueven arrastrando el asa de arriba (en la PC, también arrastrando la foto), como en Word o Canva. Las notas de voz se mueven con el asa de su izquierda. En el teléfono y en la PC.' },
       { kind: 'nuevo', text: 'Al instalar la agenda, una ventana muestra los permisos que usa (notificaciones, micrófono, cámara y, en Android, dispositivos cercanos e instalar actualizaciones) con un botón para activar cada uno. Si la cierras, están en Ajustes → Permisos.' },
       { kind: 'nuevo', text: 'Copia de seguridad completa: además de tus datos guarda tu perfil, tu foto, los colores, el papel tapiz (también tu foto de fondo), tus preferencias y los archivos de las materias. Elige «Copia completa» o «Solo datos» en Ajustes → Datos y copias de seguridad.' },
       { kind: 'correccion', text: 'Al restaurar una copia, los apuntes conservan el formato APA y su configuración de página.' },
