@@ -1,7 +1,7 @@
 # Guía de traspaso
 
 Para quien continúe **Agenda Universitaria** en otra computadora: una persona o un asistente de IA.
-Léela entera antes de cambiar código. Estado al **1 dic 2026**, versión publicada **1.7.11.12**.
+Léela entera antes de cambiar código. Estado al **1 dic 2026**, versión publicada **1.7.11.13**.
 
 ---
 
@@ -106,12 +106,12 @@ Resumen (el detalle con comprobaciones está en [release-process.md](release-pro
 
 ## 8. Estado y pendientes
 
-- **Publicado:** 1.7.11.12 (Android + Windows + Web, 30 nov 2026). Incluye:
+- **Publicado:** 1.7.11.13 (Android + Windows + Web, 30 nov 2026): compartir y guardar notas de voz; ventana de permisos al primer inicio y Ajustes → Permisos; copia de seguridad completa con perfil, colores, papel tapiz y Archivos ([ADR 017](decisions/adr/ADR_017_Permisos_al_Primer_Inicio_y_Copia_de_Seguridad_Completa.md)); mover y cambiar el tamaño de fotos y notas de voz arrastrando ([ADR 016](decisions/adr/ADR_016_Editor_de_Escritorio_Tipo_Word_y_Botones_Flotantes.md), sección 14).
+- **Antes, en la 1.7.11.12:**
   - el servidor **MCP** para asistentes de IA (solo Windows, desactivado por defecto; [ADR 015](decisions/adr/ADR_015_Servidor_MCP_de_Solo_Lectura_en_Escritorio.md), [guía](mcp-asistentes-ia.md)), verificado por el autor con Claude Desktop en las versiones de prueba 1.7.11.11.1 y .2;
   - «Salas en esta red» y volver a entrar en la Sala Local ([ADR 013](decisions/adr/ADR_013_Sala_de_Intercambio_Local.md), sección final);
   - la rama `ux/auditoria-heuristica`, ya unida a `main`: auditoría heurística de toda la app y el editor de apuntes tipo Word en tableta y PC, con una sola barra abajo en el teléfono ([ADR 016](decisions/adr/ADR_016_Editor_de_Escritorio_Tipo_Word_y_Botones_Flotantes.md)).
-- **En `main` sin publicar (saldrá en la 1.7.11.13):** compartir y guardar notas de voz; ventana de permisos al primer inicio y Ajustes → Permisos; copia de seguridad completa con perfil, colores, papel tapiz y Archivos ([ADR 017](decisions/adr/ADR_017_Permisos_al_Primer_Inicio_y_Copia_de_Seguridad_Completa.md)). Necesita APK nuevo: hay código nativo (alias de permisos y `openAppSettings` en `WidgetBridgePlugin`).
-- **Falta probar en dispositivos reales:** la Sala Local entre teléfonos y PC, el editor nuevo en un teléfono y en la app de escritorio, y abrir en Word y Google Docs un .docx exportado con la configuración de página.
+- **Falta probar en dispositivos reales:** los diálogos de permisos de Android y el de Windows, arrastrar fotos y audios con el dedo, restaurar una copia completa en otro equipo, la Sala Local entre teléfonos y PC, el editor nuevo en un teléfono y en la app de escritorio, y abrir en Word y Google Docs un .docx exportado con la configuración de página.
 - **Preparado, no hecho:** publicación en Google Play (variante `play`, ficha en `docs/play-store/`).
 - **Ideas recogidas en auditorías:** completar exámenes y recordatorios en la agenda; probar en Word y Google Docs los .docx exportados con la nueva configuración de página.
 
