@@ -4,6 +4,7 @@ import {
   BorderStyle,
   Document,
   ExternalHyperlink,
+  Footer,
   HeadingLevel,
   ImageRun,
   Header,
@@ -208,6 +209,62 @@ interface BlockStyle {
 
 export interface DocxOptions {
   apa?: boolean;
+  /** Hoja del apunte (Disposición): tamaño y márgenes en cm; sin valor, A4 con 2 cm. */
+  pageWidthCm?: number;
+  pageHeightCm?: number;
+  marginCm?: number;
+  /** Número de página abajo al centro (con APA ya va arriba a la derecha). */
+  pageNumbers?: boolean;
+}
+
+/** Centímetros a twips (la unidad de Word: 1/20 de punto). */
+const cmToTwips = (cm: number) => Math.round(cm * 566.929);
+
+interface ParagraphLayout {
+  left?: number;
+  right?: number;
+  before?: number;
+  after?: number;
+  line?: number;
+}
+
+/**
+ * Sangría (cm), espaciado (pt) e interlineado del bloque (extensiones ParagraphFormat y LineHeight)
+ * en las unidades de Word: twips, y el interlineado en 240 por línea.
+ */
+function paragraphLayout(attrs: Record<string, unknown>): ParagraphLayout {
+  const layout: ParagraphLayout = {};
+  const indentLeft = num(attrs.indentLeft);
+  const indentRight = num(attrs.indentRight);
+  const spaceBefore = num(attrs.spaceBefore);
+  const spaceAfter = num(attrs.spaceAfter);
+  // El interlineado se guarda como texto ('1.5', ver extensions/LineHeight.ts)
+  const lineHeight = typeof attrs.lineHeight === 'string' ? Number.parseFloat(attrs.lineHeight) || null : num(attrs.lineHeight);
+  if (indentLeft) layout.left = cmToTwips(indentLeft);
+  if (indentRight) layout.right = cmToTwips(indentRight);
+  if (spaceBefore !== null) layout.before = Math.round(spaceBefore * 20);
+  if (spaceAfter !== null) layout.after = Math.round(spaceAfter * 20);
+  if (lineHeight) layout.line = Math.round(lineHeight * 240);
+  return layout;
+}
+
+/** Suma la sangría del bloque a la que ya traía (citas, listas, APA, sangría francesa). */
+function withLayoutIndent<T extends { left?: number; right?: number }>(indent: T | undefined, layout: ParagraphLayout): T | undefined {
+  if (layout.left === undefined && layout.right === undefined) return indent;
+  return {
+    ...(indent ?? ({} as T)),
+    ...(layout.left !== undefined ? { left: (indent?.left ?? 0) + layout.left } : {}),
+    ...(layout.right !== undefined ? { right: layout.right } : {}),
+  };
+}
+
+/** Espaciado del bloque sobre el de fábrica (el de fábrica queda si el bloque no trae el suyo). */
+function withLayoutSpacing(base: { before?: number; after?: number; line?: number } | undefined, layout: ParagraphLayout) {
+  const spacing = { ...base };
+  if (layout.before !== undefined) spacing.before = layout.before;
+  if (layout.after !== undefined) spacing.after = layout.after;
+  if (layout.line !== undefined) spacing.line = layout.line;
+  return Object.keys(spacing).length > 0 ? spacing : undefined;
 }
 
 /** 1,27 cm (media pulgada) en twips: sangría APA de primera línea y de la sangría francesa. */
@@ -293,13 +350,30 @@ function blocksToDocx(nodes: JSONContent[] | undefined, ctx: DocxContext, style:
             : ctx.apa && !style.inCell && !style.indentLeft && alignment === undefined
               ? { firstLine: HALF_INCH }
               : indent;
-        out.push(new Paragraph({ children: textRuns(node.content, runBase), indent: paragraphIndent, alignment, spacing: ctx.apa ? undefined : { after: 120 } }));
+        const layout = paragraphLayout(attrs);
+        out.push(
+          new Paragraph({
+            children: textRuns(node.content, runBase),
+            indent: withLayoutIndent(paragraphIndent, layout),
+            alignment,
+            spacing: withLayoutSpacing(ctx.apa ? undefined : { after: 120 }, layout),
+          })
+        );
         break;
       }
       case 'heading': {
         const level = num(attrs.level) ?? 1;
         const heading = level === 1 ? HeadingLevel.HEADING_1 : level === 2 ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_3;
-        out.push(new Paragraph({ heading, children: textRuns(node.content), indent, alignment: docxAlignment(attrs.textAlign) }));
+        const headingLayout = paragraphLayout(attrs);
+        out.push(
+          new Paragraph({
+            heading,
+            children: textRuns(node.content),
+            indent: withLayoutIndent(indent, headingLayout),
+            alignment: docxAlignment(attrs.textAlign),
+            spacing: withLayoutSpacing(undefined, headingLayout),
+          })
+        );
         break;
       }
       case 'bulletList':
@@ -459,16 +533,23 @@ export async function noteToDocxBlob(title: string, doc: JSONContent, options: D
     },
     sections: [
       {
-        // A4 con márgenes de 2 cm, o 2,54 cm con APA (twips: 1 cm ≈ 567); APA numera las páginas arriba a la derecha
+        // La hoja del apunte (Disposición): de fábrica A4 con 2 cm; con APA, 2,54 cm y número arriba a la derecha
         properties: {
           page: {
-            size: { width: 11906, height: 16838 },
-            margin: apa ? { top: 1440, bottom: 1440, left: 1440, right: 1440 } : { top: 1134, bottom: 1134, left: 1134, right: 1134 },
+            size: { width: cmToTwips(options.pageWidthCm ?? 21), height: cmToTwips(options.pageHeightCm ?? 29.7) },
+            margin: (() => {
+              const margin = apa ? 1440 : cmToTwips(options.marginCm ?? 2);
+              return { top: margin, bottom: margin, left: margin, right: margin };
+            })(),
           },
         },
         headers: apa
           ? { default: new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ children: [PageNumber.CURRENT] })] })] }) }
           : undefined,
+        footers:
+          options.pageNumbers && !apa
+            ? { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT] })] })] }) }
+            : undefined,
         children: [new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun({ text: title.trim() || 'Apunte' })] }), ...blocksToDocx(doc.content, { images, listInstance: 0, apa })],
       },
     ],

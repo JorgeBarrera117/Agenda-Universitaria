@@ -114,7 +114,7 @@ Resumen (el detalle con comprobaciones está en [release-process.md](release-pro
 - **En la rama `ux/auditoria-heuristica` (sin unir a `main`):** arreglos de una auditoría heurística de toda la app (glosario único, botones flotantes en cápsula, colores por área, accesibilidad) y el editor de apuntes tipo Word en la PC ([ADR 016](decisions/adr/ADR_016_Editor_de_Escritorio_Tipo_Word_y_Botones_Flotantes.md)). Su entrada del changelog ya está como `1.7.11.12` (oculta en la app hasta publicar). Falta probarla en la app de escritorio y en un teléfono real; unirla necesita el visto bueno del autor.
 - **En `main` sin publicar:** «Salas en esta red» y volver a entrar en la Sala Local ([ADR 013](decisions/adr/ADR_013_Sala_de_Intercambio_Local.md), sección final). Falta probarlo entre teléfonos y PC reales.
 - **Preparado, no hecho:** publicación en Google Play (variante `play`, ficha en `docs/play-store/`).
-- **Ideas recogidas en auditorías:** completar exámenes y recordatorios en la agenda; que la exportación a Word conserve la configuración de página y la sangría/espaciado del párrafo. (Buscar y reemplazar y el índice del apunte ya están en la rama `ux/auditoria-heuristica`, solo en la PC.)
+- **Ideas recogidas en auditorías:** completar exámenes y recordatorios en la agenda; probar en Word y Google Docs los .docx exportados con la nueva configuración de página. (Buscar y reemplazar y el índice del apunte ya están en la rama `ux/auditoria-heuristica`, solo en la PC.)
 
 ## 9. Documentos de referencia
 

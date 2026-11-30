@@ -604,7 +604,13 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
     try {
       const { exportNoteDocx, exportNoteMarkdown } = await import('../services/noteExportService');
       const name = noteTitleForFiles();
-      const result = kind === 'docx' ? await exportNoteDocx(name, editorInstance.getJSON(), { apa }) : await exportNoteMarkdown(name, content);
+      const result = kind === 'docx' ? await exportNoteDocx(name, editorInstance.getJSON(), {
+              apa,
+              pageWidthCm: page.widthCm,
+              pageHeightCm: page.heightCm,
+              marginCm: page.marginCm,
+              pageNumbers: page.pageNumbers,
+            }) : await exportNoteMarkdown(name, content);
       if (result.method === 'download') setShareNotice(`Descargado: ${result.fileName}`);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'No se pudo exportar el apunte.');

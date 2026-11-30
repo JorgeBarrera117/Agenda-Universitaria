@@ -109,7 +109,7 @@ En el teléfono las pestañas y sus botones no cambian; el rótulo corto solo se
 - **Paginación con tamaño variable:** `Pagination` lee `--sheet-width`, `--sheet-height` y `--sheet-margin` de la hoja (antes A4 fijo) y marca `data-pages`, con lo que `NoteEditor` dibuja el número en el pie de cada hoja. La hoja, la regla, el zoom y el fondo de páginas (`::before`) usan esas medidas.
 - **Párrafo:** extensión `ParagraphFormat` (sangría izquierda/derecha en cm y espaciado antes/después en pt, como estilo en línea del bloque), con campos numéricos en Disposición › Párrafo.
 - **Impresión:** `printNote` recibe el tamaño (`@page size`), los márgenes y el número de página (`@bottom-center`; con APA sigue arriba a la derecha).
-- No verificado: que la exportación a Word conserve márgenes, tamaño, sangría y espaciado.
+- **Exportación a Word:** `noteToDocxBlob` recibe el tamaño, los márgenes y el número de página (pie centrado; con APA sigue en el encabezado) y pasa la sangría (cm → twips), el espaciado (pt × 20) y el interlineado (× 240) de cada párrafo y título.
 
 ## Consecuencias
 
@@ -123,10 +123,9 @@ En el teléfono las pestañas y sus botones no cambian; el rótulo corto solo se
 - El compilador de React marca como «refs durante el dibujo» filtrar arreglos de acciones que usan refs;
   por eso el anclaje de menús busca la cinta en el DOM en lugar de leer un ref.
 - Al abrir un apunte, el editor lo guarda una vez para normalizar su HTML (mismo contenido).
-- No verificado: que la exportación a Word conserve el interlineado.
 
 ## Siguientes pasos
-- Llevar la configuración de página y el formato del párrafo a la exportación a Word (.docx).
+- Probar el .docx exportado abriéndolo en Word y en Google Docs, y las impresiones en papel.
 - Probar en la app de escritorio y en un teléfono real antes de unir la rama a `main`.
 
 ## Relacionado
