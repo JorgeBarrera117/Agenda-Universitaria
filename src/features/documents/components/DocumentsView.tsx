@@ -23,6 +23,7 @@ import { M3Select } from '../../../shared/components/M3Select';
 import { StickyToolbar } from '../../../shared/components/StickyToolbar';
 import { SearchField } from '../../../shared/components/SearchField';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
+import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { ContextualToast } from '../../../shared/components/ContextualToast';
 import { DocumentLinkForm } from './DocumentLinkForm';
@@ -379,7 +380,8 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
         <button
           type="button"
           onClick={handleOpenAdd}
-          className={`hidden sm:inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-[#00639B] dark:bg-[#92CCFF] text-white dark:text-[#003353] hover:bg-[#005282] dark:hover:bg-[#72BAF5] active:scale-95 transition-all duration-300 ease-out origin-right shadow-sm hover:shadow ring-1 ring-[#00639B]/25 dark:ring-[#92CCFF]/35 cursor-pointer shrink-0 whitespace-nowrap scale-100 opacity-100 scrolled:scale-75 scrolled:opacity-0 scrolled:pointer-events-none`}
+          style={{ backgroundColor: AREA_COLOR.documents }}
+          className={`hidden sm:inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-xs font-bold text-white hover:brightness-110 active:scale-95 transition-all duration-300 ease-out origin-right shadow-sm hover:shadow cursor-pointer shrink-0 whitespace-nowrap scale-100 opacity-100 scrolled:scale-75 scrolled:opacity-0 scrolled:pointer-events-none`}
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>Vincular archivo</span>

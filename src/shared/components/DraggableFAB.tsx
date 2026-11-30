@@ -14,6 +14,7 @@ import {
   useFabBottomReserve,
   type DockPosition,
 } from './fabLayout';
+import { AREA_COLOR } from './floatingStyles';
 
 export type FABColorScheme =
   | 'schedule'
@@ -107,6 +108,12 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
   className = '',
 }) => {
   const currentTheme = FAB_THEMES[colorScheme] || FAB_THEMES.schedule;
+  // Materias, Docentes, Apuntes y Archivos: el mismo color que su botón del selector flotante
+  const areaColor =
+    colorScheme === 'subjects' || colorScheme === 'professors' || colorScheme === 'notes' || colorScheme === 'documents'
+      ? AREA_COLOR[colorScheme]
+      : null;
+  const fabColors = areaColor ? 'text-white' : `${currentTheme.bg} ${currentTheme.text}`;
   // Dimensiones del viewport
   const [viewport, setViewport] = useState({
     width: typeof window !== 'undefined' ? fabViewportWidth() : 390,
@@ -391,8 +398,9 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
             ? 'none'
             : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease',
           touchAction: 'none',
+          ...(areaColor ? { backgroundColor: areaColor } : {}),
         }}
-        className={`fixed top-0 left-0 z-40 w-14 h-14 rounded-2xl flex items-center justify-center ${currentTheme.bg} ${currentTheme.text} ${currentTheme.shadow} border border-white/20 dark:border-white/10 touch-none select-none cursor-grab active:cursor-grabbing ${
+        className={`fixed top-0 left-0 z-40 w-14 h-14 rounded-2xl flex items-center justify-center ${fabColors} ${currentTheme.shadow} border border-white/20 dark:border-white/10 touch-none select-none cursor-grab active:cursor-grabbing ${
           isDragging
             ? `shadow-2xl ${currentTheme.dragRing} opacity-95`
             : 'opacity-100 sm:opacity-0 sm:pointer-events-none scrolled:sm:opacity-100 scrolled:sm:pointer-events-auto'

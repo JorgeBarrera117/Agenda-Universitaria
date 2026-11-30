@@ -40,6 +40,7 @@ import { useSubjectDocuments } from '../hooks/useSubjectDocuments';
 import { ProfessorAvatar } from '../../professors/components/ProfessorAvatar';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
+import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { Button, Card } from '../../../shared/components/atoms';
@@ -395,7 +396,8 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
               size="sm"
               icon={<BookPlus className="w-4 h-4 stroke-[2.4]" />}
               onClick={handleOpenCreate}
-              className="h-9 px-4 text-xs font-bold shadow-xs ring-2 ring-[#006E1C]/20 dark:ring-[#78DC77]/30 hover:scale-[1.02] whitespace-nowrap"
+              style={{ backgroundColor: AREA_COLOR.subjects, color: '#ffffff' }}
+              className="h-9 px-4 text-xs font-bold shadow-xs hover:brightness-110 hover:scale-[1.02] whitespace-nowrap"
             >
               Nueva materia
             </Button>

@@ -36,6 +36,7 @@ import { DetailAction, DetailActions, DetailChip, DetailHero, DetailIconTile } f
 import { SearchField } from '../../../shared/components/SearchField';
 import { M3Select } from '../../../shared/components/M3Select';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
+import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { ImageZoomModal } from '../../../shared/components/ImageZoomModal';
 import { ContextualToast } from '../../../shared/components/ContextualToast';
@@ -850,7 +851,8 @@ export const NotesView: React.FC<NotesViewProps> = ({
             size="sm"
             icon={<Plus className="w-4 h-4 stroke-[2.3]" />}
             onClick={handleOpenCreate}
-            className="shadow-sm hover:shadow ring-1 ring-[#00639B]/25 dark:ring-[#96CCFF]/35 active:scale-95 whitespace-nowrap"
+            style={{ backgroundColor: AREA_COLOR.notes, color: '#ffffff' }}
+            className="shadow-sm hover:shadow hover:brightness-110 active:scale-95 whitespace-nowrap"
           >
             Nuevo apunte
           </Button>

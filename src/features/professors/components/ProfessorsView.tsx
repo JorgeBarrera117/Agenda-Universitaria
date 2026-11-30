@@ -21,6 +21,7 @@ import { ProfessorAvatar } from './ProfessorAvatar';
 import { ErrorBoundary } from '../../../shared/components/ErrorBoundary';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
+import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { Button, Card } from '../../../shared/components/atoms';
 import type { Professor, CreateProfessorDTO } from '../types';
@@ -333,7 +334,8 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
               size="sm"
               icon={<UserPlus className="w-4 h-4 stroke-[2.3]" />}
               onClick={handleOpenCreate}
-              className="shadow-sm hover:shadow ring-1 ring-[var(--color-md-primary)]/25 active:scale-95 whitespace-nowrap"
+              style={{ backgroundColor: AREA_COLOR.professors, color: '#ffffff' }}
+              className="shadow-sm hover:shadow hover:brightness-110 active:scale-95 whitespace-nowrap"
             >
               Nuevo docente
             </Button>
