@@ -474,7 +474,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
         {/* Encabezado fijo con el estilo de Ajustes: volver · título y materia · menú de acciones.
             La vista ocupa todo el ancho (sin margen del <main>): relleno lateral propio. */}
         <PageHeader
-          title={readingNote.title || 'Documento sin título'}
+          title={readingNote.title || 'Apunte sin título'}
           subtitle={
             <span className="flex items-center gap-1.5">
               <SubjectBadge icon={readingCategory.icon} color={readingCategory.color} size="xs" />
@@ -496,7 +496,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
             items={[
               {
                 id: 'camera',
-                label: 'Foto de cátedra',
+                label: 'Foto de clase',
                 icon: <Camera className="h-4 w-4 text-[var(--color-md-primary)]" />,
                 onClick: () => readerCameraInputRef.current?.click(),
                 disabled: isUploadingInReader,
@@ -572,7 +572,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
               </DetailIconTile>
             }
             kicker={readingCategory.code ? `${readingCategory.name} · ${readingCategory.code}` : readingCategory.name}
-            title={readingNote.title || 'Documento sin título'}
+            title={readingNote.title || 'Apunte sin título'}
             chips={
               <>
                 <DetailChip>
@@ -821,14 +821,14 @@ export const NotesView: React.FC<NotesViewProps> = ({
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h2 className="text-lg sm:text-xl font-black text-[var(--color-md-on-surface)] tracking-tight">
-              Cuaderno de Apuntes
+              Apuntes
             </h2>
             <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]">
               {notes.length}
             </span>
           </div>
           <p className="text-xs text-[var(--color-md-on-surface-variant)] font-medium mt-0.5">
-            Notas de cátedra, fotos de pizarrón y fórmulas por asignatura.
+            Notas de clase, fotos del pizarrón y fórmulas por materia.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -852,7 +852,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
             onClick={handleOpenCreate}
             className="shadow-sm hover:shadow ring-1 ring-[#00639B]/25 dark:ring-[#96CCFF]/35 active:scale-95 whitespace-nowrap"
           >
-            Nuevo Apunte
+            Nuevo apunte
           </Button>
         </div>
         </div>
@@ -979,7 +979,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
           </div>
           <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">
             {searchQuery
-              ? 'No se encontraron documentos'
+              ? 'No se encontraron apuntes'
               : selectedSubjectId === PERSONAL_CHOICE
                 ? 'Aún no tienes apuntes personales'
                 : 'No hay apuntes registrados'}
@@ -989,7 +989,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
               ? 'Intenta con otro término de búsqueda o selecciona otra materia.'
               : selectedSubjectId === PERSONAL_CHOICE
                 ? 'Guarda ideas, pendientes o notas que no son de ninguna materia.'
-                : 'Redacta tu primer documento con formato enriquecido o adjunta fotos del pizarrón.'}
+                : 'Redacta tu primer apunte con formato enriquecido o adjunta fotos del pizarrón.'}
           </p>
           <Button
             variant="primary"
@@ -998,7 +998,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
             onClick={handleOpenCreate}
             className="shadow-sm"
           >
-            Crear primer documento
+            Crear mi primer apunte
           </Button>
         </Card>
       ) : galleryLayout === 'grid' ? (
@@ -1067,7 +1067,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
                 {/* Título a todo el ancho: no compite con el menú y se lee completo (hasta 3 líneas) */}
                 <h3 className="mt-0.5 text-xs font-bold text-[var(--color-md-on-surface)] line-clamp-3 leading-snug [overflow-wrap:anywhere] group-hover:text-[var(--color-md-primary)] transition-colors">
-                  {note.title || 'Documento'}
+                  {note.title || 'Apunte'}
                 </h3>
 
                 {preview.coverImageUrl ? (
@@ -1191,7 +1191,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
                   <div className="min-w-0 flex-1">
                     <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate group-hover:text-[#00639B] dark:group-hover:text-[#92CCFF] transition-colors leading-tight">
-                      {note.title || 'Documento sin título'}
+                      {note.title || 'Apunte sin título'}
                     </h3>
                     <div className="flex items-center gap-1.5 text-11px text-slate-500 dark:text-slate-400 mt-0.5">
                       <span className="truncate max-w-[120px] font-semibold text-slate-600 dark:text-slate-300">
@@ -1265,12 +1265,12 @@ export const NotesView: React.FC<NotesViewProps> = ({
       <Modal
         isOpen={noteToDelete !== null}
         onClose={() => setNoteToDelete(null)}
-        title="¿Eliminar Documento?"
+        title="¿Eliminar apunte?"
         maxWidth="sm"
       >
         <div className="space-y-3">
           <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
-            ¿Deseas eliminar el documento <strong className="text-slate-900 dark:text-white">{noteToDelete?.title}</strong>? Esta acción no se puede deshacer.
+            ¿Deseas eliminar el apunte <strong className="text-slate-900 dark:text-white">{noteToDelete?.title}</strong>? Esta acción no se puede deshacer.
           </p>
           <div className="flex justify-end gap-2.5 pt-2">
             <button
@@ -1294,7 +1294,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
         <DraggableFAB
           colorScheme="notes"
           onClick={handleOpenCreate}
-          label="Nuevo Apunte"
+          label="Nuevo apunte"
           icon={<NotebookPen className="w-6 h-6 stroke-[2.2]" />}
         />
       )}

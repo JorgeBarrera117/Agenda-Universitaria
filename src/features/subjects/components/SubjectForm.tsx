@@ -97,7 +97,7 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!name.trim()) {
-      setError('El nombre de la asignatura es obligatorio.');
+      setError('El nombre de la materia es obligatorio.');
       return;
     }
 
@@ -128,7 +128,7 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
       color={color}
       leading={
         <AppearancePicker
-          name={name.trim() || 'Nombre de la asignatura'}
+          name={name.trim() || 'Nombre de la materia'}
           preview={
             <DetailIconTile color={color}>
               <SubjectIcon icon={icon} className="h-8 w-8 text-white" />
@@ -146,8 +146,8 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
           </DetailIconTile>
         </AppearancePicker>
       }
-      kicker={previewProfessor?.name ?? 'Asignatura'}
-      title={name.trim() || <span className="text-[var(--color-md-on-surface-variant)]">Nombre de la asignatura</span>}
+      kicker={previewProfessor?.name ?? 'Materia'}
+      title={name.trim() || <span className="text-[var(--color-md-on-surface-variant)]">Nombre de la materia</span>}
       chips={
         code.trim() || credits || classroomDefault.trim() ? (
           <>
@@ -169,7 +169,7 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
   return (
     <FormSheet
       preview={preview}
-      title={initialData ? 'Editar asignatura' : 'Nueva asignatura'}
+      title={initialData ? 'Editar materia' : 'Nueva materia'}
       subtitle={code.trim() ? `${code.trim()} · Plan curricular` : 'Plan de estudios del semestre'}
       onBack={onCancel}
       backLabel="Volver a materias"
@@ -181,7 +181,7 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
     >
       {/* El color y el ícono se eligen tocando la insignia de la vista previa */}
       <FormSection title="Nombre" description="Toca el ícono de arriba para cambiar su color e ícono.">
-        <FormField htmlFor="subject-name" label="Nombre de la asignatura" required>
+        <FormField htmlFor="subject-name" label="Nombre de la materia" required>
           <input
             id="subject-name"
             type="text"

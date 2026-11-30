@@ -160,7 +160,7 @@ export const NewSemesterWizardModal: React.FC<NewSemesterWizardModalProps> = ({ 
               <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
               <p className="text-xs leading-relaxed text-[var(--color-md-on-surface)]">
                 Antes de cerrar <strong>{currentName}</strong>, guarda una copia de seguridad con tus materias, horario,
-                catedráticos, apuntes y fotos. Si no la descargas ahora, se descargará sola al final.
+                docentes, apuntes y fotos. Si no la descargas ahora, se descargará sola al final.
               </p>
             </div>
             <button
@@ -249,7 +249,7 @@ export const NewSemesterWizardModal: React.FC<NewSemesterWizardModalProps> = ({ 
             )}
             <OptionRow
               icon={<Users className="h-4 w-4" />}
-              title="Conservar los catedráticos"
+              title="Conservar los docentes"
               description={`Tus ${plural(professors.length, 'contacto docente se queda', 'contactos docentes se quedan')} siempre en el directorio.`}
               checked
               locked

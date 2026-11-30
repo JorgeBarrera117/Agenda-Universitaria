@@ -314,7 +314,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
     return (
       <div className="w-full pb-8">
         <ErrorBoundary
-          fallbackTitle="Error al abrir el formulario de cátedra"
+          fallbackTitle="Error al abrir el formulario de la clase"
           onReset={() => setIsModalOpen(false)}
         >
           <ScheduleSlotForm
@@ -369,14 +369,14 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h2 className="text-lg sm:text-2xl font-black text-[var(--color-md-on-surface)] tracking-tight">
-              Horario Académico
+              Horario
             </h2>
             <Badge variant="primary" size="sm">
               {settings.semesterName}
             </Badge>
           </div>
           <p className="text-11px sm:text-xs text-[var(--color-md-on-surface-variant)] font-medium mt-0.5">
-            Planificación de bloques lectivos, aulas y cátedras universitarias.
+            Tus clases de la semana, con aula y docente.
           </p>
         </div>
 
@@ -981,7 +981,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
         <DraggableFAB
           colorScheme="schedule"
           onClick={() => handleOpenCreate(activeDay)}
-          label="Programar Nueva Cátedra"
+          label="Nueva clase"
           icon={<CalendarPlus className="w-6 h-6 stroke-[2.2]" />}
         />
       )}

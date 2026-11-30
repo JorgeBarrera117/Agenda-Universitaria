@@ -222,7 +222,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
     <Modal
       isOpen={profToDelete !== null}
       onClose={() => setProfToDelete(null)}
-      title="¿Eliminar Catedrático?"
+      title="¿Eliminar docente?"
       maxWidth="sm"
     >
       <div className="space-y-3">
@@ -303,14 +303,14 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h2 className="text-lg sm:text-xl font-black text-[var(--color-md-on-surface)] tracking-tight">
-              Contactos Docentes
+              Docentes
             </h2>
             <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]">
               {professors.length}
             </span>
           </div>
           <p className="text-xs text-[var(--color-md-on-surface-variant)] font-medium mt-0.5">
-            Directorio de catedráticos, cubículos y horarios de asesoría.
+            Contactos, cubículos y horarios de asesoría.
           </p>
         </div>
         <div
@@ -335,7 +335,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
               onClick={handleOpenCreate}
               className="shadow-sm hover:shadow ring-1 ring-[var(--color-md-primary)]/25 active:scale-95 whitespace-nowrap"
             >
-              Registrar Catedrático
+              Nuevo docente
             </Button>
           </div>
         </div>
@@ -371,7 +371,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
           value={searchQuery}
           onChange={setSearchQuery}
           placeholder="Buscar por nombre, materia o cubículo…"
-          ariaLabel="Buscar catedráticos por nombre, materia, cubículo o correo"
+          ariaLabel="Buscar docentes por nombre, materia, cubículo o correo"
         />
       </StickyToolbar>
 
@@ -380,7 +380,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
         <h3 className="text-sm font-black text-[var(--color-md-on-surface)]">
           {searchQuery ? 'Resultados' : 'Directorio alfabético'}
           <span className="ml-1.5 text-xs font-medium text-[var(--color-md-on-surface-variant)]">
-            {filteredProfessors.length} {filteredProfessors.length === 1 ? 'catedrático' : 'catedráticos'}
+            {filteredProfessors.length} {filteredProfessors.length === 1 ? 'docente' : 'docentes'}
           </span>
         </h3>
         {searchQuery && (
@@ -401,12 +401,12 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
             <Users className="w-5 h-5" />
           </div>
           <h3 className="text-sm font-bold text-[var(--color-md-on-surface)] mb-1">
-            {searchQuery ? 'No se encontraron catedráticos' : 'No hay catedráticos registrados'}
+            {searchQuery ? 'No se encontraron docentes' : 'Aún no tienes docentes'}
           </h3>
           <p className="text-xs text-[var(--color-md-on-surface-variant)] mb-3 max-w-sm mx-auto">
             {searchQuery
               ? `No hay coincidencias para "${searchQuery}". Intenta con otro término.`
-              : 'Registra a tus profesores para tener a mano sus contactos y horarios de asesoría.'}
+              : 'Registra a tus docentes para tener a mano sus contactos y horarios de asesoría.'}
           </p>
           {searchQuery ? (
             <button
@@ -423,7 +423,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
               onClick={handleOpenCreate}
               className="shadow-sm"
             >
-              Registrar catedrático
+              Registrar mi primer docente
             </Button>
           )}
         </Card>
@@ -506,13 +506,13 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                     },
                     {
                       id: 'edit',
-                      label: 'Editar catedrático',
+                      label: 'Editar docente',
                       icon: <Edit2 className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
                       onClick: () => handleOpenEdit(prof),
                     },
                     {
                       id: 'delete',
-                      label: 'Eliminar catedrático',
+                      label: 'Eliminar docente',
                       icon: <Trash2 className="w-3.5 h-3.5" />,
                       variant: 'destructive',
                       onClick: () => setProfToDelete(prof),
@@ -597,7 +597,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
           <div className="max-h-[60vh] overflow-y-auto space-y-1.5 pr-1 divide-y divide-slate-100 dark:divide-white/5">
             {professorsWithAdvisories.length === 0 ? (
               <div className="text-center py-6 text-slate-400 dark:text-slate-500 text-xs">
-                No hay catedráticos con información de cubículo o asesorías registrada.
+                No hay docentes con información de cubículo o asesorías registrada.
               </div>
             ) : (
               professorsWithAdvisories.map((p) => (
@@ -663,7 +663,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
         <DraggableFAB
           colorScheme="professors"
           onClick={handleOpenCreate}
-          label="Registrar Catedrático"
+          label="Nuevo docente"
           icon={<UserPlus className="w-6 h-6 stroke-[2.2]" />}
         />
       )}

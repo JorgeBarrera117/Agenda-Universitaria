@@ -55,10 +55,10 @@ export const ProfessorDetailView: React.FC<ProfessorDetailViewProps> = ({
 
   return (
     <DetailScreen
-      title="Catedrático"
-      subtitle="Profesores"
+      title="Docente"
+      subtitle="Docentes"
       onBack={onBack}
-      backLabel="Volver a profesores"
+      backLabel="Volver a docentes"
       actions={
         <>
           <button type="button" onClick={onEdit} className={PAGE_HEADER_PRIMARY_BUTTON}>
@@ -66,7 +66,7 @@ export const ProfessorDetailView: React.FC<ProfessorDetailViewProps> = ({
             <span>Editar</span>
           </button>
           <M3KebabMenu
-            ariaLabel="Más opciones del catedrático"
+            ariaLabel="Más opciones del docente"
             items={[
               {
                 id: 'share',
@@ -86,7 +86,7 @@ export const ProfessorDetailView: React.FC<ProfessorDetailViewProps> = ({
                 : []),
               {
                 id: 'delete',
-                label: 'Eliminar catedrático',
+                label: 'Eliminar docente',
                 icon: <Trash2 className="h-3.5 w-3.5" />,
                 variant: 'destructive' as const,
                 onClick: onDelete,
@@ -100,7 +100,7 @@ export const ProfessorDetailView: React.FC<ProfessorDetailViewProps> = ({
         color={tint}
         titleId="professor-detail-name"
         leading={<ProfessorAvatar name={professor.name} icon={professor.icon} color={professor.color} size="xl" shape="circle" />}
-        kicker={subjects.length === 1 ? subjects[0].name : subjects.length > 1 ? `${subjects.length} materias` : 'Catedrático'}
+        kicker={subjects.length === 1 ? subjects[0].name : subjects.length > 1 ? `${subjects.length} materias` : 'Docente'}
         title={professor.name}
         actions={
           <DetailActions>

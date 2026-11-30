@@ -91,7 +91,7 @@ export const SubjectDocumentsModal: React.FC<SubjectDocumentsModalProps> = ({
       await openDocument(doc);
     } catch (err: unknown) {
       if (err instanceof Error) setError(err.message);
-      else setError('Error al abrir el documento.');
+      else setError('No se pudo abrir el archivo.');
     } finally {
       setIsOpeningId(null);
     }
@@ -162,10 +162,10 @@ export const SubjectDocumentsModal: React.FC<SubjectDocumentsModalProps> = ({
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-10px sm:text-11px font-mono font-black bg-black text-white dark:bg-white dark:text-black tracking-wider shadow-2xs">
-                {subject.code || 'ASIGNATURA'}
+                {subject.code || 'MATERIA'}
               </span>
               <span className="text-11px font-bold text-[#72777F] dark:text-[#8C9199]">
-                Acceso Directo a Documentos
+                Archivos de la materia
               </span>
             </div>
             <h3 className="text-base sm:text-lg font-black text-[#191C20] dark:text-[#E2E2E6] truncate leading-tight mt-0.5">
@@ -277,7 +277,7 @@ export const SubjectDocumentsModal: React.FC<SubjectDocumentsModalProps> = ({
               <FolderOpen className="w-6 h-6" />
             </div>
             <h4 className="text-sm font-bold text-[#191C20] dark:text-[#E2E2E6]">
-              Sin documentos vinculados
+              Sin archivos vinculados
             </h4>
             <p className="text-xs text-[#72777F] dark:text-[#8C9199] max-w-sm mx-auto leading-relaxed">
               Vincula guías en PDF, libros, informes de Word o presentaciones guardadas en tu celular para abrirlas en un toque desde la agenda.

@@ -8,7 +8,7 @@ export interface NotePreviewData {
 }
 
 const PREVIEW_MAX_CHARS = 180;
-const EMPTY_NOTE_TEXT = 'Documento sin contenido escrito aún.';
+const EMPTY_NOTE_TEXT = 'Apunte sin contenido escrito aún.';
 const PHOTO_ONLY_TEXT = 'Foto de apunte adjunta';
 
 /** Solo se aceptan fotos locales: el CSP ya bloquea URLs remotas y así no se intenta cargarlas. */

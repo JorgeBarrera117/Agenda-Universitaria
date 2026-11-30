@@ -215,12 +215,12 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
       <Modal
         isOpen={subjectToDelete !== null}
         onClose={() => setSubjectToDelete(null)}
-        title="¿Dar de Baja Asignatura?"
+        title="¿Eliminar materia?"
         maxWidth="sm"
       >
         <div className="space-y-3">
           <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
-            Estás a punto de dar de baja <strong className="text-slate-900 dark:text-white">{subjectToDelete?.name}</strong>. Esta acción eliminará permanentemente sus horarios y apuntes asociados en la base de datos local.
+            Vas a eliminar <strong className="text-slate-900 dark:text-white">{subjectToDelete?.name}</strong>. Esta acción eliminará permanentemente sus horarios y apuntes asociados en la base de datos local.
           </p>
           <ModalActions>
             <button
@@ -259,7 +259,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
     return (
       <div className="w-full pb-8">
         <ErrorBoundary
-          fallbackTitle="Error al abrir el formulario de asignatura"
+          fallbackTitle="Error al abrir el formulario de la materia"
           onReset={() => setIsModalOpen(false)}
         >
           <SubjectForm
@@ -278,7 +278,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
     const { subject, slot } = slotEditor;
     return (
       <div className="w-full pb-8">
-        <ErrorBoundary fallbackTitle="Error al abrir el formulario de cátedra" onReset={() => setSlotEditor(null)}>
+        <ErrorBoundary fallbackTitle="Error al abrir el formulario de la clase" onReset={() => setSlotEditor(null)}>
           <ScheduleSlotForm
             key={slot?.id || `new-slot-${subject.id}`}
             initialData={slot}
@@ -353,7 +353,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h2 className="text-lg sm:text-2xl font-black text-[var(--color-md-on-surface)] tracking-tight">
-              Plan de Asignaturas
+              Materias
             </h2>
             <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]">
               {activeSubjects.length}
@@ -382,7 +382,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
             size="sm"
             icon={<Share2 className="w-4 h-4 stroke-[2.3]" />}
             onClick={() => void handleSharePlan()}
-            aria-label="Compartir el plan de asignaturas (.agschedule)"
+            aria-label="Compartir el plan de materias"
             className="!border !border-[var(--color-md-outline)] active:scale-95 whitespace-nowrap"
           >
             Compartir plan
@@ -396,7 +396,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
               onClick={handleOpenCreate}
               className="h-9 px-4 text-xs font-bold shadow-xs ring-2 ring-[#006E1C]/20 dark:ring-[#78DC77]/30 hover:scale-[1.02] whitespace-nowrap"
             >
-              Inscribir Asignatura
+              Nueva materia
             </Button>
           </div>
         </div>
@@ -495,7 +495,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
               onClick={handleOpenCreate}
               className="shadow-xs mt-3"
             >
-              Inscribir asignatura
+              Nueva materia
             </Button>
           )}
         </Card>
@@ -505,7 +505,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
             <BookOpen className="w-6 h-6" />
           </div>
           <h3 className="text-sm font-bold text-[var(--color-md-on-surface)] mb-1">
-            No tienes asignaturas registradas
+            Aún no tienes materias
           </h3>
           <p className="text-xs text-[var(--color-md-on-surface-variant)] mb-3 max-w-sm mx-auto">
             Registra tus materias del ciclo universitario para estructurar horarios y apuntes.
@@ -517,7 +517,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
             onClick={handleOpenCreate}
             className="shadow-xs"
           >
-            Inscribir primera asignatura
+            Agregar mi primera materia
           </Button>
         </Card>
       ) : (
@@ -615,13 +615,13 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                       },
                       {
                         id: 'edit',
-                        label: 'Editar asignatura',
+                        label: 'Editar materia',
                         icon: <Edit2 className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
                         onClick: () => handleOpenEdit(subject),
                       },
                       {
                         id: 'delete',
-                        label: 'Eliminar asignatura',
+                        label: 'Eliminar materia',
                         icon: <Trash2 className="w-3.5 h-3.5" />,
                         variant: 'destructive',
                         onClick: () => setSubjectToDelete(subject),
@@ -723,7 +723,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
         <DraggableFAB
           colorScheme="subjects"
           onClick={handleOpenCreate}
-          label="Inscribir Asignatura"
+          label="Nueva materia"
           icon={<BookPlus className="w-6 h-6 stroke-[2.2]" />}
         />
       )}

@@ -93,7 +93,7 @@ export const ImportScheduleModal: React.FC<ImportScheduleModalProps> = ({ shareP
             {[
               { value: sharePackage.subjects.length, label: sharePackage.subjects.length === 1 ? 'materia' : 'materias' },
               { value: sharePackage.slots.length, label: sharePackage.slots.length === 1 ? 'clase' : 'clases' },
-              { value: sharePackage.professors.length, label: sharePackage.professors.length === 1 ? 'catedrático' : 'catedráticos' },
+              { value: sharePackage.professors.length, label: sharePackage.professors.length === 1 ? 'docente' : 'docentes' },
             ].map((stat) => (
               <div key={stat.label} className="rounded-xl bg-[var(--color-md-surface)] px-1 py-2">
                 <dt className="sr-only">{stat.label}</dt>

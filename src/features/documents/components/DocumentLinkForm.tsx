@@ -152,7 +152,7 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!selectedSubjectId) {
-      setErrorMessage('Selecciona la asignatura de destino.');
+      setErrorMessage('Selecciona la materia de destino.');
       return;
     }
     if (addMode === 'file' && !selectedFile) {
@@ -235,7 +235,7 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
         error={errorMessage}
         onDismissError={() => setErrorMessage(null)}
       >
-        <FormSection title="Asignatura">
+        <FormSection title="Materia">
           <M3Select
             value={selectedSubjectId}
             onChange={(val) => {

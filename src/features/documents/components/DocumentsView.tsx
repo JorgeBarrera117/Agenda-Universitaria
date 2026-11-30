@@ -250,7 +250,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
       if (err instanceof Error) {
         setActionError(err.message);
       } else {
-        setActionError('No se pudo abrir el documento.');
+        setActionError('No se pudo abrir el archivo.');
       }
     } finally {
       setIsOpeningId(null);
@@ -259,7 +259,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
 
   const handleOpenAdd = () => {
     if (subjects.length === 0) {
-      setActionError('Debes registrar al menos una asignatura antes de vincular archivos.');
+      setActionError('Debes registrar al menos una materia antes de vincular archivos.');
       return;
     }
     setViewMode('add');
@@ -325,7 +325,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
           deleteDocument(doc.id);
           setViewMode('list');
           setSelectedDoc(null);
-          showDocToast('Documento eliminado');
+          showDocToast('Archivo eliminado');
         }}
         onShowToast={showDocToast}
       />
@@ -364,14 +364,14 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h2 className="text-lg sm:text-xl font-black text-[var(--color-md-on-surface)] tracking-tight">
-              Archivos y Documentos
+              Archivos
             </h2>
             <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]">
               {stats.totalCount} {stats.totalCount === 1 ? 'archivo' : 'archivos'} • {stats.totalBytesFormatted}
             </span>
           </div>
           <p className="text-xs text-[var(--color-md-on-surface-variant)] font-medium mt-0.5">
-            Presentaciones, guías PDF, documentos Word y enlaces por materia.
+            Presentaciones, guías PDF, archivos Word y enlaces por materia.
           </p>
         </div>
 
@@ -382,7 +382,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
           className={`hidden sm:inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-[#00639B] dark:bg-[#92CCFF] text-white dark:text-[#003353] hover:bg-[#005282] dark:hover:bg-[#72BAF5] active:scale-95 transition-all duration-300 ease-out origin-right shadow-sm hover:shadow ring-1 ring-[#00639B]/25 dark:ring-[#92CCFF]/35 cursor-pointer shrink-0 whitespace-nowrap scale-100 opacity-100 scrolled:scale-75 scrolled:opacity-0 scrolled:pointer-events-none`}
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
-          <span>Vincular Documento</span>
+          <span>Vincular archivo</span>
         </button>
       </div>
 
@@ -504,13 +504,13 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
           </div>
           <h3 className="text-sm font-bold text-[var(--color-md-on-surface)]">
             {documents.length === 0
-              ? 'Aún no has vinculado ningún documento'
+              ? 'Aún no has vinculado ningún archivo'
               : 'No se encontraron archivos con los filtros actuales'}
           </h3>
           <p className="text-xs text-[var(--color-md-on-surface-variant)] max-w-md mx-auto leading-relaxed">
             {documents.length === 0
-              ? 'Vincula diapositivas, documentos Word, guías PDF o enlaces web para organizarlos por materia.'
-              : 'Prueba cambiando la asignatura seleccionada o borrando la búsqueda.'}
+              ? 'Vincula diapositivas, archivos Word, guías PDF o enlaces web para organizarlos por materia.'
+              : 'Prueba cambiando la materia seleccionada o borrando la búsqueda.'}
           </p>
           {documents.length === 0 && (
             <button
@@ -607,7 +607,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                         variant: 'destructive',
                         onClick: () => {
                           deleteDocument(doc.id);
-                          showDocToast('Documento eliminado');
+                          showDocToast('Archivo eliminado');
                         },
                       },
                     ]}
@@ -632,7 +632,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                       </div>
                     ) : (
                       <span className="text-[var(--color-md-outline)] italic text-11px">
-                        Sin asignatura
+                        Sin materia
                       </span>
                     )}
                   </div>
@@ -665,7 +665,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
         <DraggableFAB
           colorScheme="documents"
           onClick={handleOpenAdd}
-          label="Vincular Documento"
+          label="Vincular archivo"
           icon={<FolderPlus className="w-6 h-6 stroke-[2.2]" />}
         />
       )}

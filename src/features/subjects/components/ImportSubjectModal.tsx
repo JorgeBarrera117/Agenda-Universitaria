@@ -114,7 +114,7 @@ export const ImportSubjectModal: React.FC<ImportSubjectModalProps> = ({ sharePac
                 <span>
                   <strong>{professor.name}</strong>
                   <span className="text-[var(--color-md-on-surface-variant)]">
-                    {professorIsKnown ? ' · ya está en tus catedráticos' : ' · se agregará a tus catedráticos'}
+                    {professorIsKnown ? ' · ya está en tus docentes' : ' · se agregará a tus docentes'}
                   </span>
                 </span>
               </li>

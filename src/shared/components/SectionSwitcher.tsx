@@ -15,7 +15,7 @@ const SECTION_LABEL: Record<SectionId, string> = {
   schedule: 'Horario',
   agenda: 'Agenda',
   subjects: 'Materias',
-  professors: 'Profesores',
+  professors: 'Docentes',
   notes: 'Apuntes',
   documents: 'Archivos',
   study: 'Estudio',
@@ -48,7 +48,7 @@ export const SectionSwitcher: React.FC<SectionSwitcherProps> = ({ activeSection,
     const Icon = SECTION_ICON[section];
     return Icon ? <Icon className={className} aria-hidden="true" /> : null;
   };
-  const ariaLabel = tab === 'courses' ? 'Ver materias o profesores' : 'Ver apuntes o archivos';
+  const ariaLabel = tab === 'courses' ? 'Ver materias o docentes' : 'Ver apuntes o archivos';
 
   // El mismo color que su botón flotante del teléfono (Materias índigo, Profesores verde azulado,
   // Apuntes terracota, Archivos azul cobalto)

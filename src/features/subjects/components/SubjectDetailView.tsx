@@ -105,7 +105,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
 
   return (
     <DetailScreen
-      title="Asignatura"
+      title="Materia"
       subtitle={subject.isArchived ? 'Archivada' : 'Materias'}
       onBack={onBack}
       backLabel="Volver a materias"
@@ -116,7 +116,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
             <span>Editar</span>
           </button>
           <M3KebabMenu
-            ariaLabel="Más opciones de la asignatura"
+            ariaLabel="Más opciones de la materia"
             items={[
               {
                 id: 'share',
@@ -126,7 +126,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
               },
               {
                 id: 'delete',
-                label: 'Eliminar asignatura',
+                label: 'Eliminar materia',
                 icon: <Trash2 className="h-3.5 w-3.5" />,
                 variant: 'destructive' as const,
                 onClick: onDelete,
@@ -145,7 +145,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
             <SubjectIcon icon={subject.icon} className="h-8 w-8 text-white" />
           </DetailIconTile>
         }
-        kicker={professor ? professor.name : 'Asignatura'}
+        kicker={professor ? professor.name : 'Materia'}
         title={subject.name}
         chips={
           <>
@@ -313,7 +313,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
       </DetailSection>
 
       {/* Catedrático titular */}
-      <DetailSection icon={<GraduationCap className="h-4 w-4" />} title="Catedrático titular">
+      <DetailSection icon={<GraduationCap className="h-4 w-4" />} title="Docente">
         {professor ? (
           <DetailRow
             icon={null}
@@ -331,14 +331,14 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
           />
         ) : (
           <div className="space-y-3">
-            <p className="text-xs text-[var(--color-md-on-surface-variant)]">Sin catedrático asignado.</p>
+            <p className="text-xs text-[var(--color-md-on-surface-variant)]">Sin docente asignado.</p>
             <button
               type="button"
               onClick={onEdit}
               className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-medium text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/[0.08]"
             >
               <UserPlus className="h-[18px] w-[18px]" aria-hidden="true" />
-              Asignar catedrático
+              Asignar docente
             </button>
           </div>
         )}

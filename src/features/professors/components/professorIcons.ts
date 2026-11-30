@@ -57,7 +57,7 @@ export const PROFESSOR_ICONS: ProfessorIconOption[] = [
 
 /** Íconos de versiones anteriores: ya no se ofrecen, pero los docentes que los tienen se siguen viendo igual. */
 const LEGACY_PROFESSOR_ICONS: ProfessorIconOption[] = [
-  { id: 'graduation-cap', label: 'Catedrático', icon: GraduationCap },
+  { id: 'graduation-cap', label: 'Docente', icon: GraduationCap },
   { id: 'briefcase', label: 'Profesional', icon: Briefcase },
   { id: 'book', label: 'Humanidades', icon: BookOpen },
   { id: 'laptop', label: 'Tecnología', icon: Laptop },

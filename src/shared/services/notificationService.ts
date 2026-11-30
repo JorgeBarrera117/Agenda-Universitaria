@@ -159,7 +159,7 @@ function buildDailySummaries(
 /** Textos comunes de los recordatorios de una clase (Android y escritorio). */
 function describeSlot(slot: ScheduleSlot, subjects: Subject[], settings: AppSettings) {
   const subject = subjects.find((s) => s.id === slot.subjectId);
-  const subjectName = subject?.name || 'Asignatura Universitaria';
+  const subjectName = subject?.name || 'Clase';
   const codeTag = subject?.code ? `[${subject.code}] ` : '';
   const locationText =
     slot.modality === 'virtual'

@@ -50,7 +50,7 @@ export const ImportPlanSummary: React.FC<ImportPlanSummaryProps> = ({ plan, show
       )}
       {summary.createdProfessors > 0 && (
         <Line icon={<UserPlus className={iconClass} />}>
-          {plural(summary.createdProfessors, 'catedrático nuevo', 'catedráticos nuevos')} en tus contactos
+          {plural(summary.createdProfessors, 'docente nuevo', 'docentes nuevos')} en tus contactos
         </Line>
       )}
       {summary.removedSlots > 0 && (

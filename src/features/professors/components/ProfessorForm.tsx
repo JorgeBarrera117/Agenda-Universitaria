@@ -94,7 +94,7 @@ export const ProfessorForm: React.FC<ProfessorFormProps> = ({ initialData, onSub
           ? linkedSubjects[0].name
           : linkedSubjects.length > 1
             ? `${linkedSubjects.length} materias`
-            : 'Catedrático'
+            : 'Docente'
       }
       title={name.trim() || <span className="text-[var(--color-md-on-surface-variant)]">Nombre del docente</span>}
       chips={
@@ -168,10 +168,10 @@ export const ProfessorForm: React.FC<ProfessorFormProps> = ({ initialData, onSub
         </FormField>
       </FormSection>
 
-      <FormSection title="Cátedras asignadas" description="Toca las materias que imparte este docente.">
+      <FormSection title="Materias que imparte" description="Toca las materias de este docente.">
         {subjects.length === 0 ? (
           <p className="text-xs text-[var(--color-md-on-surface-variant)]">
-            Primero registra asignaturas en la pestaña Materias para vincularlas aquí.
+            Primero registra materias en la pestaña Materias para vincularlas aquí.
           </p>
         ) : (
           <div className="flex flex-wrap gap-2">

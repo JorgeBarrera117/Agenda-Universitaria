@@ -536,7 +536,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
           están en el apartado «Archivo» de la barra; no hay botón Guardar porque todo se guarda solo. El editor ocupa todo el ancho (sin margen del <main>),
           así que la franja usa su propio relleno lateral respetando el área segura. */}
       <PageHeader
-        title={title.trim() || (activeNote ? 'Documento sin título' : 'Nuevo apunte')}
+        title={title.trim() || (activeNote ? 'Apunte sin título' : 'Nuevo apunte')}
         subtitle={
           <span aria-live="polite">
             {saveFailed && !isSubmitting
