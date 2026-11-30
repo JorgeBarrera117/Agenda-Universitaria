@@ -659,7 +659,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                           }
                           className="w-full accent-[var(--color-md-primary)] cursor-pointer h-1.5 rounded-lg"
                         />
-                        <div className="flex justify-between text-10px text-[var(--color-md-on-surface-variant)]" aria-hidden="true">
+                        <div className="flex justify-between text-11px text-[var(--color-md-on-surface-variant)]" aria-hidden="true">
                           <span>4%</span>
                           <span>100%</span>
                         </div>
@@ -751,7 +751,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                             <span className="text-xs font-bold text-[var(--color-md-on-surface)] block">
                               Fusionar foto con tema
                             </span>
-                            <span className="text-10px text-[var(--color-md-on-surface-variant)]">
+                            <span className="text-11px text-[var(--color-md-on-surface-variant)]">
                               Aplica matiz armónico sobre tu imagen
                             </span>
                           </div>
@@ -818,14 +818,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
                           {/* Mini-tarjeta de ejemplo */}
                           <div className="relative z-10 bg-[var(--color-md-card-bg)]/92 backdrop-blur-xs border border-[var(--color-md-outline-variant)] rounded-lg px-2.5 py-1.5 shadow-xs flex items-center gap-2 max-w-xs w-full">
-                            <div className="w-6 h-6 rounded-md bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] flex items-center justify-center font-black text-10px shrink-0">
+                            <div className="w-6 h-6 rounded-md bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] flex items-center justify-center font-black text-11px shrink-0">
                               AU
                             </div>
                             <div className="min-w-0 flex-1">
                               <span className="text-xs font-extrabold text-[var(--color-md-on-surface)] block truncate">
                                 Ingeniería de Software
                               </span>
-                              <span className="text-9px text-[var(--color-md-on-surface-variant)] block truncate">
+                              <span className="text-11px text-[var(--color-md-on-surface-variant)] block truncate">
                                 Tarjeta sobre el tapiz
                               </span>
                             </div>

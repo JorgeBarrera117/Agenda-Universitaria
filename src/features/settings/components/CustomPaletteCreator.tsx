@@ -88,7 +88,7 @@ const PalettePreview: React.FC<{ tokens: ThemeTokenSet }> = ({ tokens }) => (
         </p>
         <div className="flex items-center gap-1.5 pt-0.5">
           <span
-            className="rounded-md px-2 py-0.5 text-10px font-bold"
+            className="rounded-md px-2 py-0.5 text-11px font-bold"
             style={{ backgroundColor: tokens.secondaryContainer, color: tokens.onSecondaryContainer }}
           >
             MAT-101
@@ -263,7 +263,7 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
             ))}
           </div>
         </div>
-        {tokens ? <PalettePreview tokens={tokens} /> : <div className="h-40 animate-pulse rounded-2xl bg-[var(--color-md-surface-container-high)]" />}
+        {tokens ? <PalettePreview tokens={tokens} /> : <div className="h-40 motion-safe:animate-pulse rounded-2xl bg-[var(--color-md-surface-container-high)]" />}
       </div>
 
       {/* Colores: lista compacta; cada fila abre el selector */}

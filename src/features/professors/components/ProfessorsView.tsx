@@ -615,13 +615,13 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                       {p.name}
                     </div>
                     {p.office && (
-                      <div className="flex items-center gap-1 text-10px text-amber-600 dark:text-amber-400 mt-0.5 font-medium">
+                      <div className="flex items-center gap-1 text-11px text-amber-600 dark:text-amber-400 mt-0.5 font-medium">
                         <MapPin className="w-3 h-3 shrink-0" />
                         <span>Cubículo: {p.office}</span>
                       </div>
                     )}
                     {p.notes && (
-                      <div className="flex items-center gap-1 text-10px text-emerald-600 dark:text-emerald-400 mt-0.5 font-medium">
+                      <div className="flex items-center gap-1 text-11px text-emerald-600 dark:text-emerald-400 mt-0.5 font-medium">
                         <CalendarCheck className="w-3 h-3 shrink-0" />
                         <span>Asesorías: {p.notes}</span>
                       </div>

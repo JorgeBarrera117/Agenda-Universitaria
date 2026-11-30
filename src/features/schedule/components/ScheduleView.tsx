@@ -527,7 +527,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                     {SHORT_DAY_NAMES[day as DayOfWeek]}
                   </span>
                   <span
-                    className={`text-9px sm:text-10px block mt-0.5 leading-none ${
+                    className={`text-11px block mt-0.5 leading-none ${
                       isSelected ? 'text-[var(--color-md-on-primary)] font-bold' : 'text-[var(--color-md-on-surface-variant)]'
                     }`}
                   >
@@ -586,7 +586,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                           {DAY_NAMES[day]}
                         </h3>
                         {isToday && (
-                          <span className="shrink-0 rounded-full bg-[var(--color-md-primary)] px-2 py-px text-10px font-semibold leading-4 text-[var(--color-md-on-primary)]">
+                          <span className="shrink-0 rounded-full bg-[var(--color-md-primary)] px-2 py-px text-11px font-semibold leading-4 text-[var(--color-md-on-primary)]">
                             Hoy
                           </span>
                         )}
@@ -685,7 +685,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
 
                               <div className="mt-1.5 space-y-1 pr-2">
                                 {isNow && (
-                                  <span className="inline-flex items-center rounded-full bg-[var(--color-md-primary)] px-2 py-0.5 text-10px font-semibold text-[var(--color-md-on-primary)]">
+                                  <span className="inline-flex items-center rounded-full bg-[var(--color-md-primary)] px-2 py-0.5 text-11px font-semibold text-[var(--color-md-on-primary)]">
                                     En curso
                                   </span>
                                 )}
@@ -819,12 +819,12 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                             </span>
                           )}
                           {isNow && (
-                            <span className="inline-flex items-center rounded-md bg-[var(--color-md-primary)] px-1.5 py-px text-10px font-bold uppercase tracking-wide text-[var(--color-md-on-primary)]">
+                            <span className="inline-flex items-center rounded-md bg-[var(--color-md-primary)] px-1.5 py-px text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-primary)]">
                               En curso
                             </span>
                           )}
                           {isNext && (
-                            <span className="inline-flex items-center rounded-md bg-[var(--color-md-primary)]/12 px-1.5 py-px text-10px font-bold uppercase tracking-wide text-[var(--color-md-primary)]">
+                            <span className="inline-flex items-center rounded-md bg-[var(--color-md-primary)]/12 px-1.5 py-px text-11px font-bold uppercase tracking-wide text-[var(--color-md-primary)]">
                               Próxima
                             </span>
                           )}

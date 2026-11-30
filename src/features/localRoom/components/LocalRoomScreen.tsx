@@ -176,7 +176,7 @@ export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, s
               {activeMembers}
               {pendingCount + privateCount > 0 && (
                 <span
-                  className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-10px font-bold text-white"
+                  className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-11px font-bold text-white"
                   aria-label={[pendingCount > 0 ? `${pendingCount} esperando` : '', privateCount > 0 ? `${privateCount} mensajes privados` : ''].filter(Boolean).join(', ')}
                 >
                   {pendingCount + privateCount}

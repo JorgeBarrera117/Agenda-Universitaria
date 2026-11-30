@@ -74,7 +74,7 @@ const Stepper: React.FC<StepperProps> = ({ id, label, icon, unit, value, min, ma
           <Plus className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
-      <p className="text-10px text-[var(--color-md-on-surface-variant)]">
+      <p className="text-11px text-[var(--color-md-on-surface-variant)]">
         De {min} a {max} {unit}
       </p>
     </div>

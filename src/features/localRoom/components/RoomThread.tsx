@@ -162,7 +162,7 @@ export const RoomThread: React.FC<RoomThreadProps> = ({
                   className="block max-h-28 min-h-11 w-full resize-none rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] px-4 py-2.5 text-sm text-[var(--color-md-on-surface)] outline-none placeholder:text-[var(--color-md-on-surface-variant)]/70 focus:border-[var(--color-md-primary)]"
                 />
                 {text.length > ROOM_TEXT_MAX - 50 && (
-                  <p className="mt-0.5 pr-2 text-right text-10px font-semibold text-[var(--color-md-on-surface-variant)]">
+                  <p className="mt-0.5 pr-2 text-right text-11px font-semibold text-[var(--color-md-on-surface-variant)]">
                     {text.length}/{ROOM_TEXT_MAX}
                   </p>
                 )}
@@ -298,7 +298,7 @@ const MessageRow: React.FC<MessageRowProps> = ({ message, mine, saved, transfer,
             {message.text}
           </p>
         )}
-        <span className="px-2 text-10px text-[var(--color-md-on-surface-variant)]">{time}</span>
+        <span className="px-2 text-11px text-[var(--color-md-on-surface-variant)]">{time}</span>
       </div>
     </li>
   );

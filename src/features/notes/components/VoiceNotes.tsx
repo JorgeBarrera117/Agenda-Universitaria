@@ -122,7 +122,7 @@ const RecorderBody: React.FC<Omit<VoiceRecorderModalProps, 'isOpen' | 'saveLabel
       {/* Estado, tiempo y medidor de voz */}
       <div className="rounded-3xl bg-[var(--color-md-surface-container-high)] px-4 py-5 text-center">
         <p className="inline-flex items-center gap-2 text-xs font-bold text-[var(--color-md-on-surface-variant)]" aria-live="polite">
-          {status === 'recording' && <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-600 dark:bg-red-400" aria-hidden="true" />}
+          {status === 'recording' && <span className="h-2.5 w-2.5 motion-safe:animate-pulse rounded-full bg-red-600 dark:bg-red-400" aria-hidden="true" />}
           {statusLabel}
         </p>
         <p className="mt-1 font-mono text-4xl font-bold tabular-nums tracking-tight text-[var(--color-md-on-surface)]" aria-label={`Duración ${formatDuration(elapsedMs)}`}>
@@ -491,7 +491,7 @@ export const VoiceNoteEmbed: React.FC<VoiceNoteEmbedProps> = ({ audioId, fallbac
   const [deleting, setDeleting] = useState<NoteAudio | null>(null);
 
   if (audio === undefined) {
-    return <div className="h-[74px] animate-pulse rounded-2xl bg-[var(--color-md-surface-container)]" aria-hidden="true" />;
+    return <div className="h-[74px] motion-safe:animate-pulse rounded-2xl bg-[var(--color-md-surface-container)]" aria-hidden="true" />;
   }
 
   if (audio === null) {

@@ -186,13 +186,13 @@ export const NotificationTonePicker: React.FC<NotificationTonePickerProps> = ({ 
               <span className="min-w-0 truncate">{tone.badge}</span>
               {/* Para qué fase del Estudio es ideal (solo sugerencia) */}
               {tone.suggestedFor && (
-                <span className="shrink-0 rounded-md bg-[var(--color-md-primary)]/10 px-1.5 py-px text-10px font-semibold text-[var(--color-md-primary)]">
+                <span className="shrink-0 rounded-md bg-[var(--color-md-primary)]/10 px-1.5 py-px text-11px font-semibold text-[var(--color-md-primary)]">
                   {STUDY_STAGE_SUGGESTION[tone.suggestedFor]}
                 </span>
               )}
               {/* Si otra sección ya lo usa (plana, sin relieve), junto al origen */}
               {usedLabel && (
-                <span className="shrink-0 rounded-md bg-[var(--color-md-secondary-container)]/70 px-1.5 py-px text-10px font-semibold text-[var(--color-md-on-secondary-container)]">
+                <span className="shrink-0 rounded-md bg-[var(--color-md-secondary-container)]/70 px-1.5 py-px text-11px font-semibold text-[var(--color-md-on-secondary-container)]">
                   En {usedLabel}
                 </span>
               )}
@@ -221,7 +221,7 @@ export const NotificationTonePicker: React.FC<NotificationTonePickerProps> = ({ 
             }`}
           >
             {/* Mientras suena, un anillo que late */}
-            {isPlaying && <span className="absolute inset-0 animate-ping rounded-full bg-[var(--color-md-primary)]/35" aria-hidden="true" />}
+            {isPlaying && <span className="absolute inset-0 motion-safe:animate-ping rounded-full bg-[var(--color-md-primary)]/35" aria-hidden="true" />}
             {isPlaying ? (
               <Square className="relative h-4 w-4 fill-current" aria-hidden="true" />
             ) : (
@@ -230,7 +230,7 @@ export const NotificationTonePicker: React.FC<NotificationTonePickerProps> = ({ 
           </button>
         ) : (
           // El tono del sistema no se puede reproducir desde la app
-          <span className="w-11 shrink-0 text-center text-10px font-semibold leading-tight text-[var(--color-md-on-surface-variant)]">
+          <span className="w-11 shrink-0 text-center text-11px font-semibold leading-tight text-[var(--color-md-on-surface-variant)]">
             Del sistema
           </span>
         )}

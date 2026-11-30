@@ -121,7 +121,7 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
                     <span className="flex min-w-0 items-center gap-1.5 text-xs text-[var(--color-md-on-surface-variant)]">
                       {/* Estado vencido: etiqueta en rojo de error, además del borde rojo de la casilla */}
                       {overdue && (
-                        <span className={`shrink-0 rounded bg-[#BA1A1A]/10 px-1 py-px text-10px font-bold uppercase tracking-wide dark:bg-[#FFB4AB]/15 ${ERROR_TEXT}`}>
+                        <span className={`shrink-0 rounded bg-[#BA1A1A]/10 px-1 py-px text-11px font-bold uppercase tracking-wide dark:bg-[#FFB4AB]/15 ${ERROR_TEXT}`}>
                           Vencida
                         </span>
                       )}

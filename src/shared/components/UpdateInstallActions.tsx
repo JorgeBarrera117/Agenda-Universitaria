@@ -62,7 +62,7 @@ export const UpdateInstallActions: React.FC<UpdateInstallActionsProps> = ({ info
             aria-valuenow={state.percent ?? undefined}
           >
             <div
-              className={`h-full rounded-full bg-[var(--color-md-primary)] transition-[width] duration-200 ${state.percent === null ? 'w-1/3 animate-pulse' : ''}`}
+              className={`h-full rounded-full bg-[var(--color-md-primary)] transition-[width] duration-200 ${state.percent === null ? 'w-1/3 motion-safe:animate-pulse' : ''}`}
               style={state.percent === null ? undefined : { width: `${state.percent}%` }}
             />
           </div>

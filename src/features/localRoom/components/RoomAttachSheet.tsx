@@ -234,7 +234,7 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
                 placeholder="Por ejemplo: el apunte de hoy"
                 className={`${ROOM_INPUT} mt-1 resize-none`}
               />
-              <p className="mt-0.5 text-right text-10px font-semibold text-[var(--color-md-on-surface-variant)]">
+              <p className="mt-0.5 text-right text-11px font-semibold text-[var(--color-md-on-surface-variant)]">
                 {text.length}/{ROOM_TEXT_MAX}
               </p>
             </div>

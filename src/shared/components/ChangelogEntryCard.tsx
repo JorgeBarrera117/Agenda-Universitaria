@@ -43,7 +43,7 @@ export const ChangelogEntryCard: React.FC<ChangelogEntryCardProps> = ({ entry, i
     <header className="flex flex-wrap items-center gap-x-2 gap-y-1">
       <h3 className="text-sm font-black text-[var(--color-md-on-surface)]">v{entry.version}</h3>
       {isCurrent && (
-        <span className="rounded-full bg-[var(--color-md-primary)] px-2 py-0.5 text-10px font-bold text-[var(--color-md-on-primary)]">
+        <span className="rounded-full bg-[var(--color-md-primary)] px-2 py-0.5 text-11px font-bold text-[var(--color-md-on-primary)]">
           Tu versión
         </span>
       )}
@@ -54,7 +54,7 @@ export const ChangelogEntryCard: React.FC<ChangelogEntryCardProps> = ({ entry, i
       {entry.changes.map((change, index) => (
         <li key={index} className="flex items-start gap-2 text-xs leading-relaxed text-[var(--color-md-on-surface)]">
           <span
-            className={`mt-0.5 inline-flex shrink-0 items-center gap-0.5 rounded px-1 py-px text-10px font-semibold ${KIND_STYLES[change.kind].className}`}
+            className={`mt-0.5 inline-flex shrink-0 items-center gap-0.5 rounded px-1 py-px text-11px font-semibold ${KIND_STYLES[change.kind].className}`}
           >
             {KIND_STYLES[change.kind].icon}
             {CHANGE_KIND_LABELS[change.kind]}

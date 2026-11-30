@@ -99,7 +99,7 @@ export const ImportScheduleModal: React.FC<ImportScheduleModalProps> = ({ shareP
                 <dt className="sr-only">{stat.label}</dt>
                 <dd>
                   <span className="block text-lg font-black leading-none text-[var(--color-md-on-surface)]">{stat.value}</span>
-                  <span className="text-10px font-semibold text-[var(--color-md-on-surface-variant)]">{stat.label}</span>
+                  <span className="text-11px font-semibold text-[var(--color-md-on-surface-variant)]">{stat.label}</span>
                 </dd>
               </div>
             ))}

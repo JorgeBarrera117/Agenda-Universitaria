@@ -165,7 +165,7 @@ export const RoomSidebar: React.FC<RoomSidebarProps> = ({ snapshot, invite, onLe
                 <span className="relative shrink-0">
                   <RoomAvatar name={member.name} color={member.color} photo={snapshot.avatars[member.id]} size="sm" online={member.online} />
                   {unread > 0 && (
-                    <span className="absolute -right-1.5 -top-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-red-600 px-1 text-10px font-bold text-white" aria-hidden="true">
+                    <span className="absolute -right-1.5 -top-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-red-600 px-1 text-11px font-bold text-white" aria-hidden="true">
                       {unread > 9 ? '9+' : unread}
                     </span>
                   )}

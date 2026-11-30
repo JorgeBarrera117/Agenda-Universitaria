@@ -456,7 +456,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                 />
                 <span className="max-w-[120px] sm:max-w-none truncate">{subj.name}</span>
                 {count > 0 && (
-                  <span className="text-10px font-mono px-1.5 py-0.2 rounded-full bg-black/10 dark:bg-white/10">
+                  <span className="text-11px font-mono px-1.5 py-0.2 rounded-full bg-black/10 dark:bg-white/10">
                     {count}
                   </span>
                 )}

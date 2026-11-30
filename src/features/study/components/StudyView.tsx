@@ -279,7 +279,7 @@ export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
                 {cycleSteps.map((step) => (
                   <React.Fragment key={step.i}>
                     <li
-                      className={`flex h-9 flex-[5] items-center justify-center rounded-lg text-10px font-bold ${
+                      className={`flex h-9 flex-[5] items-center justify-center rounded-lg text-11px font-bold ${
                         step.sessionCurrent || step.sessionDone
                           ? ''
                           : 'bg-[var(--color-md-surface-container-high)] text-[var(--color-md-on-surface-variant)]'
@@ -394,7 +394,7 @@ export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
           <ol className="flex h-36 items-end gap-2" aria-label="Minutos por día">
             {stats.byDay.map((minutes, i) => (
               <li key={WEEKDAY_LONG[i]} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-                <span className="text-10px font-bold tabular-nums text-[var(--color-md-on-surface-variant)]">{minutes > 0 ? minutes : ''}</span>
+                <span className="text-11px font-bold tabular-nums text-[var(--color-md-on-surface-variant)]">{minutes > 0 ? minutes : ''}</span>
                 <span
                   className="w-full rounded-t-lg"
                   style={{

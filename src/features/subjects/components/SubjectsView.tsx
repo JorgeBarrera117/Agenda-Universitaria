@@ -415,7 +415,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
             <div className="text-base sm:text-lg font-black text-[var(--color-md-on-surface)] leading-tight">
               {activeSubjects.length}
             </div>
-            <div className="text-10px sm:text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">
+            <div className="text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">
               Materias
             </div>
           </div>
@@ -428,7 +428,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
             <div className="text-base sm:text-lg font-black text-[var(--color-md-on-surface)] leading-tight">
               {totalCredits}
             </div>
-            <div className="text-10px sm:text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">
+            <div className="text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">
               Créditos
             </div>
           </div>
@@ -441,7 +441,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
             <div className="text-base sm:text-lg font-black text-[var(--color-md-on-surface)] leading-tight">
               {totalSlotsCount}
             </div>
-            <div className="text-10px sm:text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">
+            <div className="text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">
               Bloques
             </div>
           </div>
@@ -567,7 +567,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                           </span>
                         )}
                         {subject.isArchived && (
-                          <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-10px font-semibold bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)]">
+                          <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-11px font-semibold bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)]">
                             <Archive className="h-3 w-3 shrink-0" aria-hidden="true" />
                             Archivada{subject.semester ? ` · ${subject.semester}` : ''}
                           </span>

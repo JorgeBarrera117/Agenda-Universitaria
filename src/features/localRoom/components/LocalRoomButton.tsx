@@ -30,7 +30,7 @@ export const LocalRoomButton: React.FC = () => {
       <Radio className="h-4 w-4 text-[var(--color-md-primary)] lg:h-5 lg:w-5" aria-hidden="true" />
       <span className="hidden text-sm font-bold lg:inline">Sala Local</span>
       {unread > 0 ? (
-        <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-10px font-bold text-white" aria-hidden="true">
+        <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-11px font-bold text-white" aria-hidden="true">
           {unread > 9 ? '9+' : unread}
         </span>
       ) : (

@@ -39,7 +39,7 @@ const ContactRow: React.FC<ContactRowProps> = ({ icon, label, value, multiline }
       {icon}
     </span>
     <div className="min-w-0 flex-1">
-      <p className="text-10px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">{label}</p>
+      <p className="text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">{label}</p>
       <p
         className={`text-xs font-semibold text-[var(--color-md-on-surface)] ${
           multiline ? 'whitespace-pre-line leading-relaxed' : 'break-words'
