@@ -31,11 +31,10 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 };
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
-  // Pendiente de publicar (oculta en la app hasta que la versión instalada sea 1.7.11.13)
   {
     version: '1.7.11.13',
-    date: '2026-12-01',
-    title: 'Permisos, copia completa y notas de voz para compartir',
+    date: '2026-11-30',
+    title: 'Permisos, copia completa y fotos y audios fáciles de mover',
     changes: [
       { kind: 'nuevo', text: 'Apuntes: las fotos se agrandan o achican con los puntos de sus esquinas y se mueven arrastrando el asa de arriba (en la PC, también arrastrando la foto), como en Word o Canva. Las notas de voz se mueven con el asa de su izquierda. En el teléfono y en la PC.' },
       { kind: 'nuevo', text: 'Al instalar la agenda, una ventana muestra los permisos que usa (notificaciones, micrófono, cámara y, en Android, dispositivos cercanos e instalar actualizaciones) con un botón para activar cada uno. Si la cierras, están en Ajustes → Permisos.' },

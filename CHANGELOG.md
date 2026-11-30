@@ -10,9 +10,9 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
-## [Sin publicar]
+## [1.7.11.13] - 2026-11-30
 
-**Permisos, copia completa y notas de voz para compartir** (saldrá en la 1.7.11.13)
+**Permisos, copia completa y fotos y audios fáciles de mover**
 
 - **Nuevo:** Apuntes: las fotos se agrandan o achican con los puntos de sus esquinas y se mueven arrastrando el asa de arriba (en la PC, también arrastrando la foto), como en Word o Canva. Las notas de voz se mueven con el asa de su izquierda. En el teléfono y en la PC.
 - **Nuevo:** Al instalar la agenda, una ventana muestra los permisos que usa (notificaciones, micrófono, cámara y, en Android, dispositivos cercanos e instalar actualizaciones) con un botón para activar cada uno. Si la cierras, están en Ajustes → Permisos.
