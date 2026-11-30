@@ -102,7 +102,7 @@ En la PC las pestañas siguen el orden de Word (`DOCKED_SECTION_ORDER`: Archivo,
 - **Insertar:** Páginas (portada, página en blanco, salto), Tablas (cuadrícula de filas × columnas), Ilustraciones, Vínculos, Texto y Símbolos, con botones rotulados (`labeled`, `shortLabel`).
 - **Referencias:** tabla de contenido estática hecha con los títulos (lista anidada por nivel) y las herramientas APA.
 - **Vista:** los comandos llegan de `NoteEditor` con su `group` (Vistas, Mostrar, Zoom): regla sobre la hoja (alineada con el mismo relleno y zoom, preferencia `agenda_note_ruler`) y zoom 100 %, una página y ancho de página.
-En el teléfono las pestañas y sus botones no cambian; el rótulo corto solo se usa en la cinta compacta de la PC.
+En el teléfono los botones no cambian (sus pestañas pasaron a un selector, ver la sección 13); el rótulo corto solo se usa en la cinta compacta de la PC.
 
 ### 10. Disposición y número de página (fase B)
 - **Configuración de página en el apunte:** `Note.pageSetup` (`size`: A4 o Carta; `margins`: normal 2 cm, estrecho 1,27, moderado 2,54, ancho 3,5; `pageNumbers`). Es un campo opcional sin índice: no hace falta una versión nueva de Dexie y los respaldos anteriores se siguen importando. Solo se guarda lo distinto de fábrica (`compactPageSetup`). Con APA los márgenes son siempre 2,54 cm.
@@ -112,15 +112,23 @@ En el teléfono las pestañas y sus botones no cambian; el rótulo corto solo se
 - **Exportación a Word:** `noteToDocxBlob` recibe el tamaño, los márgenes y el número de página (pie centrado; con APA sigue en el encabezado) y pasa la sangría (cm → twips), el espaciado (pt × 20) y el interlineado (× 240) de cada párrafo y título.
 
 ### 11. Nombre, materia y etiquetas fuera de la hoja
-`NoteDetailsModal` reúne los datos del apunte y se abre al crear uno (modo `new`; «Cancelar» vuelve a la lista sin crear nada) y desde el título de arriba (modo `edit`): en la PC, el de la barra de la cinta; en el teléfono, el de la cabecera (`PageHeader` con `onTitleClick`, título siempre visible y en hasta dos líneas). La hoja ya no lleva título, materia, fecha ni etiquetas en ninguna plataforma (en la PC la fecha está en Archivo › Información y la materia y las etiquetas en la barra de estado). Desde la lista, el menú ⋮ tiene «Cambiar nombre» (modo `rename`, solo el nombre) sin abrir el apunte.
+`NoteDetailsModal` reúne los datos del apunte y se abre al crear uno (modo `new`; «Cancelar» vuelve a la lista sin crear nada) y desde el título de arriba (modo `edit`): en la PC, el de la barra de la cinta; en el teléfono, el de la barra de abajo (sección 13). La hoja ya no lleva título, materia, fecha ni etiquetas en ninguna plataforma (en la PC la fecha está en Archivo › Información y la materia y las etiquetas en la barra de estado). Desde la lista, el menú ⋮ tiene «Cambiar nombre» (modo `rename`, solo el nombre) sin abrir el apunte.
 
 ### 12. Tabletas con el diseño de PC
 El corte del diseño de PC deja de ser 1024 px: es `WIDE_EDITOR_QUERY` (`utils/editorLayout.ts`, ancho ≥ 768 px y alto ≥ 560 px) y la variante `wide:` de `index.css`, que deben coincidir (el código decide dónde va la cinta y el CSS muestra su hueco). El alto mínimo deja a los teléfonos acostados con su diseño. Entre 768 y 1100 px la cinta se compacta como Word en ventanas estrechas: la galería de Estilos se pliega en «Texto ▾», los botones rotulados y las vistas de la barra de estado muestran solo el ícono (con su nombre como ayuda), el estado del guardado queda para el lector de pantalla y los grupos se juntan.
 
+### 13. Teléfono: una sola barra, abajo
+En el teléfono la cabecera de arriba (`PageHeader`) y la barra de abajo (pestañas, herramientas y contador) se juntan en una sola barra en la zona del pulgar, de dos filas: ~99 px de controles en vez de ~185 px en un teléfono de 393 × 852.
+- **Fila de herramientas:** empieza con el selector de apartado «Inicio ▾» (menú `section`) en lugar de la fila de pestañas. En el teléfono los apartados son Inicio, Insertar, APA y Tabla (esta aparece sola dentro de una tabla).
+- **Fila del documento:** volver, el nombre (se toca para abrir `NoteDetailsModal` en modo `edit`) con el estado del guardado debajo, deshacer, rehacer, la vista de hoja (`aria-pressed`) y «⋮ Más». Usa los mismos `ribbonLeading`, `ribbonCenter` y `ribbonTrailing` que la cinta de la PC; `NoteEditor` pasa una versión con botones de 40 px.
+- **Menú ⋮ (`more`):** el contador de palabras, «Buscar y reemplazar» (el panel de búsqueda ahora también existe en el teléfono, sobre la barra), Modo enfoque, Hoja blanca, Compartir, Exportar e Imprimir. Por eso Vista y Archivo ya no son apartados del teléfono.
+- **Avisos:** el pie bajo la barra solo aparece si hay un aviso o se procesa una imagen.
+- La vista Normal sigue siendo la de fábrica en el teléfono; la Hoja se recuerda si el usuario la elige.
+
 ## Consecuencias
 
 **Positivas**
-- La PC gana un editor reconocible para quien viene de Word sin cambiar nada en el teléfono.
+- La PC gana un editor reconocible para quien viene de Word; el teléfono gana alto para el texto con una sola barra abajo.
 - Un solo editor y una sola configuración de Tiptap; las piezas nuevas son extensiones pequeñas.
 - El interlineado y el contenido siguen siendo HTML estándar (compatibles con respaldos anteriores).
 

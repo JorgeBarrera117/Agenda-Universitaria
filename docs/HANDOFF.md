@@ -101,7 +101,7 @@ Resumen (el detalle con comprobaciones está en [release-process.md](release-pro
 - **No extraer `app.asar` en la raíz del repositorio:** `@electron/asar extract-file` escribe en la carpeta actual y puede sobrescribir `index.html`.
 - **Datos de la app de escritorio:** la instalada y la de desarrollo comparten `%APPDATA%\agenda-universitaria`. Para pruebas, usa `--user-data-dir`.
 - **Android 7 (minSdk 24):** `java.util.Base64` no existe; el código nativo usa hexadecimal.
-- **Editor de apuntes en tableta y PC:** desde `WIDE_EDITOR_QUERY` (≥ 768 × 560 px, igual que la variante `wide:` de index.css; si no coinciden, la cinta queda en un hueco oculto) la cinta no va en un portal a `<body>` sino al hueco `toolbarHost` de `NoteEditor` (bajo la barra de título) y el pie a `statusHost`. No la metas dentro de la hoja: la vista Hoja usa `zoom` CSS y escalaría la cinta. Ver ADR 016.
+- **Editor de apuntes en tableta y PC:** desde `WIDE_EDITOR_QUERY` (≥ 768 × 560 px, igual que la variante `wide:` de index.css; si no coinciden, la cinta queda en un hueco oculto) la cinta no va en un portal a `<body>` sino al hueco `toolbarHost` de `NoteEditor` (bajo la barra de título) y el pie a `statusHost`. No la metas dentro de la hoja: la vista Hoja usa `zoom` CSS y escalaría la cinta. En el teléfono no hay cabecera arriba: la barra de abajo tiene dos filas (selector «Inicio ▾» + herramientas; volver, título, deshacer, vista y ⋮). Ver ADR 016.
 - **Lint:** la línea base son 16 **avisos**; revisa también que haya 0 **errores** y que `npm run lint` termine con código 0 (una regla de hooks rota sale como error, no como aviso).
 
 ## 8. Estado y pendientes

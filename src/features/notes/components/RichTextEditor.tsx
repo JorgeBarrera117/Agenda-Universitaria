@@ -138,6 +138,7 @@ import {
   AlignHorizontalJustifyStart,
   AlignHorizontalJustifyCenter,
   AlignHorizontalJustifyEnd,
+  MoreVertical,
 } from 'lucide-react';
 import { compressImage } from '../utils/imageCompression';
 import { IMAGE_ACCEPT, isImageFile } from '../../../shared/utils/imageFormats';
@@ -170,11 +171,14 @@ interface RichTextEditorProps {
   toolbarHost?: HTMLElement | null;
   /** PC: hueco de la barra de estado inferior donde va el pie (avisos y contador). */
   statusHost?: HTMLElement | null;
-  /** PC: la barra de título va en la fila de pestañas, como en Word: a la izquierda (volver)… */
+  /**
+   * Barra de título del documento. PC: va en la fila de pestañas, como en Word. Teléfono: es la
+   * segunda fila de la barra de abajo (no hay cabecera arriba). A la izquierda (volver)…
+   */
   ribbonLeading?: React.ReactNode;
   /** …en el centro (título y estado del guardado)… */
   ribbonCenter?: React.ReactNode;
-  /** …y a la derecha (deshacer y rehacer, antes de «Buscar»). */
+  /** …y a la derecha (deshacer y rehacer; en el teléfono, también la vista). */
   ribbonTrailing?: React.ReactNode;
   /** Si existe, la barra muestra el micrófono para grabar una nota de voz. */
   onRecordVoice?: () => void;
@@ -408,7 +412,7 @@ const TOOLBAR_SECTIONS: { id: ToolbarSection; label: string }[] = [
 ];
 
 /** Menús que salen sobre la barra (uno a la vez). */
-type ToolbarMenuId = 'block' | 'highlight' | 'color' | 'shade' | 'font' | 'size' | 'symbol' | 'case' | 'media' | 'spacing' | 'tablegrid' | 'margins' | 'pagesize';
+type ToolbarMenuId = 'block' | 'highlight' | 'color' | 'shade' | 'font' | 'size' | 'symbol' | 'case' | 'media' | 'spacing' | 'tablegrid' | 'margins' | 'pagesize' | 'section' | 'more';
 
 /** Opciones del botón «+» de fotos y voz (teléfono): mismos nombres que en Insertar. */
 const MEDIA_MENU_ITEMS: readonly { id: 'camera' | 'gallery' | 'voice'; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
@@ -1502,9 +1506,10 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     ? DOCKED_SECTION_ORDER.flatMap((id) => TOOLBAR_SECTIONS.filter((item) => item.id === id)).map((item) => (item.id === 'apa' ? { ...item, label: 'Referencias' } : item))
     : TOOLBAR_SECTIONS;
   const visibleSections = orderedSections.filter((item) =>
-    item.id === 'tabla' ? inTable : item.id === 'disposicion' ? docked && Boolean(pageLayout && onPageLayoutChange) : item.id === 'apa' ? Boolean(apa) : item.id === 'vista' ? viewCommands.length > 0 : item.id === 'archivo' ? fileCommands.length > 0 : true
+    item.id === 'tabla' ? inTable : item.id === 'disposicion' ? docked && Boolean(pageLayout && onPageLayoutChange) : item.id === 'apa' ? Boolean(apa) : item.id === 'vista' ? docked && viewCommands.length > 0 : item.id === 'archivo' ? docked && fileCommands.length > 0 : true
   );
   const activeSection: ToolbarSection = visibleSections.some((item) => item.id === section) ? section : 'inicio';
+  const activeSectionLabel = visibleSections.find((item) => item.id === activeSection)?.label ?? 'Inicio';
   const chooseSection = (next: ToolbarSection) => {
     if (next === 'archivo' && docked && onOpenBackstage) {
       setOpenMenu(null);
@@ -2192,7 +2197,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     </div>
     </>
   );
-  const statusRow = (
+  const liveNotices = (
     <>
       {notice && (
         <span className="mr-auto line-clamp-2 text-[var(--color-md-on-surface)]" role="status">
@@ -2205,6 +2210,11 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           Procesando imagen…
         </span>
       )}
+    </>
+  );
+  const statusRow = (
+    <>
+      {liveNotices}
       {statusSlot}
     </>
   );
@@ -2356,11 +2366,11 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         ) : (
         <>
         {/* Apartados, como las pestañas de Word en el teléfono */}
-        {docked && searchMode && (
+        {searchMode && (
           <div
             role="search"
             aria-label="Buscar y reemplazar en el apunte"
-            className="m3-menu-enter absolute right-6 top-[calc(100%+8px)] z-20 w-[22rem] origin-top-right rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] p-3 shadow-[0_8px_24px_rgba(0,0,0,0.18)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
+            className={`m3-menu-enter absolute z-20 rounded-2xl ${docked ? 'right-6 top-[calc(100%+8px)] w-[22rem] origin-top-right' : 'inset-x-2 bottom-[calc(100%+8px)] origin-bottom'} border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] p-3 shadow-[0_8px_24px_rgba(0,0,0,0.18)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]`}
           >
             <div className="flex items-center gap-1.5">
               <label htmlFor="note-search-input" className="sr-only">
@@ -2486,34 +2496,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             {ribbonTrailing}
             {searchButton}
           </div>
-        ) : (
-        <div role="tablist" aria-label="Apartados de herramientas" className="mx-auto flex max-w-3xl lg:max-w-[1280px] items-center gap-1 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {visibleSections.map((item, index) => {
-            const selected = activeSection === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                tabIndex={selected ? 0 : -1}
-                onKeyDown={(event) => handleTabKeyDown(event, index)}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => chooseSection(item.id)}
-                className={`h-7 shrink-0 rounded-full px-3 text-xs font-bold transition-colors duration-150 ${
-                  selected
-                    ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
-                    : item.id === 'tabla'
-                      ? 'text-[var(--color-md-primary)] hover:bg-[var(--color-md-surface-container-high)]'
-                      : 'text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)]'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-        )}
+        ) : null}
         <div
           ref={formatToolbarRef}
           role="toolbar"
@@ -2919,6 +2902,48 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               </button>
             </div>
           )}
+          {/* Teléfono: el apartado (Inicio, Insertar, APA, Tabla) en un selector en vez de una fila de pestañas */}
+          {!docked && (
+            <button
+              type="button"
+              data-menu-trigger="true"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => toggleMenu('section')}
+              aria-haspopup="menu"
+              aria-expanded={openMenu === 'section'}
+              aria-label={`Apartado: ${activeSectionLabel}. Cambiar de apartado`}
+              title="Cambiar de apartado"
+              className="flex h-[38px] shrink-0 items-center gap-0.5 rounded-full bg-[var(--color-md-primary)] pl-3 pr-2 text-xs font-bold text-[var(--color-md-on-primary)] transition-transform duration-150 active:scale-95"
+            >
+              {activeSectionLabel}
+              <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 ${openMenu === 'section' ? 'rotate-180' : ''}`} aria-hidden="true" />
+            </button>
+          )}
+          {openMenu === 'section' && (
+            <div ref={menuRef} role="menu" aria-label="Apartados de herramientas" className={`${toolbarMenuClass} left-0 w-52 p-1.5`}>
+              {visibleSections.map((item) => {
+                const selected = activeSection === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={selected}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => chooseSection(item.id)}
+                    className={`flex min-h-[44px] w-full items-center justify-between gap-3 rounded-2xl px-3 text-left text-sm transition-colors ${
+                      selected
+                        ? 'bg-[var(--color-md-secondary-container)] font-bold text-[var(--color-md-on-secondary-container)]'
+                        : 'text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container)]'
+                    }`}
+                  >
+                    {item.label}
+                    {selected && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {/* Formato: se desplaza de lado si no cabe; los degradados avisan que hay más botones */}
           <div className="relative min-w-0 flex-1">
             <div
@@ -3025,10 +3050,73 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         </>
         )}
 
-        {/* Pie: en el teléfono va bajo la barra; en la PC, en la barra de estado inferior */}
-        {!statusHost && (
-          <div className="mx-auto flex max-w-3xl items-center justify-end gap-2 px-1 pt-0.5 text-11px lg:max-w-[1280px] font-medium text-[var(--color-md-on-surface-variant)]">
-            {statusRow}
+        {/* Teléfono: avisos sobre la fila del documento (en la PC van en la barra de estado) */}
+        {!statusHost && (notice || isProcessingImage) && (
+          <div className="mx-auto flex max-w-3xl items-center justify-end gap-2 px-1 pt-0.5 text-11px font-medium text-[var(--color-md-on-surface-variant)]">
+            {liveNotices}
+          </div>
+        )}
+        {/* Teléfono: la fila del documento (sin cabecera arriba, todo el alto queda para escribir) */}
+        {!docked && (
+          <div className="relative mx-auto flex max-w-3xl items-center gap-0.5 pt-0.5">
+            {ribbonLeading}
+            <div className="min-w-0 flex-1">{ribbonCenter}</div>
+            {ribbonTrailing}
+            <button
+              type="button"
+              data-menu-trigger="true"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => toggleMenu('more')}
+              aria-haspopup="menu"
+              aria-expanded={openMenu === 'more'}
+              aria-label="Más opciones: buscar, vista, compartir y exportar"
+              title="Más opciones"
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors active:scale-95 ${
+                openMenu === 'more'
+                  ? 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)]'
+                  : 'text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)]'
+              }`}
+            >
+              <MoreVertical className="h-5 w-5" aria-hidden="true" />
+            </button>
+            {openMenu === 'more' && (
+              <div ref={menuRef} role="menu" aria-label="Más opciones del apunte" className={`${toolbarMenuClass} right-0 max-h-[70dvh] w-64 overflow-y-auto p-1.5`}>
+                {statusSlot && (
+                  <p className="px-3 pb-1.5 pt-1 text-11px font-medium text-[var(--color-md-on-surface-variant)]">{statusSlot}</p>
+                )}
+                {(
+                  [
+                    { id: 'search', label: 'Buscar y reemplazar', icon: Search, run: () => openSearch('find'), isActive: searchMode !== null },
+                    ...viewCommands.filter((command) => command.id !== 'sheet'),
+                    ...fileCommands,
+                  ] as EditorCommand[]
+                ).map((command, index) => {
+                  const CommandIcon = command.icon;
+                  const isFirstFile = index > 0 && command.id === fileCommands[0]?.id;
+                  return (
+                    <React.Fragment key={command.id}>
+                      {isFirstFile && <div className="my-1 h-px bg-[var(--color-md-outline-variant)]" role="separator" />}
+                      <button
+                        type="button"
+                        role={command.isActive === undefined ? 'menuitem' : 'menuitemcheckbox'}
+                        aria-checked={command.isActive === undefined ? undefined : command.isActive}
+                        disabled={command.disabled}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => {
+                          setOpenMenu(null);
+                          command.run();
+                        }}
+                        className="flex min-h-[44px] w-full items-center gap-3 rounded-2xl px-3 text-left text-sm text-[var(--color-md-on-surface)] transition-colors hover:bg-[var(--color-md-surface-container)] disabled:opacity-40"
+                      >
+                        <CommandIcon className="h-[18px] w-[18px] shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
+                        <span className="flex-1">{fileCommands.some((item) => item.id === command.id) && command.id !== 'share' && command.id !== 'print' ? `Exportar a ${command.label}` : command.label}</span>
+                        {command.isActive && <Check className="h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />}
+                      </button>
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
       </div>,

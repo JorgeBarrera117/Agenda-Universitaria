@@ -5,7 +5,6 @@ import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { WIDE_EDITOR_QUERY } from '../utils/editorLayout';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { lightPaperVariables } from '../../../shared/utils/theme';
-import { PAGE_HEADER_ICON_BUTTON, PageHeader } from '../../../shared/components/PageHeader';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { RichTextEditor, type EditorCommand } from './RichTextEditor';
@@ -55,6 +54,10 @@ interface NoteEditorProps {
 
 /** Tableta y PC: el mismo corte que usa el Horario (Semana en PC, Día en el teléfono). */
 const WIDE_QUERY = '(min-width: 768px)';
+
+/** Teléfono: botones de la fila del documento en la barra de abajo (40 px, para el pulgar). */
+const PHONE_BAR_BUTTON =
+  'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-surface-container-high)] active:scale-95 disabled:opacity-40';
 
 const isWideScreen = (): boolean => typeof window !== 'undefined' && window.matchMedia(WIDE_QUERY).matches;
 
@@ -717,91 +720,11 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
         isClosing ? 'm3-sheet-exit' : 'm3-sheet-enter'
       }`}
     >
-      {/* Encabezado fijo con el estilo de Ajustes: volver · documento y estado del autoguardado ·
-          deshacer, rehacer y el cambio de vista (normal u hoja). Compartir, exportar e imprimir
-          están en el apartado «Archivo» de la barra; no hay botón Guardar porque todo se guarda solo. El editor ocupa todo el ancho (sin margen del <main>),
-          así que la franja usa su propio relleno lateral respetando el área segura. */}
       {/* PC: barra de título y cinta pegadas arriba en un solo bloque, como en Word. En el teléfono
-          este envoltorio no genera caja (contents) y el encabezado sigue fijo como siempre. */}
+          no hay nada arriba: volver, el título, deshacer, la vista y el menú ⋮ van en la barra de
+          abajo, junto a las herramientas (una sola barra, más alto para el texto). No hay botón
+          Guardar porque todo se guarda solo. */}
       <div className="contents wide:sticky wide:top-0 wide:z-40 wide:block">
-      <PageHeader
-        desktopTitleBar
-        title={title.trim() || (activeNote ? 'Apunte sin título' : 'Nuevo apunte')}
-        subtitle={<span aria-live={isDesktop ? 'off' : 'polite'}>{saveStatus}</span>}
-        titleAs="h1"
-        onTitleClick={() => setDetailsMode('edit')}
-        titleActionLabel="Cambiar nombre, materia y etiquetas"
-        onBack={handleBack}
-        backLabel="Volver"
-        className="mx-auto w-full max-w-3xl shrink-0 sm:px-6 wide:hidden"
-        style={{
-          paddingLeft: 'max(0.5rem, env(safe-area-inset-left, 0px))',
-          paddingRight: 'max(0.5rem, env(safe-area-inset-right, 0px))',
-        }}
-        actions={
-          <>
-            <button
-              type="button"
-              onClick={() => editorInstance?.chain().focus().undo().run()}
-              disabled={!editorInstance || !editorInstance.can().undo()}
-              aria-label="Deshacer"
-              title="Deshacer (Ctrl+Z)"
-              className={PAGE_HEADER_ICON_BUTTON}
-            >
-              <Undo2 className="h-[18px] w-[18px]" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => editorInstance?.chain().focus().redo().run()}
-              disabled={!editorInstance || !editorInstance.can().redo()}
-              aria-label="Rehacer"
-              title="Rehacer (Ctrl+Y)"
-              className={PAGE_HEADER_ICON_BUTTON}
-            >
-              <Redo2 className="h-[18px] w-[18px]" aria-hidden="true" />
-            </button>
-            {(isSharing || isExporting) && (
-              <span className={PAGE_HEADER_ICON_BUTTON} role="status" aria-label="Preparando el archivo…">
-                <Loader2 className="h-[18px] w-[18px] animate-spin" aria-hidden="true" />
-              </span>
-            )}
-            {/* Cambio de vista: Normal (texto a todo el ancho) u Hoja (páginas A4, como Word).
-                En teléfonos angostos (< 400px) quedan solo los íconos */}
-            <div role="radiogroup" aria-label="Vista del apunte" className="ml-1 flex shrink-0 items-center wide:hidden gap-0.5 rounded-full bg-[var(--color-md-surface-container-high)] p-0.5">
-              {(
-                [
-                  { sheet: false, label: 'Normal', title: 'Vista normal', icon: AlignLeft },
-                  { sheet: true, label: 'Hoja', title: 'Vista de hoja (A4)', icon: FileText },
-                ] as const
-              ).map((option) => {
-                const selected = isSheetView === option.sheet;
-                const OptionIcon = option.icon;
-                return (
-                  <button
-                    key={option.label}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    aria-label={option.title}
-                    title={option.title}
-                    onClick={() => {
-                      if (!selected) toggleSheetView();
-                    }}
-                    className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold transition-colors duration-150 active:scale-95 max-[399px]:px-2.5 ${
-                      selected
-                        ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] shadow-xs'
-                        : 'text-[var(--color-md-on-surface-variant)] hover:text-[var(--color-md-on-surface)]'
-                    }`}
-                  >
-                    <OptionIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span className="max-[399px]:sr-only">{option.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        }
-      />
       {/* PC: aquí se acopla la cinta del editor */}
       <div ref={setToolbarHost} className="hidden wide:block" />
       {isDesktop && isSheetView && showRuler && !isFocusMode && (
@@ -908,6 +831,11 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
             toolbarHost={isDesktop ? toolbarHost : null}
             statusHost={isDesktop ? statusHost : null}
             ribbonLeading={
+              !isDesktop ? (
+                <button type="button" onClick={handleBack} title="Volver" aria-label="Volver" className={PHONE_BAR_BUTTON}>
+                  <ArrowLeft className="h-5 w-5 text-[var(--color-md-primary)]" aria-hidden="true" />
+                </button>
+              ) : (
               <button
                 type="button"
                 onClick={handleBack}
@@ -917,8 +845,28 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               </button>
+              )
             }
             ribbonCenter={
+              !isDesktop ? (
+                <div className="min-w-0 px-1">
+                  <h1 className="min-w-0 text-sm font-bold leading-tight text-[var(--color-md-on-surface)]">
+                    <button
+                      type="button"
+                      onClick={() => setDetailsMode('edit')}
+                      title="Cambiar nombre, materia y etiquetas"
+                      className="-mx-1 inline-flex max-w-full items-center gap-1 rounded-md px-1 text-left transition-colors hover:bg-[var(--color-md-surface-container-high)]"
+                    >
+                      <span className="truncate">{noteHeading}</span>
+                      <Edit2 className="h-3 w-3 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
+                      <span className="sr-only">: cambiar nombre, materia y etiquetas</span>
+                    </button>
+                  </h1>
+                  <p className="truncate text-11px font-medium leading-tight text-[var(--color-md-on-surface-variant)]" aria-live="polite">
+                    {saveStatus}
+                  </p>
+                </div>
+              ) : (
               <div className="flex min-w-0 items-baseline justify-center gap-2">
                 <h1 className="min-w-0 text-sm font-bold text-[var(--color-md-on-surface)]">
                   <button
@@ -937,8 +885,49 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
                   {saveStatus}
                 </span>
               </div>
+              )
             }
             ribbonTrailing={
+              !isDesktop ? (
+                <div className="flex shrink-0 items-center">
+                  {(isSharing || isExporting) && (
+                    <span className="flex h-10 w-8 items-center justify-center" role="status" aria-label="Preparando el archivo…">
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => editorInstance?.chain().focus().undo().run()}
+                    disabled={!editorInstance || !editorInstance.can().undo()}
+                    aria-label="Deshacer"
+                    title="Deshacer"
+                    className={PHONE_BAR_BUTTON}
+                  >
+                    <Undo2 className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => editorInstance?.chain().focus().redo().run()}
+                    disabled={!editorInstance || !editorInstance.can().redo()}
+                    aria-label="Rehacer"
+                    title="Rehacer"
+                    className={PHONE_BAR_BUTTON}
+                  >
+                    <Redo2 className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                  {/* Vista de hoja (páginas, como Word) o normal (texto a todo el ancho) */}
+                  <button
+                    type="button"
+                    onClick={toggleSheetView}
+                    aria-pressed={isSheetView}
+                    aria-label="Vista de hoja"
+                    title={isSheetView ? 'Vista de hoja: activada' : 'Vista de hoja'}
+                    className={`${PHONE_BAR_BUTTON} ${isSheetView ? 'bg-[var(--color-md-secondary-container)] !text-[var(--color-md-on-secondary-container)]' : ''}`}
+                  >
+                    <FileText className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                </div>
+              ) : (
               <div className="flex shrink-0 items-center">
                 {(isSharing || isExporting) && (
                   <span className="flex h-8 w-8 items-center justify-center" role="status" aria-label="Preparando el archivo…">
@@ -966,6 +955,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
                   <Redo2 className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
+              )
             }
             onRecordVoice={() => void handleRecordVoice()}
             viewCommands={viewCommands}
