@@ -1,7 +1,7 @@
 # Mapa del proyecto
 
 Referencia de **dónde está cada cosa** y **cómo se conectan las piezas**. Estado al 29 nov 2026,
-versión 1.7.11.13. Para el *porqué* de cada decisión, ver [`docs/decisions/`](../decisions/README.md).
+versión 1.7.11.14. Para el *porqué* de cada decisión, ver [`docs/decisions/`](../decisions/README.md).
 
 ---
 
