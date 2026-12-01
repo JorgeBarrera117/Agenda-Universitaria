@@ -1,15 +1,15 @@
 {
-  "latestVersion": "1.7.11.13",
+  "latestVersion": "1.7.11.14",
   "releaseDate": "2026-11-30",
   "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
-  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.13/Agenda-Universitaria-v1.7.11.13.apk",
-  "apkSha256": "846252e3f59b81292d1a122198e94c264ac0d79b6152e56f3610feb4e7bc876b",
-  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.13/Agenda-Universitaria-Setup-v1.7.11.13.exe",
-  "desktopSha256": "36f8a0f9d9552690cd60e279a5db0e3c337c7f6a9d7846767ee9612c50d48f98",
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.14/Agenda-Universitaria-v1.7.11.14.apk",
+  "apkSha256": "3ef5902e0e4e2a17543732f43f636a1c85a9048015544369884fd9d6cef930e5",
+  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.14/Agenda-Universitaria-Setup-v1.7.11.14.exe",
+  "desktopSha256": "dd7be6fb98bd7a85fe3f295df6bf589da8e6e7387994e6ad3586ad5887f53c8d",
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
   "highlights": [
-    "Apuntes: mueve y cambia el tamaño de fotos y audios arrastrando, como en Word o Canva",
-    "Copia de seguridad completa: también tu perfil, tu foto, los colores y el fondo",
-    "Permisos en un solo lugar y notas de voz para compartir por WhatsApp o Telegram"
+    "Windows: asistentes de IA como Antigravity, Cursor o Claude en toda tu agenda",
+    "El asistente agrega imágenes, audios y archivos a tus apuntes y a la Biblioteca",
+    "Tú decides qué áreas puede cambiar; borrar siempre te pregunta"
   ]
 }
