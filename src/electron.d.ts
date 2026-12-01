@@ -74,10 +74,21 @@ export type ElectronRoomClientEvent =
 export interface ElectronMcpStatus {
   /** El estudiante activó la opción (se recuerda entre aperturas). */
   enabled: boolean;
-  /** Además permitió cambios (crear y editar), cada uno con su aprobación en la ventana. */
+  /** Además permitió modificaciones (crear, editar, borrar, ajustes y navegar). */
   writeEnabled: boolean;
+  /** Los cambios se guardan sin preguntar (borrar siempre pregunta). */
+  autoApply: boolean;
   /** El punto de acceso local está abierto ahora. */
   active: boolean;
+  /** Por qué no se pudo abrir (p. ej. puerto ocupado). */
+  error: string | null;
+  /** Puerto en 127.0.0.1 (por defecto 3456). */
+  port: number;
+  /** Dirección Streamable HTTP: http://127.0.0.1:<puerto>/mcp. */
+  url: string;
+  /** Token Bearer (se conserva entre aperturas; se puede regenerar). */
+  token: string;
+  /** Bloque para claude_desktop_config.json (puente stdio). */
   config: { command: string; args: string[]; env: Record<string, string> };
 }
 
@@ -86,8 +97,12 @@ export interface ElectronMcpRequest {
   id: string;
   tool: string;
   args: Record<string, unknown>;
-  /** El proceso principal ya comprobó el permiso de cambios para esta herramienta de escritura. */
+  /** El proceso principal ya comprobó el permiso de modificaciones para esta herramienta. */
   allowWrite?: boolean;
+  /** ask: preguntar al estudiante · auto: guardar sin preguntar · none: no cambia datos. */
+  approval?: 'ask' | 'auto' | 'none';
+  /** Permisos actuales (para estado_app). */
+  permissions?: { write: boolean; autoApply: boolean };
 }
 
 export type ElectronMcpResponse = { id: string; ok: true; result: unknown } | { id: string; ok: false; error: string };
@@ -142,6 +157,10 @@ export interface ElectronAPI {
   mcpGetStatus: () => Promise<ElectronMcpStatus>;
   mcpSetEnabled: (enabled: boolean) => Promise<ElectronMcpStatus>;
   mcpSetWriteEnabled: (enabled: boolean) => Promise<ElectronMcpStatus>;
+  mcpSetAutoApply: (enabled: boolean) => Promise<ElectronMcpStatus>;
+  /** Rechaza si el puerto no está entre 1024 y 65535. */
+  mcpSetPort: (port: number) => Promise<ElectronMcpStatus>;
+  mcpRegenerateToken: () => Promise<ElectronMcpStatus>;
   mcpRespond: (response: ElectronMcpResponse) => Promise<void>;
   /** Devuelve la función para dejar de escuchar. */
   onMcpRequest: (callback: (request: ElectronMcpRequest) => void) => () => void;

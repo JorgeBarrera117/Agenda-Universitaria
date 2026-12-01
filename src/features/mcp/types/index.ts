@@ -1,22 +1,43 @@
 /**
- * Herramientas que la app ofrece a asistentes de IA por MCP (ADR 015). Todas son de solo lectura.
- * Los nombres y los esquemas de argumentos que ve el asistente están en electron/mcpBridge.cjs;
- * aquí viven los tipos de lo que devuelve cada una.
+ * Herramientas que la app ofrece a asistentes de IA por MCP (ADR 015 y ADR 018). Los nombres, las
+ * descripciones y los esquemas que ve el asistente están en electron/mcpProtocol.cjs; aquí viven los
+ * tipos de lo que devuelve cada una. Lectura: responden enseguida, sin cambiar nada.
  */
-export const MCP_TOOL_NAMES = ['listar_materias', 'clases_del_dia', 'agenda_pendiente', 'buscar_apuntes', 'leer_apunte'] as const;
+export const MCP_TOOL_NAMES = [
+  'estado_app',
+  'listar_materias',
+  'listar_profesores',
+  'obtener_horario',
+  'clases_del_dia',
+  'listar_eventos',
+  'agenda_pendiente',
+  'listar_apuntes',
+  'leer_apunte',
+  'exportar_media_apunte',
+  'listar_sesiones_estudio',
+  'leer_ajustes',
+] as const;
 export type McpToolName = (typeof MCP_TOOL_NAMES)[number];
 
 export interface McpSubjectInfo {
+  id: string;
   nombre: string;
   codigo?: string;
   creditos?: number;
   aula?: string;
   docente?: string;
   clasesPorSemana: number;
+  color?: string;
+  docenteId?: string;
+  /** De un semestre anterior (solo con incluirArchivadas). */
+  archivada?: boolean;
 }
 
 export interface McpClassInfo {
+  /** id de la clase (para eliminar_bloque_horario). */
+  id: string;
   materia: string;
+  subjectId: string;
   codigo?: string;
   inicio: string;
   fin: string;
@@ -64,24 +85,58 @@ export interface McpNoteSummary {
   id: string;
   titulo: string;
   materia: string;
+  subjectId: string;
   etiquetas: string[];
+  creado: string;
   actualizado: string;
   extracto: string;
+  imagenes: number;
+  audios: number;
 }
+
+/** Imagen o nota de voz de un apunte, sin su contenido binario (leer_apunte). */
+export type McpNoteMedia =
+  | { index: number; tipo: 'imagen'; alt: string; mimeType: string; ubicacion: 'texto' | 'adjunta'; nombre?: string }
+  | { index: number; tipo: 'audio'; id: string; nombre: string; durationMs: number; createdAt: string; mimeType: string; ubicacion: 'texto' | 'suelta' | 'no encontrada' };
 
 export interface McpNoteContent {
   id: string;
   titulo: string;
   materia: string;
+  subjectId: string;
   etiquetas: string[];
+  creado: string;
   actualizado: string;
+  /** Texto con marcadores [imagen N] y [audio N] en su lugar. */
   contenido: string;
   /** El contenido se recortó al máximo permitido. */
   recortado: boolean;
+  media: McpNoteMedia[];
 }
 
-/** Herramientas que cambian datos: requieren el permiso de cambios y la aprobación del estudiante. */
-export const MCP_WRITE_TOOL_NAMES = ['crear_evento', 'editar_evento', 'marcar_tarea_hecha', 'crear_apunte'] as const;
+/** Lo que la ventana entrega al proceso principal para exportar_media_apunte (él escribe los archivos). */
+export interface McpMediaExport {
+  noteId: string;
+  titulo: string;
+  items: (McpNoteMedia & { dataUrl?: string })[];
+}
+
+/** Herramientas que cambian datos (crear, editar y borrar): requieren el permiso de modificaciones. */
+export const MCP_WRITE_TOOL_NAMES = [
+  'crear_materia',
+  'actualizar_materia',
+  'crear_bloque_horario',
+  'eliminar_bloque_horario',
+  'crear_evento',
+  'actualizar_evento',
+  'marcar_tarea_hecha',
+  'eliminar_evento',
+  'crear_apunte',
+  'actualizar_apunte',
+  'eliminar_apunte',
+  'registrar_sesion_estudio',
+  'actualizar_ajustes',
+] as const;
 export type McpWriteToolName = (typeof MCP_WRITE_TOOL_NAMES)[number];
 
 /** Una línea de la pregunta de aprobación («Fecha: lunes 30 de noviembre», con su valor anterior al editar). */
@@ -112,5 +167,7 @@ export interface McpChangeProposal {
   titulo: string;
   detalles: McpChangeDetail[];
   nota?: string;
+  /** Borra algo: el botón de aprobar lo dice claro. */
+  destructive?: boolean;
   apply: () => Promise<McpChangeOutcome>;
 }

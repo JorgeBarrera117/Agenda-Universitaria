@@ -13,177 +13,28 @@
  * ofrece herramientas, el protocolo son cinco mensajes (initialize, initialized, ping, tools/list,
  * tools/call), más los avisos de progreso y de cancelación.
  *
- * Herramientas de escritura (crear_evento, editar_evento, marcar_tarea_hecha, crear_apunte): la app
- * las rechaza si el estudiante no activó «Permitir que el asistente haga cambios» y, si lo activó,
- * le pregunta en la ventana antes de guardar. Mientras espera, el puente manda avisos de progreso
- * (si el cliente dio un progressToken) para que el cliente no corte la llamada.
+ * La lista de herramientas y las respuestas de initialize están en mcpProtocol.cjs (compartidas con
+ * el transporte Streamable HTTP de mcpServer.cjs). Las que cambian o borran datos las rechaza la app
+ * si el estudiante no permitió modificaciones y, según sus ajustes, le preguntan antes de guardar
+ * (borrar siempre). Mientras espera, el puente manda avisos de progreso (si el cliente dio un
+ * progressToken) para que el cliente no corte la llamada.
  */
 const fs = require('fs');
 const http = require('http');
 const readline = require('readline');
 
-const SERVER_INFO = { name: 'agenda-universitaria', title: 'Agenda Universitaria', version: '1.0.0' };
-const SUPPORTED_PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
+const { TOOLS, toolKind, initializeResult, toolResult, toolError } = require('./mcpProtocol.cjs');
+
 const CALL_TIMEOUT_MS = 20000;
-/** Las de escritura esperan la aprobación del estudiante (la app corta a los 150 s). */
+/** Las de escritura pueden esperar la aprobación del estudiante (la app corta a los 150 s). */
 const WRITE_CALL_TIMEOUT_MS = 160000;
 const PROGRESS_INTERVAL_MS = 10000;
+/** Cambios y borrados: pueden esperar la aprobación del estudiante. */
+const mayWaitApproval = (tool) => toolKind(tool) === 'write' || toolKind(tool) === 'delete';
 
 const endpointArg = process.argv.indexOf('--endpoint');
 const ENDPOINT_FILE = endpointArg > 0 ? process.argv[endpointArg + 1] : null;
 
-const INSTRUCTIONS =
-  'Datos del estudiante en Agenda Universitaria (horario de clases, agenda de tareas y exámenes, apuntes). ' +
-  'Solo lectura. Las fechas son AAAA-MM-DD en la hora local del estudiante. ' +
-  'Para leer un apunte, búscalo primero con buscar_apuntes y usa su id en leer_apunte. ' +
-  'Las herramientas que crean o editan solo funcionan si el estudiante lo permitió en Ajustes, y cada cambio ' +
-  'lo aprueba o rechaza el estudiante en la app: avísale de que verá una pregunta en Agenda Universitaria. ' +
-  'Para editar o marcar un evento, obtén su id con agenda_pendiente.';
-
-const TOOLS = [
-  {
-    name: 'listar_materias',
-    title: 'Materias en curso',
-    description: 'Lista las materias que cursa el estudiante este semestre, con código, créditos, aula habitual, docente y cuántas clases tiene por semana.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-    annotations: { readOnlyHint: true, openWorldHint: false },
-  },
-  {
-    name: 'clases_del_dia',
-    title: 'Clases de un día',
-    description: 'Clases del horario en un día concreto, en orden, con hora, materia, aula o enlace virtual y docente. Indica si ese día es libre (vacaciones o feriado).',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        fecha: { type: 'string', description: '«hoy», «mañana», «pasado mañana» o una fecha AAAA-MM-DD. Por defecto, hoy.' },
-      },
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: true, openWorldHint: false },
-  },
-  {
-    name: 'agenda_pendiente',
-    title: 'Agenda pendiente',
-    description: 'Tareas vencidas sin hacer y lo que viene en los próximos días (tareas, exámenes y recordatorios), más los días libres de ese período. Cada elemento trae su id (para editar_evento y marcar_tarea_hecha).',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        dias: { type: 'integer', minimum: 1, maximum: 60, description: 'Cuántos días hacia adelante mirar. Por defecto 7.' },
-      },
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: true, openWorldHint: false },
-  },
-  {
-    name: 'buscar_apuntes',
-    title: 'Buscar apuntes',
-    description: 'Busca apuntes que contengan un texto en el título, el contenido o las etiquetas (sin distinguir tildes ni mayúsculas). Devuelve id, título, materia y un extracto.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        texto: { type: 'string', description: 'Texto a buscar.' },
-        materia: { type: 'string', description: 'Opcional: nombre (o parte) o código de la materia para filtrar.' },
-      },
-      required: ['texto'],
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: true, openWorldHint: false },
-  },
-  {
-    name: 'leer_apunte',
-    title: 'Leer un apunte',
-    description: 'Contenido completo de un apunte en texto plano (las fórmulas van en LaTeX entre $). Usa el id que devuelve buscar_apuntes.',
-    inputSchema: {
-      type: 'object',
-      properties: { id: { type: 'string', description: 'id del apunte.' } },
-      required: ['id'],
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: true, openWorldHint: false },
-  },
-  {
-    name: 'crear_evento',
-    title: 'Crear evento en la agenda',
-    description:
-      'Crea una tarea, un examen o un recordatorio en la agenda del estudiante. El estudiante debe aprobarlo en la app antes de que se guarde. Requiere que haya permitido cambios en Ajustes.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        tipo: { type: 'string', enum: ['tarea', 'examen', 'recordatorio'] },
-        titulo: { type: 'string', description: 'Título corto (máx. 140 caracteres).' },
-        fecha: { type: 'string', description: '«hoy», «mañana», «pasado mañana» o AAAA-MM-DD.' },
-        hora: { type: 'string', description: 'Opcional, HH:mm en 24 h.' },
-        materia: { type: 'string', description: 'Opcional: nombre (o parte) o código de una materia en curso.' },
-        lugar: { type: 'string', description: 'Opcional, solo para exámenes (aula o lugar).' },
-        notas: { type: 'string', description: 'Opcional (máx. 2000 caracteres).' },
-        aviso: {
-          type: 'string',
-          enum: ['ninguno', 'a la hora', '1 hora antes', '1 día antes', '2 días antes'],
-          description: 'Opcional. Por defecto: 1 día antes (tareas y exámenes) o a la hora (recordatorios).',
-        },
-      },
-      required: ['tipo', 'titulo', 'fecha'],
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
-  },
-  {
-    name: 'editar_evento',
-    title: 'Editar evento de la agenda',
-    description:
-      'Cambia el título, la fecha, la hora, la materia, el lugar o las notas de una tarea, examen o recordatorio existente (por su id). Solo se envían los campos que cambian. El estudiante debe aprobarlo en la app.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        id: { type: 'string', description: 'id del evento (de agenda_pendiente).' },
-        titulo: { type: 'string' },
-        fecha: { type: 'string', description: '«hoy», «mañana», «pasado mañana» o AAAA-MM-DD.' },
-        hora: { type: 'string', description: 'HH:mm en 24 h, o "" para quitar la hora.' },
-        materia: { type: 'string', description: 'Nombre o código de una materia en curso, o "" para dejarlo sin materia.' },
-        lugar: { type: 'string', description: 'Solo exámenes; "" para quitarlo.' },
-        notas: { type: 'string', description: '"" para quitarlas.' },
-      },
-      required: ['id'],
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
-  },
-  {
-    name: 'marcar_tarea_hecha',
-    title: 'Marcar tarea como hecha',
-    description: 'Marca una tarea como hecha (o vuelve a dejarla pendiente con hecha=false). El estudiante debe aprobarlo en la app.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        id: { type: 'string', description: 'id de la tarea (de agenda_pendiente).' },
-        hecha: { type: 'boolean', description: 'true = hecha (por defecto), false = pendiente.' },
-      },
-      required: ['id'],
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  },
-  {
-    name: 'crear_apunte',
-    title: 'Crear apunte',
-    description:
-      'Crea un apunte nuevo. El contenido es texto plano con Markdown sencillo: «# » título, «## » subtítulo, «- » viñetas, **negrita** y *cursiva*; una línea en blanco separa párrafos. El estudiante debe aprobarlo en la app.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        titulo: { type: 'string', description: 'Máx. 200 caracteres.' },
-        contenido: { type: 'string', description: 'Máx. 20 000 caracteres.' },
-        materia: { type: 'string', description: 'Opcional: nombre o código de una materia en curso. Sin materia = apunte personal.' },
-        etiquetas: { type: 'array', items: { type: 'string' }, maxItems: 10, description: 'Opcional, sin «#».' },
-      },
-      required: ['titulo', 'contenido'],
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
-  },
-];
-const TOOL_NAMES = new Set(TOOLS.map((tool) => tool.name));
-const WRITE_TOOLS = new Set(TOOLS.filter((tool) => tool.annotations.readOnlyHint === false).map((tool) => tool.name));
 /** Llamadas en curso por id de JSON-RPC, para poder cancelarlas (notifications/cancelled). */
 const inFlight = new Map();
 /** Peticiones canceladas: según MCP, no se les envía respuesta. */
@@ -233,7 +84,7 @@ function callApp(tool, args, requestId) {
           'Content-Type': 'application/json',
           'Content-Length': Buffer.byteLength(body),
         },
-        timeout: WRITE_TOOLS.has(tool) ? WRITE_CALL_TIMEOUT_MS : CALL_TIMEOUT_MS,
+        timeout: mayWaitApproval(tool) ? WRITE_CALL_TIMEOUT_MS : CALL_TIMEOUT_MS,
       },
       (res) => {
         const chunks = [];
@@ -269,13 +120,7 @@ async function handle(message) {
 
   switch (method) {
     case 'initialize': {
-      const requested = params && params.protocolVersion;
-      reply(id, {
-        protocolVersion: SUPPORTED_PROTOCOLS.includes(requested) ? requested : SUPPORTED_PROTOCOLS[0],
-        capabilities: { tools: { listChanged: false } },
-        serverInfo: SERVER_INFO,
-        instructions: INSTRUCTIONS,
-      });
+      reply(id, initializeResult(params && params.protocolVersion));
       return;
     }
     case 'notifications/initialized':
@@ -297,7 +142,7 @@ async function handle(message) {
       return;
     case 'tools/call': {
       const name = params && params.name;
-      if (!TOOL_NAMES.has(name)) {
+      if (!toolKind(name)) {
         replyError(id, -32602, `Herramienta desconocida: ${name}`);
         return;
       }
@@ -305,7 +150,7 @@ async function handle(message) {
       const progressToken = params && params._meta && params._meta.progressToken;
       let ticks = 0;
       const progressTimer =
-        WRITE_TOOLS.has(name) && progressToken !== undefined
+        mayWaitApproval(name) && progressToken !== undefined
           ? setInterval(() => {
               ticks += 1;
               send({
@@ -317,11 +162,11 @@ async function handle(message) {
           : null;
       try {
         const result = await callApp(name, (params && params.arguments) || {}, id);
-        reply(id, { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }], isError: false });
+        reply(id, toolResult(result));
       } catch (err) {
         // Error de la herramienta (no del protocolo): el modelo lo lee y puede explicárselo al estudiante
         if (cancelledIds.delete(id)) return; // cancelada: sin respuesta
-        reply(id, { content: [{ type: 'text', text: err instanceof Error ? err.message : String(err) }], isError: true });
+        reply(id, toolError(err instanceof Error ? err.message : String(err)));
       } finally {
         if (progressTimer) clearInterval(progressTimer);
       }

@@ -58,7 +58,7 @@ export const McpApprovalHost: React.FC = () => {
             </dl>
             {current.proposal.nota && <p className="text-xs text-[var(--color-md-on-surface-variant)]">{current.proposal.nota}</p>}
             <p className="text-xs text-[var(--color-md-on-surface-variant)]">
-              Lo pide el asistente de IA conectado a tu agenda. Solo se guarda si lo apruebas; si no respondes, se rechaza en {secondsLeft} s.
+              Lo pide el asistente de IA conectado a tu agenda. {current.proposal.destructive ? 'Podrás deshacerlo justo después. ' : ''}Solo se hace si lo apruebas; si no respondes, se rechaza en {secondsLeft} s.
               {queue.length > 1 ? ` Hay ${queue.length - 1} ${queue.length === 2 ? 'cambio más' : 'cambios más'} esperando.` : ''}
             </p>
           </div>
@@ -66,8 +66,9 @@ export const McpApprovalHost: React.FC = () => {
             <Button type="button" variant="outline" size="sm" onClick={() => rejectMcpChange(current.id)}>
               Rechazar
             </Button>
-            <Button type="button" variant="primary" size="sm" onClick={() => approveMcpChange(current.id)}>
-              Aprobar
+            {/* Borrar: el botón lo dice claro */}
+            <Button type="button" variant={current.proposal.destructive ? 'danger' : 'primary'} size="sm" onClick={() => approveMcpChange(current.id)}>
+              {current.proposal.destructive ? 'Eliminar' : 'Aprobar'}
             </Button>
           </ModalActions>
         </Modal>

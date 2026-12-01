@@ -155,6 +155,7 @@ botones por CDP):
 - Recursos MCP (por ejemplo el horario semanal como documento) además de herramientas.
 
 ## Relacionado
+- [[ADR_018_MCP_por_Streamable_HTTP_y_Herramientas_Completas]] (fase 3: Streamable HTTP para Antigravity, herramientas para toda la app, borrar con aprobación)
 - [[ADR_013_Sala_de_Intercambio_Local]] (mismo patrón de puente fino y motor en TypeScript)
 - [[ADR_009_Transferencia_Local_por_QR_entre_Telefono_y_PC]]
 - [[Arquitectura_Desktop_Electron_IPC_y_Manejo_de_Archivos]]

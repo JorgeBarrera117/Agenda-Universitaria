@@ -220,3 +220,58 @@ export function applySettingsBackup(backup: SettingsBackup): void {
   if (backup.wallpaperImage) saveCustomWallpaperDataUrl(backup.wallpaperImage);
   writeStoredSettings({ ...readStoredSettings(), ...backup.settings });
 }
+
+/* ------------------------------- Asistentes de IA (MCP) ------------------------------- */
+
+/** Ajustes que un asistente no cambia: la foto de perfil y la paleta propia (son imágenes y colores calculados). */
+const NOT_FROM_ASSISTANT: readonly (keyof AppSettings)[] = ['studentAvatarUrl'];
+
+/**
+ * Valida un cambio parcial de ajustes pedido por un asistente (MCP, actualizar_ajustes) con las mismas
+ * reglas que la copia completa. Devuelve lo válido y el motivo de cada clave rechazada.
+ */
+export function validateSettingsPatch(raw: unknown): { settings: Partial<AppSettings>; rejected: string[] } {
+  if (!isRecord(raw)) return { settings: {}, rejected: ['«patch» debe ser un objeto con los ajustes que cambian.'] };
+  const settings: Partial<AppSettings> = {};
+  const rejected: string[] = [];
+  for (const [key, value] of Object.entries(raw)) {
+    const rule = RULES[key as keyof AppSettings];
+    if (!rule || NOT_FROM_ASSISTANT.includes(key as keyof AppSettings)) {
+      rejected.push(`«${key}» no se puede cambiar desde un asistente`);
+    } else if (!isValid(rule, value)) {
+      rejected.push(rule.kind === 'enum' ? `«${key}» debe ser uno de: ${rule.values.join(', ')}` : `«${key}» tiene un valor no válido`);
+    } else {
+      (settings as UnknownRecord)[key] = typeof value === 'string' && rule.kind === 'text' ? value.trim() : value;
+    }
+  }
+  if (settings.colorPalette === 'custom' && !readStoredSettings().customPalette) {
+    delete settings.colorPalette;
+    rejected.push('«colorPalette»: no hay una paleta propia creada');
+  }
+  if (settings.wallpaperStyle === 'custom' && !getCustomWallpaperDataUrl()) {
+    delete settings.wallpaperStyle;
+    rejected.push('«wallpaperStyle»: no hay una foto de fondo propia');
+  }
+  return { settings, rejected };
+}
+
+/** Ajustes para leer_ajustes: los mismos de la copia completa, sin la foto ni los colores calculados. */
+export function readableSettings(): Record<string, unknown> {
+  const { settings, wallpaperImage } = collectSettingsForBackup();
+  const { studentAvatarUrl, customPalette, ...rest } = settings;
+  return {
+    ...rest,
+    tieneFotoDePerfil: Boolean(studentAvatarUrl),
+    tienePaletaPropia: Boolean(customPalette),
+    tieneFondoPropio: Boolean(wallpaperImage),
+  };
+}
+
+/** Aplica un cambio parcial ya validado; devuelve los valores anteriores para deshacerlo. */
+export function applySettingsPatch(patch: Partial<AppSettings>): Partial<AppSettings> {
+  const current = readStoredSettings();
+  const previous: Partial<AppSettings> = {};
+  for (const key of Object.keys(patch) as (keyof AppSettings)[]) (previous as UnknownRecord)[key] = current[key];
+  writeStoredSettings({ ...current, ...patch });
+  return previous;
+}

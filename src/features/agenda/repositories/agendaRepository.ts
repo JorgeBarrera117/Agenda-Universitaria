@@ -13,6 +13,8 @@ export interface IAgendaRepository {
   update(id: string, data: UpdateAgendaEventDTO): Promise<void>;
   setDone(id: string, done: boolean): Promise<void>;
   delete(id: string): Promise<void>;
+  /** Vuelve a guardar un evento borrado tal como estaba, con su id (Deshacer). */
+  restore(event: AgendaEvent): Promise<void>;
 }
 
 /** Quita lo que no aplica al tipo (hora y aviso en días libres, "hecha" fuera de tareas). */
@@ -92,6 +94,10 @@ export class DexieAgendaRepository implements IAgendaRepository {
 
   async delete(id: string): Promise<void> {
     await db.agendaEvents.delete(id);
+  }
+
+  async restore(event: AgendaEvent): Promise<void> {
+    await db.agendaEvents.put(event);
   }
 }
 

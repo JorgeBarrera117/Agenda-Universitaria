@@ -51,6 +51,26 @@ import type { AgendaFocusRequest } from './features/agenda/components/AgendaView
 
 const TAB_ORDER = SECTION_ORDER;
 
+/** Apartados con los nombres que usan los asistentes de IA (MCP, navegar_apartado). */
+const MCP_SECTION_TAB: Record<Exclude<McpSection, 'ajustes'>, TabType> = {
+  horario: 'schedule',
+  agenda: 'agenda',
+  materias: 'subjects',
+  docentes: 'professors',
+  biblioteca: 'notes',
+  archivos: 'documents',
+  estudio: 'study',
+};
+const TAB_MCP_SECTION: Record<TabType, McpSection> = {
+  schedule: 'horario',
+  agenda: 'agenda',
+  subjects: 'materias',
+  professors: 'docentes',
+  notes: 'biblioteca',
+  documents: 'archivos',
+  study: 'estudio',
+};
+
 // El Horario es la vista crítica de arranque y se importa de forma estática.
 // Las demás se cargan bajo demanda y se precargan cuando el navegador queda ocioso.
 const loadAgendaView = () => import('./features/agenda/components/AgendaView');
@@ -59,6 +79,7 @@ const loadProfessorsView = () => import('./features/professors/components/Profes
 import type { NotesIntent, NotesRequest } from './features/notes/types/notesRequest';
 import { readOpenNote } from './features/notes/utils/openNoteMemory';
 import { startMcpBridge } from './features/mcp/services/mcpBridgeService';
+import { registerMcpUi, type McpSection } from './features/mcp/state/mcpUiBridge';
 import { McpApprovalHost } from './features/mcp/components/McpApprovalHost';
 
 /** Una sola revisión por arranque del apunte que quedó abierto (ver el efecto en App). */
@@ -431,6 +452,34 @@ export function App() {
     setActiveEditorTab(null);
     setIsSettingsOpen(false);
   }, [rememberSection]);
+
+  // Asistentes de IA (MCP): navegar_apartado y estado_app. El estado se lee de una ref para
+  // registrarse una sola vez
+  const mcpUiStateRef = useRef({ activeTab, isSettingsOpen, isAnyEditorActive, handleTabChange });
+  useEffect(() => {
+    mcpUiStateRef.current = { activeTab, isSettingsOpen, isAnyEditorActive, handleTabChange };
+  });
+  useEffect(
+    () =>
+      registerMcpUi({
+        navigate: (section) => {
+          const current = mcpUiStateRef.current;
+          // No se cierra un apunte o formulario a medias: el estudiante decide
+          if (current.isAnyEditorActive) throw new Error('Hay un apunte o un formulario abierto en Agenda Universitaria. Pide al estudiante que lo cierre y vuelve a intentarlo.');
+          if (section === 'ajustes') {
+            setSettingsInitialView(undefined);
+            setIsSettingsOpen(true);
+            return;
+          }
+          current.handleTabChange(MCP_SECTION_TAB[section]);
+        },
+        current: () => {
+          const current = mcpUiStateRef.current;
+          return { apartado: current.isSettingsOpen ? 'ajustes' : TAB_MCP_SECTION[current.activeTab], editorAbierto: current.isAnyEditorActive };
+        },
+      }),
+    []
+  );
 
   const handleNavTabChange = useCallback(
     (navTab: NavTabId) => {

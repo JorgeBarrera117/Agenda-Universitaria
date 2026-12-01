@@ -1,6 +1,8 @@
-import { runMcpTool } from './mcpTools';
+import { isReadTool, runMcpTool } from './mcpTools';
 import { isWriteTool, prepareMcpChange } from './mcpWriteTools';
+import { optionalString, rejectUnknownKeys } from './mcpArgs';
 import { announceMcpApplied, cancelMcpChange, requestMcpApproval, type McpDecision } from '../state/mcpApprovalStore';
+import { MCP_SECTIONS, mcpUi, type McpSection } from '../state/mcpUiBridge';
 import type { ElectronMcpRequest } from '../../../electron';
 
 const DECISION_MESSAGE: Record<Exclude<McpDecision, 'aprobado'>, string> = {
@@ -8,29 +10,46 @@ const DECISION_MESSAGE: Record<Exclude<McpDecision, 'aprobado'>, string> = {
   tiempo: 'El estudiante no respondió a tiempo en Agenda Universitaria. No se guardó nada.',
   cancelado: 'La petición se canceló antes de que el estudiante decidiera. No se guardó nada.',
 };
+const READ_ONLY_MESSAGE = 'Modo solo lectura: el estudiante no permitió modificaciones en Agenda Universitaria.';
+
+/** navegar_apartado: cambia la pestaña visible (no toca datos). */
+function navigate(args: Record<string, unknown>) {
+  rejectUnknownKeys(args, ['section']);
+  const section = optionalString(args, 'section');
+  if (!section || !(MCP_SECTIONS as readonly string[]).includes(section)) throw new Error(`«section» debe ser: ${MCP_SECTIONS.join(', ')}.`);
+  mcpUi().navigate(section as McpSection);
+  return { hecho: true, apartado: section };
+}
 
 /**
- * Lectura: responde enseguida. Escritura: valida, pregunta al estudiante y, solo si aprueba,
- * guarda y le ofrece «Deshacer». El permiso de cambios ya lo comprobó el proceso principal
- * (`allowWrite`); aquí se vuelve a exigir por si algún día llegara una petición sin él.
+ * - Lectura: responde enseguida.
+ * - Navegar: necesita el permiso de modificaciones, sin pregunta.
+ * - Cambios: valida y arma la propuesta; si `approval` es «ask» (siempre al borrar) pregunta al
+ *   estudiante y solo guarda si aprueba; con «auto» guarda directo. En los dos casos ofrece «Deshacer».
+ * El permiso ya lo comprobó el proceso principal (`allowWrite`); aquí se vuelve a exigir.
  */
 async function handleRequest(request: ElectronMcpRequest): Promise<unknown> {
   const args = request.args ?? {};
-  if (!isWriteTool(request.tool)) return runMcpTool(request.tool, args);
-  if (request.allowWrite !== true) throw new Error('Los cambios desde asistentes de IA están desactivados en Agenda Universitaria.');
+  if (isReadTool(request.tool)) return runMcpTool(request.tool, args, { permissions: request.permissions });
+  if (request.allowWrite !== true) throw new Error(READ_ONLY_MESSAGE);
+  if (request.tool === 'navegar_apartado') return navigate(args);
+  if (!isWriteTool(request.tool)) throw new Error(`Herramienta desconocida: ${request.tool}`);
 
   const proposal = await prepareMcpChange(request.tool, args);
-  const decision = await requestMcpApproval(request.id, proposal);
-  if (decision !== 'aprobado') throw new Error(DECISION_MESSAGE[decision]);
-
+  // Borrar siempre pregunta, aunque el proceso principal mande «auto» por error
+  const mustAsk = request.approval !== 'auto' || proposal.destructive === true;
+  if (mustAsk) {
+    const decision = await requestMcpApproval(request.id, proposal);
+    if (decision !== 'aprobado') throw new Error(DECISION_MESSAGE[decision]);
+  }
   const outcome = await proposal.apply();
-  announceMcpApplied(outcome.aviso, outcome.undo);
+  announceMcpApplied(mustAsk ? outcome.aviso : `El asistente: ${outcome.aviso}`, outcome.undo);
   return outcome.result;
 }
 
 /**
- * Escucha en la ventana las llamadas que llegan del puente MCP (vía el proceso principal) y responde
- * con el resultado de la herramienta. Solo en la app de escritorio; en Android y la web no hace nada.
+ * Escucha en la ventana las llamadas que llegan por MCP (vía el proceso principal) y responde con
+ * el resultado de la herramienta. Solo en la app de escritorio; en Android y la web no hace nada.
  * Con la app bloqueada (PIN o huella) no responde: el asistente no puede saltarse el bloqueo.
  * Devuelve la función para dejar de escuchar.
  */

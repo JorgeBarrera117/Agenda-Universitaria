@@ -10,6 +10,8 @@ export interface IScheduleRepository {
   createMany(items: CreateScheduleSlotDTO[]): Promise<ScheduleSlot[]>;
   update(id: string, data: UpdateScheduleSlotDTO): Promise<void>;
   delete(id: string): Promise<void>;
+  /** Vuelve a guardar una clase borrada tal como estaba, con su id (Deshacer). */
+  restore(slot: ScheduleSlot): Promise<void>;
   /** Quita todas las clases del horario semanal. Devuelve cuántas quitó. */
   clearAll(): Promise<number>;
   checkOverlap(slot: { dayOfWeek: DayOfWeek; startTime: string; endTime: string }, excludeId?: string): Promise<ScheduleSlot | undefined>;
@@ -111,6 +113,10 @@ export class DexieScheduleRepository implements IScheduleRepository {
 
   async delete(id: string): Promise<void> {
     await db.scheduleSlots.delete(id);
+  }
+
+  async restore(slot: ScheduleSlot): Promise<void> {
+    await db.scheduleSlots.put(slot);
   }
 
   async clearAll(): Promise<number> {

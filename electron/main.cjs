@@ -440,28 +440,42 @@ ipcMain.handle('room-notify', (_event, o) => {
 });
 
 /* ----------------------------------------------------------------------------------------------
- * Asistentes de IA (MCP, ADR 015): Claude Desktop lanza mcpBridge.cjs, que llama a este punto de
- * acceso local; aquí solo se reenvía a la ventana, que responde con los repositorios (solo lectura).
- * Desactivado por defecto: se activa en Ajustes → General.
+ * Asistentes de IA (MCP, ADR 015 y ADR 018). Dos formas de conectarse, las dos a este proceso:
+ * - Streamable HTTP en http://127.0.0.1:<puerto>/mcp (Antigravity y otros clientes con URL);
+ * - stdio: Claude Desktop lanza mcpBridge.cjs, que llama a /mcp/v1/call.
+ * Aquí se comprueban los permisos y se reenvía cada herramienta a la ventana, que responde con los
+ * repositorios (IndexedDB) y refresca la interfaz al cambiar algo. Desactivado por defecto: se
+ * activa en Ajustes → General → Integración MCP (IA).
  * ---------------------------------------------------------------------------------------------- */
+const crypto = require('crypto');
 const { createMcpEndpoint } = require('./mcpServer.cjs');
-const MCP_REQUEST_TIMEOUT_MS = 15000;
-/**
- * Herramientas que cambian datos. Necesitan un segundo permiso («Permitir que el asistente haga
- * cambios») y la aprobación del estudiante en la ventana, por eso esperan más (2,5 min).
- */
-const MCP_WRITE_TOOLS = new Set(['crear_evento', 'editar_evento', 'marcar_tarea_hecha', 'crear_apunte']);
-const MCP_WRITE_TIMEOUT_MS = 150000;
-const MCP_WRITE_LABELS = {
-  crear_evento: 'crear un evento en tu agenda',
-  editar_evento: 'editar un evento de tu agenda',
-  marcar_tarea_hecha: 'marcar una tarea',
-  crear_apunte: 'crear un apunte',
-};
+const { toolKind } = require('./mcpProtocol.cjs');
+const MCP_DEFAULT_PORT = 3456;
+const MCP_READ_TIMEOUT_MS = 15000;
+const MCP_EXPORT_TIMEOUT_MS = 30000;
+/** Lo que espera una pregunta de aprobación en la ventana (2,5 min). */
+const MCP_APPROVAL_TIMEOUT_MS = 150000;
 const mcpEndpointFile = () => path.join(app.getPath('userData'), 'mcp-endpoint.json');
 let mcpEndpoint = null;
+/** Por qué no se pudo abrir el punto de acceso (p. ej. puerto ocupado), para Ajustes. */
+let mcpError = null;
 let mcpRequestSeq = 0;
 const mcpPending = new Map();
+
+/** Puerto elegido en Ajustes (1024–65535); por defecto 3456. */
+function mcpPort() {
+  const port = Number(readPermissions().mcpPort);
+  return Number.isInteger(port) && port >= 1024 && port <= 65535 ? port : MCP_DEFAULT_PORT;
+}
+
+/** Token Bearer (32 bytes en hex). Se guarda para que la configuración del cliente siga sirviendo. */
+function mcpToken() {
+  const saved = readPermissions().mcpToken;
+  if (typeof saved === 'string' && /^[0-9a-f]{64}$/.test(saved)) return saved;
+  const token = crypto.randomBytes(32).toString('hex');
+  savePermission('mcpToken', token);
+  return token;
+}
 
 /** Un cambio espera aprobación: si la ventana no está a la vista, se avisa (sin robar el foco). */
 function notifyMcpApproval(tool) {
@@ -472,7 +486,7 @@ function notifyMcpApproval(tool) {
   if (Notification.isSupported() && readPermissions().notifications === 'granted') {
     const toast = new Notification({
       title: 'El asistente de IA quiere hacer un cambio',
-      body: `Pide ${MCP_WRITE_LABELS[tool] || 'cambiar tu agenda'}. Abre la agenda para aprobarlo o rechazarlo.`,
+      body: `${toolKind(tool) === 'delete' ? 'Pide borrar algo' : 'Pide cambiar tu agenda'}. Abre la agenda para aprobarlo o rechazarlo.`,
       icon: appIcon(256),
     });
     toast.on('click', showMainWindow);
@@ -483,18 +497,76 @@ function notifyMcpApproval(tool) {
   }
 }
 
+const MEDIA_EXTENSIONS = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'audio/webm': 'webm',
+  'audio/ogg': 'ogg',
+  'audio/mp4': 'm4a',
+  'audio/mpeg': 'mp3',
+  'audio/wav': 'wav',
+};
+
+/** Parte de nombre de archivo sin tildes ni caracteres raros. */
+const fileSlug = (text) =>
+  String(text || '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^A-Za-z0-9 _-]/g, '')
+    .trim()
+    .replace(/\s+/g, '_')
+    .slice(0, 40);
+
+/**
+ * exportar_media_apunte: la ventana manda las imágenes y audios del apunte (DataURL, en orden) y aquí
+ * se guardan en %TEMP%\agenda-universitaria-mcp\<noteId>\. Al asistente solo le llegan las rutas.
+ */
+function writeMcpMedia(result) {
+  const noteId = String((result && result.noteId) || '');
+  const safeId = /^[A-Za-z0-9_-]{1,100}$/.test(noteId) ? noteId : fileSlug(noteId) || 'apunte';
+  const folder = path.join(app.getPath('temp'), 'agenda-universitaria-mcp', safeId);
+  fs.rmSync(folder, { recursive: true, force: true });
+  fs.mkdirSync(folder, { recursive: true });
+  const items = Array.isArray(result && result.items) ? result.items : [];
+  const archivos = items.map((item) => {
+    const { dataUrl, ...meta } = item || {};
+    const match = typeof dataUrl === 'string' ? /^data:([\w.+-]+\/[\w.+-]+)((?:;[^,;]*)*?),(.*)$/s.exec(dataUrl) : null;
+    if (!match) return { ...meta, ruta: null, nota: 'Esta imagen no está guardada dentro del apunte (es un enlace): no se pudo exportar.' };
+    const mime = match[1].toLowerCase();
+    const buffer = match[2].includes(';base64') ? Buffer.from(match[3], 'base64') : Buffer.from(decodeURIComponent(match[3]), 'utf8');
+    const extension = MEDIA_EXTENSIONS[mime] || 'bin';
+    const index = String(meta.index || 0).padStart(2, '0');
+    const name = fileSlug(meta.nombre || meta.alt) || meta.tipo || 'archivo';
+    const file = path.join(folder, `${index}-${meta.tipo || 'archivo'}-${name}.${extension}`);
+    fs.writeFileSync(file, buffer);
+    return { ...meta, mimeType: mime, ruta: file, bytes: buffer.length };
+  });
+  return { noteId, titulo: result && result.titulo, carpeta: folder, archivos };
+}
+
 function mcpCall(tool, args, signal) {
   return new Promise((resolve, reject) => {
-    const isWrite = MCP_WRITE_TOOLS.has(tool);
-    // Segunda barrera (la ventana también lo comprueba): sin el permiso de cambios, ni siquiera se pregunta
-    if (isWrite && readPermissions().mcpWrite !== 'enabled') {
-      reject(new Error('Los cambios desde asistentes de IA están desactivados. Actívalos en Agenda Universitaria → Ajustes → General → «Permitir que el asistente haga cambios».'));
+    const kind = toolKind(tool);
+    if (!kind) {
+      reject(new Error(`Herramienta desconocida: ${tool}`));
+      return;
+    }
+    const permissions = readPermissions();
+    const writeEnabled = permissions.mcpWrite === 'enabled';
+    const autoApply = permissions.mcpAutoApply === 'enabled';
+    // Primera barrera (la ventana también lo comprueba): sin el permiso, nada que cambie llega a la ventana
+    if (kind !== 'read' && !writeEnabled) {
+      reject(new Error('Modo solo lectura: el estudiante no permitió modificaciones. Puede activarlas en Agenda Universitaria → Ajustes → General → Integración MCP (IA) → «Permitir modificaciones».'));
       return;
     }
     if (!mainWindow || mainWindow.isDestroyed() || mainWindow.webContents.isLoading()) {
       reject(new Error('Agenda Universitaria se está abriendo. Inténtalo de nuevo en unos segundos.'));
       return;
     }
+    // Borrar siempre pregunta; cambiar pregunta salvo que el estudiante eligiera «Aplicar sin preguntar»
+    const approval = kind === 'delete' || (kind === 'write' && !autoApply) ? 'ask' : kind === 'write' ? 'auto' : 'none';
     const id = String(++mcpRequestSeq);
     const cancel = (message) => {
       const pending = mcpPending.get(id);
@@ -505,14 +577,20 @@ function mcpCall(tool, args, signal) {
       if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('mcp-cancel', { id });
       reject(new Error(message));
     };
-    const timer = setTimeout(
-      () => cancel(isWrite ? 'No se aprobó el cambio a tiempo.' : 'Agenda Universitaria no respondió a tiempo.'),
-      isWrite ? MCP_WRITE_TIMEOUT_MS : MCP_REQUEST_TIMEOUT_MS
-    );
-    mcpPending.set(id, { resolve, reject, timer });
+    const timeoutMs = approval === 'ask' ? MCP_APPROVAL_TIMEOUT_MS : tool === 'exportar_media_apunte' ? MCP_EXPORT_TIMEOUT_MS : MCP_READ_TIMEOUT_MS;
+    const timer = setTimeout(() => cancel(approval === 'ask' ? 'No se aprobó el cambio a tiempo.' : 'Agenda Universitaria no respondió a tiempo.'), timeoutMs);
+    const finish = (result) => {
+      if (tool !== 'exportar_media_apunte') return resolve(result);
+      try {
+        resolve(writeMcpMedia(result));
+      } catch (err) {
+        reject(new Error(`No se pudieron guardar los archivos: ${err.message}`));
+      }
+    };
+    mcpPending.set(id, { resolve: finish, reject, timer });
     if (signal) signal.addEventListener('abort', () => cancel('El asistente canceló la petición.'), { once: true });
-    mainWindow.webContents.send('mcp-request', { id, tool, args, allowWrite: isWrite });
-    if (isWrite) notifyMcpApproval(tool);
+    mainWindow.webContents.send('mcp-request', { id, tool, args, allowWrite: kind !== 'read', approval, permissions: { write: writeEnabled, autoApply } });
+    if (approval === 'ask') notifyMcpApproval(tool);
   });
 }
 
@@ -523,14 +601,23 @@ ipcMain.handle('mcp-respond', (_event, o) => {
   mcpPending.delete(id);
   clearTimeout(pending.timer);
   if (o.ok) pending.resolve(o.result);
-  else pending.reject(new Error(typeof o.error === 'string' ? o.error.slice(0, 500) : 'Error en la agenda'));
+  else pending.reject(new Error(typeof o.error === 'string' ? o.error.slice(0, 1000) : 'Error en la agenda'));
 });
 
 async function startMcpEndpoint() {
   if (mcpEndpoint) return;
-  mcpEndpoint = await createMcpEndpoint(mcpCall);
-  // El puente lee aquí el puerto y el token en cada llamada (cambian al reabrir la app)
-  fs.writeFileSync(mcpEndpointFile(), JSON.stringify({ port: mcpEndpoint.port, token: mcpEndpoint.token, pid: process.pid, version: app.getVersion() }, null, 2));
+  const port = mcpPort();
+  const token = mcpToken();
+  try {
+    mcpEndpoint = await createMcpEndpoint({ port, token, onCall: mcpCall });
+    mcpError = null;
+  } catch (err) {
+    mcpEndpoint = null;
+    mcpError = err && err.code === 'EADDRINUSE' ? `El puerto ${port} está ocupado por otro programa. Elige otro.` : `No se pudo abrir la conexión: ${err && err.message}`;
+    return;
+  }
+  // El puente de Claude Desktop lee aquí el puerto y el token en cada llamada
+  fs.writeFileSync(mcpEndpointFile(), JSON.stringify({ port, token, pid: process.pid, version: app.getVersion() }, null, 2));
 }
 
 function stopMcpEndpoint() {
@@ -550,12 +637,26 @@ function stopMcpEndpoint() {
   mcpPending.clear();
 }
 
-/** Estado para Ajustes, con el bloque exacto que va en la configuración de Claude Desktop. */
+/** Con el puerto o el token nuevos: se cierra y se vuelve a abrir (si estaba activado). */
+async function restartMcpEndpoint() {
+  stopMcpEndpoint();
+  mcpError = null;
+  if (readPermissions().mcp === 'enabled') await startMcpEndpoint();
+}
+
+/** Estado para Ajustes: permisos, dirección, token y el bloque para Claude Desktop. */
 function mcpStatus() {
+  const permissions = readPermissions();
+  const port = mcpPort();
   return {
-    enabled: readPermissions().mcp === 'enabled',
-    writeEnabled: readPermissions().mcpWrite === 'enabled',
+    enabled: permissions.mcp === 'enabled',
+    writeEnabled: permissions.mcpWrite === 'enabled',
+    autoApply: permissions.mcpAutoApply === 'enabled',
     active: Boolean(mcpEndpoint),
+    error: mcpError,
+    port,
+    url: `http://127.0.0.1:${port}/mcp`,
+    token: mcpToken(),
     config: {
       command: process.execPath,
       args: [path.join(__dirname, 'mcpBridge.cjs'), '--endpoint', mcpEndpointFile()],
@@ -569,10 +670,27 @@ ipcMain.handle('mcp-set-write-enabled', (_event, enabled) => {
   savePermission('mcpWrite', enabled === true ? 'enabled' : 'disabled');
   return mcpStatus();
 });
+ipcMain.handle('mcp-set-auto-apply', (_event, enabled) => {
+  savePermission('mcpAutoApply', enabled === true ? 'enabled' : 'disabled');
+  return mcpStatus();
+});
 ipcMain.handle('mcp-set-enabled', async (_event, enabled) => {
   savePermission('mcp', enabled === true ? 'enabled' : 'disabled');
+  mcpError = null;
   if (enabled === true) await startMcpEndpoint();
   else stopMcpEndpoint();
+  return mcpStatus();
+});
+ipcMain.handle('mcp-set-port', async (_event, port) => {
+  const value = Number(port);
+  if (!Number.isInteger(value) || value < 1024 || value > 65535) throw new Error('El puerto debe ser un número entre 1024 y 65535.');
+  savePermission('mcpPort', value);
+  await restartMcpEndpoint();
+  return mcpStatus();
+});
+ipcMain.handle('mcp-regenerate-token', async () => {
+  savePermission('mcpToken', crypto.randomBytes(32).toString('hex'));
+  await restartMcpEndpoint();
   return mcpStatus();
 });
 

@@ -1,76 +1,106 @@
 # Conectar Agenda Universitaria con un asistente de IA (MCP)
 
-Solo en la app de **Windows**. Permite que un asistente compatible con MCP (por ejemplo Claude Desktop)
-consulte tu horario, tu agenda y tus apuntes y, si tú lo permites, que cree o edite eventos y apuntes,
-siempre con **tu aprobación para cada cambio**. Nunca borra nada. Decisión técnica:
-[ADR 015](decisions/adr/ADR_015_Servidor_MCP_de_Solo_Lectura_en_Escritorio.md).
+Solo en la app de **Windows**. Permite que un asistente compatible con MCP (Antigravity, Claude Desktop u otro)
+lea tu horario, agenda, materias, docentes, apuntes (con sus imágenes y audios), sesiones de estudio y
+ajustes, y, si tú lo permites, que los cambie. Decisiones técnicas:
+[ADR 015](decisions/adr/ADR_015_Servidor_MCP_de_Solo_Lectura_en_Escritorio.md) y
+[ADR 018](decisions/adr/ADR_018_MCP_por_Streamable_HTTP_y_Herramientas_Completas.md).
 
 ## Activarlo
 
-1. En Agenda Universitaria: **Ajustes → General → Asistentes de IA**, activa «Conectar con asistentes de IA (MCP)».
-2. Pulsa **Copiar configuración para Claude Desktop**. Se copia un bloque como este, con las rutas de tu instalación:
+En **Ajustes → General → Integración MCP (IA)**, activa **«Activar servidor MCP»**. Verás
+«Activo en http://127.0.0.1:3456/mcp». Puedes cambiar el puerto (1024–65535) y ver, copiar o regenerar el token.
 
-   ```json
-   {
-     "mcpServers": {
-       "agenda-universitaria": {
-         "command": "C:\\Users\\<tú>\\AppData\\Local\\Programs\\Agenda Universitaria\\Agenda Universitaria.exe",
-         "args": ["…\\resources\\app.asar\\electron\\mcpBridge.cjs", "--endpoint", "…\\agenda-universitaria\\mcp-endpoint.json"],
-         "env": { "ELECTRON_RUN_AS_NODE": "1" }
-       }
-     }
-   }
-   ```
+### Antigravity (por URL, Streamable HTTP)
 
-3. En Claude Desktop: **Configuración → Desarrollador → Editar configuración** (abre `claude_desktop_config.json`).
-   - Si el archivo está vacío o solo tiene `{}`, reemplázalo por el bloque copiado.
-   - Si ya tiene `"mcpServers"`, añade solo la entrada `"agenda-universitaria"` dentro de ella.
-4. Guarda y **reinicia Claude Desktop**. Debería aparecer «agenda-universitaria» entre las herramientas.
+Pulsa **Copiar configuración para Antigravity** y pega el bloque en su `mcp_config.json`. Si ya tiene
+`"mcpServers"`, añade solo la entrada `"agenda-universitaria"`:
 
-No hace falta instalar Node.js: el propio `Agenda Universitaria.exe` ejecuta el puente gracias a `ELECTRON_RUN_AS_NODE=1`.
+```json
+{
+  "mcpServers": {
+    "agenda-universitaria": {
+      "serverUrl": "http://127.0.0.1:3456/mcp",
+      "headers": {
+        "Authorization": "Bearer <TOKEN>",
+        "Accept": "application/json, text/event-stream"
+      },
+      "timeoutSeconds": 180
+    }
+  }
+}
+```
 
-## Qué puede consultar
+`timeoutSeconds` da tiempo a que apruebes un cambio (la pregunta espera hasta 2,5 minutos).
+Si regeneras el token o cambias el puerto, vuelve a copiar la configuración.
+
+### Claude Desktop (stdio)
+
+Pulsa **Copiar para Claude Desktop**. En Claude: **Configuración → Desarrollador → Editar configuración**,
+pega la entrada `"agenda-universitaria"` dentro de `"mcpServers"`, guarda y **reinicia Claude Desktop**. No
+hace falta instalar Node.js: el propio `Agenda Universitaria.exe` ejecuta el puente (`ELECTRON_RUN_AS_NODE=1`).
+
+## Qué puede leer
 
 | Herramienta | Ejemplo de pregunta |
 |---|---|
-| `listar_materias` | «¿Qué materias llevo este semestre y con qué docentes?» |
-| `clases_del_dia` | «¿Qué clases tengo mañana y en qué aula?» |
-| `agenda_pendiente` | «¿Qué tengo vencido y qué entrego esta semana?» |
-| `buscar_apuntes` | «Busca mis apuntes sobre árboles binarios» |
-| `leer_apunte` | «Resúmeme ese apunte en cinco puntos» |
+| `estado_app` | «¿Qué versión tengo y qué apartado está abierto?» |
+| `listar_materias`, `listar_profesores` | «¿Qué materias llevo y con qué docentes?» |
+| `obtener_horario`, `clases_del_dia` | «¿Qué clases tengo mañana y en qué aula?» |
+| `listar_eventos`, `agenda_pendiente` | «¿Qué tengo vencido y qué entrego esta semana?» |
+| `listar_apuntes`, `leer_apunte` | «Resúmeme mis apuntes de árboles binarios» |
+| `exportar_media_apunte` | «Mira las fotos de ese apunte y escucha el audio» |
+| `listar_sesiones_estudio`, `leer_ajustes` | «¿Cuánto estudié este mes?» |
 
-## Permitir cambios (opcional)
+**Imágenes y audios:** `leer_apunte` no los manda dentro del texto (gastarían el contexto del modelo). Pone
+marcadores `[imagen 1]`, `[audio 2: Explicación]` donde van y una lista con sus datos. `exportar_media_apunte`
+los guarda en orden en `%TEMP%\agenda-universitaria-mcp\<id del apunte>\` y le da al asistente las rutas.
 
-En **Ajustes → General → Asistentes de IA**, activa además **«Permitir que el asistente haga cambios»**
-(viene apagado). Entonces el asistente también puede:
+## Permitir modificaciones (opcional)
+
+Activa **«Permitir modificaciones (escritura)»** (viene apagado). Sin él, todo lo que cambia responde
+«Modo solo lectura». Con él, el asistente puede:
 
 | Herramienta | Ejemplo de petición |
 |---|---|
-| `crear_evento` | «Anota el parcial de Cálculo el jueves a las 8 en el aula 204» |
-| `editar_evento` | «Pasa el informe de Estructuras al viernes a las 10» |
-| `marcar_tarea_hecha` | «Marca como hecho el informe de laboratorio» |
-| `crear_apunte` | «Pasa este resumen a un apunte de Estructuras de Datos con la etiqueta repaso» |
+| `crear_materia`, `actualizar_materia` | «Crea la materia Física I con 4 créditos» |
+| `crear_bloque_horario`, `eliminar_bloque_horario` | «Agrega Física el sábado de 9 a 11 en el Lab 3» |
+| `crear_evento`, `actualizar_evento`, `marcar_tarea_hecha`, `eliminar_evento` | «Pasa el informe al viernes a las 10» |
+| `crear_apunte`, `actualizar_apunte`, `eliminar_apunte` | «Pasa este resumen a un apunte de Estructuras» |
+| `registrar_sesion_estudio` | «Anota 45 minutos de estudio de Física» |
+| `actualizar_ajustes` | «Pon el tema oscuro y el texto grande» |
+| `navegar_apartado` | «Muéstrame la agenda» |
 
-**Cómo funciona la aprobación:**
-1. El asistente pide el cambio y la agenda muestra **«El asistente quiere hacer un cambio»**, con qué se va a hacer. Si es una edición, ves el valor de antes y el de después.
-2. Pulsa **Aprobar** para guardarlo o **Rechazar** para descartarlo. Si cierras el diálogo o no respondes en 2 minutos, se rechaza.
-3. Después de aprobar, un aviso ofrece **Deshacer** durante unos segundos.
+**Aprobación:**
+- De fábrica, cada cambio te pregunta: **«El asistente quiere hacer un cambio»**, con el antes y el después. Pulsa **Aprobar** o **Rechazar**; si no respondes en 2 minutos, se rechaza.
+- Con **«Aplicar sin preguntar»**, los cambios se guardan directo.
+- **Borrar siempre pregunta**, y el botón dice **Eliminar**.
+- Después de cada cambio, un aviso ofrece **Deshacer** durante unos segundos. Un apunte borrado vuelve con sus imágenes y audios.
 
-Si la ventana está minimizada o en la bandeja, Windows muestra un aviso para que abras la agenda y decidas.
+Al editar un apunte, el asistente debe dejar los marcadores `[imagen N]` y `[audio N]` donde quiere que sigan.
+Los que falten se quitan del texto, y la pregunta de aprobación te lo avisa. Mientras tengas un apunte abierto
+en el editor, el asistente no puede editarlo ni borrarlo.
 
 ## Ten en cuenta
 
-- **La agenda debe estar abierta** (aunque sea oculta en la bandeja, junto al reloj). Si está cerrada, el asistente lo dirá.
+- **La agenda debe estar abierta** (aunque sea oculta en la bandeja). Si está cerrada, el asistente no conecta.
 - **Privacidad:** lo que el asistente lee de tu agenda lo envía a su servicio de IA para responderte.
-- **Bloqueo:** si la agenda está bloqueada con PIN o huella, no responde hasta que la desbloquees.
-- **Seguridad:** la conexión solo existe dentro de tu computadora (`127.0.0.1`), con un token que cambia cada vez que se abre la agenda. Al desactivar la opción, se cierra y se borra.
-- **Nada se guarda sin ti:** aunque el asistente se equivoque o un texto que leyó intente engañarlo, ningún cambio se guarda sin que pulses «Aprobar».
-- Si reinstalas la app en otra carpeta, vuelve a copiar la configuración.
+- **Bloqueo:** con la agenda bloqueada (PIN o huella), no responde hasta que la desbloquees.
+- **Seguridad:**
+  - La conexión solo existe dentro de tu computadora (`127.0.0.1`) y exige el token.
+  - Las páginas web no pueden usarla: se comprueban `Host` y `Origin`.
+  - Si crees que el token se filtró, **regenéralo**.
+- Los permisos de la conexión solo se cambian en Ajustes: ninguna herramienta puede tocarlos.
 
 ## Problemas frecuentes
 
-- **«Agenda Universitaria no está abierta…»:** ábrela (o revisa que la opción siga activada en Ajustes).
-- **Claude no muestra las herramientas:** revisa que el JSON sea válido (comas y llaves) y reinicia Claude Desktop.
-- **«No respondió a tiempo»:** la ventana puede estar cargando; vuelve a preguntar en unos segundos.
-- **«Los cambios… están desactivados»:** activa «Permitir que el asistente haga cambios» en Ajustes.
-- **«El estudiante no respondió a tiempo»:** la pregunta de aprobación estuvo abierta 2 minutos sin respuesta; vuelve a pedir el cambio.
+- **«El puerto 3456 está ocupado…»:** elige otro puerto en Ajustes y vuelve a copiar la configuración.
+- **401 / «Token inválido»:** copia otra vez la configuración (el token cambió al regenerarlo).
+- **El cliente corta mientras apruebas:** sube `timeoutSeconds` a 180 o más.
+- **«Modo solo lectura…»:** activa «Permitir modificaciones» en Ajustes.
+- **«Hay un apunte o un formulario abierto…»:** ciérralo en la agenda y vuelve a pedirlo.
+- **Prueba rápida desde la terminal** (PowerShell, con tu token):
+
+  ```powershell
+  curl.exe -s http://127.0.0.1:3456/mcp -H "Authorization: Bearer <TOKEN>" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}'
+  ```

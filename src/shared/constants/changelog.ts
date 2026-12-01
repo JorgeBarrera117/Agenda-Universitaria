@@ -31,6 +31,17 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 };
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  // Pendiente de publicar (oculta en la app hasta que la versión instalada sea 1.7.11.14)
+  {
+    version: '1.7.11.14',
+    date: '2026-12-01',
+    title: 'Asistentes de IA en toda la agenda',
+    changes: [
+      { kind: 'nuevo', text: 'Windows: los asistentes de IA que se conectan por dirección (como Antigravity) ya pueden usar la agenda. En Ajustes → General → Integración MCP (IA) eliges el puerto, ves o regeneras el token y copias la configuración lista.' },
+      { kind: 'nuevo', text: 'Windows: el asistente puede leer y cambiar todos los apartados: materias, horario, agenda, apuntes, sesiones de estudio y ajustes, y llevarte a otro apartado. Lee las imágenes y audios de un apunte sin llenar su memoria.' },
+      { kind: 'mejora', text: 'Windows: puedes dejar que el asistente aplique los cambios sin preguntar; borrar siempre te pregunta, y todo se puede deshacer.' },
+    ],
+  },
   {
     version: '1.7.11.13',
     date: '2026-11-30',

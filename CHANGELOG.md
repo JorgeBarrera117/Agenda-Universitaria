@@ -10,6 +10,16 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [Sin publicar]
+
+**Asistentes de IA en toda la agenda** (saldrá en la 1.7.11.14)
+
+- **Nuevo:** Windows: los asistentes de IA que se conectan por dirección (como Antigravity) ya pueden usar la agenda. En Ajustes → General → Integración MCP (IA) eliges el puerto, ves o regeneras el token y copias la configuración lista.
+- **Nuevo:** Windows: el asistente puede leer y cambiar todos los apartados: materias, horario, agenda, apuntes, sesiones de estudio y ajustes, y llevarte a otro apartado. Lee las imágenes y audios de un apunte sin llenar su memoria.
+- **Mejora:** Windows: puedes dejar que el asistente aplique los cambios sin preguntar; borrar siempre te pregunta, y todo se puede deshacer.
+
+---
+
 ## [1.7.11.13] - 2026-11-30
 
 **Permisos, copia completa y fotos y audios fáciles de mover**

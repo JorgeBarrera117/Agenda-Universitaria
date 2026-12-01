@@ -1,5 +1,5 @@
 import { db } from '../../../shared/db/AppDatabase';
-import type { Note, CreateNoteDTO, UpdateNoteDTO } from '../types';
+import type { Note, CreateNoteDTO, UpdateNoteDTO, NoteAudio, NoteImage } from '../types';
 
 /** El apunte que se quería actualizar ya no está (se borró en otro lado, por ejemplo). */
 export class NoteNotFoundError extends Error {
@@ -17,6 +17,8 @@ export interface INoteRepository {
   create(data: CreateNoteDTO): Promise<Note>;
   update(id: string, data: UpdateNoteDTO): Promise<Note>;
   delete(id: string): Promise<void>;
+  /** Vuelve a guardar un apunte borrado con sus fotos y notas de voz, con los mismos id (Deshacer). */
+  restore(note: Note, images: NoteImage[], audios: NoteAudio[]): Promise<void>;
 }
 
 export class DexieNoteRepository implements INoteRepository {
@@ -82,6 +84,14 @@ export class DexieNoteRepository implements INoteRepository {
       await db.noteImages.where('noteId').equals(id).delete();
       await db.noteAudios.where('noteId').equals(id).delete();
       await db.notes.delete(id);
+    });
+  }
+
+  async restore(note: Note, images: NoteImage[], audios: NoteAudio[]): Promise<void> {
+    await db.transaction('rw', [db.notes, db.noteImages, db.noteAudios], async () => {
+      await db.notes.put(note);
+      if (images.length) await db.noteImages.bulkPut(images);
+      if (audios.length) await db.noteAudios.bulkPut(audios);
     });
   }
 }

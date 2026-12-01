@@ -98,7 +98,7 @@ feature/
 | `transfer` | Pasar todos los datos entre teléfono y PC con un QR | `hostTransferService.ts`, `phoneTransferClient.ts`, `transferCrypto.ts` |
 | `security` | Bloqueo de la app con PIN o huella | `useAppLock.ts`, `appLockService.ts`, `biometricService.ts` |
 | `settings` | Ajustes: tema y paletas, papel tapiz, perfil, respaldos (completos o solo datos), permisos (ventana del primer inicio y Ajustes → Permisos — ADR 017), notificaciones, actualizaciones, asistentes de IA | `SettingsView.tsx`, `useAppSettings.ts`, `GeneralSettings.tsx`, `BackupSection.tsx`, `UpdateSettings.tsx`, `services/appPermissions.ts`, `services/settingsBackup.ts`, `PermissionsIntroModal.tsx` |
-| `mcp` | Asistentes de IA (solo Windows, ver §6.3): herramientas de lectura y de cambios con aprobación | `mcpTools.ts` (lectura), `mcpWriteTools.ts` (propuestas de cambio), `mcpArgs.ts` (validación), `mcpApprovalStore.ts` + `McpApprovalHost.tsx` (aprobar, rechazar, deshacer), `mcpBridgeService.ts` |
+| `mcp` | Asistentes de IA (solo Windows, ver §6.3): 26 herramientas para toda la app (lectura, cambios y borrados con aprobación, navegación) | `mcpTools.ts` (lectura, marcadores de imágenes y audios), `mcpWriteTools.ts` (propuestas de cambio), `mcpArgs.ts` (validación), `mcpApprovalStore.ts` + `McpApprovalHost.tsx` (aprobar, rechazar, deshacer), `mcpUiBridge.ts` (navegar), `McpIntegrationSettings.tsx` (Ajustes), `mcpBridgeService.ts` |
 
 **Navegación:** cuatro pestañas principales (Horario, Agenda, Materias, Biblioteca) más Estudio; la
 configuración vive en `src/shared/navigation/sections.ts`. Las pestañas no se desmontan al cambiar
@@ -165,12 +165,12 @@ Todas las fechas de agenda son claves locales `AAAA-MM-DD` (`toDateKey`/`fromDat
 | `transferServer.cjs` | Servidor temporal del QR (ADR 009) |
 | `roomServer.cjs` | Servidor de la Sala Local en la red (ADR 013) |
 | `roomBeacon.cjs` | «Salas en esta red»: anuncio y escucha por UDP de difusión, puerto 47811 (ADR 013) |
-| `mcpServer.cjs` / `mcpBridge.cjs` | Asistentes de IA por MCP (ADR 015) |
+| `mcpProtocol.cjs` / `mcpServer.cjs` / `mcpBridge.cjs` | Asistentes de IA por MCP: catálogo compartido, Streamable HTTP en `127.0.0.1:<puerto>/mcp` y puente stdio (ADR 015 y 018) |
 | `installer.nsh` | Macros NSIS (cerrar la app antes de instalar) |
 
 Canales IPC (`ipcMain.handle`): `sync-reminders`, `show-notification`, `open-notification-settings`,
 `save-backup-file`, `transfer-start/stop`, `room-host-*`, `room-client-*`, `room-lan-beacon`, `room-lan-discovery`, `room-notify`,
-`mcp-get-status`, `mcp-set-enabled`, `mcp-set-write-enabled`, `mcp-respond`, `get/set-launch-at-login`, `download-update`,
+`mcp-get-status`, `mcp-set-enabled`, `mcp-set-write-enabled`, `mcp-set-auto-apply`, `mcp-set-port`, `mcp-regenerate-token`, `mcp-respond`, `get/set-launch-at-login`, `download-update`,
 `install-update`, `open-document`. Al añadir uno: `main.cjs` + `preload.cjs` + `src/electron.d.ts`.
 
 Seguridad: `contextIsolation: true`, `nodeIntegration: false`, CSP en `index.html`
@@ -192,10 +192,12 @@ Variantes (`android/app/build.gradle`): `github` (actualizador propio, permiso d
 `play` (sin actualizador). Mismo `applicationId`.
 
 ### 6.3 Asistentes de IA (MCP, solo Windows)
-`Claude Desktop → mcpBridge.cjs (stdio) → mcpServer.cjs (127.0.0.1 + token) → IPC → features/mcp`.
-Desactivado por defecto. Los cambios (crear o editar eventos, marcar tareas, crear apuntes) necesitan un segundo permiso
-(`mcpWrite` en `desktop-permissions.json`) y la aprobación del estudiante en la ventana; el proceso principal avisa
-con `mcp-request` y retira la pregunta con `mcp-cancel`. Guía de usuario: [`docs/mcp-asistentes-ia.md`](../mcp-asistentes-ia.md).
+`Antigravity → POST 127.0.0.1:<puerto>/mcp (Streamable HTTP + token)` y `Claude Desktop → mcpBridge.cjs (stdio) → /mcp/v1/call`;
+los dos → `mcpServer.cjs` → IPC → `features/mcp`. Catálogo en `mcpProtocol.cjs` (tipo de cada herramienta: read, ui, write, delete).
+Desactivado por defecto. Puerto, token y permisos en `desktop-permissions.json` (`mcp`, `mcpWrite`, `mcpAutoApply`,
+`mcpPort`, `mcpToken`). Cambiar necesita `mcpWrite` y la aprobación del estudiante (salvo «Aplicar sin preguntar»;
+borrar siempre pregunta). El proceso principal avisa con `mcp-request` y retira la pregunta con `mcp-cancel`;
+`exportar_media_apunte` escribe los archivos en `%TEMP%\agenda-universitaria-mcp\<noteId>`. Guía de usuario: [`docs/mcp-asistentes-ia.md`](../mcp-asistentes-ia.md).
 
 ---
 

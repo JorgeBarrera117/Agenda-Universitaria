@@ -6,6 +6,8 @@ export interface IStudyRepository {
   add(session: Omit<StudySession, 'id'>): Promise<StudySession>;
   /** Sesiones que empezaron desde `fromIso` (inclusive). */
   since(fromIso: string): Promise<StudySession[]>;
+  /** Quita una sesión (Deshacer de un registro hecho por un asistente). */
+  delete(id: string): Promise<void>;
 }
 
 export class DexieStudyRepository implements IStudyRepository {
@@ -17,6 +19,10 @@ export class DexieStudyRepository implements IStudyRepository {
 
   async since(fromIso: string): Promise<StudySession[]> {
     return db.studySessions.where('startedAt').aboveOrEqual(fromIso).toArray();
+  }
+
+  async delete(id: string): Promise<void> {
+    await db.studySessions.delete(id);
   }
 }
 
