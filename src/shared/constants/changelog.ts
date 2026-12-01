@@ -42,6 +42,16 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
       { kind: 'mejora', text: 'Windows: puedes dejar que el asistente aplique los cambios sin preguntar; borrar siempre te pregunta, y todo se puede deshacer.' },
     ],
   },
+  // Versión de prueba privada: al publicar la 1.7.11.14 se quita (sus cambios ya están arriba)
+  {
+    version: '1.7.11.13.1',
+    date: '2026-11-30',
+    title: 'Asistentes de IA en toda la agenda (prueba)',
+    changes: [
+      { kind: 'nuevo', text: 'Windows: los asistentes de IA que se conectan por dirección (como Antigravity) ya pueden usar la agenda. En Ajustes → General → Integración MCP (IA) eliges el puerto, ves o regeneras el token y copias la configuración lista.' },
+      { kind: 'nuevo', text: 'Windows: el asistente puede leer y cambiar todos los apartados y ver las imágenes y audios de un apunte. Borrar siempre te pregunta y todo se puede deshacer.' },
+    ],
+  },
   {
     version: '1.7.11.13',
     date: '2026-11-30',
