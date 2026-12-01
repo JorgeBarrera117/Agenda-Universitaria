@@ -46,7 +46,17 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
       { kind: 'mejora', text: 'Windows: puedes dejar que el asistente aplique los cambios sin preguntar; borrar siempre te pregunta, y todo se puede deshacer.' },
     ],
   },
-  // Versión de prueba privada: al publicar la 1.7.11.14 se quita (sus cambios ya están arriba)
+  // Versiones de prueba privadas: al publicar la 1.7.11.14 se quitan (sus cambios ya están arriba)
+  {
+    version: '1.7.11.13.2',
+    date: '2026-12-01',
+    title: 'Imágenes, archivos y permisos por área para el asistente (prueba)',
+    changes: [
+      { kind: 'nuevo', text: 'Windows: el asistente agrega imágenes, audios y archivos de tu computadora, copia fotos entre apuntes, lee los archivos de tus materias y maneja docentes, días libres y materias archivadas.' },
+      { kind: 'nuevo', text: 'Windows: en Ajustes → Integración MCP (IA) eliges qué áreas puede cambiar y copias la configuración para tu cliente (Antigravity, Cursor, Claude Code, VS Code, Gemini CLI…).' },
+      { kind: 'correccion', text: 'Windows: la copia automática semanal vuelve a guardarse con «Copia completa».' },
+    ],
+  },
   {
     version: '1.7.11.13.1',
     date: '2026-11-30',
