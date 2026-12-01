@@ -31,39 +31,18 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 };
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
-  // Pendiente de publicar (oculta en la app hasta que la versión instalada sea 1.7.11.14)
   {
     version: '1.7.11.14',
-    date: '2026-12-01',
+    date: '2026-11-30',
     title: 'Asistentes de IA en toda la agenda',
     changes: [
+      { kind: 'nuevo', text: 'Windows: los asistentes de IA que se conectan por dirección (como Antigravity) ya pueden usar la agenda. En Ajustes → General → Integración MCP (IA) eliges el puerto, ves o regeneras el token y copias la configuración lista.' },
+      { kind: 'nuevo', text: 'Windows: el asistente puede leer y cambiar todos los apartados: materias, horario, agenda, apuntes, sesiones de estudio y ajustes, y llevarte a otro apartado. Lee las imágenes y audios de un apunte sin llenar su memoria.' },
       { kind: 'nuevo', text: 'Windows: el asistente puede agregar imágenes, audios y archivos de tu computadora a tus apuntes y a la Biblioteca, copiar fotos y audios entre apuntes y leer los archivos de tus materias.' },
       { kind: 'nuevo', text: 'Windows: también maneja docentes, días libres, sesiones de estudio y materias archivadas, abre un apunte en pantalla y guarda una copia de seguridad en un archivo.' },
       { kind: 'nuevo', text: 'Windows: en Ajustes → Integración MCP (IA) eliges qué áreas puede cambiar el asistente y copias la configuración exacta para tu cliente (Antigravity, Cursor, Claude Code, VS Code, Gemini CLI, Claude Desktop…).' },
-      { kind: 'correccion', text: 'Windows: la copia de seguridad automática semanal vuelve a guardarse cuando eliges «Copia completa».' },
-      { kind: 'nuevo', text: 'Windows: los asistentes de IA que se conectan por dirección (como Antigravity) ya pueden usar la agenda. En Ajustes → General → Integración MCP (IA) eliges el puerto, ves o regeneras el token y copias la configuración lista.' },
-      { kind: 'nuevo', text: 'Windows: el asistente puede leer y cambiar todos los apartados: materias, horario, agenda, apuntes, sesiones de estudio y ajustes, y llevarte a otro apartado. Lee las imágenes y audios de un apunte sin llenar su memoria.' },
       { kind: 'mejora', text: 'Windows: puedes dejar que el asistente aplique los cambios sin preguntar; borrar siempre te pregunta, y todo se puede deshacer.' },
-    ],
-  },
-  // Versiones de prueba privadas: al publicar la 1.7.11.14 se quitan (sus cambios ya están arriba)
-  {
-    version: '1.7.11.13.2',
-    date: '2026-12-01',
-    title: 'Imágenes, archivos y permisos por área para el asistente (prueba)',
-    changes: [
-      { kind: 'nuevo', text: 'Windows: el asistente agrega imágenes, audios y archivos de tu computadora, copia fotos entre apuntes, lee los archivos de tus materias y maneja docentes, días libres y materias archivadas.' },
-      { kind: 'nuevo', text: 'Windows: en Ajustes → Integración MCP (IA) eliges qué áreas puede cambiar y copias la configuración para tu cliente (Antigravity, Cursor, Claude Code, VS Code, Gemini CLI…).' },
-      { kind: 'correccion', text: 'Windows: la copia automática semanal vuelve a guardarse con «Copia completa».' },
-    ],
-  },
-  {
-    version: '1.7.11.13.1',
-    date: '2026-11-30',
-    title: 'Asistentes de IA en toda la agenda (prueba)',
-    changes: [
-      { kind: 'nuevo', text: 'Windows: los asistentes de IA que se conectan por dirección (como Antigravity) ya pueden usar la agenda. En Ajustes → General → Integración MCP (IA) eliges el puerto, ves o regeneras el token y copias la configuración lista.' },
-      { kind: 'nuevo', text: 'Windows: el asistente puede leer y cambiar todos los apartados y ver las imágenes y audios de un apunte. Borrar siempre te pregunta y todo se puede deshacer.' },
+      { kind: 'correccion', text: 'Windows: la copia de seguridad automática semanal vuelve a guardarse cuando eliges «Copia completa».' },
     ],
   },
   {
