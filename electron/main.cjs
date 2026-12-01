@@ -259,7 +259,8 @@ ipcMain.handle('open-notification-settings', () => shell.openExternal('ms-settin
  * Copia de seguridad automática (semanal, la decide la interfaz): se guarda en
  * Documentos › Agenda Universitaria › Respaldos y se conservan las 8 más recientes.
  * ---------------------------------------------------------------------------------------------- */
-const BACKUP_FILE_PATTERN = /^agenda_universitaria_backup_[0-9-]+\.json$/;
+// Copia de solo datos («backup») o completa («copia_completa», desde 1.7.11.13: antes se rechazaba aquí)
+const BACKUP_FILE_PATTERN = /^agenda_universitaria_(?:backup|copia_completa)_[0-9-]+\.json$/;
 const MAX_BACKUP_CHARS = 300 * 1024 * 1024;
 const KEPT_BACKUPS = 8;
 
@@ -449,10 +450,12 @@ ipcMain.handle('room-notify', (_event, o) => {
  * ---------------------------------------------------------------------------------------------- */
 const crypto = require('crypto');
 const { createMcpEndpoint } = require('./mcpServer.cjs');
-const { toolKind } = require('./mcpProtocol.cjs');
+const { AREAS, toolKind, toolArea } = require('./mcpProtocol.cjs');
 const MCP_DEFAULT_PORT = 3456;
 const MCP_READ_TIMEOUT_MS = 15000;
 const MCP_EXPORT_TIMEOUT_MS = 30000;
+/** Agregar un archivo de hasta 25 MB (leerlo, comprimirlo o guardarlo) puede tardar más que una lectura. */
+const MCP_FILE_TIMEOUT_MS = 60000;
 /** Lo que espera una pregunta de aprobación en la ventana (2,5 min). */
 const MCP_APPROVAL_TIMEOUT_MS = 150000;
 const mcpEndpointFile = () => path.join(app.getPath('userData'), 'mcp-endpoint.json');
@@ -475,6 +478,125 @@ function mcpToken() {
   const token = crypto.randomBytes(32).toString('hex');
   savePermission('mcpToken', token);
   return token;
+}
+
+/** Permisos por área (Ajustes → Integración MCP): encendidos salvo que el estudiante apague uno. */
+function mcpAreas() {
+  const saved = readPermissions().mcpAreas;
+  return Object.fromEntries(Object.keys(AREAS).map((area) => [area, !(saved && saved[area] === false)]));
+}
+
+/**
+ * Herramientas que traen un archivo de esta computadora (filePath). El proceso principal lo valida
+ * y lo lee; a la ventana solo llega su contenido (nunca la ruta), que allí se procesa como siempre.
+ */
+const MB = 1024 * 1024;
+const LOCAL_FILE_RULES = {
+  agregar_imagen_apunte: { label: 'imagen', max: 10 * MB, types: { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' } },
+  agregar_audio_apunte: { label: 'audio', max: 25 * MB, types: { webm: 'audio/webm', ogg: 'audio/ogg', mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4' } },
+  agregar_archivo_biblioteca: {
+    label: 'archivo',
+    max: 25 * MB,
+    types: {
+      pdf: 'application/pdf',
+      docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      txt: 'text/plain',
+      md: 'text/markdown',
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      png: 'image/png',
+      webp: 'image/webp',
+      gif: 'image/gif',
+    },
+  },
+};
+
+/** Firma de los primeros bytes de una imagen: que el contenido sea de verdad lo que dice la extensión. */
+function imageSignatureMatches(mime, buffer) {
+  if (mime === 'image/png') return buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  if (mime === 'image/jpeg') return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  if (mime === 'image/webp') return buffer.subarray(0, 4).toString('latin1') === 'RIFF' && buffer.subarray(8, 12).toString('latin1') === 'WEBP';
+  if (mime === 'image/gif') return buffer.subarray(0, 4).toString('latin1') === 'GIF8';
+  return true;
+}
+
+/** Valida y lee el filePath de la petición; devuelve los argumentos con el contenido en vez de la ruta. */
+function readMcpLocalFile(tool, args) {
+  const rules = LOCAL_FILE_RULES[tool];
+  const filePath = args && args.filePath;
+  if (typeof filePath !== 'string' || !filePath.trim()) throw new Error('Falta «filePath» (ruta absoluta del archivo).');
+  if (!path.isAbsolute(filePath)) throw new Error('«filePath» debe ser una ruta absoluta, por ejemplo C:\\Users\\…\\foto.png.');
+  const resolved = path.resolve(filePath);
+  const extension = path.extname(resolved).slice(1).toLowerCase();
+  const mimeType = rules.types[extension];
+  if (!mimeType) throw new Error(`Tipo de ${rules.label} no admitido (.${extension || '?'}). Admitidos: ${Object.keys(rules.types).map((ext) => '.' + ext).join(', ')}.`);
+  let stat;
+  try {
+    stat = fs.statSync(resolved);
+  } catch {
+    throw new Error(`No existe el archivo ${resolved}.`);
+  }
+  if (!stat.isFile()) throw new Error(`${resolved} no es un archivo.`);
+  if (stat.size === 0) throw new Error('El archivo está vacío.');
+  if (stat.size > rules.max) throw new Error(`El ${rules.label} pesa ${(stat.size / MB).toFixed(1)} MB; el máximo es ${rules.max / MB} MB.`);
+  const buffer = fs.readFileSync(resolved);
+  if (mimeType.startsWith('image/') && !imageSignatureMatches(mimeType, buffer)) throw new Error('El contenido del archivo no corresponde a una imagen de ese tipo.');
+  const { filePath: _filePath, ...rest } = args;
+  return { ...rest, archivo: { nombre: path.basename(resolved), extension, mimeType, bytes: stat.size, base64: buffer.toString('base64') } };
+}
+
+/** Nombre de archivo nuevo en la carpeta (nunca sobrescribe: añade (2), (3)…). */
+function uniqueFilePath(folder, fileName) {
+  const { name, ext } = path.parse(fileName);
+  let candidate = path.join(folder, fileName);
+  for (let n = 2; fs.existsSync(candidate); n += 1) candidate = path.join(folder, `${name} (${n})${ext}`);
+  return candidate;
+}
+
+/** exportar_archivo: copia en %TEMP%\\agenda-universitaria-mcp\\archivos\\ y devuelve la ruta. */
+function writeMcpDocument(result) {
+  if (!result || !result.dataUrl) return result; // enlace externo: va tal cual
+  const { dataUrl, ...meta } = result;
+  const match = /^data:[^,]*?(;base64)?,(.*)$/s.exec(dataUrl);
+  if (!match) throw new Error('El archivo no se pudo leer.');
+  const buffer = match[1] ? Buffer.from(match[2], 'base64') : Buffer.from(decodeURIComponent(match[2]), 'utf8');
+  const folder = path.join(app.getPath('temp'), 'agenda-universitaria-mcp', 'archivos');
+  fs.mkdirSync(folder, { recursive: true });
+  const base = fileSlug(path.parse(meta.nombre || 'archivo').name) || 'archivo';
+  const extension = fileSlug(meta.extension || 'bin') || 'bin';
+  const target = path.join(folder, `${fileSlug(meta.id) || 'archivo'}-${base}.${extension}`);
+  fs.writeFileSync(target, buffer);
+  return { ...meta, ruta: target, bytes: buffer.length };
+}
+
+/** exportar_respaldo: archivo nuevo (nunca sobrescribe) en la carpeta elegida o en Documentos. */
+function writeMcpBackup(result, args) {
+  const content = result && result.json;
+  if (typeof content !== 'string' || content.length > MAX_BACKUP_CHARS) throw new Error('La copia de seguridad no es válida.');
+  const output = args && args.outputPath;
+  let folder;
+  if (output !== undefined && output !== null && output !== '') {
+    if (typeof output !== 'string' || !path.isAbsolute(output)) throw new Error('«outputPath» debe ser la ruta absoluta de una carpeta.');
+    folder = path.resolve(output);
+    let stat;
+    try {
+      stat = fs.statSync(folder);
+    } catch {
+      throw new Error(`No existe la carpeta ${folder}.`);
+    }
+    if (!stat.isDirectory()) throw new Error(`${folder} no es una carpeta.`);
+  } else {
+    folder = path.join(app.getPath('documents'), 'Agenda Universitaria', 'Respaldos');
+    fs.mkdirSync(folder, { recursive: true });
+  }
+  const now = new Date();
+  const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
+  // Otro nombre que el de la copia automática: su limpieza (8 últimas) no borra estas
+  const target = uniqueFilePath(folder, `agenda_universitaria_mcp_${result.scope === 'data' ? 'datos' : 'completa'}_${stamp}.json`);
+  fs.writeFileSync(target, content, { encoding: 'utf8', flag: 'wx' });
+  return { hecho: true, ruta: target, bytes: Buffer.byteLength(content), tipo: result.scope === 'data' ? 'solo datos' : 'completa' };
 }
 
 /** Un cambio espera aprobación: si la ventana no está a la vista, se avisa (sin robar el foco). */
@@ -546,7 +668,8 @@ function writeMcpMedia(result) {
   return { noteId, titulo: result && result.titulo, carpeta: folder, archivos };
 }
 
-function mcpCall(tool, args, signal) {
+function mcpCall(tool, requestArgs, signal) {
+  let args = requestArgs;
   return new Promise((resolve, reject) => {
     const kind = toolKind(tool);
     if (!kind) {
@@ -561,9 +684,25 @@ function mcpCall(tool, args, signal) {
       reject(new Error('Modo solo lectura: el estudiante no permitió modificaciones. Puede activarlas en Agenda Universitaria → Ajustes → General → Integración MCP (IA) → «Permitir modificaciones».'));
       return;
     }
+    // Segunda barrera: el área de la herramienta debe estar permitida (Ajustes → Permisos por área)
+    const area = toolArea(tool);
+    const areas = mcpAreas();
+    if (area && !areas[area]) {
+      reject(new Error(`El permiso «${AREAS[area]}» está desactivado. El estudiante puede activarlo en Agenda Universitaria → Ajustes → General → Integración MCP (IA) → Permisos por área.`));
+      return;
+    }
     if (!mainWindow || mainWindow.isDestroyed() || mainWindow.webContents.isLoading()) {
       reject(new Error('Agenda Universitaria se está abriendo. Inténtalo de nuevo en unos segundos.'));
       return;
+    }
+    // Archivos de esta computadora: se validan y se leen aquí (la ventana no ve la ruta)
+    if (LOCAL_FILE_RULES[tool]) {
+      try {
+        args = readMcpLocalFile(tool, args);
+      } catch (err) {
+        reject(err);
+        return;
+      }
     }
     // Borrar siempre pregunta; cambiar pregunta salvo que el estudiante eligiera «Aplicar sin preguntar»
     const approval = kind === 'delete' || (kind === 'write' && !autoApply) ? 'ask' : kind === 'write' ? 'auto' : 'none';
@@ -577,19 +716,23 @@ function mcpCall(tool, args, signal) {
       if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('mcp-cancel', { id });
       reject(new Error(message));
     };
-    const timeoutMs = approval === 'ask' ? MCP_APPROVAL_TIMEOUT_MS : tool === 'exportar_media_apunte' ? MCP_EXPORT_TIMEOUT_MS : MCP_READ_TIMEOUT_MS;
+    const slowTools = ['exportar_media_apunte', 'exportar_archivo', 'exportar_respaldo', 'copiar_media_apunte'];
+    const timeoutMs =
+      approval === 'ask' ? MCP_APPROVAL_TIMEOUT_MS : LOCAL_FILE_RULES[tool] ? MCP_FILE_TIMEOUT_MS : slowTools.includes(tool) ? MCP_EXPORT_TIMEOUT_MS : MCP_READ_TIMEOUT_MS;
     const timer = setTimeout(() => cancel(approval === 'ask' ? 'No se aprobó el cambio a tiempo.' : 'Agenda Universitaria no respondió a tiempo.'), timeoutMs);
+    // Lo que la ventana devuelve en DataURL o JSON se guarda aquí en archivos; al asistente le llegan las rutas
+    const writers = { exportar_media_apunte: writeMcpMedia, exportar_archivo: writeMcpDocument, exportar_respaldo: (result) => writeMcpBackup(result, args) };
     const finish = (result) => {
-      if (tool !== 'exportar_media_apunte') return resolve(result);
+      if (!writers[tool]) return resolve(result);
       try {
-        resolve(writeMcpMedia(result));
+        resolve(writers[tool](result));
       } catch (err) {
         reject(new Error(`No se pudieron guardar los archivos: ${err.message}`));
       }
     };
     mcpPending.set(id, { resolve: finish, reject, timer });
     if (signal) signal.addEventListener('abort', () => cancel('El asistente canceló la petición.'), { once: true });
-    mainWindow.webContents.send('mcp-request', { id, tool, args, allowWrite: kind !== 'read', approval, permissions: { write: writeEnabled, autoApply } });
+    mainWindow.webContents.send('mcp-request', { id, tool, args, allowWrite: kind !== 'read', approval, permissions: { write: writeEnabled, autoApply, areas } });
     if (approval === 'ask') notifyMcpApproval(tool);
   });
 }
@@ -652,6 +795,7 @@ function mcpStatus() {
     enabled: permissions.mcp === 'enabled',
     writeEnabled: permissions.mcpWrite === 'enabled',
     autoApply: permissions.mcpAutoApply === 'enabled',
+    areas: mcpAreas(),
     active: Boolean(mcpEndpoint),
     error: mcpError,
     port,
@@ -672,6 +816,11 @@ ipcMain.handle('mcp-set-write-enabled', (_event, enabled) => {
 });
 ipcMain.handle('mcp-set-auto-apply', (_event, enabled) => {
   savePermission('mcpAutoApply', enabled === true ? 'enabled' : 'disabled');
+  return mcpStatus();
+});
+ipcMain.handle('mcp-set-area', (_event, area, enabled) => {
+  if (!Object.prototype.hasOwnProperty.call(AREAS, area)) throw new Error('Área desconocida.');
+  savePermission('mcpAreas', { ...mcpAreas(), [area]: enabled === true });
   return mcpStatus();
 });
 ipcMain.handle('mcp-set-enabled', async (_event, enabled) => {

@@ -15,6 +15,7 @@ import { subjectRepository } from '../../subjects/repositories/subjectRepository
 import type { Subject } from '../../subjects/types';
 import { studyRepository } from '../../study/repositories/studyRepository';
 import { readableSettings } from '../../settings/services/settingsBackup';
+import { readStoredDocuments } from '../../subjects/services/documentStorage';
 import { APP_INFO } from '../../../shared/constants/appInfo';
 import { fromDateKey } from '../../../shared/utils/calendarDates';
 import { blobToDataUrl } from '../../../shared/utils/dataUrl';
@@ -43,7 +44,7 @@ import {
 
 export interface McpToolContext {
   /** Permisos actuales que manda el proceso principal (para estado_app). */
-  permissions?: { write: boolean; autoApply: boolean };
+  permissions?: { write: boolean; autoApply: boolean; areas?: Record<string, boolean> };
 }
 
 const MAX_NOTE_CHARS = 20_000;
@@ -74,6 +75,8 @@ async function estadoApp(ctx: McpToolContext) {
     materiasArchivadas: subjects.filter((subject) => subject.isArchived).length,
     apuntes: notes.length,
     eventos: events.length,
+    archivos: readStoredDocuments().length,
+    permisos: write ? (ctx.permissions?.areas ?? {}) : 'solo lectura',
     modificaciones: write
       ? { permitidas: true, aprobacion: ctx.permissions?.autoApply ? 'sin preguntar (borrar siempre pregunta)' : 'el estudiante aprueba cada cambio' }
       : { permitidas: false, aprobacion: 'modo solo lectura' },

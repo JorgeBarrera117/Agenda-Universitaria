@@ -10,6 +10,8 @@ export interface McpUiHandlers {
   navigate: (section: McpSection) => void;
   /** Apartado visible y si hay un editor o formulario abierto. */
   current: () => { apartado: McpSection; editorAbierto: boolean };
+  /** Abre un apunte en el editor (Biblioteca). Lanza un Error si no se puede ahora. */
+  openNote: (noteId: string) => void;
 }
 
 let handlers: McpUiHandlers | null = null;
@@ -25,4 +27,11 @@ export function registerMcpUi(next: McpUiHandlers): () => void {
 export function mcpUi(): McpUiHandlers {
   if (!handlers) throw new Error('La interfaz de Agenda Universitaria aún no está lista. Inténtalo de nuevo en unos segundos.');
   return handlers;
+}
+
+/** Con un apunte o formulario abierto, el editor podría volver a guardar encima de un cambio. */
+export function requireNoOpenEditor(): void {
+  if (mcpUi().current().editorAbierto) {
+    throw new Error('Hay un apunte o un formulario abierto en Agenda Universitaria. Pide al estudiante que lo cierre y vuelve a intentarlo.');
+  }
 }

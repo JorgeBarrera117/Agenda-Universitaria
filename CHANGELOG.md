@@ -14,6 +14,10 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 
 **Asistentes de IA en toda la agenda** (saldrá en la 1.7.11.14)
 
+- **Nuevo:** Windows: el asistente puede agregar imágenes, audios y archivos de tu computadora a tus apuntes y a la Biblioteca, copiar fotos y audios entre apuntes y leer los archivos de tus materias.
+- **Nuevo:** Windows: también maneja docentes, días libres, sesiones de estudio y materias archivadas, abre un apunte en pantalla y guarda una copia de seguridad en un archivo.
+- **Nuevo:** Windows: en Ajustes → Integración MCP (IA) eliges qué áreas puede cambiar el asistente y copias la configuración exacta para tu cliente (Antigravity, Cursor, Claude Code, VS Code, Gemini CLI, Claude Desktop…).
+- **Corrección:** Windows: la copia de seguridad automática semanal vuelve a guardarse cuando eliges «Copia completa».
 - **Nuevo:** Windows: los asistentes de IA que se conectan por dirección (como Antigravity) ya pueden usar la agenda. En Ajustes → General → Integración MCP (IA) eliges el puerto, ves o regeneras el token y copias la configuración lista.
 - **Nuevo:** Windows: el asistente puede leer y cambiar todos los apartados: materias, horario, agenda, apuntes, sesiones de estudio y ajustes, y llevarte a otro apartado. Lee las imágenes y audios de un apunte sin llenar su memoria.
 - **Mejora:** Windows: puedes dejar que el asistente aplique los cambios sin preguntar; borrar siempre te pregunta, y todo se puede deshacer.

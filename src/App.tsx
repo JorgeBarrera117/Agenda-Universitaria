@@ -455,10 +455,13 @@ export function App() {
 
   // Asistentes de IA (MCP): navegar_apartado y estado_app. El estado se lee de una ref para
   // registrarse una sola vez
-  const mcpUiStateRef = useRef({ activeTab, isSettingsOpen, isAnyEditorActive, handleTabChange });
-  useEffect(() => {
-    mcpUiStateRef.current = { activeTab, isSettingsOpen, isAnyEditorActive, handleTabChange };
-  });
+  const mcpUiStateRef = useRef<{
+    activeTab: TabType;
+    isSettingsOpen: boolean;
+    isAnyEditorActive: boolean;
+    handleTabChange: (tab: TabType) => void;
+    openNote: ((noteId: string) => void) | null;
+  }>({ activeTab, isSettingsOpen, isAnyEditorActive, handleTabChange, openNote: null });
   useEffect(
     () =>
       registerMcpUi({
@@ -472,6 +475,12 @@ export function App() {
             return;
           }
           current.handleTabChange(MCP_SECTION_TAB[section]);
+        },
+        openNote: (noteId) => {
+          const current = mcpUiStateRef.current;
+          if (current.isAnyEditorActive) throw new Error('Hay un apunte o un formulario abierto en Agenda Universitaria. Pide al estudiante que lo cierre y vuelve a intentarlo.');
+          if (!current.openNote) throw new Error('La interfaz de Agenda Universitaria aún no está lista. Inténtalo de nuevo en unos segundos.');
+          current.openNote(noteId);
         },
         current: () => {
           const current = mcpUiStateRef.current;
@@ -560,6 +569,21 @@ export function App() {
     });
     setIsSettingsOpen(false);
   }, [rememberSection]);
+
+  // Asistentes de IA (MCP): estado y acciones que lee registerMcpUi (ver arriba)
+  useEffect(() => {
+    mcpUiStateRef.current = {
+      activeTab,
+      isSettingsOpen,
+      isAnyEditorActive,
+      handleTabChange,
+      // Igual que reabrir el apunte que quedó abierto: Biblioteca y el editor con ese apunte
+      openNote: (noteId) => {
+        setIsSettingsOpen(false);
+        handleNavigateToNotesFromSchedule(undefined, 'resume', noteId);
+      },
+    };
+  });
 
   // Si el sistema cerró la app con un apunte abierto (Android lo hace en segundo plano), al
   // volver se reabre ese apunte en vez de quedar en el inicio. El autoguardado ya lo guardó.

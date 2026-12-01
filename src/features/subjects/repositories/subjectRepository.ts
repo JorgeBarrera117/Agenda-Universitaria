@@ -1,5 +1,7 @@
 import { db } from '../../../shared/db/AppDatabase';
 import type { Subject, CreateSubjectDTO, UpdateSubjectDTO } from '../types';
+import type { ScheduleSlot } from '../../schedule/types';
+import type { Note, NoteAudio, NoteImage } from '../../notes/types';
 
 export interface ISubjectRepository {
   getAll(): Promise<Subject[]>;
@@ -114,3 +116,50 @@ export class DexieSubjectRepository implements ISubjectRepository {
 }
 
 export const subjectRepository = new DexieSubjectRepository();
+
+/* ------------------------- Instantánea para «Deshacer» (asistentes de IA) ------------------------- */
+
+/** Todo lo que se pierde o cambia al borrar una materia (ver delete). */
+export interface SubjectSnapshot {
+  subject: Subject;
+  slots: ScheduleSlot[];
+  notes: Note[];
+  images: NoteImage[];
+  audios: NoteAudio[];
+  /** Eventos de la agenda que tenían esta materia (al borrarla quedan sin materia). */
+  eventIds: string[];
+  /** Docentes que la tenían en su lista. */
+  professorIds: string[];
+}
+
+export async function snapshotSubject(id: string): Promise<SubjectSnapshot | undefined> {
+  const subject = await db.subjects.get(id);
+  if (!subject) return undefined;
+  const notes = await db.notes.where('subjectId').equals(id).toArray();
+  const noteIds = notes.map((note) => note.id);
+  return {
+    subject,
+    slots: await db.scheduleSlots.where('subjectId').equals(id).toArray(),
+    notes,
+    images: noteIds.length ? await db.noteImages.where('noteId').anyOf(noteIds).toArray() : [],
+    audios: noteIds.length ? await db.noteAudios.where('noteId').anyOf(noteIds).toArray() : [],
+    eventIds: (await db.agendaEvents.where('subjectId').equals(id).primaryKeys()) as string[],
+    professorIds: (await db.professors.toArray()).filter((p) => (p.subjectIds || []).includes(id)).map((p) => p.id),
+  };
+}
+
+/** Vuelve a poner una materia borrada con todo lo suyo, con los mismos id. */
+export async function restoreSubjectSnapshot(snapshot: SubjectSnapshot): Promise<void> {
+  const { subject } = snapshot;
+  await db.transaction('rw', [db.subjects, db.scheduleSlots, db.notes, db.noteImages, db.noteAudios, db.professors, db.agendaEvents], async () => {
+    await db.subjects.put(subject);
+    if (snapshot.slots.length) await db.scheduleSlots.bulkPut(snapshot.slots);
+    if (snapshot.notes.length) await db.notes.bulkPut(snapshot.notes);
+    if (snapshot.images.length) await db.noteImages.bulkPut(snapshot.images);
+    if (snapshot.audios.length) await db.noteAudios.bulkPut(snapshot.audios);
+    if (snapshot.eventIds.length) await db.agendaEvents.where('id').anyOf(snapshot.eventIds).modify({ subjectId: subject.id });
+    for (const professor of await db.professors.where('id').anyOf(snapshot.professorIds).toArray()) {
+      if (!(professor.subjectIds || []).includes(subject.id)) await db.professors.update(professor.id, { subjectIds: [...(professor.subjectIds || []), subject.id] });
+    }
+  });
+}

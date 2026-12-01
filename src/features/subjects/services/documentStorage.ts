@@ -181,3 +181,33 @@ export async function replaceAllDocuments(prepared: PreparedDocuments): Promise<
   await replaceAllBlobs(prepared.blobs);
   writeStoredDocuments(prepared.metadata);
 }
+
+/* ------------------------------ Un archivo (asistentes de IA, MCP) ------------------------------ */
+
+/** Agrega un archivo a una materia (contenido en su IndexedDB, datos en localStorage) y avisa a la app. */
+export async function addDocument(subjectId: string, name: string, extension: string, mimeType: string, blob: Blob): Promise<SubjectDocumentItem> {
+  const item: SubjectDocumentItem = {
+    id: `doc-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+    subjectId,
+    name,
+    fileExtension: extension,
+    mimeType,
+    sizeBytes: blob.size,
+    createdAt: new Date().toISOString(),
+  };
+  await saveBlob(item.id, blob);
+  writeStoredDocuments([...readStoredDocuments(), item]);
+  return item;
+}
+
+/** Quita un archivo (sus datos y su contenido). */
+export async function removeDocument(id: string): Promise<void> {
+  await deleteBlob(id);
+  writeStoredDocuments(readStoredDocuments().filter((doc) => doc.id !== id));
+}
+
+/** Vuelve a guardar un archivo borrado tal como estaba, con su id (Deshacer). */
+export async function restoreDocument(item: SubjectDocumentItem, blob: Blob | null): Promise<void> {
+  if (blob) await saveBlob(item.id, blob);
+  writeStoredDocuments([...readStoredDocuments().filter((doc) => doc.id !== item.id), item]);
+}

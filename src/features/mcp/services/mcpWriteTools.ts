@@ -35,7 +35,8 @@ import {
   type ToolArgs,
 } from './mcpArgs';
 import { findNote, mediaMarker, noteMediaEntries } from './mcpTools';
-import { mcpUi } from '../state/mcpUiBridge';
+import { requireNoOpenEditor } from '../state/mcpUiBridge';
+import { prepareExtraChange } from './mcpExtraTools';
 import { MCP_WRITE_TOOL_NAMES, type McpChangeDetail, type McpChangeProposal, type McpWriteToolName } from '../types';
 
 /**
@@ -89,12 +90,6 @@ async function subjectById(id: string | undefined): Promise<Subject | undefined>
   return subject;
 }
 
-/** Con un apunte o formulario abierto, el editor podría volver a guardar encima del cambio. */
-function requireNoOpenEditor() {
-  if (mcpUi().current().editorAbierto) {
-    throw new Error('Hay un apunte o un formulario abierto en Agenda Universitaria. Pide al estudiante que lo cierre y vuelve a intentarlo.');
-  }
-}
 
 /* ─────────────────────────────── Materias ─────────────────────────────── */
 
@@ -769,5 +764,8 @@ export async function prepareMcpChange(tool: McpWriteToolName, args: ToolArgs): 
       return registrarSesionEstudio(args);
     case 'actualizar_ajustes':
       return actualizarAjustes(args);
+    default:
+      // Fase 4 (media, Archivos, docentes, días libres…): mcpExtraTools.ts
+      return prepareExtraChange(tool, args);
   }
 }

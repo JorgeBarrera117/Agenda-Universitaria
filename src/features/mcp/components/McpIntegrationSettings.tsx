@@ -1,13 +1,40 @@
 import React, { useEffect, useState } from 'react';
-import { Bot, Check, Copy, Eye, EyeOff, RefreshCw } from 'lucide-react';
+import { Bot, Check, ChevronDown, Copy, Eye, EyeOff, RefreshCw } from 'lucide-react';
 import { M3Switch, SettingsBlock } from '../../settings/components/SettingsPrimitives';
 import { formInputClass } from '../../../shared/components/form/formStyles';
-import type { ElectronMcpStatus } from '../../../electron';
+import { M3Select } from '../../../shared/components/M3Select';
+import type { ElectronMcpArea, ElectronMcpStatus } from '../../../electron';
 
 /** Lo que tarda como máximo una aprobación (2,5 min) más un margen: el cliente no debe cortar antes. */
 const CLIENT_TIMEOUT_SECONDS = 180;
 
-type CopiedKind = 'token' | 'antigravity' | 'claude' | null;
+type CopiedKind = 'token' | 'config' | null;
+
+/** Permisos por área: qué grupos de herramientas que cambian algo puede usar el asistente. */
+const AREAS: { id: ElectronMcpArea; label: string; tools: string }[] = [
+  { id: 'apuntes', label: 'Apuntes y media', tools: 'Crear, editar y borrar apuntes; agregar y copiar imágenes y audios.' },
+  { id: 'archivos', label: 'Archivos de Biblioteca', tools: 'Agregar y borrar archivos de las materias.' },
+  { id: 'horario', label: 'Horario, Agenda y Estudio', tools: 'Clases, eventos, tareas, días libres y sesiones de estudio.' },
+  { id: 'materias', label: 'Materias y Docentes', tools: 'Crear, editar, archivar y borrar materias y docentes.' },
+  { id: 'ajustes', label: 'Ajustes y navegación', tools: 'Cambiar tus preferencias, moverse por la app y abrir apuntes.' },
+];
+
+/**
+ * Cada cliente escribe su configuración a su manera (el servidor es el mismo: Streamable HTTP).
+ * Antigravity y Windsurf usan «serverUrl»; Cursor y la mayoría, «url»; Claude Code y VS Code
+ * añaden «type: http» (VS Code, con «servers» en la raíz); Gemini CLI usa «httpUrl»; Claude
+ * Desktop lanza el puente stdio.
+ */
+type McpClient = 'antigravity' | 'cursor' | 'claude-code' | 'vscode' | 'gemini' | 'claude-desktop' | 'otro';
+const CLIENTS: { value: McpClient; label: string; hint: string }[] = [
+  { value: 'antigravity', label: 'Antigravity (y Windsurf)', hint: 'Pégalo en su mcp_config.json (configuración de servidores MCP).' },
+  { value: 'cursor', label: 'Cursor', hint: 'Pégalo en ~/.cursor/mcp.json (o .cursor/mcp.json del proyecto).' },
+  { value: 'claude-code', label: 'Claude Code', hint: 'Pégalo en el .mcp.json del proyecto.' },
+  { value: 'vscode', label: 'VS Code (Copilot)', hint: 'Pégalo en .vscode/mcp.json (la raíz es «servers»).' },
+  { value: 'gemini', label: 'Gemini CLI', hint: 'Pégalo en ~/.gemini/settings.json.' },
+  { value: 'claude-desktop', label: 'Claude Desktop', hint: 'Configuración → Desarrollador → Editar configuración; guarda y reinicia Claude.' },
+  { value: 'otro', label: 'Otro cliente', hint: 'Formato más común («url»). Si tu cliente usa otra clave, cámbiala en el bloque.' },
+];
 
 /**
  * Ajustes → General → «Integración MCP (IA)» (ADR 015 y ADR 018), solo en Windows: activar el
@@ -22,6 +49,8 @@ export const McpIntegrationSettings: React.FC = () => {
   const [showToken, setShowToken] = useState(false);
   const [confirmRegenerate, setConfirmRegenerate] = useState(false);
   const [copied, setCopied] = useState<CopiedKind>(null);
+  const [client, setClient] = useState<McpClient>('antigravity');
+  const [areasOpen, setAreasOpen] = useState(false);
 
   useEffect(() => {
     if (!desktop?.mcpGetStatus) return;
@@ -49,23 +78,22 @@ export const McpIntegrationSettings: React.FC = () => {
     window.setTimeout(() => setCopied((current) => (current === kind ? null : current)), 2500);
   };
 
-  /** Bloque para mcp_config.json de Antigravity (Streamable HTTP con token). */
-  const antigravityConfig = () =>
-    JSON.stringify(
-      {
-        mcpServers: {
-          'agenda-universitaria': {
-            serverUrl: status.url,
-            headers: { Authorization: `Bearer ${status.token}`, Accept: 'application/json, text/event-stream' },
-            timeoutSeconds: CLIENT_TIMEOUT_SECONDS,
-          },
-        },
-      },
-      null,
-      2
-    );
-  /** Bloque para claude_desktop_config.json con la ruta real de esta instalación (stdio). */
-  const claudeConfig = () => JSON.stringify({ mcpServers: { 'agenda-universitaria': status.config } }, null, 2);
+  /** Bloque de configuración para el cliente elegido, con la dirección y el token de ahora. */
+  const clientConfig = (target: McpClient): string => {
+    const name = 'agenda-universitaria';
+    const headers = { Authorization: `Bearer ${status.token}`, Accept: 'application/json, text/event-stream' };
+    const configs: Record<McpClient, unknown> = {
+      antigravity: { mcpServers: { [name]: { serverUrl: status.url, headers, timeoutSeconds: CLIENT_TIMEOUT_SECONDS } } },
+      cursor: { mcpServers: { [name]: { url: status.url, headers } } },
+      'claude-code': { mcpServers: { [name]: { type: 'http', url: status.url, headers } } },
+      vscode: { servers: { [name]: { type: 'http', url: status.url, headers } } },
+      gemini: { mcpServers: { [name]: { httpUrl: status.url, headers, timeout: CLIENT_TIMEOUT_SECONDS * 1000 } } },
+      'claude-desktop': { mcpServers: { [name]: status.config } },
+      otro: { mcpServers: { [name]: { url: status.url, headers } } },
+    };
+    return JSON.stringify(configs[target], null, 2);
+  };
+  const clientInfo = CLIENTS.find((item) => item.value === client) ?? CLIENTS[0];
 
   const savePort = async () => {
     const port = Number(portDraft);
@@ -196,22 +224,19 @@ export const McpIntegrationSettings: React.FC = () => {
             )}
           </div>
 
-          {/* Configuración para los clientes */}
+          {/* Configuración para el cliente elegido */}
           <div className="space-y-2 border-t border-[var(--color-md-outline-variant)]/60 pt-3">
-            <p className="text-xs text-[var(--color-md-on-surface-variant)]">
-              Antigravity: pega el bloque en su <span className="font-mono">mcp_config.json</span> (configuración de servidores MCP). Claude
-              Desktop: Configuración → Desarrollador → Editar configuración, y reinícialo.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => void copy('antigravity', antigravityConfig())} className={primaryButton}>
-                {copied === 'antigravity' ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-                {copied === 'antigravity' ? 'Copiado' : 'Copiar configuración para Antigravity'}
-              </button>
-              <button type="button" onClick={() => void copy('claude', claudeConfig())} className={tonalButton}>
-                {copied === 'claude' ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-                {copied === 'claude' ? 'Copiado' : 'Copiar para Claude Desktop'}
+            <p className="text-xs font-bold text-[var(--color-md-on-surface)]">Copiar configuración para…</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="min-w-[13rem] flex-1">
+                <M3Select value={client} onChange={setClient} options={CLIENTS.map(({ value, label }) => ({ value, label }))} label="Cliente de IA" />
+              </div>
+              <button type="button" onClick={() => void copy('config', clientConfig(client))} className={primaryButton}>
+                {copied === 'config' ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+                {copied === 'config' ? 'Copiado' : 'Copiar'}
               </button>
             </div>
+            <p className="text-xs text-[var(--color-md-on-surface-variant)]">{clientInfo.hint}</p>
           </div>
 
           {/* Modificaciones */}
@@ -235,6 +260,37 @@ export const McpIntegrationSettings: React.FC = () => {
                 </p>
               </div>
               <M3Switch checked={status.autoApply} onChange={(enabled) => void desktop.mcpSetAutoApply(enabled).then(update)} label="Aplicar sin preguntar" />
+            </div>
+          )}
+          {status.writeEnabled && (
+            <div className="rounded-xl bg-[var(--color-md-surface)]">
+              <button
+                type="button"
+                onClick={() => setAreasOpen((open) => !open)}
+                aria-expanded={areasOpen}
+                className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left"
+              >
+                <span className="min-w-0">
+                  <span className="block text-xs font-bold text-[var(--color-md-on-surface)]">Permisos por área</span>
+                  <span className="block text-11px text-[var(--color-md-on-surface-variant)]">
+                    {AREAS.filter((area) => status.areas[area.id]).length} de {AREAS.length} activos · solo se cambian aquí
+                  </span>
+                </span>
+                <ChevronDown className={`h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)] transition-transform ${areasOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+              </button>
+              {areasOpen && (
+                <ul className="divide-y divide-[var(--color-md-outline-variant)]/60 border-t border-[var(--color-md-outline-variant)]/60 px-3">
+                  {AREAS.map((area) => (
+                    <li key={area.id} className="flex items-center justify-between gap-3 py-2.5">
+                      <span className="min-w-0">
+                        <span className="block text-xs font-bold text-[var(--color-md-on-surface)]">{area.label}</span>
+                        <span className="block text-11px text-[var(--color-md-on-surface-variant)]">{area.tools}</span>
+                      </span>
+                      <M3Switch checked={status.areas[area.id]} onChange={(enabled) => void desktop.mcpSetArea(area.id, enabled).then(update)} label={area.label} />
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
         </div>

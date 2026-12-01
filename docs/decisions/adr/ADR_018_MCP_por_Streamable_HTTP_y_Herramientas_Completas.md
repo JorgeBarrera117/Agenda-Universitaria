@@ -1,7 +1,7 @@
 ---
 title: "ADR 018: MCP por Streamable HTTP y herramientas para toda la app"
 date_created: 2026-11-30
-date_modified: 2026-11-30
+date_modified: 2026-12-01
 type: permanente
 status: implementado
 tags: [programacion, adr, arquitectura, electron, mcp, ia, ipc, seguridad, streamable-http, human-in-the-loop]
@@ -81,6 +81,38 @@ La validación sigue en la ventana, con los validadores estrictos de `mcpArgs.ts
 - **Copiar configuración para Antigravity:** `mcpServers` con `serverUrl`, `headers` (`Authorization`, `Accept`) y `timeoutSeconds: 180`, porque una aprobación puede tardar hasta 150 s.
 - Copiar para Claude Desktop.
 
+### 8. Fase 4: media, Archivos, docentes, días libres y permisos por área
+**18 herramientas más (44 en total)**, sin cambiar las 26 anteriores ni sus reglas:
+- **Imágenes, audios y archivos de esta computadora** (`agregar_imagen_apunte`, `agregar_audio_apunte`, `agregar_archivo_biblioteca`):
+  - El **proceso principal** valida `filePath`: ruta absoluta, archivo real, extensión admitida y tamaño (imágenes hasta 10 MB; audios y archivos, 25 MB). En las imágenes comprueba además la firma de los primeros bytes.
+  - Lo lee y a la ventana solo le pasa el contenido, **nunca la ruta**.
+  - La imagen pasa por el mismo `compressImage` del editor (WebP o JPEG, hasta 1600 px). El audio se guarda como nota de voz y se incrusta en el texto.
+  - Sin librerías de imagen en el proceso principal: el paquete no lleva `node_modules`.
+- **`copiar_media_apunte`:** copia imágenes y audios de un apunte a otro y devuelve los marcadores nuevos.
+- **Biblioteca → Archivos:**
+  - `listar_archivos` y `exportar_archivo`: copia en `%TEMP%\agenda-universitaria-mcp\archivos` y devuelve la ruta.
+  - Agregar y `eliminar_archivo`. `documentStorage.ts` gana `addDocument`, `removeDocument` y `restoreDocument`.
+  - La lista de Archivos ahora escucha `DOCUMENTS_CHANGED_EVENT`, así que se refresca sola.
+- **Docentes, materias y días libres:**
+  - Docentes: crear, editar y borrar (`restore` devuelve también su vínculo con clases y materias).
+  - Materias: `archivar_materia` y `eliminar_materia`. Antes de borrar se toma una instantánea completa (`snapshotSubject`: clases, apuntes, fotos, audios, eventos y docentes), así que «Deshacer» la devuelve entera.
+  - Días libres (eventos `holiday`): listar, crear y borrar. `eliminar_sesion_estudio`.
+- **`abrir_apunte`:** abre el editor con la misma petición `resume` que reabre el último apunte.
+- **`exportar_respaldo`:** copia completa o de solo datos en un archivo **nuevo**, que nunca sobrescribe. Va en `Documentos\Agenda Universitaria\Respaldos` o en una carpeta existente que indique el asistente, con un nombre que la limpieza de la copia automática no toca. Importar no se ofrece.
+- **Permisos por área:**
+  - Cada herramienta que cambia algo tiene un `area` en `mcpProtocol.cjs`: apuntes, archivos, horario, materias o ajustes.
+  - Se guardan en `mcpAreas` (`desktop-permissions.json`) y están **encendidos de fábrica**. Solo se cambian en Ajustes (`mcp-set-area`).
+  - El proceso principal los revisa antes que la ventana. Si un área está apagada, el asistente recibe qué permiso activar.
+  - `estado_app` devuelve `permisos` y `archivos`.
+- **«Copiar configuración para…»:** un selector arma el bloque de cada cliente. Lo verificado en la documentación de Antigravity: usa `serverUrl`. Lo demás sale de lo que se conoce de cada cliente y queda por confirmar con cada uno:
+  - Windsurf: `serverUrl`, igual que Antigravity.
+  - Cursor y «Otro»: `url`.
+  - Claude Code: `type: "http"` y `url`.
+  - VS Code: raíz `servers`, `type: "http"` y `url`.
+  - Gemini CLI: `httpUrl` (su `url` es para SSE).
+  - Claude Desktop: el puente stdio.
+- **Corrección de paso:** la copia automática de Windows rechazaba la copia completa, porque el nombre `agenda_universitaria_copia_completa_….json` no encajaba en el patrón de `save-backup-file`. Ahora acepta los dos nombres.
+
 ## Consecuencias
 
 **A favor**
@@ -94,6 +126,7 @@ La validación sigue en la ventana, con los validadores estrictos de `mcpArgs.ts
 - Sin SSE no hay avisos de progreso por HTTP mientras se espera una aprobación; el cliente debe tolerar hasta 150 s (`timeoutSeconds`).
 - «Deshacer» dura lo que el aviso; después, el cambio se corrige a mano.
 - Crear una materia y deshacerla borra también lo que se le haya añadido mientras tanto.
+- Leer archivos locales: el asistente solo puede traer tipos y tamaños admitidos, y el contenido queda en la agenda (no se le devuelve). Cada cambio sigue pasando por los permisos y la aprobación.
 
 ## Relacionado
 - [[ADR_015_Servidor_MCP_de_Solo_Lectura_en_Escritorio]]

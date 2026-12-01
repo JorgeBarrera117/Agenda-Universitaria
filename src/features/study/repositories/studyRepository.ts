@@ -8,6 +8,9 @@ export interface IStudyRepository {
   since(fromIso: string): Promise<StudySession[]>;
   /** Quita una sesión (Deshacer de un registro hecho por un asistente). */
   delete(id: string): Promise<void>;
+  getById(id: string): Promise<StudySession | undefined>;
+  /** Vuelve a guardar una sesión borrada, con su id (Deshacer). */
+  restore(session: StudySession): Promise<void>;
 }
 
 export class DexieStudyRepository implements IStudyRepository {
@@ -23,6 +26,14 @@ export class DexieStudyRepository implements IStudyRepository {
 
   async delete(id: string): Promise<void> {
     await db.studySessions.delete(id);
+  }
+
+  async getById(id: string): Promise<StudySession | undefined> {
+    return db.studySessions.get(id);
+  }
+
+  async restore(session: StudySession): Promise<void> {
+    await db.studySessions.put(session);
   }
 }
 

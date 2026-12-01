@@ -78,6 +78,8 @@ export interface ElectronMcpStatus {
   writeEnabled: boolean;
   /** Los cambios se guardan sin preguntar (borrar siempre pregunta). */
   autoApply: boolean;
+  /** Permisos por área: cada grupo de herramientas de escritura se puede apagar. */
+  areas: ElectronMcpAreas;
   /** El punto de acceso local está abierto ahora. */
   active: boolean;
   /** Por qué no se pudo abrir (p. ej. puerto ocupado). */
@@ -92,6 +94,9 @@ export interface ElectronMcpStatus {
   config: { command: string; args: string[]; env: Record<string, string> };
 }
 
+export type ElectronMcpArea = 'apuntes' | 'archivos' | 'horario' | 'materias' | 'ajustes';
+export type ElectronMcpAreas = Record<ElectronMcpArea, boolean>;
+
 /** Llamada de una herramienta que llega desde el puente MCP. */
 export interface ElectronMcpRequest {
   id: string;
@@ -102,7 +107,7 @@ export interface ElectronMcpRequest {
   /** ask: preguntar al estudiante · auto: guardar sin preguntar · none: no cambia datos. */
   approval?: 'ask' | 'auto' | 'none';
   /** Permisos actuales (para estado_app). */
-  permissions?: { write: boolean; autoApply: boolean };
+  permissions?: { write: boolean; autoApply: boolean; areas?: ElectronMcpAreas };
 }
 
 export type ElectronMcpResponse = { id: string; ok: true; result: unknown } | { id: string; ok: false; error: string };
@@ -158,6 +163,7 @@ export interface ElectronAPI {
   mcpSetEnabled: (enabled: boolean) => Promise<ElectronMcpStatus>;
   mcpSetWriteEnabled: (enabled: boolean) => Promise<ElectronMcpStatus>;
   mcpSetAutoApply: (enabled: boolean) => Promise<ElectronMcpStatus>;
+  mcpSetArea: (area: ElectronMcpArea, enabled: boolean) => Promise<ElectronMcpStatus>;
   /** Rechaza si el puerto no está entre 1024 y 65535. */
   mcpSetPort: (port: number) => Promise<ElectronMcpStatus>;
   mcpRegenerateToken: () => Promise<ElectronMcpStatus>;

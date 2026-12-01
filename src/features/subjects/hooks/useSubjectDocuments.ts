@@ -96,6 +96,13 @@ export function useSubjectDocuments(subjectId?: string) {
     loadDocuments();
   }, [loadDocuments]);
 
+  // Cambios hechos fuera de esta pantalla (otra instancia del hook o un asistente de IA por MCP)
+  useEffect(() => {
+    const onChange = () => loadDocuments();
+    window.addEventListener(DOCUMENTS_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(DOCUMENTS_CHANGED_EVENT, onChange);
+  }, [loadDocuments]);
+
   // Agregar un documento vinculado desde archivo local
   const addLocalDocument = async (
     targetSubjectId: string,

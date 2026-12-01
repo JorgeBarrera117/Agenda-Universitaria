@@ -1,5 +1,6 @@
 import { isReadTool, runMcpTool } from './mcpTools';
 import { isWriteTool, prepareMcpChange } from './mcpWriteTools';
+import { abrirApunte, EXTRA_READ_TOOLS, runExtraReadTool, type ExtraReadTool } from './mcpExtraTools';
 import { optionalString, rejectUnknownKeys } from './mcpArgs';
 import { announceMcpApplied, cancelMcpChange, requestMcpApproval, type McpDecision } from '../state/mcpApprovalStore';
 import { MCP_SECTIONS, mcpUi, type McpSection } from '../state/mcpUiBridge';
@@ -31,8 +32,10 @@ function navigate(args: Record<string, unknown>) {
 async function handleRequest(request: ElectronMcpRequest): Promise<unknown> {
   const args = request.args ?? {};
   if (isReadTool(request.tool)) return runMcpTool(request.tool, args, { permissions: request.permissions });
+  if ((EXTRA_READ_TOOLS as readonly string[]).includes(request.tool)) return runExtraReadTool(request.tool as ExtraReadTool, args);
   if (request.allowWrite !== true) throw new Error(READ_ONLY_MESSAGE);
   if (request.tool === 'navegar_apartado') return navigate(args);
+  if (request.tool === 'abrir_apunte') return abrirApunte(args);
   if (!isWriteTool(request.tool)) throw new Error(`Herramienta desconocida: ${request.tool}`);
 
   const proposal = await prepareMcpChange(request.tool, args);

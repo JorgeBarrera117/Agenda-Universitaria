@@ -11,10 +11,20 @@ ajustes, y, si tú lo permites, que los cambie. Decisiones técnicas:
 En **Ajustes → General → Integración MCP (IA)**, activa **«Activar servidor MCP»**. Verás
 «Activo en http://127.0.0.1:3456/mcp». Puedes cambiar el puerto (1024–65535) y ver, copiar o regenerar el token.
 
-### Antigravity (por URL, Streamable HTTP)
+### Copiar la configuración de tu cliente
 
-Pulsa **Copiar configuración para Antigravity** y pega el bloque en su `mcp_config.json`. Si ya tiene
-`"mcpServers"`, añade solo la entrada `"agenda-universitaria"`:
+En **«Copiar configuración para…»** elige tu cliente y pulsa **Copiar**. Cada uno usa su propio formato:
+
+| Cliente | Clave de la dirección | Dónde se pega |
+|---|---|---|
+| Antigravity, Windsurf | `serverUrl` | su `mcp_config.json` |
+| Cursor | `url` | `~/.cursor/mcp.json` |
+| Claude Code | `type: "http"` + `url` | `.mcp.json` del proyecto |
+| VS Code (Copilot) | raíz `servers`, `type: "http"` + `url` | `.vscode/mcp.json` |
+| Gemini CLI | `httpUrl` | `~/.gemini/settings.json` |
+| Otro | `url` (la más común) | según tu cliente |
+
+Si el archivo ya tiene `"mcpServers"` (o `"servers"`), añade solo la entrada `"agenda-universitaria"`. Ejemplo para Antigravity:
 
 ```json
 {
@@ -36,7 +46,7 @@ Si regeneras el token o cambias el puerto, vuelve a copiar la configuración.
 
 ### Claude Desktop (stdio)
 
-Pulsa **Copiar para Claude Desktop**. En Claude: **Configuración → Desarrollador → Editar configuración**,
+Elige **Claude Desktop** en el selector y pulsa **Copiar**. En Claude: **Configuración → Desarrollador → Editar configuración**,
 pega la entrada `"agenda-universitaria"` dentro de `"mcpServers"`, guarda y **reinicia Claude Desktop**. No
 hace falta instalar Node.js: el propio `Agenda Universitaria.exe` ejecuta el puente (`ELECTRON_RUN_AS_NODE=1`).
 
@@ -51,6 +61,9 @@ hace falta instalar Node.js: el propio `Agenda Universitaria.exe` ejecuta el pue
 | `listar_apuntes`, `leer_apunte` | «Resúmeme mis apuntes de árboles binarios» |
 | `exportar_media_apunte` | «Mira las fotos de ese apunte y escucha el audio» |
 | `listar_sesiones_estudio`, `leer_ajustes` | «¿Cuánto estudié este mes?» |
+| `listar_archivos`, `exportar_archivo` | «Lee el PDF del sílabo de Cálculo» |
+| `listar_dias_libres` | «¿Qué feriados hay este mes?» |
+| `exportar_respaldo` | «Haz una copia de seguridad en mi carpeta de Documentos» |
 
 **Imágenes y audios:** `leer_apunte` no los manda dentro del texto (gastarían el contexto del modelo). Pone
 marcadores `[imagen 1]`, `[audio 2: Explicación]` donde van y una lista con sus datos. `exportar_media_apunte`
@@ -69,7 +82,17 @@ Activa **«Permitir modificaciones (escritura)»** (viene apagado). Sin él, tod
 | `crear_apunte`, `actualizar_apunte`, `eliminar_apunte` | «Pasa este resumen a un apunte de Estructuras» |
 | `registrar_sesion_estudio` | «Anota 45 minutos de estudio de Física» |
 | `actualizar_ajustes` | «Pon el tema oscuro y el texto grande» |
-| `navegar_apartado` | «Muéstrame la agenda» |
+| `navegar_apartado`, `abrir_apunte` | «Muéstrame la agenda», «Abre el apunte de derivadas» |
+| `agregar_imagen_apunte`, `agregar_audio_apunte` | «Pon C:\\…\\diapositiva3.png en el apunte de árboles» |
+| `copiar_media_apunte` | «Haz un resumen con las fotos de las diapositivas de esos tres apuntes» |
+| `agregar_archivo_biblioteca`, `eliminar_archivo` | «Guarda este PDF en los archivos de Física» |
+| `crear_profesor`, `actualizar_profesor`, `eliminar_profesor` | «Agrega a la Dra. Pérez como docente de Cálculo» |
+| `archivar_materia`, `eliminar_materia` | «Archiva las materias del semestre pasado» |
+| `crear_dia_libre`, `eliminar_dia_libre`, `eliminar_sesion_estudio` | «Marca el 8 de diciembre como feriado» |
+
+**Permisos por área:** debajo de «Aplicar sin preguntar», abre **«Permisos por área»** para apagar grupos enteros: Apuntes y media, Archivos de Biblioteca, Horario, Agenda y Estudio, Materias y Docentes, y Ajustes y navegación. Vienen encendidos y solo se cambian en Ajustes.
+
+**Archivos de esta computadora:** el asistente da la ruta absoluta (`filePath`). Se admiten imágenes .jpg, .jpeg, .png y .webp (hasta 10 MB), audios .webm, .ogg, .mp3, .wav y .m4a (hasta 25 MB) y archivos .pdf, .docx, .pptx, .xlsx, .txt, .md o imagen (hasta 25 MB). La agenda los lee y los guarda; al asistente no le devuelve su contenido.
 
 **Aprobación:**
 - De fábrica, cada cambio te pregunta: **«El asistente quiere hacer un cambio»**, con el antes y el después. Pulsa **Aprobar** o **Rechazar**; si no respondes en 2 minutos, se rechaza.
@@ -99,6 +122,12 @@ en el editor, el asistente no puede editarlo ni borrarlo.
 - **El cliente corta mientras apruebas:** sube `timeoutSeconds` a 180 o más.
 - **«Modo solo lectura…»:** activa «Permitir modificaciones» en Ajustes.
 - **«Hay un apunte o un formulario abierto…»:** ciérralo en la agenda y vuelve a pedirlo.
+- **Probar las herramientas nuevas** (con la agenda abierta):
+
+  ```powershell
+  node scripts/mcp-probar.mjs --token <TOKEN> --imagen C:\ruta\foto.png --archivo C:\ruta\documento.pdf
+  ```
+
 - **Prueba rápida desde la terminal** (PowerShell, con tu token):
 
   ```powershell

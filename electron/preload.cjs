@@ -60,6 +60,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   mcpSetEnabled: (enabled) => ipcRenderer.invoke('mcp-set-enabled', enabled),
   mcpSetWriteEnabled: (enabled) => ipcRenderer.invoke('mcp-set-write-enabled', enabled),
   mcpSetAutoApply: (enabled) => ipcRenderer.invoke('mcp-set-auto-apply', enabled),
+  mcpSetArea: (area, enabled) => ipcRenderer.invoke('mcp-set-area', area, enabled),
   mcpSetPort: (port) => ipcRenderer.invoke('mcp-set-port', port),
   mcpRegenerateToken: () => ipcRenderer.invoke('mcp-regenerate-token'),
   mcpRespond: (response) => ipcRenderer.invoke('mcp-respond', response),

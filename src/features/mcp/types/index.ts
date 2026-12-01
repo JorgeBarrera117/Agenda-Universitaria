@@ -136,6 +136,20 @@ export const MCP_WRITE_TOOL_NAMES = [
   'eliminar_apunte',
   'registrar_sesion_estudio',
   'actualizar_ajustes',
+  // Fase 4 (mcpExtraTools.ts)
+  'agregar_imagen_apunte',
+  'agregar_audio_apunte',
+  'copiar_media_apunte',
+  'agregar_archivo_biblioteca',
+  'eliminar_archivo',
+  'crear_profesor',
+  'actualizar_profesor',
+  'eliminar_profesor',
+  'archivar_materia',
+  'eliminar_materia',
+  'crear_dia_libre',
+  'eliminar_dia_libre',
+  'eliminar_sesion_estudio',
 ] as const;
 export type McpWriteToolName = (typeof MCP_WRITE_TOOL_NAMES)[number];
 

@@ -7,6 +7,8 @@ export interface IProfessorRepository {
   create(data: CreateProfessorDTO): Promise<Professor>;
   update(id: string, data: UpdateProfessorDTO): Promise<void>;
   delete(id: string): Promise<void>;
+  /** Vuelve a guardar un docente borrado y su vínculo con clases y materias (Deshacer). */
+  restore(professor: Professor, slotIds: string[], subjectIds: string[]): Promise<void>;
 }
 
 /**
@@ -86,6 +88,14 @@ export class DexieProfessorRepository implements IProfessorRepository {
       await db.scheduleSlots.where('professorId').equals(id).modify({ professorId: undefined });
       await db.subjects.where('professorId').equals(id).modify({ professorId: undefined });
       await db.professors.delete(id);
+    });
+  }
+
+  async restore(professor: Professor, slotIds: string[], subjectIds: string[]): Promise<void> {
+    await db.transaction('rw', [db.professors, db.scheduleSlots, db.subjects], async () => {
+      await db.professors.put(professor);
+      if (slotIds.length) await db.scheduleSlots.where('id').anyOf(slotIds).modify({ professorId: professor.id });
+      if (subjectIds.length) await db.subjects.where('id').anyOf(subjectIds).modify({ professorId: professor.id });
     });
   }
 }
