@@ -18,8 +18,10 @@ export interface SectionHeaderProps {
   subtitle: string;
   /** Controles de la vista (Semana | Día…): se ven siempre, también en el teléfono. */
   controls?: React.ReactNode;
-  /** Acciones secundarias delineadas. Solo en PC y tableta: en el teléfono van en la cápsula flotante. */
+  /** Acciones secundarias delineadas. Por defecto solo en PC y tableta (en el teléfono van en la cápsula flotante). */
   secondary?: React.ReactNode;
+  /** Mostrar las secundarias también en el teléfono: cuando la cápsula ya lleva el selector de sección. */
+  secondaryOnPhone?: boolean;
   /** En el teléfono la reemplaza el botón flotante de agregar, del mismo color. */
   primary?: SectionPrimaryAction;
 }
@@ -36,7 +38,7 @@ export const SECTION_SECONDARY_BUTTON =
  * La acción principal se oculta al desplazarse (variante `scrolled:`), cuando aparece su botón
  * flotante del mismo color; así nunca hay dos «agregar» a la vista.
  */
-export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subtitle, controls, secondary, primary }) => (
+export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subtitle, controls, secondary, secondaryOnPhone, primary }) => (
   <header className={`flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between ${HEADER_SCRIM_CLASS}`}>
     <div className="min-w-0">
       <div className="flex flex-wrap items-center gap-2">
@@ -49,7 +51,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
     {(controls || secondary || primary) && (
       <div className="flex shrink-0 flex-wrap items-center gap-2">
         {controls}
-        {secondary && <div className="hidden items-center gap-2 sm:flex">{secondary}</div>}
+        {secondary && <div className={`${secondaryOnPhone ? 'flex' : 'hidden sm:flex'} flex-wrap items-center gap-2`}>{secondary}</div>}
         {primary && (
           <button
             type="button"

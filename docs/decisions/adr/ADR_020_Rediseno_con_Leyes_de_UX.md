@@ -19,7 +19,8 @@ del autor.
 | Entrega | Rama | Apartados | Estado |
 |---|---|---|---|
 | 1 | `borrador/rediseno-1-horario-agenda` | Base común, Horario y Agenda | Hecha, probada en escritorio (perfil temporal) |
-| 2 y siguientes | — | Materias y Docentes, Biblioteca, Estudio, Sala Local, Ajustes, modales y menús | Pendientes |
+| 2 | `borrador/rediseno-2-materias-docentes` | Materias y Docentes | Hecha, probada en escritorio (perfil temporal) |
+| 3 y siguientes | — | Biblioteca, Estudio, Sala Local, Ajustes, modales y menús | Pendientes |
 
 ---
 
@@ -79,11 +80,34 @@ en las cabeceras. El tono `filled` sigue por defecto para no cambiar los formula
   de la cabecera.
 - Se conserva el calendario plegado a una semana en el teléfono (lo pendiente entra en la primera pantalla).
 
+### 6. Materias (entrega 2)
+- **Carga cognitiva:** el número de materias se veía cuatro veces (insignia, tarjeta de cifras, selector de
+  sección y «Materias en curso (5)»). Las tres tarjetas de cifras se quitan y su contenido pasa a la línea
+  de ayuda de la cabecera: «5 en curso · 16 créditos · 8 clases por semana». El catálogo sube una fila.
+- **Similitud y conexión uniforme:** «Importar materia» (tonal) y «Compartir plan» (delineado) se unen en un
+  menú «Compartir», igual que el de Horario. Queda un solo relleno: «Nueva materia».
+- **Divulgación progresiva:** «En curso | Historial» solo aparece cuando hay historial; con «Historial (0)»
+  era un control que no hacía nada. Usa el tono `tonal`.
+- **Glosario:** el pie de cada ficha dice «2 clases» (antes «2 bloques») y omite los contadores en cero.
+- Los botones de los estados vacíos usan el color de Materias, como la cabecera y el botón flotante.
+
+### 7. Docentes (entrega 2)
+- **Pareto:** la fila «Consultar asesorías y cubículos» pasa a botón secundario «Asesorías» en la cabecera;
+  bajo la cabecera quedan la búsqueda y la lista.
+- **Énfasis:** cada ficha tenía «Correo» relleno (tres o más botones rellenos a la vez compitiendo con
+  «Nuevo docente»). «Contacto» y «Correo» pasan a botones tonales iguales: tienen el mismo peso.
+- Sin la insignia con el número de docentes, que repetía el selector y el «3 docentes» de la lista.
+
+### 8. `SectionHeader`: `secondaryOnPhone`
+En Materias y Docentes la cápsula flotante del teléfono ya lleva el selector de sección, así que las
+acciones secundarias se quedan en la cabecera también en el teléfono (`secondaryOnPhone`).
+
 ## Alternativas descartadas
 - **Todo en el color del apartado, también la selección:** dos rellenos del mismo color en la cabecera; la
   acción principal deja de destacar.
 - **Quitar los colores por apartado y usar solo el tema:** el autor eligió mantenerlos.
 - **Flechas de la semana centradas en vertical:** tapaban el ícono de la tarjeta del borde a 1024 px.
+- **Mantener las tarjetas de cifras de Materias con otro diseño:** repetían datos y empujaban el catálogo.
 
 ## Pruebas
 - `npx tsc -b --noEmit`, `npm run lint` (16 avisos, la línea base) y `npm run build`.

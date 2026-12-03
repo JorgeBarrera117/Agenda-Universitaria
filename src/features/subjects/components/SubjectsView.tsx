@@ -9,7 +9,6 @@ import {
   FilePlus2,
   MapPin,
   Award,
-  Clock,
   FolderOpen,
   Import,
   Share2,
@@ -42,10 +41,11 @@ import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
+import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { Button, Card } from '../../../shared/components/atoms';
 import type { Subject, CreateSubjectDTO } from '../types';
-import { ABOVE_STRETCHED_CLASS, HEADER_SCRIM_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
+import { ABOVE_STRETCHED_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
 import { useDetailSelection, type DetailRequest, type DetailReturn } from '../../../shared/navigation/detailNavigation';
 import { SubjectDetailView } from './SubjectDetailView';
 import { ScheduleSlotForm } from '../../schedule/components/ScheduleSlotForm';
@@ -116,6 +116,17 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
     [activeSubjects]
   );
   const totalSlotsCount = slots.length;
+  // Resumen de la cabecera: «5 en curso · 16 créditos · 8 clases por semana»
+  const subjectsSummary =
+    activeSubjects.length === 0
+      ? 'Inscribe las materias de este semestre: ordenan tu horario, tus apuntes y tus docentes.'
+      : [
+          `${activeSubjects.length} en curso`,
+          totalCredits > 0 ? `${totalCredits} ${totalCredits === 1 ? 'crédito' : 'créditos'}` : '',
+          totalSlotsCount > 0 ? `${totalSlotsCount} ${totalSlotsCount === 1 ? 'clase' : 'clases'} por semana` : '',
+        ]
+          .filter(Boolean)
+          .join(' · ');
 
   const handleOpenCreate = useCallback(() => {
     setEditingSubject(undefined);
@@ -350,114 +361,38 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
 
   return (
     <div className="glass-legible space-y-3 sm:space-y-3.5">
-      {/* 1. ENCABEZADO DEL APARTADO (Compacto) */}
-      <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${HEADER_SCRIM_CLASS}`}>
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-lg sm:text-2xl font-black text-[var(--color-md-on-surface)] tracking-tight">
-              Materias
-            </h2>
-            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]">
-              {activeSubjects.length}
-            </span>
-          </div>
-          <p className="text-11px sm:text-xs text-[var(--color-md-on-surface-variant)] font-medium mt-0.5">
-            Catálogo curricular que estructura tus horarios, apuntes y docentes.
-          </p>
-        </div>
-        <div
-          className={`flex shrink-0 flex-wrap items-center gap-2 origin-right transition-all duration-200 scale-100 opacity-100 scrolled:sm:scale-75 scrolled:sm:opacity-0 scrolled:sm:pointer-events-none`}
-        >
-          <input {...agclassPicker.inputProps} />
-          {/* Intercambio: importar una materia y compartir el plan completo, ambos tonales */}
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={<Import className="w-4 h-4 stroke-[2.3]" />}
-            onClick={agclassPicker.open}
-            className="active:scale-95 whitespace-nowrap"
-          >
-            Importar materia
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            icon={<Share2 className="w-4 h-4 stroke-[2.3]" />}
-            onClick={() => void handleSharePlan()}
-            aria-label="Compartir el plan de materias"
-            className="!border !border-[var(--color-md-outline)] active:scale-95 whitespace-nowrap"
-          >
-            Compartir plan
-          </Button>
-          {/* En móvil se inscribe con el botón flotante */}
-          <div className="hidden sm:block">
-            <Button
-              variant="success"
-              size="sm"
-              icon={<BookPlus className="w-4 h-4 stroke-[2.4]" />}
-              onClick={handleOpenCreate}
-              style={{ backgroundColor: AREA_COLOR.subjects, color: '#ffffff' }}
-              className="h-9 px-4 text-xs font-bold shadow-xs hover:brightness-110 hover:scale-[1.02] whitespace-nowrap"
-            >
-              Nueva materia
-            </Button>
-          </div>
-        </div>
-      </div>
+      {/* 1. CABECERA COMÚN (ADR 020). Las cifras van en la línea de ayuda: antes ocupaban una fila de
+          tres tarjetas y el número de materias se repetía cuatro veces (carga cognitiva) */}
+      <input {...agclassPicker.inputProps} />
+      <SectionHeader
+        title="Materias"
+        subtitle={subjectsSummary}
+        secondaryOnPhone
+        secondary={
+          // Compartir el plan e importar una materia, en un solo menú como «Compartir» de Horario
+          <M3KebabMenu
+            ariaLabel="Compartir o importar materias"
+            label="Compartir"
+            icon={<Share2 />}
+            triggerClassName={SECTION_SECONDARY_BUTTON}
+            items={[
+              { id: 'share-plan', label: 'Compartir el plan de materias', icon: <Share2 className="h-4 w-4" />, onClick: () => void handleSharePlan() },
+              { id: 'import-subject', label: 'Importar una materia', icon: <Import className="h-4 w-4" />, onClick: agclassPicker.open },
+            ]}
+          />
+        }
+        primary={{ label: 'Nueva materia', icon: <BookPlus aria-hidden="true" />, onClick: handleOpenCreate, color: AREA_COLOR.subjects }}
+      />
 
-      {/* 2. RESUMEN MÉTRICO y, debajo, el selector en curso/historial: va pegado al catálogo que
-          filtra (ley de proximidad) y no en la fila de las cifras, donde parecía una cifra más */}
-      <div className="flex flex-col gap-3 sm:gap-3.5">
-      <div className="grid grid-cols-3 gap-2 sm:gap-2.5 lg:max-w-3xl">
-        {/* Métricas: en el teléfono, ícono arriba y número con su etiqueta completa debajo */}
-        <div className="md-card p-2 sm:p-2.5 rounded-2xl bg-[var(--md-card-surface)] border border-[var(--color-md-outline-variant)] shadow-2xs flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-3 text-large:flex-col text-large:items-start">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-            <BookOpen className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-base sm:text-lg font-black text-[var(--color-md-on-surface)] leading-tight">
-              {activeSubjects.length}
-            </div>
-            <div className="text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">
-              Materias
-            </div>
-          </div>
-        </div>
-        <div className="md-card p-2 sm:p-2.5 rounded-2xl bg-[var(--md-card-surface)] border border-[var(--color-md-outline-variant)] shadow-2xs flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-3 text-large:flex-col text-large:items-start">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-            <Award className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-base sm:text-lg font-black text-[var(--color-md-on-surface)] leading-tight">
-              {totalCredits}
-            </div>
-            <div className="text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">
-              Créditos
-            </div>
-          </div>
-        </div>
-        <div className="md-card p-2 sm:p-2.5 rounded-2xl bg-[var(--md-card-surface)] border border-[var(--color-md-outline-variant)] shadow-2xs flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-3 text-large:flex-col text-large:items-start">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-            <Clock className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-base sm:text-lg font-black text-[var(--color-md-on-surface)] leading-tight">
-              {totalSlotsCount}
-            </div>
-            <div className="text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">
-              Bloques
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Pestañas: materias en curso / historial de semestres anteriores */}
-      {subjects.length > 0 && (
+      {/* 2. En curso | Historial, pegado al catálogo que filtra. Solo cuando hay historial
+          (divulgación progresiva): con «Historial (0)» era un control que no hacía nada */}
+      {(archivedSubjects.length > 0 || catalogTab === 'archived') && (
         <SegmentedControl
           value={catalogTab}
           onChange={setCatalogTab}
           ariaLabel="Mostrar materias"
           className="md:max-w-md"
+          tone="tonal"
           options={[
             {
               value: 'active',
@@ -474,7 +409,6 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
           ]}
         />
       )}
-      </div>
 
       {/* 3. CATÁLOGO DE ASIGNATURAS */}
       {subjects.length > 0 && visibleSubjects.length === 0 ? (
@@ -496,6 +430,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
               size="sm"
               icon={<Plus className="w-4 h-4 stroke-[2.5]" />}
               onClick={handleOpenCreate}
+              style={{ backgroundColor: AREA_COLOR.subjects, color: '#ffffff' }}
               className="shadow-xs mt-3"
             >
               Nueva materia
@@ -518,6 +453,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
             size="sm"
             icon={<Plus className="w-4 h-4 stroke-[2.5]" />}
             onClick={handleOpenCreate}
+            style={{ backgroundColor: AREA_COLOR.subjects, color: '#ffffff' }}
             className="shadow-xs"
           >
             Agregar mi primera materia
@@ -671,10 +607,16 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
 
                 {/* Nivel 4 · Pie anclado abajo: métricas de solo lectura + acción en la zona del pulgar */}
                 <div className="mt-auto pt-2 border-t border-[var(--color-md-outline-variant)] flex items-center justify-between gap-1.5 text-xs">
-                  {/* Contadores con su nombre: «2 bloques · 0 archivos · 1 apunte» */}
+                  {/* Contadores con su nombre, solo los que tienen algo: «2 clases · 1 apunte» (sin «0 archivos»).
+                      «Clase», como en la cabecera y el glosario de la app */}
                   <p className="min-w-0 text-11px font-medium leading-snug text-[var(--color-md-on-surface-variant)]">
-                    {classCount} {classCount === 1 ? 'bloque' : 'bloques'} · {docCount} {docCount === 1 ? 'archivo' : 'archivos'} ·{' '}
-                    {noteCount} {noteCount === 1 ? 'apunte' : 'apuntes'}
+                    {[
+                      classCount > 0 ? `${classCount} ${classCount === 1 ? 'clase' : 'clases'}` : 'Sin clases',
+                      docCount > 0 ? `${docCount} ${docCount === 1 ? 'archivo' : 'archivos'}` : '',
+                      noteCount > 0 ? `${noteCount} ${noteCount === 1 ? 'apunte' : 'apuntes'}` : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </p>
 
                   {onNavigateToNotes ? (

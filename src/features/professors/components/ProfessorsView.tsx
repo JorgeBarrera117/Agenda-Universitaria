@@ -11,7 +11,6 @@ import {
   Users,
   UserPlus,
   CalendarCheck,
-  ChevronRight,
   Share2,
 } from 'lucide-react';
 import { useProfessors } from '../hooks/useProfessors';
@@ -22,12 +21,12 @@ import { ErrorBoundary } from '../../../shared/components/ErrorBoundary';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
+import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { Button, Card } from '../../../shared/components/atoms';
 import type { Professor, CreateProfessorDTO } from '../types';
 import {
   ABOVE_STRETCHED_CLASS,
-  HEADER_SCRIM_CLASS,
   LIST_HEADER_CLASS,
   STRETCHED_CARD_BUTTON_CLASS,
 } from '../../../shared/styles/surfaces';
@@ -299,73 +298,27 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
   return (
     <div className="glass-legible space-y-3.5 w-full">
       <ContextualToast message={toast?.text ?? null} bottomOffset="nav" onClose={() => setToast(null)} />
-      {/* 1. Encabezado del Apartado (Jerarquía Nivel 1 Compacta) */}
-      <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${HEADER_SCRIM_CLASS}`}>
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-lg sm:text-xl font-black text-[var(--color-md-on-surface)] tracking-tight">
-              Docentes
-            </h2>
-            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]">
-              {professors.length}
-            </span>
-          </div>
-          <p className="text-xs text-[var(--color-md-on-surface-variant)] font-medium mt-0.5">
-            Contactos, cubículos y horarios de asesoría.
-          </p>
-        </div>
-        <div
-          className={`flex shrink-0 flex-wrap items-center gap-2 origin-right transition-all duration-200 scale-100 opacity-100 scrolled:sm:scale-75 scrolled:sm:opacity-0 scrolled:sm:pointer-events-none`}
-        >
-          <input {...agcontactPicker.inputProps} />
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={<Import className="w-4 h-4 stroke-[2.3]" />}
-            onClick={agcontactPicker.open}
-            className="active:scale-95 whitespace-nowrap"
-          >
-            Importar docente
-          </Button>
-          {/* En móvil se registra con el botón flotante */}
-          <div className="hidden sm:block">
-            <Button
-              variant="primary"
-              size="sm"
-              icon={<UserPlus className="w-4 h-4 stroke-[2.3]" />}
-              onClick={handleOpenCreate}
-              style={{ backgroundColor: AREA_COLOR.professors, color: '#ffffff' }}
-              className="shadow-sm hover:shadow hover:brightness-110 active:scale-95 whitespace-nowrap"
-            >
-              Nuevo docente
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Banner Interactivo de Asesorías y Cubículos (Compactado) */}
-      <div className="md-card bg-[var(--md-card-surface)] border border-[var(--color-md-outline-variant)]/40 rounded-2xl overflow-hidden shadow-2xs lg:max-w-3xl">
-        <button
-          type="button"
-          onClick={() => setIsAdvisoriesModalOpen(true)}
-          className="w-full flex items-center justify-between p-2.5 sm:p-3 hover:bg-[var(--color-md-surface-container-high)]/40 transition-colors text-left cursor-pointer group"
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-[#D7E8CD] dark:bg-[#234E27] text-[#0E2010] dark:text-[#D7E8CD] flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform shrink-0">
-              <CalendarCheck className="w-4 h-4 stroke-[2.2]" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-xs sm:text-sm font-bold text-[var(--color-md-on-surface)] block group-hover:text-[#386A20] dark:group-hover:text-[#B1F194] transition-colors truncate">
-                Consultar asesorías y cubículos
-              </span>
-              <span className="text-11px text-[var(--color-md-on-surface-variant)] block mt-0.5 truncate">
-                Directorio rápido de horarios de atención y oficinas
-              </span>
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 text-[var(--color-md-outline)] group-hover:text-[#386A20] dark:group-hover:text-[#B1F194] transition-colors shrink-0 ml-2" />
-        </button>
-      </div>
+      {/* 1. CABECERA COMÚN (ADR 020). «Asesorías» deja de ser una fila propia y pasa a acción
+          secundaria: lo primero bajo la cabecera es buscar y la lista (Pareto) */}
+      <input {...agcontactPicker.inputProps} />
+      <SectionHeader
+        title="Docentes"
+        subtitle="Contactos, cubículos y horarios de asesoría."
+        secondaryOnPhone
+        secondary={
+          <>
+            <button type="button" onClick={() => setIsAdvisoriesModalOpen(true)} className={SECTION_SECONDARY_BUTTON}>
+              <CalendarCheck aria-hidden="true" />
+              Asesorías
+            </button>
+            <button type="button" onClick={agcontactPicker.open} className={SECTION_SECONDARY_BUTTON} aria-label="Importar un docente">
+              <Import aria-hidden="true" />
+              Importar
+            </button>
+          </>
+        }
+        primary={{ label: 'Nuevo docente', icon: <UserPlus aria-hidden="true" />, onClick: handleOpenCreate, color: AREA_COLOR.professors }}
+      />
 
       {/* 3. Barra de Búsqueda: se queda fija bajo el Navbar al hacer scroll */}
       <StickyToolbar className="lg:max-w-3xl">
@@ -544,11 +497,8 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setContactProf(prof)}
-                      className={`relative z-10 inline-flex items-center gap-1.5 h-10 px-4 shrink-0 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-150 ease-out active:scale-[0.98] ${
-                        hasEmail
-                          ? 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] hover:bg-[var(--color-md-surface-container-high)]'
-                          : 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] hover:bg-[var(--color-md-primary-hover)] shadow-xs'
-                      }`}
+                      // Contacto y Correo tienen el mismo peso: el mismo botón tonal (ley de similitud)
+                      className="relative z-10 inline-flex items-center gap-1.5 h-10 px-4 shrink-0 rounded-full text-xs font-bold whitespace-nowrap bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] hover:brightness-[0.97] transition-all duration-150 ease-out active:scale-[0.98]"
                       aria-label={`Contactar a ${prof.name}: llamar, WhatsApp, Telegram o guardar`}
                     >
                       <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -558,7 +508,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                   {hasEmail && (
                     <a
                       href={`mailto:${prof.email?.trim()}`}
-                      className="relative z-10 inline-flex items-center gap-1.5 h-10 px-4 shrink-0 rounded-full text-xs font-bold whitespace-nowrap bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] hover:bg-[var(--color-md-primary-hover)] shadow-xs transition-all duration-150 ease-out active:scale-[0.98]"
+                      className="relative z-10 inline-flex items-center gap-1.5 h-10 px-4 shrink-0 rounded-full text-xs font-bold whitespace-nowrap bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] hover:brightness-[0.97] transition-all duration-150 ease-out active:scale-[0.98]"
                       aria-label={`Enviar correo a ${prof.name}`}
                     >
                       <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
