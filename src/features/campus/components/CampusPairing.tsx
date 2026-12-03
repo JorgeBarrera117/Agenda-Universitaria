@@ -52,7 +52,7 @@ export const CampusPairing: React.FC<CampusPairingProps> = ({ courses, subjects,
 
   return (
     <div className="space-y-4">
-      {onIdentify && <CampusIdentify link={link} onIdentify={onIdentify} />}
+      {onIdentify && <CampusIdentify link={link} onIdentify={onIdentify} onCorrect={onMatch} />}
 
       {courses.length > 0 && (
         <ul className="space-y-3" aria-label="Cursos del campus">

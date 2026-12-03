@@ -2,7 +2,7 @@ import React, { useId, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { Button } from '../../../shared/components/atoms';
 import { formInputClass } from '../../../shared/components/form/formStyles';
-import type { CampusIdentifyResult } from '../hooks/useCampus';
+import type { CampusConflict, CampusIdentifyResult } from '../hooks/useCampus';
 import { campusAddressOfLink, normalizeCampusAddress } from '../services/campusLogin';
 
 export interface CampusIdentifyProps {
@@ -10,6 +10,8 @@ export interface CampusIdentifyProps {
   link?: string;
   /** null = el estudiante cerró la ventana. */
   onIdentify: (address: string) => Promise<CampusIdentifyResult | null>;
+  /** Corrige los cursos con otro nombre en el campus (y mueve lo ya importado). */
+  onCorrect: (choices: ReadonlyMap<string, string>) => void;
 }
 
 const count = (n: number, one: string, many: string) => (n > 0 ? `${n} ${n === 1 ? one : many}` : '');
@@ -18,7 +20,7 @@ function describe({ matched, already, different, missing, history, statements }:
   const summary = [
     count(matched, 'materia emparejada', 'materias emparejadas'),
     count(already, 'ya estaba bien', 'ya estaban bien'),
-    count(different, 'curso no coincide con lo que elegiste: revísalo en la lista', 'cursos no coinciden con lo que elegiste: revísalos en la lista'),
+    count(different, 'curso tiene otro nombre en el campus', 'cursos tienen otro nombre en el campus'),
   ].filter(Boolean);
   if (missing.length) summary.push(`sin emparejar: ${missing.join(', ')}`);
   if (history) summary.push(`${history} ${history === 1 ? 'actividad del semestre agregada' : 'actividades del semestre agregadas'} a tu agenda`);
@@ -27,11 +29,12 @@ function describe({ matched, already, different, missing, history, statements }:
 }
 
 /** «Identificar mis materias»: el campus dice el nombre de cada curso, también de los que no tienen actividades. */
-export const CampusIdentify: React.FC<CampusIdentifyProps> = ({ link, onIdentify }) => {
+export const CampusIdentify: React.FC<CampusIdentifyProps> = ({ link, onIdentify, onCorrect }) => {
   const known = campusAddressOfLink(link);
   const [address, setAddress] = useState('');
   const [isBusy, setIsBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const [conflicts, setConflicts] = useState<CampusConflict[]>([]);
   const inputId = useId();
 
   const identify = async () => {
@@ -41,10 +44,14 @@ export const CampusIdentify: React.FC<CampusIdentifyProps> = ({ link, onIdentify
       return;
     }
     setMessage(null);
+    setConflicts([]);
     setIsBusy(true);
     try {
       const result = await onIdentify(target);
-      if (result) setMessage({ text: describe(result), isError: false });
+      if (result) {
+        setMessage({ text: describe(result), isError: false });
+        setConflicts(result.conflicts);
+      }
     } catch (cause) {
       setMessage({ text: cause instanceof Error ? cause.message : 'No se pudieron leer tus cursos.', isError: true });
     } finally {
@@ -90,6 +97,35 @@ export const CampusIdentify: React.FC<CampusIdentifyProps> = ({ link, onIdentify
         <p role={message.isError ? 'alert' : 'status'} className="text-xs font-medium">
           {message.text}
         </p>
+      )}
+      {/* El nombre del campus es seguro: si no coincide con lo elegido, casi siempre es un error */}
+      {conflicts.length > 0 && (
+        <div role="alert" className="space-y-2 rounded-xl bg-[var(--color-md-surface)] p-3 text-[var(--color-md-on-surface)]">
+          <p className="text-sm font-bold">{conflicts.length === 1 ? 'Un curso está en otra materia' : 'Algunos cursos están en otra materia'}</p>
+          <ul className="space-y-1 text-xs">
+            {conflicts.map((conflict) => (
+              <li key={conflict.code}>
+                En el campus se llama <span className="font-bold">{conflict.campusName}</span>, pero está en «{conflict.currentName}».
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-[var(--color-md-on-surface-variant)]">Al corregirlo, sus actividades pasan a la materia correcta.</p>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="ghost" size="sm" onClick={() => setConflicts([])}>
+              Dejarlo así
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                onCorrect(new Map(conflicts.map((conflict) => [conflict.code, conflict.subjectId])));
+                setConflicts([]);
+              }}
+            >
+              {conflicts.length === 1 ? `Pasar a ${conflicts[0].subjectName}` : 'Corregir todos'}
+            </Button>
+          </div>
+        </div>
       )}
     </div>
   );

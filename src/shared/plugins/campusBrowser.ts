@@ -5,20 +5,23 @@ import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
  * (CampusBrowserPlugin.java). Usa un WebView propio, sin acceso a la agenda.
  */
 export type CampusBrowserEvent =
-  /** Terminó de cargar una página (la dirección real). */
-  | { type: 'loaded'; url: string }
+  /** Terminó la lectura: `value` es lo que dejó la página (JSON, contenido ajeno). */
+  | { type: 'result'; value?: string }
   /** La primera página no se pudo abrir (sin internet o dirección mal escrita). */
   | { type: 'failed' }
   /** El estudiante la cerró. */
   | { type: 'closed' };
 
 export interface CampusBrowserPlugin {
-  open(options: { url: string }): Promise<void>;
+  /**
+   * Abre `url`. En cada página que cargue dentro de `base`, ejecuta `script` y espera, sin depender
+   * de esta ventana (que Android duerme), a que la página deje su resultado; mientras lee, la tapa
+   * con `busyText`.
+   */
+  open(options: { url: string; base: string; script: string; busyText: string }): Promise<void>;
   /** Ejecuta JavaScript en la página; `value` es el resultado en JSON (como evaluateJavascript). */
   evaluate(options: { script: string }): Promise<{ value: string | null }>;
-  /** Tapa la página con un aviso mientras la agenda lee (null = la muestra otra vez). */
-  setBusy(options: { text: string | null }): Promise<void>;
-  /** Cierra la pantalla y borra las cookies y datos del campus de ese WebView. */
+  /** Cierra la pantalla (tras un momento) y borra las cookies y datos del campus de ese WebView. */
   close(options: { url: string }): Promise<void>;
   addListener(eventName: 'campusBrowser', listener: (event: CampusBrowserEvent) => void): Promise<PluginListenerHandle>;
 }

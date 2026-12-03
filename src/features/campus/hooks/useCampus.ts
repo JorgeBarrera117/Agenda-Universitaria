@@ -43,12 +43,23 @@ export interface CampusPreview {
   hasNewCourses: boolean;
 }
 
+/** Curso cuyo nombre en el campus no es el de la materia que tiene elegida. */
+export interface CampusConflict {
+  code: string;
+  campusName: string;
+  currentName: string;
+  subjectId: string;
+  subjectName: string;
+}
+
 /** Resultado de «Identificar mis materias». */
 export interface CampusIdentifyResult {
   matched: number;
   already: number;
   /** Cursos cuyo nombre en el campus no es el de la materia que eligió el estudiante (no se cambian). */
   different: number;
+  /** Esos cursos: el nombre en el campus, la materia elegida y la que corresponde por nombre. */
+  conflicts: CampusConflict[];
   /** Materias en curso sin un curso que se llame igual. */
   missing: string[];
   /** Actividades del semestre que se agregaron a la agenda. */
@@ -153,13 +164,22 @@ export function useCampus() {
     const relevant = enrolled.filter((course) => matches.has(course.code) || calendarCodes.has(course.code) || stored.has(course.code) || isCurrentCourse(course, now));
     await campusRepository.saveCourseNames(new Map(relevant.map((course) => [course.code, course.name])));
 
-    const result: CampusIdentifyResult = { matched: 0, already: 0, different: 0, missing: [], history: 0, statements: 0 };
+    const result: CampusIdentifyResult = { matched: 0, already: 0, different: 0, conflicts: [], missing: [], history: 0, statements: 0 };
     for (const [code, subjectId] of matches) {
       const course = stored.get(code);
       const hasSubject = subjects.some((subject) => subject.id === course?.subjectId);
       if (course?.subjectId === subjectId) result.already += 1;
       // Lo elegido a mano manda: la tarjeta del curso ofrece corregirlo
-      else if (hasSubject || course?.ignored) result.different += 1;
+      else if (hasSubject || course?.ignored) {
+        result.different += 1;
+        result.conflicts.push({
+          code,
+          campusName: enrolled.find((item) => item.code === code)?.name ?? code,
+          currentName: course?.ignored ? 'Ignorado' : (subjects.find((subject) => subject.id === course?.subjectId)?.name ?? ''),
+          subjectId,
+          subjectName: subjects.find((subject) => subject.id === subjectId)?.name ?? '',
+        });
+      }
       else {
         await campusRepository.setCourse(code, subjectId, true, toDateKey(new Date()));
         result.matched += 1;

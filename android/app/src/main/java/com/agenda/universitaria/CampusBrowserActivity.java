@@ -7,6 +7,8 @@ import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -26,6 +28,8 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import java.lang.ref.WeakReference;
+import org.json.JSONObject;
+import org.json.JSONTokener;
 
 /**
  * Pantalla con la página del campus (ver CampusBrowserPlugin). Su WebView no tiene acceso a la
@@ -45,6 +49,18 @@ public class CampusBrowserActivity extends Activity {
     /** La página principal falló: su página de error no cuenta como cargada. */
     private boolean mainFrameFailed = false;
 
+    /** Lectura: se ejecuta en cada página del campus y se consulta su estado (ver campusPageScripts.cjs). */
+    private static final long POLL_MS = 700;
+    private static final long MAX_READ_MS = 6 * 60 * 1000;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private String base;
+    private String readerScript;
+    private String busyMessage;
+    /** Cambia con cada página: una consulta de la página anterior ya no sirve. */
+    private int pageToken = 0;
+    private long readingSince = 0;
+    private boolean resultSent = false;
+
     static CampusBrowserActivity current() {
         CampusBrowserActivity screen = active.get();
         return screen != null && !screen.isFinishing() && !screen.isDestroyed() ? screen : null;
@@ -60,7 +76,10 @@ public class CampusBrowserActivity extends Activity {
         super.onCreate(savedInstanceState);
         active = new WeakReference<>(this);
         String url = getIntent().getStringExtra(EXTRA_URL);
-        if (url == null || !url.startsWith("https://")) {
+        base = CampusBrowserPlugin.pendingBase;
+        readerScript = CampusBrowserPlugin.pendingScript;
+        busyMessage = CampusBrowserPlugin.pendingBusyText;
+        if (url == null || !url.startsWith("https://") || base == null || readerScript == null) {
             finish();
             return;
         }
@@ -117,6 +136,7 @@ public class CampusBrowserActivity extends Activity {
             @Override
             public void onPageStarted(WebView view, String pageUrl, android.graphics.Bitmap favicon) {
                 mainFrameFailed = false;
+                pageToken++;
             }
 
             @Override
@@ -124,7 +144,7 @@ public class CampusBrowserActivity extends Activity {
                 if (mainFrameFailed || pageUrl == null || !pageUrl.startsWith("https://")) return;
                 hasLoaded = true;
                 hostView.setText(Uri.parse(pageUrl).getHost());
-                CampusBrowserPlugin.emit("loaded", pageUrl);
+                if (!resultSent && (pageUrl.equals(base) || pageUrl.startsWith(base + "/"))) startReader();
             }
 
             @Override
@@ -168,6 +188,52 @@ public class CampusBrowserActivity extends Activity {
         webView.loadUrl(url);
     }
 
+    /** Empieza (o retoma) la lectura en la página actual y consulta su estado hasta que termine. */
+    private void startReader() {
+        final int token = pageToken;
+        webView.evaluateJavascript(readerScript, ignored -> handler.postDelayed(() -> poll(token), POLL_MS));
+    }
+
+    private void poll(int token) {
+        if (webView == null || resultSent || token != pageToken) return;
+        webView.evaluateJavascript("JSON.stringify(window.__agendaAll||null)", value -> {
+            if (webView == null || resultSent || token != pageToken) return;
+            String state = "";
+            String result = null;
+            try {
+                // evaluateJavascript devuelve JSON: aquí, un texto que a su vez es JSON
+                Object outer = value == null ? null : new JSONTokener(value).nextValue();
+                if (outer instanceof String) {
+                    JSONObject current = new JSONObject((String) outer);
+                    state = current.optString("state");
+                    result = current.isNull("value") ? null : current.optString("value");
+                }
+            } catch (Exception ignored) {
+                state = "";
+            }
+            if ("done".equals(state)) {
+                resultSent = true;
+                CampusBrowserPlugin.emit("result", result);
+                return;
+            }
+            if ("waiting".equals(state)) {
+                // Todavía sin sesión: se espera a la siguiente página
+                setBusy(null);
+                return;
+            }
+            if ("reading".equals(state)) {
+                if (readingSince == 0) readingSince = System.currentTimeMillis();
+                setBusy(busyMessage);
+                if (System.currentTimeMillis() - readingSince > MAX_READ_MS) {
+                    resultSent = true;
+                    CampusBrowserPlugin.emit("result", "{\"status\":\"timeout\"}");
+                    return;
+                }
+            }
+            handler.postDelayed(() -> poll(token), POLL_MS);
+        });
+    }
+
     void evaluate(String script, ValueCallback<String> callback) {
         runOnUiThread(() -> {
             if (webView == null) {
@@ -190,8 +256,11 @@ public class CampusBrowserActivity extends Activity {
     void closeAndClean(String campusUrl) {
         runOnUiThread(() -> {
             closedByApp = true;
-            clearCampusData(campusUrl);
-            finish();
+            // Un momento para que termine la salida del campus que la app acaba de pedir
+            handler.postDelayed(() -> {
+                clearCampusData(campusUrl);
+                finish();
+            }, 2000);
         });
     }
 
@@ -231,6 +300,7 @@ public class CampusBrowserActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
         if (!closedByApp) {
             // Cerrada por el estudiante: también se borra lo del campus
             String url = getIntent().getStringExtra(EXTRA_URL);

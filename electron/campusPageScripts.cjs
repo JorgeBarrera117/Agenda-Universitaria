@@ -175,4 +175,57 @@ async function logoutInPage(base) {
   }).catch(() => undefined);
 }
 
-module.exports = { readCoursesInPage, readMonthsInPage, readEventsByIdInPage, readActivityPagesInPage, logoutInPage };
+/**
+ * Android: hace toda la lectura dentro de la página del campus, porque mientras está abierta la
+ * pantalla del campus Android duerme la ventana de la agenda. Usa las funciones de arriba (van en
+ * el mismo texto) y deja el estado en window.__agendaAll, que la pantalla nativa consulta. Si ya
+ * está leyendo o terminó, no empieza otra vez.
+ */
+function readEverythingInPage(base, eventIds, nowSeconds) {
+  const current = window.__agendaAll;
+  if (current && (current.state === 'reading' || current.state === 'done')) return current.state;
+  const set = (state, value) => {
+    window.__agendaAll = { state, value: value === undefined ? null : JSON.stringify(value) };
+  };
+  set('starting');
+  (async () => {
+    const first = await readCoursesInPage(base);
+    if (first.status !== 'ok') {
+      // Fuera de «Mis cursos» puede faltar un paso (aceptar políticas, cambiar la clave): se espera la siguiente página
+      const onMyPage = /\/my\/(index\.php|courses\.php)?$/.test(location.pathname);
+      set(first.status === 'failed' && onMyPage ? 'done' : 'waiting', { status: first.status === 'failed' ? 'unsupported' : first.status });
+      return;
+    }
+    set('reading');
+    // Meses del semestre: desde el curso en marcha más antiguo (como mucho 6 meses atrás) hasta el próximo
+    const now = new Date(nowSeconds * 1000);
+    const starts = (first.courses || [])
+      .map((c) => [Number(c.startdate) || 0, Number(c.enddate) || 0])
+      .filter(([start, end]) => start && start <= nowSeconds && (!end || end >= nowSeconds))
+      .map(([start]) => start);
+    const earliest = new Date(now.getFullYear(), now.getMonth() - 6, 1);
+    let cursor = starts.length ? new Date(Math.min(...starts) * 1000) : new Date(now.getFullYear(), now.getMonth() - 4, 1);
+    if (cursor < earliest) cursor = earliest;
+    const months = [];
+    for (let d = new Date(cursor.getFullYear(), cursor.getMonth(), 1); d <= new Date(now.getFullYear(), now.getMonth() + 1, 1); d.setMonth(d.getMonth() + 1)) {
+      months.push([d.getFullYear(), d.getMonth() + 1]);
+    }
+    const monthly = await readMonthsInPage(base, months);
+    const known = new Set((monthly.events || []).map((event) => event.id));
+    const missing = eventIds.filter((id) => !known.has(id));
+    const byId = missing.length ? await readEventsByIdInPage(base, missing) : [];
+    const since = nowSeconds - 150 * 86400;
+    const urls = [
+      ...new Set(
+        [...(monthly.events || []), ...byId]
+          .filter((event) => typeof event.url === 'string' && event.timestart >= since && /\/mod\/[a-z0-9_]+\/view\.php\?id=\d+$/.test(event.url))
+          .map((event) => event.url)
+      ),
+    ].slice(0, 120);
+    const pages = urls.length ? await readActivityPagesInPage(urls) : [];
+    set('done', { status: 'ok', courses: first.courses, wwwroot: monthly.wwwroot, events: [...(monthly.events || []), ...byId], pages });
+  })().catch(() => set('done', { status: 'failed', url: location.href }));
+  return 'started';
+}
+
+module.exports = { readCoursesInPage, readMonthsInPage, readEventsByIdInPage, readActivityPagesInPage, logoutInPage, readEverythingInPage };
