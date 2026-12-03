@@ -94,6 +94,17 @@ El evento de la agenda usa un **id determinista** derivado del `UID`. Así, sinc
 - Se puede corregir en la bandeja, en la ficha de la materia y en la de la actividad («¿asociar siempre este curso?»). Al cambiar una asociación se pregunta si mover lo ya importado.
 - Lo que no es de un curso queda como «Personal».
 
+### 3.1 «Identificar mis materias» con la sesión del campus (opcional)
+El estudiante no debería buscar códigos. La app abre **la página del campus en una ventana aparte**, él inicia sesión ahí y la app pide sus cursos con el mismo servicio que usa «Mis cursos» (`core_course_get_enrolled_courses_by_timeline_classification`; si falla, `core_course_get_recent_courses`). Da **nombre y código de todos los cursos**, también de los que no tienen actividades.
+
+- **Emparejamiento:** solo si el nombre es el mismo (sin tildes; se admite un código o paralelo detrás). Con varios cursos iguales gana el que está en el calendario, luego el que está en curso y luego el más reciente; con empate, decide el estudiante.
+- **Lo elegido a mano no se cambia:** la tarjeta muestra «En el campus: …» y ofrece «Usar …». El nombre se guarda en `campusCourses.name` (sin cambio de esquema) y mejora las sugerencias siguientes.
+- **Windows** (`electron/campusLogin.cjs`): sesión solo en memoria, sin preload, sin permisos ni descargas, solo `https://`, y el sitio real siempre en el título. Al terminar cierra esa sesión en el campus y borra sus datos. Lo leído se valida en el proceso principal.
+- **La contraseña** se escribe en la página del campus; el código no la lee ni la guarda.
+- **La dirección** sale del enlace guardado o la escribe el estudiante. Nunca del `.ics`: un archivo falso podría llevar a una página que imite al campus.
+- **Límites:** algunos campus bloquean el servicio o el inicio de sesión dentro de apps (p. ej. con Google). Entonces quedan las demás ayudas.
+- **Android:** pendiente de comprobar antes en Windows con un campus real. En la web no es posible.
+
 ### 4. Cómo se conecta: el estudiante elige
 Al conectar, la app ofrece dos opciones y explica la diferencia:
 
@@ -139,12 +150,12 @@ Cada fase se termina, se prueba con un perfil temporal y se sube antes de empeza
 - **Servidor propio con notificaciones push:** coste, y habría que guardar secretos de los estudiantes.
 - **Solo un filtro «Del campus»:** más simple, pero sin bandeja de novedades.
 - **Asociar solo por código o nombre:** un campus real no manda ninguno de los dos, y un código de horario puede repetirse.
-- **Iniciar sesión en el campus para leer los nombres:** obligaría a guardar la contraseña del estudiante.
+- **Guardar usuario y contraseña, o un token del servicio móvil de Moodle:** serían secretos con acceso a toda la cuenta. Por eso la sesión se usa una vez y se cierra (§3.1).
 - **Solo enlace o solo archivo:** el enlace obliga a guardar un secreto; el archivo no se actualiza solo. Elige el estudiante.
 - **Campos nuevos en `AgendaEvent`:** se perderían al restaurar copias con versiones anteriores.
 
 ## Pruebas
-`npm run test:campus` (lector, agrupación y sugerencias, con datos inventados). La fase 1 se probó en Windows con un perfil temporal, un campus falso por https y un `.ics` real, y en la web. **Falta probarla en un teléfono.**
+`npm run test:campus` (lector, agrupación y sugerencias, con datos inventados). La fase 1 se probó en Windows con un perfil temporal, un campus falso por https y un `.ics` real, y en la web. El autor conectó su enlace en un teléfono (1.7.11.14.2). «Identificar mis materias» se probó solo con un Moodle falso: **falta un campus real.**
 
 ## Por confirmar
 - Cómo llegan los cursos y los prefijos en otras universidades y en un campus en inglés.

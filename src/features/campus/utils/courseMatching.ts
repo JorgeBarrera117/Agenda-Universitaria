@@ -8,10 +8,19 @@ export interface CourseSuggestion {
   subjectId: string;
   /** Por qué se sugiere, para mostrarlo al estudiante. */
   reason: string;
+  /** Lo dice el nombre del curso en el campus: vale más que las demás pistas. */
+  certain?: boolean;
 }
 
 /** Solo letras y números separados por un espacio, con un espacio a cada lado (para buscar palabras enteras). */
 const asWords = (value: string) => ` ${comparableName(value).replace(/[^a-z0-9]+/g, ' ').trim()} `;
+
+/** ¿Es el mismo nombre? También si el campus añade detrás un código o paralelo («CÁLCULO - MAT-1», «Cálculo (G2)»). */
+export function sameCourseName(campusName: string, subjectName: string): boolean {
+  const subject = asWords(subjectName);
+  if (!subject.trim()) return false;
+  return asWords(campusName) === subject || asWords(campusName.split(/\s+[-–—|]\s+|\s*[([:]/)[0]) === subject;
+}
 
 /** Único elemento de la lista, o undefined si hay varios o ninguno. */
 const only = <T>(items: readonly T[]): T | undefined => (items.length === 1 ? items[0] : undefined);
@@ -46,10 +55,14 @@ export function suggestSubject(
   course: string,
   activities: readonly CampusActivity[],
   subjects: readonly Subject[],
-  slots: readonly ScheduleSlot[]
+  slots: readonly ScheduleSlot[],
+  campusName = ''
 ): CourseSuggestion | null {
-  const text = asWords(course);
-  if (!text.trim()) return null;
+  if (!course.trim()) return null;
+  const named = only(subjects.filter((subject) => sameCourseName(campusName, subject.name)));
+  if (named) return { subjectId: named.id, reason: 'Se llama igual en el campus', certain: true };
+
+  const text = asWords(`${campusName} ${course}`);
   const includes = (value: string | undefined) => Boolean(value && asWords(value).trim() && text.includes(asWords(value)));
 
   // Un código de horario puede ser el del paralelo y repetirse en varias materias: solo vale si es único
@@ -68,9 +81,9 @@ export function suggestSubject(
   const bySchedule = only([...inClass]);
   if (bySchedule) return { subjectId: bySchedule, reason: 'Un examen cae en su horario de clase' };
 
-  const words = stems(activities.filter((activity) => activity.course === course).map((activity) => `${activity.title} ${activity.description}`).join(' '));
+  const words = stems([campusName, ...activities.filter((activity) => activity.course === course).map((activity) => `${activity.title} ${activity.description}`)].join(' '));
   const scores = subjects.map((subject) => ({ id: subject.id, score: nameCoverage(subject.name, words) })).filter(({ score }) => score >= MIN_COVERAGE);
   const best = Math.max(...scores.map(({ score }) => score));
   const byText = only(scores.filter(({ score }) => score === best));
-  return byText ? { subjectId: byText.id, reason: 'Sus actividades mencionan la materia' } : null;
+  return byText ? { subjectId: byText.id, reason: 'Su nombre o sus actividades mencionan la materia' } : null;
 }

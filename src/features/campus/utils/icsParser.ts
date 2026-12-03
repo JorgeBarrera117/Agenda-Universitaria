@@ -31,10 +31,18 @@ function unescapeText(value: string): string {
 
 const NAMED_ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
+/** Acentos con nombre: «Oacute» → «Ó», «ntilde» → «ñ». */
+const COMBINING: Record<string, string> = { acute: '\u0301', grave: '\u0300', circ: '\u0302', tilde: '\u0303', uml: '\u0308', cedil: '\u0327' };
+function accentedLetter(entity: string): string | undefined {
+  const mark = COMBINING[entity.slice(1)];
+  const letter = mark && (entity[0] + mark).normalize('NFC');
+  return letter?.length === 1 ? letter : undefined;
+}
+
 /** «--&gt;» → «-->». Una sola pasada: el resultado es texto plano, nunca se interpreta como HTML. */
 export function decodeEntities(value: string): string {
   return value.replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]{2,6});/gi, (match, entity: string) => {
-    if (!entity.startsWith('#')) return NAMED_ENTITIES[entity.toLowerCase()] ?? match;
+    if (!entity.startsWith('#')) return NAMED_ENTITIES[entity.toLowerCase()] ?? accentedLetter(entity) ?? match;
     const code = entity[1].toLowerCase() === 'x' ? parseInt(entity.slice(2), 16) : parseInt(entity.slice(1), 10);
     return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
   });

@@ -9,6 +9,7 @@ import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
 import { mediumDateLabel, toDateKey } from '../../../shared/utils/calendarDates';
 import { useCampus, type CampusPreview } from '../hooks/useCampus';
 import { isCampusLinkSupported, normalizeCampusLink } from '../services/campusDownload';
+import { isCampusLoginSupported } from '../services/campusLogin';
 import { IGNORE_COURSE, type CampusCourseChoice, type CampusSource } from '../types';
 import { CampusPairing } from './CampusPairing';
 import { CampusReviewModal } from './CampusReviewModal';
@@ -24,6 +25,7 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
   const campus = useCampus();
   const { time: formatTime } = useTimeFormatter();
   const linkSupported = isCampusLinkSupported();
+  const loginSupported = isCampusLoginSupported();
   const { connection } = campus;
   const [chosen, setChosen] = useState<CampusSource | null>(null);
   const [link, setLink] = useState('');
@@ -220,6 +222,7 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
               courses={campus.courses}
               subjects={campus.subjects}
               link={connection?.url}
+              onIdentify={loginSupported ? (address) => campus.identify(address, []) : undefined}
               onChoose={choose}
               onMatch={(matches) =>
                 void run(async () => {
@@ -234,9 +237,11 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
       {preview && (
         <CampusReviewModal
           preview={preview}
+          courses={campus.coursesOf(preview)}
           subjects={campus.subjects}
           isSaving={isBusy}
           link={preview.url ?? connection?.url}
+          onIdentify={loginSupported ? (address) => campus.identify(address, preview.events) : undefined}
           onCancel={() => setPreview(null)}
           onConfirm={(choices) => void run(() => save(preview, choices))}
         />

@@ -9,7 +9,8 @@ const assert = (await import('node:assert/strict')).default;
 const { parseIcs, decodeEntities, IcsFormatError } = await import('../src/features/campus/utils/icsParser.ts');
 const { classifyTitle, groupActivities, toCampusEvent, activityEventId } = await import('../src/features/campus/utils/campusActivities.ts');
 const { matchCampusPage } = await import('../src/features/campus/utils/campusPageText.ts');
-const { suggestSubject } = await import('../src/features/campus/utils/courseMatching.ts');
+const { matchEnrolledCourses } = await import('../src/features/campus/utils/enrolledCourses.ts');
+const { suggestSubject, sameCourseName } = await import('../src/features/campus/utils/courseMatching.ts');
 
 const calendar = (...events) => ['BEGIN:VCALENDAR', ...events.flatMap((e) => ['BEGIN:VEVENT', ...e, 'END:VEVENT']), 'END:VCALENDAR', ''].join('\r\n');
 const event = (uid, summary, start, course = 'CUR_01') => [`UID:${uid}@campus.test`, `SUMMARY:${summary}`, 'DESCRIPTION:', `DTSTART:${start}`, `CATEGORIES:${course}`];
@@ -59,6 +60,7 @@ test('rechaza lo que no es un calendario o llegó cortado', () => {
 
 test('convierte entidades en texto, una sola vez', () => {
   assert.equal(decodeEntities('TAREA --&gt; A &amp;lt; &#233; &inventada;'), 'TAREA --> A &lt; é &inventada;');
+  assert.equal(decodeEntities('PROFESI&Oacute;N dise&ntilde;o ping&uuml;ino &xacute;'), 'PROFESIÓN diseño pingüino &xacute;');
 });
 
 test('reconoce el tipo por el título, en español e inglés', () => {
@@ -134,6 +136,30 @@ test('lee la materia de cada actividad en el texto copiado del campus', () => {
   assert.equal(matchCampusPage('texto cualquiera', activities, SUBJECTS).size, 0);
   // Dos materias distintas para el mismo curso: no se empareja
   assert.equal(matchCampusPage(page + '\nVencimiento de Taller 4\nDiseño Web', activities, SUBJECTS).has('C1'), false);
+});
+
+test('reconoce el mismo nombre aunque el campus añada código o paralelo', () => {
+  assert.ok(sameCourseName('CÁLCULO INTEGRAL', 'Calculo  integral'));
+  assert.ok(sameCourseName('CALCULO INTEGRAL - MAT-2', 'Cálculo Integral'));
+  assert.ok(sameCourseName('Cálculo Integral (G2)', 'Cálculo Integral'));
+  assert.ok(!sameCourseName('LABORATORIO DE CÁLCULO INTEGRAL', 'Cálculo Integral'));
+  assert.ok(!sameCourseName('Cálculo Integral', 'Cálculo'));
+  assert.ok(!sameCourseName('', 'Cálculo'));
+});
+
+test('empareja los cursos matriculados: calendario, luego en curso, luego el más reciente', () => {
+  const now = 1000;
+  const enrolled = (code, name, startDate, endDate = 0) => ({ code, name, startDate, endDate });
+  const match = (courses, codes = []) => Object.fromEntries(matchEnrolledCourses(courses, SUBJECTS, new Set(codes), now));
+  assert.deepEqual(match([enrolled('V', 'CALCULO INTEGRAL', 100, 500), enrolled('N', 'CALCULO INTEGRAL', 600), enrolled('W', 'Diseño Web', 10)]), { N: 'a', W: 'c' });
+  assert.deepEqual(match([enrolled('V', 'CALCULO INTEGRAL', 100, 500), enrolled('N', 'CALCULO INTEGRAL', 600)], ['V']), { V: 'a' });
+  assert.deepEqual(match([enrolled('X', 'CALCULO INTEGRAL', 600), enrolled('Y', 'CALCULO INTEGRAL', 600)]), {});
+});
+
+test('el nombre del campus manda sobre las demás pistas', () => {
+  const activities = groupActivities(rowsOf(event(1, 'Se abre E', '20261201T175000Z', '0001'), event(2, 'Se cierra E', '20261201T185000Z', '0001')));
+  const suggestion = suggestSubject('0001', activities, SUBJECTS, [slot('b', 2, '12:00', '15:00')], 'DISEÑO WEB');
+  assert.deepEqual([suggestion.subjectId, suggestion.certain], ['c', true]);
 });
 
 test('sugiere por horario si el examen cae en una sola clase', () => {

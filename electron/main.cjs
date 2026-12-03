@@ -2,6 +2,7 @@ const { app, BrowserWindow, shell, ipcMain, Notification, Tray, Menu, nativeImag
 const path = require('path');
 const fs = require('fs');
 const { execFile, spawn } = require('child_process');
+const { openCampusLogin } = require('./campusLogin.cjs');
 
 const isDev = process.env.NODE_ENV === 'development';
 
@@ -1073,6 +1074,9 @@ ipcMain.handle('campus-download', async (_event, url) => {
     clearTimeout(timer);
   }
 });
+
+/** Lista de cursos con la sesión del estudiante en la página de su campus (ver campusLogin.cjs). */
+ipcMain.handle('campus-login', (event, base) => openCampusLogin(BrowserWindow.fromWebContents(event.sender) || undefined, base));
 
 /** ¿Está `child` dentro de la carpeta `parent`? (sin distinguir mayúsculas, como Windows) */
 function isInsideFolder(child, parent) {

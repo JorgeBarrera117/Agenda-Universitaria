@@ -31,6 +31,8 @@ export interface CampusEvent {
 export interface CampusCourse {
   /** Código del curso, igual que en CampusEvent.course. */
   code: string;
+  /** Nombre del curso en el campus, si el estudiante lo identificó con su sesión. */
+  name?: string;
   /** Materia asociada; sin ella, el curso está por asociar (salvo que se ignore). */
   subjectId?: string;
   /** Última materia que tuvo: si se ignora o se deja por asociar, dice dónde quedó lo ya importado. */

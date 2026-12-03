@@ -161,6 +161,8 @@ export interface ElectronAPI {
   onRoomOpen: (callback: (payload: { chat: string | null }) => void) => () => void;
   /** Campus virtual: calendario iCal del enlace de exportación. El texto va vacío si no es un calendario. */
   campusDownload?: (url: string) => Promise<{ status: number; text: string }>;
+  /** Campus virtual: abre la página del campus para iniciar sesión y devuelve los cursos (fechas en segundos). */
+  campusLogin?: (base: string) => Promise<ElectronCampusLoginResult>;
   mcpGetStatus: () => Promise<ElectronMcpStatus>;
   mcpSetEnabled: (enabled: boolean) => Promise<ElectronMcpStatus>;
   mcpSetWriteEnabled: (enabled: boolean) => Promise<ElectronMcpStatus>;
@@ -175,6 +177,11 @@ export interface ElectronAPI {
   /** Devuelve la función para dejar de escuchar. */
   onMcpCancel: (callback: (payload: { id: string }) => void) => () => void;
 }
+
+export type ElectronCampusLoginResult =
+  | { status: 'ok'; courses: { name: string; code: string; startDate: number; endDate: number }[] }
+  /** 'closed': el estudiante cerró la ventana. 'unsupported': el campus no entrega la lista. */
+  | { status: 'closed' | 'unsupported' | 'unreachable' };
 
 declare global {
   interface Window {

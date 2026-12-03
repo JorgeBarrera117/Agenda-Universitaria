@@ -4,35 +4,37 @@ import { Modal, ModalActions } from '../../../shared/components/Modal';
 import type { Subject } from '../../subjects/types';
 import type { CampusCourseChoice } from '../types';
 import type { CampusCourseRow, CampusPreview } from '../hooks/useCampus';
-import { CampusPairing } from './CampusPairing';
+import { CampusPairing, type CampusPairingProps } from './CampusPairing';
 
 interface CampusReviewModalProps {
   preview: CampusPreview;
+  /** Cursos de ese calendario; se actualizan al identificarlos con la sesión del campus. */
+  courses: readonly CampusCourseRow[];
   subjects: readonly Subject[];
   isSaving: boolean;
   /** Enlace del campus, si lo hay, para «Ver en el campus». */
   link?: string;
+  onIdentify?: CampusPairingProps['onIdentify'];
   onCancel: () => void;
   onConfirm: (choices: ReadonlyMap<string, CampusCourseChoice>) => void;
 }
 
 /** Antes de importar: qué llegó y qué materia es cada curso. Hasta confirmar no se guarda nada. */
-export const CampusReviewModal: React.FC<CampusReviewModalProps> = ({ preview, subjects, isSaving, link, onCancel, onConfirm }) => {
-  const [choices, setChoices] = useState<ReadonlyMap<string, CampusCourseChoice>>(
-    // Lo ya elegido manda; la sugerencia solo rellena lo que está por asociar
-    () => new Map(preview.courses.map((course) => [course.code, course.choice || course.suggestion?.subjectId || '']))
-  );
-  const known = new Set(preview.courses.map((course) => course.code));
+export const CampusReviewModal: React.FC<CampusReviewModalProps> = ({ preview, courses: received, subjects, isSaving, link, onIdentify, onCancel, onConfirm }) => {
+  // Solo lo que el estudiante toca aquí; lo demás sale de lo guardado o, si no hay nada, de la sugerencia
+  const [manual, setManual] = useState<ReadonlyMap<string, CampusCourseChoice>>(new Map());
+  const known = new Set(received.map((course) => course.code));
+  const choices = new Map([...received.map((course) => [course.code, course.choice || course.suggestion?.subjectId || ''] as const), ...manual]);
   const courses: CampusCourseRow[] = [
-    ...preview.courses.map((course) => ({ ...course, choice: choices.get(course.code) ?? '' })),
+    ...received.map((course) => ({ ...course, choice: choices.get(course.code) ?? '' })),
     ...[...choices].filter(([code]) => !known.has(code)).map(([code, choice]) => ({ code, choice, activities: [], samples: [], suggestion: null })),
   ];
 
   const choose = (code: string, choice: CampusCourseChoice) => {
-    const next = new Map(choices);
+    const next = new Map(manual);
     if (!choice && !known.has(code)) next.delete(code);
     else next.set(code, choice);
-    setChoices(next);
+    setManual(next);
   };
 
   return (
@@ -48,9 +50,10 @@ export const CampusReviewModal: React.FC<CampusReviewModalProps> = ({ preview, s
           courses={courses}
           subjects={subjects}
           link={link}
-          isSuggested={(code) => preview.courses.some((course) => course.code === code && !course.choice && choices.get(code) === course.suggestion?.subjectId)}
+          isSuggested={(code) => !manual.has(code) && received.some((course) => course.code === code && !course.choice)}
           onChoose={choose}
-          onMatch={(matches) => setChoices(new Map([...choices, ...matches]))}
+          onMatch={(matches) => setManual(new Map([...manual, ...matches]))}
+          onIdentify={onIdentify}
         />
       </div>
       <ModalActions>

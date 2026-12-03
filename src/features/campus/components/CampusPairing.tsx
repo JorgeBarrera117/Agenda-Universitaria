@@ -7,9 +7,10 @@ import type { Subject } from '../../subjects/types';
 import { IGNORE_COURSE, type CampusCourseChoice } from '../types';
 import type { CampusCourseRow } from '../hooks/useCampus';
 import { CampusCourseCard } from './CampusCourseCard';
+import { CampusIdentify, type CampusIdentifyProps } from './CampusIdentify';
 import { CampusPagePaste } from './CampusPagePaste';
 
-interface CampusPairingProps {
+export interface CampusPairingProps {
   courses: readonly CampusCourseRow[];
   subjects: readonly Subject[];
   /** Elige la materia de un curso; también guarda un código escrito por adelantado. */
@@ -20,13 +21,15 @@ interface CampusPairingProps {
   link?: string;
   /** ¿La materia del curso es solo una sugerencia sin confirmar? (pantalla de revisión) */
   isSuggested?: (code: string) => boolean;
+  /** «Identificar mis materias» con la sesión del campus; sin él, no está disponible en este equipo. */
+  onIdentify?: CampusIdentifyProps['onIdentify'];
 }
 
 /**
  * Qué materia es cada curso del campus. Muestra todas las materias en curso: las que aún no tienen
  * actividades se pueden asociar por adelantado con su código, o esperar a que llegue la primera.
  */
-export const CampusPairing: React.FC<CampusPairingProps> = ({ courses, subjects, onChoose, onMatch, link, isSuggested }) => {
+export const CampusPairing: React.FC<CampusPairingProps> = ({ courses, subjects, onChoose, onMatch, link, isSuggested, onIdentify }) => {
   const assigned = new Set(courses.map((course) => course.choice));
   const inProgress = subjects.filter((subject) => !subject.isArchived);
   const missing = inProgress.filter((subject) => !assigned.has(subject.id));
@@ -42,6 +45,8 @@ export const CampusPairing: React.FC<CampusPairingProps> = ({ courses, subjects,
 
   return (
     <div className="space-y-4">
+      {onIdentify && <CampusIdentify link={link} onIdentify={onIdentify} />}
+
       {courses.length > 0 && (
         <ul className="space-y-3" aria-label="Cursos del campus">
           {courses.map((course) => (
@@ -65,8 +70,8 @@ export const CampusPairing: React.FC<CampusPairingProps> = ({ courses, subjects,
           <div>
             <h4 className="text-sm font-bold text-[var(--color-md-on-surface)]">Materias sin curso del campus</h4>
             <p className="mt-0.5 text-xs text-[var(--color-md-on-surface-variant)]">
-              El campus solo muestra los cursos que tienen actividades con fecha. Si ves el código en la página del curso, escríbelo ya.
-              Si no, la agenda te preguntará cuando llegue su primera actividad; no se pierde nada.
+              El calendario solo trae los cursos que tienen actividades con fecha. La agenda te preguntará cuando llegue la primera de cada uno; no se
+              pierde nada. Si ya sabes el código del curso, puedes escribirlo.
             </p>
           </div>
           <ul className="divide-y divide-[var(--color-md-outline-variant)]">

@@ -25,11 +25,28 @@ export const CampusCourseCard: React.FC<CampusCourseCardProps> = ({ course, opti
   const activities = [...course.activities].sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '').localeCompare(b.time ?? ''));
   const dayUrl = link && activities.length > 0 ? campusDayUrl(link, activities[activities.length - 1]) : null;
 
+  // Lo elegido no se cambia solo: si falta o el campus dice otra cosa, se ofrece
+  const { suggestion } = course;
+  const alternative =
+    suggestion && suggestion.subjectId !== course.choice && (!course.choice || suggestion.certain)
+      ? options.find((option) => option.value === suggestion.subjectId)
+      : undefined;
+
   return (
     <li className="space-y-2 rounded-2xl border border-[var(--color-md-outline-variant)] p-3">
       <M3Select value={course.choice} onChange={onChoose} options={options} label="Materia" />
       {course.suggestion && course.choice === course.suggestion.subjectId && (
         <p className="text-xs text-[var(--color-md-on-surface-variant)]">Sugerida: {course.suggestion.reason.toLowerCase()}.</p>
+      )}
+      {course.name && (
+        <p className="break-words text-xs text-[var(--color-md-on-surface)]">
+          En el campus: <span className="font-bold">{course.name}</span>
+        </p>
+      )}
+      {alternative && (
+        <Button variant="secondary" size="sm" onClick={() => onChoose(alternative.value)}>
+          Usar {alternative.label}
+        </Button>
       )}
       <p className="break-words text-xs text-[var(--color-md-on-surface)]">
         {activities.length === 0

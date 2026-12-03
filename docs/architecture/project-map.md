@@ -89,7 +89,7 @@ feature/
 |---|---|---|
 | `schedule` | Horario semanal/diario, clase en curso, importar/compartir horario (`.agschedule`) | `ScheduleView.tsx`, `useSchedule.ts`, `scheduleRepository.ts`, `agscheduleFormat.ts`, `academicBundle.ts` |
 | `agenda` | Tareas, exámenes, recordatorios y días libres; calendario mensual; series y subtareas | `AgendaView.tsx`, `MonthCalendar.tsx`, `AgendaEventForm.tsx`, `agendaRepository.ts`, `agendaDates.ts`, `agendaNotifications.ts` |
-| `campus` | Campus virtual (Moodle) por calendario iCal: enlace o archivo, cursos ↔ materias e importación a la agenda sin duplicar (ADR 019) | `CampusSettings.tsx`, `CampusPairing.tsx`, `useCampus.ts`, `campusRepository.ts`, `campusDownload.ts`, `utils/icsParser.ts`, `utils/campusActivities.ts`, `utils/courseMatching.ts`, `utils/campusPageText.ts` |
+| `campus` | Campus virtual (Moodle) por calendario iCal: enlace o archivo, cursos ↔ materias e importación a la agenda sin duplicar (ADR 019) | `CampusSettings.tsx`, `CampusPairing.tsx`, `useCampus.ts`, `campusRepository.ts`, `campusDownload.ts`, `utils/icsParser.ts`, `utils/campusActivities.ts`, `utils/courseMatching.ts`, `utils/campusPageText.ts`, `services/campusLogin.ts`, `utils/enrolledCourses.ts` |
 | `subjects` | Materias (color, ícono, créditos), documentos por materia, fin de semestre | `SubjectsView.tsx`, `subjectRepository.ts`, `documentStorage.ts` (AgendaDocsCacheDB), `academicCycleService.ts` |
 | `professors` | Directorio de docentes, asesorías, contacto | `ProfessorsView.tsx`, `professorRepository.ts`, `professorContactService.ts` |
 | `notes` | Apuntes: editor Tiptap con cinta tipo Word (abajo en el teléfono; en la PC, acoplada arriba con barra de estado, zoom, buscar y reemplazar, panel de navegación, interlineado y «Archivo» a pantalla completa — ADR 016), vista Hoja A4 paginada, APA 7, fórmulas (KaTeX/MathLive), fotos, notas de voz (compartir o guardar como archivo), exportar Word/Markdown/PDF | `NoteEditor.tsx`, `RichTextEditor.tsx`, `NoteBackstage.tsx`, `NoteDetailsModal.tsx`, `extensions/Pagination.ts`, `extensions/SearchReplace.ts`, `extensions/LineHeight.ts`, `extensions/ParagraphFormat.ts`, `utils/pageSetup.ts`, `utils/editorLayout.ts`, `noteRepository.ts`, `noteExportService.ts`, `notePrintService.ts`, `noteAudioShareService.ts` |
@@ -169,6 +169,7 @@ Todas las fechas de agenda son claves locales `AAAA-MM-DD` (`toDateKey`/`fromDat
 | `transferServer.cjs` | Servidor temporal del QR (ADR 009) |
 | `roomServer.cjs` | Servidor de la Sala Local en la red (ADR 013) |
 | `roomBeacon.cjs` | «Salas en esta red»: anuncio y escucha por UDP de difusión, puerto 47811 (ADR 013) |
+| `campusLogin.cjs` | «Identificar mis materias»: ventana del campus con sesión en memoria que devuelve la lista de cursos (ADR 019 §3.1) |
 | `mcpProtocol.cjs` / `mcpServer.cjs` / `mcpBridge.cjs` | Asistentes de IA por MCP: catálogo compartido, Streamable HTTP en `127.0.0.1:<puerto>/mcp` y puente stdio (ADR 015 y 018) |
 | `installer.nsh` | Macros NSIS (cerrar la app antes de instalar) |
 

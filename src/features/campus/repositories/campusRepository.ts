@@ -23,6 +23,8 @@ export interface ICampusRepository {
    * estudiante cambió o borró se respeta. Lo que ya pasó no se crea (aparecería como vencido).
    */
   importEvents(incoming: readonly CampusEvent[], choices: ReadonlyMap<string, CampusCourseChoice>, source: CampusSource, todayKey: string): Promise<CampusImportResult>;
+  /** Recuerda el nombre de cada curso en el campus, sin cambiar lo elegido. */
+  saveCourseNames(names: ReadonlyMap<string, string>): Promise<void>;
   /** Asocia un curso. `moveImported`: pasa a la materia nueva lo importado que seguía en la anterior. */
   setCourse(code: string, choice: CampusCourseChoice, moveImported: boolean, todayKey: string): Promise<void>;
 }
@@ -30,7 +32,7 @@ export interface ICampusRepository {
 const CAMPUS_TABLES = () => [db.campusEvents, db.campusCourses, db.campusConnection, db.agendaEvents, db.subjects];
 
 function toCourse(code: string, choice: CampusCourseChoice, previous: CampusCourse | undefined): CampusCourse {
-  const course: CampusCourse = { code, lastSubjectId: previous?.subjectId ?? previous?.lastSubjectId, updatedAt: new Date().toISOString() };
+  const course: CampusCourse = { code, name: previous?.name, lastSubjectId: previous?.subjectId ?? previous?.lastSubjectId, updatedAt: new Date().toISOString() };
   if (choice === IGNORE_COURSE) return { ...course, ignored: true };
   return choice ? { ...course, subjectId: choice, lastSubjectId: choice } : course;
 }
@@ -153,6 +155,15 @@ export class DexieCampusRepository implements ICampusRepository {
     });
   }
 
+  async saveCourseNames(names: ReadonlyMap<string, string>): Promise<void> {
+    await db.transaction('rw', db.campusCourses, async () => {
+      for (const [code, name] of names) {
+        const current = await db.campusCourses.get(code);
+        await db.campusCourses.put({ ...(current ?? { code }), name, updatedAt: new Date().toISOString() });
+      }
+    });
+  }
+
   async setCourse(code: string, choice: CampusCourseChoice, moveImported: boolean, todayKey: string): Promise<void> {
     if (!code) return;
     await db.transaction('rw', CAMPUS_TABLES(), async () => {
@@ -160,8 +171,8 @@ export class DexieCampusRepository implements ICampusRepository {
       const next = toCourse(code, choice, previous);
       const stored = await db.campusEvents.toArray();
       const own = stored.filter((row) => row.course === code);
-      // Un código puesto por adelantado y sin actividades se quita del todo
-      if (!choice && own.length === 0) {
+      // Un código puesto por adelantado y sin actividades se quita del todo (si el campus dio su nombre, se recuerda)
+      if (!choice && own.length === 0 && !previous?.name) {
         await db.campusCourses.delete(code);
         return;
       }

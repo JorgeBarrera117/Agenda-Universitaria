@@ -543,6 +543,7 @@ function parseCampusCourses(data: UnknownRecord): CampusCourse[] | null {
   if (data.campusCourses === undefined) return null;
   return readRecords(data, 'campusCourses', ['code']).map((raw) => ({
     code: (raw.code as string).slice(0, 120),
+    name: isString(raw.name) && raw.name ? raw.name.slice(0, 300) : undefined,
     ...(raw.ignored === true ? { ignored: true } : { subjectId: isString(raw.subjectId) && raw.subjectId ? raw.subjectId.slice(0, 80) : undefined }),
     lastSubjectId: isString(raw.lastSubjectId) && raw.lastSubjectId ? raw.lastSubjectId.slice(0, 80) : undefined,
     updatedAt: isString(raw.updatedAt) ? raw.updatedAt : new Date().toISOString(),
