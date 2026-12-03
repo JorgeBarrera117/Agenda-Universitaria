@@ -3,6 +3,7 @@ import { Link2 } from 'lucide-react';
 import { Button } from '../../../shared/components/atoms';
 import type { M3SelectOption } from '../../../shared/components/M3Select';
 import { formInputClass } from '../../../shared/components/form/formStyles';
+import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import type { Subject } from '../../subjects/types';
 import { IGNORE_COURSE, type CampusCourseChoice } from '../types';
 import type { CampusCourseRow } from '../hooks/useCampus';
@@ -39,7 +40,13 @@ export const CampusPairing: React.FC<CampusPairingProps> = ({ courses, subjects,
     // La materia elegida sigue en la lista aunque ya esté archivada
     ...subjects
       .filter((subject) => !subject.isArchived || subject.id === choice)
-      .map((subject) => ({ value: subject.id, label: subject.name, color: subject.color })),
+      .map((subject) => ({
+        value: subject.id,
+        label: subject.name,
+        color: subject.color,
+        // El mismo ícono que el estudiante eligió para su materia
+        icon: <SubjectBadge icon={subject.icon} color={subject.color} size="select" />,
+      })),
     { value: IGNORE_COURSE, label: 'Ignorar este curso' },
   ];
 
@@ -104,7 +111,7 @@ const MissingSubject: React.FC<{ subject: Subject; onSave: (code: string) => voi
   return (
     <li className="space-y-2 py-2.5 first:pt-0 last:pb-0">
       <div className="flex items-center gap-2">
-        <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: subject.color }} aria-hidden="true" />
+        <SubjectBadge icon={subject.icon} color={subject.color} size="select" />
         <span className="min-w-0 flex-1 break-words text-sm font-medium text-[var(--color-md-on-surface)]">{subject.name}</span>
         {!isEditing && (
           <Button
