@@ -106,7 +106,9 @@ El estudiante no debería buscar códigos. La app abre **la página del campus e
 - **Todo el semestre:** con la misma sesión pide la vista mensual del calendario (`core_calendar_get_calendar_monthly_view`, en una sola petición) desde el inicio del semestre (como mucho 6 meses) hasta el mes próximo. Solo de los cursos del semestre. El UID es `id@wwwroot sin https://`, igual que en el `.ics`: no se duplica. La descripción HTML pasa a texto con `DOMParser` (sin scripts ni estilos).
 - **La página de cada actividad** (`url`, solo si es del mismo campus) se guarda en `campusEvents`. La ficha muestra «Abrir en el campus»; sin ella y con enlace, «Ver ese día en el campus». Si la vista mensual falla, se pide cada actividad conocida por su id (`core_calendar_get_calendar_event_by_id`).
 - **Enunciado, archivos y enlaces:** con la misma sesión se abre (sin mostrarla) la página de cada actividad de los últimos 150 días (como mucho 120, de 4 en 4) y se toma `#intro` / `.activity-description`. Se guardan el texto (`statement`) y la lista de archivos (`pluginfile.php`) y enlaces (`attachments`, solo http/https); importar otra vez el `.ics` no los borra. Los archivos se abren en el navegador, que necesita la sesión del campus. No se actualizan solos: el campus del autor no permite llaves de acceso (ver Alternativas). Depende del diseño de la página del campus; si cambia, queda la descripción breve.
-- **Android:** el autor lo comprobó en Windows con su campus el 2026-12-03; falta llevarlo. En la web no es posible.
+- **Android** (`CampusBrowserPlugin` + `CampusBrowserActivity`): pantalla nativa con un WebView propio (solo https, sin archivos locales, descargas, ventanas nuevas ni puentes con la agenda; el sitio real siempre arriba). La orquestación va en la ventana de la agenda (`campusLoginAndroid.ts`): como `evaluateJavascript` no espera promesas, el resultado se deja en la página y se consulta cada 300 ms. Al terminar se cierra la sesión en el campus y se borran sus cookies y almacenamiento (el gestor de cookies del WebView es de toda la app). Lo devuelto se valida con `campusSessionData.ts`, gemelo de la validación del proceso principal de Windows.
+- **Una sola copia de lo que corre en la página:** `electron/campusPageScripts.cjs` lo usan Windows (`require`) y Android (importado como texto con `?raw`). Por eso no puede usar `require` ni variables de fuera.
+- En la web no es posible.
 
 ### 4. Cómo se conecta: el estudiante elige
 Al conectar, la app ofrece dos opciones y explica la diferencia:
@@ -158,7 +160,7 @@ Cada fase se termina, se prueba con un perfil temporal y se sube antes de empeza
 - **Campos nuevos en `AgendaEvent`:** se perderían al restaurar copias con versiones anteriores.
 
 ## Pruebas
-`npm run test:campus` (lector, agrupación y sugerencias, con datos inventados). La fase 1 se probó en Windows con un perfil temporal, un campus falso por https y un `.ics` real, y en la web. El autor conectó su enlace en un teléfono (1.7.11.14.2). «Identificar mis materias» funcionó con su campus real en Windows (1.7.11.14.3). El historial del semestre y «Abrir en el campus» se probaron con un Moodle falso.
+`npm run test:campus` (lector, agrupación y sugerencias, con datos inventados). La fase 1 se probó en Windows con un perfil temporal, un campus falso por https y un `.ics` real, y en la web. El autor conectó su enlace en un teléfono (1.7.11.14.2). «Identificar mis materias» funcionó con su campus real en Windows (1.7.11.14.3). En Android, la pantalla nativa se probó en un emulador (carga, lectura en la página, aviso, cierre, dirección inexistente y solo https); el recorrido completo con un Moodle, solo en Windows. El historial del semestre y «Abrir en el campus» se probaron con un Moodle falso.
 
 ## Por confirmar
 - Cómo llegan los cursos y los prefijos en otras universidades y en un campus en inglés.

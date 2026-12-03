@@ -92,6 +92,14 @@
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
 
+        <!-- Campus virtual: página del campus para iniciar sesión (WebView propio, sin acceso a la agenda) -->
+        <activity
+            android:name=".CampusBrowserActivity"
+            android:exported="false"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode|density"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/AppTheme.NoActionBar" />
+
         <!-- Modo estudio: botones de la notificación en curso y alarma del fin de cada fase -->
         <receiver android:name=".StudyTimerReceiver" android:exported="false" />
 

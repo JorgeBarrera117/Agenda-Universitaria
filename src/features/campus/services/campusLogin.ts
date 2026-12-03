@@ -1,17 +1,19 @@
 import type { SessionActivityPage, SessionCalendarEvent } from '../utils/campusHistory';
 import type { EnrolledCourse } from '../utils/enrolledCourses';
 import { decodeEntities } from '../utils/icsParser';
+import { Capacitor } from '@capacitor/core';
 import { normalizeCampusLink } from './campusDownload';
+import { readCampusSessionAndroid } from './campusLoginAndroid';
 
 /**
  * Lista de cursos con la sesión del estudiante en la página de su campus. La contraseña se escribe
- * en esa página, en una ventana aparte: la agenda no la ve ni la guarda. Por ahora, solo Windows.
+ * en esa página, en una ventana aparte: la agenda no la ve ni la guarda. Windows y Android.
  */
 
 export class CampusLoginError extends Error {}
 
 export function isCampusLoginSupported(): boolean {
-  return Boolean(window.electronAPI?.campusLogin);
+  return Boolean(window.electronAPI?.campusLogin) || Capacitor.getPlatform() === 'android';
 }
 
 /** Dirección del campus a partir de lo que pegó el estudiante (cualquier página de Moodle), o null. */
@@ -54,8 +56,8 @@ export interface CampusSession {
 
 /** Abre la página del campus y devuelve los cursos y el calendario del semestre; null si el estudiante cerró la ventana. */
 export async function readEnrolledCourses(address: string, eventIds: readonly number[] = []): Promise<CampusSession | null> {
-  const login = window.electronAPI?.campusLogin;
-  if (!login) throw new CampusLoginError('Identificar las materias con tu sesión solo está disponible en Windows.');
+  const login = window.electronAPI?.campusLogin ?? (Capacitor.getPlatform() === 'android' ? readCampusSessionAndroid : null);
+  if (!login) throw new CampusLoginError('Identificar las materias con tu sesión solo está disponible en Windows y Android.');
   let result: Awaited<ReturnType<typeof login>>;
   try {
     result = await login(address, [...eventIds]);

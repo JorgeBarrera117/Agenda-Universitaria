@@ -15,9 +15,9 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 **Campus virtual en tu agenda**
 
 - Ajustes → Campus virtual: trae a tu agenda las tareas, exámenes y lecciones con fecha de Moodle, con el enlace de exportación (Android y Windows) o importando el archivo .ics (también en la web).
-- Windows: «Identificar mis materias» abre tu campus para que inicies sesión y empareja tus cursos por su nombre, también los que no tienen actividades. No ve ni guarda tu contraseña.
-- Lo que ya pasó también aparece en el calendario, sin avisos; las tareas pasadas, como hechas. En Windows, al iniciar sesión se agregan las actividades de todo el semestre.
-- La ficha de cada actividad tiene «Abrir en el campus». En Windows, al iniciar sesión también se guardan el enunciado completo y los archivos y enlaces del profesor, para verlos sin internet.
+- Windows y Android: «Identificar mis materias» abre tu campus para que inicies sesión y empareja tus cursos por su nombre, también los que no tienen actividades. No ve ni guarda tu contraseña.
+- Lo que ya pasó también aparece en el calendario, sin avisos; las tareas pasadas, como hechas. Al iniciar sesión en el campus se agregan las actividades de todo el semestre.
+- La ficha de cada actividad tiene «Abrir en el campus». Al iniciar sesión también se guardan el enunciado completo y los archivos y enlaces del profesor, para verlos sin internet.
 - Si no reconoces un curso: ve sus actividades, ábrelo en el campus o pega la página «Próximos eventos» para emparejarlo.
 - Eliges qué materia es cada curso, también de las que aún no tienen actividades. Importar otra vez no duplica ni cambia lo que tú editaste.
 

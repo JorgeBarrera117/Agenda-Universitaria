@@ -169,7 +169,7 @@ Todas las fechas de agenda son claves locales `AAAA-MM-DD` (`toDateKey`/`fromDat
 | `transferServer.cjs` | Servidor temporal del QR (ADR 009) |
 | `roomServer.cjs` | Servidor de la Sala Local en la red (ADR 013) |
 | `roomBeacon.cjs` | «Salas en esta red»: anuncio y escucha por UDP de difusión, puerto 47811 (ADR 013) |
-| `campusLogin.cjs` | «Identificar mis materias»: ventana del campus con sesión en memoria que devuelve la lista de cursos (ADR 019 §3.1) |
+| `campusLogin.cjs` / `campusPageScripts.cjs` | «Identificar mis materias»: ventana del campus con sesión en memoria (Windows) y funciones que corren dentro de la página, compartidas con Android (ADR 019 §3.1) |
 | `mcpProtocol.cjs` / `mcpServer.cjs` / `mcpBridge.cjs` | Asistentes de IA por MCP: catálogo compartido, Streamable HTTP en `127.0.0.1:<puerto>/mcp` y puente stdio (ADR 015 y 018) |
 | `installer.nsh` | Macros NSIS (cerrar la app antes de instalar) |
 
@@ -190,6 +190,7 @@ extensiones permitidas (`OPENABLE_DOCUMENT_EXTENSIONS`).
 | `WidgetBridgePlugin.java` | Puente nativo general (pese al nombre): datos de widgets, descargas y respaldos (SAF), compartir archivos y texto, portapapeles de imágenes, descarga e instalación de actualizaciones, servidor del QR, huella (biometría), contactos, abrir documentos y enlaces, imprimir (PrintManager) |
 | `AgendaWidgetProvider/Service`, `ScheduleDayWidgetProvider/Service` | Widgets de pantalla de inicio (RemoteViews) |
 | `StudyTimerPlugin/Notifier/Receiver` | Temporizador de estudio con notificación persistente |
+| `CampusBrowserPlugin` / `CampusBrowserActivity` | Campus virtual: pantalla con la página del campus para iniciar sesión y leer cursos, calendario y enunciados (ADR 019 §3.1) |
 | `room/LocalRoomPlugin`, `LocalRoomServer`, `LocalRoomForegroundService`, `NearbyRoomTransport`, `LanBeacon` | Sala Local (servidor, servicio en primer plano, Nearby Connections, anuncio y escucha UDP en la red wifi) |
 | `LocalTransferServer.java` | Servidor del QR teléfono ↔ PC |
 

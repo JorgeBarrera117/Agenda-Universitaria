@@ -10,6 +10,7 @@ const { parseIcs, decodeEntities, IcsFormatError } = await import('../src/featur
 const { classifyTitle, groupActivities, toCampusEvent, activityEventId } = await import('../src/features/campus/utils/campusActivities.ts');
 const { matchCampusPage } = await import('../src/features/campus/utils/campusPageText.ts');
 const { toCampusEvents } = await import('../src/features/campus/utils/campusHistory.ts');
+const session = await import('../src/features/campus/utils/campusSessionData.ts');
 const { matchEnrolledCourses } = await import('../src/features/campus/utils/enrolledCourses.ts');
 const { suggestSubject, sameCourseName } = await import('../src/features/campus/utils/courseMatching.ts');
 
@@ -177,6 +178,37 @@ test('el calendario leído con la sesión da los mismos UID y tipos que el .ics'
   assert.deepEqual([b.kind, b.title, b.course], ['close', 'Examen final', '']);
   assert.equal(groupActivities([a])[0].url, 'https://campus.test/mod/assign/view.php?id=9');
   assert.deepEqual([a.statement, a.attachments[0].name, b.statement], ['Enunciado largo', 'Rúbrica.pdf', undefined]);
+});
+
+test('Android valida lo que devuelve la página del campus', () => {
+  const base = 'https://campus.test';
+  assert.equal(session.campusBase('http://campus.test'), null);
+  assert.equal(session.campusBase('https://campus.test/moodle/'), 'https://campus.test/moodle');
+  assert.deepEqual(session.cleanCourses([{ fullname: ' CÁLCULO ', shortname: 'C1', startdate: 5 }, { fullname: {} }, null]), [{ name: 'CÁLCULO', code: 'C1', startDate: 5, endDate: 0 }]);
+  const events = session.cleanEvents(
+    [
+      { id: 1, name: 'A', timestart: 100, eventtype: 'due', courseid: 7, shortname: 'C1', url: 'https://campus.test/mod/assign/view.php?id=9' },
+      { id: 1, name: 'Repetido', timestart: 100 },
+      { id: 2, name: 'B', timestart: 200, courseid: 1, shortname: 'SITIO', url: 'https://otro.test/x' },
+      { id: -3, name: 'C', timestart: 1 },
+    ],
+    base
+  );
+  assert.deepEqual(events.map((e) => [e.id, e.course, e.url]), [[1, 'C1', 'https://campus.test/mod/assign/view.php?id=9'], [2, '', undefined]]);
+  assert.deepEqual(session.pagesToRead(events, 1000), ['https://campus.test/mod/assign/view.php?id=9']);
+  assert.equal(session.uidHostOf('https://campus.test/moodle/', base), 'campus.test/moodle');
+  assert.equal(session.uidHostOf('https://otro.test', base), null);
+  const [page] = session.cleanPages([{ url: 'https://campus.test/a', html: '<p>x</p>', links: [{ href: 'javascript:alert(1)', text: 'x' }, { href: 'https://campus.test/pluginfile.php/1/R%C3%BAbrica.pdf', text: '' }] }, { url: 'https://no-pedida', html: '' }], ['https://campus.test/a']);
+  assert.deepEqual(page.links, [{ name: 'Rúbrica.pdf', url: 'https://campus.test/pluginfile.php/1/R%C3%BAbrica.pdf', kind: 'file' }]);
+  assert.deepEqual(session.semesterMonths([], new Date(2026, 11, 3)).slice(-2), [[2026, 12], [2027, 1]]);
+});
+
+test('las funciones de la página del campus se pueden ejecutar solas, como en Android', async () => {
+  const fs = await import('node:fs');
+  const source = fs.readFileSync(new URL('../electron/campusPageScripts.cjs', import.meta.url), 'utf8');
+  assert.ok(!/require\(/.test(source), 'no debe usar require: en Android se ejecuta dentro de la página');
+  const run = new Function('window', 'document', `var module={exports:{}};${source}\nreturn module.exports.readCoursesInPage('https://campus.test');`);
+  assert.deepEqual(await run({}, { body: { classList: { contains: () => true } } }), { status: 'waiting' });
 });
 
 test('sugiere por horario si el examen cae en una sola clase', () => {
