@@ -31,87 +31,18 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 };
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
-  // Versiones de prueba privadas: al publicar la siguiente versión se quitan y sus cambios pasan a ella
   {
-    version: '1.7.11.14.9',
+    version: '1.7.11.15',
     date: '2026-12-03',
-    title: 'Avisos del campus con la app cerrada (prueba)',
+    title: 'Tu campus virtual en la agenda',
     changes: [
-      { kind: 'nuevo', text: 'Android: con el enlace del campus guardado, el teléfono revisa tu campus cada media hora aunque la agenda esté cerrada y te avisa de las tareas y exámenes nuevos. Al tocar el aviso se abre su ficha.' },
-    ],
-  },
-  {
-    version: '1.7.11.14.8',
-    date: '2026-12-03',
-    title: 'El campus se actualiza solo (prueba)',
-    changes: [
-      { kind: 'nuevo', text: 'Con el enlace del campus guardado, tu agenda se actualiza sola al abrirla y cada hora, y te avisa de las actividades nuevas.' },
-      { kind: 'nuevo', text: 'Tocar el aviso de una tarea, examen o recordatorio abre su ficha.' },
-    ],
-  },
-  {
-    version: '1.7.11.14.7',
-    date: '2026-12-03',
-    title: 'Campus en el teléfono, corregido (prueba)',
-    changes: [
-      { kind: 'correccion', text: 'Android: al iniciar sesión en el campus ya no se queda en «Leyendo tus cursos y actividades…».' },
-      { kind: 'mejora', text: 'Si un curso del campus se llama distinto de la materia en que lo tienes, la agenda te ofrece pasarlo a la materia correcta junto con sus actividades.' },
-    ],
-  },
-  {
-    version: '1.7.11.14.6',
-    date: '2026-12-03',
-    title: 'Tu campus también en el teléfono (prueba)',
-    changes: [
-      { kind: 'nuevo', text: 'Android: «Identificar mis materias» abre la página de tu campus para que inicies sesión. Empareja tus materias y trae las actividades del semestre con su enunciado, archivos y enlaces. No ve ni guarda tu contraseña.' },
-      { kind: 'mejora', text: 'Al asociar un curso, cada materia aparece con su ícono.' },
-    ],
-  },
-  {
-    version: '1.7.11.14.5',
-    date: '2026-12-03',
-    title: 'Enunciados del campus (prueba)',
-    changes: [
-      { kind: 'nuevo', text: 'Windows: al iniciar sesión en el campus se guardan el enunciado completo y los archivos y enlaces del profesor de cada actividad. Los ves en su ficha, también sin internet.' },
-      { kind: 'correccion', text: 'Si el campus no entrega su calendario por meses, la agenda busca cada actividad por separado para saber su página.' },
-    ],
-  },
-  {
-    version: '1.7.11.14.4',
-    date: '2026-12-03',
-    title: 'Todo el semestre en tu agenda (prueba)',
-    changes: [
-      { kind: 'nuevo', text: 'Windows: al usar «Identificar mis materias» también llegan las actividades de todo el semestre. Lo que ya pasó aparece sin avisos, y las tareas, como hechas.' },
-      { kind: 'nuevo', text: 'La ficha de cada actividad del campus tiene «Abrir en el campus» y muestra el nombre del curso.' },
-    ],
-  },
-  {
-    version: '1.7.11.14.3',
-    date: '2026-12-03',
-    title: 'Identificar mis materias (prueba)',
-    changes: [
-      { kind: 'nuevo', text: 'Windows: en Campus virtual, «Identificar mis materias» abre la página de tu campus para que inicies sesión y empareja tus cursos por su nombre, también los que no tienen actividades. No ve ni guarda tu contraseña.' },
-      { kind: 'mejora', text: 'Cada curso muestra su nombre en el campus. Si no coincide con la materia que elegiste, te ofrece corregirla.' },
-    ],
-  },
-  {
-    version: '1.7.11.14.2',
-    date: '2026-12-03',
-    title: 'Reconocer los cursos del campus (prueba)',
-    changes: [
-      { kind: 'nuevo', text: 'Campus virtual: en cada curso, «Ver actividades» muestra fechas y descripciones, y «Ver en el campus» abre el calendario de Moodle, donde está el nombre de la materia.' },
-      { kind: 'nuevo', text: '«Pegar desde el campus»: copia la página «Próximos eventos» y la agenda empareja los cursos con tus materias.' },
-      { kind: 'mejora', text: 'La materia va primero y el código del curso, en pequeño. También se sugiere la materia por el texto de las actividades.' },
-    ],
-  },
-  {
-    version: '1.7.11.14.1',
-    date: '2026-12-03',
-    title: 'Campus virtual en tu agenda (prueba)',
-    changes: [
-      { kind: 'nuevo', text: 'Ajustes → Campus virtual: trae a tu agenda las tareas, exámenes y lecciones con fecha de Moodle. Eliges si pegas el enlace de exportación o importas el archivo .ics.' },
-      { kind: 'nuevo', text: 'Eliges qué materia es cada curso del campus, también de las que aún no tienen actividades.' },
-      { kind: 'nuevo', text: 'Importar otra vez no duplica nada y respeta lo que editaste o borraste. La ficha del evento muestra cuándo abre y cierra y lo que escribió el profesor.' },
+      { kind: 'nuevo', text: 'Ajustes → Campus virtual: trae a tu agenda las tareas, exámenes y lecciones de tu campus Moodle. Pegas el enlace de exportación de su calendario (Android y Windows) o importas el archivo .ics (también en la web).' },
+      { kind: 'nuevo', text: 'Android y Windows: «Identificar mis materias» abre la página de tu campus para que inicies sesión y empareja tus cursos con tus materias por su nombre, también los que aún no tienen actividades. La agenda no ve ni guarda tu contraseña.' },
+      { kind: 'nuevo', text: 'Al iniciar sesión también llegan las actividades de todo el semestre, con su enunciado completo y los archivos y enlaces del profesor, para verlos sin internet. Las tareas que ya pasaron entran como hechas.' },
+      { kind: 'nuevo', text: 'Con el enlace guardado, la agenda se actualiza sola al abrirla y cada hora. En Android, el teléfono revisa tu campus cada media hora aunque la agenda esté cerrada y te avisa de las actividades nuevas.' },
+      { kind: 'nuevo', text: 'Tocar el aviso de una tarea, examen o recordatorio abre su ficha. La ficha de cada actividad del campus tiene «Abrir en el campus».' },
+      { kind: 'mejora', text: 'Si no reconoces un curso, puedes ver sus actividades, abrirlo en el campus o pegar su página «Próximos eventos». Si el campus le da otro nombre que la materia elegida, la agenda te ofrece corregirlo.' },
+      { kind: 'mejora', text: 'Importar otra vez no duplica nada y respeta lo que editaste o borraste.' },
     ],
   },
   {

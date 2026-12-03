@@ -10,19 +10,17 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
-## [Sin publicar]
+## [1.7.11.15] - 2026-12-03
 
-**Campus virtual en tu agenda**
+**Tu campus virtual en la agenda**
 
-- Ajustes → Campus virtual: trae a tu agenda las tareas, exámenes y lecciones con fecha de Moodle, con el enlace de exportación (Android y Windows) o importando el archivo .ics (también en la web).
-- Windows y Android: «Identificar mis materias» abre tu campus para que inicies sesión y empareja tus cursos por su nombre, también los que no tienen actividades. No ve ni guarda tu contraseña.
-- Lo que ya pasó también aparece en el calendario, sin avisos; las tareas pasadas, como hechas. Al iniciar sesión en el campus se agregan las actividades de todo el semestre.
-- La ficha de cada actividad tiene «Abrir en el campus». Al iniciar sesión también se guardan el enunciado completo y los archivos y enlaces del profesor, para verlos sin internet.
-- Con el enlace guardado, el campus se actualiza solo al abrir la agenda y cada hora; te avisa de las actividades nuevas.
-- Tocar el aviso de una tarea, examen o recordatorio abre su ficha.
-- Android: con el enlace guardado, el teléfono revisa tu campus cada media hora aunque la agenda esté cerrada y te avisa de las actividades nuevas.
-- Si no reconoces un curso: ve sus actividades, ábrelo en el campus o pega la página «Próximos eventos» para emparejarlo.
-- Eliges qué materia es cada curso, también de las que aún no tienen actividades. Importar otra vez no duplica ni cambia lo que tú editaste.
+- **Nuevo:** Ajustes → Campus virtual: trae a tu agenda las tareas, exámenes y lecciones de tu campus Moodle. Pegas el enlace de exportación de su calendario (Android y Windows) o importas el archivo .ics (también en la web).
+- **Nuevo:** Android y Windows: «Identificar mis materias» abre la página de tu campus para que inicies sesión y empareja tus cursos con tus materias por su nombre, también los que aún no tienen actividades. La agenda no ve ni guarda tu contraseña.
+- **Nuevo:** Al iniciar sesión también llegan las actividades de todo el semestre, con su enunciado completo y los archivos y enlaces del profesor, para verlos sin internet. Las tareas que ya pasaron entran como hechas.
+- **Nuevo:** Con el enlace guardado, la agenda se actualiza sola al abrirla y cada hora. En Android, el teléfono revisa tu campus cada media hora aunque la agenda esté cerrada y te avisa de las actividades nuevas.
+- **Nuevo:** Tocar el aviso de una tarea, examen o recordatorio abre su ficha. La ficha de cada actividad del campus tiene «Abrir en el campus».
+- **Mejora:** Si no reconoces un curso, puedes ver sus actividades, abrirlo en el campus o pegar su página «Próximos eventos». Si el campus le da otro nombre que la materia elegida, la agenda te ofrece corregirlo.
+- **Mejora:** Importar otra vez no duplica nada y respeta lo que editaste o borraste.
 
 ---
 
