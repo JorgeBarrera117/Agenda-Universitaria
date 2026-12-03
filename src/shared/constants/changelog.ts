@@ -33,6 +33,14 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   // Versiones de prueba privadas: al publicar la siguiente versión se quitan y sus cambios pasan a ella
   {
+    version: '1.7.11.14.9',
+    date: '2026-12-03',
+    title: 'Avisos del campus con la app cerrada (prueba)',
+    changes: [
+      { kind: 'nuevo', text: 'Android: con el enlace del campus guardado, el teléfono revisa tu campus cada media hora aunque la agenda esté cerrada y te avisa de las tareas y exámenes nuevos. Al tocar el aviso se abre su ficha.' },
+    ],
+  },
+  {
     version: '1.7.11.14.8',
     date: '2026-12-03',
     title: 'El campus se actualiza solo (prueba)',
