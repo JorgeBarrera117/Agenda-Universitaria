@@ -33,6 +33,18 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   // Versión de prueba privada: al publicar la siguiente versión se quita y sus cambios pasan a ella
   {
+    version: '1.7.11.15.2',
+    date: '2026-12-03',
+    title: 'Horario y Agenda rediseñados (prueba)',
+    changes: [
+      { kind: 'mejora', text: 'Horario y Agenda tienen la misma cabecera: el título con su dato clave, y a la derecha un solo botón destacado para agregar, en el color del apartado.' },
+      { kind: 'mejora', text: 'Agenda tiene su propio color, el verde: «Nuevo en la agenda» y su botón flotante. El botón flotante de Horario va en su magenta.' },
+      { kind: 'mejora', text: 'Horario: «Semana | Día» es un selector más claro, las flechas para ver más días van sobre la propia semana y el saludo de temporada pasa al final.' },
+      { kind: 'mejora', text: 'Agenda: los filtros tienen la misma forma y altura que los demás botones.' },
+    ],
+  },
+  // Versión de prueba privada: al publicar la siguiente versión se quita y sus cambios pasan a ella
+  {
     version: '1.7.11.15.1',
     date: '2026-12-03',
     title: 'Diseño más claro (prueba)',
