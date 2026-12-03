@@ -67,7 +67,7 @@ El evento de la agenda usa un **id determinista** derivado del `UID`. Así, sinc
 **Tipo:** «Vencimiento de…» es entrega; «Se abre» o «Se cierra» es examen o lección; lo demás, evento. Los prefijos dependen del idioma del campus (español e inglés al principio); si no se reconocen, se importa como evento con el título tal cual. El estudiante puede cambiar el tipo. Los títulos se muestran sin el prefijo y con las entidades HTML convertidas en texto.
 
 **Al sincronizar o importar otra vez:**
-- **Lo que ya pasó no se crea** (aparecería como vencido), pero sirve para conocer el curso. Si el profesor mueve la fecha al futuro, se crea.
+- **Lo que ya pasó también se crea, sin avisos, y una tarea pasada entra como «hecha»** (decisión del autor, 2026-12-03): la app no sabe si se entregó, y llenar la agenda de vencidas sería peor. El estudiante la desmarca si no la entregó.
 - Lo que el estudiante borró no vuelve a aparecer.
 - Un campo solo se actualiza si el estudiante **no lo cambió** (su valor sigue siendo el último recibido).
 - Las notas, las subtareas, el aviso y «hecho» son del estudiante y no se tocan.
@@ -103,7 +103,9 @@ El estudiante no debería buscar códigos. La app abre **la página del campus e
 - **La contraseña** se escribe en la página del campus; el código no la lee ni la guarda.
 - **La dirección** sale del enlace guardado o la escribe el estudiante. Nunca del `.ics`: un archivo falso podría llevar a una página que imite al campus.
 - **Límites:** algunos campus bloquean el servicio o el inicio de sesión dentro de apps (p. ej. con Google). Entonces quedan las demás ayudas.
-- **Android:** pendiente de comprobar antes en Windows con un campus real. En la web no es posible.
+- **Todo el semestre:** con la misma sesión pide la vista mensual del calendario (`core_calendar_get_calendar_monthly_view`, en una sola petición) desde el inicio del semestre (como mucho 6 meses) hasta el mes próximo. Solo de los cursos del semestre. El UID es `id@wwwroot sin https://`, igual que en el `.ics`: no se duplica. La descripción HTML pasa a texto con `DOMParser` (sin scripts ni estilos).
+- **La página de cada actividad** (`url`, solo si es del mismo campus) se guarda en `campusEvents`. La ficha muestra «Abrir en el campus»; sin ella y con enlace, «Ver ese día en el campus».
+- **Android:** el autor lo comprobó en Windows con su campus el 2026-12-03; falta llevarlo. En la web no es posible.
 
 ### 4. Cómo se conecta: el estudiante elige
 Al conectar, la app ofrece dos opciones y explica la diferencia:
@@ -140,7 +142,7 @@ El lector de `.ics` es propio y pequeño (líneas plegadas, escapes, `DTSTART` e
 ## Fases
 0. **Prueba sin guardar nada:** hecha el 2026-12-03. Cambió §2, §3 y §4.
 1. Lector, elección de enlace o archivo, importación y asociaciones: **hecha el 2026-12-03**. La ficha del evento ya muestra «Del campus» (apertura, cierre, curso y descripción).
-2. `Agenda | Campus`: bandeja, etiqueta «Campus», «ya no aparece en el campus», «Abrir en el campus» en la ficha y crear la materia desde la tabla.
+2. `Agenda | Campus`: bandeja, etiqueta «Campus», «ya no aparece en el campus» y crear la materia desde la tabla. («Abrir en el campus» en la ficha ya está.)
 3. Sincronizar al abrir, Windows en la bandeja y tocar un aviso para abrir su ficha.
 4. Android: aviso de actividades nuevas con la app cerrada.
 
@@ -155,7 +157,7 @@ Cada fase se termina, se prueba con un perfil temporal y se sube antes de empeza
 - **Campos nuevos en `AgendaEvent`:** se perderían al restaurar copias con versiones anteriores.
 
 ## Pruebas
-`npm run test:campus` (lector, agrupación y sugerencias, con datos inventados). La fase 1 se probó en Windows con un perfil temporal, un campus falso por https y un `.ics` real, y en la web. El autor conectó su enlace en un teléfono (1.7.11.14.2). «Identificar mis materias» se probó solo con un Moodle falso: **falta un campus real.**
+`npm run test:campus` (lector, agrupación y sugerencias, con datos inventados). La fase 1 se probó en Windows con un perfil temporal, un campus falso por https y un `.ics` real, y en la web. El autor conectó su enlace en un teléfono (1.7.11.14.2). «Identificar mis materias» funcionó con su campus real en Windows (1.7.11.14.3). El historial del semestre y «Abrir en el campus» se probaron con un Moodle falso.
 
 ## Por confirmar
 - Cómo llegan los cursos y los prefijos en otras universidades y en un campus en inglés.

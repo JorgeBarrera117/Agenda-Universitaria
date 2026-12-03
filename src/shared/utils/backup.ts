@@ -565,6 +565,7 @@ function parseCampusEvents(data: UnknownRecord): CampusEvent[] {
             time: isTimeValue(raw.time) ? raw.time : undefined,
             description: isString(raw.description) ? raw.description.slice(0, 8000) : '',
             eventId: isString(raw.eventId) && raw.eventId ? raw.eventId : undefined,
+            url: isString(raw.url) && /^https:\/\/[^\s]{1,490}$/.test(raw.url) ? raw.url : undefined,
           },
         ]
       : []

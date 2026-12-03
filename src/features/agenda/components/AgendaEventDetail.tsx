@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, BellOff, BookOpenCheck, CalendarDays, Check, Clock, Edit2, GraduationCap, Info, ListChecks, MapPin, Repeat, Share2, StickyNote, Timer, Trash2, Undo2 } from 'lucide-react';
+import { Bell, BellOff, BookOpenCheck, CalendarDays, Check, Clock, Edit2, ExternalLink, GraduationCap, Info, ListChecks, MapPin, Repeat, Share2, StickyNote, Timer, Trash2, Undo2 } from 'lucide-react';
 import { studyTimer } from '../../study/state/studyTimerStore';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { PAGE_HEADER_PRIMARY_BUTTON } from '../../../shared/components/PageHeader';
@@ -14,6 +14,7 @@ import {
   DetailSection,
 } from '../../../shared/components/detail/DetailKit';
 import { formatClockTime } from '../../../shared/utils/timeFormat';
+import { openExternalUrl } from '../../../shared/utils/openExternalUrl';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import type { Subject } from '../../subjects/types';
 import { useCampusActivity } from '../../campus/hooks/useCampusActivity';
@@ -63,7 +64,8 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
   onToggleChecklistItem,
   series,
 }) => {
-  const campus = useCampusActivity(event.id);
+  const campusInfo = useCampusActivity(event.id);
+  const campus = campusInfo?.activity;
   const campusMoment = (moment: { date: string; time?: string }) =>
     `${longDayLabel(moment.date)}${moment.time ? `, ${formatClockTime(moment.time, timeFormat)}` : ''}`;
   const subject = event.subjectId ? subjects.find((s) => s.id === event.subjectId) : undefined;
@@ -265,10 +267,35 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
           <DetailRows>
             {campus.opens && <DetailRow icon={<Clock className={ROW_ICON} />} label="Abre" value={campusMoment(campus.opens)} />}
             {campus.closes && <DetailRow icon={<Clock className={ROW_ICON} />} label="Cierra" value={campusMoment(campus.closes)} />}
-            {campus.course && <DetailRow icon={<GraduationCap className={ROW_ICON} />} label="Curso" value={<span className="break-all">{campus.course}</span>} />}
+            {campus.course && (
+              <DetailRow
+                icon={<GraduationCap className={ROW_ICON} />}
+                label="Curso"
+                value={
+                  campusInfo?.courseName ? (
+                    <>
+                      <span className="font-bold">{campusInfo.courseName}</span>
+                      <span className="block break-all text-xs text-[var(--color-md-on-surface-variant)]">{campus.course}</span>
+                    </>
+                  ) : (
+                    <span className="break-all">{campus.course}</span>
+                  )
+                }
+              />
+            )}
           </DetailRows>
           {campus.description && (
             <p className="mt-2 whitespace-pre-wrap break-words text-sm text-[var(--color-md-on-surface)]">{campus.description}</p>
+          )}
+          {campusInfo?.campusUrl && (
+            <div className="mt-3 flex">
+              <DetailAction
+                variant="outlined"
+                icon={<ExternalLink className="h-4 w-4" aria-hidden="true" />}
+                label={campus.url ? 'Abrir en el campus' : 'Ver ese día en el campus'}
+                onClick={() => void openExternalUrl(campusInfo.campusUrl as string)}
+              />
+            </div>
           )}
         </DetailSection>
       )}

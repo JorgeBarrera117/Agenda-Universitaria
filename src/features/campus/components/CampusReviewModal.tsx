@@ -43,7 +43,7 @@ export const CampusReviewModal: React.FC<CampusReviewModalProps> = ({ preview, c
         <p className="text-sm text-[var(--color-md-on-surface-variant)]">
           {preview.activities === 1 ? 'Llegó 1 actividad.' : `Llegaron ${preview.activities} actividades.`}
           {preview.past > 0 &&
-            ` ${preview.past === 1 ? '1 ya pasó y no se agregará' : `${preview.past} ya pasaron y no se agregarán`} a tu agenda.`}{' '}
+            ` ${preview.past === 1 ? '1 ya pasó: se agregará sin avisos' : `${preview.past} ya pasaron: se agregarán sin avisos`}, y las tareas, como hechas.`}{' '}
           Elige qué materia es cada curso; podrás cambiarlo después en Ajustes.
         </p>
         <CampusPairing

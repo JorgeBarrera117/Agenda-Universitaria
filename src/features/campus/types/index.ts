@@ -18,6 +18,8 @@ export interface CampusEvent {
   date: string;
   /** Hora local, "HH:mm"; sin ella, es de todo el día. */
   time?: string;
+  /** Página de la actividad en el campus (solo la da la sesión del estudiante; el .ics no la trae). */
+  url?: string;
   /** Lo que escribió el profesor: texto no confiable, se muestra siempre como texto plano. */
   description: string;
   /**

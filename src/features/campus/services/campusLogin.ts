@@ -1,3 +1,4 @@
+import type { SessionCalendarEvent } from '../utils/campusHistory';
 import type { EnrolledCourse } from '../utils/enrolledCourses';
 import { decodeEntities } from '../utils/icsParser';
 import { normalizeCampusLink } from './campusDownload';
@@ -32,8 +33,25 @@ export function campusAddressOfLink(link: string | undefined): string | null {
   return link && normalizeCampusLink(link) ? normalizeCampusAddress(link) : null;
 }
 
-/** Abre la página del campus y devuelve los cursos; null si el estudiante cerró la ventana. */
-export async function readEnrolledCourses(address: string): Promise<EnrolledCourse[] | null> {
+/** Texto plano del HTML del campus. DOMParser no ejecuta scripts ni carga imágenes. */
+export function htmlToText(html: string): string {
+  if (!html) return '';
+  const doc = new DOMParser().parseFromString(html.replace(/<(br|\/p|\/li|\/div|\/h\d)\b[^>]*>/gi, '$&\n'), 'text/html');
+  // El texto de scripts y estilos no es contenido para el estudiante
+  doc.querySelectorAll('script, style, noscript, template').forEach((node) => node.remove());
+  return (doc.body.textContent ?? '').replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n');
+}
+
+export interface CampusSession {
+  courses: EnrolledCourse[];
+  /** Actividades del semestre (pueden faltar si el campus no las entrega). */
+  events: SessionCalendarEvent[];
+  /** Parte del UID después de la «@», como en el .ics. */
+  uidHost: string;
+}
+
+/** Abre la página del campus y devuelve los cursos y el calendario del semestre; null si el estudiante cerró la ventana. */
+export async function readEnrolledCourses(address: string): Promise<CampusSession | null> {
   const login = window.electronAPI?.campusLogin;
   if (!login) throw new CampusLoginError('Identificar las materias con tu sesión solo está disponible en Windows.');
   let result: Awaited<ReturnType<typeof login>>;
@@ -47,5 +65,10 @@ export async function readEnrolledCourses(address: string): Promise<EnrolledCour
   if (result.status !== 'ok' || result.courses.length === 0) {
     throw new CampusLoginError('Tu campus no entregó la lista de cursos. Puedes emparejarlos con las otras ayudas.');
   }
-  return result.courses.map((course) => ({ ...course, name: decodeEntities(course.name), code: decodeEntities(course.code).slice(0, 120) }));
+  const code = (value: string) => decodeEntities(value).slice(0, 120);
+  return {
+    courses: result.courses.map((course) => ({ ...course, name: decodeEntities(course.name), code: code(course.code) })),
+    events: result.events.map((event) => ({ ...event, name: decodeEntities(event.name), course: code(event.course) })),
+    uidHost: result.uidHost,
+  };
 }

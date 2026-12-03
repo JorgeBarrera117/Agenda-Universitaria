@@ -12,6 +12,7 @@ export interface ICampusRepository {
   getConnection(): Promise<CampusConnection | undefined>;
   getCourses(): Promise<CampusCourse[]>;
   getEvents(): Promise<CampusEvent[]>;
+  getCourse(code: string): Promise<CampusCourse | undefined>;
   /** Lo recibido que formó un evento de la agenda (vacío si no vino del campus). */
   getEventsOf(eventId: string): Promise<CampusEvent[]>;
   /** Guarda el enlace en este equipo (es un secreto: no sale en copias ni transferencias). */
@@ -25,6 +26,8 @@ export interface ICampusRepository {
   importEvents(incoming: readonly CampusEvent[], choices: ReadonlyMap<string, CampusCourseChoice>, source: CampusSource, todayKey: string): Promise<CampusImportResult>;
   /** Recuerda el nombre de cada curso en el campus, sin cambiar lo elegido. */
   saveCourseNames(names: ReadonlyMap<string, string>): Promise<void>;
+  /** Guarda lo leído con la sesión del campus (actividades del semestre) sin cambiar la conexión. */
+  importHistory(incoming: readonly CampusEvent[], todayKey: string): Promise<CampusImportResult>;
   /** Asocia un curso. `moveImported`: pasa a la materia nueva lo importado que seguía en la anterior. */
   setCourse(code: string, choice: CampusCourseChoice, moveImported: boolean, todayKey: string): Promise<void>;
 }
@@ -37,8 +40,11 @@ function toCourse(code: string, choice: CampusCourseChoice, previous: CampusCour
   return choice ? { ...course, subjectId: choice, lastSubjectId: choice } : course;
 }
 
-function newAgendaEvent(id: string, activity: CampusActivity, subjectId: string | undefined): AgendaEvent {
+function newAgendaEvent(id: string, activity: CampusActivity, subjectId: string | undefined, todayKey: string): AgendaEvent {
   const now = new Date().toISOString();
+  // Lo que ya pasó se ve en el calendario sin avisos; una tarea pasada cuenta como hecha (no se sabe si se
+  // entregó: el estudiante la desmarca si no)
+  const isPast = activity.date < todayKey;
   return {
     id,
     type: activity.type,
@@ -46,8 +52,8 @@ function newAgendaEvent(id: string, activity: CampusActivity, subjectId: string 
     date: activity.date,
     time: activity.time,
     subjectId,
-    remind: activity.type === 'reminder' ? 'at' : '1d',
-    done: activity.type === 'task' ? false : undefined,
+    remind: isPast ? 'none' : activity.type === 'reminder' ? 'at' : '1d',
+    done: activity.type === 'task' ? isPast : undefined,
     createdAt: now,
     updatedAt: now,
   };
@@ -90,9 +96,9 @@ async function reconcile(
       }
     } else if (!activity.eventId) {
       const course = courses.get(activity.course);
-      if (course?.ignored || activity.date < todayKey) continue;
+      if (course?.ignored) continue;
       const subjectId = course?.subjectId && subjectIds.has(course.subjectId) ? course.subjectId : undefined;
-      await db.agendaEvents.add(newAgendaEvent(eventId, activity, subjectId));
+      await db.agendaEvents.add(newAgendaEvent(eventId, activity, subjectId, todayKey));
       result.created += 1;
     }
     // También cuando el estudiante lo borró: la marca evita que vuelva a aparecer
@@ -111,6 +117,10 @@ export class DexieCampusRepository implements ICampusRepository {
 
   async getCourses(): Promise<CampusCourse[]> {
     return db.campusCourses.toArray();
+  }
+
+  async getCourse(code: string): Promise<CampusCourse | undefined> {
+    return db.campusCourses.get(code);
   }
 
   async getEvents(): Promise<CampusEvent[]> {
@@ -145,12 +155,24 @@ export class DexieCampusRepository implements ICampusRepository {
       for (const [code, choice] of choices) if (code) await db.campusCourses.put(toCourse(code, choice, await db.campusCourses.get(code)));
       const stored = await db.campusEvents.toArray();
       const rows = new Map(stored.map((row) => [row.uid, row]));
-      for (const event of incoming) rows.set(event.uid, { ...event, eventId: rows.get(event.uid)?.eventId });
+      for (const event of incoming) rows.set(event.uid, { ...event, eventId: rows.get(event.uid)?.eventId, url: event.url ?? rows.get(event.uid)?.url });
       const received = new Set(incoming.map((event) => event.uid));
       const result = await reconcile(rows, stored, (activity) => activity.uids.some((uid) => received.has(uid)), todayKey);
       await db.campusEvents.bulkPut([...rows.values()]);
       const connection = await db.campusConnection.get('connection');
       await db.campusConnection.put({ ...connection, id: 'connection', lastImportAt: new Date().toISOString(), lastSource: source });
+      return result;
+    });
+  }
+
+  async importHistory(incoming: readonly CampusEvent[], todayKey: string): Promise<CampusImportResult> {
+    return db.transaction('rw', CAMPUS_TABLES(), async () => {
+      const stored = await db.campusEvents.toArray();
+      const rows = new Map(stored.map((row) => [row.uid, row]));
+      for (const event of incoming) rows.set(event.uid, { ...event, eventId: rows.get(event.uid)?.eventId, url: event.url ?? rows.get(event.uid)?.url });
+      const received = new Set(incoming.map((event) => event.uid));
+      const result = await reconcile(rows, stored, (activity) => activity.uids.some((uid) => received.has(uid)), todayKey);
+      await db.campusEvents.bulkPut([...rows.values()]);
       return result;
     });
   }

@@ -179,7 +179,14 @@ export interface ElectronAPI {
 }
 
 export type ElectronCampusLoginResult =
-  | { status: 'ok'; courses: { name: string; code: string; startDate: number; endDate: number }[] }
+  | {
+      status: 'ok';
+      courses: { name: string; code: string; startDate: number; endDate: number }[];
+      /** Calendario del semestre; vacío si el campus no lo entrega. */
+      events: { id: number; name: string; start: number; type: string; course: string; description: string; url?: string }[];
+      /** Dirección del campus sin «https://», como en los UID del .ics. */
+      uidHost: string;
+    }
   /** 'closed': el estudiante cerró la ventana. 'unsupported': el campus no entrega la lista. */
   | { status: 'closed' | 'unsupported' | 'unreachable' };
 

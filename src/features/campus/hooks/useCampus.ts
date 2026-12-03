@@ -7,10 +7,11 @@ import { useSubjects } from '../../subjects/hooks/useSubjects';
 import type { Subject } from '../../subjects/types';
 import { campusRepository } from '../repositories/campusRepository';
 import { downloadCampusCalendar, readCampusFile } from '../services/campusDownload';
-import { readEnrolledCourses } from '../services/campusLogin';
+import { htmlToText, readEnrolledCourses } from '../services/campusLogin';
 import { IGNORE_COURSE, type CampusCourse, type CampusCourseChoice, type CampusEvent, type CampusSource } from '../types';
 import { groupActivities, toCampusEvent, type CampusActivity } from '../utils/campusActivities';
 import { suggestSubject, type CourseSuggestion } from '../utils/courseMatching';
+import { toCampusEvents } from '../utils/campusHistory';
 import { isCurrentCourse, matchEnrolledCourses } from '../utils/enrolledCourses';
 import { IcsFormatError, parseIcs } from '../utils/icsParser';
 
@@ -36,7 +37,7 @@ export interface CampusPreview {
   url?: string;
   events: CampusEvent[];
   activities: number;
-  /** Ya pasaron: sirven para conocer el curso, pero no se llevan a la agenda. */
+  /** Ya pasaron: se agregan sin avisos y, si son tareas, como hechas. */
   past: number;
   /** Hay cursos que el estudiante todavía no ha revisado. */
   hasNewCourses: boolean;
@@ -50,6 +51,8 @@ export interface CampusIdentifyResult {
   different: number;
   /** Materias en curso sin un curso que se llame igual. */
   missing: string[];
+  /** Actividades del semestre que se agregaron a la agenda. */
+  history: number;
 }
 
 const MAX_SAMPLES = 3;
@@ -130,8 +133,9 @@ export function useCampus() {
 
   /** Pide los cursos al campus con la sesión del estudiante y empareja los que se llaman igual que una materia. */
   const identify = async (address: string, pending: readonly CampusEvent[]): Promise<CampusIdentifyResult | null> => {
-    const enrolled = await readEnrolledCourses(address);
-    if (!enrolled) return null;
+    const session = await readEnrolledCourses(address);
+    if (!session) return null;
+    const { courses: enrolled } = session;
     const now = Math.floor(Date.now() / 1000);
     const inProgress = subjects.filter((subject) => !subject.isArchived);
     const calendarCodes = new Set([...(await campusRepository.getEvents()), ...pending].map((event) => event.course));
@@ -140,7 +144,7 @@ export function useCampus() {
     const relevant = enrolled.filter((course) => matches.has(course.code) || calendarCodes.has(course.code) || stored.has(course.code) || isCurrentCourse(course, now));
     await campusRepository.saveCourseNames(new Map(relevant.map((course) => [course.code, course.name])));
 
-    const result: CampusIdentifyResult = { matched: 0, already: 0, different: 0, missing: [] };
+    const result: CampusIdentifyResult = { matched: 0, already: 0, different: 0, missing: [], history: 0 };
     for (const [code, subjectId] of matches) {
       const course = stored.get(code);
       const hasSubject = subjects.some((subject) => subject.id === course?.subjectId);
@@ -154,6 +158,18 @@ export function useCampus() {
     }
     const found = new Set(matches.values());
     result.missing = inProgress.filter((subject) => !found.has(subject.id)).map((subject) => subject.name);
+
+    // Todo el semestre: solo de los cursos que importan (no los de semestres anteriores)
+    const wanted = new Set([...relevant.map((course) => course.code), ...calendarCodes]);
+    const history = toCampusEvents(
+      session.events.filter((event) => !event.course || wanted.has(event.course)),
+      session.uidHost,
+      htmlToText
+    );
+    if (history.length) {
+      const { created } = await campusRepository.importHistory(history, toDateKey(new Date()));
+      result.history = created;
+    }
     return result;
   };
 

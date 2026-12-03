@@ -46,6 +46,7 @@ export interface CampusActivity {
   opens?: { date: string; time?: string };
   closes?: { date: string; time?: string };
   description: string;
+  url?: string;
   /** Evento de la agenda ya creado, si lo hay. */
   eventId?: string;
 }
@@ -67,6 +68,7 @@ function toActivity(rows: readonly CampusEvent[]): CampusActivity {
     opens: open && { date: open.date, time: open.time },
     closes: close && { date: close.date, time: close.time },
     description: rows.map((row) => row.description).find(Boolean) ?? '',
+    url: rows.map((row) => row.url).find(Boolean),
     eventId: rows.find((row) => row.eventId)?.eventId,
   };
 }

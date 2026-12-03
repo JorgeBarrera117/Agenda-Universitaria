@@ -61,6 +61,51 @@ async function readCoursesInPage(base) {
   }
 }
 
+/**
+ * Se ejecuta dentro de la página: el calendario de cada mes pedido (mismo servicio que la vista mensual
+ * del campus), en una sola petición. Si falla, no hay historial pero sí cursos.
+ */
+async function readMonthsInPage(base, months) {
+  const cfg = window.M && window.M.cfg;
+  if (!cfg || !cfg.sesskey) return { events: [], wwwroot: '' };
+  try {
+    const response = await fetch(`${base}/lib/ajax/service.php?sesskey=${encodeURIComponent(cfg.sesskey)}`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(
+        months.map(([year, month], index) => ({
+          index,
+          methodname: 'core_calendar_get_calendar_monthly_view',
+          args: { year, month, courseid: 1, includenavigation: false },
+        }))
+      ),
+      signal: AbortSignal.timeout(30000),
+    });
+    const results = await response.json();
+    const events = [];
+    for (const result of Array.isArray(results) ? results : []) {
+      if (!result || result.error || !result.data) continue;
+      for (const week of result.data.weeks || []) for (const day of week.days || []) for (const event of day.events || []) events.push(event);
+    }
+    return {
+      wwwroot: String(cfg.wwwroot || ''),
+      events: events.map((event) => ({
+        id: event.id,
+        name: event.name,
+        timestart: event.timestart,
+        eventtype: event.eventtype,
+        courseid: event.course && event.course.id,
+        shortname: event.course && event.course.shortname,
+        description: event.description,
+        url: event.url,
+      })),
+    };
+  } catch {
+    return { events: [], wwwroot: '' };
+  }
+}
+
 /** Cierra en el campus la sesión que se acaba de usar (la del navegador del estudiante no se toca). */
 async function logoutInPage(base) {
   const key = window.M && window.M.cfg && window.M.cfg.sesskey;
@@ -90,10 +135,72 @@ function cleanCourses(value) {
     .filter((course) => course.name && course.code);
 }
 
+const MAX_EVENTS = 3000;
+const MAX_MONTHS_BACK = 6;
+
+/** Meses a pedir: desde que empezó el semestre (el curso en marcha más antiguo, como mucho 6 meses atrás) hasta el próximo. */
+function semesterMonths(courses) {
+  const now = new Date();
+  const nowSeconds = now.getTime() / 1000;
+  const starts = courses.filter((c) => c.startDate && c.startDate <= nowSeconds && (!c.endDate || c.endDate >= nowSeconds)).map((c) => c.startDate);
+  const earliest = new Date(now.getFullYear(), now.getMonth() - MAX_MONTHS_BACK, 1);
+  let cursor = starts.length ? new Date(Math.min(...starts) * 1000) : new Date(now.getFullYear(), now.getMonth() - 4, 1);
+  if (cursor < earliest) cursor = earliest;
+  const months = [];
+  for (let d = new Date(cursor.getFullYear(), cursor.getMonth(), 1); d <= new Date(now.getFullYear(), now.getMonth() + 1, 1); d.setMonth(d.getMonth() + 1)) {
+    months.push([d.getFullYear(), d.getMonth() + 1]);
+  }
+  return months;
+}
+
+/** Página de la actividad, solo si es del mismo campus y por https (se abrirá en el navegador). */
+function activityUrl(value, base) {
+  try {
+    const url = new URL(String(value));
+    return url.protocol === 'https:' && url.origin === new URL(base).origin && !url.username && url.href.length <= 500 ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Actividades del calendario, validadas y sin repetir (la vista mensual repite días de los meses vecinos). */
+function cleanEvents(value, base) {
+  const seen = new Set();
+  const events = [];
+  for (const event of Array.isArray(value) ? value.slice(0, MAX_EVENTS * 2) : []) {
+    if (!event || !Number.isInteger(event.id) || event.id <= 0 || seen.has(event.id) || !Number.isFinite(event.timestart)) continue;
+    const name = text(event.name);
+    if (!name) continue;
+    seen.add(event.id);
+    events.push({
+      id: event.id,
+      name,
+      start: Math.floor(event.timestart),
+      type: text(event.eventtype).slice(0, 30),
+      // El curso del sitio (id 1) es el de los eventos personales y generales: en el .ics van sin curso
+      course: event.courseid > 1 ? text(event.shortname) : '',
+      description: typeof event.description === 'string' ? event.description.slice(0, 20000) : '',
+      url: activityUrl(event.url, base),
+    });
+  }
+  return events.slice(0, MAX_EVENTS);
+}
+
+/** «campus.edu/moodle» a partir del wwwroot del campus, solo si es el mismo sitio en que se inició sesión. */
+function uidHostOf(wwwroot, base) {
+  try {
+    const url = new URL(wwwroot);
+    if (url.protocol !== 'https:' || url.origin !== new URL(base).origin) return null;
+    return `${url.host}${url.pathname}`.replace(/\/+$/, '');
+  } catch {
+    return null;
+  }
+}
+
 let current = null;
 
 /**
- * Abre la ventana y devuelve { status: 'ok', courses } | { status: 'closed' } (el estudiante la
+ * Abre la ventana y devuelve { status: 'ok', courses, events, uidHost } | { status: 'closed' } (el estudiante la
  * cerró) | { status: 'unsupported' } (el campus no entrega la lista) | { status: 'unreachable' }.
  */
 function openCampusLogin(parent, baseValue) {
@@ -171,7 +278,12 @@ function openCampusLogin(parent, baseValue) {
       try {
         const result = await webContents.executeJavaScript(`(${readCoursesInPage.toString()})(${JSON.stringify(base)})`);
         if (result && result.status === 'ok') {
-          await finish({ status: 'ok', courses: cleanCourses(result.courses) });
+          const courses = cleanCourses(result.courses);
+          const months = await webContents
+            .executeJavaScript(`(${readMonthsInPage.toString()})(${JSON.stringify(base)}, ${JSON.stringify(semesterMonths(courses))})`)
+            .catch(() => ({ events: [], wwwroot: '' }));
+          const uidHost = uidHostOf(months && months.wwwroot, base);
+          await finish({ status: 'ok', courses, events: uidHost ? cleanEvents(months.events, base) : [], uidHost: uidHost || '' });
         } else if (result && result.status === 'failed') {
           // Fuera de «Mis cursos» puede faltar un paso (aceptar políticas, cambiar la clave): se deja seguir
           if (/\/my\/(index\.php|courses\.php)?$/.test(new URL(url).pathname)) await finish({ status: 'unsupported' });

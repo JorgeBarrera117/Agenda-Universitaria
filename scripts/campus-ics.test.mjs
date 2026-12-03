@@ -9,6 +9,7 @@ const assert = (await import('node:assert/strict')).default;
 const { parseIcs, decodeEntities, IcsFormatError } = await import('../src/features/campus/utils/icsParser.ts');
 const { classifyTitle, groupActivities, toCampusEvent, activityEventId } = await import('../src/features/campus/utils/campusActivities.ts');
 const { matchCampusPage } = await import('../src/features/campus/utils/campusPageText.ts');
+const { toCampusEvents } = await import('../src/features/campus/utils/campusHistory.ts');
 const { matchEnrolledCourses } = await import('../src/features/campus/utils/enrolledCourses.ts');
 const { suggestSubject, sameCourseName } = await import('../src/features/campus/utils/courseMatching.ts');
 
@@ -160,6 +161,20 @@ test('el nombre del campus manda sobre las demás pistas', () => {
   const activities = groupActivities(rowsOf(event(1, 'Se abre E', '20261201T175000Z', '0001'), event(2, 'Se cierra E', '20261201T185000Z', '0001')));
   const suggestion = suggestSubject('0001', activities, SUBJECTS, [slot('b', 2, '12:00', '15:00')], 'DISEÑO WEB');
   assert.deepEqual([suggestion.subjectId, suggestion.certain], ['c', true]);
+});
+
+test('el calendario leído con la sesión da los mismos UID y tipos que el .ics', () => {
+  const [a, b] = toCampusEvents(
+    [
+      { id: 21777, name: 'Vencimiento de Proyecto', start: Date.UTC(2026, 11, 2, 23, 36) / 1000, type: 'due', course: 'C1', description: '<p>Hola</p>', url: 'https://campus.test/mod/assign/view.php?id=9' },
+      { id: 5, name: 'Examen final', start: Date.UTC(2026, 11, 5, 15) / 1000, type: 'close', course: '', description: '' },
+    ],
+    'campus.test',
+    (html) => html.replace(/<[^>]+>/g, '')
+  );
+  assert.deepEqual([a.uid, a.kind, a.title, a.date, a.time, a.description], ['21777@campus.test', 'due', 'Proyecto', '2026-12-02', '18:36', 'Hola']);
+  assert.deepEqual([b.kind, b.title, b.course], ['close', 'Examen final', '']);
+  assert.equal(groupActivities([a])[0].url, 'https://campus.test/mod/assign/view.php?id=9');
 });
 
 test('sugiere por horario si el examen cae en una sola clase', () => {

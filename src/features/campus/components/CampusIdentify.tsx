@@ -14,13 +14,14 @@ export interface CampusIdentifyProps {
 
 const count = (n: number, one: string, many: string) => (n > 0 ? `${n} ${n === 1 ? one : many}` : '');
 
-function describe({ matched, already, different, missing }: CampusIdentifyResult): string {
+function describe({ matched, already, different, missing, history }: CampusIdentifyResult): string {
   const summary = [
     count(matched, 'materia emparejada', 'materias emparejadas'),
     count(already, 'ya estaba bien', 'ya estaban bien'),
     count(different, 'curso no coincide con lo que elegiste: revísalo en la lista', 'cursos no coinciden con lo que elegiste: revísalos en la lista'),
   ].filter(Boolean);
   if (missing.length) summary.push(`sin emparejar: ${missing.join(', ')}`);
+  if (history) summary.push(`${history} ${history === 1 ? 'actividad del semestre agregada' : 'actividades del semestre agregadas'} a tu agenda`);
   return summary.length ? `${summary.join(' · ')}.` : 'Agrega primero tus materias en la agenda.';
 }
 
@@ -54,8 +55,8 @@ export const CampusIdentify: React.FC<CampusIdentifyProps> = ({ link, onIdentify
     <div className="space-y-2 rounded-2xl bg-[var(--color-md-secondary-container)] p-3 text-[var(--color-md-on-secondary-container)]">
       <p className="text-sm font-bold">Identificar mis materias</p>
       <p className="text-xs">
-        Se abre la página de tu campus para que inicies sesión. La agenda solo lee la lista de tus cursos: no ve ni guarda tu contraseña, y al terminar
-        cierra esa sesión.
+        Se abre la página de tu campus para que inicies sesión. La agenda solo lee tus cursos y las actividades del semestre: no ve ni guarda tu
+        contraseña, y al terminar cierra esa sesión.
       </p>
       {!known && (
         <div className="space-y-1">
