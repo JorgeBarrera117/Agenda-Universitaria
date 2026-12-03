@@ -15,6 +15,7 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 **Campus virtual en tu agenda**
 
 - Ajustes → Campus virtual: trae a tu agenda las tareas, exámenes y lecciones con fecha de Moodle, con el enlace de exportación (Android y Windows) o importando el archivo .ics (también en la web).
+- Si no reconoces un curso: ve sus actividades, ábrelo en el campus o pega la página «Próximos eventos» para emparejarlo.
 - Eliges qué materia es cada curso, también de las que aún no tienen actividades. Importar otra vez no duplica ni cambia lo que tú editaste.
 
 ---

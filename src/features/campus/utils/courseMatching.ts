@@ -16,6 +16,20 @@ const asWords = (value: string) => ` ${comparableName(value).replace(/[^a-z0-9]+
 /** Único elemento de la lista, o undefined si hay varios o ninguno. */
 const only = <T>(items: readonly T[]): T | undefined => (items.length === 1 ? items[0] : undefined);
 
+/** Palabras con significado del nombre, recortadas para que «aplicación» y «aplicaciones» cuenten igual. */
+const STOP_WORDS = new Set(['del', 'los', 'las', 'para', 'con', 'por', 'una', 'the', 'and', 'for', 'iii', 'vii']);
+const stems = (value: string) =>
+  new Set(asWords(value).trim().split(' ').filter((word) => word.length >= 3 && !STOP_WORDS.has(word)).map((word) => word.slice(0, 6)));
+
+/** Parte del nombre de la materia que aparece en el texto; 0 si coincide menos de dos palabras. */
+function nameCoverage(name: string, text: ReadonlySet<string>): number {
+  const own = [...stems(name)];
+  const hits = own.filter((word) => text.has(word)).length;
+  return hits >= 2 ? hits / own.length : 0;
+}
+
+const MIN_COVERAGE = 0.75;
+
 /** ¿Cae dentro de una clase? (examen que abre y cierra el mismo día) */
 function isDuringClass(activity: CampusActivity, slot: ScheduleSlot): boolean {
   const { opens, closes } = activity;
@@ -52,5 +66,11 @@ export function suggestSubject(
     exams.flatMap((exam) => slots.filter((slot) => active.has(slot.subjectId) && isDuringClass(exam, slot)).map((slot) => slot.subjectId))
   );
   const bySchedule = only([...inClass]);
-  return bySchedule ? { subjectId: bySchedule, reason: 'Un examen cae en su horario de clase' } : null;
+  if (bySchedule) return { subjectId: bySchedule, reason: 'Un examen cae en su horario de clase' };
+
+  const words = stems(activities.filter((activity) => activity.course === course).map((activity) => `${activity.title} ${activity.description}`).join(' '));
+  const scores = subjects.map((subject) => ({ id: subject.id, score: nameCoverage(subject.name, words) })).filter(({ score }) => score >= MIN_COVERAGE);
+  const best = Math.max(...scores.map(({ score }) => score));
+  const byText = only(scores.filter(({ score }) => score === best));
+  return byText ? { subjectId: byText.id, reason: 'Sus actividades mencionan la materia' } : null;
 }

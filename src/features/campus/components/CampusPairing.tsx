@@ -1,24 +1,32 @@
 import React, { useId, useState } from 'react';
 import { Link2 } from 'lucide-react';
 import { Button } from '../../../shared/components/atoms';
-import { M3Select, type M3SelectOption } from '../../../shared/components/M3Select';
+import type { M3SelectOption } from '../../../shared/components/M3Select';
 import { formInputClass } from '../../../shared/components/form/formStyles';
 import type { Subject } from '../../subjects/types';
 import { IGNORE_COURSE, type CampusCourseChoice } from '../types';
 import type { CampusCourseRow } from '../hooks/useCampus';
+import { CampusCourseCard } from './CampusCourseCard';
+import { CampusPagePaste } from './CampusPagePaste';
 
 interface CampusPairingProps {
   courses: readonly CampusCourseRow[];
   subjects: readonly Subject[];
   /** Elige la materia de un curso; también guarda un código escrito por adelantado. */
   onChoose: (code: string, choice: CampusCourseChoice) => void;
+  /** Cursos reconocidos en el texto pegado del campus. */
+  onMatch: (matches: ReadonlyMap<string, CampusCourseChoice>) => void;
+  /** Enlace guardado, para «Ver en el campus». */
+  link?: string;
+  /** ¿La materia del curso es solo una sugerencia sin confirmar? (pantalla de revisión) */
+  isSuggested?: (code: string) => boolean;
 }
 
 /**
  * Qué materia es cada curso del campus. Muestra todas las materias en curso: las que aún no tienen
  * actividades se pueden asociar por adelantado con su código, o esperar a que llegue la primera.
  */
-export const CampusPairing: React.FC<CampusPairingProps> = ({ courses, subjects, onChoose }) => {
+export const CampusPairing: React.FC<CampusPairingProps> = ({ courses, subjects, onChoose, onMatch, link, isSuggested }) => {
   const assigned = new Set(courses.map((course) => course.choice));
   const inProgress = subjects.filter((subject) => !subject.isArchived);
   const missing = inProgress.filter((subject) => !assigned.has(subject.id));
@@ -28,7 +36,7 @@ export const CampusPairing: React.FC<CampusPairingProps> = ({ courses, subjects,
     // La materia elegida sigue en la lista aunque ya esté archivada
     ...subjects
       .filter((subject) => !subject.isArchived || subject.id === choice)
-      .map((subject) => ({ value: subject.id, label: subject.name, sublabel: subject.code, color: subject.color })),
+      .map((subject) => ({ value: subject.id, label: subject.name, color: subject.color })),
     { value: IGNORE_COURSE, label: 'Ignorar este curso' },
   ];
 
@@ -37,27 +45,19 @@ export const CampusPairing: React.FC<CampusPairingProps> = ({ courses, subjects,
       {courses.length > 0 && (
         <ul className="space-y-3" aria-label="Cursos del campus">
           {courses.map((course) => (
-            <li key={course.code} className="space-y-2 rounded-2xl border border-[var(--color-md-outline-variant)] p-3">
-              <div className="min-w-0">
-                <p className="break-all font-mono text-xs font-bold text-[var(--color-md-on-surface)]">{course.code}</p>
-                <p className="mt-0.5 break-words text-xs text-[var(--color-md-on-surface-variant)]">
-                  {course.count === 0
-                    ? 'Aún sin actividades'
-                    : `${course.count} ${course.count === 1 ? 'actividad' : 'actividades'}: ${course.samples.join(' · ')}`}
-                </p>
-              </div>
-              <M3Select
-                value={course.choice}
-                onChange={(choice) => onChoose(course.code, choice)}
-                options={optionsFor(course.choice)}
-                label="Materia"
-              />
-              {course.suggestion && course.choice === course.suggestion.subjectId && (
-                <p className="text-xs text-[var(--color-md-on-surface-variant)]">Sugerida: {course.suggestion.reason.toLowerCase()}.</p>
-              )}
-            </li>
+            <CampusCourseCard
+              key={course.code}
+              course={course}
+              options={optionsFor(course.choice)}
+              link={link}
+              onChoose={(choice) => onChoose(course.code, choice)}
+            />
           ))}
         </ul>
+      )}
+
+      {courses.some((course) => course.activities.length > 0) && (
+        <CampusPagePaste courses={courses} subjects={inProgress} isSuggested={isSuggested} onMatch={onMatch} />
       )}
 
       {missing.length > 0 && (

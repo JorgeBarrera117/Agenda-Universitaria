@@ -86,7 +86,7 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
   const choose = (code: string, choice: CampusCourseChoice) => {
     const course = campus.courses.find((item) => item.code === code);
     const toSubject = Boolean(choice && choice !== IGNORE_COURSE);
-    if (toSubject && course?.count && course.lastSubjectId && course.lastSubjectId !== choice) setPendingMove({ code, choice });
+    if (toSubject && course?.activities.length && course.lastSubjectId && course.lastSubjectId !== choice) setPendingMove({ code, choice });
     else void run(() => campus.setCourse(code, choice, true));
   };
 
@@ -216,7 +216,17 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
       {(connection?.lastImportAt || campus.courses.length > 0) && (
         <SettingsCard>
           <SettingsBlock title="Materias y cursos" description="Lo que elijas aquí manda siempre sobre las sugerencias de la app.">
-            <CampusPairing courses={campus.courses} subjects={campus.subjects} onChoose={choose} />
+            <CampusPairing
+              courses={campus.courses}
+              subjects={campus.subjects}
+              link={connection?.url}
+              onChoose={choose}
+              onMatch={(matches) =>
+                void run(async () => {
+                  for (const [code, subjectId] of matches) await campus.setCourse(code, subjectId, true);
+                })
+              }
+            />
           </SettingsBlock>
         </SettingsCard>
       )}
@@ -226,6 +236,7 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
           preview={preview}
           subjects={campus.subjects}
           isSaving={isBusy}
+          link={preview.url ?? connection?.url}
           onCancel={() => setPreview(null)}
           onConfirm={(choices) => void run(() => save(preview, choices))}
         />

@@ -1,4 +1,5 @@
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
+import { fromDateKey } from '../../../shared/utils/calendarDates';
 
 /**
  * Descarga del calendario con el enlace de exportación de Moodle. El enlace lleva un token: ningún
@@ -27,6 +28,16 @@ export function normalizeCampusLink(value: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** Calendario del campus en el día de una actividad. Sale del enlace guardado, sin su token. */
+export function campusDayUrl(link: string, moment: { date: string; time?: string }): string | null {
+  const normalized = normalizeCampusLink(link);
+  if (!normalized) return null;
+  const url = new URL(normalized);
+  url.pathname = url.pathname.replace(/export_execute\.php$/, 'view.php');
+  url.search = new URLSearchParams({ view: 'day', time: String(Math.floor(fromDateKey(moment.date, moment.time ?? '12:00').getTime() / 1000)) }).toString();
+  return url.href;
 }
 
 async function request(url: string): Promise<{ status: number; text: string }> {

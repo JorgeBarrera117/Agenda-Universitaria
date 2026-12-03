@@ -15,8 +15,8 @@ import { IcsFormatError, parseIcs } from '../utils/icsParser';
 /** Un curso del campus listo para mostrar en la tabla de asociaciones. */
 export interface CampusCourseRow {
   code: string;
-  /** Actividades conocidas; 0 = código puesto por adelantado. */
-  count: number;
+  /** Actividades conocidas; ninguna = código puesto por adelantado. */
+  activities: CampusActivity[];
   /** Títulos de ejemplo, para reconocer el curso (el campus puede mandar solo un código). */
   samples: string[];
   choice: CampusCourseChoice;
@@ -57,7 +57,7 @@ function buildCourseRows(
       const exists = subjects.some((subject) => subject.id === course?.subjectId);
       return {
         code,
-        count: own.length,
+        activities: own,
         // Primero las que traen texto propio: «Examen» se repite en todas las materias
         samples: [...new Set([...own].sort((a, b) => Number(b.type !== 'exam') - Number(a.type !== 'exam')).map((activity) => activity.title))].slice(0, MAX_SAMPLES),
         choice: course?.ignored ? IGNORE_COURSE : exists ? (course?.subjectId ?? '') : '',
@@ -65,7 +65,7 @@ function buildCourseRows(
         suggestion: suggestSubject(code, activities, inProgress, slots),
       };
     })
-    .sort((a, b) => b.count - a.count || a.code.localeCompare(b.code));
+    .sort((a, b) => b.activities.length - a.activities.length || a.code.localeCompare(b.code));
 }
 
 /** Campus virtual: conexión, cursos y la importación (leer → revisar → guardar). */

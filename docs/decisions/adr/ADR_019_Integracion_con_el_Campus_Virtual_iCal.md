@@ -40,6 +40,7 @@ estudiante. Es dinámica: cada lectura trae lo que hay en ese momento. Solo incl
 - Algunos títulos traen entidades HTML (`--&gt;`).
 - Lo más antiguo era de dos días antes: lo pasado parece salir pronto de la ventana.
 - Un curso sin actividades con fecha no aparece.
+- La página **Calendario → Próximos eventos** del campus, con la sesión iniciada, sí muestra el nombre de la materia de cada actividad.
 
 ## Decisión
 
@@ -77,11 +78,14 @@ El evento de la agenda usa un **id determinista** derivado del `UID`. Así, sinc
 ### 3. Asociar cursos con materias
 **Se asocia a mano una vez por curso, con ayuda.** El campus puede mandar solo códigos, así que la app no decide sola.
 
-- Por cada curso, la tabla muestra su código y **títulos de actividades de ejemplo**, para reconocerlo.
+- Por cada curso, la tabla muestra primero la materia y debajo las pistas: títulos de ejemplo, el código en pequeño y **«Ver actividades»** (fechas y descripción, sin internet).
+- **«Ver en el campus»** abre el calendario del campus en el día de una actividad. La dirección sale del enlace guardado, **sin su token**; en modo archivo se explica dónde mirar.
+- **«Pegar desde el campus»:** el estudiante copia «Próximos eventos» y la app empareja cada título con la materia que lo acompaña. El texto no se guarda. Un título repetido en varios cursos, o dos materias para un curso, no empareja. Solo rellena lo que está por asociar o era una sugerencia sin confirmar.
 - La app puede preseleccionar una materia, siempre indicando por qué. En este orden:
   1. Código igual, **solo si una única materia lo tiene**.
   2. Nombre normalizado (sin tildes, paralelo, grupo ni semestre). Si varias comparten el código, decide entre ellas.
   3. Horario: un examen de pocas horas que cae dentro de una clase de esa materia. Es una pista, no una prueba.
+  4. Texto: los títulos y descripciones mencionan al menos el 75 % de las palabras del nombre (mínimo dos).
 - Si hay empate o ninguna pista, queda sin sugerencia.
 - El estudiante confirma: aceptar, cambiar, crear materia o ignorar el curso.
 - Se recuerda. Solo se pregunta por cursos nuevos.
@@ -125,7 +129,7 @@ El lector de `.ics` es propio y pequeño (líneas plegadas, escapes, `DTSTART` e
 ## Fases
 0. **Prueba sin guardar nada:** hecha el 2026-12-03. Cambió §2, §3 y §4.
 1. Lector, elección de enlace o archivo, importación y asociaciones: **hecha el 2026-12-03**. La ficha del evento ya muestra «Del campus» (apertura, cierre, curso y descripción).
-2. `Agenda | Campus`: bandeja, etiqueta «Campus», «ya no aparece en el campus», «Abrir en el campus» y crear la materia desde la tabla.
+2. `Agenda | Campus`: bandeja, etiqueta «Campus», «ya no aparece en el campus», «Abrir en el campus» en la ficha y crear la materia desde la tabla.
 3. Sincronizar al abrir, Windows en la bandeja y tocar un aviso para abrir su ficha.
 4. Android: aviso de actividades nuevas con la app cerrada.
 
@@ -135,6 +139,7 @@ Cada fase se termina, se prueba con un perfil temporal y se sube antes de empeza
 - **Servidor propio con notificaciones push:** coste, y habría que guardar secretos de los estudiantes.
 - **Solo un filtro «Del campus»:** más simple, pero sin bandeja de novedades.
 - **Asociar solo por código o nombre:** un campus real no manda ninguno de los dos, y un código de horario puede repetirse.
+- **Iniciar sesión en el campus para leer los nombres:** obligaría a guardar la contraseña del estudiante.
 - **Solo enlace o solo archivo:** el enlace obliga a guardar un secreto; el archivo no se actualiza solo. Elige el estudiante.
 - **Campos nuevos en `AgendaEvent`:** se perderían al restaurar copias con versiones anteriores.
 

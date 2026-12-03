@@ -8,6 +8,7 @@ const { test } = await import('node:test');
 const assert = (await import('node:assert/strict')).default;
 const { parseIcs, decodeEntities, IcsFormatError } = await import('../src/features/campus/utils/icsParser.ts');
 const { classifyTitle, groupActivities, toCampusEvent, activityEventId } = await import('../src/features/campus/utils/campusActivities.ts');
+const { matchCampusPage } = await import('../src/features/campus/utils/campusPageText.ts');
 const { suggestSubject } = await import('../src/features/campus/utils/courseMatching.ts');
 
 const calendar = (...events) => ['BEGIN:VCALENDAR', ...events.flatMap((e) => ['BEGIN:VEVENT', ...e, 'END:VEVENT']), 'END:VCALENDAR', ''].join('\r\n');
@@ -103,6 +104,36 @@ test('sugiere por código solo si es único; si se repite, decide el nombre', ()
   assert.equal(suggestSubject('MAT-2', [], SUBJECTS, []).subjectId, 'a');
   assert.equal(suggestSubject('SOF-7', [], SUBJECTS, []), null);
   assert.equal(suggestSubject('CALIDAD DEL SOFTWARE [SOF-7]', [], SUBJECTS, []).subjectId, 'b');
+});
+
+test('sugiere por el texto si menciona casi todo el nombre de una sola materia', () => {
+  const rows = rowsOf(event(1, 'Vencimiento de Modelos de calidad', '20261217T170000Z', '0001'));
+  const activities = groupActivities([{ ...rows[0], description: 'Su importancia en el desarrollo de Software' }]);
+  assert.equal(suggestSubject('0001', activities, SUBJECTS, []).subjectId, 'b');
+  assert.equal(suggestSubject('0001', groupActivities(rows), SUBJECTS, []), null);
+});
+
+test('lee la materia de cada actividad en el texto copiado del campus', () => {
+  const activities = groupActivities(
+    rowsOf(
+      event(1, 'Vencimiento de Taller 4', '20261204T045900Z', 'C1'),
+      event(2, 'Vencimiento de Tarea --&gt; A', '20261217T170000Z', 'C2'),
+      event(3, 'Se abre Examen', '20261217T170000Z', 'C1'),
+      event(4, 'Se abre Examen', '20261218T170000Z', 'C3')
+    )
+  );
+  const page = [
+    'Próximos eventos', 'CALCULO INTEGRAL',
+    'Vencimiento de Taller 4', 'Hoy, 3 de diciembre, 23:59', 'Evento de curso', 'Repaso de diseño web', 'CÁLCULO  INTEGRAL', 'Agregar entrega',
+    'Foro que no está en el calendario', 'Evento de curso', 'DISEÑO WEB', 'Ir a la actividad',
+    'Vencimiento de Tarea --> A', 'Evento de curso', 'CALIDAD DEL SOFTWARE - SOF-7', 'Ir a la actividad',
+    // «Examen» existe en dos cursos: no identifica a ninguno
+    'Se abre Examen', 'Evento de curso', 'DISEÑO WEB',
+  ].join('\r\n');
+  assert.deepEqual([...matchCampusPage(page, activities, SUBJECTS)], [['C1', 'a'], ['C2', 'b']]);
+  assert.equal(matchCampusPage('texto cualquiera', activities, SUBJECTS).size, 0);
+  // Dos materias distintas para el mismo curso: no se empareja
+  assert.equal(matchCampusPage(page + '\nVencimiento de Taller 4\nDiseño Web', activities, SUBJECTS).has('C1'), false);
 });
 
 test('sugiere por horario si el examen cae en una sola clase', () => {
