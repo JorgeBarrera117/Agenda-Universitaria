@@ -6,6 +6,13 @@
 /** Qué anuncia el título: entrega, apertura o cierre de un cuestionario, u otra cosa. */
 export type CampusItemKind = 'due' | 'open' | 'close' | 'other';
 
+/** Archivo del campus (se abre en el navegador, con la sesión del estudiante) o enlace externo. */
+export interface CampusAttachment {
+  name: string;
+  url: string;
+  kind: 'file' | 'link';
+}
+
 /** Un evento del `.ics` tal como llegó (una fila por UID). */
 export interface CampusEvent {
   uid: string;
@@ -18,6 +25,10 @@ export interface CampusEvent {
   date: string;
   /** Hora local, "HH:mm"; sin ella, es de todo el día. */
   time?: string;
+  /** Enunciado completo, como texto (solo con la sesión del estudiante). */
+  statement?: string;
+  /** Archivos y enlaces que el profesor puso en el enunciado. */
+  attachments?: CampusAttachment[];
   /** Página de la actividad en el campus (solo la da la sesión del estudiante; el .ics no la trae). */
   url?: string;
   /** Lo que escribió el profesor: texto no confiable, se muestra siempre como texto plano. */

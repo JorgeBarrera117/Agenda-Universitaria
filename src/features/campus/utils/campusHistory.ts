@@ -1,5 +1,5 @@
 import { toDateKey } from '../../../shared/utils/calendarDates.ts';
-import type { CampusEvent, CampusItemKind } from '../types';
+import type { CampusAttachment, CampusEvent, CampusItemKind } from '../types';
 import { classifyTitle } from './campusActivities.ts';
 
 /** Actividad del calendario del campus leída con la sesión del estudiante (ya validada en Windows). */
@@ -18,6 +18,13 @@ export interface SessionCalendarEvent {
   url?: string;
 }
 
+/** Página de una actividad leída con la sesión: su enunciado (HTML) y sus archivos y enlaces. */
+export interface SessionActivityPage {
+  url: string;
+  html: string;
+  links: CampusAttachment[];
+}
+
 const KIND_BY_TYPE: Record<string, CampusItemKind> = { due: 'due', open: 'open', close: 'close' };
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -25,8 +32,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
  * Lo convierte en filas iguales a las del `.ics`: Moodle usa como UID «id@dirección del campus», así
  * que la misma actividad no se duplica venga de donde venga.
  */
-export function toCampusEvents(events: readonly SessionCalendarEvent[], uidHost: string, htmlToText: (html: string) => string): CampusEvent[] {
+export function toCampusEvents(
+  events: readonly SessionCalendarEvent[],
+  uidHost: string,
+  htmlToText: (html: string) => string,
+  pages: readonly SessionActivityPage[] = []
+): CampusEvent[] {
+  const byUrl = new Map(pages.map((page) => [page.url, page]));
   return events.map((event) => {
+    const page = event.url ? byUrl.get(event.url) : undefined;
     const moment = new Date(event.start * 1000);
     const classified = classifyTitle(event.name);
     return {
@@ -38,6 +52,8 @@ export function toCampusEvents(events: readonly SessionCalendarEvent[], uidHost:
       date: toDateKey(moment),
       time: `${pad(moment.getHours())}:${pad(moment.getMinutes())}`,
       url: event.url,
+      statement: page ? htmlToText(page.html).replace(/\n{3,}/g, '\n\n').trim().slice(0, 20000) || undefined : undefined,
+      attachments: page?.links.length ? page.links.slice(0, 40) : undefined,
       description: htmlToText(event.description).replace(/\n{3,}/g, '\n\n').trim().slice(0, 8000),
     };
   });

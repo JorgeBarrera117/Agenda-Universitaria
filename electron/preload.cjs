@@ -15,7 +15,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   saveBackupFile: (options) => ipcRenderer.invoke('save-backup-file', options),
   // Campus virtual: descargar el calendario iCal con el enlace de exportación
   campusDownload: (url) => ipcRenderer.invoke('campus-download', url),
-  campusLogin: (base) => ipcRenderer.invoke('campus-login', base),
+  campusLogin: (base, eventIds) => ipcRenderer.invoke('campus-login', base, eventIds),
   // Pasar datos con el teléfono por la red local (código QR)
   startTransfer: (options) => ipcRenderer.invoke('transfer-start', options),
   stopTransfer: () => ipcRenderer.invoke('transfer-stop'),

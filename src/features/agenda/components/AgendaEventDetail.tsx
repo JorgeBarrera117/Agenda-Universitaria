@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, BellOff, BookOpenCheck, CalendarDays, Check, Clock, Edit2, ExternalLink, GraduationCap, Info, ListChecks, MapPin, Repeat, Share2, StickyNote, Timer, Trash2, Undo2 } from 'lucide-react';
+import { Bell, BellOff, BookOpenCheck, CalendarDays, Check, Clock, Edit2, ExternalLink, GraduationCap, Info, Link2, ListChecks, MapPin, Paperclip, Repeat, Share2, StickyNote, Timer, Trash2, Undo2 } from 'lucide-react';
 import { studyTimer } from '../../study/state/studyTimerStore';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { PAGE_HEADER_PRIMARY_BUTTON } from '../../../shared/components/PageHeader';
@@ -18,6 +18,7 @@ import { openExternalUrl } from '../../../shared/utils/openExternalUrl';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import type { Subject } from '../../subjects/types';
 import { useCampusActivity } from '../../campus/hooks/useCampusActivity';
+import { isCampusLoginSupported } from '../../campus/services/campusLogin';
 import type { TimeFormat } from '../../settings/types';
 import { AGENDA_LEAD_LABEL, AGENDA_STUDY_LABEL, AGENDA_TYPE_LABEL, type AgendaEvent } from '../types';
 import { longDayLabel, relativeDayLabel } from '../utils/agendaDates';
@@ -284,8 +285,46 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
               />
             )}
           </DetailRows>
-          {campus.description && (
-            <p className="mt-2 whitespace-pre-wrap break-words text-sm text-[var(--color-md-on-surface)]">{campus.description}</p>
+          {/* El enunciado completo (si se trajo con la sesión) incluye la descripción breve del calendario */}
+          {(campus.statement || campus.description) && (
+            <div className="mt-3">
+              <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">{campus.statement ? 'Enunciado' : 'Descripción'}</p>
+              <p className="mt-1 whitespace-pre-wrap break-words text-sm text-[var(--color-md-on-surface)]">{campus.statement || campus.description}</p>
+            </div>
+          )}
+          {campus.attachments && campus.attachments.length > 0 && (
+            <div className="mt-3">
+              <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">Archivos y enlaces del profesor</p>
+              <ul className="mt-1 divide-y divide-[var(--color-md-outline-variant)]">
+                {campus.attachments.map((item) => (
+                  <li key={item.url}>
+                    <button
+                      type="button"
+                      onClick={() => void openExternalUrl(item.url)}
+                      className="flex min-h-12 w-full items-center gap-3 rounded-xl px-1 text-left transition-colors hover:bg-[var(--color-md-surface-container)]"
+                    >
+                      {item.kind === 'file' ? (
+                        <Paperclip className="h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
+                      ) : (
+                        <Link2 className="h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
+                      )}
+                      <span className="min-w-0 flex-1">
+                        <span className="block break-words text-sm font-medium text-[var(--color-md-on-surface)]">{item.name}</span>
+                        <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">
+                          {item.kind === 'file' ? 'Archivo del campus · se abre en el navegador' : new URL(item.url).host}
+                        </span>
+                      </span>
+                      <ExternalLink className="h-4 w-4 shrink-0 text-[var(--color-md-outline)]" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {!campus.statement && isCampusLoginSupported() && (
+            <p className="mt-3 text-xs text-[var(--color-md-on-surface-variant)]">
+              El calendario no trae el enunciado completo ni los archivos. Para traerlos, usa «Identificar mis materias» en Ajustes → Campus virtual.
+            </p>
           )}
           {campusInfo?.campusUrl && (
             <div className="mt-3 flex">

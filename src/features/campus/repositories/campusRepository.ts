@@ -40,6 +40,17 @@ function toCourse(code: string, choice: CampusCourseChoice, previous: CampusCour
   return choice ? { ...course, subjectId: choice, lastSubjectId: choice } : course;
 }
 
+/** Lo recibido ahora, sin perder lo que solo da la sesión del campus ni el evento de la agenda. */
+function keepSessionFields(event: CampusEvent, previous: CampusEvent | undefined): CampusEvent {
+  return {
+    ...event,
+    eventId: previous?.eventId,
+    url: event.url ?? previous?.url,
+    statement: event.statement ?? previous?.statement,
+    attachments: event.attachments ?? previous?.attachments,
+  };
+}
+
 function newAgendaEvent(id: string, activity: CampusActivity, subjectId: string | undefined, todayKey: string): AgendaEvent {
   const now = new Date().toISOString();
   // Lo que ya pasó se ve en el calendario sin avisos; una tarea pasada cuenta como hecha (no se sabe si se
@@ -155,7 +166,7 @@ export class DexieCampusRepository implements ICampusRepository {
       for (const [code, choice] of choices) if (code) await db.campusCourses.put(toCourse(code, choice, await db.campusCourses.get(code)));
       const stored = await db.campusEvents.toArray();
       const rows = new Map(stored.map((row) => [row.uid, row]));
-      for (const event of incoming) rows.set(event.uid, { ...event, eventId: rows.get(event.uid)?.eventId, url: event.url ?? rows.get(event.uid)?.url });
+      for (const event of incoming) rows.set(event.uid, keepSessionFields(event, rows.get(event.uid)));
       const received = new Set(incoming.map((event) => event.uid));
       const result = await reconcile(rows, stored, (activity) => activity.uids.some((uid) => received.has(uid)), todayKey);
       await db.campusEvents.bulkPut([...rows.values()]);
@@ -169,7 +180,7 @@ export class DexieCampusRepository implements ICampusRepository {
     return db.transaction('rw', CAMPUS_TABLES(), async () => {
       const stored = await db.campusEvents.toArray();
       const rows = new Map(stored.map((row) => [row.uid, row]));
-      for (const event of incoming) rows.set(event.uid, { ...event, eventId: rows.get(event.uid)?.eventId, url: event.url ?? rows.get(event.uid)?.url });
+      for (const event of incoming) rows.set(event.uid, keepSessionFields(event, rows.get(event.uid)));
       const received = new Set(incoming.map((event) => event.uid));
       const result = await reconcile(rows, stored, (activity) => activity.uids.some((uid) => received.has(uid)), todayKey);
       await db.campusEvents.bulkPut([...rows.values()]);

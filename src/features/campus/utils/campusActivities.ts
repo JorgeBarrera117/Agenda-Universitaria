@@ -1,6 +1,6 @@
 import { comparableName } from '../../../shared/utils/comparableName.ts';
 import type { AgendaEventType } from '../../agenda/types';
-import type { CampusEvent, CampusItemKind } from '../types';
+import type { CampusAttachment, CampusEvent, CampusItemKind } from '../types';
 import type { IcsEvent } from './icsParser';
 
 /** Prefijos y sufijos con que Moodle anuncia cada cosa (español e inglés). */
@@ -47,6 +47,8 @@ export interface CampusActivity {
   closes?: { date: string; time?: string };
   description: string;
   url?: string;
+  statement?: string;
+  attachments?: CampusAttachment[];
   /** Evento de la agenda ya creado, si lo hay. */
   eventId?: string;
 }
@@ -69,6 +71,8 @@ function toActivity(rows: readonly CampusEvent[]): CampusActivity {
     closes: close && { date: close.date, time: close.time },
     description: rows.map((row) => row.description).find(Boolean) ?? '',
     url: rows.map((row) => row.url).find(Boolean),
+    statement: rows.map((row) => row.statement).find(Boolean),
+    attachments: rows.map((row) => row.attachments).find((list) => list && list.length > 0),
     eventId: rows.find((row) => row.eventId)?.eventId,
   };
 }

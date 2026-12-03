@@ -15,7 +15,7 @@ import {
   type AgendaReminderLead,
 } from '../../features/agenda/types';
 import type { StudySession } from '../../features/study/types';
-import type { CampusCourse, CampusEvent, CampusItemKind } from '../../features/campus/types';
+import type { CampusAttachment, CampusCourse, CampusEvent, CampusItemKind } from '../../features/campus/types';
 import { isDateKey, isTimeValue } from '../../features/agenda/utils/agendaDates';
 import { WidgetBridge } from '../plugins/widgetBridge';
 import { sanitizeNoteHtml } from './sanitizeHtml';
@@ -550,6 +550,15 @@ function parseCampusCourses(data: UnknownRecord): CampusCourse[] | null {
   }));
 }
 
+function parseCampusAttachments(value: unknown): CampusAttachment[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const list = value
+    .filter((item): item is UnknownRecord => isRecord(item) && isString(item.name) && isString(item.url) && /^https?:\/\/[^\s]{1,990}$/.test(item.url))
+    .slice(0, 40)
+    .map((item) => ({ name: (item.name as string).slice(0, 200), url: item.url as string, kind: item.kind === 'file' ? ('file' as const) : ('link' as const) }));
+  return list.length ? list : undefined;
+}
+
 const CAMPUS_KINDS: readonly CampusItemKind[] = ['due', 'open', 'close', 'other'];
 
 function parseCampusEvents(data: UnknownRecord): CampusEvent[] {
@@ -566,6 +575,8 @@ function parseCampusEvents(data: UnknownRecord): CampusEvent[] {
             description: isString(raw.description) ? raw.description.slice(0, 8000) : '',
             eventId: isString(raw.eventId) && raw.eventId ? raw.eventId : undefined,
             url: isString(raw.url) && /^https:\/\/[^\s]{1,490}$/.test(raw.url) ? raw.url : undefined,
+            statement: isString(raw.statement) && raw.statement ? raw.statement.slice(0, 20000) : undefined,
+            attachments: parseCampusAttachments(raw.attachments),
           },
         ]
       : []

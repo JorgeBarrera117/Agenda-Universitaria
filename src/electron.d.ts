@@ -162,7 +162,8 @@ export interface ElectronAPI {
   /** Campus virtual: calendario iCal del enlace de exportación. El texto va vacío si no es un calendario. */
   campusDownload?: (url: string) => Promise<{ status: number; text: string }>;
   /** Campus virtual: abre la página del campus para iniciar sesión y devuelve los cursos (fechas en segundos). */
-  campusLogin?: (base: string) => Promise<ElectronCampusLoginResult>;
+  /** `eventIds`: ids de actividades ya conocidas (del .ics) para leer su página. */
+  campusLogin?: (base: string, eventIds: number[]) => Promise<ElectronCampusLoginResult>;
   mcpGetStatus: () => Promise<ElectronMcpStatus>;
   mcpSetEnabled: (enabled: boolean) => Promise<ElectronMcpStatus>;
   mcpSetWriteEnabled: (enabled: boolean) => Promise<ElectronMcpStatus>;
@@ -184,6 +185,8 @@ export type ElectronCampusLoginResult =
       courses: { name: string; code: string; startDate: number; endDate: number }[];
       /** Calendario del semestre; vacío si el campus no lo entrega. */
       events: { id: number; name: string; start: number; type: string; course: string; description: string; url?: string }[];
+      /** Enunciado (HTML del campus, se convierte a texto) y archivos y enlaces de cada actividad. */
+      pages: { url: string; html: string; links: { name: string; url: string; kind: 'file' | 'link' }[] }[];
       /** Dirección del campus sin «https://», como en los UID del .ics. */
       uidHost: string;
     }

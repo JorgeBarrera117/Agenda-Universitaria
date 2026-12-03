@@ -53,6 +53,8 @@ export interface CampusIdentifyResult {
   missing: string[];
   /** Actividades del semestre que se agregaron a la agenda. */
   history: number;
+  /** Actividades con enunciado guardado. */
+  statements: number;
 }
 
 const MAX_SAMPLES = 3;
@@ -133,7 +135,14 @@ export function useCampus() {
 
   /** Pide los cursos al campus con la sesión del estudiante y empareja los que se llaman igual que una materia. */
   const identify = async (address: string, pending: readonly CampusEvent[]): Promise<CampusIdentifyResult | null> => {
-    const session = await readEnrolledCourses(address);
+    // Las actividades ya conocidas de este campus (Moodle usa «id@dirección» como UID) para leer su enunciado
+    const host = address.replace(/^https:\/\//, '');
+    const known = [...(await campusRepository.getEvents()), ...pending];
+    const eventIds = known.flatMap((event) => {
+      const [id, at] = event.uid.split('@');
+      return at === host && /^\d+$/.test(id) ? [Number(id)] : [];
+    });
+    const session = await readEnrolledCourses(address, eventIds);
     if (!session) return null;
     const { courses: enrolled } = session;
     const now = Math.floor(Date.now() / 1000);
@@ -144,7 +153,7 @@ export function useCampus() {
     const relevant = enrolled.filter((course) => matches.has(course.code) || calendarCodes.has(course.code) || stored.has(course.code) || isCurrentCourse(course, now));
     await campusRepository.saveCourseNames(new Map(relevant.map((course) => [course.code, course.name])));
 
-    const result: CampusIdentifyResult = { matched: 0, already: 0, different: 0, missing: [], history: 0 };
+    const result: CampusIdentifyResult = { matched: 0, already: 0, different: 0, missing: [], history: 0, statements: 0 };
     for (const [code, subjectId] of matches) {
       const course = stored.get(code);
       const hasSubject = subjects.some((subject) => subject.id === course?.subjectId);
@@ -164,11 +173,13 @@ export function useCampus() {
     const history = toCampusEvents(
       session.events.filter((event) => !event.course || wanted.has(event.course)),
       session.uidHost,
-      htmlToText
+      htmlToText,
+      session.pages
     );
     if (history.length) {
       const { created } = await campusRepository.importHistory(history, toDateKey(new Date()));
       result.history = created;
+      result.statements = history.filter((event) => event.statement || event.attachments).length;
     }
     return result;
   };

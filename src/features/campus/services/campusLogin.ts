@@ -1,4 +1,4 @@
-import type { SessionCalendarEvent } from '../utils/campusHistory';
+import type { SessionActivityPage, SessionCalendarEvent } from '../utils/campusHistory';
 import type { EnrolledCourse } from '../utils/enrolledCourses';
 import { decodeEntities } from '../utils/icsParser';
 import { normalizeCampusLink } from './campusDownload';
@@ -46,17 +46,19 @@ export interface CampusSession {
   courses: EnrolledCourse[];
   /** Actividades del semestre (pueden faltar si el campus no las entrega). */
   events: SessionCalendarEvent[];
+  /** Enunciado y adjuntos de cada actividad. */
+  pages: SessionActivityPage[];
   /** Parte del UID después de la «@», como en el .ics. */
   uidHost: string;
 }
 
 /** Abre la página del campus y devuelve los cursos y el calendario del semestre; null si el estudiante cerró la ventana. */
-export async function readEnrolledCourses(address: string): Promise<CampusSession | null> {
+export async function readEnrolledCourses(address: string, eventIds: readonly number[] = []): Promise<CampusSession | null> {
   const login = window.electronAPI?.campusLogin;
   if (!login) throw new CampusLoginError('Identificar las materias con tu sesión solo está disponible en Windows.');
   let result: Awaited<ReturnType<typeof login>>;
   try {
-    result = await login(address);
+    result = await login(address, [...eventIds]);
   } catch {
     throw new CampusLoginError('No se pudo abrir la página del campus. Si ya hay una ventana del campus abierta, ciérrala.');
   }
@@ -69,6 +71,7 @@ export async function readEnrolledCourses(address: string): Promise<CampusSessio
   return {
     courses: result.courses.map((course) => ({ ...course, name: decodeEntities(course.name), code: code(course.code) })),
     events: result.events.map((event) => ({ ...event, name: decodeEntities(event.name), course: code(event.course) })),
+    pages: result.pages,
     uidHost: result.uidHost,
   };
 }

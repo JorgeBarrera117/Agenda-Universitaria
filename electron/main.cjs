@@ -1076,7 +1076,7 @@ ipcMain.handle('campus-download', async (_event, url) => {
 });
 
 /** Lista de cursos con la sesión del estudiante en la página de su campus (ver campusLogin.cjs). */
-ipcMain.handle('campus-login', (event, base) => openCampusLogin(BrowserWindow.fromWebContents(event.sender) || undefined, base));
+ipcMain.handle('campus-login', (event, base, eventIds) => openCampusLogin(BrowserWindow.fromWebContents(event.sender) || undefined, base, eventIds));
 
 /** ¿Está `child` dentro de la carpeta `parent`? (sin distinguir mayúsculas, como Windows) */
 function isInsideFolder(child, parent) {

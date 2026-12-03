@@ -170,11 +170,13 @@ test('el calendario leído con la sesión da los mismos UID y tipos que el .ics'
       { id: 5, name: 'Examen final', start: Date.UTC(2026, 11, 5, 15) / 1000, type: 'close', course: '', description: '' },
     ],
     'campus.test',
-    (html) => html.replace(/<[^>]+>/g, '')
+    (html) => html.replace(/<[^>]+>/g, ''),
+    [{ url: 'https://campus.test/mod/assign/view.php?id=9', html: '<p>Enunciado largo</p>', links: [{ name: 'Rúbrica.pdf', url: 'https://campus.test/pluginfile.php/1/r.pdf', kind: 'file' }] }]
   );
   assert.deepEqual([a.uid, a.kind, a.title, a.date, a.time, a.description], ['21777@campus.test', 'due', 'Proyecto', '2026-12-02', '18:36', 'Hola']);
   assert.deepEqual([b.kind, b.title, b.course], ['close', 'Examen final', '']);
   assert.equal(groupActivities([a])[0].url, 'https://campus.test/mod/assign/view.php?id=9');
+  assert.deepEqual([a.statement, a.attachments[0].name, b.statement], ['Enunciado largo', 'Rúbrica.pdf', undefined]);
 });
 
 test('sugiere por horario si el examen cae en una sola clase', () => {
