@@ -152,7 +152,7 @@ Cada fase se termina, se prueba con un perfil temporal y se sube antes de empeza
 - **Servidor propio con notificaciones push:** coste, y habría que guardar secretos de los estudiantes.
 - **Solo un filtro «Del campus»:** más simple, pero sin bandeja de novedades.
 - **Asociar solo por código o nombre:** un campus real no manda ninguno de los dos, y un código de horario puede repetirse.
-- **Guardar usuario y contraseña, o un token del servicio móvil de Moodle:** serían secretos con acceso a toda la cuenta. Por eso la sesión se usa una vez y se cierra (§3.1).
+- **Guardar usuario y contraseña, o un token del servicio móvil de Moodle:** serían secretos con acceso a toda la cuenta. Por eso la sesión se usa una vez y se cierra (§3.1). La llave del servicio móvil permitiría actualizar solos el enunciado y los archivos, pero el campus del autor tiene desactivados los servicios web y el servicio móvil (`tool_mobile_get_public_config`, comprobado el 2026-12-03): no es posible allí.
 - **Solo enlace o solo archivo:** el enlace obliga a guardar un secreto; el archivo no se actualiza solo. Elige el estudiante.
 - **Campos nuevos en `AgendaEvent`:** se perderían al restaurar copias con versiones anteriores.
 
