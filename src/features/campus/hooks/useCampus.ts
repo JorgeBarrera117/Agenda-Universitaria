@@ -7,6 +7,7 @@ import { useSubjects } from '../../subjects/hooks/useSubjects';
 import type { Subject } from '../../subjects/types';
 import { campusRepository } from '../repositories/campusRepository';
 import { downloadCampusCalendar, readCampusFile } from '../services/campusDownload';
+import { updateCampusBackgroundWatch } from '../services/campusBackgroundWatch';
 import { htmlToText, readEnrolledCourses } from '../services/campusLogin';
 import { IGNORE_COURSE, type CampusCourse, type CampusCourseChoice, type CampusEvent, type CampusSource } from '../types';
 import { groupActivities, toCampusEvent, type CampusActivity } from '../utils/campusActivities';
@@ -214,12 +215,16 @@ export function useCampus() {
     importPreview: async (calendar: CampusPreview, choices: ReadonlyMap<string, CampusCourseChoice>) => {
       const result = await campusRepository.importEvents(calendar.events, choices, calendar.source, toDateKey(new Date()));
       if (calendar.url) await campusRepository.saveLink(calendar.url);
+      void updateCampusBackgroundWatch();
       return result;
     },
     /** Tabla de cursos de un calendario que aún no se importa. */
     coursesOf: (calendar: CampusPreview) => buildCourseRows(groupActivities(calendar.events), data?.courses ?? [], subjects, slots),
     identify,
-    removeLink: () => campusRepository.removeLink(),
+    removeLink: async () => {
+      await campusRepository.removeLink();
+      await updateCampusBackgroundWatch();
+    },
     setCourse: (code: string, choice: CampusCourseChoice, moveImported: boolean) =>
       campusRepository.setCourse(code, choice, moveImported, toDateKey(new Date())),
   };

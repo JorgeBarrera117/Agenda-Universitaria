@@ -12,7 +12,7 @@ madurez: 🌱 semilla
 # ADR 019: Integración con el campus virtual (Moodle) por calendario iCal
 
 ## Estado
-**Aceptado (2026-12-03), en construcción.** Fases 0, 1 y 3 hechas (en `main`, sin versión publicada); faltan la 2 y la 4.
+**Aceptado (2026-12-03), en construcción.** Fases 0, 1, 3 y 4 hechas (en `main`, sin versión publicada); falta la 2.
 
 ---
 
@@ -150,7 +150,12 @@ El lector de `.ics` es propio y pequeño (líneas plegadas, escapes, `DTSTART` e
    - `useCampusAutoSync` (en App): con el enlace guardado, al abrir la app, al volver a ella (si pasaron más de 10 min) y cada hora mientras está abierta. Una sola descarga a la vez. Solo el calendario: el enunciado sigue necesitando iniciar sesión.
    - Lo nuevo se anuncia dentro de la app; en Windows con la ventana oculta, con un aviso del sistema por actividad (como mucho 3, si no uno que las resume).
    - Los avisos de la agenda llevan el id del evento: `extra.eventId` en Android (`localNotificationActionPerformed`) y `eventId` en Windows (canal `open-agenda-event`, id validado en el proceso principal). La Agenda abre su ficha (`AgendaFocusRequest.eventId`).
-4. Android: aviso de actividades nuevas con la app cerrada.
+4. Android: aviso de actividades nuevas con la app cerrada: **hecha el 2026-12-03.**
+   - `CampusSyncWorker` (WorkManager `work-runtime` 2.10.1): cada 30 minutos con internet descarga el calendario (https, sin redirecciones, 5 MB, 20 s), lo lee con `CampusIcs` (lector mínimo en Java, con pruebas JUnit) y avisa de lo que no conocía desde hoy y no es de un curso ignorado. Más de 3: un aviso que las resume. No escribe en la agenda: la app importa al abrirse.
+   - La app le pasa (`CampusSyncPlugin.configure`) el enlace, los UID ya importados, los cursos ignorados y el nombre de cada materia, al abrir y tras cada actualización; sin enlace, la quita y borra lo guardado.
+   - Lo guardado va en `shared_prefs/campus_sync.xml`, **excluido de la copia de Google** (`backup_rules.xml` y `data_extraction_rules.xml`).
+   - Tocar el aviso abre la app con el UID (`ACTION_OPEN_CAMPUS`, evento retenido `campusNotificationTap`): la app actualiza y abre la ficha.
+   - Probado en un emulador con la app cerrada y en arranque en frío, contra un campus de prueba con un certificado propio (solo en esa compilación local).
 
 Cada fase se termina, se prueba con un perfil temporal y se sube antes de empezar la siguiente.
 
@@ -166,6 +171,7 @@ Cada fase se termina, se prueba con un perfil temporal y se sube antes de empeza
 `npm run test:campus` (lector, agrupación y sugerencias, con datos inventados). La fase 1 se probó en Windows con un perfil temporal, un campus falso por https y un `.ics` real, y en la web. El autor conectó su enlace en un teléfono (1.7.11.14.2). «Identificar mis materias» funcionó con su campus real en Windows (1.7.11.14.3). En Android, la pantalla nativa se probó en un emulador (carga, lectura en la página, aviso, cierre, dirección inexistente y solo https); y el recorrido completo con un Moodle simulado (peticiones interceptadas por DevTools). El historial del semestre y «Abrir en el campus» se probaron con un Moodle falso.
 
 ## Por confirmar
+- Cuánto retrasan la revisión en segundo plano el ahorro de batería y los fabricantes (Xiaomi, Huawei…).
 - Cómo llegan los cursos y los prefijos en otras universidades y en un campus en inglés.
 - Cuánto tiempo conserva la ventana lo ya pasado.
 

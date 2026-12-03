@@ -40,4 +40,4 @@ añádelo a la tabla de abajo.
 | [016](adr/ADR_016_Editor_de_Escritorio_Tipo_Word_y_Botones_Flotantes.md) | Editor de apuntes tipo Word en la PC y botones flotantes en cápsula | Implementado |
 | [017](adr/ADR_017_Permisos_al_Primer_Inicio_y_Copia_de_Seguridad_Completa.md) | Permisos al primer inicio y copia de seguridad completa | Implementado |
 | [018](adr/ADR_018_MCP_por_Streamable_HTTP_y_Herramientas_Completas.md) | MCP por Streamable HTTP y herramientas para toda la app | Implementado |
-| [019](adr/ADR_019_Integracion_con_el_Campus_Virtual_iCal.md) | Integración con el campus virtual (Moodle) por calendario iCal | Aceptado (fases 1 y 3 hechas, faltan 2 y 4) |
+| [019](adr/ADR_019_Integracion_con_el_Campus_Virtual_iCal.md) | Integración con el campus virtual (Moodle) por calendario iCal | Aceptado (fases 1, 3 y 4 hechas, falta la 2) |

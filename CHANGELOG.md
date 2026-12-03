@@ -20,6 +20,7 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 - La ficha de cada actividad tiene «Abrir en el campus». Al iniciar sesión también se guardan el enunciado completo y los archivos y enlaces del profesor, para verlos sin internet.
 - Con el enlace guardado, el campus se actualiza solo al abrir la agenda y cada hora; te avisa de las actividades nuevas.
 - Tocar el aviso de una tarea, examen o recordatorio abre su ficha.
+- Android: con el enlace guardado, el teléfono revisa tu campus cada media hora aunque la agenda esté cerrada y te avisa de las actividades nuevas.
 - Si no reconoces un curso: ve sus actividades, ábrelo en el campus o pega la página «Próximos eventos» para emparejarlo.
 - Eliges qué materia es cada curso, también de las que aún no tienen actividades. Importar otra vez no duplica ni cambia lo que tú editaste.
 

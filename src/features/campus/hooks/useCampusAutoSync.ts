@@ -4,6 +4,7 @@ import { campusRepository } from '../repositories/campusRepository';
 import { downloadCampusCalendar, isCampusLinkSupported } from '../services/campusDownload';
 import { toCampusEvent } from '../utils/campusActivities';
 import { parseIcs } from '../utils/icsParser';
+import { updateCampusBackgroundWatch } from '../services/campusBackgroundWatch';
 
 /**
  * Fase 3 del ADR 019: con el enlace guardado, el campus se actualiza solo al abrir la app, al
@@ -62,6 +63,8 @@ export function useCampusAutoSync({ onToast }: CampusAutoSyncOptions): void {
         // Sin internet o enlace vencido: se intenta en la próxima; el estudiante puede actualizar a mano en Ajustes
         return;
       }
+      // Android: la revisión con la app cerrada conoce lo recién importado y no lo avisa otra vez
+      void updateCampusBackgroundWatch();
       const created = result?.created ?? [];
       if (created.length === 0) return;
       const desktop = window.electronAPI;

@@ -26,7 +26,9 @@ import { useBackButton, BACK_PRIORITY } from './shared/hooks/useBackButton';
 import { useSwipeNavigation } from './shared/hooks/useSwipeNavigation';
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
-import { useCampusAutoSync } from './features/campus/hooks/useCampusAutoSync';
+import { syncCampusNow, useCampusAutoSync } from './features/campus/hooks/useCampusAutoSync';
+import { campusEventIdOfUid } from './features/campus/services/campusBackgroundWatch';
+import { CampusSync } from './shared/plugins/campusSync';
 import { useTabCounts } from './shared/hooks/useTabCounts';
 import { useScrolledAttribute } from './shared/hooks/useScrolledAttribute';
 import { isPerformanceModeOn } from './shared/utils/deviceProfile';
@@ -569,6 +571,28 @@ export function App() {
     };
   }, [openAgendaEvent]);
   useCampusAutoSync({ onToast: showToast });
+  // Android: se tocó el aviso de una actividad nueva del campus (la app pudo estar cerrada). Se
+  // importa primero y luego se abre su ficha; si no se encuentra, la Agenda
+  useEffect(() => {
+    if (Capacitor.getPlatform() !== 'android') return;
+    let remove: (() => void) | undefined;
+    let isActive = true;
+    void CampusSync.addListener('campusNotificationTap', ({ uid }) => {
+      void (async () => {
+        await syncCampusNow(true).catch(() => null);
+        const eventId = uid ? await campusEventIdOfUid(uid) : undefined;
+        if (eventId) openAgendaEvent(eventId);
+        else openAgenda();
+      })();
+    }).then((handle) => {
+      if (isActive) remove = () => void handle.remove();
+      else void handle.remove();
+    });
+    return () => {
+      isActive = false;
+      remove?.();
+    };
+  }, [openAgendaEvent, openAgenda]);
 
   // Modo estudio: «Estudiar» en una ficha pide abrir la pestaña Estudio; el punto verde de la
   // barra indica que hay una sesión empezada
