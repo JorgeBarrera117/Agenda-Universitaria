@@ -87,6 +87,14 @@ contextBridge.exposeInMainWorld('electronAPI', {
     return () => ipcRenderer.removeListener('update-download-progress', listener);
   },
   /** Se dispara cuando sale un recordatorio con sonido: la interfaz reproduce el tono elegido. */
+  /** Clic en un aviso de un evento de la agenda: la interfaz abre su ficha. */
+  onOpenAgendaEvent: (callback) => {
+    const listener = (_event, eventId) => {
+      if (typeof eventId === 'string') callback(eventId);
+    };
+    ipcRenderer.on('open-agenda-event', listener);
+    return () => ipcRenderer.removeListener('open-agenda-event', listener);
+  },
   onReminderFired: (callback) => {
     const listener = (_event, tone) => callback(typeof tone === 'string' ? tone : undefined);
     ipcRenderer.on('reminder-fired', listener);

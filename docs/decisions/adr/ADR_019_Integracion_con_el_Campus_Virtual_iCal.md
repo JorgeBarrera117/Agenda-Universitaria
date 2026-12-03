@@ -12,7 +12,7 @@ madurez: 🌱 semilla
 # ADR 019: Integración con el campus virtual (Moodle) por calendario iCal
 
 ## Estado
-**Aceptado (2026-12-03), en construcción.** Fases 0 y 1 hechas (en `main`, sin versión publicada); faltan la 2, la 3 y la 4.
+**Aceptado (2026-12-03), en construcción.** Fases 0, 1 y 3 hechas (en `main`, sin versión publicada); faltan la 2 y la 4.
 
 ---
 
@@ -146,7 +146,10 @@ El lector de `.ics` es propio y pequeño (líneas plegadas, escapes, `DTSTART` e
 0. **Prueba sin guardar nada:** hecha el 2026-12-03. Cambió §2, §3 y §4.
 1. Lector, elección de enlace o archivo, importación y asociaciones: **hecha el 2026-12-03**. La ficha del evento ya muestra «Del campus» (apertura, cierre, curso y descripción).
 2. `Agenda | Campus`: bandeja, etiqueta «Campus», «ya no aparece en el campus» y crear la materia desde la tabla. («Abrir en el campus» en la ficha ya está.)
-3. Sincronizar al abrir, Windows en la bandeja y tocar un aviso para abrir su ficha.
+3. Sincronizar al abrir, Windows en la bandeja y tocar un aviso para abrir su ficha: **hecha el 2026-12-03.**
+   - `useCampusAutoSync` (en App): con el enlace guardado, al abrir la app, al volver a ella (si pasaron más de 10 min) y cada hora mientras está abierta. Una sola descarga a la vez. Solo el calendario: el enunciado sigue necesitando iniciar sesión.
+   - Lo nuevo se anuncia dentro de la app; en Windows con la ventana oculta, con un aviso del sistema por actividad (como mucho 3, si no uno que las resume).
+   - Los avisos de la agenda llevan el id del evento: `extra.eventId` en Android (`localNotificationActionPerformed`) y `eventId` en Windows (canal `open-agenda-event`, id validado en el proceso principal). La Agenda abre su ficha (`AgendaFocusRequest.eventId`).
 4. Android: aviso de actividades nuevas con la app cerrada.
 
 Cada fase se termina, se prueba con un perfil temporal y se sube antes de empezar la siguiente.

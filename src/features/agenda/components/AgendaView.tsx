@@ -23,7 +23,10 @@ import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 
 /** Pedido desde otra pestaña (p. ej. "Próximos" en Horario): abrir la agenda en un día. */
 export interface AgendaFocusRequest {
-  day: string;
+  /** Día a mostrar en el calendario. */
+  day?: string;
+  /** Evento cuya ficha abrir (al tocar su aviso). */
+  eventId?: string;
   nonce: number;
 }
 
@@ -103,10 +106,17 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
   const [seenFocusNonce, setSeenFocusNonce] = useState<number | null>(null);
   if (focusRequest && focusRequest.nonce !== seenFocusNonce) {
     setSeenFocusNonce(focusRequest.nonce);
-    setSelectedDay(focusRequest.day);
-    const date = fromDateKey(focusRequest.day);
-    setVisibleMonth({ year: date.getFullYear(), month: date.getMonth() });
-    setFilter('all');
+    if (focusRequest.day) {
+      setSelectedDay(focusRequest.day);
+      const date = fromDateKey(focusRequest.day);
+      setVisibleMonth({ year: date.getFullYear(), month: date.getMonth() });
+      setFilter('all');
+    }
+    // Desde un aviso: la ficha del evento (si ya no existe, se queda en la lista)
+    if (focusRequest.eventId) {
+      setFormState(null);
+      setDetailId(focusRequest.eventId);
+    }
   }
 
   const detailEvent = detailId ? events.find((e) => e.id === detailId) : undefined;

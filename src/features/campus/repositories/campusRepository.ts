@@ -6,6 +6,8 @@ import { activityEventId, groupActivities, type CampusActivity } from '../utils/
 export interface CampusImportResult {
   created: number;
   updated: number;
+  /** Lo creado que aún no pasó (para avisar de actividades nuevas). */
+  createdEvents: { id: string; title: string }[];
 }
 
 export interface ICampusRepository {
@@ -89,7 +91,7 @@ async function reconcile(
   isAffected: (activity: CampusActivity) => boolean,
   todayKey: string
 ): Promise<CampusImportResult> {
-  const result: CampusImportResult = { created: 0, updated: 0 };
+  const result: CampusImportResult = { created: 0, updated: 0, createdEvents: [] };
   const courses = new Map((await db.campusCourses.toArray()).map((course) => [course.code, course]));
   const subjectIds = new Set((await db.subjects.toCollection().primaryKeys()) as string[]);
   const previous = new Map(groupActivities(previousRows).flatMap((activity) => (activity.eventId ? [[activity.eventId, activity] as const] : [])));
@@ -111,6 +113,7 @@ async function reconcile(
       const subjectId = course?.subjectId && subjectIds.has(course.subjectId) ? course.subjectId : undefined;
       await db.agendaEvents.add(newAgendaEvent(eventId, activity, subjectId, todayKey));
       result.created += 1;
+      if (activity.date >= todayKey) result.createdEvents.push({ id: eventId, title: activity.title });
     }
     // También cuando el estudiante lo borró: la marca evita que vuelva a aparecer
     for (const uid of activity.uids) {

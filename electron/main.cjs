@@ -206,11 +206,19 @@ function reminderIcon(icon) {
   return image.isEmpty() ? null : image;
 }
 
-function showToast({ title, body, silent, icon }) {
+/** Id de un evento de la agenda que llega con un aviso (los del campus llevan «@» y puntos). */
+const AGENDA_EVENT_ID_PATTERN = /^[\w.@:-]{1,200}$/;
+
+function showToast({ title, body, silent, icon, eventId }) {
   if (!Notification.isSupported()) return false;
   // El ícono de la materia del recordatorio; si no hay (o no es válido), el de la app
   const toast = new Notification({ title, body, silent: Boolean(silent), icon: reminderIcon(icon) || appIcon(256) });
-  toast.on('click', showMainWindow);
+  const openEvent = typeof eventId === 'string' && AGENDA_EVENT_ID_PATTERN.test(eventId) ? eventId : null;
+  toast.on('click', () => {
+    showMainWindow();
+    // Un evento de la agenda: la interfaz abre su ficha
+    if (openEvent && mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('open-agenda-event', openEvent);
+  });
   toast.show();
   return true;
 }
@@ -230,7 +238,7 @@ function checkReminders() {
     if (firedReminders.has(key)) continue;
     firedReminders.add(key);
     // El tono elegido lo reproduce la interfaz (Windows solo tiene su sonido genérico)
-    showToast({ title: reminder.title, body: reminder.body, silent: reminder.playTone, icon: reminder.icon });
+    showToast({ title: reminder.title, body: reminder.body, silent: reminder.playTone, icon: reminder.icon, eventId: reminder.eventId });
     if (reminder.playTone && mainWindow && !mainWindow.isDestroyed()) {
       // El tono de su sección (Horario o Agenda); solo nombres de tono simples
       const tone = typeof reminder.tone === 'string' && /^[a-z0-9_]{1,40}$/.test(reminder.tone) ? reminder.tone : undefined;
@@ -251,7 +259,7 @@ ipcMain.handle('sync-reminders', (_event, list) => {
 ipcMain.handle('show-notification', (_event, options) => {
   if (!options || typeof options.title !== 'string' || typeof options.body !== 'string') return false;
   if (readPermissions().notifications !== 'granted') return false;
-  return showToast(options);
+  return showToast({ title: options.title.slice(0, 200), body: options.body.slice(0, 500), silent: options.silent, eventId: options.eventId });
 });
 
 ipcMain.handle('open-notification-settings', () => shell.openExternal('ms-settings:notifications'));

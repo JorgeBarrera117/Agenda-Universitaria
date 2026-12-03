@@ -244,6 +244,7 @@ async function buildDesktopReminders(
       playTone: playAgendaTone,
       tone: tones.agenda,
       icon: agendaIcon,
+      eventId: spec.eventId,
     });
   }
   return reminders;
@@ -611,6 +612,8 @@ export class NotificationService {
         iconColor: APP_COLOR,
         schedule: { at: spec.at, allowWhileIdle: true },
         sound: agendaChannel.sound,
+        // Tocar el aviso abre la ficha del evento (App escucha localNotificationActionPerformed)
+        extra: { eventId: spec.eventId },
       });
     }
 

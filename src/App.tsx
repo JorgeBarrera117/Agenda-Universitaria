@@ -25,6 +25,8 @@ import { applyTheme, applyCardSurface, applyPerformanceMode, applyTextScale, set
 import { useBackButton, BACK_PRIORITY } from './shared/hooks/useBackButton';
 import { useSwipeNavigation } from './shared/hooks/useSwipeNavigation';
 import { Capacitor } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
+import { useCampusAutoSync } from './features/campus/hooks/useCampusAutoSync';
 import { useTabCounts } from './shared/hooks/useTabCounts';
 import { useScrolledAttribute } from './shared/hooks/useScrolledAttribute';
 import { isPerformanceModeOn } from './shared/utils/deviceProfile';
@@ -541,6 +543,32 @@ export function App() {
     [handleTabChange]
   );
   const openAgenda = useCallback(() => handleTabChange('agenda'), [handleTabChange]);
+  // Tocar el aviso de un evento (Android o Windows): su ficha en la Agenda
+  const openAgendaEvent = useCallback(
+    (eventId: string) => {
+      setIsSettingsOpen(false);
+      setAgendaFocus((prev) => ({ eventId, nonce: (prev?.nonce ?? 0) + 1 }));
+      handleTabChange('agenda');
+    },
+    [handleTabChange]
+  );
+  useEffect(() => {
+    const desktop = window.electronAPI?.onOpenAgendaEvent?.(openAgendaEvent);
+    let removeNative: (() => void) | undefined;
+    if (Capacitor.isNativePlatform()) {
+      void LocalNotifications.addListener('localNotificationActionPerformed', (action) => {
+        const eventId: unknown = action.notification.extra?.eventId;
+        if (typeof eventId === 'string' && eventId) openAgendaEvent(eventId);
+      }).then((handle) => {
+        removeNative = () => void handle.remove();
+      });
+    }
+    return () => {
+      desktop?.();
+      removeNative?.();
+    };
+  }, [openAgendaEvent]);
+  useCampusAutoSync({ onToast: showToast });
 
   // Modo estudio: «Estudiar» en una ficha pide abrir la pestaña Estudio; el punto verde de la
   // barra indica que hay una sesión empezada

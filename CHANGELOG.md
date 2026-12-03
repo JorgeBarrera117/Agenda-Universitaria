@@ -18,6 +18,8 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 - Windows y Android: «Identificar mis materias» abre tu campus para que inicies sesión y empareja tus cursos por su nombre, también los que no tienen actividades. No ve ni guarda tu contraseña.
 - Lo que ya pasó también aparece en el calendario, sin avisos; las tareas pasadas, como hechas. Al iniciar sesión en el campus se agregan las actividades de todo el semestre.
 - La ficha de cada actividad tiene «Abrir en el campus». Al iniciar sesión también se guardan el enunciado completo y los archivos y enlaces del profesor, para verlos sin internet.
+- Con el enlace guardado, el campus se actualiza solo al abrir la agenda y cada hora; te avisa de las actividades nuevas.
+- Tocar el aviso de una tarea, examen o recordatorio abre su ficha.
 - Si no reconoces un curso: ve sus actividades, ábrelo en el campus o pega la página «Próximos eventos» para emparejarlo.
 - Eliges qué materia es cada curso, también de las que aún no tienen actividades. Importar otra vez no duplica ni cambia lo que tú editaste.
 

@@ -29,12 +29,16 @@ export interface ElectronReminder {
   date?: string;
   /** Días ("YYYY-MM-DD") en que un aviso semanal no sale: días libres de la agenda. */
   skipDates?: string[];
+  /** Evento de la agenda: hacer clic en el aviso abre su ficha. */
+  eventId?: string;
 }
 
 export interface ElectronNotificationOptions {
   title: string;
   body: string;
   silent?: boolean;
+  /** Evento de la agenda: hacer clic en el aviso abre su ficha. */
+  eventId?: string;
 }
 
 /** Sesión de transferencia abierta en la PC: lo que el QR le dice al teléfono. */
@@ -131,6 +135,8 @@ export interface ElectronAPI {
   /** Devuelve la función para dejar de escuchar. */
   /** Avisa que salió un recordatorio, con el tono de su sección para reproducirlo. */
   onReminderFired: (callback: (tone?: string) => void) => () => void;
+  /** Clic en un aviso de un evento de la agenda: abrir su ficha. */
+  onOpenAgendaEvent?: (callback: (eventId: string) => void) => () => void;
   /** Descarga el instalador y comprueba su SHA-256 (rechaza enlaces fuera de los releases del repositorio). */
   downloadUpdate: (options: { url: string; sha256: string }) => Promise<{ success: boolean }>;
   /** Abre el asistente de instalación (modo actualización) y cierra la app mientras se instala. */

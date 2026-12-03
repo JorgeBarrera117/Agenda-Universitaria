@@ -32,6 +32,8 @@ export function hash32(text: string): number {
 
 export interface AgendaReminderSpec {
   id: number;
+  /** Evento de la agenda: tocar el aviso abre su ficha. */
+  eventId: string;
   at: Date;
   title: string;
   body: string;
@@ -62,7 +64,7 @@ export function buildAgendaReminders(events: readonly AgendaEvent[], subjects: r
       title = event.title;
       body = `Recordatorio para ${day}${time}${subjectPart}`;
     }
-    specs.push({ id: 4_000_000 + (hash32(event.id) % 10_000_000), at, title, body, subject });
+    specs.push({ id: 4_000_000 + (hash32(event.id) % 10_000_000), eventId: event.id, at, title, body, subject });
   }
   // Avisos de repaso de los exámenes: N días antes, a las 18:00
   for (const event of events) {
@@ -73,6 +75,7 @@ export function buildAgendaReminders(events: readonly AgendaEvent[], subjects: r
       const at = fromDateKey(addDaysToKey(event.date, -days), '18:00');
       if (at.getTime() <= now.getTime()) continue;
       specs.push({
+        eventId: event.id,
         id: 4_000_000 + (hash32(`${event.id}:study:${lead}`) % 10_000_000),
         at,
         title: `Repasa para: ${event.title}`,
