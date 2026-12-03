@@ -33,6 +33,15 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   // Versiones de prueba privadas: al publicar la siguiente versión se quitan y sus cambios pasan a ella
   {
+    version: '1.7.11.14.3',
+    date: '2026-12-03',
+    title: 'Identificar mis materias (prueba)',
+    changes: [
+      { kind: 'nuevo', text: 'Windows: en Campus virtual, «Identificar mis materias» abre la página de tu campus para que inicies sesión y empareja tus cursos por su nombre, también los que no tienen actividades. No ve ni guarda tu contraseña.' },
+      { kind: 'mejora', text: 'Cada curso muestra su nombre en el campus. Si no coincide con la materia que elegiste, te ofrece corregirla.' },
+    ],
+  },
+  {
     version: '1.7.11.14.2',
     date: '2026-12-03',
     title: 'Reconocer los cursos del campus (prueba)',
