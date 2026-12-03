@@ -1,5 +1,5 @@
 import React, { useId, useState } from 'react';
-import { Link2 } from 'lucide-react';
+import { ChevronDown, Link2 } from 'lucide-react';
 import { Button } from '../../../shared/components/atoms';
 import type { M3SelectOption } from '../../../shared/components/M3Select';
 import { formInputClass } from '../../../shared/components/form/formStyles';
@@ -68,9 +68,21 @@ export const CampusPairing: React.FC<CampusPairingProps> = ({ courses, subjects,
         </ul>
       )}
 
-      {courses.some((course) => course.activities.length > 0) && (
-        <CampusPagePaste courses={courses} subjects={inProgress} isSuggested={isSuggested} onMatch={onMatch} />
-      )}
+      {courses.some((course) => course.activities.length > 0) &&
+        (onIdentify ? (
+          // Con «Identificar mis materias» casi nunca hace falta: queda plegado (divulgación progresiva)
+          <details className="group rounded-2xl border border-[var(--color-md-outline-variant)]">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-semibold text-[var(--color-md-on-surface)] [&::-webkit-details-marker]:hidden">
+              ¿No se identificó algún curso? Otras formas de emparejarlo
+              <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <div className="px-3 pb-3">
+              <CampusPagePaste courses={courses} subjects={inProgress} isSuggested={isSuggested} onMatch={onMatch} />
+            </div>
+          </details>
+        ) : (
+          <CampusPagePaste courses={courses} subjects={inProgress} isSuggested={isSuggested} onMatch={onMatch} />
+        ))}
 
       {missing.length > 0 && (
         <section className="space-y-2">

@@ -449,21 +449,21 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             style={{ backgroundColor: 'var(--color-md-accent)', color: 'var(--color-md-on-accent)' }}
             className={`hidden md:inline-flex h-9 px-4 text-xs font-bold shadow-xs ring-2 ring-[var(--color-md-accent)]/20 hover:scale-[1.02] hover:brightness-110 whitespace-nowrap transition-all scale-100 opacity-100 scrolled:scale-75 scrolled:opacity-0 scrolled:pointer-events-none`}
           >
-            Nueva Clase
+            Nueva clase
           </Button>
 
           {/* Compartir o importar el horario completo (.agschedule) */}
           <input {...agschedulePicker.inputProps} />
-          {/* En PC y tableta, aquí arriba; en el teléfono va flotando bajo el botón de agregar */}
+          {/* En PC y tableta, aquí arriba; en el teléfono va flotando bajo el botón de agregar.
+              Acción secundaria: delineada, como «Compartir plan» en Materias; el único botón relleno de
+              la cabecera es «Nueva clase» */}
           <div className="hidden md:block">
-            {/* El mismo color que su botón flotante del teléfono */}
             <M3KebabMenu
               ariaLabel="Compartir, importar o pasar datos"
               label="Compartir"
               icon={<Share2 />}
               items={shareItems}
-              triggerStyle={{ backgroundColor: AREA_COLOR.schedule, color: '#ffffff' }}
-              triggerClassName="h-9 rounded-full pl-3.5 pr-3 text-xs font-bold shadow-xs hover:brightness-110"
+              triggerClassName="h-9 rounded-full border border-[var(--color-md-outline)] pl-3.5 pr-3 text-xs font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/[0.08]"
             />
           </div>
           {isActive && (
