@@ -33,6 +33,15 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   // Versiones de prueba privadas: al publicar la siguiente versión se quitan y sus cambios pasan a ella
   {
+    version: '1.7.11.14.7',
+    date: '2026-12-03',
+    title: 'Campus en el teléfono, corregido (prueba)',
+    changes: [
+      { kind: 'correccion', text: 'Android: al iniciar sesión en el campus ya no se queda en «Leyendo tus cursos y actividades…».' },
+      { kind: 'mejora', text: 'Si un curso del campus se llama distinto de la materia en que lo tienes, la agenda te ofrece pasarlo a la materia correcta junto con sus actividades.' },
+    ],
+  },
+  {
     version: '1.7.11.14.6',
     date: '2026-12-03',
     title: 'Tu campus también en el teléfono (prueba)',
