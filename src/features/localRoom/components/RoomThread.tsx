@@ -4,7 +4,7 @@ import { CARD_SURFACE_CLASS } from '../../../shared/styles/surfaces';
 import { cancelTransfer, downloadTransferId, postToRoom } from '../services/roomStore';
 import { ROOM_ITEM_LABEL, formatRoomBytes } from '../services/roomItems';
 import { ROOM_TEXT_MAX, type RoomItemInfo, type RoomMessage, type RoomTransfer } from '../types/room';
-import { ROOM_ICON_BUTTON, ROOM_ITEM_ICON } from './roomStyles';
+import { ROOM_ICON_BUTTON, ROOM_ITEM_ICON, ROOM_TONAL_BUTTON } from './roomStyles';
 import { RoomAvatar } from './RoomAvatar';
 import { CompanionTag } from './CompanionTag';
 import { useRoomContacts } from '../hooks/useRoomContacts';
@@ -108,9 +108,19 @@ export const RoomThread: React.FC<RoomThreadProps> = ({
 
       <div ref={listRef} className="custom-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 sm:px-5" aria-live="polite" aria-label={postTo ? 'Chat privado' : 'Hilo de la sala'}>
         {messages.length === 0 && uploads.length === 0 ? (
-          <div className="mx-auto mt-10 max-w-sm text-center">
-            <p className="text-sm font-bold text-[var(--color-md-on-surface)]">{emptyTitle}</p>
+          // Estado vacío en una tarjeta (se lee sobre el papel tapiz) y con la acción que lo resuelve
+          <div className={`${CARD_SURFACE_CLASS} mx-auto mt-6 flex max-w-sm flex-col items-center p-5 text-center`}>
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-md-surface-container-high)] text-[var(--color-md-primary)]">
+              <Paperclip className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <p className="mt-3 text-sm font-bold text-[var(--color-md-on-surface)]">{emptyTitle}</p>
             <p className="mt-1 text-sm text-[var(--color-md-on-surface-variant)]">{emptyText}</p>
+            {canPost && (
+              <button type="button" className={`${ROOM_TONAL_BUTTON} mt-4`} onClick={onAttach}>
+                <Paperclip aria-hidden="true" />
+                Compartir algo
+              </button>
+            )}
           </div>
         ) : (
           <ul className="mx-auto max-w-3xl space-y-3">

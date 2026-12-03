@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import { Check, ChevronRight, DoorOpen, KeyRound, LoaderCircle, LogIn, MonitorSmartphone, Edit2, ScanQrCode, UserRound, Wifi } from 'lucide-react';
+import { Check, ChevronRight, DoorOpen, KeyRound, LoaderCircle, LogIn, MonitorSmartphone, Edit2, ScanQrCode, SlidersHorizontal, UserRound, Wifi } from 'lucide-react';
 import { CARD_SURFACE_CLASS } from '../../../shared/styles/surfaces';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { SegmentedControl } from '../../../shared/components/form';
@@ -19,6 +19,7 @@ import { NearbyPermissionDialog } from './NearbyPermissionDialog';
 import { NearbyRoomsCard } from './NearbyRoomsCard';
 import { LanRoomsCard } from './LanRoomsCard';
 import { SavedCompanionsRow } from './SavedCompanionsRow';
+import { RoomDisclosure } from './RoomDisclosure';
 
 const QrScanner = lazy(() => import('../../transfer/components/QrScanner').then((m) => ({ default: m.QrScanner })));
 const TransferLauncher = lazy(() => import('../../transfer/components/TransferLauncher').then((m) => ({ default: m.TransferLauncher })));
@@ -60,6 +61,9 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
   const [error, setError] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
   const [fullCopyOpen, setFullCopyOpen] = useState(false);
+  // Divulgación progresiva: las opciones de la sala y la entrada a mano (si hay cámara) van plegadas
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const [manualOpen, setManualOpen] = useState(false);
   const [canScan] = useState(canScanTransfer);
   const [canFullCopy] = useState(() => hostKind() !== null);
   const { contacts } = useRoomContacts();
@@ -205,9 +209,20 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
   };
 
   const disabled = !profileReady || busy !== null;
+  // Resumen de las opciones plegadas: lo elegido se reconoce sin abrirlas
+  const optionsSummary = [
+    `PIN de ${pinLength} cifras`,
+    waitingRoom ? 'con sala de espera' : 'sin sala de espera',
+    lanAvailable ? (lanHost ? 'visible en esta red' : 'oculta en esta red') : '',
+    nearbyAvailable === true && nearbyHost ? 'también por cercanía' : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  // Con cámara, el QR es la forma principal y la dirección y el PIN quedan plegados
+  const manualVisible = !canScan || manualOpen;
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-3 px-4 pb-6 pt-3 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-5 lg:pt-5">
+    <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-3 px-4 pb-6 pt-3 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-5 lg:gap-y-3 lg:pt-5">
       {/* grid-cols-1 (minmax(0,1fr)): la columna no crece con el contenido y nada se sale por la derecha */}
       {/* Columna de identidad (PC: izquierda) */}
       <div className="space-y-3">
@@ -231,15 +246,12 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
           </div>
         )}
 
-        <p className="hidden items-start gap-2 px-1 text-xs text-[var(--color-md-on-surface-variant)] lg:flex">
-          <Wifi className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          Por wifi: todos en la misma red o en el punto de acceso del anfitrión. Todo viaja cifrado con el PIN de la sala.
-        </p>
       </div>
 
       {/* Acciones (PC: derecha) */}
-      <section className={`${CARD_SURFACE_CLASS} p-3 sm:p-4`} aria-label="Unirse o crear una sala">
+      <section className={`${CARD_SURFACE_CLASS} p-3 sm:p-4 lg:col-start-2 lg:row-span-2 lg:row-start-1`} aria-label="Unirse o crear una sala">
         <SegmentedControl
+          tone="tonal"
           ariaLabel="Unirse o crear una sala"
           value={tab}
           onChange={setTab}
@@ -272,38 +284,46 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
                 Escanear código QR
               </button>
             )}
-            <div>
-              <p className="text-xs font-bold text-[var(--color-md-on-surface-variant)]">{canScan ? 'O escribe la dirección y el PIN' : 'Dirección y PIN del anfitrión'}</p>
-              <div className="mt-1 flex gap-2">
-                <input
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value.replace(/[^\d.:]/g, '').slice(0, 21))}
-                  placeholder="192.168.1.20:43210"
-                  aria-label="Dirección del anfitrión"
-                  inputMode="decimal"
-                  autoComplete="off"
-                  className={`${ROOM_INPUT_INLINE} min-w-0 flex-1 py-2.5 font-mono`}
-                />
-                <input
-                  value={pin}
-                  onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  placeholder="PIN"
-                  aria-label="PIN"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  className={`${ROOM_INPUT_INLINE} w-24 shrink-0 py-2.5 font-mono tracking-[0.2em]`}
-                />
-              </div>
-              <button
-                type="button"
-                className={`${canScan ? ROOM_TONAL_BUTTON : ROOM_FILLED_BUTTON} mt-2 w-full`}
-                disabled={disabled || !address || pin.length < 4}
-                onClick={joinManual}
-              >
-                {busy === 'guest' ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <KeyRound aria-hidden="true" />}
-                {busy === 'guest' ? 'Entrando…' : 'Entrar con PIN'}
+            {canScan && !manualOpen && (
+              <button type="button" className={`${ROOM_TEXT_BUTTON} w-full`} onClick={() => setManualOpen(true)}>
+                <KeyRound aria-hidden="true" />
+                Escribir la dirección y el PIN
               </button>
-            </div>
+            )}
+            {manualVisible && (
+              <div>
+                <p className="text-xs font-bold text-[var(--color-md-on-surface-variant)]">Dirección y PIN del anfitrión</p>
+                <div className="mt-1 flex gap-2">
+                  <input
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value.replace(/[^\d.:]/g, '').slice(0, 21))}
+                    placeholder="192.168.1.20:43210"
+                    aria-label="Dirección del anfitrión"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    className={`${ROOM_INPUT_INLINE} min-w-0 flex-1 py-2.5 font-mono`}
+                  />
+                  <input
+                    value={pin}
+                    onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="PIN"
+                    aria-label="PIN"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    className={`${ROOM_INPUT_INLINE} w-24 shrink-0 py-2.5 font-mono tracking-[0.2em]`}
+                  />
+                </div>
+                <button
+                  type="button"
+                  className={`${canScan ? ROOM_TONAL_BUTTON : ROOM_FILLED_BUTTON} mt-2 w-full`}
+                  disabled={disabled || !address || pin.length < 4}
+                  onClick={joinManual}
+                >
+                  {busy === 'guest' ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <KeyRound aria-hidden="true" />}
+                  {busy === 'guest' ? 'Entrando…' : 'Entrar con PIN'}
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           <div className="mt-3 space-y-2.5">
@@ -313,26 +333,38 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
               </label>
               <input id="room-name" value={roomName} onChange={(e) => setRoomName(e.target.value.slice(0, 60))} className={`${ROOM_INPUT} mt-1 py-2.5`} />
             </div>
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-xs font-bold text-[var(--color-md-on-surface-variant)]">PIN de acceso</span>
-              <SegmentedControl
-                className="w-44"
-                ariaLabel="Largo del PIN"
-                value={pinLength}
-                onChange={setPinLength}
-                options={[
-                  { value: 4, label: '4 cifras' },
-                  { value: 6, label: '6 cifras' },
-                ]}
-              />
-            </div>
-            <ToggleRow title="Sala de espera" description="Apruebas a cada persona antes de que entre" checked={waitingRoom} onChange={setWaitingRoom} />
-            {lanAvailable && (
-              <ToggleRow title="Visible en esta red" description="Aparece en «Salas en esta red» y quien salió puede pedir volver" checked={lanHost} onChange={setLanHost} />
-            )}
-            {nearbyAvailable === true && (
-              <ToggleRow title="También por cercanía" description="Bluetooth, para teléfonos Android sin tu wifi" checked={nearbyHost} onChange={setNearbyHost} />
-            )}
+            <RoomDisclosure
+              title="Opciones de la sala"
+              summary={optionsSummary}
+              icon={<SlidersHorizontal />}
+              open={optionsOpen}
+              onToggle={() => setOptionsOpen((value) => !value)}
+              className="-mx-1 bg-[var(--color-md-surface-container-high)]"
+            >
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-3 px-1">
+                  <span className="text-xs font-bold text-[var(--color-md-on-surface-variant)]">PIN de acceso</span>
+                  <SegmentedControl
+                    className="w-44"
+                    tone="tonal"
+                    ariaLabel="Largo del PIN"
+                    value={pinLength}
+                    onChange={setPinLength}
+                    options={[
+                      { value: 4, label: '4 cifras' },
+                      { value: 6, label: '6 cifras' },
+                    ]}
+                  />
+                </div>
+                <ToggleRow title="Sala de espera" description="Apruebas a cada persona antes de que entre" checked={waitingRoom} onChange={setWaitingRoom} />
+                {lanAvailable && (
+                  <ToggleRow title="Visible en esta red" description="Aparece en «Salas en esta red» y quien salió puede pedir volver" checked={lanHost} onChange={setLanHost} />
+                )}
+                {nearbyAvailable === true && (
+                  <ToggleRow title="También por cercanía" description="Bluetooth, para teléfonos Android sin tu wifi" checked={nearbyHost} onChange={setNearbyHost} />
+                )}
+              </div>
+            </RoomDisclosure>
             <button type="button" className={`${ROOM_FILLED_BUTTON} w-full`} disabled={disabled} onClick={() => void create()}>
               {busy === 'host' ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <DoorOpen aria-hidden="true" />}
               {busy === 'host' ? 'Abriendo la sala…' : 'Abrir sala'}
@@ -345,6 +377,11 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
             {error}
           </p>
         )}
+
+        <p className="mt-3 flex items-start gap-2 px-1 text-xs text-[var(--color-md-on-surface-variant)]">
+          <Wifi className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          Todos en la misma red wifi o en el punto de acceso del anfitrión. Todo viaja cifrado con el PIN de la sala.
+        </p>
       </section>
 
       {/* Pie: copia completa, discreta */}
@@ -352,12 +389,14 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
         <button
           type="button"
           onClick={() => setFullCopyOpen(true)}
-          className="flex min-h-12 items-center gap-3 rounded-2xl px-3 text-left text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-on-surface)]/5 lg:col-span-2"
+          className={`${CARD_SURFACE_CLASS} flex min-h-14 items-center gap-3 p-3 text-left text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-on-surface)]/5 lg:col-start-1 lg:row-start-2`}
         >
-          <MonitorSmartphone className="h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
-          <span className="min-w-0 flex-1 truncate text-sm">
-            <span className="font-semibold text-[var(--color-md-on-surface)]">Pasar todos mis datos a otro dispositivo</span>
-            <span className="hidden sm:inline"> · copia completa con QR</span>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-surface-container-high)] text-[var(--color-md-primary)]">
+            <MonitorSmartphone className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold text-[var(--color-md-on-surface)]">Pasar todos mis datos a otro dispositivo</span>
+            <span className="block text-xs">Copia completa con un código QR, sin abrir una sala</span>
           </span>
           <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
         </button>

@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useState } from 'react';
-import { Ban, Bluetooth, Copy, Crown, Eye, LockKeyhole, LogOut, MessageCircle, MessageSquareOff, Power, UserRoundCheck, UserRoundX, UsersRound } from 'lucide-react';
+import { Ban, Bluetooth, Copy, Crown, Eye, LockKeyhole, LogOut, MessageCircle, MessageSquareOff, Power, SlidersHorizontal, UserRoundCheck, UserRoundX, UsersRound } from 'lucide-react';
 import { CARD_SURFACE_CLASS } from '../../../shared/styles/surfaces';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { M3Switch } from '../../settings/components/SettingsPrimitives';
@@ -11,6 +11,7 @@ import { RoomAvatar } from './RoomAvatar';
 import { CompanionTag } from './CompanionTag';
 import { SaveCompanionButton } from './SaveCompanionButton';
 import { useRoomContacts } from '../hooks/useRoomContacts';
+import { RoomDisclosure } from './RoomDisclosure';
 
 const QrCodeSvg = lazy(() => import('../../transfer/components/QrCodeSvg').then((m) => ({ default: m.QrCodeSvg })));
 
@@ -35,6 +36,20 @@ const RULE_ROWS: { key: keyof RoomRules; title: string; description: string }[] 
   { key: 'trustedAutoAdmit', title: 'Admitir compañeros guardados sin espera', description: 'Tus compañeros guardados entran directo, sin aprobarlos' },
 ];
 
+/** Resumen de los controles plegados: solo lo que se aparta de una sala abierta y sin límites. */
+function rulesSummary(rules: RoomRules): string {
+  const parts = [
+    rules.locked ? 'entrada cerrada' : '',
+    rules.waitingRoom ? 'sala de espera' : '',
+    rules.readOnly ? 'solo lectura' : '',
+    rules.textEnabled ? '' : 'sin texto',
+    rules.privateChat ? 'chats privados' : 'sin chats privados',
+    rules.trustedAutoAdmit ? 'compañeros sin espera' : '',
+  ].filter(Boolean);
+  const text = parts.join(' · ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /**
  * Columna izquierda en la PC (y hoja de «Participantes» en el teléfono): datos para invitar,
  * participantes, sala de espera y controles del anfitrión.
@@ -45,6 +60,8 @@ export const RoomSidebar: React.FC<RoomSidebarProps> = ({ snapshot, invite, onLe
   const isHost = Boolean(invite);
   const [toKick, setToKick] = useState<RoomMember | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  // Los seis controles del anfitrión van plegados; el resumen dice cuáles están activos
+  const [rulesOpen, setRulesOpen] = useState(false);
   const pending = snapshot.members.filter((m) => m.status === 'pending');
   const active = snapshot.members.filter((m) => m.status === 'active');
   const { rules } = snapshot;
@@ -216,21 +233,20 @@ export const RoomSidebar: React.FC<RoomSidebarProps> = ({ snapshot, invite, onLe
 
       {/* Reglas */}
       {isHost ? (
-        <section className={`${CARD_SURFACE_CLASS} p-4`} aria-labelledby="room-rules-title">
-          <h3 id="room-rules-title" className={ROOM_SECTION_TITLE}>
-            Controles del anfitrión
-          </h3>
-          <ul className="mt-2 space-y-1">
-            {RULE_ROWS.map((row) => (
-              <li key={row.key} className="flex items-center justify-between gap-3 py-1.5">
-                <span className="min-w-0">
-                  <span className="block text-sm font-bold text-[var(--color-md-on-surface)]">{row.title}</span>
-                  <span className="block text-xs text-[var(--color-md-on-surface-variant)]">{row.description}</span>
-                </span>
-                <M3Switch checked={rules[row.key]} onChange={(value) => roomModeration.setRules({ [row.key]: value })} label={row.title} />
-              </li>
-            ))}
-          </ul>
+        <section className={`${CARD_SURFACE_CLASS} p-2`} aria-label="Controles del anfitrión">
+          <RoomDisclosure title="Controles del anfitrión" summary={rulesSummary(rules)} icon={<SlidersHorizontal />} open={rulesOpen} onToggle={() => setRulesOpen((value) => !value)}>
+            <ul className="space-y-1 px-2 pb-1">
+              {RULE_ROWS.map((row) => (
+                <li key={row.key} className="flex items-center justify-between gap-3 py-1.5">
+                  <span className="min-w-0">
+                    <span className="block text-sm font-bold text-[var(--color-md-on-surface)]">{row.title}</span>
+                    <span className="block text-xs text-[var(--color-md-on-surface-variant)]">{row.description}</span>
+                  </span>
+                  <M3Switch checked={rules[row.key]} onChange={(value) => roomModeration.setRules({ [row.key]: value })} label={row.title} />
+                </li>
+              ))}
+            </ul>
+          </RoomDisclosure>
         </section>
       ) : (
         (rules.readOnly || !rules.textEnabled || rules.locked || !rules.privateChat) && (

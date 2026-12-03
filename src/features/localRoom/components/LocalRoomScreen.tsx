@@ -243,7 +243,7 @@ export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, s
               emptyTitle="Todavía no hay nada en la sala"
               emptyText={
                 isHost || !snapshot.rules.readOnly
-                  ? 'Comparte tu horario, una materia, un contacto, un apunte o un archivo con el clip.'
+                  ? 'Comparte tu horario, una materia, un contacto, un apunte o un archivo.'
                   : 'Aquí verás lo que comparta el anfitrión.'
               }
               reconnecting={reconnecting}

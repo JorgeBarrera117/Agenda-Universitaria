@@ -22,7 +22,8 @@ del autor.
 | 2 | `borrador/rediseno-2-materias-docentes` | Materias y Docentes | Hecha, probada en escritorio (perfil temporal) |
 | 3 | `borrador/rediseno-3-biblioteca` | Biblioteca (Apuntes y Archivos) | Hecha, probada en escritorio (perfil temporal) |
 | 4 | `borrador/rediseno-4-estudio` | Estudio | Hecha, probada en escritorio (perfil temporal) |
-| 5 y siguientes | — | Sala Local, Ajustes, modales y menús | Pendientes |
+| 5 | `borrador/rediseno-5-sala-local` | Sala Local (recepción y sala abierta) | Hecha, probada en escritorio (perfil temporal) |
+| 6 y siguientes | — | Ajustes, modales y menús | Pendientes |
 
 ---
 
@@ -136,12 +137,38 @@ y los tipos en una caja aparte con «Tipo:». En el teléfono se deslizan de lad
 - **Divulgación progresiva:** «Restaurar valores por defecto» solo aparece cuando hay algo que restaurar
   (antes se veía siempre, deshabilitado).
 
+### 13. Sala Local (entrega 5)
+Es una pantalla encima de la app, como Ajustes: conserva su cápsula `PageHeader` (volver · título) y los
+colores del tema (no es un apartado con color propio).
+- **Un solo relleno por pestaña:** «Unirse a sala | Crear sala» pasa al tono `tonal`; antes «Unirse a sala»
+  elegido y «Entrar con PIN» o «Abrir sala» eran dos rellenos del mismo azul. El «4 cifras | 6 cifras» también.
+- **Divulgación progresiva y efecto por defecto:** en «Crear sala» quedan el nombre y «Abrir sala»; el PIN,
+  la sala de espera, la visibilidad en la red y la cercanía van en «Opciones de la sala», plegadas, con un
+  resumen de lo elegido («PIN de 4 cifras · con sala de espera · visible en esta red»): los valores por
+  defecto sirven casi siempre y se reconocen sin abrir nada.
+- **Pareto:** con cámara (teléfono), el código QR es la forma principal de entrar; la dirección y el PIN se
+  pliegan tras «Escribir la dirección y el PIN». Sin cámara (PC) se ven siempre, porque son la única vía
+  además de «Salas en esta red».
+- **Región común:** «Pasar todos mis datos a otro dispositivo» estaba suelto al pie, sin tarjeta y a lo ancho
+  de las dos columnas. Pasa a una tarjeta propia, en la PC bajo la identidad (columna izquierda), con la
+  aclaración «Copia completa con un código QR, sin abrir una sala».
+- **Proximidad:** el aviso «Todos en la misma red wifi…» salía solo en la PC y lejos de las acciones; ahora
+  va al pie de la tarjeta de unirse o crear, también en el teléfono.
+- **Sala abierta, controles del anfitrión:** los seis interruptores se veían siempre y empujaban «Cerrar sala
+  para todos» fuera de la pantalla. Van plegados en «Controles del anfitrión», con el resumen de lo activo
+  («Entrada cerrada · sala de espera · chats privados…»).
+- **Estado vacío con salida:** «Todavía no hay nada en la sala» era texto suelto sobre el papel tapiz y pedía
+  buscar «el clip». Ahora es una tarjeta con el botón «Compartir algo» (si puedes publicar).
+- Componente nuevo `RoomDisclosure` (fila plegable con resumen, `aria-expanded`/`aria-controls`).
+
 ## Alternativas descartadas
 - **Todo en el color del apartado, también la selección:** dos rellenos del mismo color en la cabecera; la
   acción principal deja de destacar.
 - **Quitar los colores por apartado y usar solo el tema:** el autor eligió mantenerlos.
 - **Flechas de la semana centradas en vertical:** tapaban el ícono de la tarjeta del borde a 1024 px.
 - **Mantener las tarjetas de cifras de Materias con otro diseño:** repetían datos y empujaban el catálogo.
+- **Dar a Sala Local un color de apartado y usar `SectionHeader`:** es una pantalla superpuesta, como Ajustes;
+  su cabecera debe parecerse a la de Ajustes (volver), no a la de las pestañas.
 
 ## Pruebas
 - `npx tsc -b --noEmit`, `npm run lint` (16 avisos, la línea base) y `npm run build`.
