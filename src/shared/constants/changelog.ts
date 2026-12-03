@@ -33,6 +33,15 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   // Versiones de prueba privadas: al publicar la siguiente versión se quitan y sus cambios pasan a ella
   {
+    version: '1.7.11.14.6',
+    date: '2026-12-03',
+    title: 'Tu campus también en el teléfono (prueba)',
+    changes: [
+      { kind: 'nuevo', text: 'Android: «Identificar mis materias» abre la página de tu campus para que inicies sesión. Empareja tus materias y trae las actividades del semestre con su enunciado, archivos y enlaces. No ve ni guarda tu contraseña.' },
+      { kind: 'mejora', text: 'Al asociar un curso, cada materia aparece con su ícono.' },
+    ],
+  },
+  {
     version: '1.7.11.14.5',
     date: '2026-12-03',
     title: 'Enunciados del campus (prueba)',
