@@ -1021,6 +1021,59 @@ ipcMain.handle('download-update', async (event, options) => {
   }
 });
 
+/* ------------------------------------------------------------------------------------------------
+ * Campus virtual (ADR 019): descarga el calendario iCal con el enlace de exportación de Moodle. El
+ * enlace lleva un token, así que solo https, sin cookies, sin seguir redirecciones, con límite de
+ * tamaño y de tiempo, y sin escribirlo en registros ni errores. Solo devuelve texto de calendario.
+ * ---------------------------------------------------------------------------------------------- */
+const CAMPUS_MAX_BYTES = 5 * 1024 * 1024;
+const CAMPUS_TIMEOUT_MS = 20_000;
+
+function isCampusUrl(value) {
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === 'https:' &&
+      !url.username &&
+      !url.password &&
+      url.pathname.endsWith('/calendar/export_execute.php') &&
+      Boolean(url.searchParams.get('authtoken'))
+    );
+  } catch {
+    return false;
+  }
+}
+
+ipcMain.handle('campus-download', async (_event, url) => {
+  if (typeof url !== 'string' || !isCampusUrl(url)) throw new Error('El enlace del campus no es válido.');
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), CAMPUS_TIMEOUT_MS);
+  try {
+    const response = await net.fetch(url, { cache: 'no-store', credentials: 'omit', redirect: 'error', signal: abort.signal });
+    if (response.status !== 200 || !response.body) return { status: response.status, text: '' };
+    const chunks = [];
+    let received = 0;
+    const reader = response.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      received += value.length;
+      if (received > CAMPUS_MAX_BYTES) {
+        abort.abort();
+        throw new Error('demasiado grande');
+      }
+      chunks.push(Buffer.from(value));
+    }
+    const text = Buffer.concat(chunks).toString('utf8');
+    // Una página de error no se entrega a la ventana
+    return { status: 200, text: text.replace(/^\uFEFF/, '').trimStart().startsWith('BEGIN:VCALENDAR') ? text : '' };
+  } catch {
+    throw new Error('No se pudo descargar el calendario del campus.');
+  } finally {
+    clearTimeout(timer);
+  }
+});
+
 /** ¿Está `child` dentro de la carpeta `parent`? (sin distinguir mayúsculas, como Windows) */
 function isInsideFolder(child, parent) {
   if (!parent) return false;

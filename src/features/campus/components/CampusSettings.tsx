@@ -1,0 +1,306 @@
+import React, { useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { FileUp, GraduationCap, Link2, RefreshCw, Unlink } from 'lucide-react';
+import { Button } from '../../../shared/components/atoms';
+import { Modal, ModalActions } from '../../../shared/components/Modal';
+import { formInputClass } from '../../../shared/components/form/formStyles';
+import { SettingsBlock, SettingsCard } from '../../settings/components/SettingsPrimitives';
+import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
+import { mediumDateLabel, toDateKey } from '../../../shared/utils/calendarDates';
+import { useCampus, type CampusPreview } from '../hooks/useCampus';
+import { isCampusLinkSupported, normalizeCampusLink } from '../services/campusDownload';
+import { IGNORE_COURSE, type CampusCourseChoice, type CampusSource } from '../types';
+import { CampusPairing } from './CampusPairing';
+import { CampusReviewModal } from './CampusReviewModal';
+
+interface CampusSettingsProps {
+  onShowToast: (message: string) => void;
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** Ajustes → Campus virtual: el estudiante elige entre pegar el enlace de exportación o importar el archivo. */
+export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) => {
+  const campus = useCampus();
+  const { time: formatTime } = useTimeFormatter();
+  const linkSupported = isCampusLinkSupported();
+  const { connection } = campus;
+  const [chosen, setChosen] = useState<CampusSource | null>(null);
+  const [link, setLink] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
+  const [preview, setPreview] = useState<CampusPreview | null>(null);
+  const [confirmUnlink, setConfirmUnlink] = useState(false);
+  const [pendingMove, setPendingMove] = useState<{ code: string; choice: CampusCourseChoice } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  if (!campus.loaded) return null;
+
+  const method: CampusSource | null = linkSupported ? (chosen ?? (connection?.url ? 'link' : (connection?.lastSource ?? null))) : 'file';
+  const lastImport = connection?.lastImportAt ? new Date(connection.lastImportAt) : null;
+  const lastImportLabel = lastImport
+    ? `${mediumDateLabel(toDateKey(lastImport))}, ${formatTime(`${String(lastImport.getHours()).padStart(2, '0')}:${String(lastImport.getMinutes()).padStart(2, '0')}`)}`
+    : null;
+
+  const save = async (calendar: CampusPreview, choices: ReadonlyMap<string, CampusCourseChoice>) => {
+    const { created, updated } = await campus.importPreview(calendar, choices);
+    setPreview(null);
+    setLink('');
+    onShowToast(
+      created + updated === 0
+        ? 'Tu agenda ya estaba al día con el campus.'
+        : `Campus: ${[created && plural(created, 'actividad nueva', 'actividades nuevas'), updated && plural(updated, 'actualizada', 'actualizadas')].filter(Boolean).join(' y ')}.`
+    );
+  };
+
+  /** Ejecuta una acción mostrando su error en la tarjeta. */
+  const run = async (action: () => Promise<void>) => {
+    setError(null);
+    setIsBusy(true);
+    try {
+      await action();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'No se pudo leer el calendario del campus.');
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const open = (load: () => Promise<CampusPreview>) =>
+    run(async () => {
+      const calendar = await load();
+      // Con cursos nuevos (o la primera vez) se revisa antes; si no, se guarda directo
+      if (calendar.hasNewCourses || !connection?.lastImportAt) setPreview(calendar);
+      else await save(calendar, new Map());
+    });
+
+  const connectLink = () => {
+    const url = normalizeCampusLink(link);
+    if (!url) {
+      setError('Ese no es el enlace de exportación del calendario. Debe empezar por https:// y contener «calendar/export_execute.php».');
+      return;
+    }
+    void open(() => campus.previewLink(url));
+  };
+
+  const choose = (code: string, choice: CampusCourseChoice) => {
+    const course = campus.courses.find((item) => item.code === code);
+    const toSubject = Boolean(choice && choice !== IGNORE_COURSE);
+    if (toSubject && course?.count && course.lastSubjectId && course.lastSubjectId !== choice) setPendingMove({ code, choice });
+    else void run(() => campus.setCourse(code, choice, true));
+  };
+
+  const resolveMove = (moveImported: boolean) => {
+    if (pendingMove) void run(() => campus.setCourse(pendingMove.code, pendingMove.choice, moveImported));
+    setPendingMove(null);
+  };
+
+  return (
+    <>
+      <SettingsCard>
+        <SettingsBlock
+          title="Campus virtual (Moodle)"
+          icon={<GraduationCap className="h-4 w-4" aria-hidden="true" />}
+          description="Trae a tu agenda las tareas, exámenes y lecciones con fecha que publican tus profesores."
+        >
+          {lastImportLabel && <p className="text-xs font-medium text-[var(--color-md-on-surface)]">Última actualización: {lastImportLabel}</p>}
+        </SettingsBlock>
+
+        <SettingsBlock title="Cómo se conecta">
+          {linkSupported ? (
+            <div role="radiogroup" aria-label="Cómo se conecta" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <MethodCard
+                selected={method === 'link'}
+                onSelect={() => setChosen('link')}
+                icon={<Link2 className="h-4 w-4" aria-hidden="true" />}
+                title="Con el enlace"
+                description="Lo pegas una vez y actualizas con un botón. Se guarda en este equipo."
+              />
+              <MethodCard
+                selected={method === 'file'}
+                onSelect={() => setChosen('file')}
+                icon={<FileUp className="h-4 w-4" aria-hidden="true" />}
+                title="Con un archivo"
+                description="Descargas el archivo .ics cada vez que quieras actualizar. No guarda ningún enlace."
+              />
+            </div>
+          ) : (
+            <p className="text-xs text-[var(--color-md-on-surface-variant)]">
+              En la versión web se importa el archivo, porque el navegador no deja leer el enlace del campus. En Android y Windows puedes usar también el enlace.
+            </p>
+          )}
+
+          {method === 'link' &&
+            (connection?.url ? (
+              <div className="space-y-2 pt-1">
+                <p className="text-xs text-[var(--color-md-on-surface-variant)]">
+                  Enlace guardado de <span className="font-bold text-[var(--color-md-on-surface)]">{new URL(connection.url).host}</span>.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    isLoading={isBusy}
+                    icon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
+                    onClick={() => void open(() => campus.previewLink(connection.url as string))}
+                  >
+                    Actualizar ahora
+                  </Button>
+                  <Button variant="outline" size="sm" icon={<Unlink className="h-4 w-4" aria-hidden="true" />} onClick={() => setConfirmUnlink(true)}>
+                    Quitar el enlace
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2 pt-1">
+                <HowTo last="Pulsa «Obtener URL del calendario», cópiala y pégala aquí." />
+                <label htmlFor="campus-link" className="block text-xs font-medium text-[var(--color-md-on-surface-variant)]">
+                  Enlace de exportación
+                </label>
+                {/* Oculto como una contraseña: lleva un token personal */}
+                <input
+                  id="campus-link"
+                  type="password"
+                  value={link}
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="https://…"
+                  onChange={(event) => setLink(event.target.value)}
+                  className={formInputClass}
+                />
+                <p className="text-xs text-[var(--color-md-on-surface-variant)]">
+                  Es personal: quien lo tenga puede ver tu calendario. No se incluye en tus copias de seguridad ni al compartir.
+                </p>
+                <Button variant="primary" size="sm" isLoading={isBusy} disabled={!link.trim()} onClick={connectLink}>
+                  Conectar
+                </Button>
+              </div>
+            ))}
+
+          {method === 'file' && (
+            <div className="space-y-2 pt-1">
+              <HowTo last="Pulsa «Exportar» y elige aquí el archivo descargado." />
+              <Button
+                variant="primary"
+                size="sm"
+                isLoading={isBusy}
+                icon={<FileUp className="h-4 w-4" aria-hidden="true" />}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                {connection?.lastImportAt ? 'Importar otro archivo' : 'Elegir archivo .ics'}
+              </Button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                aria-label="Archivo del calendario del campus"
+                // Android no siempre reconoce el tipo de un .ics descargado y lo mostraría en gris
+                accept={Capacitor.isNativePlatform() ? undefined : '.ics,text/calendar'}
+                className="hidden"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = '';
+                  if (file) void open(() => campus.previewFile(file));
+                }}
+              />
+            </div>
+          )}
+
+          {error && (
+            <p role="alert" className="rounded-xl bg-[var(--color-md-error-container)] px-3 py-2 text-xs font-medium text-[var(--color-md-on-error-container)]">
+              {error}
+            </p>
+          )}
+        </SettingsBlock>
+      </SettingsCard>
+
+      {(connection?.lastImportAt || campus.courses.length > 0) && (
+        <SettingsCard>
+          <SettingsBlock title="Materias y cursos" description="Lo que elijas aquí manda siempre sobre las sugerencias de la app.">
+            <CampusPairing courses={campus.courses} subjects={campus.subjects} onChoose={choose} />
+          </SettingsBlock>
+        </SettingsCard>
+      )}
+
+      {preview && (
+        <CampusReviewModal
+          preview={preview}
+          subjects={campus.subjects}
+          isSaving={isBusy}
+          onCancel={() => setPreview(null)}
+          onConfirm={(choices) => void run(() => save(preview, choices))}
+        />
+      )}
+
+      <Modal isOpen={confirmUnlink} onClose={() => setConfirmUnlink(false)} title="¿Quitar el enlace?" maxWidth="sm">
+        <p className="text-sm text-[var(--color-md-on-surface-variant)]">
+          Se borra de este equipo y dejará de actualizarse. Las actividades que ya están en tu agenda se quedan.
+        </p>
+        <ModalActions>
+          <Button variant="ghost" size="sm" onClick={() => setConfirmUnlink(false)}>
+            Cancelar
+          </Button>
+          <Button
+            variant="danger"
+            size="sm"
+            onClick={() => {
+              setConfirmUnlink(false);
+              void run(() => campus.removeLink());
+            }}
+          >
+            Quitar
+          </Button>
+        </ModalActions>
+      </Modal>
+
+      <Modal isOpen={pendingMove !== null} onClose={() => setPendingMove(null)} title="¿Mover lo ya importado?" maxWidth="sm">
+        <p className="text-sm text-[var(--color-md-on-surface-variant)]">
+          Las actividades de este curso que ya están en tu agenda pueden pasar a la materia nueva. Las que cambiaste a mano a otra materia no se tocan.
+        </p>
+        <ModalActions>
+          <Button variant="ghost" size="sm" onClick={() => resolveMove(false)}>
+            Solo las nuevas
+          </Button>
+          <Button variant="primary" size="sm" onClick={() => resolveMove(true)}>
+            Mover todas
+          </Button>
+        </ModalActions>
+      </Modal>
+    </>
+  );
+};
+
+const HowTo: React.FC<{ last: string }> = ({ last }) => (
+  <ol className="list-decimal space-y-0.5 pl-4 text-xs text-[var(--color-md-on-surface-variant)]">
+    <li>En tu campus abre Calendario → Importar o exportar calendarios → Exportar.</li>
+    <li>Elige «Todos los eventos» y «60 días recientes y próximos».</li>
+    <li>{last}</li>
+  </ol>
+);
+
+interface MethodCardProps {
+  selected: boolean;
+  onSelect: () => void;
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+}
+
+const MethodCard: React.FC<MethodCardProps> = ({ selected, onSelect, icon, title, description }) => (
+  <button
+    type="button"
+    role="radio"
+    aria-checked={selected}
+    onClick={onSelect}
+    className={`rounded-2xl border p-3 text-left transition-colors duration-150 ${
+      selected
+        ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
+        : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface)] hover:border-[var(--color-md-outline)]'
+    }`}
+  >
+    <span className="flex items-center gap-2 text-sm font-bold">
+      {icon}
+      {title}
+    </span>
+    <span className="mt-1 block text-xs">{description}</span>
+  </button>
+);

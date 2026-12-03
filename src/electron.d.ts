@@ -159,6 +159,8 @@ export interface ElectronAPI {
   roomNotify: (options: { title: string; body: string; chat?: string }) => Promise<boolean>;
   /** Clic en un aviso de la sala: abrir la sala (y el chat privado si viene). */
   onRoomOpen: (callback: (payload: { chat: string | null }) => void) => () => void;
+  /** Campus virtual: calendario iCal del enlace de exportación. El texto va vacío si no es un calendario. */
+  campusDownload?: (url: string) => Promise<{ status: number; text: string }>;
   mcpGetStatus: () => Promise<ElectronMcpStatus>;
   mcpSetEnabled: (enabled: boolean) => Promise<ElectronMcpStatus>;
   mcpSetWriteEnabled: (enabled: boolean) => Promise<ElectronMcpStatus>;

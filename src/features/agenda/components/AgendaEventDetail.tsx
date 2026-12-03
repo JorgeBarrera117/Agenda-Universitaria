@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, BellOff, BookOpenCheck, CalendarDays, Check, Clock, Edit2, Info, ListChecks, MapPin, Repeat, Share2, StickyNote, Timer, Trash2, Undo2 } from 'lucide-react';
+import { Bell, BellOff, BookOpenCheck, CalendarDays, Check, Clock, Edit2, GraduationCap, Info, ListChecks, MapPin, Repeat, Share2, StickyNote, Timer, Trash2, Undo2 } from 'lucide-react';
 import { studyTimer } from '../../study/state/studyTimerStore';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { PAGE_HEADER_PRIMARY_BUTTON } from '../../../shared/components/PageHeader';
@@ -16,6 +16,7 @@ import {
 import { formatClockTime } from '../../../shared/utils/timeFormat';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import type { Subject } from '../../subjects/types';
+import { useCampusActivity } from '../../campus/hooks/useCampusActivity';
 import type { TimeFormat } from '../../settings/types';
 import { AGENDA_LEAD_LABEL, AGENDA_STUDY_LABEL, AGENDA_TYPE_LABEL, type AgendaEvent } from '../types';
 import { longDayLabel, relativeDayLabel } from '../utils/agendaDates';
@@ -62,6 +63,9 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
   onToggleChecklistItem,
   series,
 }) => {
+  const campus = useCampusActivity(event.id);
+  const campusMoment = (moment: { date: string; time?: string }) =>
+    `${longDayLabel(moment.date)}${moment.time ? `, ${formatClockTime(moment.time, timeFormat)}` : ''}`;
   const subject = event.subjectId ? subjects.find((s) => s.id === event.subjectId) : undefined;
   const color = agendaEventColor(event, subjects);
   const status = agendaStatus(event, todayKey);
@@ -252,6 +256,20 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
               </li>
             ))}
           </ul>
+        </DetailSection>
+      )}
+
+      {/* Lo que publicó el profesor: texto plano, separado de las notas del estudiante */}
+      {campus && (
+        <DetailSection icon={<GraduationCap className="h-4 w-4" />} title="Del campus">
+          <DetailRows>
+            {campus.opens && <DetailRow icon={<Clock className={ROW_ICON} />} label="Abre" value={campusMoment(campus.opens)} />}
+            {campus.closes && <DetailRow icon={<Clock className={ROW_ICON} />} label="Cierra" value={campusMoment(campus.closes)} />}
+            {campus.course && <DetailRow icon={<GraduationCap className={ROW_ICON} />} label="Curso" value={<span className="break-all">{campus.course}</span>} />}
+          </DetailRows>
+          {campus.description && (
+            <p className="mt-2 whitespace-pre-wrap break-words text-sm text-[var(--color-md-on-surface)]">{campus.description}</p>
+          )}
         </DetailSection>
       )}
 

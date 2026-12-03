@@ -3,7 +3,7 @@ title: "ADR 019: Integración con el campus virtual (Moodle) por calendario iCal
 date_created: 2026-12-03
 date_modified: 2026-12-03
 type: permanente
-status: propuesto
+status: aceptado
 tags: [programacion, adr, arquitectura, ical, moodle, sincronizacion, notificaciones, workmanager, privacidad, offline-first]
 project: "Agenda Universitaria"
 madurez: 🌱 semilla
@@ -12,8 +12,7 @@ madurez: 🌱 semilla
 # ADR 019: Integración con el campus virtual (Moodle) por calendario iCal
 
 ## Estado
-**Propuesto (2026-12-03). No hay código.** Recoge lo acordado con el autor. La fase 0 (leer un `.ics` real
-sin guardar nada) está hecha y sus resultados ya están aplicados aquí.
+**Aceptado (2026-12-03), en construcción.** Fases 0 y 1 hechas (en `main`, sin versión publicada); faltan la 2, la 3 y la 4.
 
 ---
 
@@ -45,7 +44,7 @@ estudiante. Es dinámica: cada lectura trae lo que hay en ese momento. Solo incl
 ## Decisión
 
 ### 1. Dónde va
-- **Ajustes → Conexiones → Campus virtual:** la forma de conectar (§4), la sincronización y los avisos.
+- **Ajustes → Campus virtual:** la forma de conectar (§4), la sincronización y los avisos.
 - **Pestaña Agenda con selector `Agenda | Campus`**, como Materias | Docentes. `sections.ts`: `agenda: ['agenda', 'campus']`. Solo aparece con un enlace guardado o después de importar un archivo.
 - **«Agenda»** es donde se trabaja: las actividades importadas son eventos normales con la etiqueta «Campus».
 - **«Campus»** es una **bandeja**, no una segunda agenda: lo nuevo y lo que cambió, cursos sin asociar, estado de la sincronización y todo lo importado agrupado por curso.
@@ -53,7 +52,10 @@ estudiante. Es dinámica: cada lectura trae lo que hay en ese momento. Solo incl
 ### 2. Datos: lo del campus y lo del estudiante, separados
 Versión **nueva** de Dexie (la 8; las anteriores no se tocan) que solo añade:
 - `campusEvents`: `uid`, curso, `eventId` y los últimos valores recibidos (título, fecha, hora, descripción).
-- `campusCourses`: curso → `subjectId`, «ignorado» o sin asociar, y si lo eligió el estudiante.
+- `campusCourses`: curso → `subjectId`, «ignorado» o sin asociar, y la última materia que tuvo (para saber qué mover si cambia).
+- `campusConnection`: el enlace de este equipo y la última importación.
+
+`campusEvents` y `campusCourses` van en las copias y transferencias; `campusConnection`, nunca. Un respaldo anterior sin esas secciones vacía `campusEvents` y la siguiente importación vuelve a enlazar lo que ya está en la agenda.
 
 El evento de la agenda usa un **id determinista** derivado del `UID`. Así, sincronizar dos veces, o después de restaurar una copia, no duplica nada.
 
@@ -64,6 +66,8 @@ El evento de la agenda usa un **id determinista** derivado del `UID`. Así, sinc
 **Tipo:** «Vencimiento de…» es entrega; «Se abre» o «Se cierra» es examen o lección; lo demás, evento. Los prefijos dependen del idioma del campus (español e inglés al principio); si no se reconocen, se importa como evento con el título tal cual. El estudiante puede cambiar el tipo. Los títulos se muestran sin el prefijo y con las entidades HTML convertidas en texto.
 
 **Al sincronizar o importar otra vez:**
+- **Lo que ya pasó no se crea** (aparecería como vencido), pero sirve para conocer el curso. Si el profesor mueve la fecha al futuro, se crea.
+- Lo que el estudiante borró no vuelve a aparecer.
 - Un campo solo se actualiza si el estudiante **no lo cambió** (su valor sigue siendo el último recibido).
 - Las notas, las subtareas, el aviso y «hecho» son del estudiante y no se tocan.
 - La descripción del profesor vive en `campusEvents`, no en las notas.
@@ -81,6 +85,7 @@ El evento de la agenda usa un **id determinista** derivado del `UID`. Así, sinc
 - Si hay empate o ninguna pista, queda sin sugerencia.
 - El estudiante confirma: aceptar, cambiar, crear materia o ignorar el curso.
 - Se recuerda. Solo se pregunta por cursos nuevos.
+- **Materias sin actividades todavía:** el calendario no manda sus cursos. La tabla también las muestra y permite **escribir el código por adelantado**; si no, se pregunta cuando llega la primera actividad, que entra sin materia y se mueve sola al asociar el curso.
 - **Lo elegido a mano manda** y no lo cambia la sugerencia automática.
 - Se puede corregir en la bandeja, en la ficha de la materia y en la de la actividad («¿asociar siempre este curso?»). Al cambiar una asociación se pregunta si mover lo ya importado.
 - Lo que no es de un curso queda como «Personal».
@@ -113,13 +118,14 @@ El lector de `.ics` es propio y pequeño (líneas plegadas, escapes, `DTSTART` e
 
 ### 6. Seguridad
 - El enlace **no** va en `AppSettings` (entraría en la copia completa y en `leer_ajustes` del MCP), ni en copias, transferencias, Sala Local, registros o capturas de error.
-- Solo `https://` y sin seguir redirecciones a otro dominio. Límite de tamaño y de tiempo.
+- Solo `https://` hacia `…/calendar/export_execute.php`, sin cookies y **sin seguir ninguna redirección**. Límite de 5 MB y 20 s. El canal de Windows solo devuelve texto de calendario.
+- `loggingBehavior: 'none'` en Capacitor: el APK de GitHub es una compilación «debug» y escribiría cada llamada nativa, con el enlace, en el registro de Android.
 - Lo que escribe el profesor es contenido no confiable: se muestra como texto saneado. También puede llegar a un asistente por MCP, así que nunca debe tratarse como instrucciones.
 
 ## Fases
 0. **Prueba sin guardar nada:** hecha el 2026-12-03. Cambió §2, §3 y §4.
-1. Lector, elección de enlace o archivo, importación y asociaciones.
-2. `Agenda | Campus` y ficha de la actividad.
+1. Lector, elección de enlace o archivo, importación y asociaciones: **hecha el 2026-12-03**. La ficha del evento ya muestra «Del campus» (apertura, cierre, curso y descripción).
+2. `Agenda | Campus`: bandeja, etiqueta «Campus», «ya no aparece en el campus», «Abrir en el campus» y crear la materia desde la tabla.
 3. Sincronizar al abrir, Windows en la bandeja y tocar un aviso para abrir su ficha.
 4. Android: aviso de actividades nuevas con la app cerrada.
 
@@ -131,6 +137,9 @@ Cada fase se termina, se prueba con un perfil temporal y se sube antes de empeza
 - **Asociar solo por código o nombre:** un campus real no manda ninguno de los dos, y un código de horario puede repetirse.
 - **Solo enlace o solo archivo:** el enlace obliga a guardar un secreto; el archivo no se actualiza solo. Elige el estudiante.
 - **Campos nuevos en `AgendaEvent`:** se perderían al restaurar copias con versiones anteriores.
+
+## Pruebas
+`npm run test:campus` (lector, agrupación y sugerencias, con datos inventados). La fase 1 se probó en Windows con un perfil temporal, un campus falso por https y un `.ics` real, y en la web. **Falta probarla en un teléfono.**
 
 ## Por confirmar
 - Cómo llegan los cursos y los prefijos en otras universidades y en un campus en inglés.

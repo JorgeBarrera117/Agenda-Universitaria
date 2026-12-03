@@ -1,0 +1,114 @@
+/**
+ * Pruebas del lector del campus virtual (ADR 019). Sin dependencias; Node 24 ejecuta el TypeScript:
+ *   npm run test:campus
+ * Los datos son inventados: nunca pongas aquí un calendario real ni su enlace.
+ */
+process.env.TZ = 'America/Guayaquil';
+const { test } = await import('node:test');
+const assert = (await import('node:assert/strict')).default;
+const { parseIcs, decodeEntities, IcsFormatError } = await import('../src/features/campus/utils/icsParser.ts');
+const { classifyTitle, groupActivities, toCampusEvent, activityEventId } = await import('../src/features/campus/utils/campusActivities.ts');
+const { suggestSubject } = await import('../src/features/campus/utils/courseMatching.ts');
+
+const calendar = (...events) => ['BEGIN:VCALENDAR', ...events.flatMap((e) => ['BEGIN:VEVENT', ...e, 'END:VEVENT']), 'END:VCALENDAR', ''].join('\r\n');
+const event = (uid, summary, start, course = 'CUR_01') => [`UID:${uid}@campus.test`, `SUMMARY:${summary}`, 'DESCRIPTION:', `DTSTART:${start}`, `CATEGORIES:${course}`];
+const rowsOf = (...events) => parseIcs(calendar(...events)).map(toCampusEvent);
+
+test('une las líneas plegadas (espacio o tabulador) y deshace los escapes', () => {
+  const [e] = parseIcs(calendar(['UID:1', 'SUMMARY:Tarea\\, uno en fe', ' cha', 'DESCRIPTION:Primero\\nSegun', '\tdo\\; fin', 'DTSTART:20261205T045900Z']));
+  assert.equal(e.summary, 'Tarea, uno en fecha');
+  assert.equal(e.description, 'Primero\nSegundo; fin');
+});
+
+test('pasa UTC a la hora local, también cuando cambia el día', () => {
+  const [e] = parseIcs(calendar(event(1, 'X', '20261205T045900Z')));
+  assert.deepEqual([e.date, e.time], ['2026-12-04', '23:59']);
+});
+
+test('día completo, hora flotante y TZID', () => {
+  const [a, b, c] = parseIcs(
+    calendar(
+      ['UID:1', 'SUMMARY:A', 'DTSTART;VALUE=DATE:20261206'],
+      ['UID:2', 'SUMMARY:B', 'DTSTART:20261206T100000'],
+      ['UID:3', 'SUMMARY:C', 'DTSTART;TZID=America/Mexico_City:20261206T100000']
+    )
+  );
+  assert.deepEqual([a.date, a.time], ['2026-12-06', undefined]);
+  assert.deepEqual([b.date, b.time], ['2026-12-06', '10:00']);
+  assert.deepEqual([c.date, c.time], ['2026-12-06', '11:00']);
+});
+
+test('omite lo que no tiene UID, título o fecha válida, y lo de dentro de VALARM', () => {
+  const events = parseIcs(
+    calendar(
+      ['UID:1', 'SUMMARY:Sin fecha'],
+      ['SUMMARY:Sin uid', 'DTSTART:20261206T100000Z'],
+      ['UID:3', 'SUMMARY:Fecha rota', 'DTSTART:20261399T100000Z'],
+      ['UID:4', 'SUMMARY:Bien', 'BEGIN:VALARM', 'SUMMARY:Alarma', 'END:VALARM', 'DTSTART:20261206T100000Z']
+    )
+  );
+  assert.deepEqual(events.map((e) => e.summary), ['Bien']);
+});
+
+test('rechaza lo que no es un calendario o llegó cortado', () => {
+  assert.throws(() => parseIcs('<html>Autenticación no válida</html>'), IcsFormatError);
+  assert.throws(() => parseIcs('BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:1'), IcsFormatError);
+  assert.deepEqual(parseIcs(calendar()), []);
+});
+
+test('convierte entidades en texto, una sola vez', () => {
+  assert.equal(decodeEntities('TAREA --&gt; A &amp;lt; &#233; &inventada;'), 'TAREA --> A &lt; é &inventada;');
+});
+
+test('reconoce el tipo por el título, en español e inglés', () => {
+  assert.deepEqual(classifyTitle('Vencimiento de Taller 4'), { kind: 'due', title: 'Taller 4' });
+  assert.deepEqual(classifyTitle('Se abre Examen'), { kind: 'open', title: 'Examen' });
+  assert.deepEqual(classifyTitle('Quiz 1 closes'), { kind: 'close', title: 'Quiz 1' });
+  assert.deepEqual(classifyTitle('Foro pendiente'), { kind: 'other', title: 'Foro pendiente' });
+});
+
+test('apertura y cierre del mismo día: una actividad, a la hora en que abre', () => {
+  const rows = rowsOf(event(1, 'Se abre Examen', '20261201T175000Z'), event(2, 'Se cierra Examen', '20261201T185000Z'));
+  const activities = groupActivities(rows);
+  assert.equal(activities.length, 1);
+  assert.deepEqual([activities[0].type, activities[0].date, activities[0].time, activities[0].closes.time], ['exam', '2026-12-01', '12:50', '13:50']);
+  assert.equal(activityEventId(activities[0], new Map(rows.map((r) => [r.uid, r]))), 'campus-2@campus.test');
+});
+
+test('apertura y cierre en días distintos: cuenta el cierre', () => {
+  const [activity] = groupActivities(rowsOf(event(1, 'Se abre L', '20261217T170000Z'), event(2, 'Se cierra L', '20270117T170000Z')));
+  assert.deepEqual([activity.date, activity.opens.date], ['2027-01-17', '2026-12-17']);
+});
+
+test('no junta títulos iguales de cursos distintos ni cuando hay varios', () => {
+  assert.equal(groupActivities(rowsOf(event(1, 'Se abre E', '20261201T170000Z', 'A'), event(2, 'Se cierra E', '20261201T180000Z', 'B'))).length, 2);
+  assert.equal(
+    groupActivities(rowsOf(event(1, 'Se abre E', '20261201T170000Z'), event(2, 'Se cierra E', '20261201T180000Z'), event(3, 'Se abre E', '20261202T170000Z'))).length,
+    3
+  );
+});
+
+test('lo ya importado sigue junto aunque cambie el título, y una apertura suelta encuentra su cierre', () => {
+  const [open, close] = rowsOf(event(1, 'Se abre Examen', '20261201T170000Z'), event(2, 'Se cierra Examen final', '20261201T180000Z'));
+  assert.equal(groupActivities([{ ...open, eventId: 'x' }, { ...close, eventId: 'x' }]).length, 1);
+  const pair = groupActivities([{ ...open, eventId: 'x' }, { ...close, title: 'Examen' }]);
+  assert.deepEqual([pair.length, pair[0].eventId], [1, 'x']);
+});
+
+const subject = (id, name, code) => ({ id, name, code, color: '#000000', createdAt: '' });
+const slot = (subjectId, dayOfWeek, startTime, endTime) => ({ id: subjectId, subjectId, dayOfWeek, startTime, endTime, createdAt: '' });
+const SUBJECTS = [subject('a', 'Cálculo Integral', 'MAT-2'), subject('b', 'Calidad del Software', 'SOF-7'), subject('c', 'Diseño Web', 'SOF-7')];
+
+test('sugiere por código solo si es único; si se repite, decide el nombre', () => {
+  assert.equal(suggestSubject('MAT-2', [], SUBJECTS, []).subjectId, 'a');
+  assert.equal(suggestSubject('SOF-7', [], SUBJECTS, []), null);
+  assert.equal(suggestSubject('CALIDAD DEL SOFTWARE [SOF-7]', [], SUBJECTS, []).subjectId, 'b');
+});
+
+test('sugiere por horario si el examen cae en una sola clase', () => {
+  const activities = groupActivities(rowsOf(event(1, 'Se abre E', '20261201T175000Z', '0001'), event(2, 'Se cierra E', '20261201T185000Z', '0001')));
+  // 1 dic 2026 es martes
+  assert.equal(suggestSubject('0001', activities, SUBJECTS, [slot('b', 2, '12:00', '15:00'), slot('c', 3, '12:00', '15:00')]).subjectId, 'b');
+  assert.equal(suggestSubject('0001', activities, SUBJECTS, [slot('b', 2, '13:00', '15:00')]), null);
+  assert.equal(suggestSubject('', activities, SUBJECTS, []), null);
+});

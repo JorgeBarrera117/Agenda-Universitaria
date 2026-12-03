@@ -13,6 +13,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   setLaunchAtLogin: (enabled) => ipcRenderer.invoke('set-launch-at-login', enabled),
   // Copia de seguridad automática en Documentos › Agenda Universitaria › Respaldos
   saveBackupFile: (options) => ipcRenderer.invoke('save-backup-file', options),
+  // Campus virtual: descargar el calendario iCal con el enlace de exportación
+  campusDownload: (url) => ipcRenderer.invoke('campus-download', url),
   // Pasar datos con el teléfono por la red local (código QR)
   startTransfer: (options) => ipcRenderer.invoke('transfer-start', options),
   stopTransfer: () => ipcRenderer.invoke('transfer-stop'),

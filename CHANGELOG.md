@@ -10,6 +10,15 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [Sin publicar]
+
+**Campus virtual en tu agenda**
+
+- Ajustes → Campus virtual: trae a tu agenda las tareas, exámenes y lecciones con fecha de Moodle, con el enlace de exportación (Android y Windows) o importando el archivo .ics (también en la web).
+- Eliges qué materia es cada curso, también de las que aún no tienen actividades. Importar otra vez no duplica ni cambia lo que tú editaste.
+
+---
+
 ## [1.7.11.14] - 2026-11-30
 
 **Asistentes de IA en toda la agenda**

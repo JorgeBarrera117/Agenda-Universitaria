@@ -15,6 +15,7 @@ import {
   type AgendaReminderLead,
 } from '../../features/agenda/types';
 import type { StudySession } from '../../features/study/types';
+import type { CampusCourse, CampusEvent, CampusItemKind } from '../../features/campus/types';
 import { isDateKey, isTimeValue } from '../../features/agenda/utils/agendaDates';
 import { WidgetBridge } from '../plugins/widgetBridge';
 import { sanitizeNoteHtml } from './sanitizeHtml';
@@ -63,6 +64,8 @@ export async function generateBackupData(options: BackupOptions = {}): Promise<{
   const rawAudios = await db.noteAudios.toArray();
   const agendaEvents = await db.agendaEvents.toArray();
   const studySessions = await db.studySessions.toArray();
+  const campusCourses = await db.campusCourses.toArray();
+  const campusEvents = await db.campusEvents.toArray();
   const scope = options.scope ?? currentBackupScope();
   const full = scope === 'full';
   const personal = full ? collectSettingsForBackup() : null;
@@ -107,6 +110,9 @@ export async function generateBackupData(options: BackupOptions = {}): Promise<{
       agendaEvents,
       // Modo estudio; si falta (respaldo anterior), al restaurar no se toca el registro actual
       studySessions,
+      // Campus virtual: cursos asociados y lo recibido. El enlace (campusConnection) es un secreto y NUNCA va aquí
+      campusCourses,
+      campusEvents,
       // Archivos de las materias: en la copia completa y en la transferencia. Si falta, al restaurar no se tocan.
       ...(options.includeDocuments || full ? { documents: await exportDocuments() } : {}),
       // Perfil y personalización (copia completa, desde 1.7.11.13). Si falta, al restaurar no se tocan.
@@ -333,7 +339,7 @@ export async function restoreFromRawJson(rawText: string): Promise<void> {
   const rawData = (parsed as { data?: { settings?: unknown; wallpaperImage?: unknown } }).data;
   const personal = parseSettingsBackup(rawData?.settings, rawData?.wallpaperImage);
 
-  await db.transaction('rw', [db.subjects, db.professors, db.scheduleSlots, db.notes, db.noteImages, db.noteAudios, db.agendaEvents, db.studySessions], async () => {
+  await db.transaction('rw', [db.subjects, db.professors, db.scheduleSlots, db.notes, db.noteImages, db.noteAudios, db.agendaEvents, db.studySessions, db.campusCourses, db.campusEvents], async () => {
     await db.subjects.clear();
     await db.professors.clear();
     await db.scheduleSlots.clear();
@@ -351,10 +357,18 @@ export async function restoreFromRawJson(rawText: string): Promise<void> {
     if (backup.agendaEvents) {
       await db.agendaEvents.clear();
       if (backup.agendaEvents.length) await db.agendaEvents.bulkAdd(backup.agendaEvents);
+      // Lo recibido del campus apunta a los eventos de la agenda: se reemplaza con ella. Un respaldo
+      // anterior no lo trae: queda vacío y la próxima importación lo vuelve a enlazar sin duplicar.
+      await db.campusEvents.clear();
+      if (backup.campusEvents.length) await db.campusEvents.bulkPut(backup.campusEvents);
     }
     if (backup.studySessions) {
       await db.studySessions.clear();
       if (backup.studySessions.length) await db.studySessions.bulkAdd(backup.studySessions);
+    }
+    if (backup.campusCourses) {
+      await db.campusCourses.clear();
+      if (backup.campusCourses.length) await db.campusCourses.bulkPut(backup.campusCourses);
     }
   });
 
@@ -373,6 +387,9 @@ interface ParsedBackup {
   audios: NoteAudio[];
   /** null si el respaldo es anterior a la Agenda. */
   agendaEvents: AgendaEvent[] | null;
+  /** null = el respaldo no trae la sección (anterior al campus virtual). */
+  campusCourses: CampusCourse[] | null;
+  campusEvents: CampusEvent[];
   /** null si el respaldo es anterior al modo estudio. */
   studySessions: StudySession[] | null;
 }
@@ -463,7 +480,18 @@ function parseBackupPayload(parsed: unknown): ParsedBackup {
     });
   }
 
-  return { subjects, professors, scheduleSlots, notes, images, audios, agendaEvents: parseAgendaEvents(data), studySessions: parseStudySessions(data) };
+  return {
+    subjects,
+    professors,
+    scheduleSlots,
+    notes,
+    images,
+    audios,
+    agendaEvents: parseAgendaEvents(data),
+    studySessions: parseStudySessions(data),
+    campusCourses: parseCampusCourses(data),
+    campusEvents: parseCampusEvents(data),
+  };
 }
 
 /** Configuración de página de un apunte (tamaño, márgenes y número de página), si es válida. */
@@ -509,6 +537,37 @@ function parseStudy(value: unknown): AgendaStudyLead[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const leads = AGENDA_STUDY_LEADS.filter((lead) => value.includes(lead));
   return leads.length ? leads : undefined;
+}
+
+function parseCampusCourses(data: UnknownRecord): CampusCourse[] | null {
+  if (data.campusCourses === undefined) return null;
+  return readRecords(data, 'campusCourses', ['code']).map((raw) => ({
+    code: (raw.code as string).slice(0, 120),
+    ...(raw.ignored === true ? { ignored: true } : { subjectId: isString(raw.subjectId) && raw.subjectId ? raw.subjectId.slice(0, 80) : undefined }),
+    lastSubjectId: isString(raw.lastSubjectId) && raw.lastSubjectId ? raw.lastSubjectId.slice(0, 80) : undefined,
+    updatedAt: isString(raw.updatedAt) ? raw.updatedAt : new Date().toISOString(),
+  }));
+}
+
+const CAMPUS_KINDS: readonly CampusItemKind[] = ['due', 'open', 'close', 'other'];
+
+function parseCampusEvents(data: UnknownRecord): CampusEvent[] {
+  return readRecords(data, 'campusEvents', ['uid', 'course', 'title', 'date']).flatMap((raw) =>
+    isDateKey(raw.date)
+      ? [
+          {
+            uid: (raw.uid as string).slice(0, 200),
+            course: (raw.course as string).slice(0, 120),
+            kind: CAMPUS_KINDS.includes(raw.kind as CampusItemKind) ? (raw.kind as CampusItemKind) : 'other',
+            title: (raw.title as string).slice(0, 140),
+            date: raw.date,
+            time: isTimeValue(raw.time) ? raw.time : undefined,
+            description: isString(raw.description) ? raw.description.slice(0, 8000) : '',
+            eventId: isString(raw.eventId) && raw.eventId ? raw.eventId : undefined,
+          },
+        ]
+      : []
+  );
 }
 
 /** Eventos de la agenda de un respaldo (puede venir de otra persona): se valida cada campo. */

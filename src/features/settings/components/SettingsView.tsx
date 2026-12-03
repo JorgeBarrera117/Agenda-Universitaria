@@ -9,6 +9,7 @@ import {
   Calendar,
   Camera,
   Database,
+  GraduationCap,
   Info,
   Check,
   Save,
@@ -26,6 +27,7 @@ import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { useSchedule } from '../../schedule/hooks/useSchedule';
 import { NotificationService } from '../../../shared/services/notificationService';
 import { BackupSection } from './BackupSection';
+import { CampusSettings } from '../../campus/components/CampusSettings';
 import { BackupScheduleSettings } from './BackupScheduleSettings';
 import { DeviceTransferCard } from '../../transfer/components/DeviceTransferCard';
 import { GeneralSettings } from './GeneralSettings';
@@ -70,7 +72,8 @@ export type SettingsCategory =
   | 'profile'
   | 'general'
   | 'security'
-  | 'permissions';
+  | 'permissions'
+  | 'campus';
 
 interface SettingsViewProps {
   onBack: () => void;
@@ -91,6 +94,7 @@ const SUBVIEW_TITLES: Record<SettingsCategory, string> = {
   general: 'General',
   security: 'Bloqueo de la app',
   permissions: 'Permisos',
+  campus: 'Campus virtual',
 };
 
 const CARD_SURFACE_OPTIONS: { id: CardSurfaceStyle; label: string; description: string }[] = [
@@ -414,6 +418,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 subtitle={`${settings.semesterName || 'Configurar periodo'} · ${scheduleViewLabel}`}
                 value={visibleDaysLabel}
                 onClick={() => setActiveSubView('schedule')}
+              />
+              <SettingsRow
+                icon={<GraduationCap className="h-4 w-4" />}
+                title="Campus virtual"
+                subtitle="Trae las tareas y exámenes de Moodle a tu agenda"
+                onClick={() => setActiveSubView('campus')}
               />
             </SettingsGroup>
 
@@ -936,6 +946,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
             {/* ---------------- SUB-VISTA 5: DATOS Y RESPALDOS ---------------- */}
             {activeSubView === 'general' && <GeneralSettings />}
+
+            {activeSubView === 'campus' && <CampusSettings onShowToast={onShowToast} />}
 
             {activeSubView === 'security' && <SecuritySettings onShowToast={onShowToast} />}
 
