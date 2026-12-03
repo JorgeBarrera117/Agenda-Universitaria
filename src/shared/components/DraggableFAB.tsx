@@ -18,6 +18,7 @@ import { AREA_COLOR } from './floatingStyles';
 
 export type FABColorScheme =
   | 'schedule'
+  | 'agenda'
   | 'subjects'
   | 'professors'
   | 'notes'
@@ -37,6 +38,12 @@ const FAB_THEMES: Record<
   }
 > = {
   schedule: {
+    bg: 'bg-[var(--color-md-accent)]',
+    text: 'text-[var(--color-md-on-accent)]',
+    shadow: 'shadow-[0_6px_16px_rgba(0,0,0,0.28),0_2px_4px_rgba(0,0,0,0.2)]',
+    dragRing: 'ring-4 ring-[var(--color-md-accent-container)]',
+  },
+  agenda: {
     bg: 'bg-[var(--color-md-accent)]',
     text: 'text-[var(--color-md-on-accent)]',
     shadow: 'shadow-[0_6px_16px_rgba(0,0,0,0.28),0_2px_4px_rgba(0,0,0,0.2)]',
@@ -108,11 +115,9 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
   className = '',
 }) => {
   const currentTheme = FAB_THEMES[colorScheme] || FAB_THEMES.schedule;
-  // Materias, Docentes, Apuntes y Archivos: el mismo color que su botón del selector flotante
-  const areaColor =
-    colorScheme === 'subjects' || colorScheme === 'professors' || colorScheme === 'notes' || colorScheme === 'documents'
-      ? AREA_COLOR[colorScheme]
-      : null;
+  // Cada apartado con color propio (Horario, Agenda, Materias, Docentes, Apuntes y Archivos) usa el
+  // mismo color que su botón de agregar de la cabecera y su selector (ADR 020, conexión uniforme)
+  const areaColor = colorScheme in AREA_COLOR ? AREA_COLOR[colorScheme as keyof typeof AREA_COLOR] : null;
   const fabColors = areaColor ? 'text-white' : `${currentTheme.bg} ${currentTheme.text}`;
   // Dimensiones del viewport
   const [viewport, setViewport] = useState({

@@ -17,7 +17,8 @@ import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
 import { ErrorBoundary } from '../../../shared/components/ErrorBoundary';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
-import { HEADER_SCRIM_CLASS } from '../../../shared/styles/surfaces';
+import { SectionHeader } from '../../../shared/components/SectionHeader';
+import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { formatTimeRange } from '../../../shared/utils/timeFormat';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 
@@ -400,38 +401,33 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
     <div className="glass-legible w-full space-y-3.5">
       <ContextualToast message={toast?.text ?? null} action={toast?.action} bottomOffset="nav" onClose={() => setToast(null)} />
 
-      {/* Cabecera */}
-      <div className={`flex flex-wrap items-center justify-between gap-2 ${HEADER_SCRIM_CLASS}`}>
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-lg font-black tracking-tight text-[var(--color-md-on-surface)] sm:text-xl">Agenda</h2>
-            {/* Chip de acceso rápido: lleva a lo vencido o de hoy sin buscar día por día */}
-            {pendingToday > 0 && (
-              <button
-                type="button"
-                onClick={focusPending}
-                aria-label={`Ver ${pendingToday} ${pendingToday === 1 ? 'pendiente' : 'pendientes'} para hoy o vencidos`}
-                className="inline-flex h-8 items-center gap-1 rounded-full bg-[#FFDAD6] pl-2 pr-1.5 text-xs font-bold text-[#410002] shadow-2xs transition-[filter,transform] duration-150 ease-out hover:brightness-95 active:scale-95 dark:bg-[#93000A] dark:text-[#FFDAD6]"
-              >
-                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                {pendingToday} para hoy o vencidas
-                <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              </button>
-            )}
-          </div>
-          <p className="mt-0.5 text-xs text-[var(--color-md-on-surface-variant)] sm:text-13px">
-            Tareas, exámenes, recordatorios y días libres, con tus clases de cada día.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => openCreate()}
-          className="hidden h-10 items-center gap-2 rounded-2xl bg-[var(--color-md-primary)] px-4 text-sm font-bold text-[var(--color-md-on-primary)] shadow-xs transition-transform active:scale-[0.98] md:flex"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Nuevo
-        </button>
-      </div>
+      {/* Cabecera común (ADR 020): lo pendiente de hoy junto al título y una sola acción rellena,
+          «Nuevo en la agenda», en el color de Agenda (el mismo de su botón flotante) */}
+      <SectionHeader
+        title="Agenda"
+        badge={
+          pendingToday > 0 ? (
+            // Chip de acceso rápido: lleva a lo vencido o de hoy sin buscar día por día
+            <button
+              type="button"
+              onClick={focusPending}
+              aria-label={`Ver ${pendingToday} ${pendingToday === 1 ? 'pendiente' : 'pendientes'} para hoy o vencidos`}
+              className="inline-flex h-8 items-center gap-1 rounded-full bg-[#FFDAD6] pl-2 pr-1.5 text-xs font-bold text-[#410002] shadow-2xs transition-[filter,transform] duration-150 ease-out hover:brightness-95 active:scale-95 dark:bg-[#93000A] dark:text-[#FFDAD6]"
+            >
+              <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {pendingToday} para hoy o vencidas
+              <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </button>
+          ) : undefined
+        }
+        subtitle="Tareas, exámenes, recordatorios y días libres, con tus clases de cada día."
+        primary={{
+          label: 'Nuevo en la agenda',
+          icon: <ClipboardPlus aria-hidden="true" />,
+          onClick: () => openCreate(),
+          color: AREA_COLOR.agenda,
+        }}
+      />
 
       {/* Teléfono: calendario y, debajo, el día elegido o la lista. PC: calendario | día o lista */}
       <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start">
@@ -466,7 +462,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setFilter(option.value)}
-                  className={`h-9 shrink-0 rounded-lg px-3 text-13px font-bold transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] ${
+                  className={`h-10 shrink-0 rounded-full px-4 text-13px font-bold transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] ${
                     selected
                       ? 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] shadow-2xs'
                       : 'md-card border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container-high)]'
@@ -649,7 +645,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
       {deleteModal}
 
       {isActive && (
-        <DraggableFAB onClick={() => openCreate()} label="Nuevo en la agenda" icon={<ClipboardPlus className="h-6 w-6 stroke-[2.2]" />} />
+        <DraggableFAB colorScheme="agenda" onClick={() => openCreate()} label="Nuevo en la agenda" icon={<ClipboardPlus className="h-6 w-6 stroke-[2.2]" />} />
       )}
     </div>
   );

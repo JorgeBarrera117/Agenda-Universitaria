@@ -1,0 +1,96 @@
+---
+title: "ADR 020: Rediseño de los apartados con 15 leyes de UX"
+date_created: 2026-12-03
+date_modified: 2026-12-03
+type: permanente
+status: en curso
+tags: [programacion, adr, ux, diseno, accesibilidad, react, tailwind, sistema-de-diseno]
+project: "Agenda Universitaria"
+madurez: 🌱 semilla
+---
+
+# ADR 020: Rediseño de los apartados con 15 leyes de UX
+
+## Estado
+En curso. Se entrega por apartados en ramas borrador (`borrador/rediseno-N-<apartados>`, que salen de
+`ux/leyes-de-ux`) con una versión de prueba en borrador cada vez. Ninguna se une a `main` sin el visto bueno
+del autor.
+
+| Entrega | Rama | Apartados | Estado |
+|---|---|---|---|
+| 1 | `borrador/rediseno-1-horario-agenda` | Base común, Horario y Agenda | Hecha, probada en escritorio (perfil temporal) |
+| 2 y siguientes | — | Materias y Docentes, Biblioteca, Estudio, Sala Local, Ajustes, modales y menús | Pendientes |
+
+---
+
+## Contexto
+
+La auditoría con 15 leyes de UX (`docs/ux/auditoria-leyes-de-ux.md`, 3 dic 2026) encontró 11 leyes ya
+cumplidas y corrigió 4 con cambios puntuales. Después el autor pidió un rediseño **profundo**: reordenar cada
+pantalla con las leyes, con una sola acción principal por pantalla, lo más usado arriba, menos elementos,
+lo avanzado plegado y la misma estructura de cabecera, filtros y lista en todas las secciones.
+
+Al revisar el código aparecieron incoherencias de color y de forma que rompían la **conexión uniforme** y
+la **ley de similitud**:
+- En Horario, «Nueva clase» y su botón flotante usaban el acento del tema; «Compartir», el magenta del área.
+- En Agenda, «Nuevo» usaba el primario del tema y el flotante, el acento. Agenda no tenía color propio.
+- En Materias, Docentes, Apuntes y Archivos, el botón de la cabecera ya usaba el color del área.
+- Cada sección armaba su cabecera a mano, con alturas de 36 a 40 px y radios de 16 px o redondos.
+
+## Decisión
+
+### 1. Color del apartado = acciones; color del tema = selección
+- `AREA_COLOR` (`floatingStyles.ts`) suma **Agenda `#2E7D32`** (verde; contraste con texto blanco 5,1:1).
+- El color del apartado se usa en sus **acciones**: el botón de agregar de la cabecera, su botón flotante
+  (`DraggableFAB` ya toma `AREA_COLOR` de cualquier apartado que lo tenga) y la cápsula flotante (selector
+  de sección o «Compartir» de Horario). Así se mantiene la decisión del autor de un color por apartado.
+- La **selección** (Semana | Día, filtros de la agenda, día elegido) sigue con los colores del tema.
+  Motivo: en la primera prueba «Semana» elegido y «Nueva clase» quedaban los dos rellenos en magenta y
+  competían (Pareto). La regla deja **un solo relleno fuerte** por cabecera.
+
+### 2. Cabecera común `SectionHeader`
+`src/shared/components/SectionHeader.tsx`: título, dato clave al lado (semestre, pendientes de hoy), una
+línea de ayuda y, a la derecha y siempre en este orden:
+1. **Controles de vista** (siempre visibles, también en el teléfono).
+2. **Acciones secundarias** delineadas (`SECTION_SECONDARY_BUTTON`, 40 px). Solo en PC y tableta: en el
+   teléfono van en la cápsula flotante.
+3. **Una acción principal** rellena, en el color del apartado, de 40 px. Se oculta al desplazarse
+   (variante `scrolled:`) cuando aparece su botón flotante del mismo color: nunca hay dos «agregar» a la vista.
+
+Todos los cortes son en `sm` (640 px), igual que el botón flotante; antes Horario cortaba en `md` y entre
+640 y 767 px no había botón de agregar hasta desplazarse.
+
+### 3. `SegmentedControl` con tono `tonal`
+Nuevo `tone="tonal"`: el segmento activo usa el contenedor secundario en vez del primario relleno. Se usa
+en las cabeceras. El tono `filled` sigue por defecto para no cambiar los formularios.
+
+### 4. Horario
+- Cabecera con `SectionHeader`: Semana | Día como control segmentado (antes, dos botones hechos a mano),
+  «Compartir» delineado y «Nueva clase» en magenta.
+- **Proximidad:** las flechas para ver más días salen de la cabecera y van sobre la cuadrícula que mueven,
+  en la fila de los nombres de los días (donde la columna del borde ya está cortada). Solo aparece la del
+  lado que tiene días ocultos; antes se veían las dos con una deshabilitada.
+- **Pareto y posición serial:** el saludo de temporada pasa del primer lugar al final; lo primero es el horario.
+
+### 5. Agenda
+- Cabecera con `SectionHeader`: el chip «N para hoy o vencidas» junto al título y «Nuevo en la agenda»
+  (antes «Nuevo», poco claro) en verde. El botón flotante, también verde, dice lo mismo.
+- **Similitud:** los filtros pasan a píldoras de 40 px, la misma forma y altura que el resto de los botones
+  de la cabecera.
+- Se conserva el calendario plegado a una semana en el teléfono (lo pendiente entra en la primera pantalla).
+
+## Alternativas descartadas
+- **Todo en el color del apartado, también la selección:** dos rellenos del mismo color en la cabecera; la
+  acción principal deja de destacar.
+- **Quitar los colores por apartado y usar solo el tema:** el autor eligió mantenerlos.
+- **Flechas de la semana centradas en vertical:** tapaban el ícono de la tarjeta del borde a 1024 px.
+
+## Pruebas
+- `npx tsc -b --noEmit`, `npm run lint` (16 avisos, la línea base) y `npm run build`.
+- App de escritorio con perfil temporal y datos de ejemplo, capturas a 1366 × 768, 1024 × 768 y
+  390 × 844 (teléfono recién instalado, con el calendario plegado).
+- Falta: un teléfono real con la versión de prueba.
+
+## Relacionado
+- [[ADR_016_Editor_de_Escritorio_Tipo_Word_y_Botones_Flotantes]] §7 (cápsula y color por área).
+- `docs/ux/auditoria-leyes-de-ux.md`.

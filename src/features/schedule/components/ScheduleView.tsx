@@ -48,6 +48,8 @@ import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { FloatingMenuButton, type FloatingMenuItem } from '../../../shared/components/FloatingMenuButton';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
+import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
+import { SegmentedControl } from '../../../shared/components/form/SegmentedControl';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
 import { Button, Card, Badge } from '../../../shared/components/atoms';
@@ -62,7 +64,6 @@ import {
   ABOVE_STRETCHED_CLASS,
   CARD_INTERACTIVE_CLASS,
   CARD_SURFACE_CLASS,
-  HEADER_SCRIM_CLASS,
   LIST_HEADER_CLASS,
   STRETCHED_CARD_BUTTON_CLASS,
 } from '../../../shared/styles/surfaces';
@@ -364,122 +365,56 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
 
   return (
     <div className="glass-legible flex flex-col gap-3 sm:gap-3.5">
-      {/* 1. ENCABEZADO DEL APARTADO (Compacto y Predecible) */}
-      <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${HEADER_SCRIM_CLASS}`}>
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-lg sm:text-2xl font-black text-[var(--color-md-on-surface)] tracking-tight">
-              Horario
-            </h2>
-            <Badge variant="primary" size="sm">
-              {settings.semesterName}
-            </Badge>
-          </div>
-          <p className="text-11px sm:text-xs text-[var(--color-md-on-surface-variant)] font-medium mt-0.5">
-            Tus clases de la semana, con aula y docente.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 self-end sm:self-auto">
-          {/* Alternar vista diaria / semanal */}
-          <div className="flex items-center bg-[var(--color-md-surface-container-high)] p-1 rounded-full border border-[var(--color-md-outline-variant)]/60 shadow-2xs">
-            <button
-              onClick={() => setViewMode('weekly')}
-              className={`flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1 sm:py-1.5 text-xs font-bold rounded-full transition-all cursor-pointer whitespace-nowrap ${
-                viewMode === 'weekly'
-                  ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] shadow-xs'
-                  : 'text-[var(--color-md-on-surface-variant)] hover:text-[var(--color-md-on-surface)]'
-              }`}
-            >
-              <LayoutGrid className="w-3.5 h-3.5 stroke-[2.2]" />
-              <span>Semana</span>
-            </button>
-            <button
-              onClick={() => setViewMode('daily')}
-              className={`flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1 sm:py-1.5 text-xs font-bold rounded-full transition-all cursor-pointer whitespace-nowrap ${
-                viewMode === 'daily'
-                  ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] shadow-xs'
-                  : 'text-[var(--color-md-on-surface-variant)] hover:text-[var(--color-md-on-surface)]'
-              }`}
-            >
-              <List className="w-3.5 h-3.5 stroke-[2.2]" />
-              <span>Día</span>
-            </button>
-          </div>
-
-          {/* Flechas de desplazamiento semanal en pantallas medianas */}
-          {viewMode === 'weekly' && (canScrollLeft || canScrollRight) && (
-            <div className="hidden sm:flex items-center gap-1 bg-[var(--color-md-surface-container-high)] p-1 rounded-full border border-[var(--color-md-outline-variant)]/60 shadow-2xs">
-              <button
-                onClick={() => scrollWeekly('left')}
-                disabled={!canScrollLeft}
-                className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${
-                  canScrollLeft
-                    ? 'hover:bg-[var(--color-md-card-bg)] text-[var(--color-md-primary)] cursor-pointer active:scale-95'
-                    : 'opacity-25 cursor-not-allowed text-slate-400'
-                }`}
-                title="Desplazar a la izquierda"
-                aria-label="Desplazar a la izquierda"
-              >
-                <ChevronLeft className="w-3.5 h-3.5 stroke-[2.5]" />
-              </button>
-              <button
-                onClick={() => scrollWeekly('right')}
-                disabled={!canScrollRight}
-                className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${
-                  canScrollRight
-                    ? 'hover:bg-[var(--color-md-card-bg)] text-[var(--color-md-primary)] cursor-pointer active:scale-95'
-                    : 'opacity-25 cursor-not-allowed text-slate-400'
-                }`}
-                title="Desplazar a la derecha"
-                aria-label="Desplazar a la derecha"
-              >
-                <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
-              </button>
-            </div>
-          )}
-
-          {/* Botón de escritorio (oculto en móvil) */}
-          <Button
-            variant="primary"
-            size="sm"
-            icon={<CalendarPlus className="w-4 h-4 stroke-[2.4]" />}
-            onClick={() => handleOpenCreate(activeDay)}
-            // El mismo color que su botón flotante de agregar (acento del tema)
-            style={{ backgroundColor: 'var(--color-md-accent)', color: 'var(--color-md-on-accent)' }}
-            className={`hidden md:inline-flex h-9 px-4 text-xs font-bold shadow-xs ring-2 ring-[var(--color-md-accent)]/20 hover:scale-[1.02] hover:brightness-110 whitespace-nowrap transition-all scale-100 opacity-100 scrolled:scale-75 scrolled:opacity-0 scrolled:pointer-events-none`}
-          >
-            Nueva clase
-          </Button>
-
-          {/* Compartir o importar el horario completo (.agschedule) */}
-          <input {...agschedulePicker.inputProps} />
-          {/* En PC y tableta, aquí arriba; en el teléfono va flotando bajo el botón de agregar.
-              Acción secundaria: delineada, como «Compartir plan» en Materias; el único botón relleno de
-              la cabecera es «Nueva clase» */}
-          <div className="hidden md:block">
-            <M3KebabMenu
-              ariaLabel="Compartir, importar o pasar datos"
-              label="Compartir"
-              icon={<Share2 />}
-              items={shareItems}
-              triggerClassName="h-9 rounded-full border border-[var(--color-md-outline)] pl-3.5 pr-3 text-xs font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/[0.08]"
-            />
-          </div>
-          {isActive && (
-            <FloatingMenuButton
-              label="Compartir"
-              sheetTitle="Compartir o importar"
-              icon={<Share2 />}
-              color={AREA_COLOR.schedule}
-              items={shareItems}
-            />
-          )}
-        </div>
-      </div>
-
-      {/* Saludo de temporada: Navidad (1–30 dic) y Año Nuevo (31 dic–31 ene) */}
-      <SeasonalGreeting />
+      {/* 1. CABECERA COMÚN (ADR 020): Semana | Día siempre a la vista; «Compartir» delineado y
+          «Nueva clase», la única acción rellena, en el color de Horario (el mismo de su botón flotante) */}
+      <input {...agschedulePicker.inputProps} />
+      <SectionHeader
+        title="Horario"
+        badge={
+          <Badge variant="primary" size="sm">
+            {settings.semesterName}
+          </Badge>
+        }
+        subtitle="Tus clases de la semana, con aula y docente."
+        controls={
+          <SegmentedControl
+            value={viewMode}
+            onChange={setViewMode}
+            ariaLabel="Ver el horario por"
+            className="w-full sm:w-52"
+            tone="tonal"
+            options={[
+              { value: 'weekly', label: 'Semana', icon: <LayoutGrid className="h-4 w-4" aria-hidden="true" /> },
+              { value: 'daily', label: 'Día', icon: <List className="h-4 w-4" aria-hidden="true" /> },
+            ]}
+          />
+        }
+        secondary={
+          // Compartir o importar el horario completo (.agschedule). En el teléfono va en la cápsula flotante
+          <M3KebabMenu
+            ariaLabel="Compartir, importar o pasar datos"
+            label="Compartir"
+            icon={<Share2 />}
+            items={shareItems}
+            triggerClassName={SECTION_SECONDARY_BUTTON}
+          />
+        }
+        primary={{
+          label: 'Nueva clase',
+          icon: <CalendarPlus aria-hidden="true" />,
+          onClick: () => handleOpenCreate(activeDay),
+          color: AREA_COLOR.schedule,
+        }}
+      />
+      {isActive && (
+        <FloatingMenuButton
+          label="Compartir"
+          sheetTitle="Compartir o importar"
+          icon={<Share2 />}
+          color={AREA_COLOR.schedule}
+          items={shareItems}
+        />
+      )}
 
       {/* 2. CAMPUS PULSE: clase en curso, próxima clase y resumen de la jornada en tiempo real.
           En PC (>= 1024 px) va junto a «Próximos en tu agenda», que en el teléfono queda al final */}
@@ -504,6 +439,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                 <button
                   key={day}
                   onClick={() => setSelectedDay(day as DayOfWeek)}
+                  aria-pressed={isSelected}
                   className={`relative flex-1 min-w-[48px] sm:min-w-[68px] py-1.5 sm:py-2 px-1.5 rounded-xl text-center border transition-all duration-150 cursor-pointer active:scale-95 ${
                     isSelected
                       ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] border-[var(--color-md-primary)] shadow-2xs ring-1 ring-[var(--color-md-primary)]/20'
@@ -541,7 +477,24 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
 
       {/* 4. VISTA SEMANAL (Contenedor Compacto de Alta Densidad) */}
       {viewMode === 'weekly' && (
-        <div className="w-full bg-[var(--color-md-surface-container)] rounded-2xl sm:rounded-3xl border border-[var(--color-md-outline-variant)] shadow-2xs overflow-hidden">
+        <div className="relative w-full bg-[var(--color-md-surface-container)] rounded-2xl sm:rounded-3xl border border-[var(--color-md-outline-variant)] shadow-2xs overflow-hidden">
+          {/* Más días a un lado: flechas sobre la propia cuadrícula (ley de proximidad), no en la cabecera.
+              Van en la fila de los nombres, donde la columna del borde ya está cortada */}
+          {(['left', 'right'] as const).map((side) =>
+            (side === 'left' ? canScrollLeft : canScrollRight) ? (
+              <button
+                key={side}
+                type="button"
+                onClick={() => scrollWeekly(side)}
+                aria-label={side === 'left' ? 'Ver los días anteriores' : 'Ver los días siguientes'}
+                className={`absolute top-2 z-10 hidden h-10 w-10 items-center justify-center rounded-full border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface)] text-[var(--color-md-primary)] shadow-[0_4px_12px_rgba(0,0,0,0.22)] transition-transform duration-150 ease-out hover:brightness-95 active:scale-95 sm:flex ${
+                  side === 'left' ? 'left-2' : 'right-2'
+                }`}
+              >
+                {side === 'left' ? <ChevronLeft className="h-5 w-5" aria-hidden="true" /> : <ChevronRight className="h-5 w-5" aria-hidden="true" />}
+              </button>
+            ) : null,
+          )}
           {/* En el celular: las mismas columnas de la PC, de 240 px, que se deslizan con el dedo y
               encajan día por día (snap); en la PC (>= 768 px), la cuadrícula de siempre */}
           <div
@@ -938,6 +891,9 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
 
       {/* Próximos en tu agenda: debajo del horario, que es lo principal de esta pestaña */}
       {!isWide && onOpenAgendaDay && onOpenAgenda && <AgendaUpcomingStrip onOpenDay={onOpenAgendaDay} onOpenAgenda={onOpenAgenda} />}
+
+      {/* Saludo de temporada (Navidad y Año Nuevo): al final, para que lo primero sea el horario */}
+      <SeasonalGreeting />
 
       {deleteSlotDialog}
 

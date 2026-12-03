@@ -21,4 +21,8 @@ export const AREA_COLOR = {
   notes: '#C2410C',
   documents: '#1565C0',
   schedule: '#AD1457',
+  agenda: '#2E7D32',
 } as const;
+
+/** Áreas con color propio (ADR 016 §7 y ADR 020). */
+export type AreaKey = keyof typeof AREA_COLOR;

@@ -39,3 +39,9 @@
 - **Botones flotantes del teléfono:** en Horario, «Compartir» flota en magenta junto al botón de agregar. Va así por la cápsula de ADR 016 §7; cambiarlo requiere revisar esa decisión.
 - **Sala Local:** «Pasar todos mis datos a otro dispositivo» va suelto al pie, sin tarjeta. Es discreto a propósito; se podría agrupar en una tarjeta si se quiere más región común.
 - **Saludo de temporada** («¡Felices fiestas!»): ocupa el primer lugar de Horario en diciembre. Se puede cerrar por hoy; no se tocó.
+
+## Rediseño profundo (ADR 020)
+Siguiente paso tras esta auditoría: rediseñar cada apartado con las mismas leyes, por entregas en ramas borrador.
+La entrega 1 (`borrador/rediseno-1-horario-agenda`) añade la cabecera común `SectionHeader`, el color de
+Agenda y la regla «color del apartado = acciones, color del tema = selección». Detalle en
+[ADR 020](../decisions/adr/ADR_020_Rediseno_con_Leyes_de_UX.md).
