@@ -33,6 +33,15 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   // Versiones de prueba privadas: al publicar la siguiente versión se quitan y sus cambios pasan a ella
   {
+    version: '1.7.11.14.8',
+    date: '2026-12-03',
+    title: 'El campus se actualiza solo (prueba)',
+    changes: [
+      { kind: 'nuevo', text: 'Con el enlace del campus guardado, tu agenda se actualiza sola al abrirla y cada hora, y te avisa de las actividades nuevas.' },
+      { kind: 'nuevo', text: 'Tocar el aviso de una tarea, examen o recordatorio abre su ficha.' },
+    ],
+  },
+  {
     version: '1.7.11.14.7',
     date: '2026-12-03',
     title: 'Campus en el teléfono, corregido (prueba)',
