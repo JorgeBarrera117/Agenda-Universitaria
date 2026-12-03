@@ -183,11 +183,16 @@ function openCampusLogin(parent, baseValue) {
       }
     };
 
-    webContents.on('did-finish-load', () => void read());
+    // Si el campus nunca llegó a cargar (dirección mal escrita o sin internet), se avisa en vez de dejar la ventana con un error
+    let hasLoaded = false;
+    webContents.on('did-finish-load', () => {
+      hasLoaded = true;
+      void read();
+    });
     win.on('closed', () => void finish({ status: 'closed' }));
     webContents.on('did-fail-load', (_event, code, _description, _url, isMainFrame) => {
       // -3 = navegación reemplazada por otra (normal al redirigir)
-      if (isMainFrame && code !== -3 && !webContents.getURL().startsWith('https://')) void finish({ status: 'unreachable' });
+      if (isMainFrame && code !== -3 && !hasLoaded) void finish({ status: 'unreachable' });
     });
     webContents.loadURL(`${base}/my/`).catch(() => undefined);
   });
