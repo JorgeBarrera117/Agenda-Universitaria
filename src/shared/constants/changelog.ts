@@ -31,6 +31,17 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 };
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  // Versión de prueba privada: al publicar la siguiente versión se quita y sus cambios pasan a ella
+  {
+    version: '1.7.11.14.1',
+    date: '2026-12-03',
+    title: 'Campus virtual en tu agenda (prueba)',
+    changes: [
+      { kind: 'nuevo', text: 'Ajustes → Campus virtual: trae a tu agenda las tareas, exámenes y lecciones con fecha de Moodle. Eliges si pegas el enlace de exportación o importas el archivo .ics.' },
+      { kind: 'nuevo', text: 'Eliges qué materia es cada curso del campus, también de las que aún no tienen actividades.' },
+      { kind: 'nuevo', text: 'Importar otra vez no duplica nada y respeta lo que editaste o borraste. La ficha del evento muestra cuándo abre y cierra y lo que escribió el profesor.' },
+    ],
+  },
   {
     version: '1.7.11.14',
     date: '2026-11-30',
