@@ -10,7 +10,6 @@ import {
   FolderOpen,
   Plus,
   Info,
-  Filter,
   ArrowUpDown,
   RefreshCw,
   FolderPlus,
@@ -29,7 +28,8 @@ import { ContextualToast } from '../../../shared/components/ContextualToast';
 import { DocumentLinkForm } from './DocumentLinkForm';
 import { DocumentDetailView } from './DocumentDetailView';
 import { DocumentReassignView } from './DocumentReassignView';
-import { CARD_INTERACTIVE_CLASS, CARD_SURFACE_CLASS, HEADER_SCRIM_CLASS } from '../../../shared/styles/surfaces';
+import { CARD_INTERACTIVE_CLASS, CARD_SURFACE_CLASS, filterChipClass } from '../../../shared/styles/surfaces';
+import { SectionHeader } from '../../../shared/components/SectionHeader';
 
 interface DocumentsViewProps {
   isActive?: boolean;
@@ -37,6 +37,15 @@ interface DocumentsViewProps {
 }
 
 type FormatFilterType = 'all' | 'pdf' | 'slides' | 'docs' | 'sheets' | 'links' | 'other';
+
+const FORMAT_FILTERS: readonly { id: FormatFilterType; label: string }[] = [
+  { id: 'all', label: 'Todos los tipos' },
+  { id: 'pdf', label: 'PDF' },
+  { id: 'slides', label: 'Presentaciones' },
+  { id: 'docs', label: 'Word' },
+  { id: 'sheets', label: 'Excel' },
+  { id: 'links', label: 'Enlaces' },
+];
 type SortByType = 'newest' | 'oldest' | 'largest' | 'name';
 type DocumentsViewMode = 'list' | 'add' | 'details' | 'reassign';
 
@@ -229,6 +238,12 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
       });
   }, [documents, searchQuery, selectedSubjectFilter, selectedFormatFilter, sortBy, subjectsMap]);
 
+  // Tipos para filtrar: «Todos» y solo los que tienen algún archivo (el elegido se queda aunque ya no haya)
+  const formatOptions = useMemo(() => {
+    const present = new Set(documents.map((doc) => getFormatVisuals(doc.fileExtension, doc.isExternalLink).category));
+    return FORMAT_FILTERS.filter((f) => f.id === 'all' || present.has(f.id) || f.id === selectedFormatFilter);
+  }, [documents, selectedFormatFilter]);
+
   // Compartir documento: archivo real (Android) o enlace; avisa solo cuando no se ve la hoja del sistema
   const handleShareDoc = async (doc: SubjectDocumentItem) => {
     try {
@@ -360,33 +375,17 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
   // 4. APARTADO PRINCIPAL: CATÁLOGO Y LISTADO GENERAL
   return (
     <div className="glass-legible space-y-3.5 w-full animate-in fade-in duration-200">
-      {/* 1. Encabezado del Apartado (Jerarquía Nivel 1 Compacta) */}
-      <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${HEADER_SCRIM_CLASS}`}>
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-lg sm:text-xl font-black text-[var(--color-md-on-surface)] tracking-tight">
-              Archivos
-            </h2>
-            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]">
-              {stats.totalCount} {stats.totalCount === 1 ? 'archivo' : 'archivos'} • {stats.totalBytesFormatted}
-            </span>
-          </div>
-          <p className="text-xs text-[var(--color-md-on-surface-variant)] font-medium mt-0.5">
-            Presentaciones, guías PDF, archivos Word y enlaces por materia.
-          </p>
-        </div>
-
-        {/* Botón Primario M3 */}
-        <button
-          type="button"
-          onClick={handleOpenAdd}
-          style={{ backgroundColor: AREA_COLOR.documents }}
-          className={`hidden sm:inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-xs font-bold text-white hover:brightness-110 active:scale-95 transition-all duration-300 ease-out origin-right shadow-sm hover:shadow cursor-pointer shrink-0 whitespace-nowrap scale-100 opacity-100 scrolled:scale-75 scrolled:opacity-0 scrolled:pointer-events-none`}
-        >
-          <Plus className="w-4 h-4 stroke-[2.5]" />
-          <span>Vincular archivo</span>
-        </button>
-      </div>
+      {/* 1. CABECERA COMÚN (ADR 020): el total y el tamaño pasan a la línea de ayuda (antes una
+          insignia que competía con el título); «Agregar archivo», la única acción rellena */}
+      <SectionHeader
+        title="Archivos"
+        subtitle={
+          stats.totalCount === 0
+            ? 'Presentaciones, guías PDF, archivos Word y enlaces por materia.'
+            : `${stats.totalCount} ${stats.totalCount === 1 ? 'archivo' : 'archivos'} · ${stats.totalBytesFormatted} · PDF, presentaciones, Word y enlaces`
+        }
+        primary={{ label: 'Agregar archivo', icon: <FolderPlus aria-hidden="true" />, onClick: handleOpenAdd, color: AREA_COLOR.documents }}
+      />
 
       {/* 2. Búsqueda y orden: fijos bajo el Navbar al hacer scroll. Van fuera del bloque de
           filtros porque un elemento sticky solo se queda pegado mientras su contenedor esté visible */}
@@ -419,18 +418,19 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
         </div>
       </StickyToolbar>
 
-      {/* Filtros por materia y por tipo */}
-      <div className="space-y-2.5">
-        {/* Chips Horizontales de Asignaturas */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pr-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] custom-scrollbar select-none">
+      {/* Filtros por materia y por tipo con la píldora común de Agenda y Apuntes (similitud). Los
+          tipos solo aparecen si hay archivos de más de un tipo (divulgación progresiva, Hick) */}
+      <div className="space-y-2">
+        <div
+          className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-0.5 pr-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] select-none sm:flex-wrap sm:overflow-visible sm:pr-1 sm:[mask-image:none]"
+          role="group"
+          aria-label="Filtrar por materia"
+        >
           <button
             type="button"
+            aria-pressed={selectedSubjectFilter === 'all'}
             onClick={() => setSelectedSubjectFilter('all')}
-            className={`px-3 py-1 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
-              selectedSubjectFilter === 'all'
-                ? 'bg-[#00639B] text-white shadow-2xs'
-                : 'bg-[#E2E7EF]/80 dark:bg-[#272A2F]/80 text-[#41474D] dark:text-[#C2C7CF] hover:bg-[#D0E4FF]/50'
-            }`}
+            className={filterChipClass(selectedSubjectFilter === 'all')}
           >
             Todas ({documents.length})
           </button>
@@ -443,59 +443,40 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
               <button
                 key={subj.id}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => setSelectedSubjectFilter(subj.id)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
-                  isSelected
-                    ? 'bg-[#00639B] text-white shadow-2xs'
-                    : 'bg-[#E2E7EF]/80 dark:bg-[#272A2F]/80 text-[#41474D] dark:text-[#C2C7CF] hover:bg-[#D0E4FF]/50'
-                }`}
+                style={isSelected ? { backgroundColor: subj.color } : undefined}
+                className={filterChipClass(isSelected, true)}
               >
-                <SubjectBadge
-                  icon={subj.icon}
-                  color={subj.color}
-                  size="sm"
-                  className="w-4 h-4 rounded-md shadow-2xs ring-1 ring-white/20 shrink-0"
-                />
-                <span className="max-w-[120px] sm:max-w-none truncate">{subj.name}</span>
+                <SubjectBadge icon={subj.icon} color={subj.color} size="sm" className="h-5 w-5 shrink-0 rounded-md ring-1 ring-white/20" />
+                <span className="max-w-[140px] truncate sm:max-w-none">{subj.name}</span>
                 {count > 0 && (
-                  <span className="text-11px font-mono px-1.5 py-0.2 rounded-full bg-black/10 dark:bg-white/10">
-                    {count}
-                  </span>
+                  <span className={`rounded-full px-1.5 text-11px ${isSelected ? 'bg-white/20' : 'bg-[var(--color-md-surface-container-high)]'}`}>{count}</span>
                 )}
               </button>
             );
           })}
         </div>
 
-        {/* Chips de Categoría de Formato */}
-        <div className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[var(--color-md-outline-variant)]/50 bg-[var(--color-md-surface-container)]/85 p-1 pr-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] backdrop-blur-md select-none text-11px font-bold [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <span className="text-[var(--color-md-on-surface-variant)] shrink-0 mx-1 flex items-center gap-1">
-            <Filter className="w-3 h-3" /> Tipo:
-          </span>
-
-          {[
-            { id: 'all', label: 'Todos' },
-            { id: 'pdf', label: 'PDFs' },
-            { id: 'slides', label: 'Diapositivas' },
-            { id: 'docs', label: 'Word' },
-            { id: 'sheets', label: 'Excel' },
-            { id: 'links', label: 'Enlaces' },
-          ].map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => setSelectedFormatFilter(f.id as FormatFilterType)}
-              aria-pressed={selectedFormatFilter === f.id}
-              className={`min-h-[32px] px-3 rounded-lg transition-all duration-150 ease-out shrink-0 cursor-pointer active:scale-95 ${
-                selectedFormatFilter === f.id
-                  ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] shadow-2xs'
-                  : 'text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)]'
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+        {formatOptions.length > 2 && (
+          <div
+            className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-0.5 pr-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] select-none sm:flex-wrap sm:overflow-visible sm:pr-1 sm:[mask-image:none]"
+            role="group"
+            aria-label="Filtrar por tipo"
+          >
+            {formatOptions.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setSelectedFormatFilter(f.id)}
+                aria-pressed={selectedFormatFilter === f.id}
+                className={filterChipClass(selectedFormatFilter === f.id)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* 3. Listado de Archivos en Rejilla M3 */}
@@ -667,7 +648,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
         <DraggableFAB
           colorScheme="documents"
           onClick={handleOpenAdd}
-          label="Vincular archivo"
+          label="Agregar archivo"
           icon={<FolderPlus className="w-6 h-6 stroke-[2.2]" />}
         />
       )}

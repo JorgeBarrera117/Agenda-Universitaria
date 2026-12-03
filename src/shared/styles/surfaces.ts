@@ -17,6 +17,21 @@ export const HEADER_SCRIM_CLASS =
   'md-card rounded-2xl border border-[var(--color-md-outline-variant)]/30 bg-[var(--color-md-surface)]/70 p-3 shadow-2xs backdrop-blur-md';
 
 /** Chip tonal para etiquetas de sección (p. ej. "Directorio alfabético · 5 docentes"). */
+/**
+ * Píldora de filtro común (Agenda, Apuntes y Archivos): 40 px de alto y la misma forma en toda la app
+ * (ley de similitud, ADR 020). Elegida: tonal del tema; con `colored`, el color lo pone quien la usa
+ * por `style` (el de la materia). Sin elegir: con el acabado de tarjeta, para leerse sobre una foto.
+ */
+export function filterChipClass(selected: boolean, colored = false): string {
+  return `inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-13px font-bold transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] ${
+    selected
+      ? colored
+        ? 'text-white shadow-2xs'
+        : 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] shadow-2xs'
+      : 'md-card border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container-high)]'
+  }`;
+}
+
 export const TONAL_CHIP_CLASS =
   'inline-flex items-center rounded-full border border-[var(--color-md-outline-variant)]/50 bg-[var(--color-md-surface-container)]/85 px-3 py-1 text-11px font-bold text-[var(--color-md-on-surface-variant)] shadow-2xs backdrop-blur-sm';
 

@@ -18,6 +18,7 @@ import { ContextualToast, type ToastAction } from '../../../shared/components/Co
 import { ErrorBoundary } from '../../../shared/components/ErrorBoundary';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { SectionHeader } from '../../../shared/components/SectionHeader';
+import { filterChipClass } from '../../../shared/styles/surfaces';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { formatTimeRange } from '../../../shared/utils/timeFormat';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
@@ -462,11 +463,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setFilter(option.value)}
-                  className={`h-10 shrink-0 rounded-full px-4 text-13px font-bold transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] ${
-                    selected
-                      ? 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] shadow-2xs'
-                      : 'md-card border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container-high)]'
-                  }`}
+                  className={filterChipClass(selected)}
                 >
                   {option.label}
                 </button>

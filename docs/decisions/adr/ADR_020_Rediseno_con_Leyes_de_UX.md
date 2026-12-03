@@ -20,7 +20,8 @@ del autor.
 |---|---|---|---|
 | 1 | `borrador/rediseno-1-horario-agenda` | Base común, Horario y Agenda | Hecha, probada en escritorio (perfil temporal) |
 | 2 | `borrador/rediseno-2-materias-docentes` | Materias y Docentes | Hecha, probada en escritorio (perfil temporal) |
-| 3 y siguientes | — | Biblioteca, Estudio, Sala Local, Ajustes, modales y menús | Pendientes |
+| 3 | `borrador/rediseno-3-biblioteca` | Biblioteca (Apuntes y Archivos) | Hecha, probada en escritorio (perfil temporal) |
+| 4 y siguientes | — | Estudio, Sala Local, Ajustes, modales y menús | Pendientes |
 
 ---
 
@@ -101,6 +102,26 @@ en las cabeceras. El tono `filled` sigue por defecto para no cambiar los formula
 ### 8. `SectionHeader`: `secondaryOnPhone`
 En Materias y Docentes la cápsula flotante del teléfono ya lleva el selector de sección, así que las
 acciones secundarias se quedan en la cabecera también en el teléfono (`secondaryOnPhone`).
+
+### 9. Píldora de filtro común (entrega 3)
+`filterChipClass(selected, colored)` en `surfaces.ts`: 40 px de alto, redonda, tonal del tema al elegirla
+o con el color de la materia (`colored`). La usan los filtros de Agenda, Apuntes y Archivos. Antes había
+tres estilos: píldoras de ~26 px en Apuntes (difíciles de tocar), «Todas» relleno en azul fijo en Archivos
+y los tipos en una caja aparte con «Tipo:». En el teléfono se deslizan de lado; desde 640 px bajan en filas.
+
+### 10. Apuntes (entrega 3)
+- Cabecera común: «Importar» delineado y «Nuevo apunte» en terracota. Sin la insignia con el total, que
+  repetían el selector de sección y «Todos (6)».
+- **Carga cognitiva:** cada ficha mostraba la materia tres veces (ícono arriba, ícono en la hoja y nombre
+  cortado al pie, «Inteligencia d…»). Se quita el ícono de la hoja; su pie solo aparece si hay fotos o
+  notas de voz, y el nombre del pie usa todo el ancho libre.
+
+### 11. Archivos (entrega 3)
+- El total y el tamaño pasan de una insignia junto al título a la línea de ayuda.
+- «Vincular archivo» pasa a **«Agregar archivo»** (cabecera y botón flotante): «vincular» no se entendía
+  y los demás apartados dicen «Nueva clase», «Nuevo apunte»…
+- **Divulgación progresiva (Hick):** los filtros por tipo solo muestran los tipos que tienen archivos, y la
+  fila entera se oculta si hay un solo tipo.
 
 ## Alternativas descartadas
 - **Todo en el color del apartado, también la selección:** dos rellenos del mismo color en la cabecera; la

@@ -57,7 +57,8 @@ import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButto
 import { useExitTransition, MOTION_EXIT_MS } from '../../../shared/hooks/useExitTransition';
 import { sanitizeNoteHtml } from '../../../shared/utils/sanitizeHtml';
 import type { Note, CreateNoteDTO, NoteImage } from '../types';
-import { CARD_INTERACTIVE_CLASS, CARD_SURFACE_CLASS, HEADER_SCRIM_CLASS } from '../../../shared/styles/surfaces';
+import { CARD_INTERACTIVE_CLASS, CARD_SURFACE_CLASS, filterChipClass } from '../../../shared/styles/surfaces';
+import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
 import { notePlainText, parseNotePreview, type NotePreviewData } from '../utils/notePreview';
 import { forgetOpenNote } from '../utils/openNoteMemory';
 import { isWebUrl, openExternalUrl } from '../../../shared/utils/openExternalUrl';
@@ -821,48 +822,20 @@ export const NotesView: React.FC<NotesViewProps> = ({
         onChange={(e) => void handleImportFile(e)}
         className="hidden"
       />
-      {/* 1. Encabezado del Apartado (Jerarquía Nivel 1 Compacta) */}
-      <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${HEADER_SCRIM_CLASS}`}>
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-lg sm:text-xl font-black text-[var(--color-md-on-surface)] tracking-tight">
-              Apuntes
-            </h2>
-            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]">
-              {notes.length}
-            </span>
-          </div>
-          <p className="text-xs text-[var(--color-md-on-surface-variant)] font-medium mt-0.5">
-            Notas de clase, fotos del pizarrón y fórmulas por materia.
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          icon={<FileDown className="w-4 h-4" />}
-          onClick={() => importInputRef.current?.click()}
-          title="Importar un apunte compartido"
-          className="whitespace-nowrap active:scale-95"
-        >
-          Importar
-        </Button>
-        <div
-          className={`hidden sm:block shrink-0 transition-all duration-300 ease-out origin-right scale-100 opacity-100 scrolled:scale-75 scrolled:opacity-0 scrolled:pointer-events-none`}
-        >
-          <Button
-            variant="primary"
-            size="sm"
-            icon={<Plus className="w-4 h-4 stroke-[2.3]" />}
-            onClick={handleOpenCreate}
-            style={{ backgroundColor: AREA_COLOR.notes, color: '#ffffff' }}
-            className="shadow-sm hover:shadow hover:brightness-110 active:scale-95 whitespace-nowrap"
-          >
-            Nuevo apunte
-          </Button>
-        </div>
-        </div>
-      </div>
+      {/* 1. CABECERA COMÚN (ADR 020): «Importar» delineado y «Nuevo apunte», la única acción rellena.
+          Sin la insignia con el total, que ya dicen el selector de sección y «Todos (N)» */}
+      <SectionHeader
+        title="Apuntes"
+        subtitle="Notas de clase, fotos del pizarrón y fórmulas por materia."
+        secondaryOnPhone
+        secondary={
+          <button type="button" onClick={() => importInputRef.current?.click()} className={SECTION_SECONDARY_BUTTON} aria-label="Importar un apunte compartido">
+            <FileDown aria-hidden="true" />
+            Importar
+          </button>
+        }
+        primary={{ label: 'Nuevo apunte', icon: <FilePlus2 aria-hidden="true" />, onClick: handleOpenCreate, color: AREA_COLOR.notes }}
+      />
 
       {/* 2. Barra de Búsqueda: se queda fija bajo el Navbar al hacer scroll */}
       {/* Búsqueda, orden y vista en una sola fila (como en Archivos): más apuntes a la vista */}
@@ -903,15 +876,12 @@ export const NotesView: React.FC<NotesViewProps> = ({
       </StickyToolbar>
 
       {/* Píldoras de Materias Compactas */}
-      <div className="flex items-center sm:flex-wrap gap-1.5 overflow-x-auto sm:overflow-visible py-0.5 px-0.5 pr-8 sm:pr-0.5 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] sm:[mask-image:none] scrollbar-none select-none">
+      <div className="flex items-center sm:flex-wrap gap-2 overflow-x-auto sm:overflow-visible py-0.5 px-0.5 pr-8 sm:pr-0.5 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] sm:[mask-image:none] scrollbar-none select-none">
         <button
           type="button"
           onClick={() => setSelectedSubjectId('all')}
-          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer active:scale-95 ${
-            selectedSubjectId === 'all'
-              ? 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] shadow-2xs border border-transparent'
-              : 'bg-[var(--color-md-surface)]/85 backdrop-blur-md text-[var(--color-md-on-surface)] border border-[var(--color-md-outline-variant)] hover:bg-[var(--color-md-surface-container-high)]'
-          }`}
+          aria-pressed={selectedSubjectId === 'all'}
+          className={filterChipClass(selectedSubjectId === 'all')}
         >
           <BookOpen className="w-3 h-3 shrink-0" />
           <span>Todos ({notes.length})</span>
@@ -925,11 +895,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
               type="button"
               onClick={() => setSelectedSubjectId(PERSONAL_CHOICE)}
               aria-pressed={isSelected}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer active:scale-95 ${
-                isSelected
-                  ? 'text-white shadow-2xs ring-1 ring-white/30'
-                  : 'bg-[var(--color-md-surface)]/85 backdrop-blur-md text-[var(--color-md-on-surface)] border border-[var(--color-md-outline-variant)] hover:bg-[var(--color-md-surface-container-high)]'
-              }`}
+              className={filterChipClass(isSelected, true)}
               style={{ backgroundColor: isSelected ? PERSONAL_CATEGORY.color : undefined }}
             >
               <div
@@ -952,11 +918,8 @@ export const NotesView: React.FC<NotesViewProps> = ({
               key={sub.id}
               type="button"
               onClick={() => setSelectedSubjectId(sub.id)}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer active:scale-95 ${
-                isSelected
-                  ? 'text-white shadow-2xs ring-1 ring-white/30'
-                  : 'bg-[var(--color-md-surface)]/85 backdrop-blur-md text-[var(--color-md-on-surface)] border border-[var(--color-md-outline-variant)] hover:bg-[var(--color-md-surface-container-high)]'
-              }`}
+              aria-pressed={isSelected}
+              className={filterChipClass(isSelected, true)}
               style={{
                 backgroundColor: isSelected ? sub.color : undefined,
               }}
@@ -1130,8 +1093,9 @@ export const NotesView: React.FC<NotesViewProps> = ({
                       </p>
                     </div>
 
-                    {/* Pie de la hoja: fotos adjuntas y materia */}
-                    <div className="flex items-center justify-between pt-1 border-t border-slate-100">
+                    {/* Pie de la hoja: fotos y notas de voz, solo si hay. La materia ya va arriba y al pie */}
+                    {(imageCount > 0 || audioCount > 0) && (
+                    <div className="flex items-center pt-1 border-t border-slate-100">
                       <div className="flex items-center gap-1">
                         {imageCount > 0 && (
                           <span className="inline-flex items-center gap-0.5 text-11px font-bold text-amber-700 bg-amber-50 px-1 py-0.5 rounded">
@@ -1147,21 +1111,14 @@ export const NotesView: React.FC<NotesViewProps> = ({
                           </span>
                         )}
                       </div>
-
-                      <div
-                        className="w-4 h-4 rounded flex items-center justify-center text-white shadow-2xs shrink-0"
-                        style={{ backgroundColor: category.color }}
-                        title={category.name}
-                      >
-                        <SubjectIcon icon={category.icon} className="w-2.5 h-2.5 text-white" />
-                      </div>
                     </div>
+                    )}
                   </div>
                 )}
 
                 {/* Pie de la Tarjeta */}
-                <div className="flex items-center justify-between text-11px text-[var(--color-md-on-surface-variant)]">
-                  <span className="truncate max-w-[80px] font-medium">
+                <div className="flex items-center justify-between gap-2 text-11px text-[var(--color-md-on-surface-variant)]">
+                  <span className="min-w-0 flex-1 truncate font-medium" title={category.name}>
                     {category.name}
                   </span>
                   <span className="text-11px text-[var(--color-md-on-surface-variant)] font-medium">
