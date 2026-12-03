@@ -31,6 +31,17 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 };
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  // Versión de prueba privada: al publicar la siguiente versión se quita y sus cambios pasan a ella
+  {
+    version: '1.7.11.15.1',
+    date: '2026-12-03',
+    title: 'Diseño más claro (prueba)',
+    changes: [
+      { kind: 'mejora', text: 'Horario: «Nueva clase» es el único botón destacado de la cabecera; «Compartir» queda como botón secundario.' },
+      { kind: 'mejora', text: 'Materias: el selector «En curso / Historial» va justo encima de las materias que filtra.' },
+      { kind: 'mejora', text: 'Campus virtual: «Pegar desde el campus» queda guardado en «Otras formas de emparejarlo», porque «Identificar mis materias» ya lo hace solo.' },
+    ],
+  },
   {
     version: '1.7.11.15',
     date: '2026-12-03',
