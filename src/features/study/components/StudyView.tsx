@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { BarChart3, ChevronRight, Coffee, Pause, Play, RotateCcw, SkipForward, Timer, Volume2, VolumeX } from 'lucide-react';
+import { BarChart3, Coffee, Pause, Play, RotateCcw, SkipForward, Timer, Volume2, VolumeX } from 'lucide-react';
 import { Modal } from '../../../shared/components/Modal';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { SoundsSheet } from '../../settings/components/SoundsSheet';
 import { M3Select } from '../../../shared/components/M3Select';
 import { DetailSection } from '../../../shared/components/detail/DetailKit';
-import { HEADER_SCRIM_CLASS } from '../../../shared/styles/surfaces';
+import { SectionHeader } from '../../../shared/components/SectionHeader';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { isLongBreakAfter } from '../types';
@@ -111,23 +111,19 @@ export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
   };
 
   return (
-    <div className="glass-legible mx-auto w-full max-w-5xl space-y-3.5">
-      {/* Cabecera, como las demás pestañas */}
-      <div className={HEADER_SCRIM_CLASS}>
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-lg font-black tracking-tight text-[var(--color-md-on-surface)] sm:text-xl">Estudio</h2>
-          {stats.totalMinutes > 0 && (
-            <span className="rounded-full bg-[var(--color-md-secondary-container)] px-2 py-0.5 text-xs font-bold text-[var(--color-md-on-secondary-container)]">
-              {formatStudyMinutes(stats.totalMinutes)} esta semana
-            </span>
-          )}
-        </div>
-        <p className="mt-0.5 text-xs text-[var(--color-md-on-surface-variant)] sm:text-13px">
-          Estudia por bloques de concentración con descansos, y mira cuánto le dedicas a cada materia.
-        </p>
-      </div>
+    <div className="glass-legible w-full space-y-3.5">
+      {/* Cabecera común (ADR 020), a lo ancho como en las demás pestañas. Lo estudiado en la semana va en
+          la línea de ayuda; antes era una insignia que repetía el total de «Esta semana» */}
+      <SectionHeader
+        title="Estudio"
+        subtitle={
+          stats.totalMinutes > 0
+            ? `${formatStudyMinutes(stats.totalMinutes)} esta semana. Bloques de concentración con descansos, por materia.`
+            : 'Estudia por bloques de concentración con descansos, y mira cuánto le dedicas a cada materia.'
+        }
+      />
 
-      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start xl:grid-cols-[minmax(0,1fr)_420px]">
         {/* Temporizador */}
         <section
           className="md-card card-tinted space-y-3 rounded-3xl p-4 shadow-xs sm:p-6"
@@ -199,16 +195,7 @@ export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
                 <span className="font-mono text-6xl font-black tabular-nums text-[var(--color-md-on-surface)]" role="timer" aria-live="off">
                   {formatClock(remaining)}
                 </span>
-                {/* Sesiones del ciclo: cada 4, descanso largo */}
-                <span className="flex gap-1.5" aria-label={`${doneInCycle} de ${every} sesiones antes del descanso largo`}>
-                  {Array.from({ length: every }, (_, i) => (
-                    <span
-                      key={i}
-                      className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: i < doneInCycle ? color : 'var(--color-md-outline-variant)' }}
-                    />
-                  ))}
-                </span>
+                <span className="sr-only">{`${doneInCycle} de ${every} sesiones antes del descanso largo`}</span>
               </div>
             </div>
 
@@ -306,18 +293,16 @@ export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
                   </React.Fragment>
                 ))}
               </ol>
-              <p className="text-11px text-[var(--color-md-on-surface-variant)]">
-                {config.focusMin} min de estudio y {config.shortBreakMin} de pausa; cada {every} sesiones, una pausa larga de {config.longBreakMin} min.
-              </p>
             </div>
 
-            <p className="text-center text-xs text-[var(--color-md-on-surface-variant)]">
-              {timer.running
-                ? 'Puedes cambiar de pestaña o salir de la app: te avisamos al terminar.'
-                : isBreak
-                  ? 'Toca ▶ para empezar el descanso, o salta a la siguiente sesión.'
-                  : `Toca ▶ para empezar. Cada ${every} sesiones toca un descanso largo.`}
-            </p>
+            {/* Solo cuando aporta algo: el botón ▶ ya se explica solo (paradoja del usuario activo) */}
+            {(timer.running || isBreak) && (
+              <p className="text-center text-xs text-[var(--color-md-on-surface-variant)]">
+                {timer.running
+                  ? 'Puedes cambiar de pestaña o salir de la app: te avisamos al terminar.'
+                  : 'Toca ▶ para empezar el descanso, o salta a la siguiente sesión.'}
+              </p>
+            )}
           </div>
         </section>
 
@@ -327,17 +312,7 @@ export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
           <DetailSection
             icon={<BarChart3 className="h-4 w-4" />}
             title="Esta semana"
-            trailing={
-              <button
-                type="button"
-                onClick={() => setWeekOpen(true)}
-                aria-label={`Ver el desglose de la semana: ${formatStudyMinutes(stats.totalMinutes)}`}
-                className="-mr-1 inline-flex h-9 items-center gap-1 rounded-full pl-3 pr-2 text-sm font-black text-[var(--color-md-on-surface)] transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-on-surface)]/[0.06] active:scale-95"
-              >
-                {formatStudyMinutes(stats.totalMinutes)}
-                <ChevronRight className="h-4 w-4 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
-              </button>
-            }
+            trailing={<span className="text-sm font-black text-[var(--color-md-on-surface)]">{formatStudyMinutes(stats.totalMinutes)}</span>}
           >
             {stats.bySubject.length === 0 ? (
               <p className="text-xs text-[var(--color-md-on-surface-variant)]">Aún no estudiaste esta semana. ¡Empieza tu primera sesión!</p>

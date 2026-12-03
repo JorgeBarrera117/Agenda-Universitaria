@@ -94,8 +94,8 @@ function effectiveLimits(config: StudyConfig): Record<StudyDurationKey, { min: n
   };
 }
 
-// Nombres cortos en todos los tamaños: en PC el panel mide 360 px y los largos se cortaban
-// («Clásico 2…»). Los minutos del perfil elegido ya se ven arriba (25/5/15 · cada 4)
+// Nombres cortos en todos los tamaños: en PC el panel es angosto y los largos se cortaban
+// («Clásico 2…»). Los minutos del perfil elegido se leen en la frase de debajo
 const PROFILE_OPTIONS: { value: StudyProfileId; label: string }[] = [
   ...Object.values(STUDY_PRESETS).map((p) => ({ value: p.id as StudyProfileId, label: p.shortLabel })),
   { value: 'custom', label: 'Propio' },
@@ -122,15 +122,10 @@ export const StudyRhythmPanel: React.FC = () => {
 
   return (
     <section className="md-card space-y-3 rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-4 shadow-xs sm:p-5" aria-label="Ritmo">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">
-          <SlidersHorizontal className="h-4 w-4 text-[var(--color-md-primary)]" aria-hidden="true" />
-          Ritmo
-        </h3>
-        <span className="font-mono text-xs font-bold text-[var(--color-md-on-surface)]">
-          {config.focusMin}/{config.shortBreakMin}/{config.longBreakMin} · cada {config.longBreakEvery}
-        </span>
-      </div>
+      <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">
+        <SlidersHorizontal className="h-4 w-4 text-[var(--color-md-primary)]" aria-hidden="true" />
+        Ritmo
+      </h3>
 
       <SegmentedControl<StudyProfileId>
         value={profile}
@@ -143,6 +138,9 @@ export const StudyRhythmPanel: React.FC = () => {
         // Cuatro opciones en el teléfono: letra un poco menor y sin partir «Deep Work»
         className="[&_button]:px-1 [&_button]:text-11px [&_span]:whitespace-nowrap sm:[&_button]:text-xs"
       />
+      <p className="text-xs text-[var(--color-md-on-surface-variant)]">
+        {config.focusMin} min de estudio y {config.shortBreakMin} de pausa; cada {config.longBreakEvery} sesiones, una pausa larga de {config.longBreakMin} min.
+      </p>
 
       {/* Ajustar a mano: fila desplegable con aspecto de botón */}
       <button
@@ -187,19 +185,20 @@ export const StudyRhythmPanel: React.FC = () => {
         <p className="text-11px text-[var(--color-md-on-surface-variant)]">Hay una fase en marcha: los cambios de tiempo valen desde la siguiente.</p>
       )}
 
-      <button
-        type="button"
-        onClick={() => {
-          studyTimer.resetConfig();
-          setShowCustom(false);
-        }}
-        disabled={isDefault}
-        // Solo se ve activo si hay algo distinto de los valores de fábrica
-        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-[var(--color-md-outline)] text-sm font-bold text-[var(--color-md-primary)] transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-primary)]/[0.08] active:scale-[0.98] active:bg-[var(--color-md-primary)]/[0.14] disabled:pointer-events-none disabled:border-[var(--color-md-outline-variant)] disabled:text-[var(--color-md-on-surface-variant)] disabled:opacity-50"
-      >
-        <RotateCcw className="h-4 w-4" aria-hidden="true" />
-        Restaurar valores por defecto
-      </button>
+      {/* Solo si hay algo distinto de los valores de fábrica (divulgación progresiva) */}
+      {!isDefault && (
+        <button
+          type="button"
+          onClick={() => {
+            studyTimer.resetConfig();
+            setShowCustom(false);
+          }}
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-[var(--color-md-outline)] text-sm font-bold text-[var(--color-md-primary)] transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-primary)]/[0.08] active:scale-[0.98] active:bg-[var(--color-md-primary)]/[0.14]"
+        >
+          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+          Restaurar valores por defecto
+        </button>
+      )}
     </section>
   );
 };

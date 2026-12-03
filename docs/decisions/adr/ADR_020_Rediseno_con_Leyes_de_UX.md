@@ -21,7 +21,8 @@ del autor.
 | 1 | `borrador/rediseno-1-horario-agenda` | Base común, Horario y Agenda | Hecha, probada en escritorio (perfil temporal) |
 | 2 | `borrador/rediseno-2-materias-docentes` | Materias y Docentes | Hecha, probada en escritorio (perfil temporal) |
 | 3 | `borrador/rediseno-3-biblioteca` | Biblioteca (Apuntes y Archivos) | Hecha, probada en escritorio (perfil temporal) |
-| 4 y siguientes | — | Estudio, Sala Local, Ajustes, modales y menús | Pendientes |
+| 4 | `borrador/rediseno-4-estudio` | Estudio | Hecha, probada en escritorio (perfil temporal) |
+| 5 y siguientes | — | Sala Local, Ajustes, modales y menús | Pendientes |
 
 ---
 
@@ -122,6 +123,18 @@ y los tipos en una caja aparte con «Tipo:». En el teléfono se deslizan de lad
   y los demás apartados dicen «Nueva clase», «Nuevo apunte»…
 - **Divulgación progresiva (Hick):** los filtros por tipo solo muestran los tipos que tienen archivos, y la
   fila entera se oculta si hay un solo tipo.
+
+### 12. Estudio (entrega 4)
+- **Conexión uniforme:** cabecera común y a lo ancho (antes, centrada en 1024 px, con otro borde que las
+  demás pestañas). Lo estudiado en la semana va en la línea de ayuda, sin insignia.
+- **Carga cognitiva:** fuera los cuatro puntos bajo el reloj (repetían la barra «Tu ciclo») y la frase
+  «Toca ▶ para empezar…» (el botón se explica solo); el aviso de abajo solo sale con el reloj en marcha o
+  en una pausa. «Esta semana» se abría con dos botones: queda «Ver la semana día por día» y el total es un dato.
+- **Reconocer en vez de recordar y proximidad:** el código «25/5/15 · cada 4» del panel Ritmo pasa a la
+  frase «25 min de estudio y 5 de pausa; cada 4 sesiones, una pausa larga de 15 min.», justo bajo los perfiles
+  que la cambian (antes la frase estaba en el temporizador, lejos de los controles).
+- **Divulgación progresiva:** «Restaurar valores por defecto» solo aparece cuando hay algo que restaurar
+  (antes se veía siempre, deshabilitado).
 
 ## Alternativas descartadas
 - **Todo en el color del apartado, también la selección:** dos rellenos del mismo color en la cabecera; la
