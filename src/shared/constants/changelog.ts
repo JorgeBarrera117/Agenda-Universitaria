@@ -31,7 +31,17 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 };
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
-  // Versión de prueba privada: al publicar la siguiente versión se quita y sus cambios pasan a ella
+  // Versiones de prueba privadas: al publicar la siguiente versión se quitan y sus cambios pasan a ella
+  {
+    version: '1.7.11.14.2',
+    date: '2026-12-03',
+    title: 'Reconocer los cursos del campus (prueba)',
+    changes: [
+      { kind: 'nuevo', text: 'Campus virtual: en cada curso, «Ver actividades» muestra fechas y descripciones, y «Ver en el campus» abre el calendario de Moodle, donde está el nombre de la materia.' },
+      { kind: 'nuevo', text: '«Pegar desde el campus»: copia la página «Próximos eventos» y la agenda empareja los cursos con tus materias.' },
+      { kind: 'mejora', text: 'La materia va primero y el código del curso, en pequeño. También se sugiere la materia por el texto de las actividades.' },
+    ],
+  },
   {
     version: '1.7.11.14.1',
     date: '2026-12-03',
