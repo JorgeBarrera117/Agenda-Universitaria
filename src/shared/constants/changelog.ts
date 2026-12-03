@@ -33,6 +33,15 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   // Versiones de prueba privadas: al publicar la siguiente versión se quitan y sus cambios pasan a ella
   {
+    version: '1.7.11.14.5',
+    date: '2026-12-03',
+    title: 'Enunciados del campus (prueba)',
+    changes: [
+      { kind: 'nuevo', text: 'Windows: al iniciar sesión en el campus se guardan el enunciado completo y los archivos y enlaces del profesor de cada actividad. Los ves en su ficha, también sin internet.' },
+      { kind: 'correccion', text: 'Si el campus no entrega su calendario por meses, la agenda busca cada actividad por separado para saber su página.' },
+    ],
+  },
+  {
     version: '1.7.11.14.4',
     date: '2026-12-03',
     title: 'Todo el semestre en tu agenda (prueba)',
