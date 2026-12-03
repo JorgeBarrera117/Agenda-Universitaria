@@ -33,6 +33,15 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   // Versiones de prueba privadas: al publicar la siguiente versión se quitan y sus cambios pasan a ella
   {
+    version: '1.7.11.14.4',
+    date: '2026-12-03',
+    title: 'Todo el semestre en tu agenda (prueba)',
+    changes: [
+      { kind: 'nuevo', text: 'Windows: al usar «Identificar mis materias» también llegan las actividades de todo el semestre. Lo que ya pasó aparece sin avisos, y las tareas, como hechas.' },
+      { kind: 'nuevo', text: 'La ficha de cada actividad del campus tiene «Abrir en el campus» y muestra el nombre del curso.' },
+    ],
+  },
+  {
     version: '1.7.11.14.3',
     date: '2026-12-03',
     title: 'Identificar mis materias (prueba)',
