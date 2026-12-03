@@ -114,6 +114,8 @@ Resumen (el detalle con comprobaciones está en [release-process.md](release-pro
   - la rama `ux/auditoria-heuristica`, ya unida a `main`: auditoría heurística de toda la app y el editor de apuntes tipo Word en tableta y PC, con una sola barra abajo en el teléfono ([ADR 016](decisions/adr/ADR_016_Editor_de_Escritorio_Tipo_Word_y_Botones_Flotantes.md)).
 - **Falta probar en dispositivos reales:** los diálogos de permisos de Android y el de Windows, arrastrar fotos y audios con el dedo, restaurar una copia completa en otro equipo, la Sala Local entre teléfonos y PC, el editor nuevo en un teléfono y en la app de escritorio, y abrir en Word y Google Docs un .docx exportado con la configuración de página.
 - **Preparado, no hecho:** publicación en Google Play (variante `play`, ficha en `docs/play-store/`).
+- **Siguiente función (diseñada, sin código):** importar el calendario iCal del campus virtual ([ADR 019](decisions/adr/ADR_019_Integracion_con_el_Campus_Virtual_iCal.md)). Empieza por la fase 0: un `.ics` real y las materias reales, sin guardar nada. El enlace del campus lleva un token: nunca en el repositorio.
+- **Fallo conocido (pequeño):** el MCP admite notas de evento de hasta 2000 caracteres y lugar de hasta 200, pero el formulario y la restauración de copias usan 1000 y 80: al restaurar se recortaría lo que sobre. Hay que igualar los límites en `mcpWriteTools.ts` y `mcpProtocol.cjs`.
 - **Ideas recogidas en auditorías:** completar exámenes y recordatorios en la agenda; probar en Word y Google Docs los .docx exportados con la nueva configuración de página.
 
 ## 9. Documentos de referencia
