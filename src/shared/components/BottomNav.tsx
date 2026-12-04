@@ -16,9 +16,19 @@ interface BottomNavProps {
 /**
  * Acabado Suave (ADR 021): la barra se despega del borde y flota en cápsula sobre el papel tapiz,
  * opaca y con sombra difusa. Conserva el nombre de cada pestaña (reconocer en vez de recordar, ADR 020).
+ *
+ * Es del mismo papel que las tarjetas, así que un contorno fino en tinta y una sombra que también sube
+ * la separan del contenido que pasa por debajo (decisión 47).
  */
 const SOFT_NAV_CLASS =
-  'soft:inset-x-3 soft:bottom-[max(0.75rem,env(safe-area-inset-bottom))] soft:rounded-[28px] soft:border-t-0 soft:bg-[var(--color-md-card-bg)] soft:pb-2 soft:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_10px_30px_-8px_rgb(0_0_0/0.25)]';
+  'soft:inset-x-3 soft:bottom-[max(0.75rem,env(safe-area-inset-bottom))] soft:rounded-[28px] soft:border-t-0 soft:bg-[var(--color-md-card-bg)] soft:pb-2 soft:ring-1 soft:ring-[var(--color-md-on-surface)]/[0.12] soft:shadow-[0_-6px_18px_-10px_rgb(0_0_0/0.35),0_10px_30px_-8px_rgb(0_0_0/0.3)]';
+
+/**
+ * Velo bajo la barra flotante: el fondo de la app sube en degradado y el contenido se desvanece antes
+ * de llegar a ella, en vez de pasar pegado y confundirse. Va debajo de la barra y de los botones flotantes.
+ */
+const SOFT_NAV_SCRIM_CLASS =
+  'pointer-events-none fixed inset-x-0 bottom-0 z-30 hidden h-[calc(7rem+env(safe-area-inset-bottom))] bg-linear-to-t from-[var(--color-md-surface)] from-35% to-transparent soft:block md:soft:hidden';
 
 export const BottomNav: React.FC<BottomNavProps> = ({
   activeTab,
@@ -40,81 +50,84 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   const getBadgeInfo = (id: NavTabId) => (id === 'agenda' ? { count: agendaDueCount, color: 'bg-[#BA1A1A] text-white' } : null);
 
   return (
-    <nav
-      aria-label="Navegación principal móvil M3"
-      className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--color-md-surface-container)] border-t border-[var(--color-md-outline-variant)] px-1 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] shadow-xs transition-colors duration-200 ${SOFT_NAV_CLASS}`}
-    >
-      <div className="flex items-center justify-between max-w-lg mx-auto" role="tablist">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = activeNavTab === item.id;
-          const badge = getBadgeInfo(item.id);
+    <>
+      <div aria-hidden="true" className={SOFT_NAV_SCRIM_CLASS} />
+      <nav
+        aria-label="Navegación principal móvil M3"
+        className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--color-md-surface-container)] border-t border-[var(--color-md-outline-variant)] px-1 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] shadow-xs transition-colors duration-200 ${SOFT_NAV_CLASS}`}
+      >
+        <div className="flex items-center justify-between max-w-lg mx-auto" role="tablist">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeNavTab === item.id;
+            const badge = getBadgeInfo(item.id);
 
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              aria-label={navTabAccessibleName(item.label, badge?.count ?? 0, item.id === 'study' && studyActive)}
-              onClick={() => onNavTabChange(item.id)}
-              className="flex-1 flex flex-col items-center justify-center min-w-0 py-0.5 rounded-2xl transition-transform duration-150 ease-out active:scale-95 cursor-pointer select-none group focus:outline-none"
-            >
-              {/* M3 Active Indicator Pill (Expansión horizontal elástica desde el centro) */}
-              <div className="relative w-13 sm:w-15 h-7 sm:h-8 rounded-full flex items-center justify-center">
-                {/* Capa de Píldora Animada (GPU transform: scaleX + opacity) */}
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-0 rounded-full bg-[var(--color-md-accent-container)] soft:bg-[var(--color-md-primary)] transition-[transform,opacity] duration-200 ease-out ${
-                    isActive
-                      ? 'scale-x-100 scale-y-100 opacity-100 shadow-2xs'
-                      : 'scale-x-[0.35] scale-y-75 opacity-0 group-hover:opacity-25 group-hover:scale-x-75 group-active:opacity-45 group-active:scale-x-90'
-                  }`}
-                />
-
-                <Icon
-                  className={`relative z-10 w-4 h-4 sm:w-5 sm:h-5 transition-all duration-200 ease-out ${
-                    isActive
-                      ? 'stroke-[2.4] scale-110 -translate-y-[0.5px] text-[var(--color-md-on-accent-container)] soft:text-[var(--color-md-on-primary)]'
-                      : 'stroke-[1.8] scale-100 translate-y-0 text-[var(--color-md-on-surface-variant)] group-active:scale-95'
-                  }`}
-                />
-
-                {/* Sesión de estudio en marcha: punto verde */}
-                {item.id === 'study' && studyActive && (
-                  <span
-                    className="absolute -top-0.5 right-1 z-20 h-2.5 w-2.5 motion-safe:animate-pulse rounded-full border-2 border-[var(--color-md-surface-container)] soft:border-[var(--color-md-card-bg)] bg-[#2E7D32]"
-                    aria-hidden="true"
-                  />
-                )}
-
-                {/* M3 Badges */}
-                {badge && badge.count > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className={`absolute -top-1 -right-0.5 z-20 px-1 min-w-4 h-4 rounded-full text-11px font-bold ${badge.color} flex items-center justify-center shadow-xs transition-transform duration-200 ease-out ${
-                      isActive ? 'scale-105' : 'scale-100'
-                    }`}
-                  >
-                    {badge.count}
-                  </span>
-                )}
-              </div>
-
-              {/* M3 Label text */}
-              <span
-                className={`text-11px tracking-[0.1px] mt-0.5 sm:mt-1 transition-all duration-200 ease-out leading-tight truncate max-w-full px-0.5 ${
-                  isActive
-                    ? 'font-bold text-[var(--color-md-on-surface)] translate-y-0 opacity-100'
-                    : 'font-medium text-[var(--color-md-on-surface-variant)] opacity-85 group-hover:opacity-100'
-                }`}
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-label={navTabAccessibleName(item.label, badge?.count ?? 0, item.id === 'study' && studyActive)}
+                onClick={() => onNavTabChange(item.id)}
+                className="flex-1 flex flex-col items-center justify-center min-w-0 py-0.5 rounded-2xl transition-transform duration-150 ease-out active:scale-95 cursor-pointer select-none group focus:outline-none"
               >
-                {item.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </nav>
+                {/* M3 Active Indicator Pill (Expansión horizontal elástica desde el centro) */}
+                <div className="relative w-13 sm:w-15 h-7 sm:h-8 rounded-full flex items-center justify-center">
+                  {/* Capa de Píldora Animada (GPU transform: scaleX + opacity) */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-0 rounded-full bg-[var(--color-md-accent-container)] soft:bg-[var(--color-md-primary)] transition-[transform,opacity] duration-200 ease-out ${
+                      isActive
+                        ? 'scale-x-100 scale-y-100 opacity-100 shadow-2xs'
+                        : 'scale-x-[0.35] scale-y-75 opacity-0 group-hover:opacity-25 group-hover:scale-x-75 group-active:opacity-45 group-active:scale-x-90'
+                    }`}
+                  />
+
+                  <Icon
+                    className={`relative z-10 w-4 h-4 sm:w-5 sm:h-5 transition-all duration-200 ease-out ${
+                      isActive
+                        ? 'stroke-[2.4] scale-110 -translate-y-[0.5px] text-[var(--color-md-on-accent-container)] soft:text-[var(--color-md-on-primary)]'
+                        : 'stroke-[1.8] scale-100 translate-y-0 text-[var(--color-md-on-surface-variant)] group-active:scale-95'
+                    }`}
+                  />
+
+                  {/* Sesión de estudio en marcha: punto verde */}
+                  {item.id === 'study' && studyActive && (
+                    <span
+                      className="absolute -top-0.5 right-1 z-20 h-2.5 w-2.5 motion-safe:animate-pulse rounded-full border-2 border-[var(--color-md-surface-container)] soft:border-[var(--color-md-card-bg)] bg-[#2E7D32]"
+                      aria-hidden="true"
+                    />
+                  )}
+
+                  {/* M3 Badges */}
+                  {badge && badge.count > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className={`absolute -top-1 -right-0.5 z-20 px-1 min-w-4 h-4 rounded-full text-11px font-bold ${badge.color} flex items-center justify-center shadow-xs transition-transform duration-200 ease-out ${
+                        isActive ? 'scale-105' : 'scale-100'
+                      }`}
+                    >
+                      {badge.count}
+                    </span>
+                  )}
+                </div>
+
+                {/* M3 Label text */}
+                <span
+                  className={`text-11px tracking-[0.1px] mt-0.5 sm:mt-1 transition-all duration-200 ease-out leading-tight truncate max-w-full px-0.5 ${
+                    isActive
+                      ? 'font-bold text-[var(--color-md-on-surface)] translate-y-0 opacity-100'
+                      : 'font-medium text-[var(--color-md-on-surface-variant)] opacity-85 group-hover:opacity-100'
+                  }`}
+                >
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </>
   );
 };

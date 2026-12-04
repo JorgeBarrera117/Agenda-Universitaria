@@ -525,6 +525,18 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       permisos y «Lo nuevo»; instalación anterior sin ajustes guardados → paleta y acabado de siempre,
       sin guardar nada.
 
+47. **La barra inferior flotante se separa del contenido** (pedido del dueño tras usar la 1.7.11.18 en Android).
+    - Con «Suave», la barra del teléfono es del mismo papel que las tarjetas y su sombra difusa casi no
+      se ve en oscuro: el dueño la confundía con el contenido que pasaba por debajo.
+    - Sin cambiar colores: un contorno fino en tinta (`ring-1` de `on-surface` al 12 %) y una sombra que
+      también sube recortan la cápsula.
+    - Un velo bajo la barra (`SOFT_NAV_SCRIM_CLASS` en `BottomNav.tsx`): el color de fondo de la app sube
+      en degradado unos 7 rem desde el borde inferior, así el contenido se desvanece antes de llegar a la
+      barra. Va debajo de la barra y de los botones flotantes (`z-30`), no recibe toques y solo existe en
+      el teléfono con «Suave».
+    - Se descartó teñir la barra de otro color: rompía la paleta, y el papel tapiz sigue viéndose por
+      encima del velo.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
