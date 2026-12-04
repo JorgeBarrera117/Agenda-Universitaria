@@ -10,6 +10,25 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [1.7.11.16] - 2026-12-03
+
+**Un diseño más claro en toda la agenda**
+
+- **Mejora:** Todos los apartados tienen la misma cabecera: el título con su dato clave y, a la derecha, un solo botón destacado para agregar, en el color del apartado.
+- **Mejora:** Agenda tiene su propio color, el verde: «Nuevo en la agenda» y su botón flotante. El botón flotante de Horario va en su magenta.
+- **Mejora:** Horario: «Semana | Día» es un selector más claro, las flechas para ver más días van sobre la propia semana, «Compartir» queda como botón secundario y el saludo de temporada pasa al final.
+- **Mejora:** Materias y Docentes: las cifras van bajo el título («5 en curso · 16 créditos»), Importar y Compartir se unen en un solo menú y «En curso | Historial» solo aparece si tienes historial.
+- **Mejora:** Agenda, Apuntes y Archivos: los filtros tienen la misma forma y altura, y en Archivos solo aparecen los tipos que tienes.
+- **Mejora:** Estudio: cabecera más limpia, la semana se abre con un solo botón y el ritmo se explica en palabras.
+- **Mejora:** Sala Local: las opciones de la sala y los controles del anfitrión quedan plegados con un resumen de lo elegido.
+- **Mejora:** Ajustes: el menú se agrupa por tarea, cada opción dice su estado en una línea y los permisos sin activar llevan un punto rojo.
+- **Mejora:** Ajustes: «Cerrar el semestre» va al final, la hora del resumen diario solo aparece si está encendido y las formas secundarias de guardar y restaurar quedan plegadas.
+- **Mejora:** Campus virtual: «Pegar desde el campus» queda guardado en «Otras formas de emparejarlo», porque «Identificar mis materias» ya lo hace solo.
+- **Mejora:** Todas las confirmaciones son iguales: la acción dice lo que hace («Eliminar», «Quitar»), en rojo si borra, y el foco empieza en «Cancelar».
+- **Mejora:** Menús de tres puntos: la opción de eliminar va separada al final y en rojo.
+
+---
+
 ## [1.7.11.15] - 2026-12-03
 
 **Tu campus virtual en la agenda**

@@ -31,43 +31,23 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 };
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
-  // Versión de prueba privada: al publicar la siguiente versión se quita y sus cambios pasan a ella
   {
-    version: '1.7.11.15.3',
+    version: '1.7.11.16',
     date: '2026-12-03',
-    title: 'Todos los apartados rediseñados (prueba)',
+    title: 'Un diseño más claro en toda la agenda',
     changes: [
+      { kind: 'mejora', text: 'Todos los apartados tienen la misma cabecera: el título con su dato clave y, a la derecha, un solo botón destacado para agregar, en el color del apartado.' },
+      { kind: 'mejora', text: 'Agenda tiene su propio color, el verde: «Nuevo en la agenda» y su botón flotante. El botón flotante de Horario va en su magenta.' },
+      { kind: 'mejora', text: 'Horario: «Semana | Día» es un selector más claro, las flechas para ver más días van sobre la propia semana, «Compartir» queda como botón secundario y el saludo de temporada pasa al final.' },
       { kind: 'mejora', text: 'Materias y Docentes: las cifras van bajo el título («5 en curso · 16 créditos»), Importar y Compartir se unen en un solo menú y «En curso | Historial» solo aparece si tienes historial.' },
-      { kind: 'mejora', text: 'Biblioteca: Apuntes y Archivos tienen la cabecera común con un solo botón destacado, y los filtros por tipo solo muestran los tipos que tienes.' },
+      { kind: 'mejora', text: 'Agenda, Apuntes y Archivos: los filtros tienen la misma forma y altura, y en Archivos solo aparecen los tipos que tienes.' },
       { kind: 'mejora', text: 'Estudio: cabecera más limpia, la semana se abre con un solo botón y el ritmo se explica en palabras.' },
       { kind: 'mejora', text: 'Sala Local: las opciones de la sala y los controles del anfitrión quedan plegados con un resumen de lo elegido.' },
       { kind: 'mejora', text: 'Ajustes: el menú se agrupa por tarea, cada opción dice su estado en una línea y los permisos sin activar llevan un punto rojo.' },
       { kind: 'mejora', text: 'Ajustes: «Cerrar el semestre» va al final, la hora del resumen diario solo aparece si está encendido y las formas secundarias de guardar y restaurar quedan plegadas.' },
+      { kind: 'mejora', text: 'Campus virtual: «Pegar desde el campus» queda guardado en «Otras formas de emparejarlo», porque «Identificar mis materias» ya lo hace solo.' },
       { kind: 'mejora', text: 'Todas las confirmaciones son iguales: la acción dice lo que hace («Eliminar», «Quitar»), en rojo si borra, y el foco empieza en «Cancelar».' },
       { kind: 'mejora', text: 'Menús de tres puntos: la opción de eliminar va separada al final y en rojo.' },
-    ],
-  },
-  // Versión de prueba privada: al publicar la siguiente versión se quita y sus cambios pasan a ella
-  {
-    version: '1.7.11.15.2',
-    date: '2026-12-03',
-    title: 'Horario y Agenda rediseñados (prueba)',
-    changes: [
-      { kind: 'mejora', text: 'Horario y Agenda tienen la misma cabecera: el título con su dato clave, y a la derecha un solo botón destacado para agregar, en el color del apartado.' },
-      { kind: 'mejora', text: 'Agenda tiene su propio color, el verde: «Nuevo en la agenda» y su botón flotante. El botón flotante de Horario va en su magenta.' },
-      { kind: 'mejora', text: 'Horario: «Semana | Día» es un selector más claro, las flechas para ver más días van sobre la propia semana y el saludo de temporada pasa al final.' },
-      { kind: 'mejora', text: 'Agenda: los filtros tienen la misma forma y altura que los demás botones.' },
-    ],
-  },
-  // Versión de prueba privada: al publicar la siguiente versión se quita y sus cambios pasan a ella
-  {
-    version: '1.7.11.15.1',
-    date: '2026-12-03',
-    title: 'Diseño más claro (prueba)',
-    changes: [
-      { kind: 'mejora', text: 'Horario: «Nueva clase» es el único botón destacado de la cabecera; «Compartir» queda como botón secundario.' },
-      { kind: 'mejora', text: 'Materias: el selector «En curso / Historial» va justo encima de las materias que filtra.' },
-      { kind: 'mejora', text: 'Campus virtual: «Pegar desde el campus» queda guardado en «Otras formas de emparejarlo», porque «Identificar mis materias» ya lo hace solo.' },
     ],
   },
   {
