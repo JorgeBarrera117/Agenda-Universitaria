@@ -715,7 +715,10 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
 
   return (
     <div
-      className={`relative flex min-h-[100dvh] w-full flex-1 flex-col text-[var(--color-md-on-surface)] ${isSheetView ? 'bg-transparent wide:bg-[var(--color-md-surface-container-high)]' : 'bg-[var(--color-md-surface)]'} ${
+      className={`relative flex min-h-[100dvh] w-full flex-1 flex-col text-[var(--color-md-on-surface)] ${
+        // Suave (ADR 021): la hoja de papel queda sobre el papel tapiz, en las dos vistas
+        isSheetView ? 'bg-transparent wide:bg-[var(--color-md-surface-container-high)] soft:wide:bg-transparent' : 'bg-[var(--color-md-surface)] soft:bg-transparent'
+      } ${
         isClosing ? 'm3-sheet-exit' : 'm3-sheet-enter'
       }`}
     >
@@ -788,7 +791,8 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
         className={
           isSheetView
             ? `note-sheet mx-auto flex shrink-0 flex-col ${whitePaper ? 'note-paper-light' : ''}`
-            : 'mx-auto flex w-full max-w-3xl flex-1 flex-col pb-28 pt-4 sm:px-6 wide:pb-16'
+            : // Suave: el texto en una hoja (tarjeta) con aire alrededor; el espacio de la barra pasa a margen
+              'mx-auto flex w-full max-w-3xl flex-1 flex-col pb-28 pt-4 sm:px-6 wide:pb-16 soft:mt-2 soft:mb-28 soft:w-[calc(100%-1rem)] soft:rounded-[28px] soft:bg-[var(--md-card-surface)] soft:pb-10 soft:pt-5 soft:shadow-[var(--md-elevation-soft)] soft:wide:mb-16 soft:wide:mt-4'
         }
       >
         {/* Número de página en el pie de cada hoja (Insertar › Número de página) */}

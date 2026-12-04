@@ -198,6 +198,17 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     - No se añade el «asa» de hoja inferior a las ventanas: daría a entender que se pueden
       arrastrar para cerrar, y no se puede.
 
+19. **Editor de apuntes** (fase 15, solo con el acabado Suave, con la variante `soft:`):
+    - Teléfono: la barra de herramientas flota como cápsula, igual que la barra de navegación. Se
+      separa del borde con margen y no con `bottom`, porque `bottom` va en línea para subir la barra
+      sobre el teclado.
+    - Vista normal: el texto va en una hoja (tarjeta de 28 px) y el papel tapiz se ve alrededor. El
+      espacio que dejaba libre la barra pasa a margen de la hoja.
+    - Vista de hoja en PC: las páginas A4 quedan sobre el papel tapiz en lugar del gris del
+      contenedor, como ya pasaba en el teléfono.
+    - La cinta y la barra de estado de PC no cambian: son la parte «Word» del editor (ADR del editor)
+      y sus líneas ayudan a leerlas como herramientas.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
