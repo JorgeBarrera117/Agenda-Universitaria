@@ -11,7 +11,7 @@ import { RoomAvatar } from './RoomAvatar';
 import { CompanionTag } from './CompanionTag';
 import { SaveCompanionButton } from './SaveCompanionButton';
 import { useRoomContacts } from '../hooks/useRoomContacts';
-import { RoomDisclosure } from './RoomDisclosure';
+import { Disclosure } from '../../../shared/components/Disclosure';
 
 const QrCodeSvg = lazy(() => import('../../transfer/components/QrCodeSvg').then((m) => ({ default: m.QrCodeSvg })));
 
@@ -234,7 +234,7 @@ export const RoomSidebar: React.FC<RoomSidebarProps> = ({ snapshot, invite, onLe
       {/* Reglas */}
       {isHost ? (
         <section className={`${CARD_SURFACE_CLASS} p-2`} aria-label="Controles del anfitrión">
-          <RoomDisclosure title="Controles del anfitrión" summary={rulesSummary(rules)} icon={<SlidersHorizontal />} open={rulesOpen} onToggle={() => setRulesOpen((value) => !value)}>
+          <Disclosure title="Controles del anfitrión" summary={rulesSummary(rules)} icon={<SlidersHorizontal />} open={rulesOpen} onToggle={() => setRulesOpen((value) => !value)}>
             <ul className="space-y-1 px-2 pb-1">
               {RULE_ROWS.map((row) => (
                 <li key={row.key} className="flex items-center justify-between gap-3 py-1.5">
@@ -246,7 +246,7 @@ export const RoomSidebar: React.FC<RoomSidebarProps> = ({ snapshot, invite, onLe
                 </li>
               ))}
             </ul>
-          </RoomDisclosure>
+          </Disclosure>
         </section>
       ) : (
         (rules.readOnly || !rules.textEnabled || rules.locked || !rules.privateChat) && (

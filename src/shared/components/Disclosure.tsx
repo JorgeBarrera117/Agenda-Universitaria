@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-interface RoomDisclosureProps {
+interface DisclosureProps {
   title: string;
   /** Lo que está elegido ahora, en una línea (se ve con la sección plegada). */
   summary?: string;
@@ -14,10 +14,10 @@ interface RoomDisclosureProps {
 }
 
 /**
- * Sección plegable de la Sala Local (divulgación progresiva, ADR 020): lo poco usado queda
- * plegado y su resumen dice qué está elegido, sin tener que abrirla para recordarlo.
+ * Sección plegable (divulgación progresiva, ADR 020): lo poco usado queda plegado y su resumen
+ * dice qué está elegido, sin tener que abrirla para recordarlo. La usan Sala Local y Ajustes.
  */
-export const RoomDisclosure: React.FC<RoomDisclosureProps> = ({ title, summary, icon, open, onToggle, children, className = '' }) => {
+export const Disclosure: React.FC<DisclosureProps> = ({ title, summary, icon, open, onToggle, children, className = '' }) => {
   const panelId = useId();
   return (
     <div>

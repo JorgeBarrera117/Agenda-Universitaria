@@ -1,5 +1,6 @@
 import React from 'react';
 import { Check, ChevronRight } from 'lucide-react';
+import { filterChipClass } from '../../../shared/styles/surfaces';
 
 /** Superficie de una subvista de Ajustes: respeta el acabado de tarjetas (solid/glass/bordered). */
 export const SettingsCard: React.FC<{ className?: string; children: React.ReactNode }> = ({ className = '', children }) => (
@@ -49,7 +50,8 @@ interface SettingsRowProps {
   subtitle: string;
   /** Valor actual mostrado como píldora a la derecha. */
   value?: React.ReactNode;
-  valueTone?: 'neutral' | 'active';
+  /** active: algo encendido; attention: algo que pide que lo revises (p. ej. permisos sin activar). */
+  valueTone?: 'neutral' | 'active' | 'attention';
   onClick: () => void;
 }
 
@@ -74,9 +76,13 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({ icon, title, subtitle,
         className={`max-w-[40%] shrink-0 truncate text-xs ${
           valueTone === 'active'
             ? 'rounded-lg bg-[var(--color-md-primary-container)] px-2 py-0.5 font-semibold text-[var(--color-md-on-primary-container)]'
-            : 'font-medium text-[var(--color-md-on-surface-variant)]'
+            : valueTone === 'attention'
+              ? 'inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-md-outline)] px-2 py-0.5 font-bold text-[var(--color-md-on-surface)]'
+              : 'font-medium text-[var(--color-md-on-surface-variant)]'
         }`}
       >
+        {/* Punto rojo: el mismo aviso de «pendiente» que las insignias de la barra superior */}
+        {valueTone === 'attention' && <span className="h-2 w-2 shrink-0 rounded-full bg-red-600" aria-hidden="true" />}
         {value}
       </span>
     )}
@@ -130,18 +136,15 @@ interface ToggleChipProps {
   disabled?: boolean;
 }
 
-/** Chip de filtro M3: alterna una opción independiente y muestra un check al estar activo. */
+/** Chip de filtro M3: alterna una opción independiente y muestra un check al estar activo.
+ *  Usa la píldora común de 40 px de los filtros (ADR 020, similitud). */
 export const ToggleChip: React.FC<ToggleChipProps> = ({ selected, onToggle, icon, label, disabled = false }) => (
   <button
     type="button"
     aria-pressed={selected}
     disabled={disabled}
     onClick={onToggle}
-    className={`inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-all duration-150 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 ${
-      selected
-        ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
-        : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:border-[var(--color-md-outline)]'
-    }`}
+    className={`${filterChipClass(selected)} disabled:pointer-events-none disabled:opacity-40 [&_svg]:h-4 [&_svg]:w-4`}
   >
     {selected ? <Check className="h-4 w-4 shrink-0" aria-hidden="true" /> : <span aria-hidden="true">{icon}</span>}
     {label}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Bell, CheckCircle2, Clock, ExternalLink, Loader2, Send, ShieldAlert, Sunrise, Volume2 } from 'lucide-react';
 import { M3Switch, SettingsBlock, SettingsCard, ToggleChip } from './SettingsPrimitives';
+import { filterChipClass } from '../../../shared/styles/surfaces';
 import { SoundsSheet } from './SoundsSheet';
 import { resolveNotificationTone } from '../notificationTones';
 import { sectionTones } from '../../../shared/services/notificationService';
@@ -118,7 +119,7 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({
           <button
             type="button"
             onClick={onRequestPermission}
-            className="inline-flex h-9 items-center rounded-full bg-[var(--color-md-primary)] px-4 text-xs font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-hover)] active:scale-95"
+            className="inline-flex h-10 items-center rounded-full bg-[var(--color-md-primary)] px-4 text-xs font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-hover)] active:scale-95"
           >
             Conceder
           </button>
@@ -127,7 +128,7 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({
           type="button"
           onClick={onTestNotification}
           disabled={isTesting}
-          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--color-md-outline)] px-4 text-xs font-bold text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:opacity-50"
+          className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--color-md-outline)] px-4 text-xs font-bold text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:opacity-50"
         >
           {isTesting ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -140,8 +141,8 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({
     </div>
 
     <SettingsBlock
-      title="Momentos de aviso"
-      description={settings.notificationsEnabled ? 'Elige cuándo avisarte.' : 'Activa los recordatorios para elegir los momentos.'}
+      title="Cuándo y cómo avisarte"
+      description={settings.notificationsEnabled ? 'Puedes elegir más de uno.' : 'Activa los recordatorios para elegir cuándo.'}
     >
       <div className="flex flex-wrap gap-2">
         {MOMENTS.map((moment) => (
@@ -168,11 +169,7 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({
                   role="radio"
                   aria-checked={selected}
                   onClick={() => onUpdate({ reminderLeadMinutes: minutes as ReminderLeadMinutes })}
-                  className={`h-8 rounded-lg border px-3 text-sm font-medium transition-colors ${
-                    selected
-                      ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
-                      : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-on-surface)]/[0.06]'
-                  }`}
+                  className={filterChipClass(selected)}
                 >
                   {minutes === 60 ? '1 h' : `${minutes} min`}
                 </button>
@@ -189,17 +186,23 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({
       icon={<Sunrise className="h-4 w-4" />}
     >
       <div className="flex items-center justify-between gap-3">
-        <div className={`flex items-center gap-2 text-xs font-semibold ${settings.dailySummaryEnabled ? 'text-[var(--color-md-on-surface)]' : 'text-[var(--color-md-on-surface-variant)]'}`}>
-          <span aria-hidden="true">Hora del aviso</span>
-          <TimePickerField
-            id="daily-summary-time"
-            value={settings.dailySummaryTime || '07:00'}
-            disabled={!settings.notificationsEnabled || !settings.dailySummaryEnabled}
-            onChange={(time) => time && onUpdate({ dailySummaryTime: time })}
-            ariaLabel="Hora del resumen del día"
-            dialogTitle="Hora del resumen del día"
-            className="w-36"
-          />
+        {/* La hora solo aparece con el resumen encendido (antes se veía deshabilitada) */}
+        <div className="flex min-h-10 items-center gap-2 text-xs font-semibold text-[var(--color-md-on-surface)]">
+          {settings.notificationsEnabled && settings.dailySummaryEnabled ? (
+            <>
+              <span aria-hidden="true">Hora del aviso</span>
+              <TimePickerField
+                id="daily-summary-time"
+                value={settings.dailySummaryTime || '07:00'}
+                onChange={(time) => time && onUpdate({ dailySummaryTime: time })}
+                ariaLabel="Hora del resumen del día"
+                dialogTitle="Hora del resumen del día"
+                className="w-36"
+              />
+            </>
+          ) : (
+            <span className="font-medium text-[var(--color-md-on-surface-variant)]">Apagado</span>
+          )}
         </div>
         <M3Switch
           checked={Boolean(settings.dailySummaryEnabled)}

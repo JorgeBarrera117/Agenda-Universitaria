@@ -23,7 +23,8 @@ del autor.
 | 3 | `borrador/rediseno-3-biblioteca` | Biblioteca (Apuntes y Archivos) | Hecha, probada en escritorio (perfil temporal) |
 | 4 | `borrador/rediseno-4-estudio` | Estudio | Hecha, probada en escritorio (perfil temporal) |
 | 5 | `borrador/rediseno-5-sala-local` | Sala Local (recepción y sala abierta) | Hecha, probada en escritorio (perfil temporal) |
-| 6 y siguientes | — | Ajustes, modales y menús | Pendientes |
+| 6 | `borrador/rediseno-6-ajustes` | Ajustes (menú, Apariencia, Semestre, Notificaciones y Datos) | Hecha, probada en escritorio (perfil temporal) |
+| 7 y siguientes | — | Modales y menús | Pendientes |
 
 ---
 
@@ -159,7 +160,34 @@ colores del tema (no es un apartado con color propio).
   («Entrada cerrada · sala de espera · chats privados…»).
 - **Estado vacío con salida:** «Todavía no hay nada en la sala» era texto suelto sobre el papel tapiz y pedía
   buscar «el clip». Ahora es una tarjeta con el botón «Compartir algo» (si puedes publicar).
-- Componente nuevo `RoomDisclosure` (fila plegable con resumen, `aria-expanded`/`aria-controls`).
+- Componente nuevo de fila plegable con resumen (`aria-expanded`/`aria-controls`); en la entrega 6 pasa a
+  `src/shared/components/Disclosure.tsx` para usarlo también en Ajustes.
+
+### 14. Ajustes (entrega 6)
+Conserva su cápsula `PageHeader` y los colores del tema, como Sala Local.
+- **Región común y reconocer en vez de recordar:** los grupos del menú se nombran por lo que se quiere hacer
+  («Tu semestre», «Personalizar», «Datos y seguridad», «La agenda»). Antes «Apariencia» estaba en
+  «Preferencias de estudio» y «Fotografías» junto a «Notificaciones». Lo más usado va primero en cada grupo.
+- **Carga cognitiva:** los resúmenes de las filas caben en una línea en el teléfono y dicen el estado
+  («Semestre 2026-I», «Claro · Clásico Pastel»); sin jerga («respaldo JSON» pasa a «Respaldo y pasar a otro
+  dispositivo»). La línea bajo «Ajustes» dice algo útil: «Todo se guarda en este dispositivo».
+- **Atención:** un permiso sin activar se marca con un punto rojo y borde (`valueTone="attention"` de
+  `SettingsRow`), el mismo aviso de «pendiente» que las insignias de la barra; antes era texto gris.
+- **Selección tonal:** los selectores de Apariencia (Claro | Oscuro | Auto), Semestre (vista y días) y
+  Fotografías pasan al tono `tonal`: el único relleno de la página es la acción («Guardar»).
+- **Posición serial:** en «Semestre y horario», «Cerrar el semestre» (algo de una vez por semestre, antes
+  «Transición de ciclo académico» en medio) pasa al final, delineado. En «Datos y copias», primero el estado
+  de las copias, después guardar y restaurar, y al final pasar los datos al teléfono.
+- **Divulgación progresiva y Pareto en Datos:** quedan «Guardar en Descargas» y «Compartir respaldo»; «Guardar
+  como…» y «Copiar el texto» van en «Más formas de guardar», y «Restaurar pegando texto» en «Más formas de
+  restaurar». Sin la cabecera «Almacenamiento y respaldos», que repetía el título; el pie dice «Tus datos viven
+  solo en este dispositivo · 0,08 MB usados» (antes «0.08 MB / 53940 MB»).
+- **Similitud y Fitts en Notificaciones:** los chips de «Cuándo y cómo avisarte» y «¿Cuánto antes?» usan la
+  píldora común de 40 px (antes 32 px con esquinas distintas). La hora del resumen del día solo aparece con el
+  resumen encendido. «Conceder» y «Probar aviso» pasan a 40 px.
+- **Apariencia:** «Papel Tapiz Adaptativo» pasa a «Papel tapiz», «Escala del Patrón» a «Tamaño del dibujo» y
+  «Desenfoque Suave (Blur)» a «Desenfoque». «Por defecto» (enlace de 11 px) pasa a «Restablecer» de 40 px, y
+  «Cambiar» la foto deja de ser un botón relleno diminuto.
 
 ## Alternativas descartadas
 - **Todo en el color del apartado, también la selección:** dos rellenos del mismo color en la cabecera; la
@@ -169,6 +197,8 @@ colores del tema (no es un apartado con color propio).
 - **Mantener las tarjetas de cifras de Materias con otro diseño:** repetían datos y empujaban el catálogo.
 - **Dar a Sala Local un color de apartado y usar `SectionHeader`:** es una pantalla superpuesta, como Ajustes;
   su cabecera debe parecerse a la de Ajustes (volver), no a la de las pestañas.
+- **Quitar «Sala Local con compañeros» de Datos y copias:** no es una copia, pero ayuda a descubrir la sala;
+  se deja al final, en «Pasar datos con el teléfono».
 
 ## Pruebas
 - `npx tsc -b --noEmit`, `npm run lint` (16 avisos, la línea base) y `npm run build`.

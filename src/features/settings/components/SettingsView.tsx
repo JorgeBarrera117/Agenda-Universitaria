@@ -369,10 +369,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const themeLabel =
     settings.theme === 'dark' ? 'Oscuro' : settings.theme === 'light' ? 'Claro' : 'Automático';
 
-  // Etiqueta legible de horario
-  const scheduleViewLabel =
-    settings.defaultScheduleView === 'auto' ? 'Vista automática' : settings.defaultScheduleView === 'weekly' ? 'Semana' : 'Por día';
-
   // El estado del bloqueo vive aparte de los ajustes: se relee al volver al menú principal
   const lockActive = activeSubView === null && isLockEnabled();
 
@@ -393,7 +389,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <PageHeader
               titleAs="h1"
               title="Ajustes"
-              subtitle="Preferencias globales de la aplicación"
+              subtitle="Todo se guarda en este dispositivo"
               onBack={onBack}
               backLabel="Volver"
             />
@@ -405,7 +401,33 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               onEdit={() => setActiveSubView('profile')}
             />
 
-            <SettingsGroup title="Preferencias de estudio">
+            {/* Grupos por lo que el estudiante quiere hacer (región común); lo más usado arriba en cada
+                uno (Pareto) y el resumen de cada fila dice su estado actual (reconocer, no recordar) */}
+            <SettingsGroup title="Tu semestre">
+              <SettingsRow
+                icon={<Calendar className="h-4 w-4" />}
+                title="Semestre y horario"
+                subtitle={settings.semesterName || 'Ponle nombre a tu periodo'}
+                value={visibleDaysLabel}
+                onClick={() => setActiveSubView('schedule')}
+              />
+              <SettingsRow
+                icon={<BellRing className="h-4 w-4" />}
+                title="Notificaciones y avisos"
+                subtitle="Recordatorios de tus clases"
+                value={settings.notificationsEnabled ? 'Activas' : 'Desactivadas'}
+                valueTone={settings.notificationsEnabled ? 'active' : 'neutral'}
+                onClick={() => setActiveSubView('notifications')}
+              />
+              <SettingsRow
+                icon={<GraduationCap className="h-4 w-4" />}
+                title="Campus virtual"
+                subtitle="Tareas y exámenes de Moodle"
+                onClick={() => setActiveSubView('campus')}
+              />
+            </SettingsGroup>
+
+            <SettingsGroup title="Personalizar">
               <SettingsRow
                 icon={settings.theme === 'dark' ? <Moon className="h-4 w-4" /> : settings.theme === 'light' ? <Sun className="h-4 w-4" /> : <Monitor className="h-4 w-4" />}
                 title="Apariencia y tema"
@@ -413,76 +435,49 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onClick={() => setActiveSubView('appearance')}
               />
               <SettingsRow
-                icon={<Calendar className="h-4 w-4" />}
-                title="Semestre y horario"
-                subtitle={`${settings.semesterName || 'Configurar periodo'} · ${scheduleViewLabel}`}
-                value={visibleDaysLabel}
-                onClick={() => setActiveSubView('schedule')}
-              />
-              <SettingsRow
-                icon={<GraduationCap className="h-4 w-4" />}
-                title="Campus virtual"
-                subtitle="Trae las tareas y exámenes de Moodle a tu agenda"
-                onClick={() => setActiveSubView('campus')}
-              />
-            </SettingsGroup>
-
-            <SettingsGroup title="Notificaciones y medios">
-              <SettingsRow
-                icon={<BellRing className="h-4 w-4" />}
-                title="Notificaciones y avisos"
-                subtitle="Recordatorios antes de cada clase"
-                value={settings.notificationsEnabled ? 'Activas' : 'Desactivadas'}
-                valueTone={settings.notificationsEnabled ? 'active' : 'neutral'}
-                onClick={() => setActiveSubView('notifications')}
+                icon={<Clock className="h-4 w-4" />}
+                title="General"
+                subtitle={window.electronAPI?.getLaunchAtLogin ? 'Texto, hora e inicio con Windows' : 'Tamaño del texto y formato de hora'}
+                value={settings.timeFormat === '12h' ? '12 h' : '24 h'}
+                onClick={() => setActiveSubView('general')}
               />
               <SettingsRow
                 icon={<Camera className="h-4 w-4" />}
                 title="Fotografías y pizarras"
-                subtitle="Compresión y nitidez de las capturas"
+                subtitle="Calidad de las capturas"
                 value={settings.imageQuality === 'balanced' ? '720p' : '1080p'}
                 onClick={() => setActiveSubView('media')}
               />
             </SettingsGroup>
 
-            <SettingsGroup title="Sistema">
+            <SettingsGroup title="Datos y seguridad">
               <SettingsRow
-                icon={<Clock className="h-4 w-4" />}
-                title="General"
-                subtitle={
-                  window.electronAPI?.getLaunchAtLogin
-                    ? 'Tamaño del texto, formato de hora e inicio con Windows'
-                    : 'Tamaño del texto y formato de hora'
-                }
-                value={settings.timeFormat === '12h' ? '12 h' : '24 h'}
-                onClick={() => setActiveSubView('general')}
-              />
-              <SettingsRow
-                icon={<ShieldCheck className="h-4 w-4" />}
-                title="Permisos"
-                subtitle="Notificaciones, micrófono, cámara y más"
-                value={!permissions.loaded ? '…' : permissions.pendingCount === 0 ? 'Todo activado' : `${permissions.pendingCount} sin activar`}
-                valueTone={permissions.loaded && permissions.pendingCount === 0 ? 'active' : 'neutral'}
-                onClick={() => setActiveSubView('permissions')}
+                icon={<Database className="h-4 w-4" />}
+                title="Datos y copias de seguridad"
+                subtitle="Respaldo y pasar a otro dispositivo"
+                value={typeof storageEstimate.usedMB === 'number' ? `${storageEstimate.usedMB.toFixed(1)} MB` : 'Local'}
+                onClick={() => setActiveSubView('backup')}
               />
               <SettingsRow
                 icon={<LockKeyhole className="h-4 w-4" />}
                 title="Bloqueo de la app"
-                subtitle="PIN o huella al abrir la agenda"
+                subtitle="PIN o huella al abrir"
                 value={lockActive ? 'Activo' : 'Apagado'}
                 valueTone={lockActive ? 'active' : 'neutral'}
                 onClick={() => setActiveSubView('security')}
               />
+              {/* Un permiso sin activar pide atención: se marca, no se deja como texto gris */}
+              <SettingsRow
+                icon={<ShieldCheck className="h-4 w-4" />}
+                title="Permisos"
+                subtitle="Cámara, micrófono y avisos"
+                value={!permissions.loaded ? '…' : permissions.pendingCount === 0 ? 'Todo activado' : `${permissions.pendingCount} sin activar`}
+                valueTone={!permissions.loaded ? 'neutral' : permissions.pendingCount === 0 ? 'active' : 'attention'}
+                onClick={() => setActiveSubView('permissions')}
+              />
             </SettingsGroup>
 
-            <SettingsGroup title="Datos y app">
-              <SettingsRow
-                icon={<Database className="h-4 w-4" />}
-                title="Datos y copias de seguridad"
-                subtitle="Exportar e importar el respaldo JSON"
-                value={typeof storageEstimate.usedMB === 'number' ? `${storageEstimate.usedMB.toFixed(1)} MB` : 'Local'}
-                onClick={() => setActiveSubView('backup')}
-              />
+            <SettingsGroup title="La agenda">
               {/* Las actualizaciones viven dentro de "Acerca de": si hay una versión nueva (p. ej.
                   porque se pospuso el aviso), la fila lo indica con la insignia */}
               <SettingsRow
@@ -491,7 +486,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 subtitle={
                   updateResult?.status === 'available'
                     ? `Nueva versión ${updateResult.info.latestVersion} disponible`
-                    : 'Versión, actualizaciones y créditos'
+                    : 'Novedades y actualizaciones'
                 }
                 value={updateResult?.status === 'available' ? 'Nueva' : `v${APP_INFO.version}`}
                 valueTone={updateResult?.status === 'available' ? 'active' : 'neutral'}
@@ -555,10 +550,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <div className="p-3.5 sm:p-5 space-y-3">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="flex items-center gap-2">
-                      <Sparkles className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />
-                      <span className="text-xs font-bold text-[var(--color-md-on-surface)]">
-                        Papel Tapiz Adaptativo
-                      </span>
+                      <Sparkles className="w-3.5 h-3.5 text-[var(--color-md-primary)]" aria-hidden="true" />
+                      <span className="text-sm font-bold text-[var(--color-md-on-surface)]">Papel tapiz</span>
                     </div>
                     <button
                       type="button"
@@ -573,10 +566,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         });
                         onShowToast('Papel tapiz restablecido a valores por defecto');
                       }}
-                      className="inline-flex items-center gap-1 text-11px font-bold text-[var(--color-md-primary)] hover:underline cursor-pointer"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/10"
                     >
-                      <RotateCcw className="w-3 h-3" />
-                      <span>Por defecto</span>
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Restablecer</span>
                     </button>
                   </div>
 
@@ -628,7 +621,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         <button
                           type="button"
                           onClick={() => wallpaperInputRef.current?.click()}
-                          className="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] shadow-2xs active:scale-95 transition-all cursor-pointer"
+                          className="inline-flex h-10 items-center rounded-full bg-[var(--color-md-secondary-container)] px-4 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-all active:scale-95"
                         >
                           Cambiar
                         </button>
@@ -636,7 +629,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                           <button
                             type="button"
                             onClick={handleRemoveCustomWallpaper}
-                            className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-all duration-150 ease-out hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] active:scale-95"
+                            className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-all duration-150 ease-out hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] active:scale-95"
                             aria-label="Eliminar foto personalizada"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -735,14 +728,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       {/* 2. Control de Tamaño / Escala */}
                       <div className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-semibold text-[var(--color-md-on-surface-variant)] text-11px">
-                            Escala del Patrón
-                          </span>
+                          <label htmlFor="wallpaper-scale" className="font-semibold text-[var(--color-md-on-surface-variant)] text-xs">
+                            Tamaño del dibujo
+                          </label>
                           <span className="font-mono font-extrabold text-[var(--color-md-primary)] text-xs">
                             {settings.wallpaperScale ?? 100}%
                           </span>
                         </div>
                         <input
+                          id="wallpaper-scale"
                           type="range"
                           min={50}
                           max={200}
@@ -761,14 +755,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       {/* 3. Control de Desenfoque (Blur) */}
                       <div className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-semibold text-[var(--color-md-on-surface-variant)] text-11px">
-                            Desenfoque Suave (Blur)
-                          </span>
+                          <label htmlFor="wallpaper-blur" className="font-semibold text-[var(--color-md-on-surface-variant)] text-xs">
+                            Desenfoque
+                          </label>
                           <span className="font-mono font-extrabold text-[var(--color-md-primary)] text-xs">
                             {settings.wallpaperBlur ?? 0} px
                           </span>
                         </div>
                         <input
+                          id="wallpaper-blur"
                           type="range"
                           min={0}
                           max={16}
@@ -891,7 +886,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 </SettingsGroup>
 
                 <p className="px-1 text-11px text-[var(--color-md-on-surface-variant)] leading-snug">
-                  Todo se guarda en este dispositivo y se aplica al instante.
+                  Los cambios se aplican al instante.
                 </p>
               </div>
             )}
@@ -951,7 +946,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
             {activeSubView === 'security' && <SecuritySettings onShowToast={onShowToast} />}
 
-            {activeSubView === 'backup' && <DeviceTransferCard onShowToast={onShowToast} />}
+            {/* Datos: primero el estado de tus copias (posición serial), después guardar y restaurar,
+                y al final pasar los datos a otro dispositivo */}
             {activeSubView === 'backup' && <BackupScheduleSettings />}
             {activeSubView === 'backup' && (
               <BackupSection
@@ -960,6 +956,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 refreshStorageEstimate={refreshStorageEstimate}
               />
             )}
+            {activeSubView === 'backup' && <DeviceTransferCard onShowToast={onShowToast} />}
 
             {/* ---------------- SUB-VISTA 6: ACERCA DE LA AGENDA (con actualizaciones) ---------------- */}
             {activeSubView === 'about' && (

@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  HardDrive,
   Download,
   Upload,
   Share2,
@@ -31,6 +30,7 @@ import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/atoms';
 import { formInputClass } from '../../../shared/components/form';
 import { useAppSettings } from '../hooks/useAppSettings';
+import { Disclosure } from '../../../shared/components/Disclosure';
 import type { BackupScope } from '../types';
 
 const SCOPE_OPTIONS: { id: BackupScope; title: string; description: string; icon: React.ReactNode }[] = [
@@ -70,6 +70,9 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
   const [isPasteModalOpen, setIsPasteModalOpen] = useState(false);
   const [pastedJson, setPastedJson] = useState('');
   const [pasteError, setPasteError] = useState<string | null>(null);
+  // Divulgación progresiva: las formas menos usadas de guardar y restaurar van plegadas
+  const [moreSaveOpen, setMoreSaveOpen] = useState(false);
+  const [moreRestoreOpen, setMoreRestoreOpen] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -227,20 +230,8 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
         compact ? 'text-xs' : ''
       }`}
     >
-      <header className="flex items-center gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-secondary-container)] text-[var(--color-md-primary)]">
-          <HardDrive className="h-4 w-4" aria-hidden="true" />
-        </span>
-        <div className="min-w-0">
-          <h3 className="truncate text-sm font-bold">Almacenamiento y respaldos</h3>
-          <p className="text-xs text-[var(--color-md-on-surface-variant)]">
-            Tus datos viven solo en este dispositivo. Expórtalos o restáuralos sin intermediarios.
-          </p>
-        </div>
-      </header>
-
-      <section className="space-y-2 border-t border-[var(--color-md-outline-variant)] pt-4" aria-label="Exportar respaldo">
-        <h4 className="text-sm font-bold">Exportar respaldo</h4>
+      <section className="space-y-2" aria-label="Guardar una copia">
+        <h4 className="text-sm font-bold">Guardar una copia</h4>
         <div role="radiogroup" aria-label="Qué guarda la copia" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {SCOPE_OPTIONS.map((option) => {
             const selected = scope === option.id;
@@ -293,29 +284,38 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
             onClick={handleShare}
             disabled={isExporting}
           />
-          <ActionTile
-            icon={<Download className="h-4 w-4" />}
-            title="Guardar como…"
-            subtitle="Elegir carpeta de destino"
-            onClick={handleSaveWithPicker}
-            disabled={isExporting}
-          />
-          <ActionTile
-            icon={copiedRecently ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            title={copiedRecently ? '¡Copiado!' : 'Copiar texto JSON'}
-            subtitle="Para pegarlo en tus notas"
-            onClick={handleCopyClipboard}
-            disabled={isExporting}
-          />
         </div>
+        <Disclosure
+          title="Más formas de guardar"
+          summary="Elegir la carpeta o copiar el texto"
+          icon={<Download />}
+          open={moreSaveOpen}
+          onToggle={() => setMoreSaveOpen((value) => !value)}
+        >
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <ActionTile
+              icon={<Download className="h-4 w-4" />}
+              title="Guardar como…"
+              subtitle="Elegir carpeta de destino"
+              onClick={handleSaveWithPicker}
+              disabled={isExporting}
+            />
+            <ActionTile
+              icon={copiedRecently ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              title={copiedRecently ? '¡Copiado!' : 'Copiar el texto de la copia'}
+              subtitle="Para pegarlo en tus notas"
+              onClick={handleCopyClipboard}
+              disabled={isExporting}
+            />
+          </div>
+        </Disclosure>
       </section>
 
       <section className="space-y-2 border-t border-[var(--color-md-outline-variant)] pt-4" aria-label="Restaurar respaldo">
         <div>
           <h4 className="text-sm font-bold">Restaurar copia de seguridad</h4>
           <p className="text-xs text-[var(--color-md-on-surface-variant)]">
-            Reemplaza las materias, docentes, horarios y apuntes actuales por los del respaldo. Si es una copia completa,
-            también vuelven tu perfil, tu foto, los colores y el papel tapiz.
+            Reemplaza tus datos actuales por los de la copia. Una copia completa también trae tu perfil, tu foto y tus colores.
           </p>
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -326,24 +326,34 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
             onClick={handleRestoreFromFile}
             disabled={isImporting}
           />
-          <ActionTile
-            icon={<ClipboardPaste className="h-4 w-4" />}
-            title="Restaurar pegando texto"
-            subtitle="Pega el JSON directamente"
-            onClick={() => setIsPasteModalOpen(true)}
-            disabled={isImporting}
-          />
         </div>
+        <Disclosure
+          title="Más formas de restaurar"
+          summary="Pegar el texto de una copia"
+          icon={<ClipboardPaste />}
+          open={moreRestoreOpen}
+          onToggle={() => setMoreRestoreOpen((value) => !value)}
+        >
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <ActionTile
+              icon={<ClipboardPaste className="h-4 w-4" />}
+              title="Restaurar pegando texto"
+              subtitle="Pega el texto de la copia"
+              onClick={() => setIsPasteModalOpen(true)}
+              disabled={isImporting}
+            />
+          </div>
+        </Disclosure>
         <input ref={fileInputRef} type="file" accept=".json" onChange={handleImportFile} className="hidden" />
       </section>
 
       <footer className="flex items-center justify-between gap-2 border-t border-[var(--color-md-outline-variant)] pt-3 text-xs text-[var(--color-md-on-surface-variant)]">
         <span className="flex items-center gap-1.5 font-medium">
           <ShieldCheck className="h-4 w-4 text-[var(--color-md-primary)]" aria-hidden="true" />
-          Memoria local utilizada
+          Tus datos viven solo en este dispositivo
         </span>
-        <span className="font-mono font-bold text-[var(--color-md-on-surface)]">
-          {storageEstimate.usedMB} MB / {storageEstimate.quotaMB} MB
+        <span className="shrink-0 whitespace-nowrap font-bold text-[var(--color-md-on-surface)]">
+          {storageEstimate.usedMB} MB usados
         </span>
       </footer>
 

@@ -34,6 +34,7 @@ export const MediaSettings: React.FC<MediaSettingsProps> = ({ imageQuality, onIm
         icon={<Camera className="h-4 w-4" aria-hidden="true" />}
       >
         <SegmentedControl
+          tone="tonal"
           value={imageQuality}
           onChange={onImageQualityChange}
           options={QUALITY_OPTIONS}

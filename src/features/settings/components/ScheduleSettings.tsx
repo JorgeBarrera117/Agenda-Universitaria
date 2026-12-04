@@ -74,7 +74,7 @@ export const ScheduleSettings: React.FC<ScheduleSettingsProps> = ({
           <button
             type="submit"
             disabled={!hasChanges}
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-[var(--color-md-primary)] px-4 text-xs font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-hover)] active:scale-95 disabled:pointer-events-none disabled:opacity-50"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-md-primary)] px-4 text-xs font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-hover)] active:scale-95 disabled:pointer-events-none disabled:opacity-50"
           >
             <Save className="h-4 w-4" aria-hidden="true" />
             Guardar
@@ -82,16 +82,35 @@ export const ScheduleSettings: React.FC<ScheduleSettingsProps> = ({
         </form>
       </SettingsBlock>
 
+      <SettingsBlock title="Vista predeterminada" description="Cómo se abre el horario. Automática: Día en el celular y Semana en la PC.">
+        <SegmentedControl
+          value={settings.defaultScheduleView}
+          onChange={onViewModeChange}
+          options={VIEW_OPTIONS}
+          tone="tonal"
+          ariaLabel="Vista predeterminada del horario"
+        />
+      </SettingsBlock>
+
+      <SettingsBlock title="Días visibles" description="Los días con clases se muestran siempre, aunque queden fuera del rango.">
+        <SegmentedControl
+          value={settings.visibleDays}
+          onChange={onVisibleDaysChange}
+          options={DAY_RANGE_OPTIONS}
+          tone="tonal"
+          ariaLabel="Días visibles en el horario"
+        />
+      </SettingsBlock>
       {/* Cierre del semestre: abre el asistente (respaldo → nuevo nombre → opciones) */}
       <SettingsBlock
-        title="Transición de ciclo académico"
+        title="Cerrar el semestre"
         description="¿Terminaste el semestre? Archiva las materias cursadas, conserva todos tus apuntes y prepara tu horario para el nuevo período."
         icon={<GraduationCap className="h-4 w-4" aria-hidden="true" />}
       >
         <button
           type="button"
           onClick={() => setIsWizardOpen(true)}
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] px-4 text-sm font-bold text-[var(--color-md-on-primary-container)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--color-md-secondary-container)] active:scale-[0.98]"
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-bold text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary)]/[0.08] active:scale-[0.98]"
         >
           <GraduationCap className="h-4 w-4" aria-hidden="true" />
           Finalizar semestre actual
@@ -109,24 +128,6 @@ export const ScheduleSettings: React.FC<ScheduleSettingsProps> = ({
           }}
         />
       )}
-
-      <SettingsBlock title="Vista predeterminada" description="Cómo se abre el horario. Automática: Día en el celular y Semana en la PC.">
-        <SegmentedControl
-          value={settings.defaultScheduleView}
-          onChange={onViewModeChange}
-          options={VIEW_OPTIONS}
-          ariaLabel="Vista predeterminada del horario"
-        />
-      </SettingsBlock>
-
-      <SettingsBlock title="Días visibles" description="Los días con clases se muestran siempre, aunque queden fuera del rango.">
-        <SegmentedControl
-          value={settings.visibleDays}
-          onChange={onVisibleDaysChange}
-          options={DAY_RANGE_OPTIONS}
-          ariaLabel="Días visibles en el horario"
-        />
-      </SettingsBlock>
     </SettingsCard>
   );
 };

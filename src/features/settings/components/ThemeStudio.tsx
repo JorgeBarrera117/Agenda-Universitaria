@@ -96,7 +96,7 @@ export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
     <div className="space-y-4">
       <section className="space-y-2" aria-label="Modo de luminosidad">
         <SectionHeader icon={<Sun className="h-3.5 w-3.5" aria-hidden="true" />} title="Modo de luminosidad" />
-        <SegmentedControl value={settings.theme} onChange={onThemeChange} options={THEME_OPTIONS} ariaLabel="Modo de luminosidad" />
+        <SegmentedControl tone="tonal" value={settings.theme} onChange={onThemeChange} options={THEME_OPTIONS} ariaLabel="Modo de luminosidad" />
       </section>
 
       <section className="space-y-2.5 border-t border-[var(--color-md-outline-variant)] pt-3" aria-label="Paleta de color">

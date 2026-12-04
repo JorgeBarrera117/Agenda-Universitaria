@@ -19,7 +19,7 @@ import { NearbyPermissionDialog } from './NearbyPermissionDialog';
 import { NearbyRoomsCard } from './NearbyRoomsCard';
 import { LanRoomsCard } from './LanRoomsCard';
 import { SavedCompanionsRow } from './SavedCompanionsRow';
-import { RoomDisclosure } from './RoomDisclosure';
+import { Disclosure } from '../../../shared/components/Disclosure';
 
 const QrScanner = lazy(() => import('../../transfer/components/QrScanner').then((m) => ({ default: m.QrScanner })));
 const TransferLauncher = lazy(() => import('../../transfer/components/TransferLauncher').then((m) => ({ default: m.TransferLauncher })));
@@ -333,7 +333,7 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
               </label>
               <input id="room-name" value={roomName} onChange={(e) => setRoomName(e.target.value.slice(0, 60))} className={`${ROOM_INPUT} mt-1 py-2.5`} />
             </div>
-            <RoomDisclosure
+            <Disclosure
               title="Opciones de la sala"
               summary={optionsSummary}
               icon={<SlidersHorizontal />}
@@ -364,7 +364,7 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
                   <ToggleRow title="También por cercanía" description="Bluetooth, para teléfonos Android sin tu wifi" checked={nearbyHost} onChange={setNearbyHost} />
                 )}
               </div>
-            </RoomDisclosure>
+            </Disclosure>
             <button type="button" className={`${ROOM_FILLED_BUTTON} w-full`} disabled={disabled} onClick={() => void create()}>
               {busy === 'host' ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <DoorOpen aria-hidden="true" />}
               {busy === 'host' ? 'Abriendo la sala…' : 'Abrir sala'}
