@@ -18,7 +18,14 @@ export const SectionTabPieces: React.FC<SectionTabs> = ({ value, onChange, optio
     event.preventDefault();
     const nextIndex = (index + step + options.length) % options.length;
     onChange(options[nextIndex].value);
-    buttonsRef.current[nextIndex]?.focus();
+    // Cada sección dibuja su propia cabecera: al cambiar, esta se oculta y aparece la de la otra.
+    // El foco pasa a la pieza activa de la cabecera que queda a la vista.
+    window.requestAnimationFrame(() => {
+      const visible = [...document.querySelectorAll<HTMLElement>('[data-section-tab-piece][aria-checked="true"]')].find((el) =>
+        el.checkVisibility()
+      );
+      (visible ?? buttonsRef.current[nextIndex])?.focus();
+    });
   };
 
   return (
@@ -33,6 +40,7 @@ export const SectionTabPieces: React.FC<SectionTabs> = ({ value, onChange, optio
             }}
             type="button"
             role="radio"
+            data-section-tab-piece=""
             aria-checked={isSelected}
             tabIndex={isSelected ? 0 : -1}
             onClick={() => onChange(option.value)}

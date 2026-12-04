@@ -349,7 +349,7 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     («Examen · Mañana · 10:00»), y «Vencida» es una píldora con su punto, en el rojo de error.
     Con los demás acabados el texto sigue como antes («Tarea · mié 2 dic»).
 
-35. **Pestañas de carpeta en Materias y Biblioteca** (fase 31, idea del dueño; solo con Suave,
+35. **Pestañas de carpeta en Materias y Biblioteca** (reemplazada por la 36; fase 31, idea del dueño; solo con Suave,
     tableta y PC). Las referencias fueron pestañas de carpeta y formas que encajan entre sí.
     - El selector Materias | Docentes y Apuntes | Archivos deja el control segmentado centrado
       y pasa a pestañas de carpeta (`FolderTabs`). La activa sale de la cabecera de la sección:
@@ -364,6 +364,26 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       pestaña no lleva esa clase: su sombra caería sobre la cabecera.
     - Mantiene el grupo de radio accesible y el cambio con las flechas del teclado. En el teléfono
       siguen los botones flotantes, y con los demás acabados, el control segmentado.
+
+36. **Cabecera con piezas encajadas en Materias y Biblioteca** (fase 32, idea del dueño a partir de
+    una referencia de formas que encajan; solo con Suave, en tableta y PC). Reemplaza las pestañas
+    de carpeta de la decisión 35.
+    - La cabecera y el selector son una sola pieza de papel (`--folder-fill`). Arriba a la derecha
+      sube con el título; arriba a la izquierda deja un hueco donde encajan las dos secciones como
+      piezas sueltas (`SectionTabPieces`); abajo sigue a todo el ancho con la ayuda y las acciones.
+    - Donde la parte alta se une al cuerpo hay una esquina curva hacia dentro de 24 px (degradado
+      radial). Las piezas quedan a 8 px de la cabecera y sus esquinas miden 16 px (24 − 8), así su
+      borde sigue la curva con un margen parejo.
+    - La pieza activa es del papel de la cabecera, con el punto del color de su área; la otra va
+      teñida con su color al 20 % (texto a 7.3:1 en oscuro).
+    - La sombra es un filtro `drop-shadow` (`--notched-shadow`) para que siga la silueta, hueco y
+      esquina incluidos; `box-shadow` solo dibujaría rectángulos.
+    - Cada vista dibuja su propia cabecera (`SectionHeader`); App les pasa las dos secciones por un
+      contexto (`SectionTabsContext`). La disposición se elige en JS (`useMediaQuery` + ajuste Suave)
+      porque cambia la estructura, no solo el estilo.
+    - Grupo de radio accesible con flechas. Como al cambiar se oculta una cabecera y aparece otra,
+      el foco pasa a la pieza activa de la que queda a la vista. En el teléfono siguen los botones
+      flotantes, y con los demás acabados, el control segmentado.
 
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
