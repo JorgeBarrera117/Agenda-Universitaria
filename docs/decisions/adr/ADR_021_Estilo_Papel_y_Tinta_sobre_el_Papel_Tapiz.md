@@ -164,6 +164,18 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     - De paso, la fecha en la ficha de un evento ya no se repite («Lunes 7 de diciembre · lun 7 dic»).
       Ahora dice cuánto falta o cuánto pasó: «Hoy», «Mañana», «Ayer», «en 3 días», «hace 5 días».
 
+16. **Archivos de la Biblioteca** (fase 12):
+    - En cada tarjeta, el formato va como chip con el punto de su color («● PDF», «● ENLACE») delante
+      del tamaño y la fecha. Es el mismo chip de estado con punto de la referencia.
+    - El pie pierde la línea divisoria. La materia va en píldora con su punto de color, como en Docentes,
+      en lugar del ícono diminuto.
+    - El estado vacío (sin ningún archivo) muestra los cuatro formatos que admite (PDF, Word, presentación
+      y enlace) como fichas de colores, para decir qué se puede guardar antes de leer. El recuadro es de
+      borde punteado y, con el acabado Suave, pasa a sombra sin borde.
+    - El botón «Vincular mi primer archivo» usa el color del área (`AREA_COLOR.documents`, el mismo del
+      botón flotante) en vez de dos azules fijos por tema. Con el filtro sin resultados se mantiene el
+      ícono de carpeta.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

@@ -481,16 +481,41 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
 
       {/* 3. Listado de Archivos en Rejilla M3 */}
       {filteredAndSortedDocs.length === 0 ? (
-        <div className="text-center py-12 px-4 rounded-2xl sm:rounded-3xl border border-[var(--color-md-outline-variant)] space-y-2.5 bg-[var(--md-card-surface)]/90 backdrop-blur-md shadow-2xs">
-          <div className="w-11 h-11 rounded-2xl bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] flex items-center justify-center mx-auto shadow-2xs">
-            <FolderOpen className="w-5 h-5 stroke-[1.8]" />
-          </div>
-          <h3 className="text-sm font-bold text-[var(--color-md-on-surface)]">
+        <div className="mb-28 space-y-2.5 rounded-[24px] border-2 border-dashed border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)]/90 px-4 py-10 text-center soft:border-transparent soft:shadow-[var(--md-elevation-soft)]">
+          {documents.length === 0 ? (
+            // Los formatos que admite, como fichas de colores: dicen qué se puede guardar antes de leer
+            <div className="mx-auto flex w-fit items-end justify-center gap-1.5" aria-hidden="true">
+              {(
+                [
+                  ['pdf', false, '-rotate-6'],
+                  ['docx', false, '-translate-y-1'],
+                  ['pptx', false, '-translate-y-1'],
+                  ['', true, 'rotate-6'],
+                ] as const
+              ).map(([ext, isLink, tilt]) => {
+                const v = getFormatVisuals(ext, isLink);
+                return (
+                  <span
+                    key={v.label}
+                    className={`flex h-10 w-10 items-center justify-center rounded-2xl shadow-2xs ${tilt}`}
+                    style={{ backgroundColor: v.bg }}
+                  >
+                    {v.icon}
+                  </span>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] shadow-2xs">
+              <FolderOpen className="h-5 w-5 stroke-[1.8]" aria-hidden="true" />
+            </div>
+          )}
+          <h3 className="pt-1 text-sm font-bold text-[var(--color-md-on-surface)]">
             {documents.length === 0
               ? 'Aún no has vinculado ningún archivo'
               : 'No se encontraron archivos con los filtros actuales'}
           </h3>
-          <p className="text-xs text-[var(--color-md-on-surface-variant)] max-w-md mx-auto leading-relaxed">
+          <p className="mx-auto max-w-md text-xs leading-relaxed text-[var(--color-md-on-surface-variant)]">
             {documents.length === 0
               ? 'Vincula diapositivas, archivos Word, guías PDF o enlaces web para organizarlos por materia.'
               : 'Prueba cambiando la materia seleccionada o borrando la búsqueda.'}
@@ -499,9 +524,10 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
             <button
               type="button"
               onClick={handleOpenAdd}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-extrabold bg-[#00639B] dark:bg-[#92CCFF] text-white dark:text-[#003353] hover:bg-[#005282] dark:hover:bg-[#72BAF5] transition-all cursor-pointer shadow-sm"
+              style={{ backgroundColor: AREA_COLOR.documents }}
+              className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold text-white shadow-2xs transition-[filter,transform] duration-150 hover:brightness-110 active:scale-95"
             >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <Plus className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
               <span>Vincular mi primer archivo</span>
             </button>
           )}
@@ -536,13 +562,23 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                       <span className="sr-only">{visuals.label}: </span>
                       {doc.name}
                     </h4>
-                    <p className="mt-0.5 truncate text-11px text-[var(--color-md-on-surface-variant)]">
-                      {[
-                        doc.isExternalLink ? 'Enlace' : doc.sizeBytes ? formatFileSize(doc.sizeBytes) : null,
-                        new Date(doc.createdAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }),
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
+                    {/* Ficha técnica: el formato como chip con punto (ADR 021) y, al lado, tamaño y fecha */}
+                    <p className="mt-1 flex min-w-0 items-center gap-1.5 text-11px text-[var(--color-md-on-surface-variant)]">
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-md-on-surface)]/[0.07] py-0.5 pl-1.5 pr-2 text-10px font-bold tracking-wide"
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: visuals.bg }} />
+                        {doc.isExternalLink ? 'ENLACE' : visuals.label}
+                      </span>
+                      <span className="min-w-0 truncate">
+                        {[
+                          !doc.isExternalLink && doc.sizeBytes ? formatFileSize(doc.sizeBytes) : null,
+                          new Date(doc.createdAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }),
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
                     </p>
                   </div>
 
@@ -598,25 +634,18 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                 </div>
 
                 {/* Parte Inferior: Materia asignada y Acción Primaria Descongestionada */}
-                <div className="flex items-center justify-between gap-1.5 pt-1.5 border-t border-[var(--color-md-outline-variant)]/50 text-11px">
-                  {/* Chip de Materia (Ahora con más del 70% de espacio disponible) */}
-                  <div className="flex items-center gap-1 min-w-0 flex-1">
+                {/* Sin línea divisoria (ADR 021): la materia va en píldora con su punto de color */}
+                <div className="flex items-center justify-between gap-1.5 pt-1 text-11px">
+                  <div className="flex min-w-0 flex-1 items-center">
                     {subj ? (
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <SubjectBadge
-                          icon={subj.icon}
-                          color={subj.color}
-                          size="sm"
-                          className="w-4 h-4 rounded-md shadow-2xs ring-1 ring-white/10 shrink-0"
-                        />
-                        <span className="font-bold text-[var(--color-md-on-surface-variant)] truncate text-11px">
+                      <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-[var(--color-md-on-surface)]/[0.07] py-1 pl-2 pr-2.5 font-bold text-[var(--color-md-on-surface-variant)]">
+                        <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: subj.color }} aria-hidden="true" />
+                        <span className="truncate" title={subj.name}>
                           {subj.name}
                         </span>
-                      </div>
-                    ) : (
-                      <span className="text-[var(--color-md-outline)] italic text-11px">
-                        Sin materia
                       </span>
+                    ) : (
+                      <span className="italic text-[var(--color-md-outline)]">Sin materia</span>
                     )}
                   </div>
 
