@@ -306,6 +306,15 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     primera pantalla ya lleva la seña de la app. Con los demás acabados no cambia: sin tarjeta, el
     dibujo quedaría detrás de las teclas.
 
+29. **Modo estudio en sesión** (fase 25, solo con Suave):
+    - «Tu ciclo»: las sesiones y pausas pasan a píldoras, como la semana de la tarjeta «Esta
+      semana» (fase 8).
+    - Reiniciar y Saltar pierden el contorno: el relleno tonal ya los separa.
+    - Los avisos «¡Hora de una pausa!» y «¡Pausa terminada!» toman la esquina de los bloques
+      (20 px).
+    - «Tu semana de estudio»: cada materia es un bloque sobre el velo, sin divisores.
+    - Los verdes fijos de las pausas se mantienen: marcan el descanso igual en cualquier paleta.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

@@ -223,7 +223,7 @@ export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
                 onClick={reset}
                 aria-label="Reiniciar"
                 title="Reiniciar"
-                className="flex h-14 w-14 items-center justify-center rounded-full border border-[var(--color-md-outline)]/60 bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] shadow-2xs transition-[transform,filter] duration-150 hover:brightness-95 active:scale-95"
+                className="flex h-14 w-14 items-center justify-center rounded-full border border-[var(--color-md-outline)]/60 soft:border-transparent bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] shadow-2xs transition-[transform,filter] duration-150 hover:brightness-95 active:scale-95"
               >
                 <RotateCcw className="h-6 w-6" aria-hidden="true" />
               </button>
@@ -241,14 +241,14 @@ export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
                 onClick={skip}
                 aria-label={isBreak ? 'Saltar el descanso' : 'Terminar esta sesión'}
                 title={isBreak ? 'Saltar el descanso' : 'Terminar esta sesión'}
-                className="flex h-14 w-14 items-center justify-center rounded-full border border-[var(--color-md-outline)]/60 bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] shadow-2xs transition-[transform,filter] duration-150 hover:brightness-95 active:scale-95"
+                className="flex h-14 w-14 items-center justify-center rounded-full border border-[var(--color-md-outline)]/60 soft:border-transparent bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] shadow-2xs transition-[transform,filter] duration-150 hover:brightness-95 active:scale-95"
               >
                 <SkipForward className="h-6 w-6" aria-hidden="true" />
               </button>
             </div>
             {/* Pausa: mensaje grande con lo que queda para volver */}
             {isBreak && (
-              <div className="flex w-full items-start gap-3 rounded-2xl bg-[#C8E6C9] px-3.5 py-2.5 text-[#1B5E20] dark:bg-[#1B5E20]/60 dark:text-[#C8E6C9]" role="status">
+              <div className="flex w-full items-start gap-3 rounded-2xl soft:rounded-[20px] bg-[#C8E6C9] px-3.5 py-2.5 text-[#1B5E20] dark:bg-[#1B5E20]/60 dark:text-[#C8E6C9]" role="status">
                 <Coffee className="mt-0.5 h-6 w-6 shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
                   <p className="text-base font-black">{isLongBreak ? '¡Descanso largo, te lo ganaste!' : '¡Hora de una pausa!'}</p>
@@ -266,7 +266,7 @@ export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
               </div>
             )}
             {waitingNext && (
-              <div className="flex w-full items-start gap-3 rounded-2xl bg-[var(--color-md-primary-container)] px-3.5 py-2.5 text-[var(--color-md-on-primary-container)]" role="status">
+              <div className="flex w-full items-start gap-3 rounded-2xl soft:rounded-[20px] bg-[var(--color-md-primary-container)] px-3.5 py-2.5 text-[var(--color-md-on-primary-container)]" role="status">
                 <Timer className="mt-0.5 h-6 w-6 shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
                   <p className="text-base font-black">¡Pausa terminada!</p>
@@ -284,7 +284,7 @@ export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
                 {cycleSteps.map((step) => (
                   <React.Fragment key={step.i}>
                     <li
-                      className={`flex h-9 flex-[5] items-center justify-center rounded-lg text-11px font-bold ${
+                      className={`flex h-9 flex-[5] items-center justify-center rounded-lg text-11px font-bold soft:rounded-full ${
                         step.sessionCurrent || step.sessionDone
                           ? ''
                           : 'bg-[var(--color-md-surface-container-high)] text-[var(--color-md-on-surface-variant)]'
@@ -295,7 +295,7 @@ export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
                       {config.focusMin}′
                     </li>
                     <li
-                      className={`flex h-9 items-center justify-center rounded-lg ${step.isLast ? 'flex-[3]' : 'flex-[2]'} ${
+                      className={`flex h-9 items-center justify-center rounded-lg soft:rounded-full ${step.isLast ? 'flex-[3]' : 'flex-[2]'} ${
                         step.breakCurrent
                           ? 'bg-[#2E7D32] text-white ring-2 ring-[var(--color-md-on-surface)]/40'
                           : step.breakDone
@@ -433,12 +433,15 @@ export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
             ))}
           </ol>
           {stats.bySubject.length > 0 && (
-            <ul className="divide-y divide-[var(--color-md-outline-variant)]/60">
+            <ul className="divide-y divide-[var(--color-md-outline-variant)]/60 soft:space-y-1.5 soft:divide-y-0">
               {stats.bySubject.map((row) => {
                 const rowSubject = subjects.find((s) => s.id === row.subjectId);
                 const share = stats.totalMinutes > 0 ? Math.round((row.minutes / stats.totalMinutes) * 100) : 0;
                 return (
-                  <li key={row.subjectId || 'none'} className="flex items-center gap-2.5 py-2.5 text-sm">
+                  <li
+                    key={row.subjectId || 'none'}
+                    className="flex items-center gap-2.5 py-2.5 text-sm soft:rounded-[20px] soft:bg-[var(--color-md-on-surface)]/[0.05] soft:px-3"
+                  >
                     {rowSubject ? (
                       <SubjectBadge icon={rowSubject.icon} color={rowSubject.color} size="sm" />
                     ) : (
