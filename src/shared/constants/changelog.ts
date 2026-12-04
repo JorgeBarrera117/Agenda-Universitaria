@@ -32,6 +32,18 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.17',
+    date: '2026-12-04',
+    title: 'Ortografía en Windows y actualizaciones más fáciles en Android',
+    changes: [
+      { kind: 'correccion', text: 'Windows: en los apuntes, el clic derecho sobre una palabra subrayada en rojo muestra cómo podría escribirse y «Agregar al diccionario».' },
+      { kind: 'mejora', text: 'Windows: los demás campos de texto también tienen menú del clic derecho, con sugerencias de ortografía, cortar, copiar y pegar.' },
+      { kind: 'mejora', text: 'Android: antes de actualizar, la agenda revisa que haya espacio en el teléfono y te dice cuánto liberar si falta.' },
+      { kind: 'mejora', text: 'Android: si el instalador no puede actualizar, la agenda te explica qué hacer y te ofrece descargarla desde GitHub.' },
+      { kind: 'mejora', text: 'Android: el archivo de la actualización se borra después de instalarla y deja libres unos 20 MB.' },
+    ],
+  },
+  {
     version: '1.7.11.16',
     date: '2026-12-03',
     title: 'Un diseño más claro en toda la agenda',

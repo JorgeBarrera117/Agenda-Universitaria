@@ -10,6 +10,18 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [1.7.11.17] - 2026-12-04
+
+**Ortografía en Windows y actualizaciones más fáciles en Android**
+
+- **Corrección:** Windows: en los apuntes, el clic derecho sobre una palabra subrayada en rojo muestra cómo podría escribirse y «Agregar al diccionario».
+- **Mejora:** Windows: los demás campos de texto también tienen menú del clic derecho, con sugerencias de ortografía, cortar, copiar y pegar.
+- **Mejora:** Android: antes de actualizar, la agenda revisa que haya espacio en el teléfono y te dice cuánto liberar si falta.
+- **Mejora:** Android: si el instalador no puede actualizar, la agenda te explica qué hacer y te ofrece descargarla desde GitHub.
+- **Mejora:** Android: el archivo de la actualización se borra después de instalarla y deja libres unos 20 MB.
+
+---
+
 ## [1.7.11.16] - 2026-12-03
 
 **Un diseño más claro en toda la agenda**
