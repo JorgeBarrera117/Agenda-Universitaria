@@ -573,6 +573,38 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       parte alta solo lleva el título y la cabecera ocupa menos. Desde tableta vuelve junto al título.
     - Sin «Suave» (Elevada, Cristal, Con borde) todo sigue como antes, con la cápsula flotante.
 
+51. **Rótulos de lista y filtro elegido que se ven sobre el papel tapiz** (pedido del dueño, rama `borrador/apariencia-compacta`).
+    - Con «Suave», los rótulos de lista («Hoy, viernes · 1 clase», «Directorio alfabético · 2 docentes»,
+      `LIST_HEADER_CLASS`) llevaban un velo del mismo color que el fondo y se perdían. Ahora son una pieza
+      de papel del ancho de su texto (`--folder-fill`), redonda y con la sombra de las tarjetas, como las
+      piezas de la cabecera.
+    - La píldora de filtro elegida (`filterChipClass`: «Todo» en Agenda, «Todas» en Archivos, «Todos» en
+      Apuntes) era tonal clara y se confundía con las blancas sin elegir. Con «Suave» va en tinta (relleno
+      del color principal), como ya lo hacían las de Ajustes; `settingsChipClass` queda igual a `filterChipClass`.
+
+52. **La barra inferior flotante tiene un color fijo por modo** (pedido del dueño).
+    - Con «Suave», la barra ya no toma el fondo de tarjeta de la paleta: usa `--soft-nav-fill`, blanco
+      (#FFFFFF) en claro y grafito (#232326) en oscuro (`index.css`). Se reconoce igual con cualquier
+      paleta; el contorno, la sombra y el degradado de la decisión 47 se conservan. La pestaña activa
+      sigue en tinta, del color de la paleta.
+
+53. **Color en un solo bloque compacto** (Ajustes → Apariencia y tema).
+    - «Modo de luminosidad» y «Paleta» se unen en el bloque «Color». En el teléfono las paletas van en
+      una fila deslizable (círculos de 44 px, degradado a la derecha que avisa que hay más) con «+» fijo al
+      inicio. La elegida se centra sola en la fila. Desde tableta se ven todas, en varias filas. Antes,
+      una cuadrícula de cinco filas ocupaba media pantalla del teléfono. Las flechas del teclado pasan
+      de una paleta a la siguiente.
+    - «Crea tu paleta»: los cuatro colores (Principal, Acento, Texto, Fondo) son mosaicos de dos en dos
+      en vez de cuatro filas; las opciones del fondo se abren debajo, a todo el ancho. «Restablecer» y
+      «Usar esta paleta» van en una fila. Los textos de ayuda se acortan.
+
+54. **El papel tapiz, plegado y después de las opciones de toda la app.**
+    - El orden de Apariencia es: Color, Acabado de tarjetas, Modo Ultra Fluidez y al final Papel tapiz.
+    - La galería se pliega (`WallpaperPicker`): se ve una fila con la miniatura y el nombre del fondo
+      actual y «Cambiar», que abre las categorías y las miniaturas en la categoría del fondo puesto.
+      «Ajustar fondo» ya estaba plegado. El papel tapiz no se quita ni se esconde: sigue siendo el sello
+      de la agenda; solo deja de ocupar media página.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

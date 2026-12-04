@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { Check, Layers, Monitor, Moon, Palette, Plus, SunMoon, Sun, Wand2, X, Zap } from 'lucide-react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { Check, Layers, Monitor, Moon, Palette, Plus, Sun, Wand2, X, Zap } from 'lucide-react';
 import { SegmentedControl, type SegmentedOption } from '../../../shared/components/form';
 import {
   MATERIAL_COLOR_PALETTES,
@@ -28,9 +28,6 @@ const THEME_OPTIONS: SegmentedOption<ThemeMode>[] = [
 
 const PRESET_KEYS = Object.keys(MATERIAL_COLOR_PALETTES) as PresetPalette[];
 
-/** Columnas de la cuadrícula de círculos (deben coincidir con grid-cols-6 / sm:grid-cols-8). */
-const paletteColumns = () => (window.matchMedia('(min-width: 640px)').matches ? 8 : 6);
-
 interface ThemeColorSectionProps {
   settings: AppSettings;
   onThemeChange: (theme: ThemeMode) => void;
@@ -40,9 +37,10 @@ interface ThemeColorSectionProps {
 }
 
 /**
- * Color, en bloques de papel separados (ADR 021): modo de luminosidad y paletas en círculos compactos
- * (el nombre de la elegida va en la etiqueta del título). El círculo «+» abre "Crea tu paleta" en su
- * propio bloque, debajo.
+ * Color (ADR 021, decisión 53): un solo bloque de papel con el modo de luminosidad y las paletas en
+ * una fila de círculos que se desliza (el nombre de la elegida va en la etiqueta del título). Antes eran
+ * dos bloques y una cuadrícula de cinco filas que ocupaba media pantalla del teléfono. El círculo «+»,
+ * siempre primero, abre "Crea tu paleta" en su propio bloque, debajo.
  */
 export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
   settings,
@@ -51,6 +49,7 @@ export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
   onCustomPaletteApply,
 }) => {
   const paletteButtonsRef = useRef<(HTMLButtonElement | null)[]>([]);
+  const paletteRowRef = useRef<HTMLDivElement>(null);
   const [creatorOpen, setCreatorOpen] = useState(false);
   const currentPalette = settings.colorPalette || 'default';
   const customPalette = isValidCustomPalette(settings.customPalette) ? settings.customPalette : null;
@@ -69,11 +68,20 @@ export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
         : ''
       : (MATERIAL_COLOR_PALETTES[currentPalette] ?? MATERIAL_COLOR_PALETTES.default).subtitle;
 
+  const selectedIndex = paletteKeys.indexOf(currentPalette);
+
+  // La paleta elegida se ve al abrir y al cambiar: se centra en la fila (solo en horizontal, sin mover la página)
+  useLayoutEffect(() => {
+    const row = paletteRowRef.current;
+    const button = paletteButtonsRef.current[selectedIndex];
+    if (!row || !button) return;
+    const target = button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2;
+    row.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+  }, [selectedIndex]);
+
   // Navegación con flechas dentro del grupo de paletas (radiogroup con tabindex itinerante)
   const handlePaletteKeyDown = (event: React.KeyboardEvent, index: number) => {
-    const columns = paletteColumns();
-    const step =
-      event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowDown' ? columns : event.key === 'ArrowUp' ? -columns : 0;
+    const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
     if (step === 0) return;
     event.preventDefault();
     const next = (index + step + paletteKeys.length) % paletteKeys.length;
@@ -83,14 +91,10 @@ export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
 
   return (
     <>
-      <SettingsPaperBlock icon={<SunMoon />} title="Modo de luminosidad" subtitle="Auto sigue al modo claro u oscuro del dispositivo.">
-        <SegmentedControl tone="tonal" value={settings.theme} onChange={onThemeChange} options={THEME_OPTIONS} ariaLabel="Modo de luminosidad" />
-      </SettingsPaperBlock>
-
       <SettingsPaperBlock
         icon={<Palette />}
-        title="Paleta"
-        subtitle="Los colores de toda la app. Con «+» creas la tuya."
+        title="Color"
+        subtitle="Modo y paleta de toda la app. Con «+» creas la tuya."
         aside={
           <span className="inline-flex min-w-0 max-w-[9rem] items-center gap-1.5 rounded-full bg-[var(--color-md-primary-container)] px-2.5 py-1 text-11px font-bold text-[var(--color-md-on-primary-container)] sm:max-w-none">
             <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--color-md-primary)]" aria-hidden="true" />
@@ -98,8 +102,34 @@ export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
           </span>
         }
       >
-        <div className="grid grid-cols-6 gap-x-2 gap-y-2.5 sm:grid-cols-8">
-          <div role="radiogroup" aria-label="Paletas de color del tema" className="contents">
+        {/* Auto sigue al modo claro u oscuro del dispositivo */}
+        <SegmentedControl tone="tonal" value={settings.theme} onChange={onThemeChange} options={THEME_OPTIONS} ariaLabel="Modo de luminosidad" />
+
+        {/* Teléfono: fila deslizable, «+» fijo al inicio y un degradado que avisa que hay más. Desde tableta, todas a la vista */}
+        <div className="-mx-1 flex items-center gap-2 sm:items-start">
+          {/* «+»: crear o editar tu paleta */}
+          <button
+            type="button"
+            onClick={() => setCreatorOpen((open) => !open)}
+            aria-expanded={creatorOpen}
+            aria-controls="custom-palette-creator"
+            aria-label={customPalette ? 'Editar tu paleta' : 'Crea tu paleta'}
+            title={customPalette ? 'Editar tu paleta' : 'Crea tu paleta'}
+            className={`ml-1 flex h-11 w-11 shrink-0 items-center sm:mt-1.5 justify-center rounded-full border-2 border-dashed transition-all duration-150 ease-out active:scale-95 ${
+              creatorOpen
+                ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
+                : 'border-[var(--color-md-outline)] text-[var(--color-md-on-surface-variant)] hover:border-[var(--color-md-primary)] hover:text-[var(--color-md-primary)]'
+            }`}
+          >
+            {creatorOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
+          </button>
+          <div
+            ref={paletteRowRef}
+            role="radiogroup"
+            aria-label="Paletas de color del tema"
+            data-no-swipe="true"
+            className="flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 py-1.5 pr-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pr-1 sm:[mask-image:none]"
+          >
             {paletteKeys.map((key, index) => {
               const palette =
                 key === 'custom' && customPalette
@@ -121,7 +151,7 @@ export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
                   tabIndex={isSelected ? 0 : -1}
                   onClick={() => onPaletteChange(key)}
                   onKeyDown={(e) => handlePaletteKeyDown(e, index)}
-                  className={`mx-auto flex aspect-square w-full max-w-11 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95 ${
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95 ${
                     isSelected
                       ? 'ring-2 ring-[var(--color-md-primary)] ring-offset-2 ring-offset-[var(--md-card-surface)]'
                       : 'ring-1 ring-[var(--color-md-outline-variant)] hover:scale-105'
@@ -140,23 +170,6 @@ export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
               );
             })}
           </div>
-
-          {/* «+»: crear o editar tu paleta */}
-          <button
-            type="button"
-            onClick={() => setCreatorOpen((open) => !open)}
-            aria-expanded={creatorOpen}
-            aria-controls="custom-palette-creator"
-            aria-label={customPalette ? 'Editar tu paleta' : 'Crea tu paleta'}
-            title={customPalette ? 'Editar tu paleta' : 'Crea tu paleta'}
-            className={`mx-auto flex aspect-square w-full max-w-11 items-center justify-center rounded-full border-2 border-dashed transition-all duration-150 ease-out active:scale-95 ${
-              creatorOpen
-                ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
-                : 'border-[var(--color-md-outline)] text-[var(--color-md-on-surface-variant)] hover:border-[var(--color-md-primary)] hover:text-[var(--color-md-primary)]'
-            }`}
-          >
-            {creatorOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
-          </button>
         </div>
 
         {activeSubtitle && (

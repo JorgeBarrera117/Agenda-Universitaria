@@ -9,9 +9,12 @@
  * Encabezado de una lista («Lunes · 2 clases», «Directorio alfabético»): franja a todo el ancho
  * con la superficie al 85 % y desenfoque, para leerse sobre cualquier foto de fondo. Es plana y
  * rectangular (no una píldora), así no parece un botón.
+ *
+ * Con Suave el velo era del mismo papel que el fondo y se perdía: es una pieza de papel del ancho de su
+ * texto, como las de la cabecera, con la sombra de las tarjetas (ADR 021, decisión 51).
  */
 export const LIST_HEADER_CLASS =
-  'flex items-baseline justify-between gap-2 rounded-xl bg-[var(--color-md-surface)]/85 px-3 py-1.5 backdrop-blur-md';
+  'flex items-baseline justify-between gap-2 rounded-xl bg-[var(--color-md-surface)]/85 px-3 py-1.5 backdrop-blur-md soft:w-fit soft:max-w-full soft:gap-3 soft:rounded-full soft:bg-[var(--folder-fill)] soft:px-4 soft:py-2 soft:shadow-[var(--md-elevation-soft)] soft:backdrop-blur-none';
 
 export const HEADER_SCRIM_CLASS =
   'md-card rounded-2xl border border-[var(--color-md-outline-variant)]/30 bg-[var(--color-md-surface)]/70 p-3 shadow-2xs backdrop-blur-md';
@@ -21,23 +24,22 @@ export const HEADER_SCRIM_CLASS =
  * Píldora de filtro común (Agenda, Apuntes y Archivos): 40 px de alto y la misma forma en toda la app
  * (ley de similitud, ADR 020). Elegida: tonal del tema; con `colored`, el color lo pone quien la usa
  * por `style` (el de la materia). Sin elegir: con el acabado de tarjeta, para leerse sobre una foto.
+ * Con Suave la elegida va en tinta (relleno del color principal): el tonal claro se perdía entre las
+ * blancas sin elegir (decisión 51).
  */
 export function filterChipClass(selected: boolean, colored = false): string {
   return `inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-13px font-bold transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] ${
     selected
       ? colored
         ? 'text-white shadow-2xs'
-        : 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] shadow-2xs'
+        : 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] shadow-2xs soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)]'
       : 'md-card border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container-high)]'
   }`;
 }
 
-/**
- * Chip de opción de Ajustes: la píldora de filtro y, con Suave, la elegida en tinta (relleno del color
- * principal), como las frases rápidas de «Mi perfil» (ADR 021).
- */
+/** Chip de opción de Ajustes: la misma píldora de filtro (con Suave, la elegida en tinta). */
 export function settingsChipClass(selected: boolean): string {
-  return `${filterChipClass(selected)} ${selected ? 'soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)]' : ''}`;
+  return filterChipClass(selected);
 }
 
 export const TONAL_CHIP_CLASS =

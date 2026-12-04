@@ -19,9 +19,12 @@ interface BottomNavProps {
  *
  * Es del mismo papel que las tarjetas, así que un contorno fino en tinta y una sombra que también sube
  * la separan del contenido que pasa por debajo (decisión 47).
+ *
+ * Su color es fijo, uno para claro y otro para oscuro (`--soft-nav-fill`, index.css): no sigue a la
+ * paleta, así la barra se reconoce igual en cualquier pantalla y con cualquier color (decisión 52).
  */
 const SOFT_NAV_CLASS =
-  'soft:inset-x-3 soft:bottom-[max(0.75rem,env(safe-area-inset-bottom))] soft:rounded-[28px] soft:border-t-0 soft:bg-[var(--color-md-card-bg)] soft:pb-2 soft:ring-1 soft:ring-[var(--color-md-on-surface)]/[0.12] soft:shadow-[0_-6px_18px_-10px_rgb(0_0_0/0.35),0_10px_30px_-8px_rgb(0_0_0/0.3)]';
+  'soft:inset-x-3 soft:bottom-[max(0.75rem,env(safe-area-inset-bottom))] soft:rounded-[28px] soft:border-t-0 soft:bg-[var(--soft-nav-fill)] soft:pb-2 soft:ring-1 soft:ring-[var(--color-md-on-surface)]/[0.12] soft:shadow-[0_-6px_18px_-10px_rgb(0_0_0/0.35),0_10px_30px_-8px_rgb(0_0_0/0.3)]';
 
 /**
  * Velo bajo la barra flotante: el fondo de la app sube en degradado y el contenido se desvanece antes
@@ -95,7 +98,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   {/* Sesión de estudio en marcha: punto verde */}
                   {item.id === 'study' && studyActive && (
                     <span
-                      className="absolute -top-0.5 right-1 z-20 h-2.5 w-2.5 motion-safe:animate-pulse rounded-full border-2 border-[var(--color-md-surface-container)] soft:border-[var(--color-md-card-bg)] bg-[#2E7D32]"
+                      className="absolute -top-0.5 right-1 z-20 h-2.5 w-2.5 motion-safe:animate-pulse rounded-full border-2 border-[var(--color-md-surface-container)] soft:border-[var(--soft-nav-fill)] bg-[#2E7D32]"
                       aria-hidden="true"
                     />
                   )}

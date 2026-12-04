@@ -575,7 +575,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   onCustomPaletteApply={handleCustomPaletteApply}
                 />
 
-                {/* 2. Fondo: papel tapiz adaptativo, el sello de tu agenda */}
+                {/* 2. Tarjetas y rendimiento: también son de toda la app, van antes que el fondo (decisión 54) */}
+                <CardStyleSection
+                  settings={settings}
+                  onCardSurfaceChange={handleCardSurfaceChange}
+                  onPerformanceModeChange={handlePerformanceModeChange}
+                />
+
+                {/* 3. Fondo: papel tapiz adaptativo, el sello de tu agenda (la galería, plegada) */}
                 <SettingsPaperBlock
                   icon={<Sparkles />}
                   title="Papel tapiz"
@@ -626,7 +633,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       <span className="min-w-0">
                         <span className="block text-sm font-bold text-[var(--color-md-on-surface)]">Decoración de temporada</span>
                         <span className="block text-xs leading-snug text-[var(--color-md-on-surface-variant)]">
-                          Navidad (1–30 dic) con nieve, y Año Nuevo (31 dic–31 ene) con fuegos artificiales y el año viejo.
+                          Nieve en Navidad y fuegos artificiales en Año Nuevo.
                         </span>
                       </span>
                     </span>
@@ -913,13 +920,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     </div>
                   )}
                 </SettingsPaperBlock>
-
-                {/* 3. Tarjetas y rendimiento */}
-                <CardStyleSection
-                  settings={settings}
-                  onCardSurfaceChange={handleCardSurfaceChange}
-                  onPerformanceModeChange={handlePerformanceModeChange}
-                />
 
                 <p className="px-1 text-11px text-[var(--color-md-on-surface-variant)] leading-snug">
                   Los cambios se aplican al instante.

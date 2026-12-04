@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Check, ChevronRight, Moon, Paintbrush, Plus, RotateCcw, Sun, Type, Wand2, X } from 'lucide-react';
+import { AlertTriangle, Check, Moon, Paintbrush, Plus, RotateCcw, Sun, Type, Wand2, X } from 'lucide-react';
 import { M3ColorPickerModal } from '../../../shared/components/form';
 import type { GeneratedTokens } from '../../../shared/utils/paletteGenerator';
 import type { ThemeTokenSet } from '../../../shared/utils/theme';
@@ -64,7 +64,12 @@ const chipClass = (selected: boolean) =>
   }`;
 
 /** Con Suave, cada fila de color es un velo suelto en lugar de una lista con divisores. */
-const ROW_VEIL = 'soft:rounded-[20px] soft:bg-[var(--color-md-on-surface)]/[0.05]';
+/**
+ * Mosaico de cada color (dos por fila, decisión 53): borde y fondo de tarjeta; con Suave, un velo sin
+ * borde como el resto de Ajustes.
+ */
+const ROW_VEIL =
+  'rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] soft:rounded-[20px] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]';
 
 /**
  * Maqueta de la app con los colores calculados. Muestra cada color en el sitio donde se usa:
@@ -139,10 +144,10 @@ const ColorRow: React.FC<{
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-14 min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/[0.05] soft:rounded-[20px]"
+      className="flex min-h-14 min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-2.5 py-2 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/[0.05] soft:rounded-[20px]"
     >
       <span
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 ring-[var(--color-md-outline-variant)]"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-1 ring-[var(--color-md-outline-variant)]"
         style={{ backgroundColor: swatch }}
         aria-hidden="true"
       >
@@ -158,7 +163,6 @@ const ColorRow: React.FC<{
           </span>
         )}
       </span>
-      <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-md-outline)]" aria-hidden="true" />
     </button>
     {onReset && (
       <button
@@ -166,7 +170,7 @@ const ColorRow: React.FC<{
         onClick={onReset}
         aria-label={`Volver ${label.toLowerCase()} a automático`}
         title="Volver a automático"
-        className="mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-on-surface)]/[0.08]"
+        className="mr-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-on-surface)]/[0.08]"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>
@@ -271,8 +275,8 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
         {tokens ? <PalettePreview tokens={tokens} /> : <div className="h-40 motion-safe:animate-pulse rounded-2xl bg-[var(--color-md-surface-container-high)]" />}
       </div>
 
-      {/* Colores: lista compacta; cada fila abre el selector */}
-      <div className="divide-y divide-[var(--color-md-outline-variant)] overflow-hidden rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] soft:space-y-1.5 soft:divide-y-0 soft:rounded-none soft:border-transparent soft:bg-transparent">
+      {/* Colores: mosaicos de dos en dos; cada uno abre el selector (las opciones del fondo, debajo) */}
+      <div className="grid grid-cols-2 gap-1.5">
         <ColorRow
           label="Principal"
           value={recipe.seed}
@@ -299,60 +303,59 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
           onReset={recipe.textColor ? () => update({ textColor: null }) : undefined}
           className={ROW_VEIL}
         />
-        <div className={ROW_VEIL}>
-          <ColorRow
-            label="Fondo"
-            value={`${tintLabel} · ${sourceLabel}`}
-            swatch={light?.surfaceContainerHigh ?? '#E2E7EF'}
-            icon={<Paintbrush className="h-4 w-4 text-[var(--color-md-on-surface-variant)]" />}
-            onClick={() => setBackgroundOpen((open) => !open)}
-          />
-          {backgroundOpen && (
-            <div className="space-y-2 px-3 pb-3">
-              <div role="radiogroup" aria-label="Cuánto color lleva el fondo" className="flex flex-wrap gap-1.5">
-                {TINT_OPTIONS.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={recipe.backgroundTint === option.value}
-                    onClick={() => update({ backgroundTint: option.value })}
-                    className={chipClass(recipe.backgroundTint === option.value)}
-                  >
-                    {recipe.backgroundTint === option.value && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-              <div role="radiogroup" aria-label="Tono del fondo" className="flex flex-wrap gap-1.5">
-                {SOURCE_OPTIONS.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={recipe.backgroundSource === option.value}
-                    onClick={() => {
-                      update({
-                        backgroundSource: option.value,
-                        backgroundColor: option.value === 'custom' ? (recipe.backgroundColor ?? '#C2A57A') : recipe.backgroundColor,
-                        // Elegir un tono sin tinte no se notaría: pasa a "Suave"
-                        backgroundTint: recipe.backgroundTint === 'neutral' && option.value !== 'primary' ? 'soft' : recipe.backgroundTint,
-                      });
-                      if (option.value === 'custom') setPicker('backgroundColor');
-                    }}
-                    className={chipClass(recipe.backgroundSource === option.value)}
-                  >
-                    {recipe.backgroundSource === option.value && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
-                    {option.label}
-                    {option.value === 'custom' && recipe.backgroundColor && recipe.backgroundSource === 'custom' && (
-                      <span className="h-3.5 w-3.5 rounded-full ring-1 ring-black/10" style={{ backgroundColor: recipe.backgroundColor }} />
-                    )}
-                  </button>
-                ))}
-              </div>
+        <ColorRow
+          label="Fondo"
+          value={`${tintLabel} · ${sourceLabel}`}
+          swatch={light?.surfaceContainerHigh ?? '#E2E7EF'}
+          icon={<Paintbrush className="h-4 w-4 text-[var(--color-md-on-surface-variant)]" />}
+          onClick={() => setBackgroundOpen((open) => !open)}
+          className={`${ROW_VEIL} ${backgroundOpen ? 'ring-2 ring-[var(--color-md-primary)]' : ''}`}
+        />
+        {backgroundOpen && (
+          <div className={`col-span-2 space-y-2 p-3 ${ROW_VEIL}`}>
+            <div role="radiogroup" aria-label="Cuánto color lleva el fondo" className="flex flex-wrap gap-1.5">
+              {TINT_OPTIONS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={recipe.backgroundTint === option.value}
+                  onClick={() => update({ backgroundTint: option.value })}
+                  className={chipClass(recipe.backgroundTint === option.value)}
+                >
+                  {recipe.backgroundTint === option.value && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+                  {option.label}
+                </button>
+              ))}
             </div>
-          )}
-        </div>
+            <div role="radiogroup" aria-label="Tono del fondo" className="flex flex-wrap gap-1.5">
+              {SOURCE_OPTIONS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={recipe.backgroundSource === option.value}
+                  onClick={() => {
+                    update({
+                      backgroundSource: option.value,
+                      backgroundColor: option.value === 'custom' ? (recipe.backgroundColor ?? '#C2A57A') : recipe.backgroundColor,
+                      // Elegir un tono sin tinte no se notaría: pasa a "Suave"
+                      backgroundTint: recipe.backgroundTint === 'neutral' && option.value !== 'primary' ? 'soft' : recipe.backgroundTint,
+                    });
+                    if (option.value === 'custom') setPicker('backgroundColor');
+                  }}
+                  className={chipClass(recipe.backgroundSource === option.value)}
+                >
+                  {recipe.backgroundSource === option.value && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+                  {option.label}
+                  {option.value === 'custom' && recipe.backgroundColor && recipe.backgroundSource === 'custom' && (
+                    <span className="h-3.5 w-3.5 rounded-full ring-1 ring-black/10" style={{ backgroundColor: recipe.backgroundColor }} />
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Colores exactos */}
@@ -361,8 +364,8 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
           <span className="block text-sm font-semibold text-[var(--color-md-on-surface)]">Usar mis colores exactos</span>
           <span className="block text-xs leading-snug text-[var(--color-md-on-surface-variant)]">
             {recipe.exactColors
-              ? 'Tal cual los eliges. En oscuro solo se aclaran si no se verían.'
-              : 'Material You ajusta los tonos para que combinen y se lean bien.'}
+              ? 'Tal cual los eliges; en oscuro se aclaran si no se verían.'
+              : 'Material You ajusta los tonos para que combinen.'}
           </span>
         </span>
         <M3Switch checked={recipe.exactColors === true} onChange={(exactColors) => update({ exactColors })} label="Usar mis colores exactos" />
@@ -391,8 +394,8 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
         </p>
       </div>
 
-      {/* Acciones: en el teléfono, "Usar" ocupa la fila y "Restablecer" va debajo; en escritorio, en fila */}
-      <div className="flex flex-col-reverse gap-2 sm:flex-row">
+      {/* Acciones en una sola fila: "Restablecer" delineado y "Usar" ocupa el resto */}
+      <div className="flex gap-2">
         <button
           type="button"
           disabled={isDefault}
@@ -401,7 +404,7 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
             generate(DEFAULT_CREATOR_RECIPE);
             setBackgroundOpen(false);
           }}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-semibold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/[0.08] disabled:opacity-40 sm:min-h-10"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-semibold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/[0.08] disabled:opacity-40 sm:min-h-10"
         >
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
           Restablecer
@@ -414,7 +417,7 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
             onApply({ seed: recipe.seed, recipe, light: preview.light, dark: preview.dark });
             setAppliedKey(JSON.stringify(recipe));
           }}
-          className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--color-md-primary)] px-4 text-sm font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-all duration-150 active:scale-[0.98] disabled:opacity-50 sm:min-h-10"
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--color-md-primary)] px-4 text-sm font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-all duration-150 active:scale-[0.98] disabled:opacity-50 sm:min-h-10"
         >
           {isApplied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Wand2 className="h-4 w-4" aria-hidden="true" />}
           {isApplied ? 'Tu paleta está en uso' : 'Usar esta paleta'}
