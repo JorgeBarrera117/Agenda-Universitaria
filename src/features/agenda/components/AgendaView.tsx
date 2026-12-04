@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
 import { AlertCircle, ArrowLeft, CalendarCheck, CalendarDays, ChevronDown, ChevronRight, ClipboardPlus, History, Plus, Sun } from 'lucide-react';
 import { useAgenda } from '../hooks/useAgenda';
 import { useTodayKey } from '../hooks/useTodayKey';
@@ -43,7 +44,6 @@ interface AgendaViewProps {
   /** Tocar una clase del día abre la ficha de su materia (al volver, regresa a la Agenda). */
   onOpenSubjectDetail?: (subjectId: string) => void;
   onEditorActiveChange?: (isActive: boolean) => void;
-  isActive?: boolean;
 }
 
 type Filter = 'all' | AgendaEventType;
@@ -90,7 +90,7 @@ interface Group {
  * (Vencidas, Hoy, Mañana, Próximos 7 días, Más adelante). Al tocar un día se ven sus clases (del
  * horario) y lo que tiene en la agenda.
  */
-export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubjectDetail, onEditorActiveChange, isActive = true }) => {
+export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubjectDetail, onEditorActiveChange }) => {
   const { events, addEvent, addSeries, updateEvent, setDone, setChecklist, removeEvent, removeSeries } = useAgenda();
   const { subjects } = useSubjects();
   const { slots } = useSchedule();
@@ -662,9 +662,9 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
 
       {deleteModal}
 
-      {isActive && (
-        <DraggableFAB colorScheme="agenda" onClick={() => openCreate()} label="Nuevo en la agenda" icon={<ClipboardPlus className="h-6 w-6 stroke-[2.2]" />} />
-      )}
+      <WhenTabVisible tab="agenda">
+      <DraggableFAB colorScheme="agenda" onClick={() => openCreate()} label="Nuevo en la agenda" icon={<ClipboardPlus className="h-6 w-6 stroke-[2.2]" />} />
+      </WhenTabVisible>
     </div>
   );
 };

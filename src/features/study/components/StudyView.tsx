@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { getVisibleTab, subscribeVisibleTab } from '../../../shared/navigation/activeTabStore';
 import { BarChart3, Coffee, Pause, Play, RotateCcw, SkipForward, Timer, Volume2, VolumeX } from 'lucide-react';
 import { Modal } from '../../../shared/components/Modal';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
@@ -40,16 +41,12 @@ function saveInterrupted(minutes: number, startedAt: string | null): void {
   void studyRepository.add({ subjectId: getStudyTimerState().subjectId, startedAt, minutes });
 }
 
-interface StudyViewProps {
-  isActive?: boolean;
-}
-
 /**
  * Pestaña Estudio (modo Pomodoro): aro con el tiempo que queda (del color de la materia),
  * iniciar/pausar, reiniciar y saltar, el ritmo (25/5, 50/10, 15/3) y lo estudiado esta semana.
  * Cambiar de pestaña o salir de la app no detiene el temporizador: StudyTimerHost avisa al terminar.
  */
-export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
+export const StudyView: React.FC = () => {
   const timer = useStudyTimer();
   const { subjects } = useSubjects();
   const stats = useStudyWeekStats();
@@ -64,12 +61,28 @@ export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
   const maxDay = Math.max(1, ...stats.byDay);
   const todayIndex = (new Date(now).getDay() + 6) % 7;
 
-  // Redibuja cada medio segundo mientras corre y la pestaña se ve (el tiempo sale de la hora de fin)
+  // Redibuja cada medio segundo mientras corre y la pestaña se ve (el tiempo sale de la hora de fin).
+  // Escucha la pestaña visible sin suscribir la vista: cambiar de pestaña no la vuelve a dibujar (decisión 58)
   useEffect(() => {
-    if (!timer.running || !isActive) return;
-    const id = window.setInterval(() => setNow(Date.now()), 500);
-    return () => window.clearInterval(id);
-  }, [timer.running, isActive]);
+    if (!timer.running) return;
+    let id: number | undefined;
+    const sync = () => {
+      const visible = getVisibleTab() === 'study';
+      if (visible && id === undefined) {
+        setNow(Date.now());
+        id = window.setInterval(() => setNow(Date.now()), 500);
+      } else if (!visible && id !== undefined) {
+        window.clearInterval(id);
+        id = undefined;
+      }
+    };
+    sync();
+    const unsubscribe = subscribeVisibleTab(sync);
+    return () => {
+      unsubscribe();
+      if (id !== undefined) window.clearInterval(id);
+    };
+  }, [timer.running]);
 
   const subject = subjects.find((s) => s.id === timer.subjectId);
   const color = subject?.color ?? THEME_COLOR;

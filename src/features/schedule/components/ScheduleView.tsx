@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
+import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
 import type { NotesIntent } from '../../notes/types/notesRequest';
 import {
   Plus,
@@ -105,7 +106,6 @@ interface ScheduleViewProps {
   /** "Próximos en tu agenda": abre la Agenda en un día o la Agenda sin más. */
   onOpenAgendaDay?: (day: string) => void;
   onOpenAgenda?: () => void;
-  isActive?: boolean;
 }
 
 // El horario es la vista de arranque: el modal de archivos solo se descarga si se abre.
@@ -145,7 +145,6 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   onEditorActiveChange,
   onOpenAgendaDay,
   onOpenAgenda,
-  isActive = true,
 }) => {
   const { slots, addSlots, updateSlot, removeSlot } = useSchedule();
   const { subjects, getSubjectById } = useSubjects();
@@ -435,15 +434,15 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
           color: AREA_COLOR.schedule,
         }}
       />
-      {isActive && (
-        <FloatingMenuButton
-          label="Compartir"
-          sheetTitle="Compartir o importar"
-          icon={<Share2 />}
-          color={AREA_COLOR.schedule}
-          items={shareItems}
-        />
-      )}
+      <WhenTabVisible tab="schedule">
+      <FloatingMenuButton
+        label="Compartir"
+        sheetTitle="Compartir o importar"
+        icon={<Share2 />}
+        color={AREA_COLOR.schedule}
+        items={shareItems}
+      />
+      </WhenTabVisible>
 
       {/* Saludo de temporada (Navidad y Año Nuevo): una píldora fina bajo la cabecera, visible sin estorbar.
           En PC va en la cabecera de cada apartado (SectionHeader) */}
@@ -999,14 +998,14 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
       <ContextualToast message={toast?.text ?? null} bottomOffset="nav" onClose={() => setToast(null)} />
 
       {/* Botón Flotante Reubicable (FAB) */}
-      {isActive && (
-        <DraggableFAB
-          colorScheme="schedule"
-          onClick={() => handleOpenCreate(activeDay)}
-          label="Nueva clase"
-          icon={<CalendarPlus className="w-6 h-6 stroke-[2.2]" />}
-        />
-      )}
+      <WhenTabVisible tab="schedule">
+      <DraggableFAB
+        colorScheme="schedule"
+        onClick={() => handleOpenCreate(activeDay)}
+        label="Nueva clase"
+        icon={<CalendarPlus className="w-6 h-6 stroke-[2.2]" />}
+      />
+      </WhenTabVisible>
     </div>
   );
 };

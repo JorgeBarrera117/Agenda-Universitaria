@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { TabBackButton, WhenTabVisible } from '../../../shared/navigation/ActiveTab';
 import { createPortal } from 'react-dom';
 import { IMAGE_ACCEPT } from '../../../shared/utils/imageFormats';
 import {
@@ -55,7 +56,7 @@ import { db } from '../../../shared/db/AppDatabase';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Button } from '../../../shared/components/atoms';
 import { EmptyState } from '../../../shared/components/EmptyState';
-import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
+import { BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
 import { useExitTransition, MOTION_EXIT_MS } from '../../../shared/hooks/useExitTransition';
 import { sanitizeNoteHtml } from '../../../shared/utils/sanitizeHtml';
 import type { Note, CreateNoteDTO, NoteImage } from '../types';
@@ -71,7 +72,6 @@ interface NotesViewProps {
   /** Pedido de otra pestaña: escribir un apunte de una materia o ver sus apuntes. */
   request?: NotesRequest | null;
   onEditorActiveChange?: (isActive: boolean) => void;
-  isActive?: boolean;
 }
 
 /** Fecha legible: "Hoy, 10:42", "Ayer, 18:05", "lun 3 nov, 09:15" o "3 nov 2025". */
@@ -91,7 +91,6 @@ function formatNoteDate(iso: string, today: Date): string {
 export const NotesView: React.FC<NotesViewProps> = ({
   request,
   onEditorActiveChange,
-  isActive = true,
 }) => {
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>(
     request?.subjectId ? subjectIdToChoice(request.subjectId) : 'all'
@@ -290,8 +289,8 @@ export const NotesView: React.FC<NotesViewProps> = ({
       setEditingNote(undefined);
     });
 
-  // Interceptar botón "Atrás" de Android
-  useBackButton(() => {
+  // Interceptar botón "Atrás" de Android (lo registra <TabBackButton>, solo mientras se ve esta pestaña)
+  const handleBack = () => {
     if (viewMode === 'editor') {
       if (readingNote) {
         setViewMode('reader');
@@ -307,7 +306,9 @@ export const NotesView: React.FC<NotesViewProps> = ({
       return true;
     }
     return false;
-  }, BACK_PRIORITY.SUBVIEW, isActive && viewMode !== 'list');
+  };
+  // Va en las tres pantallas (lista, editor y lectura): las dos últimas son retornos tempranos
+  const backButton = <TabBackButton tab="notes" handler={handleBack} priority={BACK_PRIORITY.SUBVIEW} enabled={viewMode !== 'list'} />;
 
   const handleOpenCreate = () => {
     setEditingNote(undefined);
@@ -461,13 +462,16 @@ export const NotesView: React.FC<NotesViewProps> = ({
   // 1. Vista de Edición a Pantalla Completa
   if (viewMode === 'editor') {
     return (
-      <NoteEditor
-        initialData={editingNote}
-        defaultSubjectChoice={selectedSubjectId === 'all' ? undefined : selectedSubjectId}
-        onSubmit={handleSubmit}
-        onDiscardEmpty={removeNote}
-        onCancel={handleBackToList}
-      />
+      <>
+        {backButton}
+        <NoteEditor
+          initialData={editingNote}
+          defaultSubjectChoice={selectedSubjectId === 'all' ? undefined : selectedSubjectId}
+          onSubmit={handleSubmit}
+          onDiscardEmpty={removeNote}
+          onCancel={handleBackToList}
+        />
+      </>
     );
   }
 
@@ -479,6 +483,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
     return (
       <div className={`relative flex min-h-[100dvh] w-full flex-col pb-16 ${readerExit.isClosing ? 'm3-sheet-exit' : 'm3-sheet-enter'}`}>
+        {backButton}
         {/* Encabezado fijo con el estilo de Ajustes: volver · título y materia · menú de acciones.
             La vista ocupa todo el ancho (sin margen del <main>): relleno lateral propio. */}
         <PageHeader
@@ -1256,14 +1261,15 @@ export const NotesView: React.FC<NotesViewProps> = ({
       </ConfirmDialog>
 
       {/* Botón Flotante Compacto */}
-      {isActive && (
-        <DraggableFAB
-          colorScheme="notes"
-          onClick={handleOpenCreate}
-          label="Nuevo apunte"
-          icon={<FilePlus2 className="w-6 h-6 stroke-[2.2]" />}
-        />
-      )}
+      {backButton}
+      <WhenTabVisible tab="notes">
+      <DraggableFAB
+        colorScheme="notes"
+        onClick={handleOpenCreate}
+        label="Nuevo apunte"
+        icon={<FilePlus2 className="w-6 h-6 stroke-[2.2]" />}
+      />
+      </WhenTabVisible>
     </div>
   );
 };

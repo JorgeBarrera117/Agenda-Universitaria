@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import React, { memo, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import {
   CalendarCheck,
   Clock,
@@ -40,7 +40,7 @@ interface NavbarProps {
 }
 
 
-export const Navbar: React.FC<NavbarProps> = ({
+const NavbarBase: React.FC<NavbarProps> = ({
   activeTab,
   onNavTabChange,
   onOpenSettings,
@@ -288,3 +288,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     </header>
   );
 };
+
+/** Memorizada: solo se vuelve a dibujar cuando cambian sus datos, no con cada cambio de App (decisión 58). */
+export const Navbar = memo(NavbarBase);

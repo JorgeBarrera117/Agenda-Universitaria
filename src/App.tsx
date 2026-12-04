@@ -7,6 +7,7 @@
  * ==============================================================================
  */
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, lazy, memo, Suspense } from 'react';
+import { setVisibleTab } from './shared/navigation/activeTabStore';
 import { StudyTimerHost } from './features/study/components/StudyTimerHost';
 import { STUDY_OPEN_EVENT, useStudyTimer } from './features/study/state/studyTimerStore';
 import { Navbar, type TabType } from './shared/components/Navbar';
@@ -150,17 +151,23 @@ const SECONDARY_VIEW_LOADERS = [
   loadSettingsView,
 ];
 
+/** Pide el código de todas las pestañas; import() lo guarda, así repetirlo no cuesta nada. */
+function preloadSecondaryViews(): void {
+  for (const load of SECONDARY_VIEW_LOADERS) {
+    load().catch(() => undefined);
+  }
+}
+
+/**
+ * Precarga en cuanto el Horario ya se pintó y hay un respiro (como mucho 800 ms; antes hasta 4 s), para
+ * que la primera visita a cada pestaña no espere su código (decisión 58).
+ */
 function preloadSecondaryViewsWhenIdle(): () => void {
-  const preload = () => {
-    for (const load of SECONDARY_VIEW_LOADERS) {
-      load().catch(() => undefined);
-    }
-  };
   if (typeof window.requestIdleCallback === 'function') {
-    const handle = window.requestIdleCallback(preload, { timeout: 4000 });
+    const handle = window.requestIdleCallback(preloadSecondaryViews, { timeout: 800 });
     return () => window.cancelIdleCallback(handle);
   }
-  const timer = setTimeout(preload, 1500);
+  const timer = setTimeout(preloadSecondaryViews, 300);
   return () => clearTimeout(timer);
 }
 
@@ -669,6 +676,17 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [handleNavigateToNotesFromSchedule]);
 
+  // Estables, para que la barra superior (memorizada) no se vuelva a dibujar con cada cambio de App
+  const openSettings = useCallback(() => setIsSettingsOpen(true), []);
+  const openProfileSettings = useCallback(() => {
+    setSettingsInitialView('profile');
+    setIsSettingsOpen(true);
+  }, []);
+
+  // La pestaña visible, para el botón flotante, el botón Atrás y el reloj de Estudio (decisión 58).
+  // Antes de pintar: lo que depende de ella cambia en el mismo cuadro que la pestaña
+  useLayoutEffect(() => setVisibleTab(activeTab), [activeTab]);
+
   const tabEnterClass = tabDirection === 'right' ? 'block m3-tab-enter-right' : 'block m3-tab-enter-left';
 
   // Navegación por deslizamiento táctil horizontal estilo WhatsApp (ViewPager2)
@@ -701,11 +719,8 @@ export function App() {
         <Navbar
           activeTab={activeTab}
           onNavTabChange={handleNavTabChange}
-          onOpenSettings={() => setIsSettingsOpen(true)}
-          onOpenProfile={() => {
-            setSettingsInitialView('profile');
-            setIsSettingsOpen(true);
-          }}
+          onOpenSettings={openSettings}
+          onOpenProfile={openProfileSettings}
           studentName={settings.studentName}
           studentAvatarUrl={settings.studentAvatarUrl}
           studentStatusMode={settings.studentStatusMode}
@@ -889,7 +904,6 @@ export function App() {
                 onEditorActiveChange={handleScheduleEditorChange}
                 onOpenAgendaDay={openAgendaDay}
                 onOpenAgenda={openAgenda}
-                isActive={activeTab === 'schedule'}
               />
             </div>
             <div className={activeTab === 'agenda' ? tabEnterClass : 'tab-hidden'}>
@@ -899,7 +913,6 @@ export function App() {
                     focusRequest={agendaFocus}
                     onOpenSubjectDetail={openSubjectDetailFromAgenda}
                     onEditorActiveChange={handleAgendaEditorChange}
-                    isActive={activeTab === 'agenda'}
                   />
                 </Suspense>
               )}
@@ -914,7 +927,6 @@ export function App() {
                     onOpenProfessorDetail={openProfessorDetail}
                     onReturnFromDetail={returnFromDetail}
                     onEditorActiveChange={handleSubjectsEditorChange}
-                    isActive={activeTab === 'subjects'}
                   />
                 </Suspense>
               )}
@@ -927,7 +939,6 @@ export function App() {
                     onOpenSubjectDetail={openSubjectDetail}
                     onReturnFromDetail={returnFromDetail}
                     onEditorActiveChange={handleProfessorsEditorChange}
-                    isActive={activeTab === 'professors'}
                   />
                 </Suspense>
               )}
@@ -938,7 +949,6 @@ export function App() {
                   <NotesView
                     request={notesRequest}
                     onEditorActiveChange={handleNotesEditorChange}
-                    isActive={activeTab === 'notes'}
                   />
                 </Suspense>
               )}
@@ -947,7 +957,6 @@ export function App() {
               {mountedTabs.has('documents') && (
                 <Suspense fallback={<ViewSkeleton />}>
                   <DocumentsView
-                    isActive={activeTab === 'documents'}
                     onEditorActiveChange={handleDocumentsEditorChange}
                   />
                 </Suspense>
@@ -957,7 +966,7 @@ export function App() {
             <div className={activeTab === 'study' ? tabEnterClass : 'tab-hidden'}>
               {mountedTabs.has('study') && (
                 <Suspense fallback={<ViewSkeleton />}>
-                  <StudyView isActive={activeTab === 'study'} />
+                  <StudyView />
                 </Suspense>
               )}
             </div>
@@ -968,6 +977,7 @@ export function App() {
       {/* Barra de navegación inferior ergonómica para teléfono (Oculta al crear apuntes, formularios o en Ajustes) */}
       {!isAnyEditorActive && !isSettingsOpen && (
         <BottomNav
+          onNavIntent={preloadSecondaryViews}
           activeTab={activeTab}
           onNavTabChange={handleNavTabChange}
           agendaDueCount={agendaDueCount}

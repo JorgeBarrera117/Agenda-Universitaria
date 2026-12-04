@@ -11,6 +11,8 @@ interface BottomNavProps {
   agendaDueCount?: number;
   /** Hay una sesión del modo estudio en marcha (punto en la pestaña Estudio). */
   studyActive?: boolean;
+  /** Al empezar a tocar la barra: pide el código de las pestañas antes de soltar el dedo (decisión 58). */
+  onNavIntent?: () => void;
 }
 
 /**
@@ -38,6 +40,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onNavTabChange,
   agendaDueCount = 0,
   studyActive = false,
+  onNavIntent,
 }) => {
   // Cinco pestañas (el máximo que pide Material 3): botones anchos y fáciles de tocar
   const navItems: { id: NavTabId; label: string; icon: typeof BookOpen }[] = [
@@ -56,6 +59,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     <>
       <div aria-hidden="true" className={SOFT_NAV_SCRIM_CLASS} />
       <nav
+        onPointerDown={onNavIntent}
         aria-label="Navegación principal móvil M3"
         className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--color-md-surface-container)] border-t border-[var(--color-md-outline-variant)] px-1 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] shadow-xs transition-colors duration-200 ${SOFT_NAV_CLASS}`}
       >

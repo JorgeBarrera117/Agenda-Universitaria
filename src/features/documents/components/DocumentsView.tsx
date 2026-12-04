@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
 import {
   FileText,
   Table,
@@ -33,7 +34,6 @@ import { SectionHeader } from '../../../shared/components/SectionHeader';
 import { EmptyState } from '../../../shared/components/EmptyState';
 
 interface DocumentsViewProps {
-  isActive?: boolean;
   onEditorActiveChange?: (isActive: boolean) => void;
 }
 
@@ -51,7 +51,6 @@ type SortByType = 'newest' | 'oldest' | 'largest' | 'name';
 type DocumentsViewMode = 'list' | 'add' | 'details' | 'reassign';
 
 export const DocumentsView: React.FC<DocumentsViewProps> = ({
-  isActive = true,
   onEditorActiveChange,
 }) => {
   const { documents, addLocalDocument, addExternalLink, openDocument, shareDocument, deleteDocument, reassignSubject } =
@@ -672,14 +671,14 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
       {docToastElement}
 
       {/* Botón Flotante Compacto (visible solo en modo lista) */}
-      {isActive && viewMode === 'list' && (
-        <DraggableFAB
-          colorScheme="documents"
-          onClick={handleOpenAdd}
-          label="Agregar archivo"
-          icon={<FolderPlus className="w-6 h-6 stroke-[2.2]" />}
-        />
-      )}
+      <WhenTabVisible tab="documents" when={viewMode === 'list'}>
+      <DraggableFAB
+        colorScheme="documents"
+        onClick={handleOpenAdd}
+        label="Agregar archivo"
+        icon={<FolderPlus className="w-6 h-6 stroke-[2.2]" />}
+      />
+      </WhenTabVisible>
     </div>
   );
 };

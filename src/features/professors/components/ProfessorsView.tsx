@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
 import {
   Import,
   MessageSquareText,
@@ -54,7 +55,6 @@ import { useSharedFilePicker } from '../../../shared/hooks/useSharedFilePicker';
 
 interface ProfessorsViewProps {
   onEditorActiveChange?: (isActive: boolean) => void;
-  isActive?: boolean;
   /** Petición de App para abrir la ficha de un catedrático (desde la ficha de una materia). */
   detailRequest?: DetailRequest | null;
   /** Abrir la ficha técnica de una materia (pestaña Materias) recordando cómo volver. */
@@ -65,7 +65,6 @@ interface ProfessorsViewProps {
 
 export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
   onEditorActiveChange,
-  isActive = true,
   detailRequest,
   onOpenSubjectDetail,
   onReturnFromDetail,
@@ -598,14 +597,14 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
       )}
 
       {/* Botón Flotante Reubicable */}
-      {isActive && (
-        <DraggableFAB
-          colorScheme="professors"
-          onClick={handleOpenCreate}
-          label="Nuevo docente"
-          icon={<UserPlus className="w-6 h-6 stroke-[2.2]" />}
-        />
-      )}
+      <WhenTabVisible tab="professors">
+      <DraggableFAB
+        colorScheme="professors"
+        onClick={handleOpenCreate}
+        label="Nuevo docente"
+        icon={<UserPlus className="w-6 h-6 stroke-[2.2]" />}
+      />
+      </WhenTabVisible>
     </div>
   );
 };

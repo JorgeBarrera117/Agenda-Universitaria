@@ -626,6 +626,23 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       carril, y no se sabía cuál estaba activo. Ahora va en tinta (relleno del color principal), como la
       píldora de filtro elegida (decisión 51). Sin «Suave» no cambia.
 
+58. **Cambio de pestaña más ligero** (pedido del dueño: que cambiar de sección no se sienta lento).
+    - Cada vista recibía `isActive` como prop. Al cambiar de pestaña se volvían a dibujar enteras la
+      que entraba y la que salía, aunque solo el botón flotante, el botón Atrás de Apuntes y el reloj de
+      Estudio dependen de ello. Ahora App avisa la pestaña visible a `activeTabStore.ts`
+      (`useSyncExternalStore`) y solo esas piezas se suscriben (`WhenTabVisible`, `TabBackButton` en
+      `ActiveTab.tsx`). En modo desarrollo, el trabajo de React por cambio bajó de 50–57 ms a 0–3 ms en
+      Apuntes, Estudio y Horario. En la versión compilada, en PC, ese trabajo ya era de 5–7 ms y queda en
+      4–6 ms, sin cuadros de más de 50 ms. La ganancia real se espera en teléfonos lentos; falta medirla
+      en uno.
+    - La barra superior se memoriza (`memo`, con sus funciones estables) para no redibujarse en cada
+      cambio de App. Con la pestaña sí cambia, porque en PC marca la pestaña activa.
+    - La animación de entrada de pestaña pasa de 310 a 220 ms.
+    - El código de las pestañas se precarga como mucho 800 ms después de abrir (antes hasta 4 s) y
+      también al empezar a tocar la barra de abajo (`onNavIntent`). El esqueleto de carga aparece con
+      200 ms de retraso (`.view-skeleton-delayed`), así no parpadea cuando el código llega a tiempo, y
+      con «Suave» usa piezas de papel.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

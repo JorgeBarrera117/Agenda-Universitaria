@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
 import type { NotesIntent } from '../../notes/types/notesRequest';
 import {
   Plus,
@@ -61,7 +62,6 @@ type CatalogTab = 'active' | 'archived';
 interface SubjectsViewProps {
   onNavigateToNotes?: (subjectId?: string, intent?: NotesIntent) => void;
   onEditorActiveChange?: (isActive: boolean) => void;
-  isActive?: boolean;
   /** Petición de App para abrir la ficha de una materia (desde el Horario o una ficha docente). */
   detailRequest?: DetailRequest | null;
   /** Abrir la ficha de un catedrático (pestaña Profesores) recordando cómo volver. */
@@ -73,7 +73,6 @@ interface SubjectsViewProps {
 export const SubjectsView: React.FC<SubjectsViewProps> = ({
   onNavigateToNotes,
   onEditorActiveChange,
-  isActive = true,
   detailRequest,
   onOpenProfessorDetail,
   onReturnFromDetail,
@@ -649,14 +648,14 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
       )}
 
       {/* Botón Flotante Reubicable (FAB) */}
-      {isActive && (
-        <DraggableFAB
-          colorScheme="subjects"
-          onClick={handleOpenCreate}
-          label="Nueva materia"
-          icon={<BookPlus className="w-6 h-6 stroke-[2.2]" />}
-        />
-      )}
+      <WhenTabVisible tab="subjects">
+      <DraggableFAB
+        colorScheme="subjects"
+        onClick={handleOpenCreate}
+        label="Nueva materia"
+        icon={<BookPlus className="w-6 h-6 stroke-[2.2]" />}
+      />
+      </WhenTabVisible>
     </div>
   );
 };
