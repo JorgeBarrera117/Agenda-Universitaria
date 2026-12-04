@@ -1,7 +1,7 @@
 ---
 title: "ADR 016: Editor de apuntes tipo Word en la PC y botones flotantes en cápsula"
 date_created: 2026-12-01
-date_modified: 2026-12-01
+date_modified: 2026-12-04
 type: permanente
 status: implementado
 tags: [programacion, adr, arquitectura, tiptap, prosemirror, react, ux, accesibilidad, editor, escritorio]
@@ -130,6 +130,25 @@ En el teléfono la cabecera de arriba (`PageHeader`) y la barra de abajo (pesta�
 - **Nota de voz:** asa ⋮⋮ a la izquierda del reproductor (un `<button>`, que el `stopEvent` del nodo ya deja al reproductor).
 - **`utils/blockDrag.ts`** hace el arrastre con Pointer Events (dedo, lápiz y mouse): línea indicadora entre bloques de primer nivel (nunca dentro de una lista o tabla, para no romper su estructura), miniatura que sigue al puntero, desplazamiento automático cerca de los bordes, Esc para cancelar. Al soltar usa `moveBlockNodeInView`: una transacción, que Deshacer revierte entera.
 - El modo «Mover» de la barra (tocar el destino) y Subir/Bajar siguen para quien no puede arrastrar (teclado, lector de pantalla).
+
+### 15. Ortografía en el clic derecho (2026-12-04)
+El menú propio del clic derecho (PC) cancelaba el del sistema, y con él las sugerencias del corrector: las
+palabras salían subrayadas en rojo pero no había cómo cambiarlas.
+- **Por qué no se pregunta al corrector desde la página:** `webFrame.isWordMisspelled` y
+  `getWordSuggestions` solo funcionan con Hunspell; en Windows Electron usa el corrector del sistema y
+  ambas responden «bien escrita» siempre (probado). Las sugerencias solo llegan al proceso principal, en
+  los `params` del evento `context-menu`.
+- **Cómo:** en la app de Windows el editor ya no cancela el evento. Marca `<html data-own-context-menu>`
+  y guarda dónde se hizo clic; `routeContextMenu` (`electron/main.cjs`) envía la palabra marcada y hasta
+  cinco sugerencias por `text-context-menu`, el preload responde si la interfaz dibuja su menú
+  (`context-menu-reply`) y, si no responde en 800 ms o no lo pidió, sale el menú del sistema.
+- **Menú del editor:** primero las sugerencias en negrita, «Agregar al diccionario» (canal
+  `spellcheck-add-word`, solo una palabra de letras de hasta 64) y luego lo de siempre. El reemplazo es
+  una transacción de ProseMirror (`tr.insertText`), que conserva el formato y se deshace con Ctrl+Z; solo
+  se aplica si la palabra sigue en su sitio (`findMisspelling`, `utils/wordAtPosition.ts`).
+- **Resto de la app de Windows:** los campos de texto tienen ahora menú del sistema (sugerencias, cortar,
+  copiar, pegar y seleccionar todo); antes Electron no mostraba ninguno.
+- **Web:** el navegador no deja pedir las sugerencias. Mayús + clic derecho abre su menú.
 
 ## Consecuencias
 

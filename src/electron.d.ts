@@ -119,6 +119,14 @@ export type ElectronMcpResponse = { id: string; ok: true; result: unknown } | { 
 export interface ElectronAPI {
   isElectron: boolean;
   platform: string;
+  /**
+   * Clic derecho en un elemento que dibuja su propio menú (marca `<html data-own-context-menu>` en su
+   * manejador de «contextmenu», sin cancelarlo): llega la palabra mal escrita (o '') y hasta cinco
+   * sugerencias del corrector. Devuelve la función para dejar de escuchar.
+   */
+  onTextContextMenu?: (callback: (info: { misspelledWord: string; suggestions: string[] }) => void) => () => void;
+  /** Agrega la palabra al diccionario del corrector. Devuelve false si no es una palabra válida. */
+  addWordToDictionary?: (word: string) => Promise<boolean>;
   openDocument: (options: ElectronDocumentOpenOptions) => Promise<ElectronDocumentOpenResult>;
   showNotification: (options: ElectronNotificationOptions) => Promise<boolean>;
   syncReminders: (reminders: ElectronReminder[]) => Promise<{ scheduledCount: number }>;

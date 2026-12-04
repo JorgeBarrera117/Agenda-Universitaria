@@ -854,6 +854,78 @@ ipcMain.handle('mcp-regenerate-token', async () => {
 
 ipcMain.handle('get-launch-at-login', () => app.getLoginItemSettings({ path: launcherPath(), args: [START_HIDDEN_ARG] }).openAtLogin);
 
+/** Una palabra suelta: letras (con tildes), marcas y apóstrofo, como mucho 64. */
+const SPELL_WORD_PATTERN = /^[\p{L}\p{M}'’]{1,64}$/u;
+
+// Ortografía: «Agregar al diccionario» desde el menú propio del editor de apuntes
+ipcMain.handle('spellcheck-add-word', (event, word) => {
+  if (typeof word !== 'string' || !SPELL_WORD_PATTERN.test(word)) return false;
+  return event.sender.session.addWordToSpellCheckerDictionary(word);
+});
+
+/** Espera máxima a que la interfaz diga si dibuja su propio menú; pasado ese tiempo sale el del sistema. */
+const CONTEXT_MENU_REPLY_MS = 800;
+let contextMenuSeq = 0;
+
+/**
+ * Clic derecho. Las sugerencias del corrector de Windows solo llegan aquí (en `params`), así que:
+ * 1. se pasan a la interfaz (`text-context-menu`), que responde si las muestra en su propio menú
+ *    (el editor de apuntes en la PC, ADR 016);
+ * 2. si no lo hace, se abre el menú del sistema con las sugerencias, cortar, copiar y pegar.
+ */
+function routeContextMenu(window, params) {
+  const contents = window.webContents;
+  const id = ++contextMenuSeq;
+  let done = false;
+  let timer;
+  const onReply = (event, reply) => {
+    if (event.sender !== contents || !reply || reply.id !== id) return;
+    finish(reply.handled === true);
+  };
+  function finish(handled) {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    ipcMain.removeListener('context-menu-reply', onReply);
+    if (!handled && !window.isDestroyed()) showTextContextMenu(window, params);
+  }
+  ipcMain.on('context-menu-reply', onReply);
+  timer = setTimeout(() => finish(false), CONTEXT_MENU_REPLY_MS);
+  contents.send('text-context-menu', {
+    id,
+    misspelledWord: typeof params.misspelledWord === 'string' ? params.misspelledWord : '',
+    suggestions: Array.isArray(params.dictionarySuggestions) ? params.dictionarySuggestions.slice(0, 5) : [],
+  });
+}
+
+/** Menú del sistema para los campos de texto: sugerencias del corrector, cortar, copiar y pegar. */
+function showTextContextMenu(window, params) {
+  const contents = window.webContents;
+  const template = [];
+  if (params.misspelledWord) {
+    for (const suggestion of params.dictionarySuggestions.slice(0, 5)) {
+      template.push({ label: suggestion, click: () => contents.replaceMisspelling(suggestion) });
+    }
+    if (params.dictionarySuggestions.length === 0) template.push({ label: 'Sin sugerencias', enabled: false });
+    template.push(
+      { label: 'Agregar al diccionario', click: () => contents.session.addWordToSpellCheckerDictionary(params.misspelledWord) },
+      { type: 'separator' }
+    );
+  }
+  if (params.isEditable) {
+    template.push(
+      { label: 'Cortar', role: 'cut', enabled: params.editFlags.canCut },
+      { label: 'Copiar', role: 'copy', enabled: params.editFlags.canCopy },
+      { label: 'Pegar', role: 'paste', enabled: params.editFlags.canPaste },
+      { type: 'separator' },
+      { label: 'Seleccionar todo', role: 'selectAll' }
+    );
+  } else if (params.selectionText.trim()) {
+    template.push({ label: 'Copiar', role: 'copy' });
+  }
+  if (template.length > 0) Menu.buildFromTemplate(template).popup({ window });
+}
+
 ipcMain.handle('set-launch-at-login', (_event, enabled) => {
   setLaunchAtLogin(Boolean(enabled));
   return app.getLoginItemSettings({ path: launcherPath(), args: [START_HIDDEN_ARG] }).openAtLogin;
@@ -934,6 +1006,8 @@ function createWindow(showImmediately) {
     openExternalIfSafe(url);
     return { action: 'deny' };
   });
+
+  mainWindow.webContents.on('context-menu', (_event, params) => routeContextMenu(mainWindow, params));
 
   mainWindow.webContents.on('will-navigate', (event, url) => {
     if (!isAppUrl(url)) {

@@ -1,9 +1,38 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
+/**
+ * Clic derecho (ver routeContextMenu en main.cjs). Si la interfaz dibuja su propio menú, marca
+ * <html data-own-context-menu> en su manejador de «contextmenu» y recibe aquí las sugerencias del
+ * corrector; si no, el proceso principal abre el menú del sistema.
+ */
+const OWN_MENU_ATTR = 'data-own-context-menu';
+let textContextMenuListener = null;
+ipcRenderer.on('text-context-menu', (_event, info) => {
+  const root = document.documentElement;
+  const wantsOwnMenu = root.hasAttribute(OWN_MENU_ATTR);
+  root.removeAttribute(OWN_MENU_ATTR);
+  const handled = wantsOwnMenu && typeof textContextMenuListener === 'function';
+  if (handled) {
+    textContextMenuListener({
+      misspelledWord: typeof info?.misspelledWord === 'string' ? info.misspelledWord : '',
+      suggestions: Array.isArray(info?.suggestions) ? info.suggestions.filter((s) => typeof s === 'string').slice(0, 5) : [],
+    });
+  }
+  ipcRenderer.send('context-menu-reply', { id: info?.id, handled });
+});
+
 // Exponer de forma segura APIs al proceso de renderizado
 contextBridge.exposeInMainWorld('electronAPI', {
   isElectron: true,
   platform: process.platform,
+  // Ortografía en el menú propio del editor de apuntes (sugerencias del corrector de Windows)
+  onTextContextMenu: (callback) => {
+    textContextMenuListener = callback;
+    return () => {
+      if (textContextMenuListener === callback) textContextMenuListener = null;
+    };
+  },
+  addWordToDictionary: (word) => ipcRenderer.invoke('spellcheck-add-word', word),
   openDocument: (options) => ipcRenderer.invoke('open-document', options),
   // Notificaciones de escritorio (el proceso principal las muestra y programa los recordatorios)
   showNotification: (options) => ipcRenderer.invoke('show-notification', options),
