@@ -39,7 +39,8 @@ export const SECTION_SECONDARY_BUTTON =
  * flotante del mismo color; así nunca hay dos «agregar» a la vista.
  */
 export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subtitle, controls, secondary, secondaryOnPhone, primary }) => (
-  <header className={`flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between ${HEADER_SCRIM_CLASS}`}>
+  // section-header: con Suave, la pestaña de carpeta activa se une a ella (ver FolderTabs e index.css)
+  <header className={`section-header flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between ${HEADER_SCRIM_CLASS}`}>
     <div className="min-w-0">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-xl font-black tracking-tight text-[var(--color-md-on-surface)] sm:text-2xl">{title}</h2>

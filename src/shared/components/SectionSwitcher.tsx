@@ -2,6 +2,7 @@ import React from 'react';
 import { BookOpen, FileText, FolderKanban, Users } from 'lucide-react';
 import { SegmentedControl, type SegmentedOption } from './form/SegmentedControl';
 import { FloatingSectionSwitcher } from './FloatingSectionSwitcher';
+import { FolderTabs } from './FolderTabs';
 import { AREA_COLOR } from './floatingStyles';
 import { NAV_TAB_OF, NAV_TAB_SECTIONS, type SectionId } from '../navigation/sections';
 
@@ -31,7 +32,8 @@ const SECTION_ICON: Partial<Record<SectionId, React.ComponentType<{ className?: 
 /**
  * Selector de las pestañas que agrupan dos secciones (Materias | Profesores, Apuntes | Archivos).
  * - Teléfono: botones flotantes bajo el botón de agregar (FloatingSectionSwitcher).
- * - Tableta y PC: el botón segmentado M3 arriba, como el resto de la app.
+ * - Tableta y PC: el botón segmentado M3 arriba, como el resto de la app. Con el acabado Suave,
+ *   pestañas de carpeta que salen de la cabecera de la sección (FolderTabs, ADR 021).
  * No se muestra en Horario ni en Agenda.
  */
 export const SectionSwitcher: React.FC<SectionSwitcherProps> = ({ activeSection, onChange, counts }) => {
@@ -76,7 +78,7 @@ export const SectionSwitcher: React.FC<SectionSwitcherProps> = ({ activeSection,
         }))}
       />
       {/* En PC y tableta, centrado */}
-      <div className="hidden md:mb-3 md:flex md:justify-center">
+      <div className="hidden md:mb-3 md:flex md:justify-center md:soft:hidden">
           {/* Fondo de superficie sólido (sin md-card, que con el acabado Cristal deja ver el patrón) */}
           <SegmentedControl
             value={activeSection}
@@ -85,6 +87,10 @@ export const SectionSwitcher: React.FC<SectionSwitcherProps> = ({ activeSection,
             ariaLabel={ariaLabel}
             className="w-full max-w-md shadow-xs"
           />
+      </div>
+      {/* Con Suave: pestañas de carpeta pegadas a la cabecera (sin margen debajo) */}
+      <div className="folder-tabs-row hidden md:soft:block">
+        <FolderTabs value={activeSection} onChange={onChange} options={options} ariaLabel={ariaLabel} />
       </div>
     </>
   );

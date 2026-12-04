@@ -349,6 +349,22 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     («Examen · Mañana · 10:00»), y «Vencida» es una píldora con su punto, en el rojo de error.
     Con los demás acabados el texto sigue como antes («Tarea · mié 2 dic»).
 
+35. **Pestañas de carpeta en Materias y Biblioteca** (fase 31, idea del dueño; solo con Suave,
+    tableta y PC). Las referencias fueron pestañas de carpeta y formas que encajan entre sí.
+    - El selector Materias | Docentes y Apuntes | Archivos deja el control segmentado centrado
+      y pasa a pestañas de carpeta (`FolderTabs`). La activa sale de la cabecera de la sección:
+      tiene su mismo papel y se une a ella con dos esquinas curvas hacia fuera (degradados radiales
+      de 12 px). Lleva el punto del color de su área.
+    - La otra pestaña queda detrás: más baja y teñida con el color de su área al 22 %. Así la
+      sección vecina se reconoce como en el botón flotante del teléfono. Su texto queda en 4.8:1.
+    - Para que la pestaña se vea, la cabecera de esas dos secciones pasa del velo translúcido
+      (superficie al 70 %, casi del color del papel) al papel de las tarjetas (`--folder-fill`).
+      Lo hace una regla de `index.css` que solo actúa cuando hay pestañas
+      (`:has(> .folder-tabs-row) .section-header`). La variable no depende de `.md-card` porque la
+      pestaña no lleva esa clase: su sombra caería sobre la cabecera.
+    - Mantiene el grupo de radio accesible y el cambio con las flechas del teclado. En el teléfono
+      siguen los botones flotantes, y con los demás acabados, el control segmentado.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

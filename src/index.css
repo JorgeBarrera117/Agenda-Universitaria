@@ -168,6 +168,26 @@ body {
   --md-card-surface: color-mix(in srgb, var(--color-md-card-bg) 90%, var(--color-md-on-surface));
 }
 
+/*
+ * Pestañas de carpeta (FolderTabs, ADR 021): con Suave, en tableta y PC, la pestaña activa y la
+ * cabecera de la sección (SectionHeader) son la misma pieza de papel, del color de las tarjetas.
+ * La variable no depende de .md-card (la pestaña no lo lleva: su sombra caería sobre la cabecera).
+ */
+:root {
+  --folder-fill: var(--color-md-card-bg);
+}
+
+.dark:root {
+  --folder-fill: color-mix(in srgb, var(--color-md-card-bg) 90%, var(--color-md-on-surface));
+}
+
+@media (min-width: 48rem) {
+  :root[data-card-surface='soft'] :has(> .folder-tabs-row) .section-header {
+    background-color: var(--folder-fill);
+    backdrop-filter: none;
+  }
+}
+
 @supports (background: color-mix(in srgb, red 50%, transparent)) {
   /* Cristal: translúcida, el papel tapiz se ve a través, desenfocado, con un filo de luz */
   :root[data-card-surface='glass'] {
