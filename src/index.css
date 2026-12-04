@@ -300,9 +300,13 @@ body {
     background-color: var(--tint-bg);
   }
 
+  /* El fondo se repite aquí: la mezcla al 20 % de arriba (.dark:root …) es más específica que la
+     regla clara y, sin esto, en oscuro una materia clara o ámbar dejaba un fondo demasiado claro
+     para el texto secundario (por debajo de 4.5:1). */
   .dark:root .md-card.card-tinted {
     --tint-bg: oklch(from var(--card-tint) 0.3 clamp(0.015, calc(c * 0.4), 0.06) h);
     --tint-outline: oklch(from var(--card-tint) 0.72 clamp(0.03, c, 0.14) h);
+    background-color: var(--tint-bg);
   }
 
   /* Cristal: la misma variante, translúcida (el papel tapiz se sigue viendo detrás) */

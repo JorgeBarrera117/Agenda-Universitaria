@@ -1075,7 +1075,8 @@ export const NotesView: React.FC<NotesViewProps> = ({
                       <div className="w-1/2 h-1 rounded-full bg-slate-300 dark:bg-slate-400 mb-1" />
                       <p
                         className={`text-11px leading-snug line-clamp-4 font-sans ${
-                          preview.hasText ? 'text-slate-600 dark:text-slate-700' : 'italic text-slate-400 dark:text-slate-500'
+                          // En oscuro la hoja sigue clara: «!» gana a la regla global que aclara los grises (index.css)
+                          preview.hasText ? 'text-slate-600 dark:text-slate-700!' : 'italic text-slate-400 dark:text-slate-600!'
                         }`}
                       >
                         {preview.cleanText}

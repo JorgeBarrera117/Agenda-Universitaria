@@ -288,6 +288,18 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     - La cabecera conserva el tinte de la materia y no lleva el eco del papel tapiz: en el lector
       la identidad es la materia; el papel tapiz ya se ve alrededor de la hoja.
 
+27. **Revisión del modo oscuro** (fase 23): se midió el contraste del texto en Horario, Agenda,
+    Materias, Docentes, Biblioteca, Estudio, Ajustes y el lector, en oscuro con Papel y Suave.
+    Hubo dos fallos, y ninguno venía del rediseño:
+    - Tarjetas teñidas con el color de la materia (todos los acabados): en oscuro, la mezcla al
+      20 % (`.dark:root .md-card.card-tinted`) era más específica que la variante tonal OKLCH, que
+      nunca llegaba a aplicarse. Con una materia ámbar o clara, el texto secundario quedaba entre
+      3.3:1 y 4.1:1. La regla oscura de la variante tonal ahora fija también el fondo.
+    - Vista previa en las tarjetas de apuntes: la hoja en miniatura sigue clara en oscuro, pero la
+      regla global que aclara los grises `slate` volvía claro su texto (1.96:1). El gris oscuro
+      lleva ahora el modificador importante (`dark:text-slate-700!`), que gana a esa regla.
+    Tras los cambios ninguna de esas pantallas queda por debajo de 4.5:1 (3:1 en texto grande).
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
