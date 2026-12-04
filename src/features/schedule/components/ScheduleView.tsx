@@ -599,7 +599,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                         <button
                           type="button"
                           onClick={() => handleOpenCreate(day)}
-                          className="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-[var(--color-md-outline-variant)] px-2 py-8 text-xs font-medium text-[var(--color-md-on-surface-variant)] transition-colors duration-150 hover:bg-[var(--color-md-on-surface)]/[0.04]"
+                          className="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-[var(--color-md-outline-variant)] px-2 py-8 text-xs font-medium text-[var(--color-md-on-surface-variant)] transition-colors duration-150 hover:bg-[var(--color-md-on-surface)]/[0.04] soft:rounded-[20px] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.04] soft:hover:bg-[var(--color-md-on-surface)]/[0.07]"
                         >
                           Sin clases
                         </button>
@@ -620,7 +620,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                           return (
                             <React.Fragment key={slot.id}>
                             {previousSlot && freeBefore >= MIN_FREE_GAP_MINUTES && (
-                              <p className="flex items-center justify-center gap-1.5 rounded-full border border-dashed border-[var(--color-md-outline-variant)] px-2 py-1 text-11px text-[var(--color-md-on-surface-variant)]">
+                              <p className="flex items-center justify-center gap-1.5 rounded-full border border-dashed border-[var(--color-md-outline-variant)] px-2 py-1 text-11px text-[var(--color-md-on-surface-variant)] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
                                 <Coffee className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                                 <span className="font-bold text-[var(--color-md-on-surface)]">{freeGapDuration(freeBefore)} libre</span>
                               </p>

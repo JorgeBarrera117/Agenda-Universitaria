@@ -329,6 +329,14 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     - Se mantiene el color propio de cada área (ADR 016 y 020): así se reconoce la sección en la
       que se está.
 
+32. **Semana del Horario en PC y tableta** (fase 28, solo con Suave): las columnas de días ya eran
+    tarjetas con la fecha en píldora (fase 5). Faltaba lo que más pesaba en pantalla ancha:
+    - El día sin clases deja el recuadro punteado, que ocupaba toda la columna, y pasa a un velo
+      suave, sin borde, que sigue abriendo «Nueva clase» al tocarlo.
+    - El tiempo libre entre clases («30 min libre») pasa a una píldora sobre el velo, sin contorno.
+    - En tableta (768 px) las cinco columnas siguen desplazándose de lado, como antes: al abrir la
+      vista Semana se muestra hoy y las flechas permiten moverse.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
