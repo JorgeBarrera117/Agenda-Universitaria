@@ -278,6 +278,16 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     - Se usa el velo y no `surface-container` porque estas listas van dentro de tarjetas cuyo fondo
       cambia con el tema; el velo se ve igual sobre cualquiera.
 
+26. **Lector de apuntes** (fase 22, solo con Suave):
+    - Cabecera de las fichas (`DetailHero`, compartida por apuntes, agenda, docentes, archivos y
+      estudio): los chips (fecha, etiquetas) pasan a píldoras y los botones grandes (Foto, Nota de
+      voz, Compartir…) también, como el botón «Editar» de la barra.
+    - La hoja del apunte conserva su papel liso con esquinas más amplias. «Fotos del pizarrón» y
+      «Notas de voz» dejan la línea divisoria y pasan a bloques sobre el velo dentro de la hoja.
+    - «Detalles del apunte»: cada dato es un bloque, sin divisores, como las filas de Ajustes.
+    - La cabecera conserva el tinte de la materia y no lleva el eco del papel tapiz: en el lector
+      la identidad es la materia; el papel tapiz ya se ve alrededor de la hoja.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

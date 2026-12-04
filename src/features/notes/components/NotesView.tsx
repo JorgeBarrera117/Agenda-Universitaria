@@ -610,7 +610,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
               </DetailActions>
             }
           />
-          <article className={`${readingNote.docFormat === 'apa' ? 'note-apa ' : ''}md-card w-full space-y-5 rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-5 text-[var(--color-md-on-surface)] shadow-xs sm:p-8`}>
+          <article className={`${readingNote.docFormat === 'apa' ? 'note-apa ' : ''}md-card w-full space-y-5 rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-5 text-[var(--color-md-on-surface)] shadow-xs soft:rounded-[28px] sm:p-8`}>
             <div
               onClick={(e) => {
                 const target = e.target as HTMLElement;
@@ -656,7 +656,10 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
             {/* Fotos del pizarrón: solo aparecen si existen; para añadir la primera, menú ⋮ */}
             {readingNoteImages.length > 0 && (
-              <section className="space-y-3 border-t border-[var(--color-md-outline-variant)] pt-5" aria-label="Fotos del pizarrón">
+              <section
+                className="space-y-3 border-t border-[var(--color-md-outline-variant)] pt-5 soft:rounded-[20px] soft:border-t-0 soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-4"
+                aria-label="Fotos del pizarrón"
+              >
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-sm font-bold">
                     Fotos del pizarrón
@@ -704,7 +707,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
               onRecord={() => setIsRecorderOpen(true)}
               onRename={renameReadingNoteAudio}
               onDelete={removeReadingNoteAudio}
-              className="border-t border-[var(--color-md-outline-variant)] pt-5"
+              className="border-t border-[var(--color-md-outline-variant)] pt-5 soft:rounded-[20px] soft:border-t-0 soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-4"
             />
           </article>
         </div>
@@ -733,7 +736,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
         <ContextualToast message={readerToast} bottomOffset="compact" onClose={() => setReaderToast(null)} />
 
         <Modal isOpen={isDetailsModalOpen} onClose={() => setIsDetailsModalOpen(false)} title="Detalles del apunte" maxWidth="sm">
-          <dl className="divide-y divide-[var(--color-md-outline-variant)] text-sm">
+          <dl className="divide-y divide-[var(--color-md-outline-variant)] text-sm soft:space-y-1.5 soft:divide-y-0">
             {[
               ['Palabras', String(stats.words)],
               ['Caracteres', String(stats.chars)],
@@ -742,7 +745,10 @@ export const NotesView: React.FC<NotesViewProps> = ({
               ['Creado', new Date(readingNote.createdAt).toLocaleString('es-ES')],
               ['Última edición', new Date(readingNote.updatedAt).toLocaleString('es-ES')],
             ].map(([term, value]) => (
-              <div key={term} className="flex justify-between gap-4 py-2">
+              <div
+                key={term}
+                className="flex justify-between gap-4 py-2 soft:rounded-2xl soft:bg-[var(--color-md-on-surface)]/[0.05] soft:px-3.5 soft:py-2.5"
+              >
                 <dt className="text-[var(--color-md-on-surface-variant)]">{term}</dt>
                 <dd className="text-right font-semibold text-[var(--color-md-on-surface)]">{value}</dd>
               </div>
