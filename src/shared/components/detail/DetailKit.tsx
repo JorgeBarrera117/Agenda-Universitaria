@@ -201,8 +201,9 @@ export const DetailSection: React.FC<DetailSectionProps> = ({ icon, title, trail
 );
 
 /** Lista de filas separadas por una línea fina. */
+/** Filas apiladas con un respiro entre ellas, sin líneas divisorias (ADR 021). */
 export const DetailRows: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="divide-y divide-[var(--color-md-outline-variant)]/60">{children}</div>
+  <div className="space-y-1.5">{children}</div>
 );
 
 interface DetailRowProps {
@@ -219,14 +220,18 @@ interface DetailRowProps {
   multiline?: boolean;
 }
 
-/** Fila de dato: ícono en círculo, etiqueta y valor; con flecha si lleva a algún lado. */
+/**
+ * Fila de dato: ícono en círculo, etiqueta y valor; con flecha si lleva a algún lado. Cada fila es su
+ * propio bloque redondeado (ADR 021), como las clases en la ficha de la materia: se separan por el
+ * fondo y el espacio, no por una línea.
+ */
 export const DetailRow: React.FC<DetailRowProps> = ({ icon, leading, label, value, onClick, href, trailing, multiline }) => {
   const interactive = Boolean(onClick || href);
   const body = (
     <>
       {leading ?? (
         <span
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--md-card-surface)] text-[var(--color-md-primary)] shadow-2xs"
           aria-hidden="true"
         >
           {icon}
@@ -239,17 +244,17 @@ export const DetailRow: React.FC<DetailRowProps> = ({ icon, leading, label, valu
       {interactive && !trailing && <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />}
     </>
   );
-  const rowClass = '-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-2xl px-2 py-2.5 text-left';
+  const rowClass = 'flex w-full items-center gap-3 rounded-[20px] bg-[var(--color-md-surface-container)] px-2.5 py-2 text-left';
   if (href) {
     return (
-      <a href={href} className={`${rowClass} transition-colors hover:bg-[var(--color-md-surface-container)]`}>
+      <a href={href} className={`${rowClass} transition-[filter] duration-150 hover:brightness-[0.97]`}>
         {body}
       </a>
     );
   }
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} className={`${rowClass} transition-colors hover:bg-[var(--color-md-surface-container)]`}>
+      <button type="button" onClick={onClick} className={`${rowClass} transition-[filter] duration-150 hover:brightness-[0.97]`}>
         {body}
       </button>
     );

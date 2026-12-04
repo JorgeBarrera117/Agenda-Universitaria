@@ -21,10 +21,20 @@ import { useCampusActivity } from '../../campus/hooks/useCampusActivity';
 import { isCampusLoginSupported } from '../../campus/services/campusLogin';
 import type { TimeFormat } from '../../settings/types';
 import { AGENDA_LEAD_LABEL, AGENDA_STUDY_LABEL, AGENDA_TYPE_LABEL, type AgendaEvent } from '../types';
-import { longDayLabel, relativeDayLabel } from '../utils/agendaDates';
+import { fromDateKey, longDayLabel, relativeDayLabel } from '../utils/agendaDates';
 import { AGENDA_STATUS_CLASS, agendaStatus } from '../utils/agendaStatus';
 import { agendaEventColor } from './agendaVisuals';
 import { AgendaTypeIcon } from './AgendaTypeIcon';
+
+/**
+ * Cuánto falta o cuánto pasó: «Hoy», «Mañana», «Ayer», «en 3 días», «hace 5 días». Va junto a la
+ * fecha larga, así que no la repite («Lunes 7 de diciembre · lun 7 dic»).
+ */
+function distanceLabel(key: string, todayKey: string): string {
+  const days = Math.round((fromDateKey(key).getTime() - fromDateKey(todayKey).getTime()) / 86_400_000);
+  if (days === 0 || days === 1 || days === -1) return relativeDayLabel(key, todayKey);
+  return days > 0 ? `en ${days} días` : `hace ${-days} días`;
+}
 
 interface AgendaEventDetailProps {
   event: AgendaEvent;
@@ -80,7 +90,7 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
 
   const dateValue = multiDay
     ? `Del ${longDayLabel(event.date).toLowerCase()} al ${longDayLabel(event.endDate as string).toLowerCase()}`
-    : `${longDayLabel(event.date)} · ${relativeDayLabel(event.date, todayKey)}`;
+    : `${longDayLabel(event.date)} · ${distanceLabel(event.date, todayKey)}`;
 
   return (
     <DetailScreen
@@ -295,13 +305,13 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
           {campus.attachments && campus.attachments.length > 0 && (
             <div className="mt-3">
               <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">Archivos y enlaces del profesor</p>
-              <ul className="mt-1 divide-y divide-[var(--color-md-outline-variant)]">
+              <ul className="mt-1.5 space-y-1.5">
                 {campus.attachments.map((item) => (
                   <li key={item.url}>
                     <button
                       type="button"
                       onClick={() => void openExternalUrl(item.url)}
-                      className="flex min-h-12 w-full items-center gap-3 rounded-xl px-1 text-left transition-colors hover:bg-[var(--color-md-surface-container)]"
+                      className="flex min-h-12 w-full items-center gap-3 rounded-[20px] bg-[var(--color-md-surface-container)] px-3 py-2 text-left transition-[filter] duration-150 hover:brightness-[0.97]"
                     >
                       {item.kind === 'file' ? (
                         <Paperclip className="h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />

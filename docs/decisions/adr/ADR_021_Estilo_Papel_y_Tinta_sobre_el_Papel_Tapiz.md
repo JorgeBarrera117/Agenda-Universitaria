@@ -155,6 +155,15 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       las clases de sus materias (sin contar las que tienen asignado a otro docente). Cada materia dice
       sus días («MAT-101 · Lun y Mié»).
 
+15. **Filas de las fichas sin líneas divisorias** (fase 11, para todos los estilos):
+    - En `DetailKit`, `DetailRow` es un bloque redondeado con el tono del contenedor, y `DetailRows` las
+      separa con espacio en vez de líneas. El círculo del ícono pasa a la superficie de la tarjeta con el
+      ícono en el color principal. Así se ven igual que las clases en la ficha de la materia.
+    - Aplica a todas las fichas que usan el kit: evento de la Agenda, archivo, docente y materia.
+      También a los archivos y enlaces del campus en la ficha de un evento.
+    - De paso, la fecha en la ficha de un evento ya no se repite («Lunes 7 de diciembre · lun 7 dic»).
+      Ahora dice cuánto falta o cuánto pasó: «Hoy», «Mañana», «Ayer», «en 3 días», «hace 5 días».
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
