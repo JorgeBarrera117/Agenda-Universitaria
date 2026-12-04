@@ -22,7 +22,7 @@ import type { SubjectDocumentItem } from '../../subjects/hooks/useSubjectDocumen
 import type { Subject } from '../../subjects/types';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
-import { Modal, ModalActions } from '../../../shared/components/Modal';
+import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import {
   DetailAction,
   DetailActions,
@@ -287,28 +287,18 @@ export const DocumentDetailView: React.FC<DocumentDetailViewProps> = ({
         </details>
       )}
 
-      <Modal isOpen={confirmDelete} onClose={() => setConfirmDelete(false)} title={isLink ? '¿Eliminar el enlace?' : '¿Eliminar el archivo?'} maxWidth="sm">
-        <p className="text-sm text-[var(--color-md-on-surface-variant)]">Se eliminará «{doc.name}» de la app. No se puede deshacer.</p>
-        <ModalActions>
-          <button
-            type="button"
-            onClick={() => setConfirmDelete(false)}
-            className="h-10 rounded-full px-4 text-sm font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/10"
-          >
-            Cancelar
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setConfirmDelete(false);
-              onDelete(doc);
-            }}
-            className="h-10 rounded-full bg-[#BA1A1A] px-5 text-sm font-bold text-white hover:bg-[#93000A] dark:bg-[#FFB4AB] dark:text-[#690005]"
-          >
-            Eliminar
-          </button>
-        </ModalActions>
-      </Modal>
+      <ConfirmDialog
+        isOpen={confirmDelete}
+        title={isLink ? '¿Eliminar el enlace?' : '¿Eliminar el archivo?'}
+        confirmLabel="Eliminar"
+        onConfirm={() => {
+          setConfirmDelete(false);
+          onDelete(doc);
+        }}
+        onCancel={() => setConfirmDelete(false)}
+      >
+        Se eliminará «{doc.name}» de la app. No se puede deshacer.
+      </ConfirmDialog>
     </DetailScreen>
   );
 };

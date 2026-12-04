@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Check, CornerDownLeft, Download, Mic, MicOff, Pause, Edit2, Play, Share2, Square, Trash2, X } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
+import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { M3KebabMenu, type KebabMenuItem } from '../../../shared/components/M3KebabMenu';
 import { Button } from '../../../shared/components/atoms';
 import { formInputClass } from '../../../shared/components/form/formStyles';
@@ -491,26 +492,18 @@ interface DeleteVoiceNoteDialogProps {
 }
 
 const DeleteVoiceNoteDialog: React.FC<DeleteVoiceNoteDialogProps> = ({ audio, onClose, onConfirm }) => (
-  <Modal isOpen={audio !== null} onClose={onClose} title="¿Eliminar la nota de voz?" maxWidth="sm">
-    <p className="text-sm text-[var(--color-md-on-surface-variant)]">
-      Se borrará «{audio?.name}» de este apunte. No se puede deshacer.
-    </p>
-    <ModalActions>
-      <Button variant="ghost" size="sm" icon={<X className="h-4 w-4" aria-hidden="true" />} onClick={onClose}>
-        Cancelar
-      </Button>
-      <Button
-        variant="danger"
-        size="sm"
-        onClick={() => {
-          if (!audio) return;
-          void onConfirm(audio).finally(onClose);
-        }}
-      >
-        Eliminar
-      </Button>
-    </ModalActions>
-  </Modal>
+  <ConfirmDialog
+    isOpen={audio !== null}
+    title="¿Eliminar la nota de voz?"
+    confirmLabel="Eliminar"
+    onConfirm={async () => {
+      if (!audio) return;
+      await onConfirm(audio).finally(onClose);
+    }}
+    onCancel={onClose}
+  >
+    Se borrará «{audio?.name}» de este apunte. No se puede deshacer.
+  </ConfirmDialog>
 );
 
 /* ---------------------------------------------------------------------------------------------

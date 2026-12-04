@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { FileUp, GraduationCap, Link2, RefreshCw, Unlink } from 'lucide-react';
 import { Button } from '../../../shared/components/atoms';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
+import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { formInputClass } from '../../../shared/components/form/formStyles';
 import { SettingsBlock, SettingsCard } from '../../settings/components/SettingsPrimitives';
 import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
@@ -247,26 +248,18 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
         />
       )}
 
-      <Modal isOpen={confirmUnlink} onClose={() => setConfirmUnlink(false)} title="¿Quitar el enlace?" maxWidth="sm">
-        <p className="text-sm text-[var(--color-md-on-surface-variant)]">
-          Se borra de este equipo y dejará de actualizarse. Las actividades que ya están en tu agenda se quedan.
-        </p>
-        <ModalActions>
-          <Button variant="ghost" size="sm" onClick={() => setConfirmUnlink(false)}>
-            Cancelar
-          </Button>
-          <Button
-            variant="danger"
-            size="sm"
-            onClick={() => {
-              setConfirmUnlink(false);
-              void run(() => campus.removeLink());
-            }}
-          >
-            Quitar
-          </Button>
-        </ModalActions>
-      </Modal>
+      <ConfirmDialog
+        isOpen={confirmUnlink}
+        title="¿Quitar el enlace?"
+        confirmLabel="Quitar"
+        onConfirm={() => {
+          setConfirmUnlink(false);
+          void run(() => campus.removeLink());
+        }}
+        onCancel={() => setConfirmUnlink(false)}
+      >
+        Se borra de este equipo y dejará de actualizarse. Las actividades que ya están en tu agenda se quedan.
+      </ConfirmDialog>
 
       <Modal isOpen={pendingMove !== null} onClose={() => setPendingMove(null)} title="¿Mover lo ya importado?" maxWidth="sm">
         <p className="text-sm text-[var(--color-md-on-surface-variant)]">

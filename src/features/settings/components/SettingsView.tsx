@@ -53,8 +53,7 @@ import { AboutSettings } from './AboutSettings';
 import { ChangelogList } from './ChangelogSettings';
 import { getLastUpdateCheck, UPDATE_CHECK_EVENT, type UpdateCheckResult } from '../../../shared/services/updateService';
 import { PageHeader, PAGE_HEADER_PRIMARY_BUTTON } from '../../../shared/components/PageHeader';
-import { Modal, ModalActions } from '../../../shared/components/Modal';
-import { Button } from '../../../shared/components/atoms';
+import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { IMAGE_ACCEPT, SUPPORTED_IMAGE_FORMATS_LABEL, toBrowserReadableImage } from '../../../shared/utils/imageFormats';
 import { StudentCredential } from './StudentCredential';
 import { CardStyleSection, ThemeColorSection } from './ThemeStudio';
@@ -975,38 +974,29 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </div>
 
       {/* Mi perfil: salir con cambios sin guardar */}
-      <Modal isOpen={confirmLeaveProfile} onClose={() => setConfirmLeaveProfile(false)} title="¿Salir sin guardar?" maxWidth="sm">
-        <p className="text-sm text-[var(--color-md-on-surface-variant)]">
-          Cambiaste tu perfil y aún no lo guardaste. Si sales ahora, se perderán esos cambios.
-        </p>
-        <ModalActions>
-          <Button variant="ghost" size="sm" onClick={() => setConfirmLeaveProfile(false)}>
-            Seguir editando
-          </Button>
-          <Button
-            variant="danger"
-            size="sm"
-            onClick={() => {
-              setConfirmLeaveProfile(false);
-              setProfileDirty(false);
-              leaveSubView();
-            }}
-          >
-            Salir sin guardar
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            icon={<Save className="h-4 w-4" aria-hidden="true" />}
-            onClick={() => {
-              const form = document.getElementById('student-profile-form');
-              if (form instanceof HTMLFormElement) form.requestSubmit();
-            }}
-          >
-            Guardar y salir
-          </Button>
-        </ModalActions>
-      </Modal>
+      <ConfirmDialog
+        isOpen={confirmLeaveProfile}
+        title="¿Salir sin guardar?"
+        cancelLabel="Seguir editando"
+        tone="primary"
+        confirmLabel="Guardar y salir"
+        confirmIcon={<Save className="h-4 w-4" aria-hidden="true" />}
+        onConfirm={() => {
+          const form = document.getElementById('student-profile-form');
+          if (form instanceof HTMLFormElement) form.requestSubmit();
+        }}
+        onCancel={() => setConfirmLeaveProfile(false)}
+        secondaryAction={{
+          label: 'Salir sin guardar',
+          onClick: () => {
+            setConfirmLeaveProfile(false);
+            setProfileDirty(false);
+            leaveSubView();
+          },
+        }}
+      >
+        Cambiaste tu perfil y aún no lo guardaste. Si sales ahora, se perderán esos cambios.
+      </ConfirmDialog>
     </div>
   );
 };

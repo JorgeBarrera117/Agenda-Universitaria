@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Undo2, Redo2, X, Loader2, AlertTriangle, Share2, FileText, FileDown, FileCode2, Printer, Maximize2, Minimize2, AlignLeft, ZoomIn, ZoomOut, ArrowLeft, StickyNote, Ruler, File as FileIcon, MoveHorizontal, Edit2 } from 'lucide-react';
+import { Undo2, Redo2, X, Loader2, Share2, FileText, FileDown, FileCode2, Printer, Maximize2, Minimize2, AlignLeft, ZoomIn, ZoomOut, ArrowLeft, StickyNote, Ruler, File as FileIcon, MoveHorizontal, Edit2 } from 'lucide-react';
 import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { WIDE_EDITOR_QUERY } from '../utils/editorLayout';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
@@ -14,8 +14,7 @@ import { SHEET_PAGE } from '../extensions/Pagination';
 import { PAPER_SIZES, compactPageSetup, resolvePageSetup, samePageSetup } from '../utils/pageSetup';
 import { VoiceNotesSection, VoiceRecorderModal } from './VoiceNotes';
 import { useNoteAudios } from '../hooks/useNoteAudios';
-import { Modal, ModalActions } from '../../../shared/components/Modal';
-import { Button } from '../../../shared/components/atoms';
+import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { M3Select, type M3SelectOption } from '../../../shared/components/M3Select';
 import { ContextualToast } from '../../../shared/components/ContextualToast';
 import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
@@ -1115,42 +1114,27 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
       />
 
       {/* Solo si falla el guardado al salir (p. ej. el apunte se eliminó desde otro lado) */}
-      <Modal isOpen={showSaveFailedModal} onClose={() => setShowSaveFailedModal(false)} title="No se pudo guardar" maxWidth="sm">
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)]">
-            <AlertTriangle className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <p className="text-sm text-[var(--color-md-on-surface-variant)]">
-            Los últimos cambios de este apunte no se pudieron guardar. Si sales ahora, se perderán.
-          </p>
-        </div>
-        <ModalActions layout="stack">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setShowSaveFailedModal(false);
-              leaveEditor();
-            }}
-          >
-            Salir sin guardar
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => setShowSaveFailedModal(false)}>
-            Seguir editando
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            disabled={isSubmitting}
-            onClick={() => {
-              setShowSaveFailedModal(false);
-              void saveAndLeave();
-            }}
-          >
-            Reintentar
-          </Button>
-        </ModalActions>
-      </Modal>
+      <ConfirmDialog
+        isOpen={showSaveFailedModal}
+        title="No se pudo guardar"
+        cancelLabel="Seguir editando"
+        tone="primary"
+        confirmLabel="Reintentar"
+        onConfirm={() => {
+          setShowSaveFailedModal(false);
+          void saveAndLeave();
+        }}
+        onCancel={() => setShowSaveFailedModal(false)}
+        secondaryAction={{
+          label: 'Salir sin guardar',
+          onClick: () => {
+            setShowSaveFailedModal(false);
+            leaveEditor();
+          },
+        }}
+      >
+        Los últimos cambios de este apunte no se pudieron guardar. Si sales ahora, se perderán.
+      </ConfirmDialog>
     </div>
   );
 };

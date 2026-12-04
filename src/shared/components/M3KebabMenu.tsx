@@ -61,6 +61,9 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const { isClosing, runExit } = useExitTransition(MOTION_EXIT_MS.menu);
+  // Lo destructivo va separado del resto por un divisor (proximidad): no queda pegado a «Editar»
+  const firstDangerIndex = items.findIndex((item) => item.variant === 'destructive');
+  const hasDangerDivider = firstDangerIndex > 0;
   // Cierre con animación de salida; el portal se desmonta al terminar
   const closeMenu = useCallback(() => runExit(() => setIsOpen(false)), [runExit]);
 
@@ -79,8 +82,8 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
     if (!triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
 
-    const menuWidth = 230; // 230px de ancho óptimo para albergar etiquetas como "Archivos vinculados (0)"
-    const menuHeight = items.length * 44 + 16;
+    const menuWidth = 248; // 248 px: «Archivos vinculados (0)» entra entero también en el teléfono
+    const menuHeight = items.length * 44 + 16 + (hasDangerDivider ? 9 : 0);
     const spaceBelow = window.innerHeight - rect.bottom;
     const spaceAbove = rect.top;
 
@@ -104,7 +107,7 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
     left = Math.max(8, Math.min(window.innerWidth - menuWidth - 8, left));
 
     setCoords({ top, left });
-  }, [align, items.length]);
+  }, [align, items.length, hasDangerDivider]);
 
   // Manejo de eventos de cierre (clic fuera, escape, resize, scroll)
   useEffect(() => {
@@ -241,7 +244,7 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
               position: 'fixed',
               top: `${coords.top}px`,
               left: `${coords.left}px`,
-              width: '230px',
+              width: '248px',
               maxWidth: 'calc(100vw - 20px)',
               zIndex: 9999,
             }}
@@ -252,32 +255,36 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
             }`}
             onClick={(e) => e.stopPropagation()}
           >
-            {items.map((item) => {
+            {items.map((item, index) => {
               const isDestructive = item.variant === 'destructive';
               const isPrimary = item.variant === 'primary';
 
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="menuitem"
-                  disabled={item.disabled}
-                  onClick={(e) => handleItemClick(e, item)}
-                  className={`w-full flex min-h-12 sm:min-h-10 items-center gap-3 px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors text-left cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed select-none active:scale-[0.98] ${
-                    isDestructive
-                      ? 'text-rose-600 dark:text-rose-400 hover:bg-rose-500/10'
-                      : isPrimary
-                      ? 'text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary-container)]'
-                      : 'text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container-high)]'
-                  }`}
-                >
-                  {item.icon && (
-                    <span className="shrink-0 flex items-center justify-center w-5 h-5 [&>svg]:w-[18px] [&>svg]:h-[18px]">
-                      {item.icon}
-                    </span>
+                <React.Fragment key={item.id}>
+                  {hasDangerDivider && index === firstDangerIndex && (
+                    <div role="separator" className="mx-2 my-1 h-px bg-[var(--color-md-outline-variant)]" />
                   )}
-                  <span className="truncate flex-1">{item.label}</span>
-                </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={item.disabled}
+                    onClick={(e) => handleItemClick(e, item)}
+                    className={`w-full flex min-h-12 sm:min-h-10 items-center gap-3 px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors text-left cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed select-none active:scale-[0.98] ${
+                      isDestructive
+                        ? 'text-[#BA1A1A] dark:text-[#FFB4AB] hover:bg-[#BA1A1A]/10 dark:hover:bg-[#FFB4AB]/10'
+                        : isPrimary
+                        ? 'text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary-container)]'
+                        : 'text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container-high)]'
+                    }`}
+                  >
+                    {item.icon && (
+                      <span className="shrink-0 flex items-center justify-center w-5 h-5 [&>svg]:w-[18px] [&>svg]:h-[18px]">
+                        {item.icon}
+                      </span>
+                    )}
+                    <span className="truncate flex-1">{item.label}</span>
+                  </button>
+                </React.Fragment>
               );
             })}
           </div>,

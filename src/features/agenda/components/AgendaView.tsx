@@ -16,7 +16,7 @@ import { formatClockTime } from '../../../shared/utils/timeFormat';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
 import { ErrorBoundary } from '../../../shared/components/ErrorBoundary';
-import { Modal, ModalActions } from '../../../shared/components/Modal';
+import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { SectionHeader } from '../../../shared/components/SectionHeader';
 import { filterChipClass } from '../../../shared/styles/surfaces';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
@@ -333,38 +333,18 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
   }
 
   const deleteModal = (
-    <Modal isOpen={toDelete !== null} onClose={() => setToDelete(null)} title="¿Eliminar de la agenda?" maxWidth="sm">
-      <p className="text-sm text-[var(--color-md-on-surface-variant)]">
-        {toDeleteSeriesCount > 1
-          ? `«${toDelete?.title}» se repite en ${toDeleteSeriesCount} fechas. Puedes eliminar solo esta o todas. No se puede deshacer.`
-          : `Se eliminará «${toDelete?.title}» y su aviso. No se puede deshacer.`}
-      </p>
-      {toDeleteSeriesCount > 1 && (
-        <button
-          type="button"
-          onClick={() => void confirmDelete(true)}
-          className="mt-3 h-11 w-full rounded-full border border-[#BA1A1A] text-sm font-bold text-[#BA1A1A] hover:bg-[#BA1A1A]/10 dark:border-[#FFB4AB] dark:text-[#FFB4AB]"
-        >
-          Eliminar las {toDeleteSeriesCount} fechas
-        </button>
-      )}
-      <ModalActions>
-        <button
-          type="button"
-          onClick={() => setToDelete(null)}
-          className="h-10 rounded-full px-4 text-sm font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/10"
-        >
-          Cancelar
-        </button>
-        <button
-          type="button"
-          onClick={() => void confirmDelete()}
-          className="h-10 rounded-full bg-[#BA1A1A] px-5 text-sm font-bold text-white hover:bg-[#93000A]"
-        >
-          {toDeleteSeriesCount > 1 ? 'Solo esta' : 'Eliminar'}
-        </button>
-      </ModalActions>
-    </Modal>
+    <ConfirmDialog
+      isOpen={toDelete !== null}
+      title="¿Eliminar de la agenda?"
+      confirmLabel={toDeleteSeriesCount > 1 ? 'Solo esta' : 'Eliminar'}
+      onConfirm={() => confirmDelete()}
+      onCancel={() => setToDelete(null)}
+      secondaryAction={toDeleteSeriesCount > 1 ? { label: `Eliminar las ${toDeleteSeriesCount} fechas`, onClick: () => confirmDelete(true) } : undefined}
+    >
+      {toDeleteSeriesCount > 1
+        ? `«${toDelete?.title}» se repite en ${toDeleteSeriesCount} fechas. Puedes eliminar solo esta o todas. No se puede deshacer.`
+        : `Se eliminará «${toDelete?.title}» y su aviso. No se puede deshacer.`}
+    </ConfirmDialog>
   );
 
   if (detailEvent) {

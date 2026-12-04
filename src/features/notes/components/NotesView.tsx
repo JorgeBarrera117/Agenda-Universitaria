@@ -32,6 +32,7 @@ import { useNoteAudios, useNoteAudioCounts } from '../hooks/useNoteAudios';
 import { useVoiceNoteSlots } from '../hooks/useVoiceNoteSlots';
 import { VOICE_NOTE_ATTR, getEmbeddedAudioIds, removeVoiceNoteEmbed } from '../utils/voiceNoteEmbeds';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
+import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { StickyToolbar } from '../../../shared/components/StickyToolbar';
 import { PAGE_HEADER_PRIMARY_BUTTON, PageHeader } from '../../../shared/components/PageHeader';
 import { DetailAction, DetailActions, DetailChip, DetailHero, DetailIconTile } from '../../../shared/components/detail/DetailKit';
@@ -753,43 +754,30 @@ export const NotesView: React.FC<NotesViewProps> = ({
           </ModalActions>
         </Modal>
 
-        <Modal isOpen={noteToDelete !== null} onClose={() => setNoteToDelete(null)} title="¿Eliminar apunte?" maxWidth="sm">
-          <p className="text-sm text-[var(--color-md-on-surface-variant)]">
-            Se eliminará <strong className="text-[var(--color-md-on-surface)]">{noteToDelete?.title}</strong> junto con sus fotos.
-            Esta acción no se puede deshacer.
-          </p>
-          <ModalActions>
-            <Button variant="ghost" size="sm" onClick={() => setNoteToDelete(null)}>
-              Cancelar
-            </Button>
-            <Button variant="danger" size="sm" onClick={confirmDelete}>
-              Eliminar
-            </Button>
-          </ModalActions>
-        </Modal>
+        <ConfirmDialog
+          isOpen={noteToDelete !== null}
+          title="¿Eliminar apunte?"
+          confirmLabel="Eliminar"
+          onConfirm={confirmDelete}
+          onCancel={() => setNoteToDelete(null)}
+        >
+          Se eliminará <strong>{noteToDelete?.title}</strong> junto con sus fotos. No se puede deshacer.
+        </ConfirmDialog>
 
-        <Modal isOpen={imageToDelete !== null} onClose={() => setImageToDelete(null)} title="¿Eliminar fotografía?" maxWidth="sm">
-          <p className="text-sm text-[var(--color-md-on-surface-variant)]">
-            Se quitará esta foto del pizarrón del apunte. Esta acción no se puede deshacer.
-          </p>
-          <ModalActions>
-            <Button variant="ghost" size="sm" onClick={() => setImageToDelete(null)}>
-              Cancelar
-            </Button>
-            <Button
-              variant="danger"
-              size="sm"
-              onClick={async () => {
-                if (imageToDelete) {
-                  await removeImageFromReadingNote(imageToDelete.id);
-                  setImageToDelete(null);
-                }
-              }}
-            >
-              Eliminar
-            </Button>
-          </ModalActions>
-        </Modal>
+        <ConfirmDialog
+          isOpen={imageToDelete !== null}
+          title="¿Eliminar fotografía?"
+          confirmLabel="Eliminar"
+          onConfirm={async () => {
+            if (imageToDelete) {
+              await removeImageFromReadingNote(imageToDelete.id);
+              setImageToDelete(null);
+            }
+          }}
+          onCancel={() => setImageToDelete(null)}
+        >
+          Se quitará esta foto del pizarrón del apunte. No se puede deshacer.
+        </ConfirmDialog>
 
         {zoomedImage && <LightboxModal image={zoomedImage} onClose={() => setZoomedImage(null)} />}
 
@@ -1249,32 +1237,15 @@ export const NotesView: React.FC<NotesViewProps> = ({
       />
 
       {/* Modal Confirmar Eliminación */}
-      <Modal
+      <ConfirmDialog
         isOpen={noteToDelete !== null}
-        onClose={() => setNoteToDelete(null)}
         title="¿Eliminar apunte?"
-        maxWidth="sm"
+        confirmLabel="Eliminar"
+        onConfirm={confirmDelete}
+        onCancel={() => setNoteToDelete(null)}
       >
-        <div className="space-y-3">
-          <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
-            ¿Deseas eliminar el apunte <strong className="text-slate-900 dark:text-white">{noteToDelete?.title}</strong>? Esta acción no se puede deshacer.
-          </p>
-          <div className="flex justify-end gap-2.5 pt-2">
-            <button
-              onClick={() => setNoteToDelete(null)}
-              className="px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-white/10 rounded-xl transition-colors cursor-pointer"
-            >
-              Cancelar
-            </button>
-            <button
-              onClick={confirmDelete}
-              className="px-3.5 py-1.5 text-xs sm:text-sm font-bold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors shadow-2xs cursor-pointer"
-            >
-              Eliminar
-            </button>
-          </div>
-        </div>
-      </Modal>
+        Se eliminará <strong>{noteToDelete?.title}</strong> junto con sus fotos. No se puede deshacer.
+      </ConfirmDialog>
 
       {/* Botón Flotante Compacto */}
       {isActive && (

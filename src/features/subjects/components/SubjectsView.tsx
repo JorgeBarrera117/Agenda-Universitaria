@@ -37,7 +37,7 @@ import { ErrorBoundary } from '../../../shared/components/ErrorBoundary';
 import { SubjectDocumentsModal } from './SubjectDocumentsModal';
 import { useSubjectDocuments } from '../hooks/useSubjectDocuments';
 import { ProfessorAvatar } from '../../professors/components/ProfessorAvatar';
-import { Modal, ModalActions } from '../../../shared/components/Modal';
+import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
@@ -225,32 +225,15 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
     <>
       {deleteSlotDialog}
       {/* Modal Confirmar Eliminación */}
-      <Modal
+      <ConfirmDialog
         isOpen={subjectToDelete !== null}
-        onClose={() => setSubjectToDelete(null)}
         title="¿Eliminar materia?"
-        maxWidth="sm"
+        confirmLabel="Eliminar"
+        onConfirm={confirmDelete}
+        onCancel={() => setSubjectToDelete(null)}
       >
-        <div className="space-y-3">
-          <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
-            Vas a eliminar <strong className="text-slate-900 dark:text-white">{subjectToDelete?.name}</strong>. Esta acción eliminará permanentemente sus horarios y apuntes asociados en la base de datos local.
-          </p>
-          <ModalActions>
-            <button
-              onClick={() => setSubjectToDelete(null)}
-              className="px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-white/10 rounded-xl transition-colors cursor-pointer"
-            >
-              Cancelar
-            </button>
-            <button
-              onClick={confirmDelete}
-              className="px-3.5 py-1.5 text-xs font-bold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors shadow-2xs cursor-pointer"
-            >
-              Confirmar baja
-            </button>
-          </ModalActions>
-        </div>
-      </Modal>
+        Se eliminará <strong>{subjectToDelete?.name}</strong> junto con sus clases del horario y sus apuntes. No se puede deshacer.
+      </ConfirmDialog>
 
       {/* Modal Documentos y Recursos de la Asignatura */}
       <SubjectDocumentsModal

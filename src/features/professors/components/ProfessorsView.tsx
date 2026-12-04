@@ -18,7 +18,8 @@ import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { ProfessorForm } from './ProfessorForm';
 import { ProfessorAvatar } from './ProfessorAvatar';
 import { ErrorBoundary } from '../../../shared/components/ErrorBoundary';
-import { Modal, ModalActions } from '../../../shared/components/Modal';
+import { Modal } from '../../../shared/components/Modal';
+import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
@@ -219,32 +220,15 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
 
   // Confirmación de borrado: se usa en el directorio y en la ficha
   const deleteModal = (
-    <Modal
+    <ConfirmDialog
       isOpen={profToDelete !== null}
-      onClose={() => setProfToDelete(null)}
       title="¿Eliminar docente?"
-      maxWidth="sm"
+      confirmLabel="Eliminar"
+      onConfirm={confirmDelete}
+      onCancel={() => setProfToDelete(null)}
     >
-      <div className="space-y-3">
-        <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
-          ¿Deseas desvincular a <strong className="text-slate-900 dark:text-white">{profToDelete?.name}</strong>? Sus materias y apuntes no sufrirán cambios.
-        </p>
-        <ModalActions>
-          <button
-            onClick={() => setProfToDelete(null)}
-            className="px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 rounded-xl transition-colors cursor-pointer"
-          >
-            Cancelar
-          </button>
-          <button
-            onClick={confirmDelete}
-            className="px-3.5 py-1.5 text-xs sm:text-sm font-bold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors shadow-2xs cursor-pointer"
-          >
-            Confirmar
-          </button>
-        </ModalActions>
-      </div>
-    </Modal>
+      Se eliminará <strong>{profToDelete?.name}</strong> de tus docentes. Sus materias y apuntes no cambian.
+    </ConfirmDialog>
   );
 
   // Vista de Edición / Creación Dedicada a Pantalla Completa

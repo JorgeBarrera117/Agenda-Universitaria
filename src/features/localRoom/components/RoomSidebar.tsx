@@ -1,12 +1,12 @@
 import React, { Suspense, lazy, useState } from 'react';
 import { Ban, Bluetooth, Copy, Crown, Eye, LockKeyhole, LogOut, MessageCircle, MessageSquareOff, Power, SlidersHorizontal, UserRoundCheck, UserRoundX, UsersRound } from 'lucide-react';
 import { CARD_SURFACE_CLASS } from '../../../shared/styles/surfaces';
-import { Modal, ModalActions } from '../../../shared/components/Modal';
+import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { M3Switch } from '../../settings/components/SettingsPrimitives';
 import { buildRoomInviteText } from '../services/roomProtocol';
 import { roomModeration } from '../services/roomStore';
 import type { RoomInvite, RoomMember, RoomRules, RoomSnapshot } from '../types/room';
-import { ROOM_DANGER_BUTTON, ROOM_FILLED_BUTTON, ROOM_ICON_BUTTON, ROOM_SECTION_TITLE, ROOM_TONAL_BUTTON, ROOM_TEXT_BUTTON } from './roomStyles';
+import { ROOM_DANGER_BUTTON, ROOM_ICON_BUTTON, ROOM_SECTION_TITLE, ROOM_TEXT_BUTTON } from './roomStyles';
 import { RoomAvatar } from './RoomAvatar';
 import { CompanionTag } from './CompanionTag';
 import { SaveCompanionButton } from './SaveCompanionButton';
@@ -265,50 +265,36 @@ export const RoomSidebar: React.FC<RoomSidebarProps> = ({ snapshot, invite, onLe
       </button>
 
       {toKick && (
-        <Modal isOpen onClose={() => setToKick(null)} title={`Retirar a ${toKick.name}`} maxWidth="sm">
-          <p className="text-sm text-[var(--color-md-on-surface-variant)]">Sale de la sala y no podrá volver a entrar mientras siga abierta.</p>
-          <ModalActions>
-            <button type="button" className={ROOM_TONAL_BUTTON} onClick={() => setToKick(null)}>
-              Cancelar
-            </button>
-            <button
-              type="button"
-              className={ROOM_FILLED_BUTTON}
-              onClick={() => {
-                roomModeration.kick(toKick.id);
-                setToKick(null);
-              }}
-            >
-              <Ban aria-hidden="true" />
-              Retirar
-            </button>
-          </ModalActions>
-        </Modal>
+        <ConfirmDialog
+          isOpen
+          title={`¿Retirar a ${toKick.name}?`}
+          confirmLabel="Retirar"
+          confirmIcon={<Ban className="h-4 w-4" aria-hidden="true" />}
+          onConfirm={() => {
+            roomModeration.kick(toKick.id);
+            setToKick(null);
+          }}
+          onCancel={() => setToKick(null)}
+        >
+          Sale de la sala y no podrá volver a entrar mientras siga abierta.
+        </ConfirmDialog>
       )}
 
       {confirmLeave && (
-        <Modal isOpen onClose={() => setConfirmLeave(false)} title={isHost ? 'Cerrar la sala para todos' : 'Salir de la sala'} maxWidth="sm">
-          <p className="text-sm text-[var(--color-md-on-surface-variant)]">
-            {isHost
-              ? 'La sala desaparece para todos. Lo que cada uno ya guardó se queda en su agenda.'
-              : 'Dejarás de ver el hilo. Lo que ya guardaste se queda en tu agenda.'}
-          </p>
-          <ModalActions>
-            <button type="button" className={ROOM_TONAL_BUTTON} onClick={() => setConfirmLeave(false)}>
-              Cancelar
-            </button>
-            <button
-              type="button"
-              className={ROOM_FILLED_BUTTON}
-              onClick={() => {
-                setConfirmLeave(false);
-                onLeave();
-              }}
-            >
-              {isHost ? 'Cerrar sala' : 'Salir'}
-            </button>
-          </ModalActions>
-        </Modal>
+        <ConfirmDialog
+          isOpen
+          title={isHost ? '¿Cerrar la sala para todos?' : '¿Salir de la sala?'}
+          confirmLabel={isHost ? 'Cerrar sala' : 'Salir'}
+          onConfirm={() => {
+            setConfirmLeave(false);
+            onLeave();
+          }}
+          onCancel={() => setConfirmLeave(false)}
+        >
+          {isHost
+            ? 'La sala desaparece para todos. Lo que cada uno ya guardó se queda en su agenda.'
+            : 'Dejarás de ver el hilo. Lo que ya guardaste se queda en tu agenda.'}
+        </ConfirmDialog>
       )}
     </div>
   );

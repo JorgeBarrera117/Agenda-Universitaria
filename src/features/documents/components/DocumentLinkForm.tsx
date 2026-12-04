@@ -11,14 +11,13 @@ import {
   File,
   X,
   Globe,
-  AlertTriangle,
   LogOut,
 } from 'lucide-react';
 import type { Subject } from '../../subjects/types';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { DetailChip, DetailHero, DetailIconTile } from '../../../shared/components/detail/DetailKit';
 import { M3Select, type M3SelectOption } from '../../../shared/components/M3Select';
-import { Modal, ModalActions } from '../../../shared/components/Modal';
+import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
 import {
   FormSheet,
@@ -395,41 +394,22 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
       </FormSheet>
 
       {/* Siempre montado para que el diálogo también anime su salida */}
-      <Modal isOpen={showDiscardModal} onClose={() => setShowDiscardModal(false)} title="¿Salir sin guardar?" maxWidth="sm">
-          <div className="-mt-2 space-y-4">
-            <div className="flex items-start gap-3 pt-1">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)]">
-                <AlertTriangle className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <p className="text-sm text-[var(--color-md-on-surface-variant)]">
-                {selectedFile
-                  ? `El archivo "${selectedFile.name}" no se vinculará a la materia.`
-                  : `Se perderán los datos del enlace "${linkName.trim() || 'nuevo'}".`}
-              </p>
-            </div>
-
-            <ModalActions layout="stack">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowDiscardModal(false);
-                  sheetRef.current?.close();
-                }}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-4 text-sm font-bold text-[var(--color-md-on-surface-variant)] transition-all duration-150 ease-out hover:bg-[var(--color-md-surface-container-high)] active:scale-95"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-                Salir sin guardar
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowDiscardModal(false)}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-bold text-[var(--color-md-on-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-hover)] active:scale-95"
-              >
-                Seguir editando
-              </button>
-            </ModalActions>
-          </div>
-      </Modal>
+      <ConfirmDialog
+        isOpen={showDiscardModal}
+        title="¿Salir sin guardar?"
+        cancelLabel="Seguir editando"
+        confirmLabel="Salir sin guardar"
+        confirmIcon={<LogOut className="h-4 w-4" aria-hidden="true" />}
+        onConfirm={() => {
+          setShowDiscardModal(false);
+          sheetRef.current?.close();
+        }}
+        onCancel={() => setShowDiscardModal(false)}
+      >
+        {selectedFile
+          ? `El archivo «${selectedFile.name}» no se vinculará a la materia.`
+          : `Se perderán los datos del enlace «${linkName.trim() || 'nuevo'}».`}
+      </ConfirmDialog>
     </>
   );
 };

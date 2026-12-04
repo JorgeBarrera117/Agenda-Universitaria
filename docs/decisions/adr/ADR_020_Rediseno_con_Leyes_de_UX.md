@@ -24,7 +24,7 @@ del autor.
 | 4 | `borrador/rediseno-4-estudio` | Estudio | Hecha, probada en escritorio (perfil temporal) |
 | 5 | `borrador/rediseno-5-sala-local` | Sala Local (recepción y sala abierta) | Hecha, probada en escritorio (perfil temporal) |
 | 6 | `borrador/rediseno-6-ajustes` | Ajustes (menú, Apariencia, Semestre, Notificaciones y Datos) | Hecha, probada en escritorio (perfil temporal) |
-| 7 y siguientes | — | Modales y menús | Pendientes |
+| 7 | `borrador/rediseno-7-modales` | Confirmaciones y menús de tres puntos | Hecha, probada en escritorio (perfil temporal) |
 
 ---
 
@@ -189,6 +189,24 @@ Conserva su cápsula `PageHeader` y los colores del tema, como Sala Local.
   «Desenfoque Suave (Blur)» a «Desenfoque». «Por defecto» (enlace de 11 px) pasa a «Restablecer» de 40 px, y
   «Cambiar» la foto deja de ser un botón relleno diminuto.
 
+### 15. Confirmaciones y menús (entrega 7)
+- **Conexión uniforme y similitud:** las 15 confirmaciones de la app (eliminar materia, docente, apunte, foto,
+  nota de voz, clase, archivo, entrada de la agenda; quitar el enlace del campus; retirar a alguien o cerrar la
+  Sala Local; salir sin guardar; no se pudo guardar) se armaban a mano con cuatro estilos: grises y rojos fijos
+  de 32 px («Confirmar», «Confirmar baja»), el botón `danger`, botones redondos con `#BA1A1A` y los de la
+  sala. Ahora todas usan `ConfirmDialog` (`src/shared/components/ConfirmDialog.tsx`): «Cancelar» delineado a la
+  izquierda y la acción con su verbo a la derecha, en rojo si borra o quita algo.
+- **Efecto por defecto:** el foco empieza en «Cancelar»; Intro o Espacio nunca borran por error.
+- **Glosario:** el botón repite el verbo del título («¿Eliminar materia?» → «Eliminar»). El texto dice qué se
+  borra, qué se conserva y que no se puede deshacer. Los títulos de la sala pasan a pregunta.
+- **Tres salidas:** cuando hay una segunda salida («Eliminar las 5 fechas», «Salir sin guardar»), va encima,
+  delineada en rojo y a todo el ancho; «Guardar y salir» o «Reintentar» quedan como acción principal.
+- **Proximidad en los menús de tres puntos:** la opción destructiva queda separada por un divisor (antes iba
+  pegada a «Editar»), con el mismo rojo de los diálogos. El menú pasa de 230 a 248 px para que «Archivos
+  vinculados (0)» no se corte en el teléfono.
+- No se cambian `Modal`, `ModalActions` ni `FormSheet`: ya cumplían (hoja inferior en el teléfono, acciones
+  pegadas abajo, foco atrapado y Atrás de Android).
+
 ## Alternativas descartadas
 - **Todo en el color del apartado, también la selección:** dos rellenos del mismo color en la cabecera; la
   acción principal deja de destacar.
@@ -199,6 +217,8 @@ Conserva su cápsula `PageHeader` y los colores del tema, como Sala Local.
   su cabecera debe parecerse a la de Ajustes (volver), no a la de las pestañas.
 - **Quitar «Sala Local con compañeros» de Datos y copias:** no es una copia, pero ayuda a descubrir la sala;
   se deja al final, en «Pasar datos con el teléfono».
+- **Confirmar con «Deshacer» en un aviso en vez de un diálogo:** más rápido, pero los datos viven solo en el
+  dispositivo y la papelera no existe; un diálogo claro es más seguro mientras no haya cómo recuperar lo borrado.
 
 ## Pruebas
 - `npx tsc -b --noEmit`, `npm run lint` (16 avisos, la línea base) y `npm run build`.
