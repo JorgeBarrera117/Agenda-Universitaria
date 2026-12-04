@@ -32,6 +32,20 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.20',
+    date: '2026-12-04',
+    title: 'Apariencia más compacta y cambios de pestaña más rápidos',
+    changes: [
+      { kind: 'mejora', text: 'Ajustes → Apariencia es más corta: el modo y la paleta van en un solo bloque «Color», con las paletas en una fila que se desliza; «Crea tu paleta» ocupa la mitad; y el papel tapiz va al final, con su galería plegada.' },
+      { kind: 'mejora', text: 'La barra de abajo tiene un color fijo, blanco en claro y grafito en oscuro, que se reconoce con cualquier paleta.' },
+      { kind: 'mejora', text: 'Con «Suave», lo elegido se ve en tinta: Semana | Día, Claro | Oscuro | Auto y el filtro «Todo» de Agenda, Apuntes y Archivos.' },
+      { kind: 'mejora', text: 'Los rótulos de las listas, como «Hoy, viernes» o «Directorio alfabético», ya no se pierden sobre el papel tapiz.' },
+      { kind: 'mejora', text: 'El saludo de Navidad es una píldora de una línea bajo la cabecera del Horario, en vez de una tarjeta al final.' },
+      { kind: 'mejora', text: 'Cambiar de pestaña es más ligero: ya no se vuelve a dibujar la sección entera, la animación es más corta y cada pestaña se prepara antes de tocarla.' },
+      { kind: 'correccion', text: 'Con «Usar mis colores exactos», el fondo de «Otro color» sale tal cual lo eliges y no como un tono parecido; solo el texto automático se adapta.' },
+    ],
+  },
+  {
     version: '1.7.11.19',
     date: '2026-12-04',
     title: 'Cabecera de papel en el teléfono y colores más claros',

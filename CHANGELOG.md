@@ -10,6 +10,20 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [1.7.11.20] - 2026-12-04
+
+**Apariencia más compacta y cambios de pestaña más rápidos**
+
+- **Mejora:** Ajustes → Apariencia es más corta: el modo y la paleta van en un solo bloque «Color», con las paletas en una fila que se desliza; «Crea tu paleta» ocupa la mitad; y el papel tapiz va al final, con su galería plegada.
+- **Mejora:** La barra de abajo tiene un color fijo, blanco en claro y grafito en oscuro, que se reconoce con cualquier paleta.
+- **Mejora:** Con «Suave», lo elegido se ve en tinta: Semana | Día, Claro | Oscuro | Auto y el filtro «Todo» de Agenda, Apuntes y Archivos.
+- **Mejora:** Los rótulos de las listas, como «Hoy, viernes» o «Directorio alfabético», ya no se pierden sobre el papel tapiz.
+- **Mejora:** El saludo de Navidad es una píldora de una línea bajo la cabecera del Horario, en vez de una tarjeta al final.
+- **Mejora:** Cambiar de pestaña es más ligero: ya no se vuelve a dibujar la sección entera, la animación es más corta y cada pestaña se prepara antes de tocarla.
+- **Corrección:** Con «Usar mis colores exactos», el fondo de «Otro color» sale tal cual lo eliges y no como un tono parecido; solo el texto automático se adapta.
+
+---
+
 ## [1.7.11.19] - 2026-12-04
 
 **Cabecera de papel en el teléfono y colores más claros**
