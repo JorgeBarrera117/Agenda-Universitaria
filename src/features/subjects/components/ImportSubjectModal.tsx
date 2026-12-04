@@ -90,13 +90,13 @@ export const ImportSubjectModal: React.FC<ImportSubjectModalProps> = ({ sharePac
     <Modal isOpen onClose={onClose} title="Materia compartida" maxWidth="md">
       <div className="space-y-4">
         {/* Encabezado: ícono y color de la materia */}
-        <section className="flex items-center gap-3 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] p-3">
+        <section className="flex items-center gap-3 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] p-3 soft:rounded-[20px] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
           <SubjectBadge icon={subject.icon} color={subject.color} size="lg" />
           <div className="min-w-0 flex-1">
             <h3 className="line-clamp-2 text-sm font-black text-[var(--color-md-on-surface)]">{subject.name}</h3>
             <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-11px text-[var(--color-md-on-surface-variant)]">
               {subject.code && (
-                <span className="rounded bg-[var(--color-md-on-surface)] px-1.5 font-mono text-11px font-bold text-[var(--color-md-surface)]">
+                <span className="rounded bg-[var(--color-md-on-surface)] px-1.5 soft:rounded-full soft:px-2 font-mono text-11px font-bold text-[var(--color-md-surface)]">
                   {subject.code}
                 </span>
               )}
@@ -143,7 +143,7 @@ export const ImportSubjectModal: React.FC<ImportSubjectModalProps> = ({ sharePac
                 return (
                   <li
                     key={index}
-                    className="flex items-center gap-2 rounded-lg bg-[var(--color-md-surface-container)] px-2.5 py-1.5 text-xs text-[var(--color-md-on-surface)]"
+                    className="flex items-center gap-2 rounded-lg bg-[var(--color-md-surface-container)] px-2.5 py-1.5 soft:rounded-full soft:bg-[var(--color-md-on-surface)]/[0.05] soft:px-3 text-xs text-[var(--color-md-on-surface)]"
                   >
                     {virtual ? (
                       <Video className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
@@ -164,7 +164,7 @@ export const ImportSubjectModal: React.FC<ImportSubjectModalProps> = ({ sharePac
         </section>
 
         {/* Qué hacer si ya la tiene */}
-        <section className="space-y-2 border-t border-[var(--color-md-outline-variant)] pt-3">
+        <section className="space-y-2 border-t border-[var(--color-md-outline-variant)] pt-3 soft:rounded-[20px] soft:border-t-0 soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-3">
           {match ? (
             <>
               <p className="text-xs font-bold text-[var(--color-md-on-surface)]">Ya tienes «{match.name}»</p>
@@ -178,7 +178,7 @@ export const ImportSubjectModal: React.FC<ImportSubjectModalProps> = ({ sharePac
         </section>
 
         {error && (
-          <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-800 dark:bg-red-950/40 dark:text-red-200">
+          <p role="alert" className="rounded-xl soft:rounded-[20px] bg-red-50 px-3 py-2 text-xs font-semibold text-red-800 dark:bg-red-950/40 dark:text-red-200">
             {error}
           </p>
         )}

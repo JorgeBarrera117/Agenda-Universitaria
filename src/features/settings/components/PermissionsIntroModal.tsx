@@ -41,7 +41,7 @@ export const PermissionsIntroModal: React.FC<PermissionsIntroModalProps> = ({ on
   return (
     <Modal isOpen={pendingAtStart !== null && pendingAtStart > 0} onClose={onClose} title="Permisos de la agenda" maxWidth="md">
       <div className="space-y-4">
-        <p className="flex items-start gap-2 rounded-xl bg-[var(--color-md-surface-container-high)] p-3 text-xs leading-relaxed text-[var(--color-md-on-surface)]">
+        <p className="flex items-start gap-2 rounded-xl bg-[var(--color-md-surface-container-high)] p-3 soft:rounded-[20px] text-xs leading-relaxed text-[var(--color-md-on-surface)]">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
           Actívalos para que la agenda te avise y puedas grabar y fotografiar en tus apuntes. Todo se queda en tu dispositivo.
           Puedes cambiarlos cuando quieras en Ajustes → Permisos.

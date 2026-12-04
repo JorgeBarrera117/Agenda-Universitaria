@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { CheckCircle2, AlertTriangle, Info, LogOut } from 'lucide-react';
+import { SOFT_FLOATING_SHADOW } from './floatingStyles';
 
 export type ToastVariant = 'info' | 'success' | 'warning' | 'error' | 'exit';
 
@@ -85,6 +86,8 @@ const VARIANT_STYLES: Record<
     border: string;
     iconBg: string;
     iconColor: string;
+    /** Con Suave: chip del icono teñido sobre el papel, en vez del vidrio oscuro (ADR 021). */
+    softIcon: string;
     IconComponent: React.FC<{ className?: string }>;
   }
 > = {
@@ -92,30 +95,35 @@ const VARIANT_STYLES: Record<
     border: 'border-amber-400/35 dark:border-amber-400/30',
     iconBg: 'bg-amber-500/20 border border-amber-400/35',
     iconColor: 'text-amber-300',
+    softIcon: 'soft:border-0 soft:bg-amber-500/15 soft:text-amber-700 soft:dark:text-amber-300',
     IconComponent: LogOut,
   },
   warning: {
     border: 'border-amber-400/35 dark:border-amber-400/30',
     iconBg: 'bg-amber-500/20 border border-amber-400/35',
     iconColor: 'text-amber-300',
+    softIcon: 'soft:border-0 soft:bg-amber-500/15 soft:text-amber-700 soft:dark:text-amber-300',
     IconComponent: AlertTriangle,
   },
   error: {
     border: 'border-rose-400/40 dark:border-rose-400/35',
     iconBg: 'bg-rose-500/25 border border-rose-400/40',
     iconColor: 'text-rose-300',
+    softIcon: 'soft:border-0 soft:bg-rose-500/15 soft:text-rose-700 soft:dark:text-rose-300',
     IconComponent: AlertTriangle,
   },
   success: {
     border: 'border-emerald-400/35 dark:border-emerald-400/30',
     iconBg: 'bg-emerald-500/20 border border-emerald-400/35',
     iconColor: 'text-emerald-300',
+    softIcon: 'soft:border-0 soft:bg-emerald-500/15 soft:text-emerald-700 soft:dark:text-emerald-300',
     IconComponent: CheckCircle2,
   },
   info: {
     border: 'border-sky-400/35 dark:border-sky-400/30',
     iconBg: 'bg-sky-500/20 border border-sky-400/35',
     iconColor: 'text-sky-300',
+    softIcon: 'soft:border-0 soft:bg-sky-500/15 soft:text-sky-700 soft:dark:text-sky-300',
     IconComponent: Info,
   },
 };
@@ -169,14 +177,15 @@ export const ContextualToast: React.FC<ContextualToastProps> = ({
     >
       <div
         onClick={onClose}
-        className={`pointer-events-auto max-w-[92vw] sm:max-w-md bg-[#141923]/78 dark:bg-[#161C26]/80 backdrop-blur-xl text-[#F8FAFC] px-4 py-2.5 sm:px-5 sm:py-3 rounded-full shadow-[0_10px_32px_rgba(0,0,0,0.35)] border ${style.border} flex items-center justify-center gap-2.5 animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-200 cursor-pointer select-none`}
+        // Con Suave: cápsula de papel con la sombra de los botones flotantes, sin vidrio oscuro
+        className={`pointer-events-auto max-w-[92vw] sm:max-w-md bg-[#141923]/78 dark:bg-[#161C26]/80 backdrop-blur-xl text-[#F8FAFC] px-4 py-2.5 sm:px-5 sm:py-3 rounded-full shadow-[0_10px_32px_rgba(0,0,0,0.35)] border ${style.border} soft:border-transparent soft:bg-[var(--color-md-card-bg)] soft:text-[var(--color-md-on-surface)] soft:backdrop-blur-none ${SOFT_FLOATING_SHADOW} flex items-center justify-center gap-2.5 animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-200 cursor-pointer select-none`}
       >
         <span
-          className={`w-6 h-6 rounded-full ${style.iconBg} flex items-center justify-center shrink-0`}
+          className={`w-6 h-6 rounded-full ${style.iconBg} ${style.softIcon} flex items-center justify-center shrink-0`}
         >
-          <Icon className={`w-3.5 h-3.5 ${style.iconColor} stroke-[2.4]`} />
+          <Icon className={`w-3.5 h-3.5 ${style.iconColor} soft:text-current stroke-[2.4]`} />
         </span>
-        <span className="text-xs sm:text-sm font-semibold tracking-tight leading-snug text-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
+        <span className="text-xs sm:text-sm font-semibold tracking-tight leading-snug text-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] soft:drop-shadow-none">
           {message}
         </span>
         {action && (
@@ -187,7 +196,7 @@ export const ContextualToast: React.FC<ContextualToastProps> = ({
               action.onClick();
               onClose?.();
             }}
-            className="-my-1 -mr-2 ml-1 min-h-9 shrink-0 rounded-full px-3 text-xs font-black uppercase tracking-wide text-sky-300 transition-colors hover:bg-white/10 sm:text-13px"
+            className="-my-1 -mr-2 ml-1 min-h-9 shrink-0 rounded-full px-3 text-xs font-black uppercase tracking-wide text-sky-300 transition-colors hover:bg-white/10 soft:text-[var(--color-md-primary)] soft:hover:bg-[var(--color-md-primary)]/[0.08] sm:text-13px"
           >
             {action.label}
           </button>

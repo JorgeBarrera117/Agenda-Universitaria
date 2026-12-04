@@ -45,11 +45,14 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ entries, onClose, 
             : 'Tu agenda se actualizó. Esto es lo que cambió:'}
         </p>
 
-        <div className="max-h-[50vh] space-y-4 overflow-y-auto pr-1">
+        <div className="max-h-[50vh] space-y-4 overflow-y-auto pr-1 soft:space-y-2">
           {shown.map((entry, index) => (
             <React.Fragment key={entry.version}>
-              {index > 0 && <hr className="border-[var(--color-md-outline-variant)]" />}
-              <ChangelogEntryCard entry={entry} isCurrent={entry.version === APP_INFO.version} plain />
+              {index > 0 && <hr className="border-[var(--color-md-outline-variant)] soft:hidden" />}
+              {/* Con Suave, cada versión en su bloque de papel en vez de separadas por una línea (ADR 021) */}
+              <div className="soft:rounded-[20px] soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-4">
+                <ChangelogEntryCard entry={entry} isCurrent={entry.version === APP_INFO.version} plain />
+              </div>
             </React.Fragment>
           ))}
           {hidden > 0 && (

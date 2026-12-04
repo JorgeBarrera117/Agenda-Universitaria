@@ -385,6 +385,20 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       el foco pasa a la pieza activa de la que queda a la vista. En el teléfono siguen los botones
       flotantes, y con los demás acabados, el control segmentado.
 
+37. **Avisos, importar, permisos, novedades y temporada** (fase 33; solo con Suave).
+    - Avisos emergentes (`ContextualToast`): de cápsula de vidrio oscuro a cápsula de papel con la
+      sombra de los botones flotantes. El icono va en un chip teñido con el color del tipo de aviso
+      (verde, ámbar, rojo, azul) y la acción en tinta. En oscuro: texto a 13.7:1.
+    - Ventanas de importar (materia, docente, horario, apunte): la tarjeta de cabecera y la sección
+      «Ya tienes…» pasan a bloques de papel con velo; las clases recibidas, a píldoras; el resumen
+      de la importación, a un bloque blanco dentro del velo.
+    - Permisos (primer inicio y Ajustes → Permisos): cada permiso en su bloque de papel en vez de
+      filas con línea divisoria, e icono redondo.
+    - Novedades tras actualizar (`WhatsNewModal`): cada versión en su bloque en vez de separadas
+      por una línea. La ventana de actualización redondea sus notas e icono.
+    - Saludo de temporada: de franja del color primario a tarjeta de papel (`--folder-fill`) con la
+      sombra suave, como las demás del Horario.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

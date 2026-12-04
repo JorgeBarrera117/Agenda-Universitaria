@@ -112,7 +112,7 @@ export const ImportNoteModal: React.FC<ImportNoteModalProps> = ({ sharePackage, 
     <Modal isOpen onClose={onClose} title="Apunte compartido" maxWidth="md">
       <div className="space-y-4">
         {/* Vista previa */}
-        <section className="flex gap-3 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] p-3">
+        <section className="flex gap-3 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] p-3 soft:rounded-[20px] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
           {preview.coverImageUrl ? (
             <img
               src={preview.coverImageUrl}
@@ -205,14 +205,14 @@ export const ImportNoteModal: React.FC<ImportNoteModalProps> = ({ sharePackage, 
               {tags.map((tag) => (
                 <span
                   key={tag}
-                  className="inline-flex items-center gap-1 rounded-lg bg-[var(--color-md-secondary-container)] py-0.5 pl-2 pr-1 text-xs font-semibold text-[var(--color-md-on-surface)]"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[var(--color-md-secondary-container)] py-0.5 pl-2 pr-1 soft:rounded-full soft:pl-2.5 text-xs font-semibold text-[var(--color-md-on-surface)]"
                 >
                   #{tag}
                   <button
                     type="button"
                     onClick={() => setTags((prev) => prev.filter((t) => t !== tag))}
                     aria-label={`Quitar etiqueta ${tag}`}
-                    className="flex h-6 w-6 items-center justify-center rounded-md hover:bg-[var(--color-md-surface-container-high)]"
+                    className="flex h-6 w-6 items-center justify-center rounded-md soft:rounded-full hover:bg-[var(--color-md-surface-container-high)]"
                   >
                     <X className="h-3 w-3" aria-hidden="true" />
                   </button>
@@ -223,7 +223,7 @@ export const ImportNoteModal: React.FC<ImportNoteModalProps> = ({ sharePackage, 
         )}
 
         {error && (
-          <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-800 dark:bg-red-950/40 dark:text-red-200">
+          <p role="alert" className="rounded-xl soft:rounded-[20px] bg-red-50 px-3 py-2 text-xs font-semibold text-red-800 dark:bg-red-950/40 dark:text-red-200">
             {error}
           </p>
         )}

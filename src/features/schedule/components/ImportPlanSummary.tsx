@@ -39,7 +39,7 @@ export const ImportPlanSummary: React.FC<ImportPlanSummaryProps> = ({ plan, show
   const iconClass = 'h-3.5 w-3.5';
 
   return (
-    <ul className="space-y-1.5 rounded-xl bg-[var(--color-md-surface-container)] p-3" aria-label="Resumen de la importación">
+    <ul className="space-y-1.5 rounded-xl bg-[var(--color-md-surface-container)] p-3 soft:rounded-[16px] soft:bg-[var(--color-md-card-bg)]" aria-label="Resumen de la importación">
       {showSubjects && summary.createdSubjects > 0 && (
         <Line icon={<BookPlus className={iconClass} />}>{plural(summary.createdSubjects, 'materia nueva', 'materias nuevas')}</Line>
       )}

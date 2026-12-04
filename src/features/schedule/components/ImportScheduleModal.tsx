@@ -79,7 +79,7 @@ export const ImportScheduleModal: React.FC<ImportScheduleModalProps> = ({ shareP
     <Modal isOpen onClose={onClose} title="Horario compartido" maxWidth="md">
       <div className="space-y-4">
         {/* Encabezado y cifras */}
-        <section className="space-y-3 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] p-3">
+        <section className="space-y-3 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] p-3 soft:rounded-[20px] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]">
               <CalendarRange className="h-5 w-5" aria-hidden="true" />
@@ -95,7 +95,7 @@ export const ImportScheduleModal: React.FC<ImportScheduleModalProps> = ({ shareP
               { value: sharePackage.slots.length, label: sharePackage.slots.length === 1 ? 'clase' : 'clases' },
               { value: sharePackage.professors.length, label: sharePackage.professors.length === 1 ? 'docente' : 'docentes' },
             ].map((stat) => (
-              <div key={stat.label} className="rounded-xl bg-[var(--color-md-surface)] px-1 py-2">
+              <div key={stat.label} className="rounded-xl bg-[var(--color-md-surface)] px-1 py-2 soft:rounded-[16px] soft:bg-[var(--color-md-card-bg)]">
                 <dt className="sr-only">{stat.label}</dt>
                 <dd>
                   <span className="block text-lg font-black leading-none text-[var(--color-md-on-surface)]">{stat.value}</span>
@@ -120,7 +120,7 @@ export const ImportScheduleModal: React.FC<ImportScheduleModalProps> = ({ shareP
         </ul>
 
         {/* Modo */}
-        <section className="space-y-2 border-t border-[var(--color-md-outline-variant)] pt-3">
+        <section className="space-y-2 border-t border-[var(--color-md-outline-variant)] pt-3 soft:rounded-[20px] soft:border-t-0 soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-3">
           <SegmentedControl value={mode} onChange={setMode} options={MODE_OPTIONS} ariaLabel="Cómo importar el horario" />
           <p className="text-11px leading-relaxed text-[var(--color-md-on-surface-variant)]">{MODE_HELP[mode]}</p>
           <ImportPlanSummary plan={plan} />
@@ -141,7 +141,7 @@ export const ImportScheduleModal: React.FC<ImportScheduleModalProps> = ({ shareP
         </section>
 
         {error && (
-          <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-800 dark:bg-red-950/40 dark:text-red-200">
+          <p role="alert" className="rounded-xl soft:rounded-[20px] bg-red-50 px-3 py-2 text-xs font-semibold text-red-800 dark:bg-red-950/40 dark:text-red-200">
             {error}
           </p>
         )}

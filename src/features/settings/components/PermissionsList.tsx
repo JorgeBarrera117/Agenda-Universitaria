@@ -24,15 +24,16 @@ interface PermissionsListProps {
  * y Ajustes → Permisos.
  */
 export const PermissionsList: React.FC<PermissionsListProps> = ({ items, busy, onRequest, onOpenSettings }) => (
-  <ul className="divide-y divide-[var(--color-md-outline-variant)]">
+  // Con Suave: cada permiso en su bloque de papel, en vez de filas con línea divisoria (ADR 021)
+  <ul className="divide-y divide-[var(--color-md-outline-variant)] soft:space-y-2 soft:divide-y-0">
     {items.map((item) => {
       const Icon = PERMISSION_ICONS[item.id];
       const granted = item.status === 'granted';
       return (
-        <li key={item.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
+        <li key={item.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0 soft:rounded-[20px] soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-3!">
           <span
             aria-hidden="true"
-            className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+            className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl soft:rounded-full ${
               granted
                 ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
                 : 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-primary)]'

@@ -25,7 +25,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ info, onDownload, onLa
     <Modal isOpen onClose={onLater} title={`¡Nueva versión disponible! (v${info.latestVersion})`} maxWidth="sm">
       <div className="space-y-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl soft:rounded-full bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]">
             <Sparkles className="h-6 w-6" aria-hidden="true" />
           </span>
           <p className="text-xs leading-relaxed text-[var(--color-md-on-surface-variant)]">
@@ -49,14 +49,14 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ info, onDownload, onLa
         )}
 
         {isNative && (
-          <p className="rounded-xl bg-[var(--color-md-surface-container)] px-3 py-2 text-11px leading-relaxed text-[var(--color-md-on-surface-variant)]">
+          <p className="rounded-xl bg-[var(--color-md-surface-container)] px-3 py-2 soft:rounded-[16px] text-11px leading-relaxed text-[var(--color-md-on-surface-variant)]">
             {inApp
               ? 'Se descarga dentro de la app y se abre el instalador de Android. Tus materias y apuntes se conservan.'
               : 'Se abrirá GitHub para descargar el APK. Instálalo encima de la app actual: tus materias y apuntes se conservan.'}
           </p>
         )}
         {isDesktopApp() && inApp && (
-          <p className="rounded-xl bg-[var(--color-md-surface-container)] px-3 py-2 text-11px leading-relaxed text-[var(--color-md-on-surface-variant)]">
+          <p className="rounded-xl bg-[var(--color-md-surface-container)] px-3 py-2 soft:rounded-[16px] text-11px leading-relaxed text-[var(--color-md-on-surface-variant)]">
             Se descarga dentro de la app y se abre el asistente de instalación. La agenda se cierra mientras se instala; al terminar, pulsa «Finalizar» y se abre actualizada. Tus materias y apuntes se conservan.
           </p>
         )}
