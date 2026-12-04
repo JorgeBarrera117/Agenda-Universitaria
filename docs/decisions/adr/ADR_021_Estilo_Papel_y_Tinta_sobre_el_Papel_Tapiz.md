@@ -57,6 +57,16 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
    aparece una tarjeta punteada «1 h libre · 10:00 – 11:00». Es informativa y no tiene botón, para no prometer
    una acción que no existe.
 
+6. **Colores de la foto del papel tapiz** (fase 2): con una foto propia de fondo, Ajustes → Apariencia muestra
+   «Usar los colores de mi foto».
+   - `seedColorFromImage` (en `paletteGenerator.ts`, que se sigue cargando aparte) reduce la foto a unos
+     12 000 píxeles, la cuantiza a 128 colores (Celebi) y elige el principal con `Score`. Es el mismo método
+     que usa Android 12+ con el fondo de pantalla.
+   - Con ese color y la receta por defecto se crea la paleta propia (`colorPalette: 'custom'`).
+   - Si la foto casi no tiene color (grises), lo dice y no cambia nada.
+   - Como solo hay una paleta propia, si ya existe se pide confirmación antes de reemplazarla.
+   - Es una acción explícita, no automática: subir otra foto no cambia los colores sin que el estudiante lo pida.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
@@ -67,6 +77,5 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
 - `CardSurfaceStyle` y la validación de la copia de seguridad aceptan `'soft'`; una copia con `'soft'` restaurada
   en una versión anterior se rechaza campo por campo, como cualquier valor desconocido.
 - Pendiente (fases siguientes):
-  - tomar el color principal de la foto propia del papel tapiz, con el generador de paletas existente;
   - tarjeta de inicio con el papel tapiz más intenso como «eco»;
   - aplicar la tira con fecha y los chips de estado en la Agenda.

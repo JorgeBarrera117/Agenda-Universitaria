@@ -21,6 +21,8 @@ import {
   RotateCcw,
   ChevronDown,
   ShieldCheck,
+  Palette,
+  Loader2,
 } from 'lucide-react';
 import { useAppSettings } from '../hooks/useAppSettings';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
@@ -33,7 +35,7 @@ import { DeviceTransferCard } from '../../transfer/components/DeviceTransferCard
 import { GeneralSettings } from './GeneralSettings';
 import { SecuritySettings } from '../../security/components/SecuritySettings';
 import { isLockEnabled } from '../../security/services/appLockService';
-import { applyTheme, paletteDisplayName } from '../../../shared/utils/theme';
+import { applyTheme, isValidCustomPalette, paletteDisplayName } from '../../../shared/utils/theme';
 import {
   getCustomWallpaperDataUrl,
   saveCustomWallpaperDataUrl,
@@ -260,6 +262,37 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     applyTheme(settings.theme, 'custom', customPalette);
     updateSettings({ colorPalette: 'custom', customPalette });
     onShowToast('Tu paleta está aplicada.');
+  };
+
+  // Colores de la foto de fondo (ADR 021): Material You toma el color principal de la foto y con él
+  // se crea la paleta propia. Si ya había una paleta propia, antes se pregunta (solo hay una).
+  const [photoPaletteBusy, setPhotoPaletteBusy] = useState(false);
+  const [confirmPhotoPalette, setConfirmPhotoPalette] = useState(false);
+  const applyPhotoPalette = async () => {
+    setConfirmPhotoPalette(false);
+    if (!customWallpaperPreview || photoPaletteBusy) return;
+    setPhotoPaletteBusy(true);
+    try {
+      const { seedColorFromImage, generatePaletteTokens, DEFAULT_RECIPE } = await import('../../../shared/utils/paletteGenerator');
+      const seed = await seedColorFromImage(customWallpaperPreview);
+      if (!seed) {
+        onShowToast('Tu foto casi no tiene color. Elige una paleta o créala a tu gusto.');
+        return;
+      }
+      const recipe = { ...DEFAULT_RECIPE, seed };
+      const tokens = generatePaletteTokens(recipe);
+      applyTheme(settings.theme, 'custom', { seed, recipe, light: tokens.light, dark: tokens.dark });
+      updateSettings({ colorPalette: 'custom', customPalette: { seed, recipe, light: tokens.light, dark: tokens.dark } });
+      onShowToast('Listo: la agenda usa ahora los colores de tu foto.');
+    } catch {
+      onShowToast('No se pudo leer el color de la foto. Prueba con otra.');
+    } finally {
+      setPhotoPaletteBusy(false);
+    }
+  };
+  const handlePhotoPaletteClick = () => {
+    if (isValidCustomPalette(settings.customPalette)) setConfirmPhotoPalette(true);
+    else void applyPhotoPalette();
   };
 
   const handlePerformanceModeChange = (performanceMode: boolean) => {
@@ -636,6 +669,22 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                           </button>
                         )}
                       </div>
+                      {/* El color de la app sale de la foto, como Material You en Android (ADR 021) */}
+                      {customWallpaperPreview && (
+                        <button
+                          type="button"
+                          onClick={handlePhotoPaletteClick}
+                          disabled={photoPaletteBusy}
+                          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-md-primary)] px-4 text-xs font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-[transform,opacity] duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
+                        >
+                          {photoPaletteBusy ? (
+                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                          ) : (
+                            <Palette className="h-4 w-4" aria-hidden="true" />
+                          )}
+                          Usar los colores de mi foto
+                        </button>
+                      )}
                     </div>
                   )}
 
@@ -997,6 +1046,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         }}
       >
         Cambiaste tu perfil y aún no lo guardaste. Si sales ahora, se perderán esos cambios.
+      </ConfirmDialog>
+
+      {/* Colores de la foto: solo hay una paleta propia, así que reemplaza la que ya existe */}
+      <ConfirmDialog
+        isOpen={confirmPhotoPalette}
+        title="¿Reemplazar tu paleta?"
+        tone="primary"
+        confirmLabel="Reemplazar"
+        confirmIcon={<Palette className="h-4 w-4" aria-hidden="true" />}
+        onConfirm={() => void applyPhotoPalette()}
+        onCancel={() => setConfirmPhotoPalette(false)}
+      >
+        Ya tienes una paleta propia. Con los colores de tu foto se creará una nueva en su lugar. Las paletas
+        incluidas siguen disponibles.
       </ConfirmDialog>
     </div>
   );

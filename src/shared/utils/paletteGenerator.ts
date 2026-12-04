@@ -1,4 +1,4 @@
-import { argbFromHex, hexFromArgb, Hct, TonalPalette } from '@material/material-color-utilities';
+import { argbFromHex, argbFromRgb, hexFromArgb, Hct, QuantizerCelebi, Score, TonalPalette } from '@material/material-color-utilities';
 import type { ThemeTokenSet } from './theme';
 import type { BackgroundTint, PaletteRecipe, PaletteStyle } from '../../features/settings/types';
 
@@ -306,4 +306,47 @@ export function generateThemeTokens(seedHex: string): GeneratedTokens {
       outlineVariant: hex(neutralVariant, 30),
     },
   };
+}
+
+/** Lado mayor de la muestra de la foto: con unos 12 000 píxeles el color sale igual y tarda milisegundos. */
+const PHOTO_SAMPLE_SIDE = 112;
+/** Marca propia para saber que Score no encontró un color usable (foto en grises o casi sin color). */
+const NO_PHOTO_COLOR = 0xff010203;
+
+/**
+ * Color principal de una foto, con el mismo método que usa Android 12+ para tomar los colores del
+ * fondo de pantalla (Material You): cuantiza los píxeles a 128 colores (Celebi) y Score elige el más
+ * representativo y con suficiente viveza. Devuelve null si la foto casi no tiene color (ADR 021).
+ */
+export async function seedColorFromImage(src: string): Promise<string | null> {
+  const image = new Image();
+  image.src = src;
+  await image.decode();
+
+  const scale = Math.min(1, PHOTO_SAMPLE_SIDE / Math.max(image.naturalWidth, image.naturalHeight, 1));
+  const width = Math.max(1, Math.round(image.naturalWidth * scale));
+  const height = Math.max(1, Math.round(image.naturalHeight * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+  context.drawImage(image, 0, 0, width, height);
+  const data = context.getImageData(0, 0, width, height).data;
+  canvas.width = 0;
+  canvas.height = 0;
+
+  const pixels: number[] = [];
+  for (let i = 0; i < data.length; i += 4) {
+    // Los píxeles transparentes no son parte de la foto
+    if (data[i + 3] === 255) pixels.push(argbFromRgb(data[i], data[i + 1], data[i + 2]));
+  }
+  if (pixels.length === 0) return null;
+
+  const [best] = Score.score(QuantizerCelebi.quantize(pixels, 128), {
+    desired: 1,
+    fallbackColorARGB: NO_PHOTO_COLOR,
+    filter: true,
+  });
+  return best === undefined || best === NO_PHOTO_COLOR ? null : hexFromArgb(best);
 }
