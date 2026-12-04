@@ -1104,12 +1104,16 @@ export const NotesView: React.FC<NotesViewProps> = ({
                   </div>
                 )}
 
-                {/* Pie de la Tarjeta */}
-                <div className="flex items-center justify-between gap-2 text-11px text-[var(--color-md-on-surface-variant)]">
-                  <span className="min-w-0 flex-1 truncate font-medium" title={category.name}>
-                    {category.name}
+                {/* Pie de la Tarjeta: la materia con su punto de color y la fecha en una píldora, como los
+                    estados y las fechas de la Agenda (ADR 021) */}
+                <div className="flex items-center justify-between gap-1.5 text-11px text-[var(--color-md-on-surface-variant)]">
+                  <span className="flex min-w-0 flex-1 items-center gap-1.5 font-medium">
+                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: category.color }} aria-hidden="true" />
+                    <span className="truncate" title={category.name}>
+                      {category.name}
+                    </span>
                   </span>
-                  <span className="text-11px text-[var(--color-md-on-surface-variant)] font-medium">
+                  <span className="shrink-0 rounded-full bg-[var(--color-md-surface-container-high)] px-2 py-0.5 text-11px font-bold tabular-nums text-[var(--color-md-on-surface-variant)]">
                     {dateFormatted}
                   </span>
                 </div>

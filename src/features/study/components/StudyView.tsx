@@ -13,6 +13,8 @@ import { getStudyTimerState, remainingNow, studyTimer, useStudyTimer } from '../
 import { StudyRhythmPanel } from './StudyRhythmPanel';
 import { studyRepository } from '../repositories/studyRepository';
 import { formatSessions, formatStudyMinutes, useStudyWeekStats } from '../hooks/useStudyStats';
+import { echoSurface, useWallpaperEcho } from '../../../shared/wallpapers/useWallpaperEcho';
+import { WallpaperEchoLayer } from '../../../shared/components/WallpaperEchoLayer';
 
 /** Sin materia, el Estudio toma el color principal del tema que eligió el estudiante. */
 const THEME_COLOR = 'var(--color-md-primary)';
@@ -55,6 +57,9 @@ export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
   const [soundsOpen, setSoundsOpen] = useState(false);
   const [weekOpen, setWeekOpen] = useState(false);
   const soundOn = settings.notificationSound;
+  // Con el acabado Suave, el reloj va sobre el papel tapiz (ADR 021)
+  const echo = useWallpaperEcho();
+  const dial = echoSurface(echo, '');
   const maxDay = Math.max(1, ...stats.byDay);
   const todayIndex = (new Date(now).getDay() + 6) % 7;
 
@@ -160,6 +165,12 @@ export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
           </div>
 
           <div className="flex flex-col items-center gap-3">
+            {/* Con eco, el reloj va en su propio panel con el papel tapiz; sin eco, el panel no existe */}
+            <div
+              className={echo ? `relative isolate flex w-full justify-center overflow-hidden rounded-[28px] py-2.5 sm:py-4 ${dial.className}` : 'contents'}
+              style={dial.style}
+            >
+            <WallpaperEchoLayer echo={echo} />
             <div className="relative" style={{ width: RING_SIZE, height: RING_SIZE }}>
               <svg width={RING_SIZE} height={RING_SIZE} className="-rotate-90" aria-hidden="true">
                 <circle
@@ -168,7 +179,8 @@ export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
                   r={radius}
                   fill="none"
                   strokeWidth={RING_STROKE}
-                  className="stroke-[var(--color-md-surface-container-high)]"
+                  className={echo ? 'stroke-current' : 'stroke-[var(--color-md-surface-container-high)]'}
+                  strokeOpacity={echo ? 0.25 : 1}
                 />
                 <circle
                   cx={RING_SIZE / 2}
@@ -177,7 +189,8 @@ export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
                   fill="none"
                   strokeWidth={RING_STROKE}
                   strokeLinecap="round"
-                  stroke={ringColor}
+                  // Sin materia, sobre el eco con patrón el color principal no se vería: va en el del texto
+                  stroke={echo && !subject && !isBreak ? 'currentColor' : ringColor}
                   strokeDasharray={circumference}
                   strokeDashoffset={circumference * (1 - Math.min(1, Math.max(0, progress)))}
                   style={{ transition: 'stroke-dashoffset 0.5s linear' }}
@@ -192,11 +205,16 @@ export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
                   {isBreak ? <Coffee className="h-3.5 w-3.5" aria-hidden="true" /> : <Timer className="h-3.5 w-3.5" aria-hidden="true" />}
                   {isBreak ? (isLongBreak ? 'Descanso largo' : 'Descanso') : 'Concentración'}
                 </span>
-                <span className="font-mono text-6xl font-black tabular-nums text-[var(--color-md-on-surface)]" role="timer" aria-live="off">
+                <span
+                  className={`font-mono text-6xl font-black tabular-nums ${echo ? '' : 'text-[var(--color-md-on-surface)]'}`}
+                  role="timer"
+                  aria-live="off"
+                >
                   {formatClock(remaining)}
                 </span>
                 <span className="sr-only">{`${doneInCycle} de ${every} sesiones antes del descanso largo`}</span>
               </div>
+            </div>
             </div>
 
             <div className="flex items-center gap-5">
@@ -317,6 +335,34 @@ export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
             {stats.bySubject.length === 0 ? (
               <p className="text-xs text-[var(--color-md-on-surface-variant)]">Aún no estudiaste esta semana. ¡Empieza tu primera sesión!</p>
             ) : (
+              <>
+              {/* La semana en píldoras (ADR 021): cada día se llena según lo estudiado; hoy, en el color
+                  principal. Los números exactos están en «Ver la semana día por día» */}
+              <ol className="mb-3.5 flex gap-1.5" aria-label="Minutos por día">
+                {stats.byDay.map((minutes, i) => (
+                  <li key={WEEKDAY_LONG[i]} className="flex flex-1 flex-col items-center gap-1" aria-label={`${WEEKDAY_LONG[i]}: ${formatStudyMinutes(minutes)}`}>
+                    <span
+                      aria-hidden="true"
+                      className={`relative flex h-16 w-full max-w-7 overflow-hidden rounded-full bg-[var(--color-md-surface-container-high)] ${i > todayIndex ? 'opacity-45' : ''}`}
+                    >
+                      <span
+                        className="absolute inset-x-0 bottom-0 bg-[var(--color-md-primary)]"
+                        style={{ height: minutes > 0 ? `${Math.max(18, (minutes / maxDay) * 100)}%` : 0 }}
+                      />
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-11px font-bold ${
+                        i === todayIndex
+                          ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
+                          : 'text-[var(--color-md-on-surface-variant)]'
+                      }`}
+                    >
+                      {WEEKDAY_SHORT[i]}
+                    </span>
+                  </li>
+                ))}
+              </ol>
               <ul className="space-y-2.5">
                 {stats.bySubject.slice(0, 8).map((row) => {
                   const rowSubject = subjects.find((s) => s.id === row.subjectId);
@@ -343,6 +389,7 @@ export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
                   );
                 })}
               </ul>
+              </>
             )}
             {stats.totalMinutes > 0 && (
               <button

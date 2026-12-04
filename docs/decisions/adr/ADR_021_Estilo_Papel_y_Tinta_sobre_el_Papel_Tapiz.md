@@ -124,6 +124,18 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     - El pie pierde la línea divisoria; quedan los apuntes y archivos (solo los que hay) y «Tomar apunte». El
       número de clases sale del pie porque la semana ya lo muestra, y sigue en la cabecera y en la ficha.
 
+12. **Estudio y Biblioteca** (fase 8):
+    - **Reloj de Estudio sobre el papel tapiz** (solo con el acabado Suave): el aro y el tiempo van en un panel
+      propio que repite el papel tapiz, como la tarjeta del día del Horario. El riel del aro y el tiempo toman
+      el color del texto. El aro sigue en el color de la materia y, sin materia, en el del texto, para que no
+      desaparezca sobre el color principal. Los controles quedan fuera del panel y no cambian. Sin eco, el
+      panel no existe (`display: contents`).
+    - **«Esta semana» en píldoras** (todos los estilos): siete píldoras, de lunes a domingo, que se llenan
+      según lo estudiado ese día. Hoy va en el color principal y los días que faltan, atenuados. Los minutos
+      exactos se oyen en el lector de pantalla y se ven en «Ver la semana día por día».
+    - **Tarjetas de apuntes** (todos los estilos): la materia lleva su punto de color y la fecha va en una
+      píldora, como los estados y fechas de la Agenda.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
