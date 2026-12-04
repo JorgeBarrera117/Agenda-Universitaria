@@ -53,7 +53,8 @@ import {
 } from '../services/noteShareService';
 import { db } from '../../../shared/db/AppDatabase';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Button, Card } from '../../../shared/components/atoms';
+import { Button } from '../../../shared/components/atoms';
+import { EmptyState } from '../../../shared/components/EmptyState';
 import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
 import { useExitTransition, MOTION_EXIT_MS } from '../../../shared/hooks/useExitTransition';
 import { sanitizeNoteHtml } from '../../../shared/utils/sanitizeHtml';
@@ -930,34 +931,28 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
       {/* Cuadrícula o Lista de Apuntes */}
       {sortedNotes.length === 0 ? (
-        <Card padding="relaxed" className="text-center py-10 border-dashed border-slate-300 dark:border-slate-800">
-          <div className="w-10 h-10 rounded-2xl bg-[#00639B]/15 text-[#00639B] dark:text-[#92CCFF] flex items-center justify-center mx-auto mb-2.5">
-            <FileText className="w-5 h-5" />
-          </div>
-          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">
-            {searchQuery
+        <EmptyState
+          icon={<FileText />}
+          title={
+            searchQuery
               ? 'No se encontraron apuntes'
               : selectedSubjectId === PERSONAL_CHOICE
                 ? 'Aún no tienes apuntes personales'
-                : 'No hay apuntes registrados'}
-          </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mb-3 max-w-sm mx-auto">
-            {searchQuery
+                : 'No hay apuntes registrados'
+          }
+          description={
+            searchQuery
               ? 'Intenta con otro término de búsqueda o selecciona otra materia.'
               : selectedSubjectId === PERSONAL_CHOICE
                 ? 'Guarda ideas, pendientes o notas que no son de ninguna materia.'
-                : 'Redacta tu primer apunte con formato enriquecido o adjunta fotos del pizarrón.'}
-          </p>
-          <Button
-            variant="primary"
-            size="md"
-            icon={<Plus className="w-4 h-4 stroke-[2.5]" />}
-            onClick={handleOpenCreate}
-            className="shadow-sm"
-          >
-            Crear mi primer apunte
-          </Button>
-        </Card>
+                : 'Redacta tu primer apunte con formato enriquecido o adjunta fotos del pizarrón.'
+          }
+          action={
+            <Button variant="primary" size="md" icon={<Plus className="w-4 h-4 stroke-[2.5]" />} onClick={handleOpenCreate} className="shadow-sm">
+              Crear mi primer apunte
+            </Button>
+          }
+        />
       ) : galleryLayout === 'grid' ? (
         /* Cuadrícula Compacta Responsiva */
         <div className="grid grid-cols-2 items-start gap-2.5 pb-28 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">

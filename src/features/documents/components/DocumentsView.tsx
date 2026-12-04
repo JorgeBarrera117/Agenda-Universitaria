@@ -30,6 +30,7 @@ import { DocumentDetailView } from './DocumentDetailView';
 import { DocumentReassignView } from './DocumentReassignView';
 import { CARD_INTERACTIVE_CLASS, CARD_SURFACE_CLASS, filterChipClass } from '../../../shared/styles/surfaces';
 import { SectionHeader } from '../../../shared/components/SectionHeader';
+import { EmptyState } from '../../../shared/components/EmptyState';
 
 interface DocumentsViewProps {
   isActive?: boolean;
@@ -481,57 +482,55 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
 
       {/* 3. Listado de Archivos en Rejilla M3 */}
       {filteredAndSortedDocs.length === 0 ? (
-        <div className="mb-28 space-y-2.5 rounded-[24px] border-2 border-dashed border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)]/90 px-4 py-10 text-center soft:border-transparent soft:shadow-[var(--md-elevation-soft)]">
-          {documents.length === 0 ? (
-            // Los formatos que admite, como fichas de colores: dicen qué se puede guardar antes de leer
-            <div className="mx-auto flex w-fit items-end justify-center gap-1.5" aria-hidden="true">
-              {(
-                [
-                  ['pdf', false, '-rotate-6'],
-                  ['docx', false, '-translate-y-1'],
-                  ['pptx', false, '-translate-y-1'],
-                  ['', true, 'rotate-6'],
-                ] as const
-              ).map(([ext, isLink, tilt]) => {
-                const v = getFormatVisuals(ext, isLink);
-                return (
-                  <span
-                    key={v.label}
-                    className={`flex h-10 w-10 items-center justify-center rounded-2xl shadow-2xs ${tilt}`}
-                    style={{ backgroundColor: v.bg }}
-                  >
-                    {v.icon}
-                  </span>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] shadow-2xs">
-              <FolderOpen className="h-5 w-5 stroke-[1.8]" aria-hidden="true" />
-            </div>
-          )}
-          <h3 className="pt-1 text-sm font-bold text-[var(--color-md-on-surface)]">
-            {documents.length === 0
-              ? 'Aún no has vinculado ningún archivo'
-              : 'No se encontraron archivos con los filtros actuales'}
-          </h3>
-          <p className="mx-auto max-w-md text-xs leading-relaxed text-[var(--color-md-on-surface-variant)]">
-            {documents.length === 0
+        <EmptyState
+          className="mb-28"
+          // Sin archivos: los formatos que admite, como fichas de colores (dicen qué se puede guardar)
+          icon={<FolderOpen />}
+          art={
+            documents.length === 0 ? (
+              <div className="mx-auto flex w-fit items-end justify-center gap-1.5" aria-hidden="true">
+                {(
+                  [
+                    ['pdf', false, '-rotate-6'],
+                    ['docx', false, '-translate-y-1'],
+                    ['pptx', false, '-translate-y-1'],
+                    ['', true, 'rotate-6'],
+                  ] as const
+                ).map(([ext, isLink, tilt]) => {
+                  const v = getFormatVisuals(ext, isLink);
+                  return (
+                    <span
+                      key={v.label}
+                      className={`flex h-10 w-10 items-center justify-center rounded-2xl shadow-2xs ${tilt}`}
+                      style={{ backgroundColor: v.bg }}
+                    >
+                      {v.icon}
+                    </span>
+                  );
+                })}
+              </div>
+            ) : undefined
+          }
+          title={documents.length === 0 ? 'Aún no has vinculado ningún archivo' : 'No se encontraron archivos con los filtros actuales'}
+          description={
+            documents.length === 0
               ? 'Vincula diapositivas, archivos Word, guías PDF o enlaces web para organizarlos por materia.'
-              : 'Prueba cambiando la materia seleccionada o borrando la búsqueda.'}
-          </p>
-          {documents.length === 0 && (
-            <button
-              type="button"
-              onClick={handleOpenAdd}
-              style={{ backgroundColor: AREA_COLOR.documents }}
-              className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold text-white shadow-2xs transition-[filter,transform] duration-150 hover:brightness-110 active:scale-95"
-            >
-              <Plus className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
-              <span>Vincular mi primer archivo</span>
-            </button>
-          )}
-        </div>
+              : 'Prueba cambiando la materia seleccionada o borrando la búsqueda.'
+          }
+          action={
+            documents.length === 0 && (
+              <button
+                type="button"
+                onClick={handleOpenAdd}
+                style={{ backgroundColor: AREA_COLOR.documents }}
+                className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold text-white shadow-2xs transition-[filter,transform] duration-150 hover:brightness-110 active:scale-95"
+              >
+                <Plus className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+                <span>Vincular mi primer archivo</span>
+              </button>
+            )
+          }
+        />
       ) : (
         // pb-28 en el teléfono: la última tarjeta queda libre de los botones flotantes
         <div className="grid grid-cols-1 gap-2.5 pb-28 sm:gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">

@@ -44,6 +44,7 @@ import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { Button, Card } from '../../../shared/components/atoms';
+import { EmptyState } from '../../../shared/components/EmptyState';
 import type { Subject, CreateSubjectDTO } from '../types';
 import { ABOVE_STRETCHED_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
 import { useDetailSelection, type DetailRequest, type DetailReturn } from '../../../shared/navigation/detailNavigation';
@@ -400,53 +401,47 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
 
       {/* 3. CATÁLOGO DE ASIGNATURAS */}
       {subjects.length > 0 && visibleSubjects.length === 0 ? (
-        <Card padding="relaxed" className="text-center py-10 border-dashed">
-          <div className="w-12 h-12 rounded-2xl bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] flex items-center justify-center mx-auto mb-2.5">
-            {catalogTab === 'archived' ? <Archive className="w-6 h-6" /> : <BookOpen className="w-6 h-6" />}
-          </div>
-          <h3 className="text-sm font-bold text-[var(--color-md-on-surface)] mb-1">
-            {catalogTab === 'archived' ? 'Aún no hay materias archivadas' : 'No tienes materias en curso'}
-          </h3>
-          <p className="text-xs text-[var(--color-md-on-surface-variant)] max-w-sm mx-auto">
-            {catalogTab === 'archived'
+        <EmptyState
+          icon={catalogTab === 'archived' ? <Archive /> : <BookOpen />}
+          title={catalogTab === 'archived' ? 'Aún no hay materias archivadas' : 'No tienes materias en curso'}
+          description={
+            catalogTab === 'archived'
               ? 'Cuando finalices un semestre desde Ajustes, sus materias aparecerán aquí con todos sus apuntes y archivos.'
-              : 'Inscribe las materias de este semestre. Las anteriores siguen en el historial con sus apuntes.'}
-          </p>
-          {catalogTab === 'active' && (
+              : 'Inscribe las materias de este semestre. Las anteriores siguen en el historial con sus apuntes.'
+          }
+          action={
+            catalogTab === 'active' && (
+              <Button
+                variant="primary"
+                size="sm"
+                icon={<Plus className="w-4 h-4 stroke-[2.5]" />}
+                onClick={handleOpenCreate}
+                style={{ backgroundColor: AREA_COLOR.subjects, color: '#ffffff' }}
+                className="shadow-xs"
+              >
+                Nueva materia
+              </Button>
+            )
+          }
+        />
+      ) : subjects.length === 0 ? (
+        <EmptyState
+          icon={<BookOpen />}
+          title="Aún no tienes materias"
+          description="Registra tus materias del ciclo universitario para estructurar horarios y apuntes."
+          action={
             <Button
               variant="primary"
               size="sm"
               icon={<Plus className="w-4 h-4 stroke-[2.5]" />}
               onClick={handleOpenCreate}
               style={{ backgroundColor: AREA_COLOR.subjects, color: '#ffffff' }}
-              className="shadow-xs mt-3"
+              className="shadow-xs"
             >
-              Nueva materia
+              Agregar mi primera materia
             </Button>
-          )}
-        </Card>
-      ) : subjects.length === 0 ? (
-        <Card padding="relaxed" className="text-center py-12 border-dashed">
-          <div className="w-12 h-12 rounded-2xl bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] flex items-center justify-center mx-auto mb-2.5">
-            <BookOpen className="w-6 h-6" />
-          </div>
-          <h3 className="text-sm font-bold text-[var(--color-md-on-surface)] mb-1">
-            Aún no tienes materias
-          </h3>
-          <p className="text-xs text-[var(--color-md-on-surface-variant)] mb-3 max-w-sm mx-auto">
-            Registra tus materias del ciclo universitario para estructurar horarios y apuntes.
-          </p>
-          <Button
-            variant="primary"
-            size="sm"
-            icon={<Plus className="w-4 h-4 stroke-[2.5]" />}
-            onClick={handleOpenCreate}
-            style={{ backgroundColor: AREA_COLOR.subjects, color: '#ffffff' }}
-            className="shadow-xs"
-          >
-            Agregar mi primera materia
-          </Button>
-        </Card>
+          }
+        />
       ) : (
         // pb-28 en el teléfono: el último «Tomar apunte» queda libre de los botones flotantes
         <div className="grid grid-cols-1 gap-2.5 pb-28 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">

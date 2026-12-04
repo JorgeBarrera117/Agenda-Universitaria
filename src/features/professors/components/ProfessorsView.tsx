@@ -25,6 +25,7 @@ import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { Button, Card } from '../../../shared/components/atoms';
+import { EmptyState } from '../../../shared/components/EmptyState';
 import type { Professor, CreateProfessorDTO } from '../types';
 import {
   ABOVE_STRETCHED_CLASS,
@@ -343,26 +344,24 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
 
       {/* Lista de Contactos (Material Design 3 High-Density Cards) */}
       {filteredProfessors.length === 0 ? (
-        <Card padding="relaxed" className="text-center py-10 border-dashed">
-          <div className="w-10 h-10 rounded-full bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] flex items-center justify-center mx-auto mb-2.5">
-            <Users className="w-5 h-5" />
-          </div>
-          <h3 className="text-sm font-bold text-[var(--color-md-on-surface)] mb-1">
-            {searchQuery ? 'No se encontraron docentes' : 'Aún no tienes docentes'}
-          </h3>
-          <p className="text-xs text-[var(--color-md-on-surface-variant)] mb-3 max-w-sm mx-auto">
-            {searchQuery
+        <EmptyState
+          icon={<Users />}
+          title={searchQuery ? 'No se encontraron docentes' : 'Aún no tienes docentes'}
+          description={
+            searchQuery
               ? `No hay coincidencias para "${searchQuery}". Intenta con otro término.`
-              : 'Registra a tus docentes para tener a mano sus contactos y horarios de asesoría.'}
-          </p>
-          {searchQuery ? (
-            <button
-              onClick={() => setSearchQuery('')}
-              className="px-3.5 py-1.5 text-xs font-bold text-[var(--color-md-on-primary-container)] bg-[var(--color-md-primary-container)] rounded-full hover:bg-[var(--color-md-secondary-container)] transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer"
-            >
-              Borrar filtro
-            </button>
-          ) : (
+              : 'Registra a tus docentes para tener a mano sus contactos y horarios de asesoría.'
+          }
+          action={
+            searchQuery ? (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="inline-flex h-9 items-center rounded-full bg-[var(--color-md-secondary-container)] px-3.5 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-[0.97] active:scale-95"
+              >
+                Borrar filtro
+              </button>
+            ) : (
             <Button
               variant="primary"
               size="md"
@@ -372,8 +371,9 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
             >
               Registrar mi primer docente
             </Button>
-          )}
-        </Card>
+            )
+          }
+        />
       ) : (
         // pb-28 en el teléfono: el último «Correo» queda libre de los botones flotantes
         <div className="grid grid-cols-1 gap-2.5 pb-28 sm:gap-3 md:grid-cols-2 xl:grid-cols-3">

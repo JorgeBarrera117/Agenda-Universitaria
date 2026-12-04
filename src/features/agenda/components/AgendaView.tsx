@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowLeft, ChevronDown, ChevronRight, ClipboardPlus, History, Plus, Sun } from 'lucide-react';
+import { AlertCircle, ArrowLeft, CalendarCheck, ChevronDown, ChevronRight, ClipboardPlus, History, Plus, Sun } from 'lucide-react';
 import { useAgenda } from '../hooks/useAgenda';
 import { useTodayKey } from '../hooks/useTodayKey';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
@@ -26,6 +26,7 @@ import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import type { Subject } from '../../subjects/types';
 import type { ScheduleSlot } from '../../schedule/types';
 import { WEEKDAYS_SHORT } from '../../../shared/utils/calendarDates';
+import { EmptyState } from '../../../shared/components/EmptyState';
 
 /** Pedido desde otra pestaña (p. ej. "Próximos" en Horario): abrir la agenda en un día. */
 export interface AgendaFocusRequest {
@@ -581,22 +582,21 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
               )}
             </section>
           ) : groups.length === 0 ? (
-            <div className="md-card rounded-[24px] border border-dashed border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] px-5 py-8 text-center">
-              <p className="text-sm font-bold text-[var(--color-md-on-surface)]">
-                {events.length === 0 ? 'Tu agenda está vacía' : filter === 'all' ? 'Nada pendiente por ahora' : 'Nada pendiente con este filtro'}
-              </p>
-              <p className="mt-1 text-xs text-[var(--color-md-on-surface-variant)]">
-                Agrega tareas, exámenes, recordatorios o días libres; te avisamos a tiempo.
-              </p>
-              <button
-                type="button"
-                onClick={() => openCreate()}
-                className="mx-auto mt-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-3.5 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-[0.97] active:scale-95"
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                Añadir a la agenda
-              </button>
-            </div>
+            <EmptyState
+              icon={<CalendarCheck />}
+              title={events.length === 0 ? 'Tu agenda está vacía' : filter === 'all' ? 'Nada pendiente por ahora' : 'Nada pendiente con este filtro'}
+              description="Agrega tareas, exámenes, recordatorios o días libres; te avisamos a tiempo."
+              action={
+                <button
+                  type="button"
+                  onClick={() => openCreate()}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-3.5 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-[0.97] active:scale-95"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  Añadir a la agenda
+                </button>
+              }
+            />
           ) : (
             groups.map((group) => (
               <section key={group.key} id={`agenda-group-${group.key}`} className="scroll-mt-24 space-y-2.5" aria-label={group.label}>

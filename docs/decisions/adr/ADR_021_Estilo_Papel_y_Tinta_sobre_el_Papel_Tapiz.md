@@ -232,6 +232,20 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       La fecha ya no se mete debajo de las pestañas en tamaños justos, y «Sala Local» no se parte
       en dos renglones.
 
+22. **Estados vacíos y avisos** (fase 18):
+    - Nuevo componente compartido `EmptyState` (`src/shared/components/EmptyState.tsx`): recuadro de
+      borde punteado con una ficha de ícono, título, explicación y una acción. Lleva `md-card`, así
+      que sigue el acabado elegido (con Suave, sin borde y con la sombra amplia). Acepta una
+      ilustración propia (`art`) en lugar del ícono.
+    - Lo usan la Agenda, Apuntes, Docentes, Materias (sin materias y sin resultados en la pestaña)
+      y Archivos (con sus fichas de formatos como `art`). Antes cada vista armaba el suyo, con
+      tamaños distintos, y el de Apuntes usaba grises y un azul fijos (`slate`, `#00639B`) en vez de
+      los tokens del tema.
+    - El botón «Borrar filtro» de Docentes pasa de unos 28 px de alto a 36 px, tonal como el de la
+      Agenda.
+    - Los avisos emergentes (`ContextualToast`) no cambian: ya son una píldora oscura con ícono,
+      que es el lenguaje de la referencia, y se leen igual sobre cualquier papel tapiz.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
