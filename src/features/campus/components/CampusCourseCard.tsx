@@ -33,7 +33,7 @@ export const CampusCourseCard: React.FC<CampusCourseCardProps> = ({ course, opti
       : undefined;
 
   return (
-    <li className="space-y-2 rounded-2xl border border-[var(--color-md-outline-variant)] p-3">
+    <li className="space-y-2 rounded-2xl border border-[var(--color-md-outline-variant)] p-3 soft:rounded-[20px] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
       <M3Select value={course.choice} onChange={onChoose} options={options} label="Materia" />
       {course.suggestion && course.choice === course.suggestion.subjectId && (
         <p className="text-xs text-[var(--color-md-on-surface-variant)]">Sugerida: {course.suggestion.reason.toLowerCase()}.</p>
@@ -90,7 +90,8 @@ const ActivityItem: React.FC<{ activity: CampusActivity }> = ({ activity }) => {
   const moment = (value: { date: string; time?: string }) => `${mediumDateLabel(value.date)}${value.time ? `, ${formatTime(value.time)}` : ''}`;
   const when = [activity.opens && `Abre: ${moment(activity.opens)}`, activity.closes && `Cierra: ${moment(activity.closes)}`].filter(Boolean).join(' · ');
   return (
-    <li className="min-w-0">
+    // Suave: un punto sobre la línea, como en la línea de tiempo de la Agenda (-17px = centro del borde de 2px)
+    <li className="relative min-w-0 soft:before:absolute soft:before:-left-[17px] soft:before:top-1 soft:before:h-2 soft:before:w-2 soft:before:rounded-full soft:before:bg-[var(--color-md-primary)]">
       <p className="break-words text-xs font-bold text-[var(--color-md-on-surface)]">{activity.title}</p>
       <p className="text-xs text-[var(--color-md-on-surface-variant)]">{when || moment(activity)}</p>
       {/* Texto del profesor: siempre plano */}

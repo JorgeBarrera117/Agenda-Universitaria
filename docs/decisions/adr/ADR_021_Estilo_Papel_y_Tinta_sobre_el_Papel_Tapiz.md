@@ -266,6 +266,18 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     - Hoja de contacto (solo con Suave): las opciones (Llamar, WhatsApp, Telegram, Guardar…) dejan
       la lista con contorno y líneas y pasan a bloques propios separados por aire.
 
+25. **Campus virtual** (fase 21, solo con Suave):
+    - «Cómo se conecta» (Android y Windows): las dos opciones (enlace o archivo) son bloques
+      redondeados; la elegida conserva su relleno del color principal y la otra va sobre un velo del
+      color del texto, sin contorno.
+    - Cada curso importado es un bloque sobre el mismo velo, sin contorno. En su línea de tiempo
+      (borde izquierdo) cada actividad lleva un punto del color principal, el mismo motivo de las
+      píldoras con punto.
+    - Emparejar materias: el desplegable y cada curso sin materia pasan a bloques separados por aire,
+      sin líneas divisorias.
+    - Se usa el velo y no `surface-container` porque estas listas van dentro de tarjetas cuyo fondo
+      cambia con el tema; el velo se ve igual sobre cualquiera.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

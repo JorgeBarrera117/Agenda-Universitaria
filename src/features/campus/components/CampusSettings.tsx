@@ -300,10 +300,11 @@ const MethodCard: React.FC<MethodCardProps> = ({ selected, onSelect, icon, title
     role="radio"
     aria-checked={selected}
     onClick={onSelect}
-    className={`rounded-2xl border p-3 text-left transition-colors duration-150 ${
+    // Suave (ADR 021): bloques sin contorno; el elegido se distingue por el relleno
+    className={`rounded-2xl border p-3 text-left transition-colors duration-150 soft:rounded-[20px] ${
       selected
-        ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
-        : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface)] hover:border-[var(--color-md-outline)]'
+        ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] soft:border-transparent'
+        : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface)] hover:border-[var(--color-md-outline)] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]'
     }`}
   >
     <span className="flex items-center gap-2 text-sm font-bold">
