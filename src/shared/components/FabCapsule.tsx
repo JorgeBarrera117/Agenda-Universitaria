@@ -24,7 +24,7 @@ export const FabCapsule: React.FC<FabCapsuleProps> = ({ items, children }) => {
 
   return createPortal(
     <div
-      className={`fixed z-40 flex flex-col items-center gap-1 rounded-[28px] bg-[var(--color-md-surface-container-high)] p-1 ${FLOATING_BUTTON_SHADOW} soft:bg-[var(--color-md-card-bg)] ${SOFT_FLOATING_SHADOW} transition-opacity duration-200 md:pointer-events-none md:opacity-0 scrolled:md:pointer-events-auto scrolled:md:opacity-100 fab-dragging:pointer-events-none fab-dragging:opacity-0 ${
+      className={`fixed z-40 flex flex-col items-center gap-1 rounded-[28px] bg-[var(--color-md-surface-container-high)] p-1 ${FLOATING_BUTTON_SHADOW} soft:bg-[var(--folder-fill)] ${SOFT_FLOATING_SHADOW} transition-opacity duration-200 md:pointer-events-none md:opacity-0 scrolled:md:pointer-events-auto scrolled:md:opacity-100 fab-dragging:pointer-events-none fab-dragging:opacity-0 ${
         slot.onRight ? 'right-4' : 'left-4'
       }`}
       style={{ top: slot.fabTop + FAB_BUTTON_SIZE + FAB_BELOW_GAP }}

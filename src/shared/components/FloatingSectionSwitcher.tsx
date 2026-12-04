@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { FabCapsule } from './FabCapsule';
-import { capsuleButtonClass } from './floatingStyles';
+import { areaStyle, capsuleButtonClass, CAPSULE_ICON_CLASS } from './floatingStyles';
 
 export interface FloatingSectionOption<T extends string> {
   value: T;
@@ -56,10 +56,10 @@ export const FloatingSectionSwitcher = <T extends string>({ value, options, onCh
                   tabIndex={selected ? 0 : -1}
                   onClick={() => onChange(option.value)}
                   onKeyDown={(e) => handleKeyDown(e, index)}
-                  style={{ backgroundColor: option.color }}
+                  style={areaStyle(option.color)}
                   className={capsuleButtonClass(onRight, selected)}
                 >
-                  {option.icon}
+                  <span className={CAPSULE_ICON_CLASS}>{option.icon}</span>
                   {selected && (
                     <span className="whitespace-nowrap" aria-hidden="true">
                       {option.label}

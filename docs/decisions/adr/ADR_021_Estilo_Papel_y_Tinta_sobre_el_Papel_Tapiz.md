@@ -465,6 +465,17 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       de un círculo del color del apartado. Así el color del apartado se mantiene (el mismo del
       botón flotante que la reemplaza al desplazarse) sin competir con el papel.
 
+43. **Botones flotantes en papel y tinta** (fase 39, pedido del dueño).
+    - Con Suave, el botón de agregar va en tinta (el color principal) con su ícono dentro de un
+      círculo del color del apartado, igual que la acción principal de la cabecera que reemplaza
+      al desplazarse.
+    - La cápsula bajo él (selector de sección o Compartir) es del papel de la cabecera
+      (`--folder-fill`). En reposo cada botón es solo el círculo del color de su área; el elegido
+      (o Compartir al tocarlo) se extiende como una píldora de tinta con el círculo del lado de la
+      cápsula, para que no salte al extenderse, y el nombre hacia dentro.
+    - El color del área viaja en la variable `--area` (`areaStyle`) en lugar de un fondo en línea:
+      así el acabado decide dónde va. Sin Suave los botones siguen con el fondo sólido de su área.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

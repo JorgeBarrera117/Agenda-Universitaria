@@ -14,7 +14,7 @@ import {
   useFabBottomReserve,
   type DockPosition,
 } from './fabLayout';
-import { AREA_COLOR, SOFT_FLOATING_SHADOW } from './floatingStyles';
+import { AREA_COLOR, areaStyle, SOFT_FLOATING_SHADOW } from './floatingStyles';
 
 export type FABColorScheme =
   | 'schedule'
@@ -118,7 +118,9 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
   // Cada apartado con color propio (Horario, Agenda, Materias, Docentes, Apuntes y Archivos) usa el
   // mismo color que su botón de agregar de la cabecera y su selector (ADR 020, conexión uniforme)
   const areaColor = colorScheme in AREA_COLOR ? AREA_COLOR[colorScheme as keyof typeof AREA_COLOR] : null;
-  const fabColors = areaColor ? 'text-white' : `${currentTheme.bg} ${currentTheme.text}`;
+  // Con Suave (ADR 021) el botón va en tinta, como la acción principal de la cabecera, y el color del
+  // área pasa al círculo del ícono
+  const fabColors = `${areaColor ? 'bg-[var(--area)] text-white' : `${currentTheme.bg} ${currentTheme.text}`} soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)]`;
   // Dimensiones del viewport
   const [viewport, setViewport] = useState({
     width: typeof window !== 'undefined' ? fabViewportWidth() : 390,
@@ -403,7 +405,7 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
             ? 'none'
             : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease',
           touchAction: 'none',
-          ...(areaColor ? { backgroundColor: areaColor } : {}),
+          ...(areaColor ? areaStyle(areaColor) : {}),
         }}
         className={`fixed top-0 left-0 z-40 w-14 h-14 rounded-2xl flex items-center justify-center ${fabColors} ${currentTheme.shadow} border border-white/20 dark:border-white/10 soft:rounded-full soft:border-transparent ${SOFT_FLOATING_SHADOW} touch-none select-none cursor-grab active:cursor-grabbing ${
           isDragging
@@ -412,7 +414,9 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
         } ${className}`}
       >
         <span
-          className={`flex items-center justify-center transition-transform duration-200 ${
+          className={`flex items-center justify-center rounded-full transition-transform duration-200 ${
+            areaColor ? 'soft:h-11 soft:w-11 soft:bg-[var(--area)] soft:text-white' : ''
+          } ${
             isDragging
               ? 'scale-110'
               : 'scale-100 sm:scale-50 scrolled:sm:scale-100 group-active:scale-95'

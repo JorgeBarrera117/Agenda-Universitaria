@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import { Modal } from './Modal';
 import type { KebabMenuItem } from './M3KebabMenu';
 import { FabCapsule } from './FabCapsule';
-import { capsuleButtonClass } from './floatingStyles';
+import { areaStyle, capsuleButtonClass, CAPSULE_ICON_CLASS } from './floatingStyles';
 
 export interface FloatingMenuItem extends KebabMenuItem {
   /** Una línea que explica la opción (se ve en la hoja). */
@@ -67,10 +67,10 @@ export const FloatingMenuButton: React.FC<FloatingMenuButtonProps> = ({ label, s
               aria-label={label}
               aria-haspopup="dialog"
               aria-expanded={isOpen}
-              style={{ backgroundColor: color }}
+              style={areaStyle(color)}
               className={capsuleButtonClass(onRight, isExpanded)}
             >
-              {icon}
+              <span className={CAPSULE_ICON_CLASS}>{icon}</span>
               {isExpanded && (
                 <span className="whitespace-nowrap" aria-hidden="true">
                   {label}
