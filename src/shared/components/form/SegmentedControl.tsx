@@ -18,7 +18,8 @@ interface SegmentedControlProps<T extends string | number> {
   className?: string;
   /**
    * `filled` (por defecto): el segmento activo, relleno con el primario. `tonal`: en el contenedor
-   * secundario, para cabeceras donde el único botón relleno es la acción principal (ADR 020).
+   * secundario, para cabeceras donde el único botón relleno es la acción principal (ADR 020). Con Suave,
+   * el activo de `tonal` va en tinta: el tonal claro no se distinguía del resto (ADR 021, decisión 57).
    */
   tone?: 'filled' | 'tonal';
 }
@@ -74,7 +75,7 @@ export const SegmentedControl = <T extends string | number>({
                 ? option.color
                   ? 'text-white shadow-xs'
                   : tone === 'tonal'
-                    ? 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] shadow-2xs'
+                    ? 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] shadow-2xs soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)]'
                     : 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] shadow-xs'
                 : 'text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)]'
             }`}

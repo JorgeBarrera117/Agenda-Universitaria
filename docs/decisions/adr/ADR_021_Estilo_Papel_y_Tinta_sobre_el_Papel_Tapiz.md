@@ -620,6 +620,12 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       es una píldora de una sola línea («¡Felices fiestas! · Faltan 21 días para Navidad», con ✕ para
       ocultarla por hoy) justo debajo de la cabecera del Horario. En PC sigue en la cabecera.
 
+57. **El segmento elegido, en tinta** (pedido del dueño).
+    - Con «Suave», el botón segmentado tonal (Semana | Día en la cabecera del Horario, Claro | Oscuro |
+      Auto en Apariencia y los demás de Ajustes) marcaba el elegido con un tonal claro casi igual al
+      carril, y no se sabía cuál estaba activo. Ahora va en tinta (relleno del color principal), como la
+      píldora de filtro elegida (decisión 51). Sin «Suave» no cambia.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
