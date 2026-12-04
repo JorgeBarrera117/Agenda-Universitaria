@@ -173,5 +173,6 @@ anteriores siguen en GitHub Releases. Borra las viejas solo cuando la nueva est�
 | electron-builder: `EBUSY` | La app corre desde `release/win-unpacked`. Usa `--config.directories.output=release/v<versión>`. |
 | electron-builder: `WebAssembly.Memory(): could not allocate memory` | Poca memoria: `cd android; .\gradlew.bat --stop` antes de compilar Windows. |
 | `gh release create`: `target_commitish is invalid` | Usa el SHA completo (`git rev-parse HEAD`), no el corto. |
+| Un teléfono dice «Se produjo un error durante el análisis del paquete» (app «Desconocido») | El instalador no pudo copiar el APK: casi siempre falta espacio. Que libere unos 500 MB y reintente, o que descargue el APK desde la Release en el navegador y lo abra desde «Mis archivos». Desde la 1.7.11.17 la app revisa el espacio antes (ADR 008). |
 | La app instalada no ofrece la actualización | ¿Se subió `version.json` a `main`? ¿`latestVersion` es mayor? ¿Los SHA-256 coinciden con los archivos publicados? |
 | «signing with signtool.exe» en el registro | Es solo un mensaje: sin certificado, los `.exe` no se firman (no hay llave de Windows). |

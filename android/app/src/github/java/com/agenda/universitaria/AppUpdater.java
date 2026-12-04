@@ -46,6 +46,25 @@ final class AppUpdater {
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.getPackageManager().canRequestPackageInstalls();
     }
 
+    /** Espacio libre en la memoria interna, donde se descarga y se instala la actualización. */
+    private static long availableBytes(Context context) {
+        return context.getFilesDir().getUsableSpace();
+    }
+
+    /**
+     * Al abrir la app sin una actualización pendiente, borra el APK de una descarga anterior: si la
+     * actualización ya se instaló, solo ocupa espacio (unos 20 MB). Si no se llegó a instalar, la app
+     * lo vuelve a descargar cuando el estudiante lo pida.
+     */
+    static void cleanUpOldDownload(Context context) {
+        if (pendingUpdateApk != null) return;
+        File apk = new File(new File(context.getCacheDir(), "updates"), UPDATE_APK_NAME);
+        if (apk.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            apk.delete();
+        }
+    }
+
     /** Abre los ajustes del sistema para permitir que esta app instale actualizaciones. */
     static void openInstallPermissionSettings(Context context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
@@ -106,6 +125,12 @@ final class AppUpdater {
                 long total = connection.getContentLengthLong();
                 if (total > MAX_UPDATE_BYTES) {
                     call.reject("La actualización es demasiado grande.");
+                    return;
+                }
+                // Antes de descargar: si no va a caber, se dice ahora y no con un error del instalador
+                long available = availableBytes(context);
+                if (total > 0 && !UpdateSpace.hasEnough(available, total, false)) {
+                    call.reject(UpdateSpace.lowStorageMessage(available, total, false), "LOW_STORAGE");
                     return;
                 }
 
@@ -186,6 +211,12 @@ final class AppUpdater {
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.getPackageManager().canRequestPackageInstalls()) {
             call.reject("Falta el permiso para instalar actualizaciones.", "INSTALL_PERMISSION");
+            return;
+        }
+        // Otra vez justo antes de abrir el instalador: el espacio pudo cambiar mientras se daba el permiso
+        long available = availableBytes(context);
+        if (!UpdateSpace.hasEnough(available, apk.length(), true)) {
+            call.reject(UpdateSpace.lowStorageMessage(available, apk.length(), true), "LOW_STORAGE");
             return;
         }
         try {

@@ -1,7 +1,7 @@
 ---
 title: "ADR 008: Distribución dual de Android (GitHub y Google Play) con product flavors"
 date_created: 2026-11-15
-date_modified: 2026-11-15
+date_modified: 2026-12-04
 type: permanente
 status: completado
 tags: [programacion, adr, arquitectura, android, google-play, gradle, capacitor, distribucion]
@@ -62,6 +62,23 @@ Usar **product flavors** de Gradle con una dimensión `distribution`:
   dentro del paquete subido a Play, que es justo lo que revisa Google.
 - **Quitar el actualizador para todos:** los usuarios de GitHub perderían las actualizaciones
   automáticas.
+
+### Espacio libre antes de actualizar (2026-12-04)
+Un estudiante con un Samsung Galaxy A13 (versión 1.7.11.10) no podía pasar a la 1.7.11.16: el instalador
+de Android decía «Se produjo un error durante el análisis del paquete» y mostraba la app como
+«Desconocido». En un emulador (Android 17) la misma actualización desde la app funcionó completa, y el APK
+tiene la misma llave y estructura que los anteriores. Ese mensaje sale cuando el instalador no logra copiar
+el APK antes de leerlo, lo más común por falta de espacio. El instalador no le avisa a la app si falló.
+- **`UpdateSpace`** (`src/main/…/UpdateSpace.java`, con pruebas en `UpdateSpaceTest`): instalar ocupa
+  unas cuatro veces el APK a la vez (la descarga, la copia del instalador, la instalada y el código
+  optimizado) más 64 MB de margen; tres veces si ya está descargado.
+- **`AppUpdater` (canal github):** revisa el espacio libre antes de descargar y otra vez antes de abrir el
+  instalador. Si no alcanza, responde `LOW_STORAGE` con cuántos MB liberar.
+- **Limpieza:** al abrir la app sin una actualización pendiente se borra el APK descargado
+  (`cleanUpOldDownload`, desde `WidgetBridgePlugin.load`); antes quedaban unos 20 MB para siempre.
+- **Interfaz:** con el instalador abierto, `UpdateInstallActions` explica qué hacer si Android dice
+  «error durante el análisis del paquete» o «App no instalada» y ofrece «Descargar desde GitHub».
+- Pendiente: usar `PackageInstaller` (sesiones) para que la app sepa el motivo exacto de un fallo.
 
 ## Consecuencias
 

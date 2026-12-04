@@ -98,6 +98,18 @@ export const UpdateInstallActions: React.FC<UpdateInstallActionsProps> = ({ info
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             Abrir el instalador de nuevo
           </button>
+          {/* El instalador no le dice a la app si falló: se explica qué hacer con sus mensajes más comunes */}
+          <div className="space-y-1 rounded-xl bg-[var(--color-md-surface-container)] p-3">
+            <p className="text-xs leading-relaxed text-[var(--color-md-on-surface-variant)]">
+              ¿Android dijo «error durante el análisis del paquete» o «App no instalada»? Casi siempre falta espacio:
+              libera unos 500 MB en el teléfono y vuelve a intentarlo. Si sigue fallando, descárgala e instálala desde el
+              navegador.
+            </p>
+            <button type="button" onClick={onOpenPage} className={textButton}>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              Descargar desde GitHub
+            </button>
+          </div>
         </div>
       )}
 

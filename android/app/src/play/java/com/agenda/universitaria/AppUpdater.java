@@ -26,6 +26,10 @@ final class AppUpdater {
         return false;
     }
 
+    static void cleanUpOldDownload(Context context) {
+        // Nada que borrar: esta versión no descarga actualizaciones
+    }
+
     static void openInstallPermissionSettings(Context context) {
         // Nada que abrir: esta versión no instala paquetes
     }

@@ -809,6 +809,12 @@ public class WidgetBridgePlugin extends Plugin {
     @Override
     public void load() {
         super.load();
+        // El APK de una actualización ya instalada solo ocupa espacio
+        try {
+            AppUpdater.cleanUpOldDownload(getContext());
+        } catch (Exception ignored) {
+            // No impide abrir la app
+        }
         handleIncomingIntent(getActivity().getIntent());
     }
 
