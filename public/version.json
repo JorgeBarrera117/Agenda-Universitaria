@@ -1,15 +1,15 @@
 {
-  "latestVersion": "1.7.11.16",
-  "releaseDate": "2026-12-03",
+  "latestVersion": "1.7.11.17",
+  "releaseDate": "2026-12-04",
   "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
-  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.16/Agenda-Universitaria-v1.7.11.16.apk",
-  "apkSha256": "283fd9d71b3bf28efcefd71f6bc54ab1d6d998a34358f56e231c6b2129fe34db",
-  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.16/Agenda-Universitaria-Setup-v1.7.11.16.exe",
-  "desktopSha256": "c1188451f14f11c538345f57d84d75d984d5430f2cfc5d33aab52548592fe05f",
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.17/Agenda-Universitaria-v1.7.11.17.apk",
+  "apkSha256": "b8b8b13a1fb0ab391e5fee3abccc84dbbc927a050a257408a63046ce62ed423d",
+  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.17/Agenda-Universitaria-Setup-v1.7.11.17.exe",
+  "desktopSha256": "ad3ece5c9d1bc13477a8ee24e99889d503c8b63b95704bae558451073cb848bd",
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
   "highlights": [
-    "Un diseño más claro y uniforme en todos los apartados",
-    "Un solo botón destacado por pantalla, en el color de cada apartado",
-    "Confirmaciones iguales en toda la agenda: borrar nunca es el botón por defecto"
+    "Windows: clic derecho sobre una palabra en rojo para corregirla",
+    "Android: antes de actualizar te avisa si falta espacio",
+    "Android: si el instalador falla, te explica qué hacer"
   ]
 }
