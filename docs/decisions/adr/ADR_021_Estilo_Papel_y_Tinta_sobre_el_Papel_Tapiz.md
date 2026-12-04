@@ -146,6 +146,15 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     - En la tira, los días sin clase usan un velo del color del texto en vez de blanco, para verse
       igual sobre la tarjeta teñida y sobre una blanca.
 
+14. **Docentes** (fase 10, para todos los estilos):
+    - En cada tarjeta, las materias que imparte van en píldoras con el punto de color de cada una. Si el
+      nombre es largo, se parte en renglones en vez de cortarse (lo que ADR 020 quería evitar con las cápsulas
+      que truncaban).
+    - El pie pierde la línea divisoria, como en Materias.
+    - En la ficha, «Materias que imparte» empieza con la tira de la semana: los días en que da clase, según
+      las clases de sus materias (sin contar las que tienen asignado a otro docente). Cada materia dice
+      sus días («MAT-101 · Lun y Mié»).
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

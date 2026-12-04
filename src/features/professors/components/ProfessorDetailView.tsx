@@ -14,12 +14,18 @@ import {
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import type { Subject } from '../../subjects/types';
 import type { Professor } from '../types';
+import { SHORT_DAY_NAMES, type DayOfWeek, type ScheduleSlot } from '../../schedule/types';
+import { SubjectWeekStrip } from '../../subjects/components/SubjectWeekStrip';
+import { useTodayKey } from '../../agenda/hooks/useTodayKey';
+import { scheduleWeekday } from '../../agenda/utils/agendaDates';
 import { ProfessorAvatar } from './ProfessorAvatar';
 
 interface ProfessorDetailViewProps {
   professor: Professor;
   /** Materias que imparte. */
   subjects: Subject[];
+  /** Clases de esas materias que da este docente (para «cuándo lo ves»). */
+  slots: ScheduleSlot[];
   onBack: () => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -41,6 +47,7 @@ const ROW_ICON = 'h-[18px] w-[18px]';
 export const ProfessorDetailView: React.FC<ProfessorDetailViewProps> = ({
   professor,
   subjects,
+  slots,
   onBack,
   onEdit,
   onDelete,
@@ -52,6 +59,15 @@ export const ProfessorDetailView: React.FC<ProfessorDetailViewProps> = ({
   const phone = professor.phone?.trim();
   const email = professor.email?.trim();
   const tint = professor.color ?? subjects[0]?.color;
+  const todayWeekday = scheduleWeekday(useTodayKey());
+  /** «Lun y Mié»: los días de clase de una materia con este docente. */
+  const daysOf = (subjectId: string) => {
+    const days = [...new Set(slots.filter((slot) => slot.subjectId === subjectId).map((slot) => slot.dayOfWeek))].sort(
+      (a, b) => a - b
+    ) as DayOfWeek[];
+    const names = days.map((day) => SHORT_DAY_NAMES[day]);
+    return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
+  };
 
   return (
     <DetailScreen
@@ -155,18 +171,26 @@ export const ProfessorDetailView: React.FC<ProfessorDetailViewProps> = ({
         {subjects.length === 0 ? (
           <p className="text-xs text-[var(--color-md-on-surface-variant)]">Todavía no está vinculado a ninguna materia.</p>
         ) : (
+          <div className="space-y-3">
+          {/* Cuándo lo ves en clase: la misma tira de la semana de Materias, en su color (ADR 021) */}
+          {slots.length > 0 && (
+            <div className="max-w-sm">
+              <SubjectWeekStrip slots={slots} color={tint ?? '#00639B'} todayWeekday={todayWeekday} />
+            </div>
+          )}
           <DetailRows>
             {subjects.map((subject) => (
               <DetailRow
                 key={subject.id}
                 icon={null}
                 leading={<SubjectBadge icon={subject.icon} color={subject.color} size="lg" />}
-                label={subject.code || 'Materia'}
+                label={[subject.code || 'Materia', daysOf(subject.id)].filter(Boolean).join(' · ')}
                 value={<span className="font-bold">{subject.name}</span>}
                 onClick={onSelectSubject ? () => onSelectSubject(subject) : undefined}
               />
             ))}
           </DetailRows>
+          </div>
         )}
       </DetailSection>
     </DetailScreen>

@@ -33,6 +33,7 @@ import {
 } from '../../../shared/styles/surfaces';
 import { useDetailSelection, type DetailRequest, type DetailReturn } from '../../../shared/navigation/detailNavigation';
 import { ProfessorDetailView } from './ProfessorDetailView';
+import { useSchedule } from '../../schedule/hooks/useSchedule';
 import { ProfessorContactSheet } from './ProfessorContactSheet';
 import { ContextualToast } from '../../../shared/components/ContextualToast';
 import { StickyToolbar } from '../../../shared/components/StickyToolbar';
@@ -78,6 +79,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
 
   // Mapa de materias para búsqueda O(1)
   const subjectMap = useMemo(() => new Map(subjects.map((s) => [s.id, s])), [subjects]);
+  const { slots } = useSchedule();
 
   // Ficha de detalle abierta (por id: así refleja al momento lo que se edite)
   const detail = useDetailSelection('professor', detailRequest, onReturnFromDetail);
@@ -256,6 +258,12 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
         <ProfessorDetailView
           professor={selectedProfessor}
           subjects={subjectsOf(selectedProfessor)}
+          // Sus clases: las de sus materias, salvo las que tienen asignado a otro docente
+          slots={slots.filter(
+            (slot) =>
+              subjectsOf(selectedProfessor).some((sub) => sub.id === slot.subjectId) &&
+              (!slot.professorId || slot.professorId === selectedProfessor.id)
+          )}
           onBack={detail.close}
           onEdit={() => handleOpenEdit(selectedProfessor)}
           onDelete={() => setProfToDelete(selectedProfessor)}
@@ -407,11 +415,20 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                     </button>
                   </h3>
 
-                  {/* Materias como subtítulo limpio (hasta 2 líneas completas, sin cápsula que corte) */}
+                  {/* Materias en píldoras con el punto de su color, como los estados de la Agenda (ADR 021).
+                      El nombre completo se parte en renglones en vez de cortarse */}
                   {assignedSubjects.length > 0 && (
-                    <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-[var(--color-md-on-surface-variant)]">
+                    <p className="mt-1 flex flex-wrap gap-1">
                       <span className="sr-only">Materias que imparte: </span>
-                      {assignedSubjects.map((sub) => sub.name).join(' · ')}
+                      {assignedSubjects.map((sub) => (
+                        <span
+                          key={sub.id}
+                          className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full bg-[var(--color-md-on-surface)]/[0.07] py-0.5 pl-1.5 pr-2 text-11px font-bold leading-snug text-[var(--color-md-on-surface-variant)]"
+                        >
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: sub.color }} aria-hidden="true" />
+                          <span className="min-w-0 break-words">{sub.name}</span>
+                        </span>
+                      ))}
                     </p>
                   )}
                 </div>
@@ -474,9 +491,9 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                 </ul>
               )}
 
-              {/* Pie anclado abajo: una única acción de contacto en la zona del pulgar */}
+              {/* Pie anclado abajo, sin línea divisoria (ADR 021): el contacto en la zona del pulgar */}
               {(hasEmail || hasPhone) && (
-                <div className="mt-auto flex items-center justify-end gap-3 pt-2.5 border-t border-[var(--color-md-outline-variant)]">
+                <div className="mt-auto flex items-center justify-end gap-3 pt-1">
                   {hasPhone && (
                     <button
                       type="button"
