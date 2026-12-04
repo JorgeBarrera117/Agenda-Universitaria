@@ -983,7 +983,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                 {/* Cabecera de la Tarjeta */}
                 <div className="-mr-1 -mt-1 flex items-center justify-between gap-1.5">
                   <div
-                    className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 shadow-2xs text-white soft:rounded-full soft:shadow-none"
+                    className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 shadow-2xs text-white soft:rounded-full soft:shadow-none! soft:ring-1 soft:ring-[var(--color-md-outline-variant)] soft:ring-offset-2 soft:ring-offset-[var(--md-card-surface)]"
                     style={{
                       backgroundColor: category.color,
                     }}
@@ -1110,7 +1110,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
                 {/* Pie de la Tarjeta: la materia con su punto de color y la fecha en una píldora, como los
                     estados y las fechas de la Agenda (ADR 021) */}
-                <div className="flex items-center justify-between gap-1.5 text-11px text-[var(--color-md-on-surface-variant)]">
+                <div className="flex items-center justify-between gap-1.5 text-11px text-[var(--color-md-on-surface-variant)] soft:border-t soft:border-[var(--color-md-outline-variant)] soft:pt-2">
                   <span className="flex min-w-0 flex-1 items-center gap-1.5 font-medium">
                     <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: category.color }} aria-hidden="true" />
                     <span className="truncate" title={category.name}>

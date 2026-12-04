@@ -153,8 +153,11 @@ export const SubjectBadge: React.FC<SubjectBadgeProps> = ({
     <span
       style={{ backgroundColor: color }}
       aria-hidden="true"
-      // Con Suave (ADR 021), un círculo plano del color de la materia, como los de los botones flotantes
-      className={`${sizeStyles.box} ${sizeStyles.shape} ${sizeStyles.depth} text-white flex items-center justify-center shrink-0 select-none overflow-hidden soft:rounded-full soft:shadow-none soft:ring-0 ${className}`}
+      // Con Suave (ADR 021), un círculo plano del color de la materia; en las tarjetas (md y lg), con un
+      // aro fino separado por un margen de papel
+      className={`${sizeStyles.box} ${sizeStyles.shape} ${sizeStyles.depth} text-white flex items-center justify-center shrink-0 select-none overflow-hidden soft:rounded-full soft:shadow-none! ${
+        size === 'md' || size === 'lg' ? 'soft:ring-1 soft:ring-[var(--color-md-outline-variant)] soft:ring-offset-2 soft:ring-offset-[var(--md-card-surface)]' : 'soft:ring-0'
+      } ${className}`}
     >
       {renderSubjectGlyph(icon, sizeStyles.icon)}
     </span>

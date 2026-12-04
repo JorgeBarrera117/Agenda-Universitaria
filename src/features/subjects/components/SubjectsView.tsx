@@ -464,7 +464,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                 {/* Nivel 1 · Identidad: ícono, nombre (protagonista) y código como dato secundario */}
                 <div className="flex items-start gap-3">
                   <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-2xs shrink-0 ring-1 ring-white/20 soft:rounded-full soft:shadow-none soft:ring-0"
+                    className="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-2xs shrink-0 ring-1 ring-white/20 soft:rounded-full soft:shadow-none! soft:ring-1 soft:ring-[var(--color-md-outline-variant)] soft:ring-offset-2 soft:ring-offset-[var(--md-card-surface)]"
                     style={{ backgroundColor: subject.color }}
                     aria-hidden="true"
                   >
@@ -573,14 +573,14 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                 {(subject.classroomDefault || (subject.credits !== undefined && subject.credits > 0)) && (
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-md-on-surface-variant)]">
                     {subject.classroomDefault && (
-                      <span className="inline-flex min-w-0 max-w-full items-center gap-1.5">
+                      <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 soft:rounded-full soft:bg-[var(--color-md-on-surface)]/[0.06] soft:px-2.5 soft:py-1 soft:text-[var(--color-md-on-surface)]">
                         <MapPin className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
                         <span className="sr-only">Aula: </span>
                         <span className="truncate">{subject.classroomDefault}</span>
                       </span>
                     )}
                     {subject.credits !== undefined && subject.credits > 0 && (
-                      <span className="inline-flex items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1.5 soft:rounded-full soft:bg-[var(--color-md-on-surface)]/[0.06] soft:px-2.5 soft:py-1 soft:text-[var(--color-md-on-surface)]">
                         <Award className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
                         {subject.credits} {subject.credits === 1 ? 'crédito' : 'créditos'}
                       </span>
@@ -593,7 +593,8 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
 
                 {/* Nivel 5 · Pie anclado abajo, sin línea divisoria: apuntes y archivos (solo los que
                     tienen algo, sin «0 archivos») y la acción en la zona del pulgar */}
-                <div className="mt-auto flex items-center justify-between gap-1.5 text-xs">
+                {/* Con Suave, separado por una línea fina, como el pie de una ficha (ADR 021) */}
+                <div className="mt-auto flex items-center justify-between gap-1.5 text-xs soft:border-t soft:border-[var(--color-md-outline-variant)] soft:pt-3">
                   <p className="min-w-0 text-11px font-medium leading-snug text-[var(--color-md-on-surface-variant)]">
                     {[
                       noteCount > 0 ? `${noteCount} ${noteCount === 1 ? 'apunte' : 'apuntes'}` : '',
@@ -610,7 +611,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                       onClick={() => onNavigateToNotes(subject.id, 'compose')}
                       aria-label={`Tomar apunte de ${subject.name}`}
                       icon={<FilePlus2 className="h-4 w-4 stroke-[2.2]" />}
-                      className={`${ABOVE_STRETCHED_CLASS} ml-auto min-h-10 shrink-0 whitespace-nowrap soft:bg-[var(--color-md-on-surface)]/[0.06] soft:text-[var(--color-md-on-surface)] soft:shadow-none soft:hover:bg-[var(--color-md-on-surface)]/[0.1]`}
+                      className={`${ABOVE_STRETCHED_CLASS} ml-auto min-h-10 shrink-0 whitespace-nowrap soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)] soft:shadow-none soft:hover:bg-[var(--color-md-primary-hover)]`}
                     >
                       Tomar apunte
                     </Button>
@@ -620,7 +621,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                       size="xs"
                       onClick={() => setSelectedSubjectForDocs(subject)}
                       icon={<FolderOpen className="h-4 w-4 stroke-[2.2]" />}
-                      className={`${ABOVE_STRETCHED_CLASS} ml-auto min-h-10 shrink-0 whitespace-nowrap soft:bg-[var(--color-md-on-surface)]/[0.06] soft:text-[var(--color-md-on-surface)] soft:shadow-none soft:hover:bg-[var(--color-md-on-surface)]/[0.1]`}
+                      className={`${ABOVE_STRETCHED_CLASS} ml-auto min-h-10 shrink-0 whitespace-nowrap soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)] soft:shadow-none soft:hover:bg-[var(--color-md-primary-hover)]`}
                     >
                       Archivos
                     </Button>

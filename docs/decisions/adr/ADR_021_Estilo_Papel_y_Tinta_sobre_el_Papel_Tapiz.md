@@ -491,6 +491,19 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       con el texto en tinta, como los botones secundarios de la cabecera.
     - Sin Suave nada cambia.
 
+45. **Tarjetas con cinta de color arriba y estructura limpia** (fase 41, reemplaza el lomo de la 44).
+    - El dueño mostró referencias de tarjetas blancas con un acento de color y eligió la cinta
+      arriba. El lomo lateral y su lavado se quitan: `.card-tinted` y `.card-spine` son papel liso
+      con una cinta de 44 × 6 px centrada en el borde superior, del color de la materia o la
+      categoría (`--card-tint`), como un trozo de cinta adhesiva que sujeta la hoja.
+    - Estructura de la referencia: el ícono de materia y el de apunte son círculos con un aro fino
+      (`ring` con separación del color del papel; `shadow-none!` porque la sombra global de
+      `.shadow-md` lleva `!important` y taparía el aro). El aula y los créditos son etiquetas en
+      píldora de velo; una línea divisoria separa el pie, y «Tomar apunte» y «Archivos» pasan a
+      píldoras en tinta: la acción de la tarjeta, como el botón de la referencia.
+    - En el Horario, el aula de la clase es una etiqueta en píldora y el nombre va en negrita.
+    - Sin Suave nada cambia.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

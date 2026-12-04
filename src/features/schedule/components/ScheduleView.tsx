@@ -679,7 +679,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                                 />
                               </div>
 
-                              <h4 className="mt-1.5 pr-1.5 text-13px font-medium leading-snug text-[var(--color-md-on-surface)] line-clamp-2 [overflow-wrap:anywhere]">
+                              <h4 className="mt-1.5 pr-1.5 text-13px font-medium leading-snug soft:font-bold text-[var(--color-md-on-surface)] line-clamp-2 [overflow-wrap:anywhere]">
                                 {renderSubjectTitle(slot.subjectId, subject?.name || 'Materia')}
                               </h4>
 
@@ -693,7 +693,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                                   <Clock className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
                                   {timeFormatter.range(slot.startTime, slot.endTime)}
                                 </p>
-                                <p className="flex min-w-0 items-center gap-1.5 text-xs text-[var(--color-md-on-surface-variant)]">
+                                {/* Con Suave, el aula es una etiqueta en píldora (ADR 021) */}
+                                <p className="flex min-w-0 items-center gap-1.5 text-xs text-[var(--color-md-on-surface-variant)] soft:w-fit soft:max-w-full soft:rounded-full soft:bg-[var(--color-md-on-surface)]/[0.06] soft:px-2 soft:py-0.5 soft:text-[var(--color-md-on-surface)]">
                                   {isSlotVirtual(slot) ? (
                                     <Laptop className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                                   ) : (
