@@ -1,15 +1,15 @@
 {
-  "latestVersion": "1.7.11.18",
+  "latestVersion": "1.7.11.19",
   "releaseDate": "2026-12-04",
   "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
-  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.18/Agenda-Universitaria-v1.7.11.18.apk",
-  "apkSha256": "dcd7ae68d346d7003f9ec0a9ecb2ccc9051e61ba8088d1569c8a3f917cde3e52",
-  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.18/Agenda-Universitaria-Setup-v1.7.11.18.exe",
-  "desktopSha256": "6d264c04997d10a09e0b55fa33a805f32384248cc0502d0b7fe19a29a85fea5d",
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.19/Agenda-Universitaria-v1.7.11.19.apk",
+  "apkSha256": "49ed1b554e59f2bde9e461f122fa2a6e434aeaa9c805ad1fb26fbcad6179952a",
+  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.19/Agenda-Universitaria-Setup-v1.7.11.19.exe",
+  "desktopSha256": "55a220ceea86ccc11969aa2dbbbc7d1ab3a915dd967c5abed8c1288f441c7ce6",
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
   "highlights": [
-    "Nuevo estilo «Papel y tinta» con acabado «Suave»",
-    "Tarjetas con cinta de color y Ajustes en bloques",
-    "La agenda puede tomar los colores de tu foto"
+    "Cabecera de papel también en el teléfono",
+    "Solo queda el botón flotante de agregar",
+    "Tarjetas más claras y mejor contraste con cualquier paleta"
   ]
 }
