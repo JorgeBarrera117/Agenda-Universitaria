@@ -125,7 +125,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   const getBadgeCount = (id: NavTabId): number => (id === 'agenda' ? agendaDueCount : 0);
 
   return (
-    <header className="sticky top-0 z-40 bg-[var(--color-md-surface-container)]/95 backdrop-blur-md border-b border-[var(--color-md-outline-variant)]/35 text-[var(--color-md-on-surface)] shadow-xs transition-colors duration-200">
+    // Suave en md o mayor (ADR 021): cápsula flotante, como la barra inferior del teléfono. El aire
+    // de arriba lo suman las barras fijas de debajo con --header-gap (index.css)
+    <header className="sticky top-0 z-40 bg-[var(--color-md-surface-container)]/95 backdrop-blur-md border-b border-[var(--color-md-outline-variant)]/35 text-[var(--color-md-on-surface)] shadow-xs transition-colors duration-200 md:soft:top-2 md:soft:mx-2 md:soft:mt-2 md:soft:rounded-[28px] md:soft:border-b-0 md:soft:bg-[var(--color-md-card-bg)]/95 md:soft:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_10px_30px_-8px_rgb(0_0_0/0.25)] xl:soft:mx-5">
       <div
         className="w-full mx-auto px-3 sm:px-6 lg:px-8 2xl:px-10"
         style={{
@@ -135,7 +137,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       >
         <div className="flex items-center justify-between gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center h-14 sm:h-16 lg:h-[76px] xl:h-20 landscape:max-lg:h-14">
           {/* M3 Top App Bar Title & Campus Identity */}
-          <div className="flex items-center gap-2.5 sm:gap-3 lg:gap-3.5 min-w-0 shrink-0">
+          {/* En tableta (md, sin la rejilla de lg) se encoge para que el título se recorte y la barra no desborde */}
+          <div className="flex items-center gap-2.5 sm:gap-3 lg:gap-3.5 min-w-0 shrink-0 md:max-lg:shrink">
             {/* Avatar del estudiante: abre Mi perfil. El punto indica la conexión aunque el estado
                 muestre una frase personalizada. */}
             <button
@@ -159,13 +162,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
               <span
                 aria-hidden="true"
-                className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 lg:w-4 lg:h-4 rounded-full border-2 border-[var(--color-md-surface-container)] transition-colors duration-200 ${
+                className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 lg:w-4 lg:h-4 rounded-full border-2 border-[var(--color-md-surface-container)] md:soft:border-[var(--color-md-card-bg)] transition-colors duration-200 ${
                   isOnline ? 'bg-emerald-500' : 'bg-amber-500'
                 }`}
               />
             </button>
 
-            <div className="min-w-0">
+            {/* overflow-hidden: en tamaños justos la fecha no se mete debajo de las pestañas */}
+            <div className="min-w-0 overflow-hidden">
               <div className="flex items-center gap-2">
                 <h1 className="text-sm sm:text-15px lg:text-lg xl:text-xl font-extrabold tracking-tight text-[var(--color-md-on-surface)] leading-tight whitespace-nowrap truncate max-w-[200px] sm:max-w-none">
                   {firstName ? `Hola, ${firstName}` : 'Agenda Universitaria'}
@@ -204,12 +208,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           <nav
             ref={tabsRef}
             aria-label="Pestañas de navegación de campus M3"
-            className="relative hidden md:flex items-center justify-center gap-1 lg:gap-1.5 xl:gap-2 bg-[var(--color-md-surface-container-high)] p-1 lg:p-1.5 rounded-full shrink-0 shadow-inner lg:justify-self-center"
+            className="relative hidden md:flex items-center justify-center gap-1 lg:gap-1.5 xl:gap-2 bg-[var(--color-md-surface-container-high)] p-1 lg:p-1.5 rounded-full shrink-0 shadow-inner lg:justify-self-center soft:bg-[var(--color-md-on-surface)]/[0.06] soft:shadow-none"
           >
             <span
               ref={indicatorRef}
               aria-hidden="true"
-              className="pointer-events-none absolute left-0 top-0 rounded-full bg-[var(--color-md-accent-container)] opacity-0 shadow-xs data-[ready=true]:transition-[transform,opacity] data-[ready=true]:duration-200 data-[ready=true]:ease-out motion-reduce:transition-none"
+              className="pointer-events-none absolute left-0 top-0 rounded-full bg-[var(--color-md-accent-container)] opacity-0 shadow-xs soft:bg-[var(--color-md-primary)] data-[ready=true]:transition-[transform,opacity] data-[ready=true]:duration-200 data-[ready=true]:ease-out motion-reduce:transition-none"
             />
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -226,7 +230,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onClick={() => onNavTabChange(item.id)}
                   className={`group flex items-center gap-1.5 lg:gap-2 xl:gap-2.5 md:px-2.5 md:py-1.5 lg:px-3.5 lg:py-2 xl:px-4.5 xl:py-2 2xl:px-6 2xl:py-2.5 rounded-full text-xs lg:text-xs xl:text-sm 2xl:text-15px whitespace-nowrap relative z-10 transition-all duration-200 ease-out active:scale-95 cursor-pointer select-none ${
                     isActive
-                      ? 'text-[var(--color-md-on-accent-container)] font-bold'
+                      ? // Suave: la pestaña activa en tinta, como en la barra inferior
+                        'text-[var(--color-md-on-accent-container)] font-bold soft:text-[var(--color-md-on-primary)]'
                       : 'text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-on-surface)]/5 font-medium'
                   }`}
                 >
@@ -244,7 +249,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       aria-hidden="true"
                       className={`ml-0.5 px-1.5 min-w-[16px] lg:min-w-[20px] h-4 lg:h-5 rounded-full text-11px lg:text-xs font-bold flex items-center justify-center transition-colors ${
                         isActive
-                          ? 'bg-[var(--color-md-on-accent-container)] text-[var(--color-md-accent-container)]'
+                          ? 'bg-[var(--color-md-on-accent-container)] text-[var(--color-md-accent-container)] soft:bg-[var(--color-md-on-primary)] soft:text-[var(--color-md-primary)]'
                           : 'bg-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface)]'
                       }`}
                     >

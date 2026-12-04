@@ -28,7 +28,7 @@ export const LocalRoomButton: React.FC = () => {
       className="relative flex h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--color-md-surface-container-high)] text-[var(--color-md-on-surface)] shadow-2xs transition-all duration-200 hover:bg-[var(--color-md-secondary-container)] active:scale-95 lg:h-11 lg:w-auto lg:px-5 xl:h-12"
     >
       <Radio className="h-4 w-4 text-[var(--color-md-on-surface-variant)] lg:h-5 lg:w-5" aria-hidden="true" />
-      <span className="hidden text-sm font-bold lg:inline">Sala Local</span>
+      <span className="hidden whitespace-nowrap text-sm font-bold lg:inline">Sala Local</span>
       {unread > 0 ? (
         <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-11px font-bold text-white" aria-hidden="true">
           {unread > 9 ? '9+' : unread}

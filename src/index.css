@@ -112,6 +112,16 @@ body {
   --md-elevation-soft: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 8px 24px -6px rgb(0 0 0 / 0.12);
 }
 
+/*
+ * Suave en pantallas md o mayores: el Navbar flota como cápsula (top-2 + mt-2). --header-gap es el
+ * aire que suman las barras fijas que van debajo (StickyToolbar) para no quedar tapadas.
+ */
+@media (min-width: 48rem) {
+  :root[data-card-surface='soft'] {
+    --header-gap: 0.75rem;
+  }
+}
+
 /* En oscuro una sombra suave no se ve sobre el fondo casi negro: más densa y más abierta */
 .dark:root {
   --md-elevation-1: 0 1px 3px 0 rgb(0 0 0 / 0.55), 0 2px 8px 2px rgb(0 0 0 / 0.35);

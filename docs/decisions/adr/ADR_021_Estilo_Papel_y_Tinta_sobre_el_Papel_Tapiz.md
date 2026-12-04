@@ -219,6 +219,19 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       decisión 18. El interior de una sala abierta no se pudo probar en el navegador (hace falta
       la red local de la app instalada).
 
+21. **Barra superior flotante en PC y tableta** (fase 17, solo con el acabado Suave, desde `md`):
+    - El `Navbar` deja de ir pegado arriba con su línea inferior: flota como cápsula (28 px, margen
+      de 8 px; 20 px a los lados desde `xl`), con la misma sombra que la barra inferior del teléfono.
+      En el teléfono no cambia: ahí la navegación ya flota abajo.
+    - Las pestañas se asientan en un velo y la activa va en tinta (`primary`), como en la barra
+      inferior, en lugar del contenedor de acento.
+    - `--header-gap` (index.css, 0,75 rem solo con Suave en `md` o mayor) se suma a la posición de
+      `StickyToolbar`, para que la búsqueda fija quede justo debajo de la cápsula y no tapada.
+    - De paso, dos arreglos de la barra para todos los acabados: en tableta (768 px) desbordaba
+      a lo ancho porque la columna del título no se encogía; ahora se encoge y el título se recorta.
+      La fecha ya no se mete debajo de las pestañas en tamaños justos, y «Sala Local» no se parte
+      en dos renglones.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

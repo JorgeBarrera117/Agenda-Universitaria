@@ -9,7 +9,8 @@ interface StickyToolbarProps {
  * Barra (búsqueda, orden…) que se queda fija justo debajo del Navbar al hacer scroll.
  *
  * - Desplazamientos = altura del Navbar en cada tamaño: h-14 (móvil y horizontal < lg), sm:h-16,
- *   lg:h-[76px], xl:h-20.
+ *   lg:h-[76px], xl:h-20. Más --header-gap: el aire de la barra flotante del acabado Suave en
+ *   pantallas md o mayores (ver index.css); en los demás casos vale 0.
  * - Sin fondo propio: solo flotan las cápsulas (búsqueda, orden), que ya son opacas. Al bajar
  *   (variante scrolled:, ver useScrolledAttribute) su sombra crece para separarlas de las tarjetas
  *   que pasan por detrás. Lo decide el CSS: no hay que medir la barra en cada cuadro de scroll.
@@ -19,7 +20,7 @@ interface StickyToolbarProps {
  */
 export const StickyToolbar: React.FC<StickyToolbarProps> = ({ children, className = '' }) => (
   <div
-    className={`sticky top-14 sm:top-16 lg:top-[76px] xl:top-20 landscape:max-lg:top-14 z-30 py-2 pointer-events-none [&>*]:pointer-events-auto scrolled:[&_.shadow-2xs]:shadow-md ${className}`}
+    className={`sticky top-[calc(3.5rem+var(--header-gap,0px))] sm:top-[calc(4rem+var(--header-gap,0px))] lg:top-[calc(76px+var(--header-gap,0px))] xl:top-[calc(5rem+var(--header-gap,0px))] landscape:max-lg:top-[calc(3.5rem+var(--header-gap,0px))] z-30 py-2 pointer-events-none [&>*]:pointer-events-auto scrolled:[&_.shadow-2xs]:shadow-md ${className}`}
   >
     {children}
   </div>
