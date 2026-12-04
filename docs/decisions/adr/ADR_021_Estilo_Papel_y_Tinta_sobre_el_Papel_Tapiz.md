@@ -3,7 +3,7 @@ title: "ADR 021: Estilo «Papel y tinta» con el papel tapiz como protagonista"
 date_created: 2026-12-04
 date_modified: 2026-12-04
 type: permanente
-status: propuesto
+status: aceptado
 tags: [programacion, adr, ux, diseno, tema, papel-tapiz, tailwind]
 project: "Agenda Universitaria"
 madurez: 🌱 semilla
@@ -12,8 +12,9 @@ madurez: 🌱 semilla
 # ADR 021: Estilo «Papel y tinta» con el papel tapiz como protagonista
 
 ## Estado
-**Propuesto. Es un prototipo en la rama borrador `borrador/estilo-papel-y-tinta`.** No pasa a `main` sin el
-visto bueno del autor.
+**Aceptado.** Se desarrolló en la rama borrador `borrador/estilo-papel-y-tinta` y, con el visto bueno del
+autor, se publicó en la versión 1.7.11.18 (2026-12-04). La paleta «Papel y tinta» y el acabado «Suave» son
+opcionales: los valores por defecto no cambian.
 
 ---
 

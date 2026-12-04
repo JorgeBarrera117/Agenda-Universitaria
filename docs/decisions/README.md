@@ -42,4 +42,4 @@ añádelo a la tabla de abajo.
 | [018](adr/ADR_018_MCP_por_Streamable_HTTP_y_Herramientas_Completas.md) | MCP por Streamable HTTP y herramientas para toda la app | Implementado |
 | [019](adr/ADR_019_Integracion_con_el_Campus_Virtual_iCal.md) | Integración con el campus virtual (Moodle) por calendario iCal | Aceptado (fases 1, 3 y 4 hechas, falta la 2) |
 | [020](adr/ADR_020_Rediseno_con_Leyes_de_UX.md) | Rediseño de los apartados con 15 leyes de UX (cabecera común, color por apartado) | Implementado (publicado en la 1.7.11.16) |
-| [021](adr/ADR_021_Estilo_Papel_y_Tinta_sobre_el_Papel_Tapiz.md) | Estilo «Papel y tinta» con el papel tapiz como protagonista (acabado Suave, barra flotante, tira con fecha) | Propuesto (rama `borrador/estilo-papel-y-tinta`) |
+| [021](adr/ADR_021_Estilo_Papel_y_Tinta_sobre_el_Papel_Tapiz.md) | Estilo «Papel y tinta» con el papel tapiz como protagonista (acabado Suave, barra flotante, tira con fecha) | Aceptado (1.7.11.18) |

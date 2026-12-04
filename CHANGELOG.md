@@ -10,6 +10,20 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [1.7.11.18] - 2026-12-04
+
+**Nuevo estilo «Papel y tinta» para tu agenda**
+
+- **Nuevo:** Nueva paleta «Papel y tinta» y acabado «Suave»: tarjetas de papel sobre tu papel tapiz, con la barra de abajo flotando. Actívalos en Ajustes → Apariencia.
+- **Nuevo:** «Usar los colores de mi foto»: si tu papel tapiz es una foto, la agenda puede tomar sus colores.
+- **Mejora:** Con «Suave», cada apartado tiene una cabecera de papel con sus pestañas encajadas, el saludo de temporada y botones en tinta.
+- **Mejora:** Con «Suave», las tarjetas de clases, materias y apuntes llevan una cinta de color arriba, el ícono en un círculo y sus acciones más a la mano.
+- **Mejora:** Con «Suave», Ajustes se ordena en bloques, y los botones flotantes, avisos y ventanas siguen el mismo estilo.
+- **Mejora:** En las tarjetas de docentes, cada materia que imparte muestra su ícono.
+- **Corrección:** En modo oscuro, las tarjetas de color y el texto de la vista previa de los apuntes se leen mejor.
+
+---
+
 ## [1.7.11.17] - 2026-12-04
 
 **Ortografía en Windows y actualizaciones más fáciles en Android**

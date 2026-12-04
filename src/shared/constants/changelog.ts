@@ -32,6 +32,20 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.18',
+    date: '2026-12-04',
+    title: 'Nuevo estilo «Papel y tinta» para tu agenda',
+    changes: [
+      { kind: 'nuevo', text: 'Nueva paleta «Papel y tinta» y acabado «Suave»: tarjetas de papel sobre tu papel tapiz, con la barra de abajo flotando. Actívalos en Ajustes → Apariencia.' },
+      { kind: 'nuevo', text: '«Usar los colores de mi foto»: si tu papel tapiz es una foto, la agenda puede tomar sus colores.' },
+      { kind: 'mejora', text: 'Con «Suave», cada apartado tiene una cabecera de papel con sus pestañas encajadas, el saludo de temporada y botones en tinta.' },
+      { kind: 'mejora', text: 'Con «Suave», las tarjetas de clases, materias y apuntes llevan una cinta de color arriba, el ícono en un círculo y sus acciones más a la mano.' },
+      { kind: 'mejora', text: 'Con «Suave», Ajustes se ordena en bloques, y los botones flotantes, avisos y ventanas siguen el mismo estilo.' },
+      { kind: 'mejora', text: 'En las tarjetas de docentes, cada materia que imparte muestra su ícono.' },
+      { kind: 'correccion', text: 'En modo oscuro, las tarjetas de color y el texto de la vista previa de los apuntes se leen mejor.' },
+    ],
+  },
+  {
     version: '1.7.11.17',
     date: '2026-12-04',
     title: 'Ortografía en Windows y actualizaciones más fáciles en Android',
