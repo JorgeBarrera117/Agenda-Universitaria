@@ -90,6 +90,14 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
      estados de la referencia. Siguen apareciendo solo cuando el grupo no lo deja claro (ADR 020); no se
      añadieron chips redundantes.
 
+9. **Vista Semana del Horario** (fase 5, para todos los estilos):
+   - Desaparece la caja gris que envolvía la semana. Cada día es su propia tarjeta sobre el papel tapiz, con
+     sombra difusa y sin contorno en el acabado Suave.
+   - El encabezado de cada día lleva la misma píldora con fecha que la tira («Lun 30»), en el color principal si
+     es hoy, y debajo del nombre cuántas clases tiene. Reemplaza el chip «Hoy» y el relleno tonal de la columna.
+   - Entre dos clases del mismo día con 30 minutos o más de separación aparece «30 min libre», como en la vista
+     Día. Aquí se muestra también en la PC, porque cada columna es una lista.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

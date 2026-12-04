@@ -511,7 +511,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
 
       {/* 4. VISTA SEMANAL (Contenedor Compacto de Alta Densidad) */}
       {viewMode === 'weekly' && (
-        <div className="relative w-full bg-[var(--color-md-surface-container)] rounded-2xl sm:rounded-3xl border border-[var(--color-md-outline-variant)] shadow-2xs overflow-hidden">
+        // Sin caja alrededor (ADR 021): cada día es su propia tarjeta sobre el papel tapiz
+        <div className="relative w-full">
           {/* Más días a un lado: flechas sobre la propia cuadrícula (ley de proximidad), no en la cabecera.
               Van en la fila de los nombres, donde la columna del borde ya está cortada */}
           {(['left', 'right'] as const).map((side) =>
@@ -533,7 +534,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
               encajan día por día (snap); en la PC (>= 768 px), la cuadrícula de siempre */}
           <div
             ref={weeklyScrollRef}
-            className="overflow-x-auto p-2 sm:p-2.5 xl:p-3 custom-scrollbar w-full snap-x snap-mandatory scroll-px-2 md:snap-none"
+            className="-mx-1 overflow-x-auto px-1 pb-2 pt-0.5 custom-scrollbar snap-x snap-mandatory scroll-px-1 md:snap-none"
           >
             <div
               className={`flex w-full gap-2 md:grid md:gap-2.5 ${
@@ -555,27 +556,31 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                     key={day}
                     data-today={isToday || undefined}
                     aria-label={`${DAY_NAMES[day]}${isToday ? ', hoy' : ''}: ${daySlotsList.length} ${daySlotsList.length === 1 ? 'clase' : 'clases'}`}
-                    className={`flex w-[240px] min-w-[240px] shrink-0 snap-start flex-col gap-2 rounded-[20px] p-2 transition-colors md:w-auto md:min-w-0 md:shrink ${
-                      isToday
-                        ? 'bg-[var(--color-md-primary-container)]/50 ring-1 ring-inset ring-[var(--color-md-primary)]/35'
-                        : 'bg-[var(--color-md-card-bg)]'
-                    }`}
+                    className="flex w-[240px] min-w-[240px] shrink-0 snap-start flex-col gap-2 rounded-[24px] border border-[var(--color-md-outline-variant)]/60 bg-[var(--md-card-surface)] p-2 shadow-2xs transition-colors soft:border-transparent soft:shadow-[var(--md-elevation-soft)] md:w-auto md:min-w-0 md:shrink"
                   >
-                    {/* Encabezado del día: nombre (título pequeño M3), «Hoy» y botón de icono para agregar */}
-                    <header className="flex items-center justify-between gap-1 pl-1.5 pt-0.5">
-                      <div className="flex min-w-0 items-center gap-1.5">
-                        <h3
-                          className={`truncate text-sm font-medium tracking-[0.1px] ${
-                            isToday ? 'text-[var(--color-md-primary)]' : 'text-[var(--color-md-on-surface)]'
+                    {/* Encabezado del día (ADR 021): la misma píldora con fecha que la tira de la vista Día,
+                        en el color principal si es hoy; el nombre y cuántas clases; botón de icono para agregar */}
+                    <header className="flex items-center justify-between gap-1.5">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span
+                          aria-hidden="true"
+                          className={`flex w-11 shrink-0 flex-col items-center gap-0.5 rounded-[14px] py-1.5 ${
+                            isToday
+                              ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
+                              : 'bg-[var(--color-md-surface-container)] text-[var(--color-md-on-surface)]'
                           }`}
                         >
-                          {DAY_NAMES[day]}
-                        </h3>
-                        {isToday && (
-                          <span className="shrink-0 rounded-full bg-[var(--color-md-primary)] px-2 py-px text-11px font-semibold leading-4 text-[var(--color-md-on-primary)]">
-                            Hoy
-                          </span>
-                        )}
+                          <span className="text-11px font-semibold leading-none opacity-80">{SHORT_DAY_NAMES[day as DayOfWeek]}</span>
+                          <span className="text-base font-black leading-none tabular-nums">{weekDates[day as DayOfWeek]}</span>
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="truncate text-sm font-bold text-[var(--color-md-on-surface)]">
+                            {isToday ? `Hoy, ${DAY_NAMES[day].toLowerCase()}` : DAY_NAMES[day]}
+                          </h3>
+                          <p className="truncate text-11px text-[var(--color-md-on-surface-variant)]">
+                            {daySlotsList.length} {daySlotsList.length === 1 ? 'clase' : 'clases'}
+                          </p>
+                        </div>
                       </div>
                       <button
                         type="button"
@@ -599,7 +604,10 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                           Sin clases
                         </button>
                       ) : (
-                        daySlotsList.map((slot) => {
+                        daySlotsList.map((slot, slotIndex) => {
+                          // Tiempo libre desde la clase anterior del mismo día (como en la vista Día)
+                          const previousSlot = slotIndex > 0 ? daySlotsList[slotIndex - 1] : null;
+                          const freeBefore = previousSlot ? minutesOf(slot.startTime) - minutesOf(previousSlot.endTime) : 0;
                           const subject = getSubjectById(slot.subjectId);
                           const professor = getProfessorById(slot.professorId);
                           const color = subject?.color || '#006BBB';
@@ -610,12 +618,18 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                           const progress = isNow && pulse.currentClass?.slot.id === slot.id ? pulse.currentClass : null;
 
                           return (
-                            /* Misma tarjeta que el resto de la app (superficie común, acabado elegido y
+                            <React.Fragment key={slot.id}>
+                            {previousSlot && freeBefore >= MIN_FREE_GAP_MINUTES && (
+                              <p className="flex items-center justify-center gap-1.5 rounded-full border border-dashed border-[var(--color-md-outline-variant)] px-2 py-1 text-11px text-[var(--color-md-on-surface-variant)]">
+                                <Coffee className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                <span className="font-bold text-[var(--color-md-on-surface)]">{freeGapDuration(freeBefore)} libre</span>
+                              </p>
+                            )}
+                            {/* Misma tarjeta que el resto de la app (superficie común, acabado elegido y
                                variante tonal del color de la materia, ver .card-tinted en index.css): icono
                                y título arriba; debajo hora · aula · docente. Las acciones viven en el menú ⋮;
-                               tocar la tarjeta abre la ficha de la materia. */
+                               tocar la tarjeta abre la ficha de la materia. */}
                             <article
-                              key={slot.id}
                               style={
                                 isNow
                                   ? {
@@ -702,6 +716,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                                 )}
                               </div>
                             </article>
+                            </React.Fragment>
                           );
                         })
                       )}
