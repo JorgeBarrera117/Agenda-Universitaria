@@ -23,10 +23,13 @@ export function findStatusPreset(text: string): (typeof STUDENT_STATUS_PRESETS)[
 
 /** Iniciales (máx. 2) del nombre del estudiante para el monograma del avatar. */
 export function initialsOf(name: string): string {
+  // La primera letra de cada palabra, saltando signos: «Ana (Física)» da «AF» y «Ana - 2024», «A» (no «A(» ni «A-»)
   return name
     .trim()
     .split(/\s+/)
+    .map((part) => part.match(/\p{L}/u)?.[0] ?? '')
+    .filter(Boolean)
     .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
+    .map((letter) => letter.toUpperCase())
     .join('');
 }

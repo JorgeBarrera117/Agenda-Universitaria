@@ -411,6 +411,19 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       defecto, oscuro), 3.67:1 (Papel claro) y 4.95:1 (Papel oscuro), sobre el mínimo de 3:1 de
       WCAG 1.4.11. Con Suave suman la sombra suave.
 
+39. **Barra superior en pantallas medianas, avatar por defecto y sello de Navidad** (fase 35, pedido
+    del dueño).
+    - El nombre y el estado del estudiante se recortaban en tableta y PC chica: la barra repartía el
+      ancho en tres columnas iguales. Ahora la rejilla de tres columnas (pestañas centradas) empieza
+      en xl (1280 px); antes es una fila flexible. Hasta xl, Sala Local y Ajustes van solo con ícono
+      y en las pestañas solo la activa lleva texto (las demás, ícono, título y nombre accesible).
+      Con eso caben el nombre, la fecha y el estado, que en tableta también se muestran.
+    - Avatar sin foto ni nombre: una silueta de persona en un fondo tonal, en vez del ícono de la
+      app (el avatar es de la persona, no de la agenda). Las iniciales saltan signos.
+    - Navidad: el gorro de Santa da paso a un sello redondo de papel con una rama de acebo a tinta
+      (`HollyBadge`), del mismo trazo que los dibujos del papel tapiz, pegado en la esquina del
+      avatar.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

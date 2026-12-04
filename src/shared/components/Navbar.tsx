@@ -13,7 +13,7 @@ import { StudentAvatar } from '../../features/settings/components/StudentAvatar'
 import { CUSTOM_STATUS_ICON, findStatusPreset } from '../../features/settings/studentIdentity';
 import type { StudentStatusMode } from '../../features/settings/types';
 import { useSeason } from '../seasons/useSeason';
-import { SantaHat } from '../seasons/SantaHat';
+import { HollyBadge } from '../seasons/HollyBadge';
 import { PartyHat } from '../seasons/PartyHat';
 import { NAV_TAB_OF, navTabAccessibleName, type NavTabId, type SectionId } from '../navigation/sections';
 import { LocalRoomButton } from '../../features/localRoom/components/LocalRoomButton';
@@ -135,10 +135,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           paddingRight: 'max(1rem, env(safe-area-inset-right, 0px))',
         }}
       >
-        <div className="flex items-center justify-between gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center h-14 sm:h-16 lg:h-[76px] xl:h-20 landscape:max-lg:h-14">
+        <div className="flex items-center justify-between gap-2 xl:grid xl:grid-cols-[1fr_auto_1fr] xl:items-center h-14 sm:h-16 lg:h-[76px] xl:h-20 landscape:max-lg:h-14">
           {/* M3 Top App Bar Title & Campus Identity */}
-          {/* En tableta (md, sin la rejilla de lg) se encoge para que el título se recorte y la barra no desborde */}
-          <div className="flex items-center gap-2.5 sm:gap-3 lg:gap-3.5 min-w-0 shrink-0 md:max-lg:shrink">
+          {/* Hasta xl (sin la rejilla de tres columnas iguales) puede encogerse, pero ocupa lo que dejan
+              las pestañas y los botones, que en tableta y PC chica van solo con ícono */}
+          <div className="flex items-center gap-2.5 sm:gap-3 lg:gap-3.5 min-w-0 shrink-0 md:max-xl:shrink">
             {/* Avatar del estudiante: abre Mi perfil. El punto indica la conexión aunque el estado
                 muestre una frase personalizada. */}
             <button
@@ -153,9 +154,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 name={studentName}
                 className="w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 xl:w-12 xl:h-12 rounded-2xl shadow-xs ring-1 ring-[var(--color-md-outline-variant)]/50 dark:ring-white/10 text-sm lg:text-base"
               />
-              {/* Temporada: gorro de Navidad o de fiesta sobre la foto (se va solo al terminar) */}
+              {/* Temporada: sello de acebo o gorro de fiesta sobre la foto (se va solo al terminar) */}
               {season === 'christmas' && (
-                <SantaHat className="pointer-events-none absolute -left-2.5 -top-3 h-6 w-6 -rotate-[22deg] drop-shadow-sm lg:-top-3.5 lg:h-7 lg:w-7" />
+                <HollyBadge className="pointer-events-none absolute -left-2 -top-2 h-6 w-6 -rotate-12 lg:h-7 lg:w-7" />
               )}
               {season === 'newyear' && (
                 <PartyHat className="pointer-events-none absolute -left-2 -top-3.5 h-6 w-6 -rotate-[18deg] drop-shadow-sm lg:-top-4 lg:h-7 lg:w-7" />
@@ -178,7 +179,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   Campus Digital
                 </span>
               </div>
-              <div className="flex md:max-lg:hidden landscape:max-lg:hidden items-center gap-1.5 sm:gap-2 mt-0.5 text-11px sm:text-xs lg:text-13px text-[var(--color-md-on-surface-variant)] font-medium whitespace-nowrap">
+              <div className="flex landscape:max-lg:hidden items-center gap-1.5 sm:gap-2 mt-0.5 text-11px sm:text-xs lg:text-13px text-[var(--color-md-on-surface-variant)] font-medium whitespace-nowrap">
                 <span className="capitalize">{capitalizedDate}</span>
                 <span>•</span>
                 {customStatus && StatusIcon ? (
@@ -208,7 +209,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <nav
             ref={tabsRef}
             aria-label="Pestañas de navegación de campus M3"
-            className="relative hidden md:flex items-center justify-center gap-1 lg:gap-1.5 xl:gap-2 bg-[var(--color-md-surface-container-high)] p-1 lg:p-1.5 rounded-full shrink-0 shadow-inner lg:justify-self-center soft:bg-[var(--color-md-on-surface)]/[0.06] soft:shadow-none"
+            className="relative hidden md:flex items-center justify-center gap-1 lg:gap-1.5 xl:gap-2 bg-[var(--color-md-surface-container-high)] p-1 lg:p-1.5 rounded-full shrink-0 shadow-inner xl:justify-self-center soft:bg-[var(--color-md-on-surface)]/[0.06] soft:shadow-none"
           >
             <span
               ref={indicatorRef}
@@ -227,6 +228,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   role="tab"
                   aria-selected={isActive}
                   aria-label={navTabAccessibleName(item.label, badgeCount, item.id === 'study' && studyActive)}
+                  title={item.label}
                   onClick={() => onNavTabChange(item.id)}
                   className={`group flex items-center gap-1.5 lg:gap-2 xl:gap-2.5 md:px-2.5 md:py-1.5 lg:px-3.5 lg:py-2 xl:px-4.5 xl:py-2 2xl:px-6 2xl:py-2.5 rounded-full text-xs lg:text-xs xl:text-sm 2xl:text-15px whitespace-nowrap relative z-10 transition-all duration-200 ease-out active:scale-95 cursor-pointer select-none ${
                     isActive
@@ -240,7 +242,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                       isActive ? 'stroke-[2.4] scale-110' : 'stroke-[1.9] group-hover:scale-105 group-active:scale-95'
                     }`}
                   />
-                  <span>{item.label}</span>
+                  {/* Hasta xl (tableta y PC chica) solo la activa lleva texto; las demás, ícono, título y
+                      su nombre accesible. Así caben el nombre y el estado del estudiante a la izquierda */}
+                  <span className={isActive ? '' : 'md:max-xl:hidden'}>{item.label}</span>
                   {item.id === 'study' && studyActive && (
                     <span className="h-2 w-2 motion-safe:animate-pulse rounded-full bg-[#2E7D32]" aria-hidden="true" />
                   )}
@@ -262,18 +266,18 @@ export const Navbar: React.FC<NavbarProps> = ({
           </nav>
 
           {/* Sala Local + Ajustes (botones tonales) */}
-          <div className="flex items-center justify-end gap-2 shrink-0 lg:justify-self-end">
+          <div className="flex items-center justify-end gap-2 shrink-0 xl:justify-self-end">
             <LocalRoomButton />
             <button
               onClick={onOpenSettings}
               title="Ajustes y Personalización de la Agenda"
               aria-label="Abrir Ajustes"
-              className="flex items-center justify-center gap-2 w-10 h-10 lg:w-auto lg:px-5 lg:h-11 xl:h-12 rounded-full bg-[var(--color-md-surface-container-high)] hover:bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-surface)] transition-all duration-200 active:scale-95 cursor-pointer shadow-2xs group"
+              className="flex items-center justify-center gap-2 w-10 h-10 lg:w-11 lg:h-11 xl:w-auto xl:px-5 xl:h-12 rounded-full bg-[var(--color-md-surface-container-high)] hover:bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-surface)] transition-all duration-200 active:scale-95 cursor-pointer shadow-2xs group"
             >
               <div className="w-5 h-5 flex items-center justify-center text-[var(--color-md-on-surface-variant)] group-hover:rotate-90 transition-transform duration-300">
                 <Settings className="w-4 h-4 lg:w-5 lg:h-5" />
               </div>
-              <span className="text-xs lg:text-sm font-bold hidden lg:inline">
+              <span className="text-sm font-bold hidden xl:inline">
                 Ajustes
               </span>
             </button>
