@@ -6,6 +6,7 @@ import { PAGE_HEADER_PRIMARY_BUTTON } from '../../../shared/components/PageHeade
 import {
   DetailAction,
   DetailActions,
+  DetailChip,
   DetailHero,
   DetailIconTile,
   DetailRow,
@@ -138,7 +139,15 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
         strike={event.done}
         chips={
           <>
-            <span className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${AGENDA_STATUS_CLASS[status.tone]}`}>{status.label}</span>
+            {/* Estado en píldora con punto y la fecha en otra, como en las tarjetas de la lista (ADR 021) */}
+            <span className={`inline-flex items-center gap-1.5 rounded-full py-1 pl-2 pr-3 text-xs font-bold ${AGENDA_STATUS_CLASS[status.tone]}`}>
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" />
+              {status.label}
+            </span>
+            <DetailChip icon={<CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}>
+              {relativeDayLabel(event.date, todayKey)}
+              {event.time && !isHoliday ? ` · ${formatClockTime(event.time, timeFormat)}` : ''}
+            </DetailChip>
             {steps.length > 0 && (
               <span className="inline-flex items-center gap-1 rounded-full bg-white/60 px-2.5 py-1 text-xs font-bold text-[var(--color-md-on-surface-variant)] dark:bg-black/20">
                 <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
@@ -238,7 +247,7 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
           <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-[var(--color-md-surface-container-high)]" aria-hidden="true">
             <div className="h-full rounded-full bg-[var(--color-md-primary)] transition-[width] duration-300" style={{ width: `${(stepsDone / steps.length) * 100}%` }} />
           </div>
-          <ul className="-mx-2">
+          <ul className="-mx-2 soft:mx-0 soft:space-y-1.5">
             {steps.map((item) => (
               <li key={item.id}>
                 <button
@@ -246,7 +255,7 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
                   role="checkbox"
                   aria-checked={item.done}
                   onClick={() => onToggleChecklistItem(item.id)}
-                  className="flex min-h-12 w-full items-center gap-3 rounded-2xl px-2 text-left transition-colors hover:bg-[var(--color-md-surface-container)]"
+                  className="flex min-h-12 w-full items-center gap-3 rounded-2xl px-2 text-left transition-colors hover:bg-[var(--color-md-surface-container)] soft:rounded-[20px] soft:bg-[var(--color-md-on-surface)]/[0.05] soft:px-3"
                 >
                   <span
                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${

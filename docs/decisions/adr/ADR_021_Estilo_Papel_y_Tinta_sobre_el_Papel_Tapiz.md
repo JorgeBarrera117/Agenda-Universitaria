@@ -315,6 +315,12 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     - «Tu semana de estudio»: cada materia es un bloque sobre el velo, sin divisores.
     - Los verdes fijos de las pausas se mantienen: marcan el descanso igual en cualquier paleta.
 
+30. **Detalle de la agenda** (fase 26):
+    - Cabecera (todos los acabados): el estado lleva su punto, igual que en las tarjetas de la
+      lista, y se añade una píldora con el día y la hora («lun 7 dic · 18:00»), para verlos sin
+      bajar a «Cuándo y dónde».
+    - Subtareas (solo con Suave): cada paso es un bloque sobre el velo, separado por aire.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
