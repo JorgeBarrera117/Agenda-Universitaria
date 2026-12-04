@@ -34,17 +34,20 @@ function nextClassWhen(next: NextClassPulse, formatTime: (time: string) => strin
   return `${DAY_NAMES[next.dayOfWeek]} ${formatTime(next.slot.startTime)}`;
 }
 
-/** Hora, lugar y docente como texto con íconos sutiles: son datos, no botones. */
+/**
+ * Hora, lugar y docente como texto con íconos sutiles: son datos, no botones. Con Suave van en
+ * píldoras sobre un velo del color del texto, que se lee igual sobre el eco del papel tapiz (ADR 021).
+ */
 function ClassDetails({ info }: { info: PulseClass }) {
   const formatter = useTimeFormatter();
   return (
-    <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium">
-      <li className="inline-flex items-center gap-1 tabular-nums">
+    <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium soft:gap-x-1.5 soft:gap-y-1.5">
+      <li className="inline-flex items-center gap-1 tabular-nums soft:rounded-full soft:bg-current/15 soft:px-2.5 soft:py-1">
         <Clock className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
         {formatter.range(info.slot.startTime, info.slot.endTime)}
       </li>
       {(info.isVirtual || info.location) && (
-        <li className="inline-flex min-w-0 items-center gap-1">
+        <li className="inline-flex min-w-0 items-center gap-1 soft:rounded-full soft:bg-current/15 soft:px-2.5 soft:py-1">
           {info.isVirtual ? (
             <Laptop className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
           ) : (
@@ -56,7 +59,7 @@ function ClassDetails({ info }: { info: PulseClass }) {
         </li>
       )}
       {info.professor && (
-        <li className="inline-flex min-w-0 items-center gap-1">
+        <li className="inline-flex min-w-0 items-center gap-1 soft:rounded-full soft:bg-current/15 soft:px-2.5 soft:py-1">
           <UserRound className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
           <span className="max-w-[180px] truncate">{info.professor.name}</span>
         </li>
@@ -174,16 +177,17 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
         </button>
       </div>
 
-      {/* Avance del día: un segmento por clase */}
+      {/* Avance del día: un segmento por clase. Con Suave, un punto por clase bajo el texto: con una
+          sola clase, el segmento parecía una línea divisoria */}
       {totalToday > 0 && (
-        <div className="flex gap-1 px-2 pb-1.5 pt-0.5" aria-hidden="true">
+        <div className="flex gap-1 px-2 pb-1.5 pt-0.5 soft:gap-1.5 soft:pb-2 soft:pl-9" aria-hidden="true">
           {Array.from({ length: totalToday }, (_unused, index) => {
             const isDone = index < completedToday;
             const isNow = !isDone && currentClass !== null && index === completedToday;
             return (
               <span
                 key={index}
-                className={`h-1 flex-1 rounded-full ${
+                className={`h-1 flex-1 rounded-full soft:h-2 soft:w-2 soft:flex-none ${
                   isDone
                     ? 'bg-[var(--color-md-primary)]'
                     : isNow
@@ -253,7 +257,7 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
                 <ClassDetails info={nextClass} />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold soft:rounded-full soft:bg-current/15 soft:px-3 soft:py-1.5">
                   <CalendarClock className="h-4 w-4" aria-hidden="true" />
                   {nextClassWhen(nextClass, formatter.time)}
                 </span>

@@ -337,6 +337,13 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     - En tableta (768 px) las cinco columnas siguen desplazándose de lado, como antes: al abrir la
       vista Semana se muestra hoy y las flechas permiten moverse.
 
+33. **Resumen de la jornada («Hora libre», fase 29, solo con Suave):**
+    - El avance del día pasa de segmentos a un punto por clase, alineado con el texto de estado.
+      Con una sola clase, el segmento ocupaba todo el ancho y parecía una línea divisoria.
+    - En la clase en curso o la próxima, la hora, el aula y el docente van en píldoras, y también
+      «Empieza en…». El fondo es un velo del color del texto (`bg-current/15`), que se lee igual
+      sobre el eco del papel tapiz que sobre el color principal.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
