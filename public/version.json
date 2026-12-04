@@ -1,15 +1,15 @@
 {
-  "latestVersion": "1.7.11.19",
+  "latestVersion": "1.7.11.20",
   "releaseDate": "2026-12-04",
   "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
-  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.19/Agenda-Universitaria-v1.7.11.19.apk",
-  "apkSha256": "49ed1b554e59f2bde9e461f122fa2a6e434aeaa9c805ad1fb26fbcad6179952a",
-  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.19/Agenda-Universitaria-Setup-v1.7.11.19.exe",
-  "desktopSha256": "55a220ceea86ccc11969aa2dbbbc7d1ab3a915dd967c5abed8c1288f441c7ce6",
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.20/Agenda-Universitaria-v1.7.11.20.apk",
+  "apkSha256": "0d36b7fa6203fc9e3bc37ce3556a9f261b9964f2426328a6587aedb18d994b04",
+  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.20/Agenda-Universitaria-Setup-v1.7.11.20.exe",
+  "desktopSha256": "a0ec7fa5e02a3ff28936adab0778070a79f9b02c3515de6ed7235eb9df27e936",
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
   "highlights": [
-    "Cabecera de papel también en el teléfono",
-    "Solo queda el botón flotante de agregar",
-    "Tarjetas más claras y mejor contraste con cualquier paleta"
+    "Apariencia más compacta, con el papel tapiz plegado",
+    "Barra de abajo de color fijo y lo elegido en tinta",
+    "Cambios de pestaña más rápidos"
   ]
 }
