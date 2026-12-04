@@ -169,23 +169,19 @@ body {
 }
 
 /*
- * Pestañas de carpeta (FolderTabs, ADR 021): con Suave, en tableta y PC, la pestaña activa y la
- * cabecera de la sección (SectionHeader) son la misma pieza de papel, del color de las tarjetas.
- * La variable no depende de .md-card (la pestaña no lo lleva: su sombra caería sobre la cabecera).
+ * Cabecera con piezas (SectionHeader + SectionTabPieces, ADR 021): con Suave, en tableta y PC, la
+ * cabecera de Materias | Docentes y Apuntes | Archivos es una sola pieza de papel, del color de las
+ * tarjetas, con un hueco donde encajan las dos secciones. Su sombra es un filtro (drop-shadow) para
+ * que siga la silueta, hueco y esquina curva incluidos; box-shadow solo dibujaría rectángulos.
  */
 :root {
   --folder-fill: var(--color-md-card-bg);
+  --notched-shadow: drop-shadow(0 1px 1px rgb(0 0 0 / 0.05)) drop-shadow(0 6px 14px rgb(0 0 0 / 0.1));
 }
 
 .dark:root {
   --folder-fill: color-mix(in srgb, var(--color-md-card-bg) 90%, var(--color-md-on-surface));
-}
-
-@media (min-width: 48rem) {
-  :root[data-card-surface='soft'] :has(> .folder-tabs-row) .section-header {
-    background-color: var(--folder-fill);
-    backdrop-filter: none;
-  }
+  --notched-shadow: drop-shadow(0 1px 1px rgb(0 0 0 / 0.4)) drop-shadow(0 8px 18px rgb(0 0 0 / 0.45));
 }
 
 @supports (background: color-mix(in srgb, red 50%, transparent)) {

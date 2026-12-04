@@ -6,7 +6,7 @@
  * Eslogan: "POR Y PARA LOS ESTUDIANTES"
  * ==============================================================================
  */
-import { useState, useEffect, useLayoutEffect, useRef, useCallback, lazy, memo, Suspense } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, lazy, memo, Suspense } from 'react';
 import { StudyTimerHost } from './features/study/components/StudyTimerHost';
 import { STUDY_OPEN_EVENT, useStudyTimer } from './features/study/state/studyTimerStore';
 import { Navbar, type TabType } from './shared/components/Navbar';
@@ -46,6 +46,7 @@ import {
   type NavTabId,
 } from './shared/navigation/sections';
 import { SectionSwitcher } from './shared/components/SectionSwitcher';
+import { buildSectionTabs, SectionTabsContext } from './shared/components/sectionTabs';
 import { professorImportedMessage } from './features/professors/utils/importMessage';
 import { scheduleImportedMessage, subjectImportedMessage } from './features/schedule/utils/importMessages';
 import type { UpdateInfo } from './shared/services/updateService';
@@ -456,6 +457,25 @@ export function App() {
     setActiveEditorTab(null);
     setIsSettingsOpen(false);
   }, [rememberSection]);
+
+  // Las dos secciones del apartado, para que su cabecera las encaje (Suave, tableta y PC; ADR 021).
+  // Como el selector, no se ofrecen en fichas, formularios ni editores.
+  const sectionTabsData = useMemo(
+    () =>
+      isAnyEditorActive
+        ? null
+        : buildSectionTabs(activeTab, {
+            subjects: subjectCount,
+            professors: professorsCount,
+            notes: notesCount,
+            documents: documentsCount,
+          }),
+    [isAnyEditorActive, activeTab, subjectCount, professorsCount, notesCount, documentsCount]
+  );
+  const sectionTabs = useMemo(
+    () => (sectionTabsData ? { ...sectionTabsData, onChange: handleTabChange } : null),
+    [sectionTabsData, handleTabChange]
+  );
 
   // Asistentes de IA (MCP): navegar_apartado y estado_app. El estado se lee de una ref para
   // registrarse una sola vez
@@ -884,6 +904,7 @@ export function App() {
                 </Suspense>
               )}
             </div>
+            <SectionTabsContext.Provider value={sectionTabs}>
             <div className={activeTab === 'subjects' ? tabEnterClass : 'tab-hidden'}>
               {mountedTabs.has('subjects') && (
                 <Suspense fallback={<ViewSkeleton />}>
@@ -932,6 +953,7 @@ export function App() {
                 </Suspense>
               )}
             </div>
+            </SectionTabsContext.Provider>
             <div className={activeTab === 'study' ? tabEnterClass : 'tab-hidden'}>
               {mountedTabs.has('study') && (
                 <Suspense fallback={<ViewSkeleton />}>
