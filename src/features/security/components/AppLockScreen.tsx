@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { Fingerprint, KeyRound, Lock } from 'lucide-react';
 import { BACK_PRIORITY, useBackButton } from '../../../shared/hooks/useBackButton';
 import { formInputClass } from '../../../shared/components/form';
+import { AppWallpaper } from '../../../shared/components/AppWallpaper';
+import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { PinPad } from './PinPad';
 import { NewPinFlow } from './NewPinFlow';
 import {
@@ -35,6 +37,9 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({ onUnlock }) => {
   const [recoveryCode, setRecoveryCode] = useState('');
   const [recoveryError, setRecoveryError] = useState<string | null>(null);
   const autoPrompted = useRef(false);
+  // Con el acabado Suave el contenido va en una tarjeta sobre el papel tapiz (ADR 021)
+  const { settings } = useAppSettings();
+  const isSoft = settings.cardSurfaceStyle === 'soft';
 
   // El botón Atrás de Android no debe dejar ver la app detrás
   useBackButton(() => true, BACK_PRIORITY.OVERLAY + 50);
@@ -102,15 +107,26 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({ onUnlock }) => {
       role="dialog"
       aria-modal="true"
       aria-label="Agenda bloqueada"
-      className="fixed inset-0 z-[300] flex flex-col items-center justify-center overflow-y-auto bg-[var(--color-md-surface)] px-4 py-8 text-[var(--color-md-on-surface)]"
+      className="fixed inset-0 isolate z-[300] flex flex-col items-center justify-center overflow-y-auto bg-[var(--color-md-surface)] px-4 py-8 text-[var(--color-md-on-surface)]"
       style={{ paddingTop: 'max(2rem, env(safe-area-inset-top))', paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}
       data-no-swipe="true"
     >
-      <div className="flex w-full max-w-sm flex-col items-center gap-6">
+      {/* Con Suave, el papel tapiz elegido también aquí (como en la Sala Local): es la seña de la app.
+          Con los demás acabados no hay tarjeta y el dibujo quedaría detrás de las teclas. */}
+      {isSoft && <AppWallpaper secondary />}
+      <div
+        className={`flex w-full max-w-sm flex-col items-center gap-6 ${
+          isSoft ? 'md-card rounded-[32px] bg-[var(--md-card-surface)] px-5 py-7' : ''
+        }`}
+      >
         <div className="flex flex-col items-center gap-3 text-center">
           <span className="relative">
             <img src="./app-icon-claro.svg" alt="" className="h-16 w-16 rounded-2xl bg-white object-contain p-1 shadow-sm" />
-            <span className="absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] ring-4 ring-[var(--color-md-surface)]">
+            <span
+              className={`absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] ring-4 ${
+                isSoft ? 'ring-[var(--md-card-surface)]' : 'ring-[var(--color-md-surface)]'
+              }`}
+            >
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
           </span>

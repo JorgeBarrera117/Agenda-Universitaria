@@ -300,6 +300,12 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       lleva ahora el modificador importante (`dark:text-slate-700!`), que gana a esa regla.
     Tras los cambios ninguna de esas pantallas queda por debajo de 4.5:1 (3:1 en texto grande).
 
+28. **Pantalla de bloqueo** (fase 24, solo con Suave): detrás del PIN se ve el papel tapiz elegido
+    (`AppWallpaper secondary`, como en la Sala Local), y el ícono, el mensaje, los puntos y el
+    teclado van juntos en una tarjeta redondeada. Así el teclado se lee bien sobre el dibujo y la
+    primera pantalla ya lleva la seña de la app. Con los demás acabados no cambia: sin tarjeta, el
+    dibujo quedaría detrás de las teclas.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
