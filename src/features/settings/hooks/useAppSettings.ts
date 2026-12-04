@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { DEFAULT_SETTINGS, type AppSettings } from '../types';
+import { DEFAULT_SETTINGS, NEW_INSTALL_APPEARANCE, type AppSettings } from '../types';
+import { isFreshInstall, SEEDED_SETTINGS_KEY } from '../services/freshInstall';
 
 const SETTINGS_STORAGE_KEY = 'agenda_universitaria_settings';
 
@@ -20,7 +21,24 @@ function fromStored(stored: string): AppSettings {
   return merged;
 }
 
-/** Ajustes guardados (o los de fábrica), para quien los necesita fuera de un componente. */
+/**
+ * Sin ajustes guardados: en una instalación nueva se guardan los de fábrica con el estilo «Papel y
+ * tinta» (así se conservan aunque luego aparezcan las marcas de uso); en una anterior, los de
+ * fábrica de siempre, sin guardar nada.
+ */
+function initialSettings(): AppSettings {
+  if (!isFreshInstall()) return DEFAULT_SETTINGS;
+  const seeded: AppSettings = { ...DEFAULT_SETTINGS, ...NEW_INSTALL_APPEARANCE };
+  try {
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(seeded));
+    localStorage.setItem(SEEDED_SETTINGS_KEY, '1');
+  } catch {
+    // Sin almacenamiento se usa en memoria; se vuelve a decidir en el próximo inicio
+  }
+  return seeded;
+}
+
+/** Ajustes guardados (o los iniciales), para quien los necesita fuera de un componente. */
 export function readStoredSettings(): AppSettings {
   try {
     const stored = localStorage.getItem(SETTINGS_STORAGE_KEY);
@@ -28,7 +46,7 @@ export function readStoredSettings(): AppSettings {
   } catch (e) {
     console.warn('Error reading settings from localStorage:', e);
   }
-  return DEFAULT_SETTINGS;
+  return initialSettings();
 }
 
 /** Guarda los ajustes completos y avisa a toda la app (p. ej. al restaurar una copia completa). */
@@ -51,7 +69,7 @@ export function useAppSettings() {
     } catch (e) {
       console.warn('Error reading settings from localStorage:', e);
     }
-    return DEFAULT_SETTINGS;
+    return initialSettings();
   });
 
   const [storageEstimate, setStorageEstimate] = useState<{

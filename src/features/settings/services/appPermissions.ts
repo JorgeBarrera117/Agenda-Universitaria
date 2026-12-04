@@ -3,6 +3,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { WidgetBridge, type MediaPermissionAlias } from '../../../shared/plugins/widgetBridge';
 import { LocalRoom } from '../../../shared/plugins/localRoom';
 import { getAndroidChannel } from '../../../shared/services/updateService';
+import { SEEDED_SETTINGS_KEY } from './freshInstall';
 
 /**
  * Permisos que usa la agenda, en un solo lugar: la ventana del primer inicio y Ajustes → Permisos.
@@ -220,7 +221,12 @@ const EARLIER_USE_KEYS = ['agenda_last_seen_version', 'agenda_universitaria_sett
 export function shouldOfferPermissionsIntro(): boolean {
   try {
     if (localStorage.getItem(INTRO_KEY)) return false;
-    if (EARLIER_USE_KEYS.some((key) => localStorage.getItem(key) !== null)) {
+    // Los ajustes sembrados por la primera instalación (freshInstall.ts) no son uso anterior
+    const seeded = localStorage.getItem(SEEDED_SETTINGS_KEY) !== null;
+    const earlierUse = EARLIER_USE_KEYS.some(
+      (key) => localStorage.getItem(key) !== null && !(seeded && key === 'agenda_universitaria_settings')
+    );
+    if (earlierUse) {
       localStorage.setItem(INTRO_KEY, 'existing-install');
       return false;
     }

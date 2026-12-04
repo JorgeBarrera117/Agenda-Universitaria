@@ -224,6 +224,11 @@ export const TEXT_SCALE_FACTORS: Record<TextScale, number> = {
 export const REMINDER_LEAD_OPTIONS = [5, 10, 15, 30, 60] as const;
 export type ReminderLeadMinutes = (typeof REMINDER_LEAD_OPTIONS)[number];
 
+/**
+ * Ajustes de fábrica. También completan los ajustes guardados por versiones anteriores, así que la
+ * paleta y el acabado siguen siendo los de siempre: quien ya usaba la agenda no ve cambios que no
+ * eligió. Las instalaciones nuevas empiezan con NEW_INSTALL_APPEARANCE.
+ */
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'light',
   colorPalette: 'default',
@@ -255,4 +260,10 @@ export const DEFAULT_SETTINGS: AppSettings = {
   backupReminderEnabled: true,
   textScale: 'normal',
   seasonalDecorations: true,
+};
+
+/** Apariencia de la primera instalación: el estilo «Papel y tinta» con tarjetas Suave (ADR 021, decisión 46). */
+export const NEW_INSTALL_APPEARANCE: Pick<AppSettings, 'colorPalette' | 'cardSurfaceStyle'> = {
+  colorPalette: 'paper',
+  cardSurfaceStyle: 'soft',
 };

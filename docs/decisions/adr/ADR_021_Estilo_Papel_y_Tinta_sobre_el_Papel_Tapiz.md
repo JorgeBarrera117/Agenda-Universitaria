@@ -508,6 +508,23 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       dueño). Este cambio se ve con todos los acabados.
     - Sin Suave nada más cambia.
 
+46. **«Papel y tinta» con «Suave» por defecto, solo en instalaciones nuevas** (tras publicar la 1.7.11.18, pedido del dueño).
+    - Al publicar la 1.7.11.18, el dueño no vio el estilo en su teléfono ni en su PC: era opcional y
+      sus apps conservaban su paleta y su acabado. Eligió que lo vea por defecto **solo quien instala
+      por primera vez**, sin cambiar la apariencia a quien ya usaba la agenda.
+    - `DEFAULT_SETTINGS` no cambia, porque también completa los ajustes guardados por versiones
+      anteriores. Las instalaciones nuevas empiezan con `NEW_INSTALL_APPEARANCE` (`paper` + `soft`).
+    - Los ajustes solo se guardan cuando el estudiante cambia algo, así que su ausencia no distingue
+      una instalación nueva. `freshInstall.ts` mira las marcas del uso normal (`agenda_last_seen_version`,
+      `agenda_desktop_notification_asked`, `agenda_permissions_intro_v1`); sin ninguna, `useAppSettings`
+      guarda los ajustes iniciales con el estilo nuevo y la marca `agenda_settings_seeded_v1`. Así se
+      conservan en los inicios siguientes, cuando ya existan esas marcas.
+    - La ventana de permisos del primer inicio contaba los ajustes guardados como uso anterior; ahora
+      ignora los sembrados (con la marca) y sigue apareciendo en las instalaciones nuevas.
+    - Probado en el navegador con un origen limpio: instalación nueva → `paper` + `soft`, ventana de
+      permisos y «Lo nuevo»; instalación anterior sin ajustes guardados → paleta y acabado de siempre,
+      sin guardar nada.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
