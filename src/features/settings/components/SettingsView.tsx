@@ -712,7 +712,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     <div
                       id="wallpaper-tune-panel"
                       data-no-swipe="true"
-                      className="space-y-3 border-t border-[var(--color-md-outline-variant)] p-3"
+                      className="space-y-3 border-t border-[var(--color-md-outline-variant)] soft:border-transparent p-3"
                     >
 
                       {/* 1. Intensidad del fondo: de casi invisible (4 %) a máxima (100 %). Para nada
@@ -830,7 +830,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
                       {/* 4. Tinte Adaptativo */}
                       {settings.wallpaperStyle === 'custom' && (
-                        <div className="flex items-center justify-between pt-1.5 border-t border-[var(--color-md-outline-variant)]/60">
+                        <div className="flex items-center justify-between pt-1.5 border-t border-[var(--color-md-outline-variant)]/60 soft:border-transparent">
                           <div>
                             <span className="text-xs font-bold text-[var(--color-md-on-surface)] block">
                               Fusionar foto con tema

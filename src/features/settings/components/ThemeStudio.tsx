@@ -99,7 +99,7 @@ export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
         <SegmentedControl tone="tonal" value={settings.theme} onChange={onThemeChange} options={THEME_OPTIONS} ariaLabel="Modo de luminosidad" />
       </section>
 
-      <section className="space-y-2.5 border-t border-[var(--color-md-outline-variant)] pt-3" aria-label="Paleta de color">
+      <section className="space-y-2.5 border-t border-[var(--color-md-outline-variant)] soft:border-transparent pt-3" aria-label="Paleta de color">
         <SectionHeader
           icon={<Palette className="h-3.5 w-3.5" aria-hidden="true" />}
           title="Paleta"
@@ -236,7 +236,7 @@ export const CardStyleSection: React.FC<CardStyleSectionProps> = ({ settings, on
       </section>
 
       <section
-        className="flex items-center justify-between gap-3 border-t border-[var(--color-md-outline-variant)] pt-3"
+        className="flex items-center justify-between gap-3 border-t border-[var(--color-md-outline-variant)] soft:border-transparent pt-3"
         aria-label="Rendimiento"
       >
         <div className="min-w-0">

@@ -206,7 +206,7 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
       </div>
 
       {/* Estado junto a la fecha en la barra superior */}
-      <section aria-label="Estado en la barra superior" className="space-y-2 border-t border-[var(--color-md-outline-variant)] pt-3">
+      <section aria-label="Estado en la barra superior" className="space-y-2 border-t border-[var(--color-md-outline-variant)] soft:border-transparent pt-3">
         <div>
           <p className="text-xs font-bold text-[var(--color-md-on-surface)]">Estado en la barra superior</p>
           <p className="text-11px text-[var(--color-md-on-surface-variant)]">

@@ -5,7 +5,7 @@ import { filterChipClass } from '../../../shared/styles/surfaces';
 /** Superficie de una subvista de Ajustes: respeta el acabado de tarjetas (solid/glass/bordered). */
 export const SettingsCard: React.FC<{ className?: string; children: React.ReactNode }> = ({ className = '', children }) => (
   <div
-    className={`md-card space-y-4 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-4 text-[var(--color-md-on-surface)] shadow-2xs sm:rounded-3xl sm:p-5 ${className}`}
+    className={`md-card space-y-4 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-4 text-[var(--color-md-on-surface)] shadow-2xs sm:rounded-3xl sm:p-5 soft:rounded-[24px] ${className}`}
   >
     {children}
   </div>
@@ -18,7 +18,7 @@ export const SettingsBlock: React.FC<{
   icon?: React.ReactNode;
   children: React.ReactNode;
 }> = ({ title, description, icon, children }) => (
-  <section className="space-y-2 border-t border-[var(--color-md-outline-variant)] pt-4 first:border-t-0 first:pt-0">
+  <section className="space-y-2 border-t border-[var(--color-md-outline-variant)] pt-4 first:border-t-0 first:pt-0 soft:border-transparent">
     <div>
       <h3 className="flex items-center gap-2 text-sm font-bold text-[var(--color-md-on-surface)]">
         {icon && <span className="text-[var(--color-md-primary)]">{icon}</span>}
@@ -37,10 +37,11 @@ export const SettingsBlock: React.FC<{
 export const SettingsGroup: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <section
     aria-label={title}
-    className="md-card overflow-hidden rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] shadow-2xs sm:rounded-3xl"
+    className="md-card overflow-hidden rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] shadow-2xs sm:rounded-3xl soft:rounded-[24px]"
   >
     <h2 className="px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-md-primary)]">{title}</h2>
-    <div className="divide-y divide-[var(--color-md-outline-variant)]">{children}</div>
+    {/* Suave (ADR 021): filas como bloques separados por aire, sin divisores, como en las fichas */}
+    <div className="divide-y divide-[var(--color-md-outline-variant)] soft:space-y-1.5 soft:divide-y-0 soft:px-2 soft:pb-2 soft:pt-1">{children}</div>
   </section>
 );
 
@@ -60,9 +61,9 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({ icon, title, subtitle,
   <button
     type="button"
     onClick={onClick}
-    className="group flex min-h-[56px] w-full items-center gap-3 px-3 py-2.5 text-left transition-colors duration-150 ease-out hover:bg-[var(--color-md-surface-container)] active:bg-[var(--color-md-surface-container-high)] sm:px-4"
+    className="group flex min-h-[56px] w-full items-center gap-3 px-3 py-2.5 text-left transition-colors duration-150 ease-out hover:bg-[var(--color-md-surface-container)] active:bg-[var(--color-md-surface-container-high)] sm:px-4 soft:rounded-[20px] soft:bg-[var(--color-md-surface-container)] soft:px-2.5 soft:hover:bg-[var(--color-md-surface-container-high)] sm:soft:px-3"
   >
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-secondary-container)] text-[var(--color-md-primary)] transition-transform duration-150 ease-out group-hover:scale-105">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-secondary-container)] text-[var(--color-md-primary)] transition-transform duration-150 ease-out group-hover:scale-105 soft:rounded-full soft:bg-[var(--md-card-surface)] soft:shadow-2xs">
       {icon}
     </span>
     <span className="min-w-0 flex-1">

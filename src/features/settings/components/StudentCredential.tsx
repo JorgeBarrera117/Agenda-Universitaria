@@ -2,6 +2,8 @@ import React from 'react';
 import { ChevronRight, GraduationCap, Edit2, Target } from 'lucide-react';
 import type { AppSettings } from '../types';
 import { StudentAvatar } from './StudentAvatar';
+import { echoSurface, useWallpaperEcho } from '../../../shared/wallpapers/useWallpaperEcho';
+import { WallpaperEchoLayer } from '../../../shared/components/WallpaperEchoLayer';
 
 interface StudentCredentialProps {
   settings: AppSettings;
@@ -20,14 +22,21 @@ export const StudentCredential: React.FC<StudentCredentialProps> = ({ settings, 
   const career = settings.careerName?.trim();
   const goal = settings.semesterGoal?.trim();
   const hasProfile = Boolean(name || career || settings.studentAvatarUrl);
+  // Suave (ADR 021): la tarjeta del perfil repite el papel tapiz, como la tarjeta del día del Horario
+  const echo = useWallpaperEcho();
+  const surface = echoSurface(echo, 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] shadow-2xs');
 
   return (
     <section aria-label="Mi perfil">
       <button
         type="button"
         onClick={onEdit}
-        className="group flex w-full items-center gap-4 rounded-3xl bg-[var(--color-md-primary-container)] p-4 text-left text-[var(--color-md-on-primary-container)] shadow-2xs transition-[transform,box-shadow] duration-150 ease-out hover:shadow-xs active:scale-[0.98]"
+        style={surface.style}
+        className={`group relative isolate flex w-full items-center gap-4 overflow-hidden rounded-3xl p-4 text-left transition-[transform,box-shadow] duration-150 ease-out hover:shadow-xs active:scale-[0.98] ${
+          echo ? 'shadow-[var(--md-elevation-soft)] sm:p-5' : ''
+        } ${surface.className}`}
       >
+        <WallpaperEchoLayer echo={echo} />
         <span className="relative shrink-0">
           <StudentAvatar
             avatarUrl={settings.studentAvatarUrl}
@@ -42,7 +51,11 @@ export const StudentCredential: React.FC<StudentCredentialProps> = ({ settings, 
           {/* Lápiz sobre la foto: deja claro que se puede personalizar */}
           <span
             aria-hidden="true"
-            className="absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] shadow-xs ring-2 ring-[var(--color-md-primary-container)] transition-transform duration-150 group-hover:scale-110"
+            className={`absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full shadow-xs ring-2 transition-transform duration-150 group-hover:scale-110 ${
+              echo
+                ? 'bg-[var(--color-md-card-bg)] text-[var(--color-md-primary)] ring-current/30'
+                : 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] ring-[var(--color-md-primary-container)]'
+            }`}
           >
             <Edit2 className="h-3.5 w-3.5" />
           </span>
@@ -54,7 +67,11 @@ export const StudentCredential: React.FC<StudentCredentialProps> = ({ settings, 
             {career || (hasProfile ? 'Añade tu carrera o facultad' : 'Agrega tu foto, nombre y carrera')}
           </span>
           <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center rounded-full bg-[var(--color-md-card-bg)]/70 px-2 py-0.5 text-11px font-bold">
+            <span
+              className={`inline-flex items-center rounded-full px-2 py-0.5 text-11px font-bold ${
+                echo ? 'bg-current/15' : 'bg-[var(--color-md-card-bg)]/70'
+              }`}
+            >
               {settings.semesterName || 'Ciclo académico'}
             </span>
             {goal && (

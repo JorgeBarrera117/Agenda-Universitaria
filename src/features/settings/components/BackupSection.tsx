@@ -311,7 +311,7 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
         </Disclosure>
       </section>
 
-      <section className="space-y-2 border-t border-[var(--color-md-outline-variant)] pt-4" aria-label="Restaurar respaldo">
+      <section className="space-y-2 border-t border-[var(--color-md-outline-variant)] soft:border-transparent pt-4" aria-label="Restaurar respaldo">
         <div>
           <h4 className="text-sm font-bold">Restaurar copia de seguridad</h4>
           <p className="text-xs text-[var(--color-md-on-surface-variant)]">
@@ -347,7 +347,7 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
         <input ref={fileInputRef} type="file" accept=".json" onChange={handleImportFile} className="hidden" />
       </section>
 
-      <footer className="flex items-center justify-between gap-2 border-t border-[var(--color-md-outline-variant)] pt-3 text-xs text-[var(--color-md-on-surface-variant)]">
+      <footer className="flex items-center justify-between gap-2 border-t border-[var(--color-md-outline-variant)] soft:border-transparent pt-3 text-xs text-[var(--color-md-on-surface-variant)]">
         <span className="flex items-center gap-1.5 font-medium">
           <ShieldCheck className="h-4 w-4 text-[var(--color-md-primary)]" aria-hidden="true" />
           Tus datos viven solo en este dispositivo

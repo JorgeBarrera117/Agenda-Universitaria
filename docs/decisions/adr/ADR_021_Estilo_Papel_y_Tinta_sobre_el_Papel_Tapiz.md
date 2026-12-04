@@ -246,6 +246,17 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     - Los avisos emergentes (`ContextualToast`) no cambian: ya son una píldora oscura con ícono,
       que es el lenguaje de la referencia, y se leen igual sobre cualquier papel tapiz.
 
+23. **Ajustes** (fase 19, solo con el acabado Suave):
+    - Portada: la tarjeta «Mi perfil» (`StudentCredential`) repite el papel tapiz con `echoSurface`,
+      como la del Horario y la de la Sala local. La píldora del semestre pasa a un velo del color del
+      texto y el lápiz a la superficie de tarjeta, para leerse sobre la foto o el patrón.
+    - `SettingsGroup` y `SettingsRow`: las filas son bloques redondeados (20 px) del tono del
+      contenedor, separados por aire en lugar de divisores, con el ícono en un círculo de la
+      superficie de tarjeta. Es el mismo bloque de las fichas (decisión 15).
+    - Las separaciones entre secciones de las subvistas (`SettingsBlock`, Apariencia, Copias,
+      Mi perfil y dos de `SettingsView`) quedan sin línea, separadas por aire. Las listas de permisos
+      y del creador de paletas conservan sus divisores: ahí separan filas de una misma lista.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
