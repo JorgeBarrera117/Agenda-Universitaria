@@ -392,7 +392,10 @@ export const M3Select = <T extends string | number = string>({
             ? 'border-[var(--color-md-primary)] bg-[var(--color-md-card-bg)] shadow-xs ring-2 ring-[var(--color-md-primary)]/20'
             : error
               ? 'border-red-500/60 bg-red-50/50 dark:border-red-500/60 dark:bg-red-950/20'
-              : 'border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] hover:border-[var(--color-md-outline)]'
+              : `border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] hover:border-[var(--color-md-outline)] ${
+                  // Suave (ADR 021): el campo es un bloque relleno, como los inputs del formulario
+                  isPill ? '' : 'soft:border-transparent soft:bg-[var(--color-md-surface-container)] soft:hover:border-[var(--color-md-outline-variant)]'
+                }`
         } ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
       >
         <div className="flex min-w-0 flex-1 items-center gap-2">

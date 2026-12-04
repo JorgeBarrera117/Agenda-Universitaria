@@ -50,7 +50,8 @@ export const SegmentedControl = <T extends string | number>({
     <div
       role="radiogroup"
       aria-label={ariaLabel}
-      className={`flex gap-1 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] p-1 ${className}`}
+      // Suave (ADR 021): píldora sin contorno, como las tiras de días
+      className={`flex gap-1 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] p-1 soft:rounded-full soft:border-transparent ${className}`}
     >
       {options.map((option, index) => {
         const isSelected = option.value === value;
@@ -68,7 +69,7 @@ export const SegmentedControl = <T extends string | number>({
             onClick={() => onChange(option.value)}
             onKeyDown={(e) => handleKeyDown(e, index)}
             style={isSelected && option.color ? { backgroundColor: option.color } : undefined}
-            className={`flex min-h-[40px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-bold transition-all duration-150 ease-out active:scale-[0.98] ${
+            className={`flex min-h-[40px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 soft:rounded-full text-xs font-bold transition-all duration-150 ease-out active:scale-[0.98] ${
               isSelected
                 ? option.color
                   ? 'text-white shadow-xs'

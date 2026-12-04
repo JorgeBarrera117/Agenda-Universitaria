@@ -66,7 +66,7 @@ export const PhoneField: React.FC<PhoneFieldProps> = ({ id, value, onChange, pla
         onClick={() => setIsPickerOpen(true)}
         aria-haspopup="dialog"
         aria-label={`País: ${country.name} (+${country.dial}). Cambiar`}
-        className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] px-2.5 text-sm font-bold text-[var(--color-md-on-surface)] transition-colors hover:border-[var(--color-md-outline)] focus:border-[var(--color-md-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-md-primary)]/30"
+        className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] px-2.5 text-sm font-bold text-[var(--color-md-on-surface)] transition-colors hover:border-[var(--color-md-outline)] focus:border-[var(--color-md-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-md-primary)]/30 soft:rounded-2xl soft:border-transparent soft:bg-[var(--color-md-surface-container)] soft:focus:border-[var(--color-md-primary)]"
       >
         <span className="rounded-md bg-[var(--color-md-primary-container)] px-1.5 py-0.5 font-mono text-11px font-black text-[var(--color-md-on-primary-container)]">
           {country.iso}

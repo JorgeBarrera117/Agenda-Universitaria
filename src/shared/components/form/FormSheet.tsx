@@ -4,6 +4,7 @@ import { ContextualToast } from '../ContextualToast';
 import { PAGE_HEADER_PRIMARY_BUTTON, PageHeader } from '../PageHeader';
 import { useBackButton, BACK_PRIORITY } from '../../hooks/useBackButton';
 import { useExitTransition, MOTION_EXIT_MS } from '../../hooks/useExitTransition';
+import { useAppSettings } from '../../../features/settings/hooks/useAppSettings';
 
 export interface FormSheetHandle {
   /** Sale con la animación de cierre (p. ej. tras confirmar "Salir sin guardar"). */
@@ -54,6 +55,9 @@ export const FormSheet: React.FC<FormSheetProps> = ({
   children,
 }) => {
   const { isClosing, runExit } = useExitTransition(MOTION_EXIT_MS.sheet);
+  const { settings } = useAppSettings();
+  // Suave (ADR 021): cada FormSection es su propia tarjeta; aquí solo se apilan con aire entre ellas
+  const isSoft = settings.cardSurfaceStyle === 'soft';
 
   const exit = useCallback(() => runExit(onBack), [runExit, onBack]);
 
@@ -114,7 +118,13 @@ export const FormSheet: React.FC<FormSheetProps> = ({
         </div>
       )}
 
-      <div className="md-card divide-y divide-[var(--color-md-outline-variant)] overflow-hidden rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)] shadow-xs">
+      <div
+        className={
+          isSoft
+            ? 'space-y-3 text-[var(--color-md-on-surface)]'
+            : 'md-card divide-y divide-[var(--color-md-outline-variant)] overflow-hidden rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)] shadow-xs'
+        }
+      >
         {children}
       </div>
     </form>

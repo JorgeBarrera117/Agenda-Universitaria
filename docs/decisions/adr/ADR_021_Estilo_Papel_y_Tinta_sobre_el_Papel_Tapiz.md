@@ -176,6 +176,20 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       botón flotante) en vez de dos azules fijos por tema. Con el filtro sin resultados se mantiene el
       ícono de carpeta.
 
+17. **Formularios y editores** (fase 13, solo con el acabado Suave):
+    - Se cambia el kit compartido (`FormSheet`, `FormSection`, `formInputClass`, `SegmentedControl`,
+      `M3Select` en su variante de campo y `PhoneField`), así llega a todos los formularios a la vez:
+      evento de la Agenda, clase, materia, docente, vincular archivo y cambiar de materia.
+    - `FormSheet` ya no envuelve todo en una tarjeta con divisores: cada `FormSection` es su propia
+      tarjeta (`md-card`, 24 px) y el papel tapiz se ve entre ellas, como en el resto de las vistas.
+      Se decide con el ajuste y no con la variante `soft:`, porque la regla de `.md-card` del acabado
+      Suave fuerza la sombra y la tarjeta envolvente no se podría apagar solo con clases.
+    - Los campos son bloques rellenos del tono del contenedor, sin contorno; el contorno en tinta
+      aparece al enfocarlos.
+    - El botón segmentado (tipo de evento, modalidad, origen del archivo) pasa a píldora, como las
+      tiras de días.
+    - Con los demás acabados los formularios quedan igual que antes.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
