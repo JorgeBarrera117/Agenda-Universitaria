@@ -9,6 +9,7 @@ import { AGENDA_TYPE_LABEL, type AgendaEvent, type AgendaEventType, type AgendaR
 import { addDaysToKey, eventCoversDay, fromDateKey, holidayOn, longDayLabel, scheduleWeekday } from '../utils/agendaDates';
 import { MonthCalendar } from './MonthCalendar';
 import { AgendaEventCard } from './AgendaEventCard';
+import { AgendaWeekCard } from './AgendaWeekCard';
 import { AgendaEventForm } from './AgendaEventForm';
 import { AgendaEventDetail } from './AgendaEventDetail';
 import { shareText } from '../../../shared/utils/shareText';
@@ -22,6 +23,9 @@ import { filterChipClass } from '../../../shared/styles/surfaces';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { formatTimeRange } from '../../../shared/utils/timeFormat';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
+import type { Subject } from '../../subjects/types';
+import type { ScheduleSlot } from '../../schedule/types';
+import { WEEKDAYS_SHORT } from '../../../shared/utils/calendarDates';
 
 /** Pedido desde otra pestaña (p. ej. "Próximos" en Horario): abrir la agenda en un día. */
 export interface AgendaFocusRequest {
@@ -66,6 +70,11 @@ function readCalendarOpen(): boolean {
   if (stored !== null) return stored !== '0';
   return typeof window.matchMedia !== 'function' || window.matchMedia('(min-width: 1024px)').matches;
 }
+
+/** Un elemento de la línea de tiempo del día elegido: una clase del horario o un evento. */
+type DayTimelineItem =
+  | { kind: 'class'; key: string; time: string; slot: ScheduleSlot; subject: Subject | undefined }
+  | { kind: 'event'; key: string; time: string; event: AgendaEvent };
 
 interface Group {
   key: string;
@@ -213,6 +222,12 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
   const hasOverdue = events.some((e) => e.type === 'task' && !e.done && e.date < todayKey);
 
   const selectedDayEvents = selectedDay ? (groups[0]?.events ?? []) : [];
+  // Día elegido como línea de tiempo (ADR 021): clases y eventos juntos, por hora. Primero lo que
+  // no tiene hora (días libres, tareas para el día), luego en orden
+  const selectedTimeline: DayTimelineItem[] = [
+    ...selectedClasses.map(({ slot, subject }): DayTimelineItem => ({ kind: 'class', key: `c-${slot.id}`, time: slot.startTime, slot, subject })),
+    ...selectedDayEvents.map((event): DayTimelineItem => ({ kind: 'event', key: `e-${event.id}`, time: event.time ?? '', event })),
+  ].sort((a, b) => a.time.localeCompare(b.time));
   const selectedDaySummary = selectedDay
     ? [
         selectedDay === todayKey ? 'Hoy' : null,
@@ -412,7 +427,9 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
 
       {/* Teléfono: calendario y, debajo, el día elegido o la lista. PC: calendario | día o lista */}
       <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start">
-        <div className="lg:sticky lg:top-24">
+        {/* «Esta semana» encima del calendario: arriba en el teléfono y fija a la izquierda en la PC */}
+        <div className="space-y-3.5 lg:sticky lg:top-24">
+          <AgendaWeekCard events={events} todayKey={todayKey} />
           <MonthCalendar
             year={visibleMonth.year}
             month={visibleMonth.month}
@@ -455,7 +472,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
             /* Día elegido: un solo bloque con sus clases y lo que tiene en la agenda */
             <section
               aria-label={longDayLabel(selectedDay)}
-              className="md-card space-y-3 rounded-[24px] border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-3 sm:p-3.5"
+              className="md-card space-y-3 rounded-[24px] border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-2.5 sm:p-3.5"
             >
               <header className="flex items-center gap-1.5">
                 {/* Volver discreto a la vista general (en vez de «× Cerrar») */}
@@ -468,7 +485,21 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                 >
                   <ArrowLeft className="h-5 w-5" aria-hidden="true" />
                 </button>
-                <div className="min-w-0 flex-1">
+                {/* Píldora con fecha, como en la tira y en la vista Semana del Horario */}
+                <span
+                  aria-hidden="true"
+                  className={`flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-[16px] ${
+                    selectedDay === todayKey
+                      ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
+                      : 'bg-[var(--color-md-surface-container-high)] text-[var(--color-md-on-surface)]'
+                  }`}
+                >
+                  <span className="text-[10px] font-bold uppercase tracking-wide opacity-75">
+                    {WEEKDAYS_SHORT[fromDateKey(selectedDay).getDay()]}
+                  </span>
+                  <span className="text-lg font-black leading-tight tabular-nums">{fromDateKey(selectedDay).getDate()}</span>
+                </span>
+                <div className="min-w-0 flex-1 pl-1">
                   <h3 className="truncate text-base font-bold text-[var(--color-md-on-surface)]">{longDayLabel(selectedDay)}</h3>
                   <p className="truncate text-xs text-[var(--color-md-on-surface-variant)]">{selectedDaySummary}</p>
                 </div>
@@ -481,57 +512,58 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                 </p>
               )}
 
-              {selectedClasses.length > 0 && (
-                <div className="space-y-2">
-                  <p className="px-1 text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">Clases</p>
-                  <ul className="space-y-2">
-                    {selectedClasses.map(({ slot, subject }) => (
-                      <li key={slot.id}>
-                        {/* Toda la fila abre la ficha de la materia, como en el Horario */}
+              {selectedTimeline.length > 0 && (
+                <ol className="space-y-2.5" aria-label="Tu día en orden">
+                  {selectedTimeline.map((item) => (
+                    <li key={item.key} className="grid grid-cols-[38px_minmax(0,1fr)] gap-1.5 sm:grid-cols-[52px_minmax(0,1fr)] sm:gap-2.5">
+                      {/* Columna de hora: la del inicio de la clase o del evento; sin hora, «Todo el día» */}
+                      <span className="pt-3 text-center text-11px font-bold leading-tight tabular-nums text-[var(--color-md-on-surface-variant)]">
+                        {item.time ? formatClockTime(item.time, settings.timeFormat) : 'Todo el día'}
+                      </span>
+                      {item.kind === 'class' ? (
+                        // Toda la fila abre la ficha de la materia, como en el Horario
                         <button
                           type="button"
-                          disabled={!subject || !onOpenSubjectDetail}
-                          onClick={() => subject && onOpenSubjectDetail?.(subject.id)}
+                          disabled={!item.subject || !onOpenSubjectDetail}
+                          onClick={() => item.subject && onOpenSubjectDetail?.(item.subject.id)}
                           className="card-tinted md-card flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-transform duration-150 active:scale-[0.98] disabled:active:scale-100"
-                          style={{ '--card-tint': subject?.color ?? '#00639B' } as React.CSSProperties}
+                          style={{ '--card-tint': item.subject?.color ?? '#00639B' } as React.CSSProperties}
                         >
-                          <SubjectBadge icon={subject?.icon} color={subject?.color ?? '#00639B'} size="md" />
+                          <SubjectBadge icon={item.subject?.icon} color={item.subject?.color ?? '#00639B'} size="md" />
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-bold text-[var(--color-md-on-surface)]">{subject?.name ?? 'Clase'}</span>
+                            <span className="block truncate text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">
+                              Clase
+                            </span>
+                            <span className="block truncate text-sm font-bold text-[var(--color-md-on-surface)]">
+                              {item.subject?.name ?? 'Clase'}
+                            </span>
                             <span className="block text-xs text-[var(--color-md-on-surface-variant)]">
-                              {formatTimeRange(slot.startTime, slot.endTime, settings.timeFormat)}
-                              {slot.classroom ? ` · ${slot.classroom}` : ''}
+                              {formatTimeRange(item.slot.startTime, item.slot.endTime, settings.timeFormat)}
+                              {item.slot.classroom ? ` · ${item.slot.classroom}` : ''}
                             </span>
                           </span>
-                          {subject && onOpenSubjectDetail && (
+                          {item.subject && onOpenSubjectDetail && (
                             <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
                           )}
                         </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                      ) : (
+                        <AgendaEventCard
+                          event={item.event}
+                          subjects={subjects}
+                          todayKey={todayKey}
+                          onOpen={(e) => setDetailId(e.id)}
+                          onEdit={openEdit}
+                          onDelete={setToDelete}
+                          onToggleDone={toggleDone}
+                          inDay
+                        />
+                      )}
+                    </li>
+                  ))}
+                </ol>
               )}
 
-              {selectedDayEvents.length > 0 ? (
-                <div className="space-y-2">
-                  <p className="px-1 text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">En tu agenda</p>
-                  <div className="grid grid-cols-1 gap-2.5">
-                    {selectedDayEvents.map((event) => (
-                      <AgendaEventCard
-                        key={event.id}
-                        event={event}
-                        subjects={subjects}
-                        todayKey={todayKey}
-                        onOpen={(e) => setDetailId(e.id)}
-                        onEdit={openEdit}
-                        onDelete={setToDelete}
-                        onToggleDone={toggleDone}
-                      />
-                    ))}
-                  </div>
-                </div>
-              ) : (
+              {selectedDayEvents.length === 0 && (
                 /* Vacío: una línea y un solo botón compacto (el FAB sigue para todo lo demás) */
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-md-outline-variant)]/60 pt-3">
                   <p className="text-13px text-[var(--color-md-on-surface-variant)]">
@@ -581,9 +613,10 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                     <span className="rounded-full bg-black/10 px-1.5 text-11px dark:bg-white/15">{group.events.length}</span>
                   </span>
                 </h3>
-                {/* Una sola columna en todos los tamaños: se lee en orden y una tarjeta sola no deja media fila vacía */}
+                {/* Una sola columna en todos los tamaños, como línea de tiempo: la fecha a la izquierda,
+                    una vez por día (ADR 021) */}
                 <div className="grid grid-cols-1 gap-2.5 sm:gap-3">
-                  {group.events.map((event) => (
+                  {group.events.map((event, index) => (
                     <AgendaEventCard
                       key={event.id}
                       event={event}
@@ -593,6 +626,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                       onEdit={openEdit}
                       onDelete={setToDelete}
                       onToggleDone={toggleDone}
+                      dateColumn={index > 0 && group.events[index - 1].date === event.date ? 'repeat' : 'first'}
                     />
                   ))}
                 </div>

@@ -98,13 +98,31 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
    - Entre dos clases del mismo día con 30 minutos o más de separación aparece «30 min libre», como en la vista
      Día. Aquí se muestra también en la PC, porque cada columna es una lista.
 
+10. **Agenda en teléfono y PC** (fase 6):
+    - **Tarjeta «Esta semana»**, encima del calendario: arriba en el teléfono y fija a la izquierda en la PC
+      (llena el hueco que dejaba el calendario plegado). Muestra las tareas de la semana (lunes a domingo)
+      hechas sobre el total («1 / 4 tareas hechas»), con su barra, y el próximo examen. Con el acabado Suave
+      repite el papel tapiz, igual que la tarjeta del día del Horario. Sin tareas ni exámenes esa semana, no
+      aparece.
+    - El eco se sacó a un lugar común: `echoSurface` (en `useWallpaperEcho.ts`) da el fondo y el color del
+      texto, y `WallpaperEchoLayer` pinta el dibujo. Lo usan las dos tarjetas.
+    - **Lista como línea de tiempo**: cada evento lleva a la izquierda una píldora con el día («mié 2»;
+      el mes solo si no es el actual). Hoy va en el color principal y lo vencido en rojo. Si varios eventos
+      caen el mismo día, la píldora sale una vez y los siguientes quedan unidos por un hilo. La tarjeta ya
+      no repite el día: solo la hora, o hasta cuándo dura un día libre.
+    - **Día elegido como línea de tiempo**: las clases y los eventos van juntos y por hora, con la hora a la
+      izquierda («Todo el día» si no tiene). Antes eran dos bloques («Clases» y «En tu agenda»). El
+      encabezado lleva la píldora con fecha.
+    - En el teléfono, con la fecha o la hora a la izquierda, el ícono del tipo se oculta para dejarle sitio al
+      título. El tipo sigue escrito en el renglón de arriba («Tarea · Física»).
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
 - **Cristal como acabado del estilo:** sobre foto obliga a subir la opacidad para leer (ya pasó en Horario y Ajustes).
 
 ## Consecuencias
-- Quien no elija la paleta ni el acabado Suave solo ve la nueva tira de días y los huecos libres.
+- Quien no elija la paleta ni el acabado Suave ve las tiras de días, los huecos libres, la vista Semana y la Agenda en línea de tiempo, pero sin el eco del papel tapiz.
 - `CardSurfaceStyle` y la validación de la copia de seguridad aceptan `'soft'`; una copia con `'soft'` restaurada
   en una versión anterior se rechaza campo por campo, como cualquier valor desconocido.
 - Pendiente: probar en un teléfono real con una versión de prueba en borrador antes de pedir el visto bueno

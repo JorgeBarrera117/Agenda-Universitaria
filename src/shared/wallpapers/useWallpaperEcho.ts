@@ -66,3 +66,41 @@ export function useWallpaperEcho(): WallpaperEcho | null {
     return { kind: 'pattern', mask: mask.dataUri, size: patternMaskSize(mask, ECHO_PATTERN_SCALE) };
   }, [enabled, style, customImage, season]);
 }
+
+/**
+ * Velo sobre la foto: con 60 % de negro arriba y 72 % abajo, el texto blanco pasa de 4.5:1 aunque
+ * la foto sea blanca.
+ */
+const PHOTO_SCRIM = 'linear-gradient(rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.72))';
+
+/**
+ * Fondo y color de texto de una tarjeta destacada (ADR 021): sin eco, las clases de siempre
+ * (`fallbackClassName`); con foto, la foto bajo el velo y texto blanco; con patrón, el color
+ * principal (el dibujo lo pone WallpaperEchoLayer).
+ */
+export function echoSurface(
+  echo: WallpaperEcho | null,
+  fallbackClassName: string
+): {
+  className: string;
+  style?: {
+    backgroundImage: string;
+    backgroundSize: string;
+    backgroundPosition: string;
+  };
+} {
+  if (!echo) return { className: fallbackClassName };
+  if (echo.kind === 'photo') {
+    return {
+      className: 'text-white',
+      style: {
+        backgroundImage: `${PHOTO_SCRIM}, url("${echo.image}")`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      },
+    };
+  }
+  return {
+    className: 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]',
+  };
+}

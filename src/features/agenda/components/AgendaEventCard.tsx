@@ -5,7 +5,8 @@ import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { ABOVE_STRETCHED_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
 import type { Subject } from '../../subjects/types';
 import { AGENDA_LEAD_LABEL, AGENDA_TYPE_LABEL, type AgendaEvent } from '../types';
-import { longDayLabel, relativeDayLabel } from '../utils/agendaDates';
+import { fromDateKey, longDayLabel, relativeDayLabel } from '../utils/agendaDates';
+import { MONTHS_SHORT, WEEKDAYS_SHORT } from '../../../shared/utils/calendarDates';
 import { agendaEventColor } from './agendaVisuals';
 import { AGENDA_STATUS_CLASS, agendaStatus } from '../utils/agendaStatus';
 import { AgendaTypeIcon } from './AgendaTypeIcon';
@@ -19,13 +20,54 @@ interface AgendaEventCardProps {
   onEdit: (event: AgendaEvent) => void;
   onDelete: (event: AgendaEvent) => void;
   onToggleDone: (event: AgendaEvent) => void;
+  /**
+   * Columna de fecha a la izquierda, como una línea de tiempo (ADR 021): `first` muestra la píldora
+   * con el día; `repeat` (otro evento del mismo día justo debajo) deja solo el hilo. Sin ella, la
+   * fecha va en el texto de la tarjeta.
+   */
+  dateColumn?: 'first' | 'repeat';
+  /** Dentro de la línea de tiempo del día elegido: el día y la hora ya están a la izquierda. */
+  inDay?: boolean;
 }
+
+/** Píldora de la columna de fecha: hoy en el color principal, vencida en rojo y el resto en la tarjeta. */
+const DatePill: React.FC<{ dateKey: string; todayKey: string; overdue: boolean }> = ({ dateKey, todayKey, overdue }) => {
+  const date = fromDateKey(dateKey);
+  const isToday = dateKey === todayKey;
+  // El mes solo cuando no es el actual («5 / ene»); el año nunca, el texto accesible ya lo dice
+  const showMonth = dateKey.slice(0, 7) !== todayKey.slice(0, 7);
+  const tone = isToday
+    ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
+    : overdue
+      ? 'bg-[#FFDAD6] text-[#410002] dark:bg-[#93000A] dark:text-[#FFDAD6]'
+      : 'bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)]';
+  return (
+    <span
+      aria-hidden="true"
+      className={`flex w-full flex-col items-center self-start rounded-[16px] py-2 shadow-2xs soft:shadow-[var(--md-elevation-soft)] ${tone}`}
+    >
+      <span className="text-[10px] font-bold uppercase tracking-wide opacity-75">{isToday ? 'Hoy' : WEEKDAYS_SHORT[date.getDay()]}</span>
+      <span className="text-lg font-black leading-tight tabular-nums">{date.getDate()}</span>
+      {showMonth && <span className="text-[10px] font-bold opacity-75">{MONTHS_SHORT[date.getMonth()]}</span>}
+    </span>
+  );
+};
 
 /**
  * Tarjeta de un evento: el color de su materia (variante tonal, como en Materias), ícono del tipo,
  * cuándo y, en las tareas, la casilla para marcarla como hecha. Tocarla abre la edición.
  */
-const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({ event, subjects, todayKey, onOpen, onEdit, onDelete, onToggleDone }) => {
+const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
+  event,
+  subjects,
+  todayKey,
+  onOpen,
+  onEdit,
+  onDelete,
+  onToggleDone,
+  dateColumn,
+  inDay = false,
+}) => {
   const subject = event.subjectId ? subjects.find((s) => s.id === event.subjectId) : undefined;
   const color = agendaEventColor(event, subjects);
   const isTask = event.type === 'task';
@@ -38,15 +80,27 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({ event, subje
     event.type === 'holiday' && event.endDate && event.endDate > event.date
       ? `${relativeDayLabel(event.date, todayKey)} – ${relativeDayLabel(event.endDate, todayKey)}`
       : relativeDayLabel(event.date, todayKey);
-  const when = `${range}${event.time ? ` · ${event.time}` : ''}`;
+  const isRange = event.type === 'holiday' && Boolean(event.endDate && event.endDate > event.date);
+  // Con columna de fecha, el día ya está a la izquierda: aquí solo la hora (o hasta cuándo dura)
+  const when =
+    dateColumn || inDay
+    ? [isRange && event.endDate ? `Hasta ${relativeDayLabel(event.endDate, todayKey).toLowerCase()}` : null, inDay ? null : event.time]
+        .filter(Boolean)
+        .join(' · ')
+    : `${range}${event.time ? ` · ${event.time}` : ''}`;
+  const showReminder = event.remind !== 'none' && !event.done && event.type !== 'holiday' && event.date >= todayKey;
   const kicker = `${AGENDA_TYPE_LABEL[event.type]} · ${
     event.type === 'holiday' ? 'Sin avisos de clase' : subject?.name ?? 'Personal'
   }`;
 
-  return (
+  const card = (
     <Card padding="compact" interactive tint={color} className={`flex items-start gap-3 ${event.done ? 'opacity-70' : ''}`}>
+      {/* Con la fecha o la hora a la izquierda, en el teléfono el ícono cede su sitio al título:
+          el tipo ya lo dice el renglón de arriba */}
       <div
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-2xs"
+        className={`h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-2xs ${
+          dateColumn || inDay ? 'hidden sm:flex' : 'flex'
+        }`}
         style={{ backgroundColor: color }}
         aria-hidden="true"
       >
@@ -89,16 +143,21 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({ event, subje
             )}
           </span>
         )}
-        <p
-          className={`text-xs ${
-            overdue ? 'font-bold text-[#BA1A1A] dark:text-[#FFB4AB]' : 'text-[var(--color-md-on-surface-variant)]'
-          }`}
-        >
-          {when}
-          {event.remind !== 'none' && !event.done && event.type !== 'holiday' && event.date >= todayKey && (
-            <span className="text-[var(--color-md-on-surface-variant)]"> · aviso {AGENDA_LEAD_LABEL[event.remind].toLowerCase()}</span>
-          )}
-        </p>
+        {(when || showReminder) && (
+          <p
+            className={`text-xs ${
+              overdue && !dateColumn && !inDay ? 'font-bold text-[#BA1A1A] dark:text-[#FFB4AB]' : 'text-[var(--color-md-on-surface-variant)]'
+            }`}
+          >
+            {when}
+            {showReminder && (
+              <span className="text-[var(--color-md-on-surface-variant)]">
+                {when ? ' · ' : ''}
+                {when ? 'aviso' : 'Aviso'} {AGENDA_LEAD_LABEL[event.remind].toLowerCase()}
+              </span>
+            )}
+          </p>
+        )}
         {event.place && (
           <p className="flex items-center gap-1 text-xs text-[var(--color-md-on-surface-variant)]">
             <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -148,6 +207,21 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({ event, subje
         />
       </div>
     </Card>
+  );
+
+  if (!dateColumn) return card;
+  return (
+    <div className="grid grid-cols-[42px_minmax(0,1fr)] gap-2 sm:grid-cols-[52px_minmax(0,1fr)] sm:gap-2.5">
+      <div className="flex justify-center">
+        {dateColumn === 'first' ? (
+          <DatePill dateKey={event.date} todayKey={todayKey} overdue={overdue} />
+        ) : (
+          // Mismo día que el evento de arriba: solo el hilo de la línea de tiempo
+          <span aria-hidden="true" className="-mt-2.5 w-0.5 rounded-full bg-[var(--md-card-surface)] opacity-80 sm:-mt-3" />
+        )}
+      </div>
+      {card}
+    </div>
   );
 };
 

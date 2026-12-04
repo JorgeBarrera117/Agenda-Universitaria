@@ -6,7 +6,8 @@ import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
 import { DAY_NAMES } from '../types';
 import type { CampusPulse, NextClassPulse, PulseClass } from '../hooks/useCampusPulse';
 import { formatDuration } from '../utils/duration';
-import { useWallpaperEcho, type WallpaperEcho } from '../../../shared/wallpapers/useWallpaperEcho';
+import { echoSurface, useWallpaperEcho } from '../../../shared/wallpapers/useWallpaperEcho';
+import { WallpaperEchoLayer } from '../../../shared/components/WallpaperEchoLayer';
 
 interface CampusPulseBentoProps {
   pulse: CampusPulse;
@@ -83,26 +84,6 @@ function SubjectTitle({ info }: { info: PulseClass }) {
 }
 
 /**
- * Velo sobre la foto: con 60 % de negro arriba y 72 % abajo, el texto blanco pasa de 4.5:1 aunque
- * la foto sea blanca.
- */
-const PHOTO_SCRIM = 'linear-gradient(rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.72))';
-
-/** Fondo del bloque destacado: el de siempre, o el eco del papel tapiz con el acabado Suave (ADR 021). */
-function highlightSurface(echo: WallpaperEcho | null): { className: string; style?: React.CSSProperties } {
-  if (!echo) {
-    return { className: 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]' };
-  }
-  if (echo.kind === 'photo') {
-    return {
-      className: 'text-white',
-      style: { backgroundImage: `${PHOTO_SCRIM}, url("${echo.image}")`, backgroundSize: 'cover', backgroundPosition: 'center' },
-    };
-  }
-  return { className: 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]' };
-}
-
-/**
  * Resumen de la jornada: una sola tarjeta compacta y plegable. Arriba, en una línea, cómo va el
  * día (libre, hora libre, en curso o completado, con su avance); debajo, destacada, la clase en
  * curso o la próxima con su acción. Antes eran tres bloques apilados que repetían lo mismo.
@@ -158,7 +139,8 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
             text: `Hora libre · ${completedToday} de ${plural(totalToday, 'clase', 'clases')} hoy${virtualNote}`,
           };
 
-  const surface = highlightSurface(echo);
+  // Bloque destacado: el de siempre, o el eco del papel tapiz con el acabado Suave (ADR 021)
+  const surface = echoSurface(echo, 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]');
 
   const collapsedSummary = currentClass
     ? `${currentClass.subject?.name || 'Clase'} · faltan ${formatDuration(currentClass.minutesRemaining)}`
@@ -222,14 +204,7 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
             echo ? 'rounded-[20px] p-4 sm:p-4.5' : 'rounded-xl p-3 sm:rounded-2xl sm:p-3.5'
           } ${surface.className}`}
         >
-          {/* Eco del patrón del papel tapiz, en el color del texto y muy tenue */}
-          {echo?.kind === 'pattern' && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 -z-10 bg-current opacity-[0.14]"
-              style={{ WebkitMaskImage: echo.mask, maskImage: echo.mask, WebkitMaskSize: echo.size, maskSize: echo.size }}
-            />
-          )}
+          <WallpaperEchoLayer echo={echo} />
           {currentClass ? (
             <>
               <div className="min-w-0 space-y-2">
