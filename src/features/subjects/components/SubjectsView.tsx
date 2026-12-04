@@ -464,7 +464,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                 {/* Nivel 1 · Identidad: ícono, nombre (protagonista) y código como dato secundario */}
                 <div className="flex items-start gap-3">
                   <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-2xs shrink-0 ring-1 ring-white/20"
+                    className="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-2xs shrink-0 ring-1 ring-white/20 soft:rounded-full soft:shadow-none soft:ring-0"
                     style={{ backgroundColor: subject.color }}
                     aria-hidden="true"
                   >
@@ -610,7 +610,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                       onClick={() => onNavigateToNotes(subject.id, 'compose')}
                       aria-label={`Tomar apunte de ${subject.name}`}
                       icon={<FilePlus2 className="h-4 w-4 stroke-[2.2]" />}
-                      className={`${ABOVE_STRETCHED_CLASS} ml-auto min-h-10 shrink-0 whitespace-nowrap`}
+                      className={`${ABOVE_STRETCHED_CLASS} ml-auto min-h-10 shrink-0 whitespace-nowrap soft:bg-[var(--color-md-on-surface)]/[0.06] soft:text-[var(--color-md-on-surface)] soft:shadow-none soft:hover:bg-[var(--color-md-on-surface)]/[0.1]`}
                     >
                       Tomar apunte
                     </Button>
@@ -620,7 +620,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                       size="xs"
                       onClick={() => setSelectedSubjectForDocs(subject)}
                       icon={<FolderOpen className="h-4 w-4 stroke-[2.2]" />}
-                      className={`${ABOVE_STRETCHED_CLASS} ml-auto min-h-10 shrink-0 whitespace-nowrap`}
+                      className={`${ABOVE_STRETCHED_CLASS} ml-auto min-h-10 shrink-0 whitespace-nowrap soft:bg-[var(--color-md-on-surface)]/[0.06] soft:text-[var(--color-md-on-surface)] soft:shadow-none soft:hover:bg-[var(--color-md-on-surface)]/[0.1]`}
                     >
                       Archivos
                     </Button>

@@ -476,6 +476,21 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     - El color del área viaja en la variable `--area` (`areaStyle`) en lugar de un fondo en línea:
       así el acabado decide dónde va. Sin Suave los botones siguen con el fondo sólido de su área.
 
+44. **Tarjetas de clase, materia y apunte en papel con lomo** (fase 40, pedido del dueño).
+    - Con Suave, las tarjetas con color propio (`.card-tinted`: clases del Horario, materias,
+      docentes, filas de la Agenda, Estudio) dejan el relleno pastel y son del mismo papel que
+      todas. El color va en un lomo de 4 px a la izquierda, como el separador de un cuaderno, con
+      un lavado muy leve que nace del lomo y se desvanece (10 % en claro, 18 % en oscuro). Así se
+      separan del papel de alrededor (las columnas del Horario) y se reconoce la materia de un
+      vistazo.
+    - Las tarjetas de apunte llevan el mismo lomo sin teñirse (`.card-spine`, con `--card-tint`).
+      Su hoja en miniatura pierde el borde y tiene esquinas más redondas.
+    - Los íconos de materia (`SubjectBadge` y el de la tarjeta de materia) y los avatares de
+      docente son círculos planos, como los de los botones flotantes. El ⋮ queda solo sobre el
+      papel y muestra el velo al pasar el cursor. «Tomar apunte» y «Archivos» son píldoras de velo
+      con el texto en tinta, como los botones secundarios de la cabecera.
+    - Sin Suave nada cambia.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

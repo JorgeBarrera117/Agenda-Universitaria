@@ -338,6 +338,41 @@ body {
   }
 }
 
+/*
+ * Papel y tinta (Suave, ADR 021): las tarjetas con color propio (materia, docente) son del mismo papel
+ * que todas, sin el relleno pastel; el color va en un lomo a la izquierda, como el separador de un
+ * cuaderno, y en el círculo del ícono. Las de los apuntes llevan el lomo sin teñirse (.card-spine).
+ * Va después de las reglas de .card-tinted para ganarles en empate de especificidad.
+ */
+:root[data-card-surface='soft'] .md-card.card-tinted,
+.dark:root[data-card-surface='soft'] .md-card.card-tinted {
+  background-color: var(--md-card-surface);
+}
+
+:root[data-card-surface='soft'] .md-card:is(.card-tinted, .card-spine) {
+  position: relative;
+  overflow: hidden;
+  /* Un leve lavado del color que nace del lomo y se desvanece: separa la tarjeta del papel de
+     alrededor (las columnas del Horario) y deja ver de qué materia es de un vistazo */
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--card-tint) 10%, transparent), transparent 60%);
+}
+
+.dark:root[data-card-surface='soft'] .md-card:is(.card-tinted, .card-spine) {
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--card-tint) 18%, transparent), transparent 60%);
+}
+
+:root[data-card-surface='soft'] .md-card:is(.card-tinted, .card-spine)::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 16px;
+  bottom: 16px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background-color: var(--card-tint);
+  pointer-events: none;
+}
+
 /* Con borde (outlined): plana, del color del fondo y con un contorno marcado */
 :root[data-card-surface='bordered'] {
   --md-card-surface: var(--color-md-surface);

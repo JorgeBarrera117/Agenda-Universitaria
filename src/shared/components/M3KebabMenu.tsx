@@ -224,7 +224,8 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
           className={`relative flex items-center justify-center rounded-full transition-all duration-150 ease-out cursor-pointer active:scale-95 ${triggerSizeClasses} ${
             isOpen
               ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] shadow-2xs'
-              : 'bg-[var(--color-md-on-surface)]/[0.07] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-on-surface)]/[0.12]'
+              : // Con Suave, solo el ⋮ sobre el papel; el velo aparece al pasar el cursor (ADR 021)
+                'bg-[var(--color-md-on-surface)]/[0.07] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-on-surface)]/[0.12] soft:bg-transparent soft:text-[var(--color-md-on-surface-variant)] soft:hover:bg-[var(--color-md-on-surface)]/[0.08] soft:hover:text-[var(--color-md-on-surface)]'
           }`}
         >
           {/* Pseudo-elemento táctil invisible de 44x44px para cumplir WCAG en pantallas móviles */}

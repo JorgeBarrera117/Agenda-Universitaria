@@ -73,7 +73,8 @@ export const ProfessorAvatar: React.FC<ProfessorAvatarProps> = ({
   return (
     <div
       style={{ backgroundColor: color }}
-      className={`${sizeStyles.box} ${effectiveShapeClass} text-white flex items-center justify-center shadow-md ring-2 ring-white/20 shrink-0 select-none overflow-hidden ${className}`}
+      // Con Suave (ADR 021), círculo plano como los íconos de materia
+      className={`${sizeStyles.box} ${effectiveShapeClass} text-white flex items-center justify-center shadow-md ring-2 ring-white/20 shrink-0 select-none overflow-hidden soft:rounded-full soft:shadow-none soft:ring-0 ${className}`}
       title={name}
       aria-label={`Avatar de ${name}`}
     >

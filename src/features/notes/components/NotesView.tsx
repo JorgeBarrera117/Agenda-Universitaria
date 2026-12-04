@@ -976,12 +976,14 @@ export const NotesView: React.FC<NotesViewProps> = ({
               <div
                 key={note.id}
                 onClick={() => handleOpenRead(note)}
-                className={`${CARD_SURFACE_CLASS} ${CARD_INTERACTIVE_CLASS} content-auto p-2.5 sm:p-3.5 flex flex-col justify-between cursor-pointer group`}
+                // Con Suave, el lomo del color de la materia, como las tarjetas de Materias (card-spine, ADR 021)
+                style={{ '--card-tint': category.color } as React.CSSProperties}
+                className={`${CARD_SURFACE_CLASS} ${CARD_INTERACTIVE_CLASS} card-spine content-auto p-2.5 sm:p-3.5 flex flex-col justify-between cursor-pointer group`}
               >
                 {/* Cabecera de la Tarjeta */}
                 <div className="-mr-1 -mt-1 flex items-center justify-between gap-1.5">
                   <div
-                    className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 shadow-2xs text-white"
+                    className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 shadow-2xs text-white soft:rounded-full soft:shadow-none"
                     style={{
                       backgroundColor: category.color,
                     }}
@@ -1036,7 +1038,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
                 {preview.coverImageUrl ? (
                   /* Portada: primera foto del apunte con el extracto superpuesto */
-                  <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 my-2 shadow-2xs group-hover:border-[#00639B]/40 transition-colors">
+                  <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 my-2 shadow-2xs group-hover:border-[#00639B]/40 transition-colors soft:rounded-[16px] soft:border-transparent soft:group-hover:border-transparent">
                     <img
                       src={preview.coverImageUrl}
                       alt=""
@@ -1070,7 +1072,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                   </div>
                 ) : (
                   /* Hoja de papel en miniatura con el extracto en texto plano */
-                  <div className="min-h-[4.5rem] rounded-xl bg-white dark:bg-slate-100 border border-slate-200/80 p-2 overflow-hidden text-slate-800 shadow-2xs my-2 flex flex-col justify-between gap-1.5 select-none relative group-hover:border-[#00639B]/40 transition-colors">
+                  <div className="min-h-[4.5rem] rounded-xl bg-white dark:bg-slate-100 border border-slate-200/80 p-2 overflow-hidden text-slate-800 shadow-2xs my-2 flex flex-col justify-between gap-1.5 select-none relative group-hover:border-[#00639B]/40 transition-colors soft:rounded-[16px] soft:border-transparent soft:shadow-[0_1px_3px_rgb(0_0_0/0.1)] soft:group-hover:border-transparent">
                     <div className="space-y-1 min-h-0">
                       <div className="w-1/2 h-1 rounded-full bg-slate-300 dark:bg-slate-400 mb-1" />
                       <p
@@ -1115,7 +1117,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                       {category.name}
                     </span>
                   </span>
-                  <span className="shrink-0 rounded-full bg-[var(--color-md-surface-container-high)] px-2 py-0.5 text-11px font-bold tabular-nums text-[var(--color-md-on-surface-variant)]">
+                  <span className="shrink-0 rounded-full bg-[var(--color-md-surface-container-high)] px-2 py-0.5 text-11px font-bold tabular-nums text-[var(--color-md-on-surface-variant)] soft:bg-[var(--color-md-on-surface)]/[0.06]">
                     {dateFormatted}
                   </span>
                 </div>

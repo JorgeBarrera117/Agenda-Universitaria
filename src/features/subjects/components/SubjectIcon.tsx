@@ -153,7 +153,8 @@ export const SubjectBadge: React.FC<SubjectBadgeProps> = ({
     <span
       style={{ backgroundColor: color }}
       aria-hidden="true"
-      className={`${sizeStyles.box} ${sizeStyles.shape} ${sizeStyles.depth} text-white flex items-center justify-center shrink-0 select-none overflow-hidden ${className}`}
+      // Con Suave (ADR 021), un círculo plano del color de la materia, como los de los botones flotantes
+      className={`${sizeStyles.box} ${sizeStyles.shape} ${sizeStyles.depth} text-white flex items-center justify-center shrink-0 select-none overflow-hidden soft:rounded-full soft:shadow-none soft:ring-0 ${className}`}
     >
       {renderSubjectGlyph(icon, sizeStyles.icon)}
     </span>
