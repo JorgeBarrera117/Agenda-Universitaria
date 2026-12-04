@@ -267,7 +267,7 @@ export const M3Select = <T extends string | number = string>({
             aria-disabled={option.disabled || undefined}
             onPointerEnter={() => !option.disabled && setActiveIndex(index)}
             onClick={() => !option.disabled && handleSelect(option.value)}
-            className={`my-0.5 flex w-full cursor-pointer select-none items-center justify-between gap-3 rounded-xl px-3.5 text-left transition-colors ${
+            className={`my-0.5 flex w-full cursor-pointer select-none items-center justify-between gap-3 rounded-xl px-3.5 soft:rounded-2xl text-left transition-colors ${
               large ? 'min-h-[52px] py-3' : 'py-2.5'
             } ${
               isSelected
@@ -321,7 +321,7 @@ export const M3Select = <T extends string | number = string>({
               role="listbox"
               aria-labelledby={label ? labelId : undefined}
               style={menuStyle}
-              className={`custom-scrollbar z-[70] overflow-y-auto rounded-[22px] border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.18)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)] ${
+              className={`custom-scrollbar z-[70] overflow-y-auto rounded-[22px] border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.18)] soft:border-transparent dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)] ${
                 isClosing ? 'm3-menu-exit' : 'm3-menu-enter'
               } ${openDirection === 'up' ? 'origin-bottom' : 'origin-top'}`}
             >

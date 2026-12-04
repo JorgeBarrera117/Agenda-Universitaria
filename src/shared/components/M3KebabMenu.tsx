@@ -248,7 +248,7 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
               maxWidth: 'calc(100vw - 20px)',
               zIndex: 9999,
             }}
-            className={`bg-[var(--color-md-card-bg)] border border-[var(--color-md-outline-variant)] rounded-2xl shadow-2xl p-1.5 space-y-0.5 select-none ${isClosing ? 'm3-menu-exit' : 'm3-menu-enter'} ${
+            className={`bg-[var(--color-md-card-bg)] border border-[var(--color-md-outline-variant)] rounded-2xl shadow-2xl p-1.5 space-y-0.5 select-none soft:rounded-[22px] soft:border-transparent ${isClosing ? 'm3-menu-exit' : 'm3-menu-enter'} ${
               openDirection === 'up'
                 ? align === 'right' ? 'origin-bottom-right' : 'origin-bottom-left'
                 : align === 'right' ? 'origin-top-right' : 'origin-top-left'
@@ -269,7 +269,7 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
                     role="menuitem"
                     disabled={item.disabled}
                     onClick={(e) => handleItemClick(e, item)}
-                    className={`w-full flex min-h-12 sm:min-h-10 items-center gap-3 px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors text-left cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed select-none active:scale-[0.98] ${
+                    className={`w-full flex min-h-12 sm:min-h-10 items-center gap-3 px-3.5 py-2 rounded-xl soft:rounded-2xl text-sm font-semibold transition-colors text-left cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed select-none active:scale-[0.98] ${
                       isDestructive
                         ? 'text-[#BA1A1A] dark:text-[#FFB4AB] hover:bg-[#BA1A1A]/10 dark:hover:bg-[#FFB4AB]/10'
                         : isPrimary

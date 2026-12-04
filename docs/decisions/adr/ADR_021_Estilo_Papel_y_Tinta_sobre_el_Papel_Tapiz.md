@@ -190,6 +190,14 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       tiras de días.
     - Con los demás acabados los formularios quedan igual que antes.
 
+18. **Ventanas y menús** (fase 14, solo con el acabado Suave, con la variante `soft:`):
+    - `Modal` (y con él `ConfirmDialog` y todas las ventanas) pierde el contorno y las dos líneas
+      divisorias: la del título y la de los botones. Se separan por aire, como las fichas.
+    - El menú ⋮ (`M3KebabMenu`) y la lista de `M3Select` pierden el contorno; la sombra ya los
+      despega. Sus opciones pasan a esquinas de 16 px, a juego con las tarjetas.
+    - No se añade el «asa» de hoja inferior a las ventanas: daría a entender que se pueden
+      arrastrar para cerrar, y no se puede.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

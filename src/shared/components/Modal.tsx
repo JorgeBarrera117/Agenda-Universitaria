@@ -169,11 +169,12 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, 
         aria-labelledby={titleId}
         tabIndex={-1}
         style={bottomInset > 0 ? { maxHeight: `calc(92dvh - ${bottomInset}px)` } : undefined}
-        className={`flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[28px] border border-b-0 border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] pb-[env(safe-area-inset-bottom,0px)] text-[var(--color-md-on-surface)] shadow-[0_-4px_24px_rgba(0,0,0,0.18)] outline-none sm:max-h-[90dvh] sm:rounded-[28px] sm:border-b sm:pb-0 sm:shadow-[0_8px_24px_4px_rgba(0,0,0,0.18)] ${MAX_WIDTH_CLASS[maxWidth]} ${
+        className={`flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[28px] border border-b-0 border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] pb-[env(safe-area-inset-bottom,0px)] text-[var(--color-md-on-surface)] shadow-[0_-4px_24px_rgba(0,0,0,0.18)] outline-none sm:max-h-[90dvh] sm:rounded-[28px] sm:border-b sm:pb-0 sm:shadow-[0_8px_24px_4px_rgba(0,0,0,0.18)] soft:border-transparent ${MAX_WIDTH_CLASS[maxWidth]} ${
           isClosing ? 'm3-modal-exit' : 'm3-modal-enter'
         }`}
       >
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--color-md-outline-variant)] py-3.5 pl-6 pr-4 sm:py-4">
+        {/* Suave (ADR 021): sin líneas; el título y las acciones se separan por aire, no por divisores */}
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--color-md-outline-variant)] py-3.5 pl-6 pr-4 soft:border-transparent soft:pb-1 sm:py-4 sm:soft:pb-1">
           <h3 id={titleId} className="min-w-0 text-lg font-bold tracking-tight sm:text-xl">
             {title}
           </h3>
@@ -233,7 +234,7 @@ const ACTIONS_LAYOUT: Record<NonNullable<ModalActionsProps['layout']>, string> =
  */
 export const ModalActions: React.FC<ModalActionsProps> = ({ children, layout = 'end', className = '' }) => (
   <div
-    className={`sticky -bottom-5 z-10 -mx-5 -mb-5 mt-4 border-t border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] px-5 py-3 sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:py-4 ${ACTIONS_LAYOUT[layout]} ${ACTION_BUTTONS} ${className}`}
+    className={`sticky -bottom-5 z-10 -mx-5 -mb-5 mt-4 border-t border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] px-5 py-3 sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:py-4 soft:border-transparent ${ACTIONS_LAYOUT[layout]} ${ACTION_BUTTONS} ${className}`}
   >
     {children}
   </div>
