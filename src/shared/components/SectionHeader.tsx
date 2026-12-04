@@ -117,6 +117,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
     const notch = tabs ? <SectionTabPieces {...tabs} /> : (actions.controls ?? notchPiece);
     // Los controles que encajan en el hueco no se repiten abajo
     const actionsBelow = tabs || !actions.controls ? actions : { ...actions, controls: undefined };
+    const hasActions = Boolean(actionsBelow.controls || actionsBelow.secondary || actionsBelow.primary);
     return (
       <header className={`grid ${notch ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-1'} ${NOTCHED_SHADOW}`}>
         {notch && (
@@ -144,7 +145,8 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
             />
           )}
           <h2 className="text-xl font-black tracking-tight text-[var(--color-md-on-surface)] sm:text-2xl">{title}</h2>
-          {badge}
+          {/* En el teléfono el dato del título baja a la fila de las acciones (ver abajo) */}
+          {badge && <span className="hidden sm:contents">{badge}</span>}
           {/* En PC, el saludo de temporada ocupa el hueco libre a la derecha del título */}
           <SeasonalGreetingChip className="ml-auto hidden max-w-[22rem] lg:flex" />
         </div>
@@ -159,7 +161,14 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
           }}
         >
           <p className="min-w-0 text-13px text-[var(--color-md-on-surface-variant)]">{subtitle}</p>
-          <SectionActions {...actionsBelow} secondaryOnPhone ink />
+          {(hasActions || badge) && (
+            // Teléfono: las acciones a la izquierda y el dato del título (el semestre, los pendientes) a la
+            // derecha, en el hueco libre. Desde tableta la fila desaparece (contents) y el dato va junto al título
+            <div className="flex items-center gap-2 sm:contents">
+              <SectionActions {...actionsBelow} secondaryOnPhone ink />
+              {badge && <div className="ml-auto flex shrink-0 items-center sm:hidden">{badge}</div>}
+            </div>
+          )}
         </div>
       </header>
     );

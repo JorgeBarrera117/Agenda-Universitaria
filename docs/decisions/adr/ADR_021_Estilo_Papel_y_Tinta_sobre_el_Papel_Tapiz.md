@@ -568,6 +568,9 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     - Con «Suave», `FabCapsule` no se monta: desaparecen el selector de sección flotante y el Compartir
       flotante de Horario, y no se reserva su espacio bajo el botón de agregar. En PC, al bajar, ya no
       aparece la cápsula: se cambia de sección o se comparte desde la cabecera, subiendo.
+    - En el teléfono, el dato junto al título (el semestre en Horario, los pendientes en Agenda) baja a la
+      fila de las acciones, a la derecha, en el hueco libre junto a «Compartir» (pedido del dueño). Así la
+      parte alta solo lleva el título y la cabecera ocupa menos. Desde tableta vuelve junto al título.
     - Sin «Suave» (Elevada, Cristal, Con borde) todo sigue como antes, con la cápsula flotante.
 
 ## Alternativas descartadas
