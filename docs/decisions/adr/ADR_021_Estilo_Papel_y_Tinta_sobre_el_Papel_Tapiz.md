@@ -209,6 +209,16 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     - La cinta y la barra de estado de PC no cambian: son la parte «Word» del editor (ADR del editor)
       y sus líneas ayudan a leerlas como herramientas.
 
+20. **Sala local** (fase 16, solo con el acabado Suave):
+    - En el vestíbulo, la tarjeta «Cómo te verán en la sala» repite el papel tapiz (`echoSurface`),
+      como la tarjeta del día del Horario, con la etiqueta «Así te verán» sobre el nombre. Es la
+      identidad del estudiante ante sus compañeros, así que lleva el sello de personalización.
+    - Los campos de la sala (`ROOM_INPUT`: dirección, PIN, nombre de la sala, PIN de salas cercanas y adjuntos) son
+      bloques rellenos sin contorno, como los de los formularios.
+    - Las ventanas de compartir y pasar datos ya usan `Modal`, así que tienen el estilo de la
+      decisión 18. El interior de una sala abierta no se pudo probar en el navegador (hace falta
+      la red local de la app instalada).
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

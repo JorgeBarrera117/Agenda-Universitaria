@@ -20,7 +20,7 @@ export const ROOM_ICON_BUTTON =
   'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-on-surface)]/8 active:scale-95 disabled:opacity-40 [&>svg]:h-5 [&>svg]:w-5';
 
 export const ROOM_INPUT =
-  'w-full rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] px-4 py-3 text-sm text-[var(--color-md-on-surface)] placeholder:text-[var(--color-md-on-surface-variant)]/70 outline-none transition-colors focus:border-[var(--color-md-primary)]';
+  'w-full rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] px-4 py-3 text-sm text-[var(--color-md-on-surface)] placeholder:text-[var(--color-md-on-surface-variant)]/70 outline-none transition-colors focus:border-[var(--color-md-primary)] soft:border-transparent soft:bg-[var(--color-md-surface-container)] soft:focus:border-[var(--color-md-primary)]';
 
 export const ROOM_SECTION_TITLE = 'text-xs font-semibold uppercase tracking-wider text-[var(--color-md-primary)]';
 

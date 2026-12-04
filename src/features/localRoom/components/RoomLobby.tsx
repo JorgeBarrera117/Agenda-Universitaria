@@ -20,6 +20,8 @@ import { NearbyRoomsCard } from './NearbyRoomsCard';
 import { LanRoomsCard } from './LanRoomsCard';
 import { SavedCompanionsRow } from './SavedCompanionsRow';
 import { Disclosure } from '../../../shared/components/Disclosure';
+import { echoSurface, useWallpaperEcho } from '../../../shared/wallpapers/useWallpaperEcho';
+import { WallpaperEchoLayer } from '../../../shared/components/WallpaperEchoLayer';
 
 const QrScanner = lazy(() => import('../../transfer/components/QrScanner').then((m) => ({ default: m.QrScanner })));
 const TransferLauncher = lazy(() => import('../../transfer/components/TransferLauncher').then((m) => ({ default: m.TransferLauncher })));
@@ -220,17 +222,30 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
     .join(' · ');
   // Con cámara, el QR es la forma principal y la dirección y el PIN quedan plegados
   const manualVisible = !canScan || manualOpen;
+  // Suave (ADR 021): la tarjeta de identidad repite el papel tapiz, como la tarjeta del día del Horario
+  const echo = useWallpaperEcho();
+  const identitySurface = echoSurface(echo, `${CARD_SURFACE_CLASS} p-3`);
 
   return (
     <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-3 px-4 pb-6 pt-3 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-5 lg:gap-y-3 lg:pt-5">
       {/* grid-cols-1 (minmax(0,1fr)): la columna no crece con el contenido y nada se sale por la derecha */}
       {/* Columna de identidad (PC: izquierda) */}
       <div className="space-y-3">
-        <section className={`${CARD_SURFACE_CLASS} flex items-center gap-3 p-3`} aria-label="Cómo te verán en la sala">
+        <section
+          style={identitySurface.style}
+          className={`flex items-center gap-3 ${
+            echo ? 'relative isolate overflow-hidden rounded-[24px] p-4 shadow-[var(--md-elevation-soft)] sm:p-4.5' : ''
+          } ${identitySurface.className}`}
+          aria-label="Cómo te verán en la sala"
+        >
+          <WallpaperEchoLayer echo={echo} />
           <RoomAvatar name={displayName} color={profile.color} photo={photo} size="lg" />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-base font-bold text-[var(--color-md-on-surface)]">{displayName}</span>
-            <span className="block text-xs leading-snug text-[var(--color-md-on-surface-variant)]">
+            {echo && <span className="block text-11px font-bold uppercase tracking-wide opacity-80">Así te verán</span>}
+            <span className={`block truncate font-bold ${echo ? 'text-lg leading-tight' : 'text-base text-[var(--color-md-on-surface)]'}`}>
+              {displayName}
+            </span>
+            <span className={`block text-xs leading-snug ${echo ? 'opacity-85' : 'text-[var(--color-md-on-surface-variant)]'}`}>
               {hasProfileName ? (photo ? 'Tu nombre y foto de Mi perfil' : 'Tu nombre de Mi perfil') : 'Ponle tu nombre en Mi perfil'}
             </span>
           </span>
