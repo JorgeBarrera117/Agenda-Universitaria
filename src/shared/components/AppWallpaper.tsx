@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useAppSettings } from '../../features/settings/hooks/useAppSettings';
 import type { WallpaperStyle } from '../../features/settings/types';
 import {
@@ -10,6 +10,7 @@ import {
   patternScaleFactor,
 } from '../wallpapers/wallpaperPatterns';
 import { useSeason } from '../seasons/useSeason';
+import { useCustomWallpaperImage } from '../wallpapers/useWallpaperEcho';
 
 export const CUSTOM_WALLPAPER_STORAGE_KEY = 'agenda_custom_wallpaper_v1';
 
@@ -90,25 +91,7 @@ interface AppWallpaperProps {
 
 export const AppWallpaper: React.FC<AppWallpaperProps> = ({ secondary = false }) => {
   const { settings } = useAppSettings();
-  const [customImage, setCustomImage] = useState<string | null>(() => getCustomWallpaperDataUrl());
-
-  useEffect(() => {
-    const handleCustomImageUpdate = (e: Event) => {
-      const custom = e as CustomEvent<string | null>;
-      if (custom.detail !== undefined) {
-        setCustomImage(custom.detail);
-      } else {
-        setCustomImage(getCustomWallpaperDataUrl());
-      }
-    };
-
-    window.addEventListener('agenda_wallpaper_image_updated', handleCustomImageUpdate);
-    window.addEventListener('storage', handleCustomImageUpdate);
-    return () => {
-      window.removeEventListener('agenda_wallpaper_image_updated', handleCustomImageUpdate);
-      window.removeEventListener('storage', handleCustomImageUpdate);
-    };
-  }, []);
+  const customImage = useCustomWallpaperImage();
 
   const style: WallpaperStyle = settings.wallpaperStyle || 'campus';
   const opacity = Math.max(0, Math.min(100, settings.wallpaperOpacity ?? 18)) / 100;

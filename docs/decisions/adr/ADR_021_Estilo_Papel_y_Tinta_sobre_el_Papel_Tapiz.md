@@ -67,6 +67,18 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
    - Como solo hay una paleta propia, si ya existe se pide confirmación antes de reemplazarla.
    - Es una acción explícita, no automática: subir otra foto no cambia los colores sin que el estudiante lo pida.
 
+7. **Eco del papel tapiz en la tarjeta del día** (fase 3, solo con el acabado Suave). El bloque destacado del
+   resumen de la jornada («En curso ahora» o «Próxima clase») repite el papel tapiz, como la tarjeta con
+   paisaje de la referencia:
+   - **Con foto propia:** la foto llena el bloque con un velo negro del 60 % al 72 %, y el texto blanco pasa de
+     4.5:1 aunque la foto sea clara.
+   - **Con patrón** (o el de temporada): fondo del color principal con el dibujo encima, en el color del texto
+     al 14 %.
+
+   La barra de avance usa el color del texto y «Tomar apunte» pasa a la variante tonal, para que no desaparezcan
+   sobre el color principal. `useWallpaperEcho` decide qué repetir. La lectura de la foto propia
+   (`useCustomWallpaperImage`) se sacó de `AppWallpaper` a ese mismo archivo, para no duplicarla.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
@@ -77,5 +89,4 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
 - `CardSurfaceStyle` y la validación de la copia de seguridad aceptan `'soft'`; una copia con `'soft'` restaurada
   en una versión anterior se rechaza campo por campo, como cualquier valor desconocido.
 - Pendiente (fases siguientes):
-  - tarjeta de inicio con el papel tapiz más intenso como «eco»;
   - aplicar la tira con fecha y los chips de estado en la Agenda.
