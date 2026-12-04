@@ -41,11 +41,12 @@ import {
   saveCustomWallpaperDataUrl,
 } from '../../../shared/components/AppWallpaper';
 import { getPatternMask, isPatternWallpaper, patternMaskSize } from '../../../shared/wallpapers/wallpaperPatterns';
+import { settingsChipClass } from '../../../shared/styles/surfaces';
 import { WallpaperPicker } from './WallpaperPicker';
 import { APP_INFO } from '../../../shared/constants/appInfo';
 import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
 import { useExitTransition, MOTION_EXIT_MS } from '../../../shared/hooks/useExitTransition';
-import { SettingsCard, SettingsGroup, SettingsRow, M3Switch } from './SettingsPrimitives';
+import { SettingsCard, SettingsGroup, SettingsPaperBlock, SettingsRow, SettingsStack, M3Switch } from './SettingsPrimitives';
 import { PermissionsList } from './PermissionsList';
 import { useAppPermissions } from '../hooks/useAppPermissions';
 import { ScheduleSettings } from './ScheduleSettings';
@@ -565,27 +566,21 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
             {/* ---------------- SUB-VISTA 1: APARIENCIA ---------------- */}
             {activeSubView === 'appearance' && (
-              <div className="space-y-4">
-                {/* 1. Color: modo de luminosidad y paleta */}
-                <SettingsGroup title="Color">
-                  <div className="p-3.5 sm:p-5">
-                    <ThemeColorSection
-                      settings={settings}
-                      onThemeChange={handleThemeChange}
-                      onPaletteChange={handleColorPaletteChange}
-                      onCustomPaletteApply={handleCustomPaletteApply}
-                    />
-                  </div>
-                </SettingsGroup>
+              <SettingsStack>
+                {/* 1. Color: modo de luminosidad, paleta y "Crea tu paleta", cada uno en su bloque (ADR 021) */}
+                <ThemeColorSection
+                  settings={settings}
+                  onThemeChange={handleThemeChange}
+                  onPaletteChange={handleColorPaletteChange}
+                  onCustomPaletteApply={handleCustomPaletteApply}
+                />
 
-                {/* 2. Fondo: papel tapiz adaptativo */}
-                <SettingsGroup title="Fondo">
-                <div className="p-3.5 sm:p-5 space-y-3">
-                  <div className="flex items-center justify-between flex-wrap gap-2">
-                    <div className="flex items-center gap-2">
-                      <Sparkles className="w-3.5 h-3.5 text-[var(--color-md-primary)]" aria-hidden="true" />
-                      <span className="text-sm font-bold text-[var(--color-md-on-surface)]">Papel tapiz</span>
-                    </div>
+                {/* 2. Fondo: papel tapiz adaptativo, el sello de tu agenda */}
+                <SettingsPaperBlock
+                  icon={<Sparkles />}
+                  title="Papel tapiz"
+                  subtitle="El dibujo o la foto que va detrás de toda tu agenda."
+                  aside={
                     <button
                       type="button"
                       onClick={() => {
@@ -604,7 +599,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Restablecer</span>
                     </button>
-                  </div>
+                  }
+                >
 
                   {/* Input oculto para subir foto */}
                   <input
@@ -624,7 +620,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   />
 
                   {/* Decoración de temporada: Navidad (1–30 dic) y Año Nuevo (31 dic–31 ene), ver shared/seasons */}
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] px-3 py-2.5">
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] px-3 py-2.5 soft:rounded-[20px] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
                     <span className="flex min-w-0 items-center gap-2.5">
                       <Snowflake className="h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
                       <span className="min-w-0">
@@ -643,7 +639,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
                   {/* Acciones de Fotografía Personalizada */}
                   {(settings.wallpaperStyle === 'custom' || customWallpaperPreview) && (
-                    <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--color-md-surface-container)] border border-[var(--color-md-outline-variant)] flex-wrap">
+                    <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--color-md-surface-container)] border border-[var(--color-md-outline-variant)] flex-wrap soft:rounded-[20px] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
                       <div className="flex items-center gap-2 min-w-0">
                         <ImageIcon className="w-3.5 h-3.5 text-[var(--color-md-primary)] shrink-0" />
                         <span className="text-xs font-bold text-[var(--color-md-on-surface)] truncate">
@@ -690,7 +686,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
                   {/* Controles de Opacidad, Tamaño y Desenfoque */}
                   {(settings.wallpaperStyle || 'campus') !== 'none' && (
-                    <div className="rounded-xl sm:rounded-2xl bg-[var(--color-md-surface-container)] border border-[var(--color-md-outline-variant)]">
+                    <div className="rounded-xl sm:rounded-2xl bg-[var(--color-md-surface-container)] border border-[var(--color-md-outline-variant)] soft:rounded-[20px] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
                     <button
                       type="button"
                       onClick={() => setWallpaperTuneOpen((open) => !open)}
@@ -760,11 +756,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                                 type="button"
                                 aria-pressed={selected}
                                 onClick={() => updateSettings({ ...settings, wallpaperOpacity: preset.value })}
-                                className={`inline-flex min-h-10 items-center gap-1 rounded-lg border px-3 text-xs font-semibold transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] ${
-                                  selected
-                                    ? 'border-transparent bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)]'
-                                    : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-on-surface)]/[0.06]'
-                                }`}
+                                className={settingsChipClass(selected)}
                               >
                                 {selected && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
                                 {preset.label} · {preset.value}%
@@ -920,24 +912,19 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     )}
                     </div>
                   )}
-                </div>
-                </SettingsGroup>
+                </SettingsPaperBlock>
 
                 {/* 3. Tarjetas y rendimiento */}
-                <SettingsGroup title="Tarjetas y rendimiento">
-                  <div className="p-3.5 sm:p-5">
-                    <CardStyleSection
-                      settings={settings}
-                      onCardSurfaceChange={handleCardSurfaceChange}
-                      onPerformanceModeChange={handlePerformanceModeChange}
-                    />
-                  </div>
-                </SettingsGroup>
+                <CardStyleSection
+                  settings={settings}
+                  onCardSurfaceChange={handleCardSurfaceChange}
+                  onPerformanceModeChange={handlePerformanceModeChange}
+                />
 
                 <p className="px-1 text-11px text-[var(--color-md-on-surface-variant)] leading-snug">
                   Los cambios se aplican al instante.
                 </p>
-              </div>
+              </SettingsStack>
             )}
 
             {/* ---------------- SUB-VISTA 2: SEMESTRE Y HORARIO ---------------- */}

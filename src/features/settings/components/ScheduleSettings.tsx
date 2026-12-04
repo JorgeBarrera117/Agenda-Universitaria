@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Calendar, CalendarRange, GraduationCap, Layers, MonitorSmartphone, Edit2, Save } from 'lucide-react';
 import { SegmentedControl, formInputClass, type SegmentedOption } from '../../../shared/components/form';
-import { SettingsBlock, SettingsCard } from './SettingsPrimitives';
+import { SettingsFieldLabel, SettingsPaperBlock, SettingsStack } from './SettingsPrimitives';
 import type { AppSettings } from '../types';
 import { NewSemesterWizardModal } from './NewSemesterWizardModal';
 
@@ -40,11 +40,12 @@ export const ScheduleSettings: React.FC<ScheduleSettingsProps> = ({
   const hasChanges = semesterInput.trim() !== '' && semesterInput.trim() !== settings.semesterName;
 
   return (
-    <SettingsCard>
-      <SettingsBlock
+    <SettingsStack>
+      {/* 1. El nombre del periodo: un solo campo con su botón, en su propia tarjeta */}
+      <SettingsPaperBlock
+        icon={<CalendarRange />}
         title="Periodo lectivo actual"
-        description="Aparece en tu credencial y en la cabecera del horario."
-        icon={<CalendarRange className="h-4 w-4" aria-hidden="true" />}
+        subtitle="Aparece en tu credencial y en la cabecera del horario."
       >
         <form
           className="flex gap-2"
@@ -80,42 +81,55 @@ export const ScheduleSettings: React.FC<ScheduleSettingsProps> = ({
             Guardar
           </button>
         </form>
-      </SettingsBlock>
+      </SettingsPaperBlock>
 
-      <SettingsBlock title="Vista predeterminada" description="Cómo se abre el horario. Automática: Día en el celular y Semana en la PC.">
-        <SegmentedControl
-          value={settings.defaultScheduleView}
-          onChange={onViewModeChange}
-          options={VIEW_OPTIONS}
-          tone="tonal"
-          ariaLabel="Vista predeterminada del horario"
-        />
-      </SettingsBlock>
+      {/* 2. Cómo se ve el horario: la vista y los días van juntos, son la misma decisión */}
+      <SettingsPaperBlock icon={<Layers />} title="Cómo se abre el horario" subtitle="Lo que ves al entrar en Horario.">
+        <div className="space-y-2">
+          <SettingsFieldLabel
+            id="settings-view-label"
+            label="Vista predeterminada"
+            help="Automática: Día en el celular y Semana en la PC."
+          />
+          <SegmentedControl
+            value={settings.defaultScheduleView}
+            onChange={onViewModeChange}
+            options={VIEW_OPTIONS}
+            tone="tonal"
+            ariaLabel="Vista predeterminada del horario"
+          />
+        </div>
+        <div className="space-y-2">
+          <SettingsFieldLabel
+            id="settings-days-label"
+            label="Días visibles"
+            help="Los días con clases se muestran siempre, aunque queden fuera del rango."
+          />
+          <SegmentedControl
+            value={settings.visibleDays}
+            onChange={onVisibleDaysChange}
+            options={DAY_RANGE_OPTIONS}
+            tone="tonal"
+            ariaLabel="Días visibles en el horario"
+          />
+        </div>
+      </SettingsPaperBlock>
 
-      <SettingsBlock title="Días visibles" description="Los días con clases se muestran siempre, aunque queden fuera del rango.">
-        <SegmentedControl
-          value={settings.visibleDays}
-          onChange={onVisibleDaysChange}
-          options={DAY_RANGE_OPTIONS}
-          tone="tonal"
-          ariaLabel="Días visibles en el horario"
-        />
-      </SettingsBlock>
-      {/* Cierre del semestre: abre el asistente (respaldo → nuevo nombre → opciones) */}
-      <SettingsBlock
+      {/* 3. Cierre del semestre: abre el asistente (respaldo → nuevo nombre → opciones) */}
+      <SettingsPaperBlock
+        icon={<GraduationCap />}
         title="Cerrar el semestre"
-        description="¿Terminaste el semestre? Archiva las materias cursadas, conserva todos tus apuntes y prepara tu horario para el nuevo período."
-        icon={<GraduationCap className="h-4 w-4" aria-hidden="true" />}
+        subtitle="¿Terminaste el semestre? Archiva las materias cursadas, conserva todos tus apuntes y prepara tu horario para el nuevo período."
       >
         <button
           type="button"
           onClick={() => setIsWizardOpen(true)}
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-bold text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary)]/[0.08] active:scale-[0.98]"
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-bold text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary)]/[0.08] active:scale-[0.98] sm:w-auto"
         >
           <GraduationCap className="h-4 w-4" aria-hidden="true" />
           Finalizar semestre actual
         </button>
-      </SettingsBlock>
+      </SettingsPaperBlock>
 
       {/* Se monta solo al abrirse: cada vez empieza desde el paso 1 */}
       {isWizardOpen && (
@@ -128,6 +142,6 @@ export const ScheduleSettings: React.FC<ScheduleSettingsProps> = ({
           }}
         />
       )}
-    </SettingsCard>
+    </SettingsStack>
   );
 };

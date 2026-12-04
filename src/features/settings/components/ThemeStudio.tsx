@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Check, Layers, Monitor, Moon, Palette, Plus, Sun, X, Zap } from 'lucide-react';
+import { Check, Layers, Monitor, Moon, Palette, Plus, SunMoon, Sun, Wand2, X, Zap } from 'lucide-react';
 import { SegmentedControl, type SegmentedOption } from '../../../shared/components/form';
 import {
   MATERIAL_COLOR_PALETTES,
@@ -7,7 +7,7 @@ import {
   paletteDisplayName,
   type ThemeTokenSet,
 } from '../../../shared/utils/theme';
-import { M3Switch } from './SettingsPrimitives';
+import { M3Switch, SettingsPaperBlock } from './SettingsPrimitives';
 import { CustomPaletteCreator } from './CustomPaletteCreator';
 import { CardSurfacePicker } from './CardSurfacePicker';
 import { isPerformanceModeAuto, isPerformanceModeOn } from '../../../shared/utils/deviceProfile';
@@ -31,18 +31,6 @@ const PRESET_KEYS = Object.keys(MATERIAL_COLOR_PALETTES) as PresetPalette[];
 /** Columnas de la cuadrícula de círculos (deben coincidir con grid-cols-6 / sm:grid-cols-8). */
 const paletteColumns = () => (window.matchMedia('(min-width: 640px)').matches ? 8 : 6);
 
-export function SectionHeader({ icon, title, aside }: { icon: React.ReactNode; title: string; aside?: React.ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-2">
-      <h3 className="flex items-center gap-2 text-xs font-bold text-[var(--color-md-on-surface)]">
-        <span className="text-[var(--color-md-primary)]">{icon}</span>
-        {title}
-      </h3>
-      {aside}
-    </div>
-  );
-}
-
 interface ThemeColorSectionProps {
   settings: AppSettings;
   onThemeChange: (theme: ThemeMode) => void;
@@ -52,8 +40,9 @@ interface ThemeColorSectionProps {
 }
 
 /**
- * Bloque "Color": modo de luminosidad y paletas en círculos compactos (el nombre de la elegida va
- * en la etiqueta del encabezado). El círculo «+» abre "Crea tu paleta" debajo de la cuadrícula.
+ * Color, en bloques de papel separados (ADR 021): modo de luminosidad y paletas en círculos compactos
+ * (el nombre de la elegida va en la etiqueta del título). El círculo «+» abre "Crea tu paleta" en su
+ * propio bloque, debajo.
  */
 export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
   settings,
@@ -93,24 +82,22 @@ export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
   };
 
   return (
-    <div className="space-y-4">
-      <section className="space-y-2" aria-label="Modo de luminosidad">
-        <SectionHeader icon={<Sun className="h-3.5 w-3.5" aria-hidden="true" />} title="Modo de luminosidad" />
+    <>
+      <SettingsPaperBlock icon={<SunMoon />} title="Modo de luminosidad" subtitle="Auto sigue al modo claro u oscuro del dispositivo.">
         <SegmentedControl tone="tonal" value={settings.theme} onChange={onThemeChange} options={THEME_OPTIONS} ariaLabel="Modo de luminosidad" />
-      </section>
+      </SettingsPaperBlock>
 
-      <section className="space-y-2.5 border-t border-[var(--color-md-outline-variant)] soft:border-transparent pt-3" aria-label="Paleta de color">
-        <SectionHeader
-          icon={<Palette className="h-3.5 w-3.5" aria-hidden="true" />}
-          title="Paleta"
-          aside={
-            <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-[var(--color-md-primary-container)] px-2.5 py-1 text-11px font-bold text-[var(--color-md-on-primary-container)]">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--color-md-primary)]" aria-hidden="true" />
-              <span className="truncate">{paletteDisplayName(currentPalette)}</span>
-            </span>
-          }
-        />
-
+      <SettingsPaperBlock
+        icon={<Palette />}
+        title="Paleta"
+        subtitle="Los colores de toda la app. Con «+» creas la tuya."
+        aside={
+          <span className="inline-flex min-w-0 max-w-[9rem] items-center gap-1.5 rounded-full bg-[var(--color-md-primary-container)] px-2.5 py-1 text-11px font-bold text-[var(--color-md-on-primary-container)] sm:max-w-none">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--color-md-primary)]" aria-hidden="true" />
+            <span className="truncate">{paletteDisplayName(currentPalette)}</span>
+          </span>
+        }
+      >
         <div className="grid grid-cols-6 gap-x-2 gap-y-2.5 sm:grid-cols-8">
           <div role="radiogroup" aria-label="Paletas de color del tema" className="contents">
             {paletteKeys.map((key, index) => {
@@ -136,8 +123,8 @@ export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
                   onKeyDown={(e) => handlePaletteKeyDown(e, index)}
                   className={`mx-auto flex aspect-square w-full max-w-11 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95 ${
                     isSelected
-                      ? 'ring-2 ring-[var(--color-md-primary)] ring-offset-2 ring-offset-[var(--color-md-card-bg)]'
-                      : 'ring-1 ring-[var(--color-md-outline-variant)]'
+                      ? 'ring-2 ring-[var(--color-md-primary)] ring-offset-2 ring-offset-[var(--md-card-surface)]'
+                      : 'ring-1 ring-[var(--color-md-outline-variant)] hover:scale-105'
                   }`}
                   style={{ backgroundColor: tokens.primaryContainer }}
                 >
@@ -172,42 +159,53 @@ export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
           </button>
         </div>
 
-        {activeSubtitle && !creatorOpen && (
+        {activeSubtitle && (
           <p className="text-11px text-[var(--color-md-on-surface-variant)]" aria-live="polite">
             {activeSubtitle}
           </p>
         )}
+      </SettingsPaperBlock>
 
-        {creatorOpen && (
-          <div
-            id="custom-palette-creator"
-            className="m3-tab-enter-right space-y-2 rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] p-3"
-          >
-            <p className="text-xs font-bold text-[var(--color-md-on-surface)]">{customPalette ? 'Editar tu paleta' : 'Crea tu paleta'}</p>
-            <p className="text-11px text-[var(--color-md-on-surface-variant)]">
-              Toca cada color para cambiarlo; la vista previa se actualiza al momento.
-            </p>
-            <CustomPaletteCreator
-              initialRecipe={
-                // La receta guardada; las paletas de 1.7.10.54 (solo color) o una nueva parten del estilo equilibrado
-                (customPalette?.recipe && /^#[0-9a-f]{6}$/i.test(customPalette.recipe.seed) ? customPalette.recipe : null) ?? {
-                  seed: creatorSeed,
-                  style: 'balanced',
-                  accent: null,
-                  backgroundTint: 'neutral',
-                  backgroundSource: 'primary',
-                  backgroundColor: null,
-                  exactColors: true,
-                  textColor: null,
-                }
+      {/* "Crea tu paleta": su propio bloque, para que la vista previa y los colores tengan aire */}
+      {creatorOpen && (
+        <SettingsPaperBlock
+          id="custom-palette-creator"
+          className="m3-tab-enter-right"
+          icon={<Wand2 />}
+          title={customPalette ? 'Editar tu paleta' : 'Crea tu paleta'}
+          subtitle="Toca cada color para cambiarlo; la vista previa se actualiza al momento."
+          aside={
+            <button
+              type="button"
+              onClick={() => setCreatorOpen(false)}
+              aria-label="Cerrar el creador de paletas"
+              title="Cerrar"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-on-surface)]/[0.08]"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          }
+        >
+          <CustomPaletteCreator
+            initialRecipe={
+              // La receta guardada; las paletas de 1.7.10.54 (solo color) o una nueva parten del estilo equilibrado
+              (customPalette?.recipe && /^#[0-9a-f]{6}$/i.test(customPalette.recipe.seed) ? customPalette.recipe : null) ?? {
+                seed: creatorSeed,
+                style: 'balanced',
+                accent: null,
+                backgroundTint: 'neutral',
+                backgroundSource: 'primary',
+                backgroundColor: null,
+                exactColors: true,
+                textColor: null,
               }
-              isActive={currentPalette === 'custom'}
-              onApply={onCustomPaletteApply}
-            />
-          </div>
-        )}
-      </section>
-    </div>
+            }
+            isActive={currentPalette === 'custom'}
+            onApply={onCustomPaletteApply}
+          />
+        </SettingsPaperBlock>
+      )}
+    </>
   );
 };
 
@@ -217,45 +215,32 @@ interface CardStyleSectionProps {
   onPerformanceModeChange: (enabled: boolean) => void;
 }
 
-/** Bloque "Tarjetas y rendimiento": acabado de tarjetas y Modo Ultra Fluidez. */
-export const CardStyleSection: React.FC<CardStyleSectionProps> = ({ settings, onCardSurfaceChange, onPerformanceModeChange }) => {
-  return (
-    <div className="space-y-4">
-      <section className="space-y-2" aria-label="Acabado de tarjetas">
-        <SectionHeader icon={<Layers className="h-3.5 w-3.5" aria-hidden="true" />} title="Acabado de tarjetas" />
-        <CardSurfacePicker
-          value={settings.cardSurfaceStyle}
-          onChange={onCardSurfaceChange}
-          wallpaperStyle={settings.wallpaperStyle || 'campus'}
-        />
-        {isPerformanceModeOn(settings) && settings.cardSurfaceStyle === 'glass' && (
-          <p className="text-xs text-[var(--color-md-on-surface-variant)]">
-            Con el Modo Ultra Fluidez activo, el cristal se muestra sin transparencia para ahorrar batería.
-          </p>
-        )}
-      </section>
+/** "Tarjetas y rendimiento": acabado de tarjetas y Modo Ultra Fluidez, cada uno en su bloque. */
+export const CardStyleSection: React.FC<CardStyleSectionProps> = ({ settings, onCardSurfaceChange, onPerformanceModeChange }) => (
+  <>
+    <SettingsPaperBlock icon={<Layers />} title="Acabado de tarjetas" subtitle="Cómo se ven las tarjetas sobre tu papel tapiz.">
+      <CardSurfacePicker value={settings.cardSurfaceStyle} onChange={onCardSurfaceChange} wallpaperStyle={settings.wallpaperStyle || 'campus'} />
+      {isPerformanceModeOn(settings) && settings.cardSurfaceStyle === 'glass' && (
+        <p className="text-xs text-[var(--color-md-on-surface-variant)]">
+          Con el Modo Ultra Fluidez activo, el cristal se muestra sin transparencia para ahorrar batería.
+        </p>
+      )}
+    </SettingsPaperBlock>
 
-      <section
-        className="flex items-center justify-between gap-3 border-t border-[var(--color-md-outline-variant)] soft:border-transparent pt-3"
-        aria-label="Rendimiento"
-      >
-        <div className="min-w-0">
-          <SectionHeader icon={<Zap className="h-3.5 w-3.5" aria-hidden="true" />} title="Modo Ultra Fluidez (Bajo consumo)" />
-          <p className="mt-0.5 text-11px text-[var(--color-md-on-surface-variant)]">
-            Desactiva desenfoques pesados y sombras para máxima velocidad y ahorro de batería.
-          </p>
+    <SettingsPaperBlock
+      icon={<Zap />}
+      title="Modo Ultra Fluidez (Bajo consumo)"
+      subtitle={
+        <>
+          Desactiva desenfoques pesados y sombras para máxima velocidad y ahorro de batería.
           {isPerformanceModeAuto(settings) && (
-            <p className="mt-1 text-11px font-semibold text-[var(--color-md-primary)]">
+            <span className="mt-1 block font-semibold text-[var(--color-md-primary)]">
               Activado automáticamente: este equipo tiene poca memoria. Puedes apagarlo si quieres.
-            </p>
+            </span>
           )}
-        </div>
-        <M3Switch
-          checked={isPerformanceModeOn(settings)}
-          onChange={onPerformanceModeChange}
-          label="Modo Ultra Fluidez (Bajo consumo)"
-        />
-      </section>
-    </div>
-  );
-};
+        </>
+      }
+      aside={<M3Switch checked={isPerformanceModeOn(settings)} onChange={onPerformanceModeChange} label="Modo Ultra Fluidez (Bajo consumo)" />}
+    />
+  </>
+);

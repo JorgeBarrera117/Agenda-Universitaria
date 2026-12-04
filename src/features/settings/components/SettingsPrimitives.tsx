@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { Check, ChevronRight } from 'lucide-react';
-import { filterChipClass } from '../../../shared/styles/surfaces';
+import { settingsChipClass } from '../../../shared/styles/surfaces';
 
 /** Superficie de una subvista de Ajustes: respeta el acabado de tarjetas (solid/glass/bordered). */
 export const SettingsCard: React.FC<{ className?: string; children: React.ReactNode }> = ({ className = '', children }) => (
@@ -8,6 +8,73 @@ export const SettingsCard: React.FC<{ className?: string; children: React.ReactN
     className={`md-card space-y-4 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-4 text-[var(--color-md-on-surface)] shadow-2xs sm:rounded-3xl sm:p-5 soft:rounded-[24px] ${className}`}
   >
     {children}
+  </div>
+);
+
+interface SettingsPaperBlockProps {
+  icon: React.ReactNode;
+  title: string;
+  subtitle?: React.ReactNode;
+  /** A la derecha del título: un interruptor, una etiqueta con el valor o una acción breve. */
+  aside?: React.ReactNode;
+  id?: string;
+  className?: string;
+  children?: React.ReactNode;
+}
+
+/**
+ * Bloque de papel de una subvista de Ajustes (ADR 021): cada tema en su propia tarjeta, con un
+ * título de ícono redondo, como en «Mi perfil». Respeta el acabado de tarjetas elegido.
+ */
+export const SettingsPaperBlock: React.FC<SettingsPaperBlockProps> = ({ icon, title, subtitle, aside, id, className = '', children }) => {
+  const titleId = useId();
+  return (
+    <section
+      id={id}
+      aria-labelledby={titleId}
+      className={`md-card space-y-4 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-4 text-[var(--color-md-on-surface)] shadow-2xs sm:p-5 soft:rounded-[28px] ${className}`}
+    >
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] [&>svg]:h-4 [&>svg]:w-4"
+        >
+          {icon}
+        </span>
+        <div className="min-w-0 flex-1 pt-0.5">
+          <h3 id={titleId} className="text-sm font-black text-[var(--color-md-on-surface)]">
+            {title}
+          </h3>
+          {subtitle && <p className="mt-0.5 text-xs leading-snug text-[var(--color-md-on-surface-variant)]">{subtitle}</p>}
+        </div>
+        {aside && <div className="flex shrink-0 items-center self-center">{aside}</div>}
+      </div>
+      {children}
+    </section>
+  );
+};
+
+/** Pila de bloques de papel: con Suave, más aire entre tarjetas. */
+export const SettingsStack: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="space-y-3 soft:space-y-4">{children}</div>
+);
+
+/** Zona dentro de un bloque (estado del permiso, una fila con interruptor): un velo, sin borde con Suave. */
+export const SettingsVeil: React.FC<{ className?: string; children: React.ReactNode }> = ({ className = '', children }) => (
+  <div
+    className={`rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] p-3 soft:rounded-[20px] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05] ${className}`}
+  >
+    {children}
+  </div>
+);
+
+/** Etiqueta de un grupo de opciones dentro de un bloque, con una ayuda opcional debajo. */
+export const SettingsFieldLabel: React.FC<{ id?: string; label: string; help?: string }> = ({ id, label, help }) => (
+  <div>
+    <p id={id} className="text-xs font-bold text-[var(--color-md-on-surface)]">
+      {label}
+    </p>
+    {help && <p className="text-11px leading-snug text-[var(--color-md-on-surface-variant)]">{help}</p>}
   </div>
 );
 
@@ -145,7 +212,7 @@ export const ToggleChip: React.FC<ToggleChipProps> = ({ selected, onToggle, icon
     aria-pressed={selected}
     disabled={disabled}
     onClick={onToggle}
-    className={`${filterChipClass(selected)} disabled:pointer-events-none disabled:opacity-40 [&_svg]:h-4 [&_svg]:w-4`}
+    className={`${settingsChipClass(selected)} disabled:pointer-events-none disabled:opacity-40 [&_svg]:h-4 [&_svg]:w-4`}
   >
     {selected ? <Check className="h-4 w-4 shrink-0" aria-hidden="true" /> : <span aria-hidden="true">{icon}</span>}
     {label}

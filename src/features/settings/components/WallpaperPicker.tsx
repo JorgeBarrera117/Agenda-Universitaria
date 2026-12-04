@@ -67,10 +67,11 @@ export const WallpaperPicker: React.FC<WallpaperPickerProps> = ({ value, onChang
               role="tab"
               aria-selected={selected}
               onClick={() => setCategory(cat.id)}
-              className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] ${
+              // Con Suave (ADR 021): píldoras como el resto de Ajustes; la elegida en tinta, las demás sobre un velo
+              className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] soft:rounded-full soft:px-3.5 soft:font-bold ${
                 selected
-                  ? 'border-transparent bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)]'
-                  : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-on-surface)]/[0.06]'
+                  ? 'border-transparent bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)]'
+                  : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-on-surface)]/[0.06] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05] soft:hover:bg-[var(--color-md-on-surface)]/[0.09]'
               }`}
             >
               {selected && <Check className="h-4 w-4" aria-hidden="true" />}

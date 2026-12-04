@@ -32,6 +32,14 @@ export function filterChipClass(selected: boolean, colored = false): string {
   }`;
 }
 
+/**
+ * Chip de opción de Ajustes: la píldora de filtro y, con Suave, la elegida en tinta (relleno del color
+ * principal), como las frases rápidas de «Mi perfil» (ADR 021).
+ */
+export function settingsChipClass(selected: boolean): string {
+  return `${filterChipClass(selected)} ${selected ? 'soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)]' : ''}`;
+}
+
 export const TONAL_CHIP_CLASS =
   'inline-flex items-center rounded-full border border-[var(--color-md-outline-variant)]/50 bg-[var(--color-md-surface-container)]/85 px-3 py-1 text-11px font-bold text-[var(--color-md-on-surface-variant)] shadow-2xs backdrop-blur-sm';
 

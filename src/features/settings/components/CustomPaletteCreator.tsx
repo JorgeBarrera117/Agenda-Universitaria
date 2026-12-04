@@ -55,12 +55,16 @@ const PICKER_TITLES: Record<PickerTarget, string> = {
   backgroundColor: 'Tono del fondo',
 };
 
+/** Píldora de opción; con Suave la elegida va en tinta y las demás sobre un velo, sin borde (ADR 021). */
 const chipClass = (selected: boolean) =>
-  `inline-flex min-h-9 shrink-0 items-center justify-center gap-1 rounded-lg border px-3 text-xs font-semibold transition-colors duration-150 ${
+  `inline-flex min-h-9 shrink-0 items-center justify-center gap-1 rounded-full border px-3.5 text-xs font-bold transition-colors duration-150 ${
     selected
-      ? 'border-transparent bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)]'
-      : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-on-surface)]/[0.06]'
+      ? 'border-transparent bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)]'
+      : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-on-surface)]/[0.06] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05] soft:hover:bg-[var(--color-md-on-surface)]/[0.09]'
   }`;
+
+/** Con Suave, cada fila de color es un velo suelto en lugar de una lista con divisores. */
+const ROW_VEIL = 'soft:rounded-[20px] soft:bg-[var(--color-md-on-surface)]/[0.05]';
 
 /**
  * Maqueta de la app con los colores calculados. Muestra cada color en el sitio donde se usa:
@@ -68,7 +72,7 @@ const chipClass = (selected: boolean) =>
  */
 const PalettePreview: React.FC<{ tokens: ThemeTokenSet }> = ({ tokens }) => (
   <div
-    className="relative overflow-hidden rounded-2xl"
+    className="relative overflow-hidden rounded-2xl soft:rounded-[20px]"
     style={{ backgroundColor: tokens.surface, border: `1px solid ${tokens.outlineVariant}` }}
     aria-hidden="true"
   >
@@ -129,12 +133,13 @@ const ColorRow: React.FC<{
   onReset?: () => void;
   warning?: string | null;
   icon?: React.ReactNode;
-}> = ({ label, value, swatch, onClick, onReset, warning, icon }) => (
-  <div className="flex items-center">
+  className?: string;
+}> = ({ label, value, swatch, onClick, onReset, warning, icon, className = '' }) => (
+  <div className={`flex items-center ${className}`}>
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-14 min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/[0.05]"
+      className="flex min-h-14 min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/[0.05] soft:rounded-[20px]"
     >
       <span
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 ring-[var(--color-md-outline-variant)]"
@@ -243,7 +248,7 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs font-bold text-[var(--color-md-on-surface)]">Vista previa</p>
-          <div role="radiogroup" aria-label="Modo de la vista previa" className="flex rounded-full border border-[var(--color-md-outline-variant)] p-0.5">
+          <div role="radiogroup" aria-label="Modo de la vista previa" className="flex rounded-full border border-[var(--color-md-outline-variant)] p-0.5 soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
             {(['light', 'dark'] as const).map((m) => (
               <button
                 key={m}
@@ -253,7 +258,7 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
                 onClick={() => setMode(m)}
                 className={`inline-flex h-8 items-center gap-1 rounded-full px-3 text-xs font-semibold transition-colors ${
                   mode === m
-                    ? 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)]'
+                    ? 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] soft:bg-[var(--md-card-surface)] soft:text-[var(--color-md-on-surface)] soft:shadow-2xs'
                     : 'text-[var(--color-md-on-surface-variant)]'
                 }`}
               >
@@ -267,12 +272,13 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
       </div>
 
       {/* Colores: lista compacta; cada fila abre el selector */}
-      <div className="overflow-hidden rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] divide-y divide-[var(--color-md-outline-variant)]">
+      <div className="divide-y divide-[var(--color-md-outline-variant)] overflow-hidden rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] soft:space-y-1.5 soft:divide-y-0 soft:rounded-none soft:border-transparent soft:bg-transparent">
         <ColorRow
           label="Principal"
           value={recipe.seed}
           swatch={light?.primary ?? recipe.seed}
           warning={primaryWarning}
+          className={ROW_VEIL}
           onClick={() => setPicker('seed')}
         />
         <ColorRow
@@ -281,6 +287,7 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
           swatch={light?.accent ?? recipe.accent ?? recipe.seed}
           onClick={() => setPicker('accent')}
           onReset={recipe.accent ? () => update({ accent: null }) : undefined}
+          className={ROW_VEIL}
         />
         <ColorRow
           label="Texto"
@@ -290,8 +297,9 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
           warning={textWarning}
           onClick={() => setPicker('textColor')}
           onReset={recipe.textColor ? () => update({ textColor: null }) : undefined}
+          className={ROW_VEIL}
         />
-        <div>
+        <div className={ROW_VEIL}>
           <ColorRow
             label="Fondo"
             value={`${tintLabel} · ${sourceLabel}`}
@@ -348,7 +356,7 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
       </div>
 
       {/* Colores exactos */}
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] px-3 py-2.5">
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] px-3 py-2.5 soft:rounded-[20px] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
         <span className="min-w-0">
           <span className="block text-sm font-semibold text-[var(--color-md-on-surface)]">Usar mis colores exactos</span>
           <span className="block text-xs leading-snug text-[var(--color-md-on-surface-variant)]">

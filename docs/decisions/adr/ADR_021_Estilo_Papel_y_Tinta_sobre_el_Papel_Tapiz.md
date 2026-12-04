@@ -435,6 +435,23 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       rápidas son píldoras y la elegida va en tinta. En PC, Nombre y Carrera van en dos columnas y
       los contadores de caracteres junto a su etiqueta.
 
+41. **Ajustes en bloques de papel: Semestre, Avisos y Apariencia** (fase 37, pedido del dueño).
+    - El patrón de «Mi perfil» pasa a componentes comunes en `SettingsPrimitives`:
+      `SettingsPaperBlock` (tarjeta propia con título de ícono redondo, ayuda y un hueco a la derecha
+      para un interruptor o una acción), `SettingsStack`, `SettingsVeil` (zona interior; con Suave,
+      un velo sin borde) y `SettingsFieldLabel`. El chip de opción `settingsChipClass` pone la
+      elegida en tinta con Suave.
+    - Semestre y horario: tres bloques. «Vista predeterminada» y «Días visibles» se juntan en
+      «Cómo se abre el horario», porque son la misma decisión.
+    - Notificaciones y avisos: cuatro bloques (Recordatorios, Cuándo y cómo, Resumen del día,
+      Sonidos). Los interruptores generales van en el título del bloque; el permiso del sistema y
+      «¿Cuánto antes?» van en velos; los sonidos de cada sección van como fichas con su nombre.
+    - Apariencia y tema: modo de luminosidad, paleta, «Crea tu paleta», papel tapiz, acabado de
+      tarjetas y Modo Ultra Fluidez, cada uno en su bloque. «Crea tu paleta» deja de ir anidado
+      en la paleta y tiene su propio bloque con botón de cerrar. Sus filas de color, con Suave,
+      son velos sueltos en lugar de una lista con divisores, y los estilos son píldoras. El papel
+      tapiz se queda tal cual (es la identidad); solo cambia su envoltorio y sus píldoras.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
