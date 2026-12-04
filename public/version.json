@@ -1,15 +1,15 @@
 {
-  "latestVersion": "1.7.11.17",
+  "latestVersion": "1.7.11.18",
   "releaseDate": "2026-12-04",
   "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
-  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.17/Agenda-Universitaria-v1.7.11.17.apk",
-  "apkSha256": "b8b8b13a1fb0ab391e5fee3abccc84dbbc927a050a257408a63046ce62ed423d",
-  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.17/Agenda-Universitaria-Setup-v1.7.11.17.exe",
-  "desktopSha256": "ad3ece5c9d1bc13477a8ee24e99889d503c8b63b95704bae558451073cb848bd",
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.18/Agenda-Universitaria-v1.7.11.18.apk",
+  "apkSha256": "dcd7ae68d346d7003f9ec0a9ecb2ccc9051e61ba8088d1569c8a3f917cde3e52",
+  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.18/Agenda-Universitaria-Setup-v1.7.11.18.exe",
+  "desktopSha256": "6d264c04997d10a09e0b55fa33a805f32384248cc0502d0b7fe19a29a85fea5d",
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
   "highlights": [
-    "Windows: clic derecho sobre una palabra en rojo para corregirla",
-    "Android: antes de actualizar te avisa si falta espacio",
-    "Android: si el instalador falla, te explica qué hacer"
+    "Nuevo estilo «Papel y tinta» con acabado «Suave»",
+    "Tarjetas con cinta de color y Ajustes en bloques",
+    "La agenda puede tomar los colores de tu foto"
   ]
 }
