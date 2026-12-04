@@ -3,7 +3,7 @@ title: "ADR 020: Rediseño de los apartados con 15 leyes de UX"
 date_created: 2026-12-03
 date_modified: 2026-12-03
 type: permanente
-status: en curso
+status: aceptado
 tags: [programacion, adr, ux, diseno, accesibilidad, react, tailwind, sistema-de-diseno]
 project: "Agenda Universitaria"
 madurez: 🌱 semilla
@@ -12,19 +12,20 @@ madurez: 🌱 semilla
 # ADR 020: Rediseño de los apartados con 15 leyes de UX
 
 ## Estado
-En curso. Se entrega por apartados en ramas borrador (`borrador/rediseno-N-<apartados>`, que salen de
-`ux/leyes-de-ux`) con una versión de prueba en borrador cada vez. Ninguna se une a `main` sin el visto bueno
-del autor.
+**Aceptado y publicado en la 1.7.11.16 (2026-12-03).** Se entregó por apartados en ramas borrador
+(`borrador/rediseno-N-<apartados>`, que salen de `ux/leyes-de-ux`) con una versión de prueba en borrador
+cada vez (1.7.11.15.1 a 1.7.11.15.3). Con el visto bueno del autor, la entrega 7 (que contiene las anteriores)
+se unió a `main` por avance rápido.
 
 | Entrega | Rama | Apartados | Estado |
 |---|---|---|---|
-| 1 | `borrador/rediseno-1-horario-agenda` | Base común, Horario y Agenda | Hecha, probada en escritorio (perfil temporal) |
-| 2 | `borrador/rediseno-2-materias-docentes` | Materias y Docentes | Hecha, probada en escritorio (perfil temporal) |
-| 3 | `borrador/rediseno-3-biblioteca` | Biblioteca (Apuntes y Archivos) | Hecha, probada en escritorio (perfil temporal) |
-| 4 | `borrador/rediseno-4-estudio` | Estudio | Hecha, probada en escritorio (perfil temporal) |
-| 5 | `borrador/rediseno-5-sala-local` | Sala Local (recepción y sala abierta) | Hecha, probada en escritorio (perfil temporal) |
-| 6 | `borrador/rediseno-6-ajustes` | Ajustes (menú, Apariencia, Semestre, Notificaciones y Datos) | Hecha, probada en escritorio (perfil temporal) |
-| 7 | `borrador/rediseno-7-modales` | Confirmaciones y menús de tres puntos | Hecha, probada en escritorio (perfil temporal) |
+| 1 | `borrador/rediseno-1-horario-agenda` | Base común, Horario y Agenda | Publicada en la 1.7.11.16 |
+| 2 | `borrador/rediseno-2-materias-docentes` | Materias y Docentes | Publicada en la 1.7.11.16 |
+| 3 | `borrador/rediseno-3-biblioteca` | Biblioteca (Apuntes y Archivos) | Publicada en la 1.7.11.16 |
+| 4 | `borrador/rediseno-4-estudio` | Estudio | Publicada en la 1.7.11.16 |
+| 5 | `borrador/rediseno-5-sala-local` | Sala Local (recepción y sala abierta) | Publicada en la 1.7.11.16 |
+| 6 | `borrador/rediseno-6-ajustes` | Ajustes (menú, Apariencia, Semestre, Notificaciones y Datos) | Publicada en la 1.7.11.16 |
+| 7 | `borrador/rediseno-7-modales` | Confirmaciones y menús de tres puntos | Publicada en la 1.7.11.16 |
 
 ---
 

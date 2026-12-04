@@ -1,7 +1,7 @@
 # Guía de traspaso
 
 Para quien continúe **Agenda Universitaria** en otra computadora: una persona o un asistente de IA.
-Léela entera antes de cambiar código. Estado al **3 dic 2026**, versión publicada **1.7.11.15**.
+Léela entera antes de cambiar código. Estado al **3 dic 2026**, versión publicada **1.7.11.16**.
 
 ---
 
@@ -106,7 +106,8 @@ Resumen (el detalle con comprobaciones está en [release-process.md](release-pro
 
 ## 8. Estado y pendientes
 
-- **Publicado:** 1.7.11.15 (Android + Windows + Web, 3 dic 2026): campus virtual por calendario iCal ([ADR 019](decisions/adr/ADR_019_Integracion_con_el_Campus_Virtual_iCal.md)), fases 0, 1, 3 y 4: enlace o archivo, «Identificar mis materias» iniciando sesión en el campus (Windows: `electron/campusLogin.cjs`; Android: `CampusBrowserPlugin`; lo que corre en la página, compartido en `electron/campusPageScripts.cjs`), semestre completo con enunciados, archivos y enlaces, actualización sola al abrir y cada hora, avisos que abren su ficha y, en Android, revisión cada 30 min con la app cerrada (`campus/CampusSyncWorker.java`). Pruebas: `npm run test:campus` y `gradlew testGithubDebugUnitTest`. Probado por el autor en su teléfono y su PC con las versiones de prueba 1.7.11.14.1 a .9 (borradores).
+- **Publicado:** 1.7.11.16 (Android + Windows + Web, 3 dic 2026): rediseño de todos los apartados con 15 leyes de UX ([ADR 020](decisions/adr/ADR_020_Rediseno_con_Leyes_de_UX.md)): cabecera común `SectionHeader` con un solo botón relleno en el color del apartado (Agenda en verde), píldora de filtro común `filterChipClass`, fila plegable común `Disclosure`, confirmación común `ConfirmDialog` (foco en «Cancelar», verbo de la acción, rojo si borra) y menús de tres puntos con lo destructivo separado. Se hizo en siete entregas en ramas `borrador/rediseno-N-*`, probadas por el autor con las versiones de prueba 1.7.11.15.1 a .3 (borradores), y se unió a `main` por avance rápido. Las pantallas superpuestas (Sala Local, Ajustes) conservan `PageHeader` y los colores del tema.
+- **Antes, en la 1.7.11.15:** campus virtual por calendario iCal ([ADR 019](decisions/adr/ADR_019_Integracion_con_el_Campus_Virtual_iCal.md)), fases 0, 1, 3 y 4: enlace o archivo, «Identificar mis materias» iniciando sesión en el campus (Windows: `electron/campusLogin.cjs`; Android: `CampusBrowserPlugin`; lo que corre en la página, compartido en `electron/campusPageScripts.cjs`), semestre completo con enunciados, archivos y enlaces, actualización sola al abrir y cada hora, avisos que abren su ficha y, en Android, revisión cada 30 min con la app cerrada (`campus/CampusSyncWorker.java`). Pruebas: `npm run test:campus` y `gradlew testGithubDebugUnitTest`. Probado por el autor en su teléfono y su PC con las versiones de prueba 1.7.11.14.1 a .9 (borradores).
 - **Antes, en la 1.7.11.14:** MCP por Streamable HTTP para Antigravity y otros clientes, 44 herramientas para toda la app (imágenes, audios y archivos locales, Archivos de Biblioteca, docentes, días libres, respaldo), permisos por área y selector de configuración por cliente ([ADR 018](decisions/adr/ADR_018_MCP_por_Streamable_HTTP_y_Herramientas_Completas.md)); corrección de la copia automática de Windows con «Copia completa».
 - **Antes, en la 1.7.11.13:** compartir y guardar notas de voz; ventana de permisos al primer inicio y Ajustes → Permisos; copia de seguridad completa con perfil, colores, papel tapiz y Archivos ([ADR 017](decisions/adr/ADR_017_Permisos_al_Primer_Inicio_y_Copia_de_Seguridad_Completa.md)); mover y cambiar el tamaño de fotos y notas de voz arrastrando ([ADR 016](decisions/adr/ADR_016_Editor_de_Escritorio_Tipo_Word_y_Botones_Flotantes.md), sección 14).
 - **Antes, en la 1.7.11.12:**
