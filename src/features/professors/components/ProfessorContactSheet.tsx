@@ -104,14 +104,15 @@ export const ProfessorContactSheet: React.FC<ProfessorContactSheetProps> = ({ pr
   const renderGroup = (title: string, options: ContactOption[]) => (
     <section aria-label={title}>
       <h3 className="px-1 pb-1.5 text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">{title}</h3>
-      <ul className="overflow-hidden rounded-3xl border border-[var(--color-md-outline-variant)]/60 bg-[var(--color-md-surface-container)]">
+      {/* Suave (ADR 021): cada opción es un bloque propio, separado por aire en vez de líneas */}
+      <ul className="overflow-hidden rounded-3xl border border-[var(--color-md-outline-variant)]/60 bg-[var(--color-md-surface-container)] soft:space-y-1.5 soft:overflow-visible soft:rounded-none soft:border-0 soft:bg-transparent">
         {options.map((option, index) => (
-          <li key={option.id} className={index > 0 ? 'border-t border-[var(--color-md-outline-variant)]/50' : ''}>
+          <li key={option.id} className={index > 0 ? 'border-t border-[var(--color-md-outline-variant)]/50 soft:border-transparent' : ''}>
             <button
               type="button"
               disabled={option.disabled}
               onClick={() => void handle(option)}
-              className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-[var(--color-md-surface-container-high)] active:bg-[var(--color-md-surface-container-high)] disabled:cursor-not-allowed disabled:opacity-55"
+              className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-[var(--color-md-surface-container-high)] active:bg-[var(--color-md-surface-container-high)] disabled:cursor-not-allowed disabled:opacity-55 soft:rounded-[20px] soft:bg-[var(--md-card-surface)] soft:px-3 soft:hover:brightness-[0.97]"
             >
               <span
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]"

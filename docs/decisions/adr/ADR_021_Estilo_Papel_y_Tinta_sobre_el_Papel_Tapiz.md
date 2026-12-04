@@ -257,6 +257,15 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       Mi perfil y dos de `SettingsView`) quedan sin línea, separadas por aire. Las listas de permisos
       y del creador de paletas conservan sus divisores: ahí separan filas de una misma lista.
 
+24. **Asesorías y contacto de Docentes** (fase 20):
+    - Directorio de asesorías (todos los acabados): usaba grises, ámbar y verde fijos (`slate`,
+      `amber`, `emerald`); ahora solo tokens del tema. Cada docente es un bloque redondeado, el
+      cubículo va en píldora con ícono de lugar (sin repetir «Cubículo:», que queda para el lector de
+      pantalla) y las asesorías en texto con sus saltos de línea. El botón «Cerrar» pasa a
+      `ModalActions`, como en las demás ventanas.
+    - Hoja de contacto (solo con Suave): las opciones (Llamar, WhatsApp, Telegram, Guardar…) dejan
+      la lista con contorno y líneas y pasan a bloques propios separados por aire.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

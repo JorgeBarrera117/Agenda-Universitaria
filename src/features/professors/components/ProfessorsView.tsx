@@ -18,7 +18,7 @@ import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { ProfessorForm } from './ProfessorForm';
 import { ProfessorAvatar } from './ProfessorAvatar';
 import { ErrorBoundary } from '../../../shared/components/ErrorBoundary';
-import { Modal } from '../../../shared/components/Modal';
+import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
@@ -533,57 +533,52 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
         title="Directorio de Asesorías y Cubículos"
         maxWidth="md"
       >
-        <div className="space-y-2.5">
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Horarios de atención fuera de clase y ubicación física de los docentes en el campus.
-          </p>
-          <div className="max-h-[60vh] overflow-y-auto space-y-1.5 pr-1 divide-y divide-slate-100 dark:divide-white/5">
-            {professorsWithAdvisories.length === 0 ? (
-              <div className="text-center py-6 text-slate-400 dark:text-slate-500 text-xs">
-                No hay docentes con información de cubículo o asesorías registrada.
-              </div>
-            ) : (
-              professorsWithAdvisories.map((p) => (
-                <div key={p.id} className="pt-2 first:pt-0 flex items-start gap-2.5">
-                  <ProfessorAvatar
-                    name={p.name}
-                    icon={p.icon}
-                    color={p.color}
-                    size="sm"
-                    shape="circle"
-                    className="mt-0.5 shrink-0"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white">
-                      {p.name}
-                    </div>
-                    {p.office && (
-                      <div className="flex items-center gap-1 text-11px text-amber-600 dark:text-amber-400 mt-0.5 font-medium">
-                        <MapPin className="w-3 h-3 shrink-0" />
-                        <span>Cubículo: {p.office}</span>
-                      </div>
-                    )}
-                    {p.notes && (
-                      <div className="flex items-center gap-1 text-11px text-emerald-600 dark:text-emerald-400 mt-0.5 font-medium">
-                        <CalendarCheck className="w-3 h-3 shrink-0" />
-                        <span>Asesorías: {p.notes}</span>
-                      </div>
-                    )}
-                  </div>
+        {/* Cada docente es un bloque (ADR 021); solo tokens del tema, sin grises ni verdes fijos */}
+        <p className="text-xs text-[var(--color-md-on-surface-variant)]">
+          Horarios de atención fuera de clase y ubicación física de los docentes en el campus.
+        </p>
+        <ul className="mt-3 max-h-[60vh] space-y-1.5 overflow-y-auto pr-1">
+          {professorsWithAdvisories.length === 0 ? (
+            <li className="rounded-[20px] bg-[var(--color-md-surface-container-high)] px-4 py-6 text-center text-xs text-[var(--color-md-on-surface-variant)] soft:bg-[var(--md-card-surface)]">
+              No hay docentes con información de cubículo o asesorías registrada.
+            </li>
+          ) : (
+            professorsWithAdvisories.map((p) => (
+              <li
+                key={p.id}
+                className="flex items-start gap-3 rounded-[20px] bg-[var(--color-md-surface-container-high)] px-3 py-2.5 soft:bg-[var(--md-card-surface)]"
+              >
+                <ProfessorAvatar name={p.name} icon={p.icon} color={p.color} size="sm" shape="circle" className="mt-0.5 shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold text-[var(--color-md-on-surface)]">{p.name}</p>
+                  {p.office && (
+                    <span className="mt-1 inline-flex max-w-full items-center gap-1 rounded-full bg-[var(--color-md-on-surface)]/[0.07] px-2 py-0.5 text-11px font-semibold text-[var(--color-md-on-surface-variant)]">
+                      <MapPin className="h-3 w-3 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
+                      <span className="truncate">
+                        <span className="sr-only">Cubículo: </span>
+                        {p.office}
+                      </span>
+                    </span>
+                  )}
+                  {p.notes && (
+                    <p className="mt-1 flex items-start gap-1.5 text-xs text-[var(--color-md-on-surface-variant)]">
+                      <CalendarCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
+                      <span className="min-w-0 whitespace-pre-line">
+                        <span className="font-semibold text-[var(--color-md-on-surface)]">Asesorías: </span>
+                        {p.notes}
+                      </span>
+                    </p>
+                  )}
                 </div>
-              ))
-            )}
-          </div>
-          <div className="pt-2 flex justify-end">
-            <button
-              type="button"
-              onClick={() => setIsAdvisoriesModalOpen(false)}
-              className="px-3.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 rounded-xl transition-colors cursor-pointer"
-            >
-              Cerrar
-            </button>
-          </div>
-        </div>
+              </li>
+            ))
+          )}
+        </ul>
+        <ModalActions>
+          <Button variant="ghost" size="sm" onClick={() => setIsAdvisoriesModalOpen(false)}>
+            Cerrar
+          </Button>
+        </ModalActions>
       </Modal>
 
       {deleteModal}
