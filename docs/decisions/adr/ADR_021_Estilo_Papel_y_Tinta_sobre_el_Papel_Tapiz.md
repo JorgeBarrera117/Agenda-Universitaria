@@ -424,6 +424,17 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       (`HollyBadge`), del mismo trazo que los dibujos del papel tapiz, pegado en la esquina del
       avatar.
 
+40. **Mi perfil en bloques con vista previa** (fase 36, pedido del dueño).
+    - El formulario deja de ser una sola tarjeta con campos apilados y pasa a tres bloques
+      (`md-card`; con Suave, papel de 28 px con su sombra): foto con vista previa, «Tus datos» y
+      «Estado en la barra superior». Cada bloque lleva un título con ícono en un círculo tonal.
+    - Vista previa en vivo: junto a la foto se ve el saludo tal como saldrá en la barra superior
+      («Hola, Ana», la fecha y el estado o la conectividad) y la carrera, mientras se escribe y
+      antes de guardar.
+    - Con Suave la foto es redonda; los campos usan `formInputClass` (bloques rellenos); las frases
+      rápidas son píldoras y la elegida va en tinta. En PC, Nombre y Carrera van en dos columnas y
+      los contadores de caracteres junto a su etiqueta.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
