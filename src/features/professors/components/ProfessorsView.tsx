@@ -17,6 +17,7 @@ import { useProfessors } from '../hooks/useProfessors';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { ProfessorForm } from './ProfessorForm';
 import { ProfessorAvatar } from './ProfessorAvatar';
+import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { ErrorBoundary } from '../../../shared/components/ErrorBoundary';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
@@ -415,7 +416,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                     </button>
                   </h3>
 
-                  {/* Materias en píldoras con el punto de su color, como los estados de la Agenda (ADR 021).
+                  {/* Materias en píldoras con su ícono sobre su color, el mismo de su tarjeta (ADR 021).
                       El nombre completo se parte en renglones en vez de cortarse */}
                   {assignedSubjects.length > 0 && (
                     <p className="mt-1 flex flex-wrap gap-1">
@@ -423,9 +424,9 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                       {assignedSubjects.map((sub) => (
                         <span
                           key={sub.id}
-                          className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full bg-[var(--color-md-on-surface)]/[0.07] py-0.5 pl-1.5 pr-2 text-11px font-bold leading-snug text-[var(--color-md-on-surface-variant)]"
+                          className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full bg-[var(--color-md-on-surface)]/[0.07] py-0.5 pl-0.5 pr-2 text-11px font-bold leading-snug text-[var(--color-md-on-surface-variant)]"
                         >
-                          <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: sub.color }} aria-hidden="true" />
+                          <SubjectBadge icon={sub.icon} color={sub.color} size="xs" />
                           <span className="min-w-0 break-words">{sub.name}</span>
                         </span>
                       ))}

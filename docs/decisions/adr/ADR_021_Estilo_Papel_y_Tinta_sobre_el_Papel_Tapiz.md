@@ -502,7 +502,10 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       píldora de velo; una línea divisoria separa el pie, y «Tomar apunte» y «Archivos» pasan a
       píldoras en tinta: la acción de la tarjeta, como el botón de la referencia.
     - En el Horario, el aula de la clase es una etiqueta en píldora y el nombre va en negrita.
-    - Sin Suave nada cambia.
+    - En las tarjetas de docente, cada materia que imparte lleva su ícono sobre su color
+      (`SubjectBadge` xs) en lugar del punto, para reconocerla igual que en su tarjeta (pedido del
+      dueño). Este cambio se ve con todos los acabados.
+    - Sin Suave nada más cambia.
 
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
