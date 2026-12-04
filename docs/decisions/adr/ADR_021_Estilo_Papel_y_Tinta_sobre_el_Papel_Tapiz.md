@@ -558,6 +558,18 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       acabado: las instalaciones nuevas y quienes nunca guardaron ajustes. Quien eligió uno en Ajustes →
       Apariencia lo conserva. La paleta por defecto no cambia (decisión 46).
 
+50. **Cabecera con piezas también en el teléfono; solo queda el botón flotante de agregar** (pedido del dueño, rama `borrador/cabecera-telefono`).
+    - Con «Suave», `SectionHeader` usa la cabecera de papel con hueco en todos los tamaños, no solo desde
+      tableta. En el teléfono: título `text-xl`, márgenes de 16 px y la ayuda con las acciones una debajo
+      de la otra. Las acciones secundarias (Compartir, Asesorías, Importar) van siempre en la cabecera.
+    - En el teléfono, las piezas de sección ocultan la cuenta y la pieza que no está activa muestra solo su
+      ícono (el nombre queda para lectores de pantalla), para que las dos piezas y el título quepan en 375 px.
+      El selector Semana | Día mide 192 px y el hueco respeta el ancho de lo que encaja (`min-w-max`).
+    - Con «Suave», `FabCapsule` no se monta: desaparecen el selector de sección flotante y el Compartir
+      flotante de Horario, y no se reserva su espacio bajo el botón de agregar. En PC, al bajar, ya no
+      aparece la cápsula: se cambia de sección o se comparte desde la cabecera, subiendo.
+    - Sin «Suave» (Elevada, Cristal, Con borde) todo sigue como antes, con la cápsula flotante.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

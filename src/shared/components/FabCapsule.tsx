@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useBelowFabSlot } from '../hooks/useBelowFabSlot';
 import { FAB_BELOW_GAP, FAB_BUTTON_SIZE } from './fabLayout';
 import { FLOATING_BUTTON_SHADOW, SOFT_FLOATING_SHADOW } from './floatingStyles';
+import { useAppSettings } from '../../features/settings/hooks/useAppSettings';
 
 interface FabCapsuleProps {
   /** Cuántos botones de 48 px lleva (alto de la cápsula). */
@@ -17,8 +18,16 @@ interface FabCapsuleProps {
  * lo sigue si el estudiante lo arrastra; mientras lo arrastra, se aparta.
  *
  * En PC aparece al desplazarse, como el botón de agregar.
+ *
+ * Con el acabado Suave no existe (ADR 021, decisión 50): las secciones y Compartir van en la cabecera
+ * de papel, y el único botón flotante es el de agregar. No se monta, así tampoco le reserva espacio.
  */
-export const FabCapsule: React.FC<FabCapsuleProps> = ({ items, children }) => {
+export const FabCapsule: React.FC<FabCapsuleProps> = (props) => {
+  const { settings } = useAppSettings();
+  return settings.cardSurfaceStyle === 'soft' ? null : <FabCapsuleBody {...props} />;
+};
+
+const FabCapsuleBody: React.FC<FabCapsuleProps> = ({ items, children }) => {
   // 4 px de borde arriba y abajo, 4 px entre botones
   const slot = useBelowFabSlot(8 + items * 48 + (items - 1) * 4);
 

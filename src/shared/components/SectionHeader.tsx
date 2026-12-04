@@ -1,6 +1,5 @@
 import React from 'react';
 import { HEADER_SCRIM_CLASS } from '../styles/surfaces';
-import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useAppSettings } from '../../features/settings/hooks/useAppSettings';
 import { NOTCH_FILL, NOTCH_GAP, NOTCH_RADIUS, useSectionTabs } from './sectionTabs';
 import { SectionTabPieces } from './SectionTabPieces';
@@ -23,15 +22,18 @@ export interface SectionHeaderProps {
   subtitle: string;
   /** Controles de la vista (Semana | Día…): se ven siempre, también en el teléfono. */
   controls?: React.ReactNode;
-  /** Acciones secundarias delineadas. Por defecto solo en PC y tableta (en el teléfono van en la cápsula flotante). */
+  /**
+   * Acciones secundarias delineadas. Sin Suave, por defecto solo en PC y tableta (en el teléfono van en
+   * la cápsula flotante); con Suave van siempre en la cabecera, porque no hay cápsula (decisión 50).
+   */
   secondary?: React.ReactNode;
   /** Mostrar las secundarias también en el teléfono: cuando la cápsula ya lleva el selector de sección. */
   secondaryOnPhone?: boolean;
   /** En el teléfono la reemplaza el botón flotante de agregar, del mismo color. */
   primary?: SectionPrimaryAction;
   /**
-   * Con Suave en tableta y PC: lo que encaja en el hueco de la cabecera cuando el apartado no tiene
-   * dos secciones ni controles de vista (una NotchPiece con un dato del día). Si no, no se muestra.
+   * Con Suave: lo que encaja en el hueco de la cabecera cuando el apartado no tiene dos secciones ni
+   * controles de vista (una NotchPiece con un dato del día). Si no, no se muestra.
    */
   notch?: React.ReactNode;
 }
@@ -53,7 +55,8 @@ const SectionActions: React.FC<
   }
 > = ({ controls, secondary, secondaryOnPhone, primary, ink = false }) =>
   controls || secondary || primary ? (
-    <div className="flex shrink-0 flex-wrap items-center gap-2">
+    // Si solo está la principal, en el teléfono no se ve (la reemplaza el botón flotante): sin hueco vacío
+    <div className={`${controls || secondary ? 'flex' : 'hidden sm:flex'} shrink-0 flex-wrap items-center gap-2`}>
       {controls}
       {secondary && <div className={`${secondaryOnPhone ? 'flex' : 'hidden sm:flex'} flex-wrap items-center gap-2`}>{secondary}</div>}
       {primary && (
@@ -94,7 +97,8 @@ const SectionActions: React.FC<
  * La acción principal se oculta al desplazarse (variante `scrolled:`), cuando aparece su botón
  * flotante del mismo color; así nunca hay dos «agregar» a la vista.
  *
- * Con el acabado Suave, en tableta y PC, la cabecera es una pieza de papel (ADR 021). En los apartados
+ * Con el acabado Suave, en el teléfono, la tableta y la PC, la cabecera es una pieza de papel (ADR 021;
+ * en el teléfono desde la decisión 50, que quita la cápsula flotante y deja solo el botón de agregar). En los apartados
  * con dos secciones (Materias | Docentes, Apuntes | Archivos) la cabecera y el selector son una sola pieza: arriba a la derecha sube
  * con el título; arriba a la izquierda deja un hueco donde encajan las dos secciones como piezas
  * sueltas, separadas por un margen; abajo sigue a todo el ancho con la ayuda y las acciones. Donde
@@ -103,10 +107,9 @@ const SectionActions: React.FC<
 export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subtitle, notch: notchPiece, ...actions }) => {
   const tabs = useSectionTabs();
   const { settings } = useAppSettings();
-  const isWide = useMediaQuery('(min-width: 768px)');
   const isSoft = settings.cardSurfaceStyle === 'soft';
 
-  if (isWide && isSoft) {
+  if (isSoft) {
     const fill = { backgroundColor: NOTCH_FILL };
     // Lo que encaja en el hueco: las dos secciones del apartado; si no, los controles de vista
     // (Semana | Día del Horario); si no, una pieza con un dato (la fecha en Agenda, los minutos en
@@ -118,13 +121,13 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
       <header className={`grid ${notch ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-1'} ${NOTCHED_SHADOW}`}>
         {notch && (
           // El hueco: lo que encaja, a un margen de la parte alta y del cuerpo
-          <div className="flex items-end" style={{ paddingRight: NOTCH_GAP, paddingBottom: NOTCH_GAP }}>
+          <div className="flex min-w-max items-end" style={{ paddingRight: NOTCH_GAP, paddingBottom: NOTCH_GAP }}>
             {notch}
           </div>
         )}
         {/* Parte alta: el título */}
         <div
-          className="relative flex min-w-0 flex-wrap items-center gap-2 px-5 pb-1.5 pt-3.5"
+          className="relative flex min-w-0 flex-wrap items-center gap-2 px-4 pb-1.5 pt-3.5 sm:px-5"
           style={{ ...fill, borderTopLeftRadius: NOTCH_RADIUS, borderTopRightRadius: NOTCH_RADIUS }}
         >
           {notch && (
@@ -140,14 +143,14 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
               }}
             />
           )}
-          <h2 className="text-2xl font-black tracking-tight text-[var(--color-md-on-surface)]">{title}</h2>
+          <h2 className="text-xl font-black tracking-tight text-[var(--color-md-on-surface)] sm:text-2xl">{title}</h2>
           {badge}
           {/* En PC, el saludo de temporada ocupa el hueco libre a la derecha del título */}
           <SeasonalGreetingChip className="ml-auto hidden max-w-[22rem] lg:flex" />
         </div>
-        {/* Cuerpo a todo el ancho: la ayuda y las acciones */}
+        {/* Cuerpo a todo el ancho: la ayuda y las acciones (en el teléfono, una debajo de la otra) */}
         <div
-          className="col-span-full flex items-center justify-between gap-3 px-5 pb-4 pt-2"
+          className="col-span-full flex flex-col items-stretch gap-2.5 px-4 pb-4 pt-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5"
           style={{
             ...fill,
             borderTopLeftRadius: notch ? NOTCH_RADIUS : 0,
@@ -156,7 +159,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
           }}
         >
           <p className="min-w-0 text-13px text-[var(--color-md-on-surface-variant)]">{subtitle}</p>
-          <SectionActions {...actionsBelow} ink />
+          <SectionActions {...actionsBelow} secondaryOnPhone ink />
         </div>
       </header>
     );

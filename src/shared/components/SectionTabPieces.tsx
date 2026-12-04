@@ -3,7 +3,7 @@ import { NOTCH_FILL, NOTCH_GAP, NOTCH_RADIUS, type SectionTabs } from './section
 
 /**
  * Las dos secciones de un apartado como piezas sueltas encajadas en el hueco de la cabecera
- * (SectionHeader con Suave, tableta y PC; ADR 021). La activa es del mismo papel que la cabecera,
+ * (SectionHeader con Suave; ADR 021). La activa es del mismo papel que la cabecera,
  * con el punto del color de su área; la otra queda teñida con el suyo.
  *
  * Es el mismo grupo de radio accesible que SegmentedControl: se recorre con las flechas.
@@ -53,7 +53,7 @@ export const SectionTabPieces: React.FC<SectionTabs> = ({ value, onChange, optio
                   ? `color-mix(in srgb, ${option.color} 20%, var(--color-md-surface))`
                   : 'var(--color-md-surface-container-high)',
             }}
-            className={`flex h-11 items-center gap-2 px-4 text-sm font-bold outline-offset-2 transition-[filter,color] duration-200 ease-out [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0 ${
+            className={`flex h-11 items-center gap-2 px-3 text-sm sm:px-4 font-bold outline-offset-2 transition-[filter,color] duration-200 ease-out [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0 ${
               isSelected
                 ? 'text-[var(--color-md-on-surface)]'
                 : 'text-[var(--color-md-on-surface-variant)] hover:text-[var(--color-md-on-surface)] hover:brightness-[0.97]'
@@ -62,11 +62,27 @@ export const SectionTabPieces: React.FC<SectionTabs> = ({ value, onChange, optio
             {/* Punto del color del área, como los estados con punto */}
             {isSelected && <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: option.color }} />}
             {option.icon}
-            <span className="whitespace-nowrap">{option.label}</span>
+            <PieceLabel label={option.label} iconOnlyOnPhone={!isSelected} />
           </button>
         );
       })}
     </div>
+  );
+};
+
+/**
+ * «Materias (3)»: en el teléfono la cuenta se oculta y la pieza que no está activa muestra solo su
+ * ícono (el nombre queda para los lectores de pantalla), para que las dos piezas y el título quepan.
+ */
+const PieceLabel: React.FC<{ label: string; iconOnlyOnPhone: boolean }> = ({ label, iconOnlyOnPhone }) => {
+  const match = /^(.*?)(\s\(\d+\))$/.exec(label);
+  const visibility = `whitespace-nowrap${iconOnlyOnPhone ? ' sr-only sm:not-sr-only' : ''}`;
+  if (!match) return <span className={visibility}>{label}</span>;
+  return (
+    <span className={visibility}>
+      {match[1]}
+      <span className="hidden sm:inline">{match[2]}</span>
+    </span>
   );
 };
 
@@ -79,7 +95,7 @@ export const SectionTabPieces: React.FC<SectionTabs> = ({ value, onChange, optio
 export const NotchPiece: React.FC<{ color: string; icon?: React.ReactNode; children: React.ReactNode }> = ({ color, icon, children }) => (
   <span
     style={{ borderRadius: NOTCH_RADIUS - NOTCH_GAP, backgroundColor: NOTCH_FILL }}
-    className="flex h-11 items-center gap-2 whitespace-nowrap px-4 text-sm font-bold text-[var(--color-md-on-surface)] [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0 [&>svg]:text-[var(--color-md-on-surface-variant)]"
+    className="flex h-11 items-center gap-2 whitespace-nowrap px-3 text-sm sm:px-4 font-bold text-[var(--color-md-on-surface)] [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0 [&>svg]:text-[var(--color-md-on-surface-variant)]"
   >
     <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
     {icon}

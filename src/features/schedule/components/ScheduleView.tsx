@@ -410,7 +410,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             value={viewMode}
             onChange={setViewMode}
             ariaLabel="Ver el horario por"
-            className="w-full sm:w-52"
+            className="w-full sm:w-52 soft:w-48 sm:soft:w-52"
             tone="tonal"
             options={[
               { value: 'weekly', label: 'Semana', icon: <LayoutGrid className="h-4 w-4" aria-hidden="true" /> },
