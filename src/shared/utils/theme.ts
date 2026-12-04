@@ -8,6 +8,7 @@ import type {
 } from '../../features/settings/types';
 import { TEXT_SCALE_FACTORS } from '../../features/settings/types';
 import { GENERATED_PALETTES } from './generatedPalettes';
+import { ensureReadableTokens } from './readableTokens';
 
 export interface ThemeTokenSet {
   /** Color principal (Botones "Aceptar", Switches activos, FABs, Íconos primarios) */
@@ -638,7 +639,7 @@ export function paletteDisplayName(palette: MaterialColorTheme): string {
  * Aplica el acabado de tarjetas como atributo de :root. Los estilos viven en index.css
  * (variable --md-card-surface y reglas por [data-card-surface]), así que basta con cambiar el atributo.
  */
-export function applyCardSurface(style: CardSurfaceStyle = 'solid'): void {
+export function applyCardSurface(style: CardSurfaceStyle = 'soft'): void {
   if (typeof document === 'undefined') return;
   document.documentElement.setAttribute('data-card-surface', style);
 }
@@ -664,12 +665,16 @@ export function applyPerformanceMode(enabled: boolean): void {
   }
 }
 
-/** Paleta seleccionada: la propia si es válida; si no, la predefinida (fallback seguro a 'default'). */
+/**
+ * Paleta seleccionada: la propia si es válida; si no, la predefinida (fallback seguro a 'default').
+ * Pasa por la red de contraste (readableTokens.ts): lo que no se lea bien se corrige al pintar.
+ */
 function resolvePalette(colorPalette: MaterialColorTheme, customPalette?: CustomPaletteSettings) {
   const custom = colorPalette === 'custom' && isValidCustomPalette(customPalette) ? customPalette : null;
-  return custom
+  const palette = custom
     ? { seed: custom.seed, light: custom.light, dark: custom.dark }
     : (colorPalette !== 'custom' && MATERIAL_COLOR_PALETTES[colorPalette]) || MATERIAL_COLOR_PALETTES.default;
+  return { ...palette, light: ensureReadableTokens(palette.light, false), dark: ensureReadableTokens(palette.dark, true) };
 }
 
 /**
@@ -738,6 +743,8 @@ export function applyTheme(
   root.style.setProperty('--color-md-on-secondary-container', tokens.onSecondaryContainer);
   root.style.setProperty('--color-md-surface', tokens.surface);
   root.style.setProperty('--color-md-card-bg', tokens.cardBg);
+  // Base sin retoques: con Suave en claro, index.css aclara el papel de las tarjetas a partir de ella
+  root.style.setProperty('--color-md-card-bg-base', tokens.cardBg);
   root.style.setProperty('--color-md-surface-container', tokens.surfaceContainer);
   root.style.setProperty('--color-md-surface-container-high', tokens.surfaceContainerHigh);
   root.style.setProperty('--color-md-on-surface', tokens.onSurface);

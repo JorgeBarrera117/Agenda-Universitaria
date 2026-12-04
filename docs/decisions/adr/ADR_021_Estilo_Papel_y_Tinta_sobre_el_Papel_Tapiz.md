@@ -537,6 +537,27 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     - Se descartó teñir la barra de otro color: rompía la paleta, y el papel tapiz sigue viéndose por
       encima del velo.
 
+48. **Contraste con cualquier paleta** (pedido del dueño: con su paleta Ámbar, en claro y oscuro, el contenido no se veía bien).
+    - Medido en sus capturas: en claro, con «Suave», las tarjetas de Ámbar (`#F1E1CB`) eran **más oscuras**
+      que el fondo (`#FCEEE0`) y, sin borde, se fundían con él (1,05:1). Varias paletas predefinidas
+      (Ámbar, Rosa, Verde, Morado, Rosé, Turquesa) tienen la tarjeta más oscura que el fondo en claro.
+    - Con «Suave» en claro, el papel de tarjetas, cabeceras y barras se aclara hacia el blanco
+      conservando un 30 % del color de la paleta (`--color-md-card-bg-base` + regla en `index.css`): queda
+      siempre más claro que el fondo, como una hoja. «Papel y tinta», de tarjeta blanca, no cambia; en
+      oscuro y con los demás acabados todo sigue igual.
+    - Red de contraste al aplicar cualquier paleta (`readableTokens.ts`, desde `resolvePalette`): si un
+      texto (`onSurface`, `onSurfaceVariant`, el principal usado como texto) no llega a 4,5:1 sobre la
+      tarjeta y el fondo, o el texto sobre un relleno tampoco, se oscurece o aclara el mismo color hasta
+      cumplir. Ninguna paleta predefinida cambia; protege las propias y las tomadas de una foto.
+    - Se descartó corregir la separación de la tarjeta en los tokens: alteraba casi todas las paletas en
+      oscuro y con los demás acabados.
+    - «En línea» de la barra superior pasa a `emerald-800` en claro (3,76:1 → por encima de 4,5:1).
+
+49. **«Suave» es el acabado de tarjetas por defecto en PC y teléfono** (pedido del dueño).
+    - `DEFAULT_SETTINGS.cardSurfaceStyle` y `applyCardSurface()` pasan a `soft`. Lo ve quien no eligió un
+      acabado: las instalaciones nuevas y quienes nunca guardaron ajustes. Quien eligió uno en Ajustes →
+      Apariencia lo conserva. La paleta por defecto no cambia (decisión 46).
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

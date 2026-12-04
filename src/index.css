@@ -169,6 +169,18 @@ body {
 }
 
 /*
+ * Suave en claro (decisión 48): el papel de tarjetas, cabeceras y barras siempre es más claro que el
+ * fondo, como una hoja sobre la mesa. Hay paletas (Ámbar, Rosa, Verde…) cuyo color de tarjeta es más
+ * oscuro que su fondo y con Suave, sin borde, la tarjeta se fundía con él. Se aclara hacia el blanco
+ * conservando un toque del color de la paleta; las de tarjeta blanca (Papel y tinta) no cambian.
+ * Con !important porque applyTheme fija estas variables en línea en :root.
+ */
+:root:not(.dark)[data-card-surface='soft'] {
+  --color-md-card-bg: color-mix(in srgb, var(--color-md-card-bg-base) 30%, #fff) !important;
+  --card-bg: var(--color-md-card-bg) !important;
+}
+
+/*
  * Cabecera con piezas (SectionHeader + SectionTabPieces, ADR 021): con Suave, en tableta y PC, la
  * cabecera de Materias | Docentes y Apuntes | Archivos es una sola pieza de papel, del color de las
  * tarjetas, con un hueco donde encajan las dos secciones. Su sombra es un filtro (drop-shadow) para

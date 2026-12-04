@@ -225,14 +225,15 @@ export const REMINDER_LEAD_OPTIONS = [5, 10, 15, 30, 60] as const;
 export type ReminderLeadMinutes = (typeof REMINDER_LEAD_OPTIONS)[number];
 
 /**
- * Ajustes de fábrica. También completan los ajustes guardados por versiones anteriores, así que la
- * paleta y el acabado siguen siendo los de siempre: quien ya usaba la agenda no ve cambios que no
- * eligió. Las instalaciones nuevas empiezan con NEW_INSTALL_APPEARANCE.
+ * Ajustes de fábrica. También completan los ajustes guardados por versiones anteriores. El acabado
+ * de tarjetas por defecto es Suave en PC y teléfono (ADR 021, decisión 49): lo ve quien no ha elegido
+ * otro; quien eligió uno en Ajustes → Apariencia lo conserva. La paleta sigue siendo la de siempre
+ * para quien ya usaba la agenda; las instalaciones nuevas empiezan con NEW_INSTALL_APPEARANCE.
  */
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'light',
   colorPalette: 'default',
-  cardSurfaceStyle: 'solid',
+  cardSurfaceStyle: 'soft',
   performanceMode: false,
   semesterName: 'Semestre 2026-I',
   studentAvatarUrl: undefined,
