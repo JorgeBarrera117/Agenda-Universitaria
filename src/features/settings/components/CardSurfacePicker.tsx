@@ -13,6 +13,11 @@ const OPTIONS: { value: CardSurfaceStyle; label: string; description: string }[]
   { value: 'solid', label: 'Elevada', description: 'Sin borde; una sombra suave la separa del fondo.' },
   { value: 'glass', label: 'Cristal', description: 'Translúcida: se ve tu papel tapiz a través, desenfocado.' },
   { value: 'bordered', label: 'Con borde', description: 'Plana, del color del fondo y con un contorno marcado.' },
+  {
+    value: 'soft',
+    label: 'Suave',
+    description: 'Opaca y muy redondeada sobre tu papel tapiz, con la barra de abajo flotando.',
+  },
 ];
 
 /** Estilo de la mini tarjeta de cada opción: la misma receta que index.css aplica a las tarjetas reales. */
@@ -28,6 +33,13 @@ function sampleCardStyle(style: CardSurfaceStyle): React.CSSProperties {
       };
     case 'bordered':
       return { backgroundColor: 'var(--color-md-surface)', border: '1.5px solid var(--color-md-outline)' };
+    case 'soft':
+      return {
+        backgroundColor: 'var(--color-md-card-bg)',
+        border: '1px solid transparent',
+        borderRadius: '0.875rem',
+        boxShadow: 'var(--md-elevation-soft)',
+      };
     default:
       return { backgroundColor: 'var(--color-md-card-bg)', border: '1px solid transparent', boxShadow: 'var(--md-elevation-1)' };
   }
@@ -44,7 +56,7 @@ export const CardSurfacePicker: React.FC<CardSurfacePickerProps> = ({ value, onC
 
   return (
     <div className="space-y-2">
-      <div role="radiogroup" aria-label="Acabado de tarjetas" className="grid grid-cols-3 gap-2">
+      <div role="radiogroup" aria-label="Acabado de tarjetas" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {OPTIONS.map((option) => {
           const selected = value === option.value;
           return (

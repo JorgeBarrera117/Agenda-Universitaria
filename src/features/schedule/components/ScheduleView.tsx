@@ -21,6 +21,7 @@ import {
   UserRound,
   Video,
   FolderOpen,
+  Coffee,
 } from 'lucide-react';
 import { ContextualToast } from '../../../shared/components/ContextualToast';
 import { useSharedFilePicker } from '../../../shared/hooks/useSharedFilePicker';
@@ -34,6 +35,7 @@ import { ClassProgressBar } from './ClassProgressBar';
 import { SeasonalGreeting } from '../../../shared/seasons/SeasonalGreeting';
 import { transferShortcutLabel } from '../../transfer/services/transferAvailability';
 import { isSlotVirtual, meetingPlatform } from '../utils/slotModality';
+import { fromDateKey } from '../../../shared/utils/calendarDates';
 import { isWebUrl, openExternalUrl } from '../../../shared/utils/openExternalUrl';
 import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { getDisplayedDays, resolveVisibleDay } from '../utils/visibleDays';
@@ -120,6 +122,22 @@ const ImportScheduleModal = lazy(() =>
 const TransferLauncher = lazy(() =>
   import('../../transfer/components/TransferLauncher').then((m) => ({ default: m.TransferLauncher }))
 );
+
+/** Minutos desde la medianoche de una hora «HH:MM». */
+function minutesOf(time: string): number {
+  const [hours, minutes] = time.split(':').map(Number);
+  return (hours || 0) * 60 + (minutes || 0);
+}
+
+/** Desde cuántos minutos libres entre dos clases se muestra el hueco en la vista del día (ADR 021). */
+const MIN_FREE_GAP_MINUTES = 30;
+
+function freeGapDuration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${rest} min`;
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}
 
 export const ScheduleView: React.FC<ScheduleViewProps> = ({
   onNavigateToNotes,
@@ -238,6 +256,17 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   );
   // Día activo de la vista por día: si el elegido (hoy, al abrir) no se muestra, el siguiente visible
   const activeDay = resolveVisibleDay(selectedDay, displayedDays);
+
+  // Día del mes de cada día de esta semana (lunes = 1), en hora local, para la tira de días
+  const todayDateKey = pulse.todayDateKey;
+  const weekDates = useMemo(() => {
+    const today = fromDateKey(todayDateKey);
+    const dates = {} as Record<DayOfWeek, number>;
+    ([1, 2, 3, 4, 5, 6, 7] as const).forEach((day) => {
+      dates[day] = new Date(today.getFullYear(), today.getMonth(), today.getDate() + (day - currentDayOfWeek)).getDate();
+    });
+    return dates;
+  }, [todayDateKey, currentDayOfWeek]);
 
   const daySlots = useMemo(() => {
     return slots
@@ -428,50 +457,55 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
 
       {/* 3. SELECTOR DE DÍAS (solo en la vista Día: en Semana se ve toda la semana a la vez) */}
       <div className={viewMode === 'weekly' ? 'hidden' : 'block'}>
-        <div className="md-card bg-[var(--color-md-surface-container)] p-1 rounded-2xl border border-[var(--color-md-outline-variant)]/40 shadow-2xs">
-          <div className="flex items-stretch gap-1 sm:gap-2 overflow-x-auto custom-scrollbar p-0.5">
-            {displayedDays.map((day) => {
-              const isSelected = activeDay === day;
-              const isToday = currentDayOfWeek === day;
-              const count = slots.filter((s) => s.dayOfWeek === day).length;
+        {/* Cada día es su propia píldora sobre el papel tapiz (ADR 021): nombre, número del día y
+            cuántas clases tiene; el elegido en el color principal */}
+        <div className="flex items-stretch gap-1.5 sm:gap-2 overflow-x-auto custom-scrollbar p-0.5" role="group" aria-label="Día del horario">
+          {displayedDays.map((day) => {
+            const weekday = day as DayOfWeek;
+            const isSelected = activeDay === day;
+            const isToday = currentDayOfWeek === day;
+            const count = slots.filter((s) => s.dayOfWeek === day).length;
+            const countLabel = `${count} ${count === 1 ? 'clase' : 'clases'}`;
 
-              return (
-                <button
-                  key={day}
-                  onClick={() => setSelectedDay(day as DayOfWeek)}
-                  aria-pressed={isSelected}
-                  className={`relative flex-1 min-w-[48px] sm:min-w-[68px] py-1.5 sm:py-2 px-1.5 rounded-xl text-center border transition-all duration-150 cursor-pointer active:scale-95 ${
-                    isSelected
-                      ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] border-[var(--color-md-primary)] shadow-2xs ring-1 ring-[var(--color-md-primary)]/20'
-                      : 'bg-[var(--color-md-card-bg)] text-[var(--color-md-on-surface-variant)] border-[var(--color-md-outline-variant)] hover:bg-[var(--color-md-surface-container-high)] shadow-2xs'
+            return (
+              <button
+                key={day}
+                type="button"
+                onClick={() => setSelectedDay(weekday)}
+                aria-pressed={isSelected}
+                aria-label={`${DAY_NAMES[weekday]} ${weekDates[weekday]}${isToday ? ', hoy' : ''}: ${countLabel}`}
+                className={`relative flex min-w-[48px] flex-1 cursor-pointer flex-col items-center gap-1 rounded-[20px] border px-1 py-2 text-center transition-[transform,background-color] duration-150 ease-out active:scale-95 sm:min-w-[68px] sm:py-2.5 ${
+                  isSelected
+                    ? 'border-transparent bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] shadow-xs'
+                    : 'md-card border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container-high)]'
+                }`}
+              >
+                {isToday && (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute right-2 top-2 h-1.5 w-1.5 rounded-full ${
+                      isSelected ? 'bg-[var(--color-md-on-primary)]' : 'bg-[var(--color-md-primary)]'
+                    }`}
+                  />
+                )}
+                <span
+                  className={`text-11px font-semibold leading-none sm:text-xs ${
+                    isSelected ? 'text-[var(--color-md-on-primary)]' : 'text-[var(--color-md-on-surface-variant)]'
                   }`}
                 >
-                  {isToday && (
-                    <span
-                      className={`absolute top-1 right-1 w-1.5 h-1.5 rounded-full ${
-                        isSelected ? 'bg-amber-300 ring-1 ring-white' : 'bg-amber-500'
-                      }`}
-                      title="Hoy"
-                    />
-                  )}
-                  <span
-                    className={`text-11px sm:text-xs font-black uppercase tracking-wider block leading-tight text-center ${
-                      isSelected ? 'text-[var(--color-md-on-primary)]' : 'text-[var(--color-md-on-surface)]'
-                    }`}
-                  >
-                    {SHORT_DAY_NAMES[day as DayOfWeek]}
-                  </span>
-                  <span
-                    className={`text-11px block mt-0.5 leading-none ${
-                      isSelected ? 'text-[var(--color-md-on-primary)] font-bold' : 'text-[var(--color-md-on-surface-variant)]'
-                    }`}
-                  >
-                    {count} {count === 1 ? 'clase' : 'clases'}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                  {SHORT_DAY_NAMES[weekday]}
+                </span>
+                <span className="text-lg font-black leading-none tabular-nums sm:text-xl">{weekDates[weekday]}</span>
+                <span
+                  className={`text-11px leading-none ${
+                    isSelected ? 'font-bold text-[var(--color-md-on-primary)]' : 'text-[var(--color-md-on-surface-variant)]'
+                  }`}
+                >
+                  {countLabel}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -710,7 +744,10 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-2.5">
-            {daySlots.map((slot) => {
+            {daySlots.map((slot, index) => {
+              // Tiempo libre desde la clase anterior: solo en el teléfono, donde la lista es una columna
+              const previous = index > 0 ? daySlots[index - 1] : null;
+              const freeMinutes = previous ? minutesOf(slot.startTime) - minutesOf(previous.endTime) : 0;
               const subject = getSubjectById(slot.subjectId);
               // La clase puede tener su propio docente; si no, se muestra el titular de la materia
               const professor = getProfessorById(slot.professorId ?? subject?.professorId);
@@ -731,8 +768,20 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                   : null;
 
               return (
+                <React.Fragment key={slot.id}>
+                {previous && freeMinutes >= MIN_FREE_GAP_MINUTES && (
+                  <div
+                    className="flex items-center gap-3 rounded-[24px] border-2 border-dashed border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface)]/80 px-4 py-2.5 md:hidden"
+                  >
+                    <Coffee className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
+                    <p className="min-w-0 text-xs text-[var(--color-md-on-surface-variant)]">
+                      <span className="font-bold text-[var(--color-md-on-surface)]">{freeGapDuration(freeMinutes)} libre</span>
+                      {' · '}
+                      {timeFormatter.range(previous.endTime, slot.startTime)}
+                    </p>
+                  </div>
+                )}
                 <Card
-                  key={slot.id}
                   padding="compact"
                   tint={isNow ? undefined : subject?.color}
                   interactive
@@ -883,6 +932,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                     </div>
                   )}
                 </Card>
+                </React.Fragment>
               );
             })}
           </div>

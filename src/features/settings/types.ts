@@ -17,6 +17,7 @@ export type PresetPalette =
   | 'matcha'
   | 'sunset'
   | 'slate'
+  | 'paper'
   | GeneratedPaletteId;
 
 /** 'custom' = la paleta creada por el estudiante a partir de su color (ver customPalette). */
@@ -59,8 +60,11 @@ export interface CustomPaletteSettings {
   dark: ThemeTokenSet;
 }
 
-/** Acabado de las tarjetas: sólido (actual), cristal translúcido o plano con bordes marcados. */
-export type CardSurfaceStyle = 'solid' | 'glass' | 'bordered';
+/**
+ * Acabado de las tarjetas: sólido (actual), cristal translúcido, plano con bordes marcados o
+ * suave (opaca, muy redondeada, sombra difusa y barra inferior flotante; ver ADR 021).
+ */
+export type CardSurfaceStyle = 'solid' | 'glass' | 'bordered' | 'soft';
 
 /** Papeles tapiz: los patrones viven en src/shared/wallpapers/wallpaperPatterns.ts. */
 export type WallpaperStyle =

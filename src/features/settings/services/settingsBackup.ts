@@ -38,7 +38,7 @@ const BOOL: Rule = { kind: 'bool' };
 const RULES: Partial<Record<keyof AppSettings, Rule>> = {
   theme: { kind: 'enum', values: ['light', 'dark', 'system'] },
   colorPalette: { kind: 'enum', values: [...Object.keys(MATERIAL_COLOR_PALETTES), ...Object.keys(GENERATED_PALETTES), 'custom'] },
-  cardSurfaceStyle: { kind: 'enum', values: ['solid', 'glass', 'bordered'] },
+  cardSurfaceStyle: { kind: 'enum', values: ['solid', 'glass', 'bordered', 'soft'] },
   semesterName: { kind: 'text', max: 60 },
   studentName: { kind: 'text', max: 60 },
   careerName: { kind: 'text', max: 80 },

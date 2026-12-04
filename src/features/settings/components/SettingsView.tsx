@@ -100,6 +100,7 @@ const CARD_SURFACE_OPTIONS: { id: CardSurfaceStyle; label: string; description: 
   { id: 'solid', label: 'Elevada', description: 'Sin borde, con sombra suave' },
   { id: 'glass', label: 'Cristal', description: 'Translúcido sobre el papel tapiz' },
   { id: 'bordered', label: 'Con borde', description: 'Plana, con contorno marcado' },
+  { id: 'soft', label: 'Suave', description: 'Redondeada, con barra inferior flotante' },
 ];
 
 export const SettingsView: React.FC<SettingsViewProps> = ({

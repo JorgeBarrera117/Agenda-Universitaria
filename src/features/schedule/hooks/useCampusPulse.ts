@@ -3,6 +3,7 @@ import type { DayOfWeek, ScheduleSlot } from '../types';
 import type { Subject } from '../../subjects/types';
 import type { Professor } from '../../professors/types';
 import { describeSlotLocation, isSlotVirtual } from '../utils/slotModality';
+import { toDateKey } from '../../../shared/utils/calendarDates';
 
 export interface PulseClass {
   slot: ScheduleSlot;
@@ -35,6 +36,8 @@ export interface DaySummary {
 
 export interface CampusPulse {
   todayDayOfWeek: DayOfWeek;
+  /** Fecha local de hoy (AAAA-MM-DD), del mismo reloj por minuto: sirve para fechar la semana. */
+  todayDateKey: string;
   /** Hora actual "HH:mm", la misma referencia que usan las tarjetas para marcar "EN CURSO". */
   nowTimeString: string;
   currentClass: CurrentClassPulse | null;
@@ -146,6 +149,7 @@ export function computeCampusPulse(
 
   return {
     todayDayOfWeek,
+    todayDateKey: toDateKey(now),
     nowTimeString,
     currentClass,
     nextClass,

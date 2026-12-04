@@ -1,0 +1,72 @@
+---
+title: "ADR 021: Estilo «Papel y tinta» con el papel tapiz como protagonista"
+date_created: 2026-12-04
+date_modified: 2026-12-04
+type: permanente
+status: propuesto
+tags: [programacion, adr, ux, diseno, tema, papel-tapiz, tailwind]
+project: "Agenda Universitaria"
+madurez: 🌱 semilla
+---
+
+# ADR 021: Estilo «Papel y tinta» con el papel tapiz como protagonista
+
+## Estado
+**Propuesto. Es un prototipo en la rama borrador `borrador/estilo-papel-y-tinta`.** No pasa a `main` sin el
+visto bueno del autor.
+
+---
+
+## Contexto
+
+El autor compartió tres diseños de referencia (una tienda, un planificador y una agenda de visitas). Tienen en común:
+- un fondo neutro cálido;
+- tarjetas blancas muy redondeadas, sin contorno;
+- un solo acento oscuro («tinta») para lo elegido;
+- una tira de días con el número de fecha;
+- huecos libres marcados en la lista del día;
+- una barra inferior que flota en cápsula.
+
+La primera propuesta (fondo liso) chocaba con un principio del autor: **el papel tapiz es el toque de
+personalización de la app** y no se quita ni se relega. La decisión, entonces, es adaptar ese estilo para
+que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
+
+## Decisión
+
+1. **Paleta «Papel y tinta»** (`paper`, hecha a mano en `theme.ts`):
+   - claro: fondo arena `#ECE8E1`, tarjetas blancas y principal casi negro `#24211D`;
+   - oscuro: carbón cálido con principal crema.
+
+   Con «teñir con el tema», el patrón del papel tapiz queda en tono sepia. No es un color semilla de Material You,
+   porque el algoritmo tonal no produce un principal casi negro.
+2. **Acabado de tarjetas «Suave»** (`cardSurfaceStyle: 'soft'`): tarjeta opaca, sin borde y con una sombra amplia y
+   tenue (`--md-elevation-soft`). Es opaca a propósito: el papel tapiz se luce en los espacios entre tarjetas y
+   el texto se lee igual sobre cualquier patrón o foto. Se suma al selector de Ajustes como cuarta opción.
+3. **Barra inferior flotante**, solo con el acabado Suave (variante `soft:` en `index.css`):
+   - se despega 12 px de los bordes y toma forma de cápsula opaca con sombra;
+   - la pestaña activa va en una píldora del color principal;
+   - **conserva el nombre de todas las pestañas** (reconocer en vez de recordar, ADR 020), a diferencia de las referencias.
+4. **Tira de días del Horario** (para todos los estilos):
+   - cada día es su propia píldora sobre el papel tapiz, con el nombre, el **número del día de esta semana** y el número de clases;
+   - el día elegido va en el color principal;
+   - el punto de «hoy» usa el token principal en vez de ámbar fijo.
+
+   La fecha sale del mismo reloj por minuto del pulso del campus (`todayDateKey` en `useCampusPulse`), así cambia a medianoche
+   y el render se mantiene puro.
+5. **Hueco libre entre clases** (vista Día, solo en teléfono, donde la lista es una columna): desde 30 minutos libres
+   aparece una tarjeta punteada «1 h libre · 10:00 – 11:00». Es informativa y no tiene botón, para no prometer
+   una acción que no existe.
+
+## Alternativas descartadas
+- **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
+- **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
+- **Cristal como acabado del estilo:** sobre foto obliga a subir la opacidad para leer (ya pasó en Horario y Ajustes).
+
+## Consecuencias
+- Quien no elija la paleta ni el acabado Suave solo ve la nueva tira de días y los huecos libres.
+- `CardSurfaceStyle` y la validación de la copia de seguridad aceptan `'soft'`; una copia con `'soft'` restaurada
+  en una versión anterior se rechaza campo por campo, como cualquier valor desconocido.
+- Pendiente (fases siguientes):
+  - tomar el color principal de la foto propia del papel tapiz, con el generador de paletas existente;
+  - tarjeta de inicio con el papel tapiz más intenso como «eco»;
+  - aplicar la tira con fecha y los chips de estado en la Agenda.

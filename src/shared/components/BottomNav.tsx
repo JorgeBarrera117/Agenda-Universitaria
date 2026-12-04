@@ -13,6 +13,13 @@ interface BottomNavProps {
   studyActive?: boolean;
 }
 
+/**
+ * Acabado Suave (ADR 021): la barra se despega del borde y flota en cápsula sobre el papel tapiz,
+ * opaca y con sombra difusa. Conserva el nombre de cada pestaña (reconocer en vez de recordar, ADR 020).
+ */
+const SOFT_NAV_CLASS =
+  'soft:inset-x-3 soft:bottom-[max(0.75rem,env(safe-area-inset-bottom))] soft:rounded-[28px] soft:border-t-0 soft:bg-[var(--color-md-card-bg)] soft:pb-2 soft:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_10px_30px_-8px_rgb(0_0_0/0.25)]';
+
 export const BottomNav: React.FC<BottomNavProps> = ({
   activeTab,
   onNavTabChange,
@@ -35,7 +42,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   return (
     <nav
       aria-label="Navegación principal móvil M3"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--color-md-surface-container)] border-t border-[var(--color-md-outline-variant)] px-1 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] shadow-xs transition-colors duration-200"
+      className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--color-md-surface-container)] border-t border-[var(--color-md-outline-variant)] px-1 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] shadow-xs transition-colors duration-200 ${SOFT_NAV_CLASS}`}
     >
       <div className="flex items-center justify-between max-w-lg mx-auto" role="tablist">
         {navItems.map((item) => {
@@ -58,7 +65,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 {/* Capa de Píldora Animada (GPU transform: scaleX + opacity) */}
                 <span
                   aria-hidden="true"
-                  className={`absolute inset-0 rounded-full bg-[var(--color-md-accent-container)] transition-[transform,opacity] duration-200 ease-out ${
+                  className={`absolute inset-0 rounded-full bg-[var(--color-md-accent-container)] soft:bg-[var(--color-md-primary)] transition-[transform,opacity] duration-200 ease-out ${
                     isActive
                       ? 'scale-x-100 scale-y-100 opacity-100 shadow-2xs'
                       : 'scale-x-[0.35] scale-y-75 opacity-0 group-hover:opacity-25 group-hover:scale-x-75 group-active:opacity-45 group-active:scale-x-90'
@@ -68,7 +75,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 <Icon
                   className={`relative z-10 w-4 h-4 sm:w-5 sm:h-5 transition-all duration-200 ease-out ${
                     isActive
-                      ? 'stroke-[2.4] scale-110 -translate-y-[0.5px] text-[var(--color-md-on-accent-container)]'
+                      ? 'stroke-[2.4] scale-110 -translate-y-[0.5px] text-[var(--color-md-on-accent-container)] soft:text-[var(--color-md-on-primary)]'
                       : 'stroke-[1.8] scale-100 translate-y-0 text-[var(--color-md-on-surface-variant)] group-active:scale-95'
                   }`}
                 />
@@ -76,7 +83,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 {/* Sesión de estudio en marcha: punto verde */}
                 {item.id === 'study' && studyActive && (
                   <span
-                    className="absolute -top-0.5 right-1 z-20 h-2.5 w-2.5 motion-safe:animate-pulse rounded-full border-2 border-[var(--color-md-surface-container)] bg-[#2E7D32]"
+                    className="absolute -top-0.5 right-1 z-20 h-2.5 w-2.5 motion-safe:animate-pulse rounded-full border-2 border-[var(--color-md-surface-container)] soft:border-[var(--color-md-card-bg)] bg-[#2E7D32]"
                     aria-hidden="true"
                   />
                 )}
