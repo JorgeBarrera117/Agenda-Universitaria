@@ -2,12 +2,18 @@
 export const FLOATING_BUTTON_SHADOW = 'shadow-[0_6px_16px_rgba(0,0,0,0.32),0_2px_4px_rgba(0,0,0,0.24)]';
 
 /**
+ * Con el acabado Suave (ADR 021): la sombra amplia y difusa de la barra inferior flotante, para
+ * que el botón de agregar, su cápsula y la barra se vean de la misma familia.
+ */
+export const SOFT_FLOATING_SHADOW = 'soft:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_10px_30px_-8px_rgb(0_0_0/0.25)]';
+
+/**
  * Clases de un botón de 48 px dentro de la cápsula. Extendido, crece hacia fuera de la cápsula
  * con su nombre (la sección en la que estás, o la acción que vas a abrir).
  */
 export function capsuleButtonClass(onRight: boolean, extended: boolean): string {
   return `absolute top-0 ${onRight ? 'right-0' : 'left-0'} flex h-12 items-center justify-center gap-2 rounded-full text-sm font-bold text-white transition-[padding,filter] duration-200 ease-out hover:brightness-110 active:scale-95 [&>svg]:h-5 [&>svg]:w-5 [&>svg]:shrink-0 ${
-    extended ? `px-4 ring-2 ring-inset ring-white/90 ${FLOATING_BUTTON_SHADOW}` : 'w-12'
+    extended ? `px-4 ring-2 ring-inset ring-white/90 ${FLOATING_BUTTON_SHADOW} ${SOFT_FLOATING_SHADOW}` : 'w-12'
   }`;
 }
 

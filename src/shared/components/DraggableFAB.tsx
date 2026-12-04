@@ -14,7 +14,7 @@ import {
   useFabBottomReserve,
   type DockPosition,
 } from './fabLayout';
-import { AREA_COLOR } from './floatingStyles';
+import { AREA_COLOR, SOFT_FLOATING_SHADOW } from './floatingStyles';
 
 export type FABColorScheme =
   | 'schedule'
@@ -405,7 +405,7 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
           touchAction: 'none',
           ...(areaColor ? { backgroundColor: areaColor } : {}),
         }}
-        className={`fixed top-0 left-0 z-40 w-14 h-14 rounded-2xl flex items-center justify-center ${fabColors} ${currentTheme.shadow} border border-white/20 dark:border-white/10 touch-none select-none cursor-grab active:cursor-grabbing ${
+        className={`fixed top-0 left-0 z-40 w-14 h-14 rounded-2xl flex items-center justify-center ${fabColors} ${currentTheme.shadow} border border-white/20 dark:border-white/10 soft:rounded-full soft:border-transparent ${SOFT_FLOATING_SHADOW} touch-none select-none cursor-grab active:cursor-grabbing ${
           isDragging
             ? `shadow-2xl ${currentTheme.dragRing} opacity-95`
             : 'opacity-100 sm:opacity-0 sm:pointer-events-none scrolled:sm:opacity-100 scrolled:sm:pointer-events-auto'

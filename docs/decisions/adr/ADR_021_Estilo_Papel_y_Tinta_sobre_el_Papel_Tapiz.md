@@ -321,6 +321,14 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       bajar a «Cuándo y dónde».
     - Subtareas (solo con Suave): cada paso es un bloque sobre el velo, separado por aire.
 
+31. **Botones flotantes** (fase 27, solo con Suave):
+    - El botón de agregar pasa a ser redondo, sin el borde blanco, y su cápsula de debajo (selector
+      de sección o Compartir) toma el fondo de las tarjetas. Ambos, y la píldora extendida con el
+      nombre, llevan la sombra amplia de la barra inferior flotante (`SOFT_FLOATING_SHADOW` en
+      `floatingStyles.ts`), para que el botón, la cápsula y la barra se vean de la misma familia.
+    - Se mantiene el color propio de cada área (ADR 016 y 020): así se reconoce la sección en la
+      que se está.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
