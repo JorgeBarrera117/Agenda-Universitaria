@@ -33,6 +33,22 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   // Versión de prueba privada: al publicar la siguiente versión se quita y sus cambios pasan a ella
   {
+    version: '1.7.11.15.3',
+    date: '2026-12-03',
+    title: 'Todos los apartados rediseñados (prueba)',
+    changes: [
+      { kind: 'mejora', text: 'Materias y Docentes: las cifras van bajo el título («5 en curso · 16 créditos»), Importar y Compartir se unen en un solo menú y «En curso | Historial» solo aparece si tienes historial.' },
+      { kind: 'mejora', text: 'Biblioteca: Apuntes y Archivos tienen la cabecera común con un solo botón destacado, y los filtros por tipo solo muestran los tipos que tienes.' },
+      { kind: 'mejora', text: 'Estudio: cabecera más limpia, la semana se abre con un solo botón y el ritmo se explica en palabras.' },
+      { kind: 'mejora', text: 'Sala Local: las opciones de la sala y los controles del anfitrión quedan plegados con un resumen de lo elegido.' },
+      { kind: 'mejora', text: 'Ajustes: el menú se agrupa por tarea, cada opción dice su estado en una línea y los permisos sin activar llevan un punto rojo.' },
+      { kind: 'mejora', text: 'Ajustes: «Cerrar el semestre» va al final, la hora del resumen diario solo aparece si está encendido y las formas secundarias de guardar y restaurar quedan plegadas.' },
+      { kind: 'mejora', text: 'Todas las confirmaciones son iguales: la acción dice lo que hace («Eliminar», «Quitar»), en rojo si borra, y el foco empieza en «Cancelar».' },
+      { kind: 'mejora', text: 'Menús de tres puntos: la opción de eliminar va separada al final y en rojo.' },
+    ],
+  },
+  // Versión de prueba privada: al publicar la siguiente versión se quita y sus cambios pasan a ella
+  {
     version: '1.7.11.15.2',
     date: '2026-12-03',
     title: 'Horario y Agenda rediseñados (prueba)',
