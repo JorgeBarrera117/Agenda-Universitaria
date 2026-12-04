@@ -32,6 +32,18 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.19',
+    date: '2026-12-04',
+    title: 'Cabecera de papel en el teléfono y colores más claros',
+    changes: [
+      { kind: 'mejora', text: 'Con «Suave», el teléfono tiene la misma cabecera de papel que la PC: las secciones (Materias | Docentes, Apuntes | Archivos), Semana | Día y Compartir van arriba, y el único botón flotante es el de agregar.' },
+      { kind: 'mejora', text: '«Suave» es ahora el acabado de tarjetas por defecto, y quien instala la agenda por primera vez empieza con «Papel y tinta». Si ya elegiste otro estilo, se conserva.' },
+      { kind: 'mejora', text: 'La barra de abajo del teléfono se distingue mejor del contenido: tiene un contorno fino y lo que pasa por debajo se desvanece.' },
+      { kind: 'correccion', text: 'Con «Suave» en modo claro, las tarjetas ya no se confunden con el fondo en paletas como Ámbar, Rosa o Verde.' },
+      { kind: 'correccion', text: 'Los textos y botones se leen bien con cualquier paleta, también con las que creas tú o tomas de una foto.' },
+    ],
+  },
+  {
     version: '1.7.11.18',
     date: '2026-12-04',
     title: 'Nuevo estilo «Papel y tinta» para tu agenda',

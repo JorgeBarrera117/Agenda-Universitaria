@@ -10,6 +10,18 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [1.7.11.19] - 2026-12-04
+
+**Cabecera de papel en el teléfono y colores más claros**
+
+- **Mejora:** Con «Suave», el teléfono tiene la misma cabecera de papel que la PC: las secciones (Materias | Docentes, Apuntes | Archivos), Semana | Día y Compartir van arriba, y el único botón flotante es el de agregar.
+- **Mejora:** «Suave» es ahora el acabado de tarjetas por defecto, y quien instala la agenda por primera vez empieza con «Papel y tinta». Si ya elegiste otro estilo, se conserva.
+- **Mejora:** La barra de abajo del teléfono se distingue mejor del contenido: tiene un contorno fino y lo que pasa por debajo se desvanece.
+- **Corrección:** Con «Suave» en modo claro, las tarjetas ya no se confunden con el fondo en paletas como Ámbar, Rosa o Verde.
+- **Corrección:** Los textos y botones se leen bien con cualquier paleta, también con las que creas tú o tomas de una foto.
+
+---
+
 ## [1.7.11.18] - 2026-12-04
 
 **Nuevo estilo «Papel y tinta» para tu agenda**
