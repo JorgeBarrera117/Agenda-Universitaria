@@ -4,6 +4,7 @@ import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useAppSettings } from '../../features/settings/hooks/useAppSettings';
 import { NOTCH_FILL, NOTCH_GAP, NOTCH_RADIUS, useSectionTabs } from './sectionTabs';
 import { SectionTabPieces } from './SectionTabPieces';
+import { SeasonalGreetingChip } from '../seasons/SeasonalGreeting';
 
 /** Acción principal de un apartado: la única rellena, en el color del apartado (ADR 020). */
 export interface SectionPrimaryAction {
@@ -35,19 +36,22 @@ export interface SectionHeaderProps {
   notch?: React.ReactNode;
 }
 
-/** Botón secundario de cabecera: delineado, la misma altura que la acción principal. */
+/**
+ * Botón secundario de cabecera: delineado, la misma altura que la acción principal. Con Suave, sobre
+ * la cabecera de papel (tableta y PC), es una píldora de velo sin borde con el texto en tinta (ADR 021).
+ */
 export const SECTION_SECONDARY_BUTTON =
-  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-bold text-[var(--color-md-primary)] transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--color-md-primary)]/[0.08] active:scale-[0.98] [&_svg]:h-4 [&_svg]:w-4';
+  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-bold text-[var(--color-md-primary)] transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--color-md-primary)]/[0.08] active:scale-[0.98] [&_svg]:h-4 [&_svg]:w-4 md:soft:border-transparent md:soft:bg-[var(--color-md-on-surface)]/[0.06] md:soft:text-[var(--color-md-on-surface)] md:soft:hover:bg-[var(--color-md-on-surface)]/[0.1] md:soft:[&_svg]:text-[var(--color-md-on-surface-variant)]';
 
 /** Sombra de la cabecera con piezas: sigue su silueta (hueco y esquina curva incluidos), ver index.css. */
 const NOTCHED_SHADOW = '[filter:var(--notched-shadow)]';
 
-const SectionActions: React.FC<Pick<SectionHeaderProps, 'controls' | 'secondary' | 'secondaryOnPhone' | 'primary'>> = ({
-  controls,
-  secondary,
-  secondaryOnPhone,
-  primary,
-}) =>
+const SectionActions: React.FC<
+  Pick<SectionHeaderProps, 'controls' | 'secondary' | 'secondaryOnPhone' | 'primary'> & {
+    /** Suave: la acción principal en tinta, con su ícono en un círculo del color del apartado. */
+    ink?: boolean;
+  }
+> = ({ controls, secondary, secondaryOnPhone, primary, ink = false }) =>
   controls || secondary || primary ? (
     <div className="flex shrink-0 flex-wrap items-center gap-2">
       {controls}
@@ -57,10 +61,25 @@ const SectionActions: React.FC<Pick<SectionHeaderProps, 'controls' | 'secondary'
           type="button"
           onClick={primary.onClick}
           aria-label={primary.ariaLabel}
-          style={{ backgroundColor: primary.color }}
-          className="hidden h-10 items-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-bold text-white shadow-xs transition-[filter,transform,opacity] duration-200 ease-out hover:brightness-110 active:scale-[0.98] sm:inline-flex scrolled:sm:pointer-events-none scrolled:sm:scale-90 scrolled:sm:opacity-0 [&_svg]:h-4 [&_svg]:w-4"
+          style={ink ? undefined : { backgroundColor: primary.color }}
+          className={`hidden h-10 items-center gap-2 whitespace-nowrap rounded-full text-sm font-bold transition-[filter,transform,opacity] duration-200 ease-out hover:brightness-110 active:scale-[0.98] sm:inline-flex scrolled:sm:pointer-events-none scrolled:sm:scale-90 scrolled:sm:opacity-0 [&_svg]:h-4 [&_svg]:w-4 ${
+            ink
+              ? 'bg-[var(--color-md-primary)] pl-1.5 pr-5 text-[var(--color-md-on-primary)] shadow-[var(--md-elevation-soft)] hover:brightness-125'
+              : 'px-5 text-white shadow-xs'
+          }`}
         >
-          {primary.icon}
+          {ink ? (
+            // El color del apartado sigue ahí: el del botón flotante que lo reemplaza al desplazarse
+            <span
+              aria-hidden="true"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white"
+              style={{ backgroundColor: primary.color }}
+            >
+              {primary.icon}
+            </span>
+          ) : (
+            primary.icon
+          )}
           {primary.label}
         </button>
       )}
@@ -85,8 +104,9 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
   const tabs = useSectionTabs();
   const { settings } = useAppSettings();
   const isWide = useMediaQuery('(min-width: 768px)');
+  const isSoft = settings.cardSurfaceStyle === 'soft';
 
-  if (isWide && settings.cardSurfaceStyle === 'soft') {
+  if (isWide && isSoft) {
     const fill = { backgroundColor: NOTCH_FILL };
     // Lo que encaja en el hueco: las dos secciones del apartado; si no, los controles de vista
     // (Semana | Día del Horario); si no, una pieza con un dato (la fecha en Agenda, los minutos en
@@ -122,6 +142,8 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
           )}
           <h2 className="text-2xl font-black tracking-tight text-[var(--color-md-on-surface)]">{title}</h2>
           {badge}
+          {/* En PC, el saludo de temporada ocupa el hueco libre a la derecha del título */}
+          <SeasonalGreetingChip className="ml-auto hidden max-w-[22rem] lg:flex" />
         </div>
         {/* Cuerpo a todo el ancho: la ayuda y las acciones */}
         <div
@@ -134,7 +156,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
           }}
         >
           <p className="min-w-0 text-13px text-[var(--color-md-on-surface-variant)]">{subtitle}</p>
-          <SectionActions {...actionsBelow} />
+          <SectionActions {...actionsBelow} ink />
         </div>
       </header>
     );
@@ -146,10 +168,11 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-xl font-black tracking-tight text-[var(--color-md-on-surface)] sm:text-2xl">{title}</h2>
           {badge}
+          <SeasonalGreetingChip className="ml-1 hidden max-w-[22rem] lg:flex" />
         </div>
         <p className="mt-0.5 text-xs text-[var(--color-md-on-surface-variant)] sm:text-13px">{subtitle}</p>
       </div>
-      <SectionActions {...actions} />
+      <SectionActions {...actions} ink={isSoft} />
     </header>
   );
 };

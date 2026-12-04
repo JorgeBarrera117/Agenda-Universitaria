@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Bot, Check, ChevronDown, Copy, Eye, EyeOff, RefreshCw } from 'lucide-react';
-import { M3Switch, SettingsBlock } from '../../settings/components/SettingsPrimitives';
+import { M3Switch, SettingsPaperBlock } from '../../settings/components/SettingsPrimitives';
 import { formInputClass } from '../../../shared/components/form/formStyles';
 import { M3Select } from '../../../shared/components/M3Select';
 import type { ElectronMcpArea, ElectronMcpStatus } from '../../../electron';
@@ -123,10 +123,10 @@ export const McpIntegrationSettings: React.FC = () => {
     'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-surface-container)]';
 
   return (
-    <SettingsBlock
+    <SettingsPaperBlock
       title="Integración MCP (IA)"
-      description="Permite que un asistente de IA (Antigravity, Claude…) consulte y, si lo permites, cambie tu horario, agenda, materias, apuntes, estudio y ajustes. Solo en esta computadora."
-      icon={<Bot className="h-4 w-4" />}
+      subtitle="Permite que un asistente de IA (Antigravity, Claude…) consulte y, si lo permites, cambie tu horario, agenda, materias, apuntes, estudio y ajustes. Solo en esta computadora."
+      icon={<Bot />}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
@@ -295,6 +295,6 @@ export const McpIntegrationSettings: React.FC = () => {
           )}
         </div>
       )}
-    </SettingsBlock>
+    </SettingsPaperBlock>
   );
 };

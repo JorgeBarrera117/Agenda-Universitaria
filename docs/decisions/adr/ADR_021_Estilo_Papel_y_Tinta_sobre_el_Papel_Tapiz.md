@@ -452,6 +452,19 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       son velos sueltos en lugar de una lista con divisores, y los estilos son píldoras. El papel
       tapiz se queda tal cual (es la identidad); solo cambia su envoltorio y sus píldoras.
 
+42. **General en bloques, saludo de temporada en la cabecera y botones de tinta** (fase 38, pedido
+    del dueño).
+    - Ajustes → General usa los mismos bloques de papel (tamaño del texto, formato de hora y, en
+      Windows, «Esta computadora» e Integración MCP). Con Suave, la opción elegida va en tinta.
+    - El saludo de temporada pasa a la cabecera de cada apartado (PC, desde 1024 px): una cápsula
+      compacta en el hueco libre a la derecha del título, en todos los menús, en lugar de una fila
+      propia al final del Horario. En teléfono y tableta sigue como tarjeta al final del Horario.
+      Cerrarlo en una cabecera lo cierra en todas (`useSeasonGreeting`, con un evento de ventana).
+    - Botones de cabecera con Suave: los secundarios (Compartir, Importar, Asesorías) son píldoras
+      de velo sin borde con el texto en tinta; la acción principal va en tinta con su ícono dentro
+      de un círculo del color del apartado. Así el color del apartado se mantiene (el mismo del
+      botón flotante que la reemplaza al desplazarse) sin competir con el papel.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

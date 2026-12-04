@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ALargeSmall, Clock, Monitor } from 'lucide-react';
-import { M3Switch, SettingsBlock, SettingsCard } from './SettingsPrimitives';
+import { M3Switch, SettingsPaperBlock, SettingsStack, SettingsVeil } from './SettingsPrimitives';
 import { useAppSettings } from '../hooks/useAppSettings';
 import { TEXT_SCALE_FACTORS, type TextScale, type TimeFormat } from '../types';
 import { McpIntegrationSettings } from '../../mcp/components/McpIntegrationSettings';
@@ -38,11 +38,11 @@ export const GeneralSettings: React.FC = () => {
   const currentScale = settings.textScale ?? 'normal';
 
   return (
-    <SettingsCard>
-      <SettingsBlock
+    <SettingsStack>
+      <SettingsPaperBlock
+        icon={<ALargeSmall />}
         title="Tamaño del texto"
-        description="Agranda o achica las letras de toda la app. El cambio se ve al instante."
-        icon={<ALargeSmall className="h-4 w-4" />}
+        subtitle="Agranda o achica las letras de toda la app. El cambio se ve al instante."
       >
         <div role="radiogroup" aria-label="Tamaño del texto" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {TEXT_SCALES.map((option) => {
@@ -54,10 +54,10 @@ export const GeneralSettings: React.FC = () => {
                 role="radio"
                 aria-checked={selected}
                 onClick={() => updateSettings({ textScale: option.id })}
-                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-2xl border px-2 py-2 transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] ${
+                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-2xl border px-2 py-2 soft:rounded-[20px] transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] ${
                   selected
-                    ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
-                    : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-on-surface)]/[0.06]'
+                    ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] soft:border-transparent soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)] soft:shadow-2xs'
+                    : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-on-surface)]/[0.06] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05] soft:hover:bg-[var(--color-md-on-surface)]/[0.09]'
                 }`}
               >
                 {/* Muestra fija (en px): enseña cómo se verá cada tamaño sin depender del actual */}
@@ -69,12 +69,12 @@ export const GeneralSettings: React.FC = () => {
             );
           })}
         </div>
-        <p className="mt-2 rounded-xl bg-[var(--color-md-surface-container-high)] px-3 py-2 text-sm text-[var(--color-md-on-surface)]">
+        <SettingsVeil className="py-2 text-sm text-[var(--color-md-on-surface)]">
           Así se lee un texto con este tamaño: <strong>Cálculo Diferencial · Aula 204</strong>
-        </p>
-      </SettingsBlock>
+        </SettingsVeil>
+      </SettingsPaperBlock>
 
-      <SettingsBlock title="Formato de hora" description="Cómo se ven las horas en el horario, avisos y widgets." icon={<Clock className="h-4 w-4" />}>
+      <SettingsPaperBlock icon={<Clock />} title="Formato de hora" subtitle="Cómo se ven las horas en el horario, avisos y widgets.">
         <div role="radiogroup" aria-label="Formato de hora" className="grid grid-cols-2 gap-2">
           {TIME_FORMATS.map((option) => {
             const selected = current === option.id;
@@ -85,10 +85,10 @@ export const GeneralSettings: React.FC = () => {
                 role="radio"
                 aria-checked={selected}
                 onClick={() => updateSettings({ timeFormat: option.id })}
-                className={`rounded-2xl border px-3 py-2.5 text-left transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] ${
+                className={`rounded-2xl border px-3 py-2.5 text-left soft:rounded-[20px] transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] ${
                   selected
-                    ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
-                    : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-on-surface)]/[0.06]'
+                    ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] soft:border-transparent soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)] soft:shadow-2xs'
+                    : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-on-surface)]/[0.06] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05] soft:hover:bg-[var(--color-md-on-surface)]/[0.09]'
                 }`}
               >
                 <span className="block text-sm font-medium">{option.label}</span>
@@ -97,15 +97,15 @@ export const GeneralSettings: React.FC = () => {
             );
           })}
         </div>
-      </SettingsBlock>
+      </SettingsPaperBlock>
 
       {desktop?.getLaunchAtLogin && (
-        <SettingsBlock
+        <SettingsPaperBlock
+          icon={<Monitor />}
           title="Esta computadora"
-          description="Al cerrar la ventana, la agenda sigue en la bandeja del sistema (junto al reloj) para avisarte."
-          icon={<Monitor className="h-4 w-4" />}
+          subtitle="Al cerrar la ventana, la agenda sigue en la bandeja del sistema (junto al reloj) para avisarte."
         >
-          <div className="flex items-center justify-between gap-3">
+          <SettingsVeil className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs font-bold text-[var(--color-md-on-surface)]">Iniciar con Windows</p>
               <p className="text-11px text-[var(--color-md-on-surface-variant)]">Se abre oculta al encender la computadora.</p>
@@ -116,12 +116,12 @@ export const GeneralSettings: React.FC = () => {
               onChange={(enabled) => void desktop.setLaunchAtLogin(enabled).then(setLaunchAtLogin)}
               label="Iniciar con Windows"
             />
-          </div>
-        </SettingsBlock>
+          </SettingsVeil>
+        </SettingsPaperBlock>
       )}
 
       {/* Asistentes de IA (MCP, ADR 015 y 018): solo en Windows, desactivado por defecto */}
       <McpIntegrationSettings />
-    </SettingsCard>
+    </SettingsStack>
   );
 };

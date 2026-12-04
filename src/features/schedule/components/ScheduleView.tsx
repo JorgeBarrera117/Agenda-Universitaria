@@ -957,8 +957,9 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
       {/* Próximos en tu agenda: debajo del horario, que es lo principal de esta pestaña */}
       {!isWide && onOpenAgendaDay && onOpenAgenda && <AgendaUpcomingStrip onOpenDay={onOpenAgendaDay} onOpenAgenda={onOpenAgenda} />}
 
-      {/* Saludo de temporada (Navidad y Año Nuevo): al final, para que lo primero sea el horario */}
-      <SeasonalGreeting />
+      {/* Saludo de temporada (Navidad y Año Nuevo): al final, para que lo primero sea el horario.
+          En PC va en la cabecera de cada apartado (SectionHeader) */}
+      <SeasonalGreeting className="lg:hidden" />
 
       {deleteSlotDialog}
 
