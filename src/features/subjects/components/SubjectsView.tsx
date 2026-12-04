@@ -51,6 +51,9 @@ import { SubjectDetailView } from './SubjectDetailView';
 import { ScheduleSlotForm } from '../../schedule/components/ScheduleSlotForm';
 import { DeleteSlotDialog } from '../../schedule/components/DeleteSlotDialog';
 import type { ScheduleSlot } from '../../schedule/types';
+import { SubjectWeekStrip } from './SubjectWeekStrip';
+import { useTodayKey } from '../../agenda/hooks/useTodayKey';
+import { scheduleWeekday } from '../../agenda/utils/agendaDates';
 
 type CatalogTab = 'active' | 'archived';
 
@@ -82,6 +85,8 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
   const [slotEditor, setSlotEditor] = useState<{ subject: Subject; slot?: ScheduleSlot } | null>(null);
   const { notes } = useNotes();
   const { settings } = useAppSettings();
+  // Día de hoy para la semana de cada tarjeta (se actualiza a medianoche)
+  const todayWeekday = scheduleWeekday(useTodayKey());
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingSubject, setEditingSubject] = useState<Subject | undefined>(undefined);
@@ -446,7 +451,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
         // pb-28 en el teléfono: el último «Tomar apunte» queda libre de los botones flotantes
         <div className="grid grid-cols-1 gap-2.5 pb-28 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">
           {visibleSubjects.map((subject) => {
-            const classCount = slots.filter((s) => s.subjectId === subject.id).length;
+            const subjectSlots = slots.filter((s) => s.subjectId === subject.id);
             const noteCount = notes.filter((n) => n.subjectId === subject.id).length;
             const docCount = getDocumentCountForSubject(subject.id);
             const prof = professors.find(
@@ -588,15 +593,16 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                   </div>
                 )}
 
-                {/* Nivel 4 · Pie anclado abajo: métricas de solo lectura + acción en la zona del pulgar */}
-                <div className="mt-auto pt-2 border-t border-[var(--color-md-outline-variant)] flex items-center justify-between gap-1.5 text-xs">
-                  {/* Contadores con su nombre, solo los que tienen algo: «2 clases · 1 apunte» (sin «0 archivos»).
-                      «Clase», como en la cabecera y el glosario de la app */}
+                {/* Nivel 4 · La semana de la materia en píldoras, como la tira del Horario (ADR 021) */}
+                <SubjectWeekStrip slots={subjectSlots} color={subject.color} todayWeekday={todayWeekday} />
+
+                {/* Nivel 5 · Pie anclado abajo, sin línea divisoria: apuntes y archivos (solo los que
+                    tienen algo, sin «0 archivos») y la acción en la zona del pulgar */}
+                <div className="mt-auto flex items-center justify-between gap-1.5 text-xs">
                   <p className="min-w-0 text-11px font-medium leading-snug text-[var(--color-md-on-surface-variant)]">
                     {[
-                      classCount > 0 ? `${classCount} ${classCount === 1 ? 'clase' : 'clases'}` : 'Sin clases',
-                      docCount > 0 ? `${docCount} ${docCount === 1 ? 'archivo' : 'archivos'}` : '',
                       noteCount > 0 ? `${noteCount} ${noteCount === 1 ? 'apunte' : 'apuntes'}` : '',
+                      docCount > 0 ? `${docCount} ${docCount === 1 ? 'archivo' : 'archivos'}` : '',
                     ]
                       .filter(Boolean)
                       .join(' · ')}

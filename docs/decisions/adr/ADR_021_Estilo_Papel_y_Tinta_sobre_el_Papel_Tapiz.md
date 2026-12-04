@@ -116,6 +116,14 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     - En el teléfono, con la fecha o la hora a la izquierda, el ícono del tipo se oculta para dejarle sitio al
       título. El tipo sigue escrito en el renglón de arriba («Tarea · Física»).
 
+11. **Materias** (fase 7, para todos los estilos):
+    - Cada tarjeta muestra la semana de la materia en siete píldoras (L M X J V S D) de ancho completo. Los
+      días con clase van rellenos del color de la materia, como su ícono, y hoy lleva contorno del color
+      principal. Es el mismo motivo de las tiras del Horario y la Agenda. El lector de pantalla oye «Clases
+      los lunes y miércoles» (o «Sin clases en el horario»).
+    - El pie pierde la línea divisoria; quedan los apuntes y archivos (solo los que hay) y «Tomar apunte». El
+      número de clases sale del pie porque la semana ya lo muestra, y sigue en la cabecera y en la ficha.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
