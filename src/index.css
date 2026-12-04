@@ -179,7 +179,7 @@ body {
  * Con !important porque applyTheme fija estas variables en línea en :root.
  */
 :root:not(.dark)[data-card-surface='soft'] {
-  --color-md-card-bg: color-mix(in srgb, var(--color-md-card-bg-base) 30%, #fff) !important;
+  --color-md-card-bg: color-mix(in srgb, var(--color-md-card-bg-base) var(--soft-card-keep, 30%), #fff) !important;
   --card-bg: var(--color-md-card-bg) !important;
 }
 

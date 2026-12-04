@@ -130,6 +130,10 @@ export function generatePaletteTokens(recipe: PaletteRecipe): GeneratedTokens {
   if (recipe.exactColors) {
     applyExactRole(tokens, 'primary', recipe.seed, primary, hex);
     if (recipe.accent && isHexColor(recipe.accent)) applyExactRole(tokens, 'accent', recipe.accent, accent, hex);
+    // «Otro color» de fondo: el fondo es ese color tal cual, no un tono parecido (decisión 55)
+    if (recipe.backgroundSource === 'custom' && recipe.backgroundColor && isHexColor(recipe.backgroundColor)) {
+      applyExactBackground(tokens, recipe.backgroundColor, neutral, neutralVariant, hex);
+    }
   }
 
   // Texto propio: exacto en claro; en oscuro, el mismo tono de color pero claro para que se lea
@@ -194,6 +198,39 @@ function applyExactRole(tokens: GeneratedTokens, role: 'primary' | 'accent', cho
     tokens.light.onAccent = onColorFor(exact, darkText);
     tokens.dark.accent = darkColor;
     tokens.dark.onAccent = onColorFor(darkColor, darkText);
+  }
+}
+
+/**
+ * Fondo exacto (decisión 55): en claro, el fondo de la app es el color elegido y los contenedores
+ * salen de él, un poco más oscuros (o más claros si es oscuro). Lo único que se adapta es el texto
+ * automático: oscuro sobre un fondo claro y claro sobre uno oscuro; con un fondo oscuro, las tarjetas
+ * también lo son, para que el mismo texto se lea en las dos. En oscuro se usa tal cual si ya es oscuro;
+ * si es claro se queda el fondo oscuro de su mismo tono, como el principal.
+ */
+function applyExactBackground(tokens: GeneratedTokens, chosen: string, neutral: TonalPalette, neutralVariant: TonalPalette, hex: HexFn): void {
+  const exact = chosen.toUpperCase();
+  const tone = hctOf(exact).tone;
+  const light = tokens.light;
+  const isDarkColor = tone < 50;
+  const step = isDarkColor ? 1 : -1;
+  light.surface = exact;
+  light.surfaceContainer = shiftTone(exact, 4 * step);
+  light.surfaceContainerHigh = shiftTone(exact, 9 * step);
+  if (isDarkColor) {
+    light.cardBg = shiftTone(exact, 7);
+    light.onSurface = hex(neutral, 95);
+    light.onSurfaceVariant = hex(neutralVariant, 82);
+    light.outline = hex(neutralVariant, 65);
+    light.outlineVariant = hex(neutralVariant, 35);
+  }
+
+  if (tone <= 30) {
+    const dark = tokens.dark;
+    dark.surface = exact;
+    dark.cardBg = shiftTone(exact, 6);
+    dark.surfaceContainer = shiftTone(exact, 6);
+    dark.surfaceContainerHigh = shiftTone(exact, 11);
   }
 }
 

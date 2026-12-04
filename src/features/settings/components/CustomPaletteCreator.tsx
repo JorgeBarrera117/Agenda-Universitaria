@@ -364,7 +364,7 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
           <span className="block text-sm font-semibold text-[var(--color-md-on-surface)]">Usar mis colores exactos</span>
           <span className="block text-xs leading-snug text-[var(--color-md-on-surface-variant)]">
             {recipe.exactColors
-              ? 'Tal cual los eliges; en oscuro se aclaran si no se verían.'
+              ? 'Tal cual los eliges, también el fondo. Solo el texto automático se adapta.'
               : 'Material You ajusta los tonos para que combinen.'}
           </span>
         </span>

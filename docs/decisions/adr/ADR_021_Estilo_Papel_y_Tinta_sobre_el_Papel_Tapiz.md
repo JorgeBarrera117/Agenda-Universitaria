@@ -605,6 +605,21 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       «Ajustar fondo» ya estaba plegado. El papel tapiz no se quita ni se esconde: sigue siendo el sello
       de la agenda; solo deja de ocupar media página.
 
+55. **«Otro color» de fondo, tal cual con «Usar mis colores exactos»** (pedido del dueño).
+    - Antes solo se tomaba el tono del color elegido y el fondo salía en una variante clara (un ámbar
+      daba un durazno). Ahora, con colores exactos, el fondo de la app en claro es ese color y los
+      contenedores salen de él (`applyExactBackground` en `paletteGenerator.ts`).
+    - Lo único que se adapta es el texto automático: oscuro sobre un fondo claro, claro sobre uno oscuro.
+      Con un fondo oscuro las tarjetas también son oscuras, y con «Suave» no se aclaran
+      (`--soft-card-keep` en `theme.ts` e `index.css`). Si el estudiante eligió su color de texto, se respeta.
+    - En oscuro se usa tal cual si ya es oscuro; si es claro, el fondo oscuro de su mismo tono.
+    - Sin colores exactos sigue como antes: Material You toma solo el tono.
+
+56. **El saludo de temporada, en una píldora bajo la cabecera** (pedido del dueño, entre tres opciones).
+    - En el teléfono y la tableta era una tarjeta al final del Horario, junto al botón de agregar. Ahora
+      es una píldora de una sola línea («¡Felices fiestas! · Faltan 21 días para Navidad», con ✕ para
+      ocultarla por hoy) justo debajo de la cabecera del Horario. En PC sigue en la cabecera.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

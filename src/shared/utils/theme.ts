@@ -704,6 +704,13 @@ export function lightPaperVariables(colorPalette: MaterialColorTheme, customPale
   };
 }
 
+/** ¿Es oscuro este color #RRGGBB? (brillo percibido bajo la mitad) */
+const isDarkHex = (hex: string): boolean => {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return false;
+  const n = parseInt(hex.slice(1), 16);
+  return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) < 128;
+};
+
 export function applyTheme(
   theme: ThemeMode = 'light',
   colorPalette: MaterialColorTheme = 'default',
@@ -745,6 +752,8 @@ export function applyTheme(
   root.style.setProperty('--color-md-card-bg', tokens.cardBg);
   // Base sin retoques: con Suave en claro, index.css aclara el papel de las tarjetas a partir de ella
   root.style.setProperty('--color-md-card-bg-base', tokens.cardBg);
+  // Un fondo exacto oscuro en modo claro lleva tarjetas oscuras con texto claro: no se aclaran (decisión 55)
+  root.style.setProperty('--soft-card-keep', isDarkHex(tokens.cardBg) ? '100%' : '30%');
   root.style.setProperty('--color-md-surface-container', tokens.surfaceContainer);
   root.style.setProperty('--color-md-surface-container-high', tokens.surfaceContainerHigh);
   root.style.setProperty('--color-md-on-surface', tokens.onSurface);

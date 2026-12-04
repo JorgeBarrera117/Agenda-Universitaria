@@ -3,8 +3,10 @@ import { X } from 'lucide-react';
 import { useSeasonGreeting } from './useSeasonGreeting';
 
 /**
- * Saludo de temporada como tarjeta, al final del Horario: en el teléfono y la tableta, donde la
- * cabecera no tiene sitio para él. En PC va en la cabecera (SeasonalGreetingChip).
+ * Saludo de temporada en el teléfono y la tableta, donde la cabecera no tiene sitio para él: una píldora
+ * de una sola línea justo debajo de la cabecera del Horario (ADR 021, decisión 56). Se ve al abrir la
+ * agenda y no ocupa una tarjeta ni queda junto al botón de agregar. En PC va en la cabecera
+ * (SeasonalGreetingChip).
  */
 export const SeasonalGreeting: React.FC<{ className?: string }> = ({ className = '' }) => {
   const state = useSeasonGreeting();
@@ -12,26 +14,26 @@ export const SeasonalGreeting: React.FC<{ className?: string }> = ({ className =
   const { greeting, Icon, hideForToday } = state;
 
   return (
-    // Con Suave: tarjeta de papel con su sombra, como las demás del Horario (ADR 021)
+    // Con Suave: pieza de papel con la sombra de las tarjetas, como los rótulos de lista
     <section
       aria-label="Saludo de temporada"
-      className={`flex items-center gap-3 rounded-3xl bg-[var(--color-md-primary-container)] py-2.5 pl-3 pr-1.5 text-[var(--color-md-on-primary-container)] shadow-2xs soft:rounded-[28px] soft:bg-[var(--folder-fill)] soft:text-[var(--color-md-on-surface)] soft:shadow-[var(--md-elevation-soft)] ${className}`}
+      className={`flex w-fit max-w-full items-center gap-2 rounded-full bg-[var(--color-md-primary-container)] py-1 pl-1 pr-0.5 text-[var(--color-md-on-primary-container)] shadow-2xs soft:bg-[var(--folder-fill)] soft:text-[var(--color-md-on-surface)] soft:shadow-[var(--md-elevation-soft)] ${className}`}
     >
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl soft:rounded-full bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]">
-        <Icon className="h-5 w-5" aria-hidden="true" />
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]">
+        <Icon className="h-4 w-4" aria-hidden="true" />
       </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-bold leading-snug">{greeting.title}</p>
-        <p className="text-xs leading-snug opacity-90 soft:text-[var(--color-md-on-surface-variant)] soft:opacity-100">{greeting.message}</p>
-      </div>
+      <p className="min-w-0 truncate text-xs leading-snug">
+        <strong className="font-bold">{greeting.title}</strong>
+        <span className="opacity-90 soft:text-[var(--color-md-on-surface-variant)] soft:opacity-100"> · {greeting.message}</span>
+      </p>
       <button
         type="button"
         onClick={hideForToday}
         aria-label="Ocultar el saludo por hoy"
         title="Ocultar por hoy"
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[var(--color-md-on-primary-container)]/[0.08] soft:hover:bg-[var(--color-md-on-surface)]/[0.08]"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[var(--color-md-on-primary-container)]/[0.08] soft:hover:bg-[var(--color-md-on-surface)]/[0.08]"
       >
-        <X className="h-5 w-5" aria-hidden="true" />
+        <X className="h-4 w-4" aria-hidden="true" />
       </button>
     </section>
   );

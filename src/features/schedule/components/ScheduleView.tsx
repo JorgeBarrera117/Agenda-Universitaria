@@ -445,6 +445,10 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
         />
       )}
 
+      {/* Saludo de temporada (Navidad y Año Nuevo): una píldora fina bajo la cabecera, visible sin estorbar.
+          En PC va en la cabecera de cada apartado (SectionHeader) */}
+      <SeasonalGreeting className="lg:hidden" />
+
       {/* 2. CAMPUS PULSE: clase en curso, próxima clase y resumen de la jornada en tiempo real.
           En PC (>= 1024 px) va junto a «Próximos en tu agenda», que en el teléfono queda al final */}
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] lg:items-start">
@@ -957,10 +961,6 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
 
       {/* Próximos en tu agenda: debajo del horario, que es lo principal de esta pestaña */}
       {!isWide && onOpenAgendaDay && onOpenAgenda && <AgendaUpcomingStrip onOpenDay={onOpenAgendaDay} onOpenAgenda={onOpenAgenda} />}
-
-      {/* Saludo de temporada (Navidad y Año Nuevo): al final, para que lo primero sea el horario.
-          En PC va en la cabecera de cada apartado (SectionHeader) */}
-      <SeasonalGreeting className="lg:hidden" />
 
       {deleteSlotDialog}
 
