@@ -399,6 +399,18 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     - Saludo de temporada: de franja del color primario a tarjeta de papel (`--folder-fill`) con la
       sombra suave, como las demás del Horario.
 
+38. **Cabecera de papel en todos los apartados y búsquedas visibles** (fase 34, pedido del dueño).
+    - Con Suave, en tableta y PC, todas las cabeceras usan la pieza de papel de la decisión 36. En el
+      hueco encaja, por orden: las dos secciones del apartado; los controles de vista (Semana | Día
+      del Horario); o una pieza con un dato (`NotchPiece`): la fecha de hoy en Agenda y lo estudiado
+      esta semana en Estudio. Así todas tienen la misma silueta.
+    - Barras de búsqueda, orden y cambio de vista (con cualquier acabado y paleta): antes usaban el
+      gris del tema (`surface-container-high`), que con algunas paletas casi se confunde con el
+      fondo. Ahora llevan el papel de las tarjetas y el borde `outline` del tema, como los campos
+      delineados de M3. Borde frente al fondo: 4.31:1 (paleta por defecto, claro), 3.35:1 (por
+      defecto, oscuro), 3.67:1 (Papel claro) y 4.95:1 (Papel oscuro), sobre el mínimo de 3:1 de
+      WCAG 1.4.11. Con Suave suman la sombra suave.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

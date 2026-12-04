@@ -14,11 +14,14 @@ interface SearchFieldProps {
  * Barra de búsqueda M3 (pastilla de 44px) común a Profesores, Apuntes y Archivos: misma altura,
  * colores del tema, foco visible y botón para limpiar. Solo usa tokens, así sigue a la paleta
  * elegida y al modo oscuro.
+ *
+ * Va sobre el papel tapiz: lleva el papel de las tarjetas y un borde, no un gris del tema (con
+ * algunas paletas casi igual al fondo), para que se vea con cualquier tema (ADR 021).
  */
 export const SearchField: React.FC<SearchFieldProps> = ({ value, onChange, placeholder, ariaLabel, className = '' }) => (
   <div
     role="search"
-    className={`flex h-11 min-w-0 items-center gap-2.5 rounded-full border border-transparent bg-[var(--color-md-surface-container-high)] pl-4 pr-1.5 shadow-2xs transition-[border-color,box-shadow] duration-150 focus-within:border-[var(--color-md-primary)] focus-within:ring-2 focus-within:ring-[var(--color-md-primary)]/20 ${className}`}
+    className={`flex h-11 min-w-0 items-center gap-2.5 rounded-full border border-[var(--color-md-outline)] bg-[var(--color-md-card-bg)] pl-4 pr-1.5 shadow-2xs soft:shadow-[var(--md-elevation-soft)] transition-[border-color,box-shadow] duration-150 focus-within:border-[var(--color-md-primary)] focus-within:ring-2 focus-within:ring-[var(--color-md-primary)]/20 ${className}`}
   >
     <Search className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
     <input

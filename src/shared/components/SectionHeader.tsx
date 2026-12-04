@@ -28,6 +28,11 @@ export interface SectionHeaderProps {
   secondaryOnPhone?: boolean;
   /** En el teléfono la reemplaza el botón flotante de agregar, del mismo color. */
   primary?: SectionPrimaryAction;
+  /**
+   * Con Suave en tableta y PC: lo que encaja en el hueco de la cabecera cuando el apartado no tiene
+   * dos secciones ni controles de vista (una NotchPiece con un dato del día). Si no, no se muestra.
+   */
+  notch?: React.ReactNode;
 }
 
 /** Botón secundario de cabecera: delineado, la misma altura que la acción principal. */
@@ -70,48 +75,66 @@ const SectionActions: React.FC<Pick<SectionHeaderProps, 'controls' | 'secondary'
  * La acción principal se oculta al desplazarse (variante `scrolled:`), cuando aparece su botón
  * flotante del mismo color; así nunca hay dos «agregar» a la vista.
  *
- * En los apartados con dos secciones (Materias | Docentes, Apuntes | Archivos), con el acabado Suave
- * en tableta y PC, la cabecera y el selector son una sola pieza (ADR 021): arriba a la derecha sube
+ * Con el acabado Suave, en tableta y PC, la cabecera es una pieza de papel (ADR 021). En los apartados
+ * con dos secciones (Materias | Docentes, Apuntes | Archivos) la cabecera y el selector son una sola pieza: arriba a la derecha sube
  * con el título; arriba a la izquierda deja un hueco donde encajan las dos secciones como piezas
  * sueltas, separadas por un margen; abajo sigue a todo el ancho con la ayuda y las acciones. Donde
  * la parte alta se une al cuerpo, una esquina curva hacia dentro.
  */
-export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subtitle, ...actions }) => {
+export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subtitle, notch: notchPiece, ...actions }) => {
   const tabs = useSectionTabs();
   const { settings } = useAppSettings();
   const isWide = useMediaQuery('(min-width: 768px)');
 
-  if (tabs && isWide && settings.cardSurfaceStyle === 'soft') {
+  if (isWide && settings.cardSurfaceStyle === 'soft') {
     const fill = { backgroundColor: NOTCH_FILL };
+    // Lo que encaja en el hueco: las dos secciones del apartado; si no, los controles de vista
+    // (Semana | Día del Horario); si no, una pieza con un dato (la fecha en Agenda, los minutos en
+    // Estudio). Sin ninguno no hay hueco y la parte alta ocupa todo el ancho.
+    const notch = tabs ? <SectionTabPieces {...tabs} /> : (actions.controls ?? notchPiece);
+    // Los controles que encajan en el hueco no se repiten abajo
+    const actionsBelow = tabs || !actions.controls ? actions : { ...actions, controls: undefined };
     return (
-      <header className={`grid grid-cols-[auto_minmax(0,1fr)] ${NOTCHED_SHADOW}`}>
-        {/* El hueco: las dos secciones, a un margen de la parte alta y del cuerpo */}
-        <div className="flex items-end" style={{ paddingRight: NOTCH_GAP, paddingBottom: NOTCH_GAP }}>
-          <SectionTabPieces {...tabs} />
-        </div>
+      <header className={`grid ${notch ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-1'} ${NOTCHED_SHADOW}`}>
+        {notch && (
+          // El hueco: lo que encaja, a un margen de la parte alta y del cuerpo
+          <div className="flex items-end" style={{ paddingRight: NOTCH_GAP, paddingBottom: NOTCH_GAP }}>
+            {notch}
+          </div>
+        )}
         {/* Parte alta: el título */}
-        <div className="relative flex min-w-0 flex-wrap items-center gap-2 px-5 pb-1.5 pt-3.5" style={{ ...fill, borderTopLeftRadius: NOTCH_RADIUS, borderTopRightRadius: NOTCH_RADIUS }}>
-          {/* Esquina curva hacia dentro: une la parte alta con el cuerpo, junto al hueco */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-0"
-            style={{
-              left: -NOTCH_RADIUS,
-              width: NOTCH_RADIUS,
-              height: NOTCH_RADIUS,
-              background: `radial-gradient(circle at 0 0, transparent ${NOTCH_RADIUS - 0.5}px, ${NOTCH_FILL} ${NOTCH_RADIUS}px)`,
-            }}
-          />
+        <div
+          className="relative flex min-w-0 flex-wrap items-center gap-2 px-5 pb-1.5 pt-3.5"
+          style={{ ...fill, borderTopLeftRadius: NOTCH_RADIUS, borderTopRightRadius: NOTCH_RADIUS }}
+        >
+          {notch && (
+            // Esquina curva hacia dentro: une la parte alta con el cuerpo, junto al hueco
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-0"
+              style={{
+                left: -NOTCH_RADIUS,
+                width: NOTCH_RADIUS,
+                height: NOTCH_RADIUS,
+                background: `radial-gradient(circle at 0 0, transparent ${NOTCH_RADIUS - 0.5}px, ${NOTCH_FILL} ${NOTCH_RADIUS}px)`,
+              }}
+            />
+          )}
           <h2 className="text-2xl font-black tracking-tight text-[var(--color-md-on-surface)]">{title}</h2>
           {badge}
         </div>
         {/* Cuerpo a todo el ancho: la ayuda y las acciones */}
         <div
-          className="col-span-2 flex items-center justify-between gap-3 px-5 pb-4 pt-2"
-          style={{ ...fill, borderTopLeftRadius: NOTCH_RADIUS, borderBottomLeftRadius: NOTCH_RADIUS, borderBottomRightRadius: NOTCH_RADIUS }}
+          className="col-span-full flex items-center justify-between gap-3 px-5 pb-4 pt-2"
+          style={{
+            ...fill,
+            borderTopLeftRadius: notch ? NOTCH_RADIUS : 0,
+            borderBottomLeftRadius: NOTCH_RADIUS,
+            borderBottomRightRadius: NOTCH_RADIUS,
+          }}
         >
           <p className="min-w-0 text-13px text-[var(--color-md-on-surface-variant)]">{subtitle}</p>
-          <SectionActions {...actions} />
+          <SectionActions {...actionsBelow} />
         </div>
       </header>
     );

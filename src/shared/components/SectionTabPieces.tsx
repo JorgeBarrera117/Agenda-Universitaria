@@ -69,3 +69,20 @@ export const SectionTabPieces: React.FC<SectionTabs> = ({ value, onChange, optio
     </div>
   );
 };
+
+/**
+ * Pieza suelta informativa para el hueco de la cabecera, en los apartados de una sola sección
+ * (Agenda: la fecha de hoy; Estudio: los minutos de la semana). Mismo papel, alto y esquinas que las
+ * piezas de sección, con el punto del color del área, para que todas las cabeceras tengan la misma
+ * silueta (ADR 021).
+ */
+export const NotchPiece: React.FC<{ color: string; icon?: React.ReactNode; children: React.ReactNode }> = ({ color, icon, children }) => (
+  <span
+    style={{ borderRadius: NOTCH_RADIUS - NOTCH_GAP, backgroundColor: NOTCH_FILL }}
+    className="flex h-11 items-center gap-2 whitespace-nowrap px-4 text-sm font-bold text-[var(--color-md-on-surface)] [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0 [&>svg]:text-[var(--color-md-on-surface-variant)]"
+  >
+    <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+    {icon}
+    {children}
+  </span>
+);

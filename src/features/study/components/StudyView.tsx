@@ -6,6 +6,7 @@ import { SoundsSheet } from '../../settings/components/SoundsSheet';
 import { M3Select } from '../../../shared/components/M3Select';
 import { DetailSection } from '../../../shared/components/detail/DetailKit';
 import { SectionHeader } from '../../../shared/components/SectionHeader';
+import { NotchPiece } from '../../../shared/components/SectionTabPieces';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { isLongBreakAfter } from '../types';
@@ -121,6 +122,12 @@ export const StudyView: React.FC<StudyViewProps> = ({ isActive = true }) => {
           la línea de ayuda; antes era una insignia que repetía el total de «Esta semana» */}
       <SectionHeader
         title="Estudio"
+        notch={
+          // Con Suave, en tableta y PC: lo estudiado esta semana encaja en el hueco (ADR 021)
+          <NotchPiece color="var(--color-md-primary)" icon={<BarChart3 aria-hidden="true" />}>
+            {formatStudyMinutes(stats.totalMinutes)} esta semana
+          </NotchPiece>
+        }
         subtitle={
           stats.totalMinutes > 0
             ? `${formatStudyMinutes(stats.totalMinutes)} esta semana. Bloques de concentración con descansos, por materia.`

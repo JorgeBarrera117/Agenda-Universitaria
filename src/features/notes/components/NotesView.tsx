@@ -863,7 +863,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
             onClick={() => setGalleryLayout(galleryLayout === 'grid' ? 'list' : 'grid')}
             aria-label={galleryLayout === 'grid' ? 'Cambiar a vista de lista' : 'Cambiar a vista de cuadrícula'}
             title={galleryLayout === 'grid' ? 'Vista de lista' : 'Vista de cuadrícula'}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] text-[var(--color-md-on-surface-variant)] shadow-2xs transition-[background-color,transform] duration-150 hover:text-[var(--color-md-on-surface)] active:scale-95 sm:h-11 sm:w-11"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--color-md-outline)] bg-[var(--color-md-card-bg)] text-[var(--color-md-on-surface-variant)] shadow-2xs soft:shadow-[var(--md-elevation-soft)] transition-[background-color,transform] duration-150 hover:text-[var(--color-md-on-surface)] active:scale-95 sm:h-11 sm:w-11"
           >
             {galleryLayout === 'grid' ? <ListIcon className="h-4 w-4" aria-hidden="true" /> : <LayoutGrid className="h-4 w-4" aria-hidden="true" />}
           </button>
