@@ -21,7 +21,8 @@ const ERROR_TEXT = 'text-[#BA1A1A] dark:text-[#FFB4AB]';
 /**
  * "Próximos en tu agenda" en Horario: lo urgente sin abrir la Agenda (tareas vencidas primero y
  * luego lo que viene). Las tareas se pueden completar aquí mismo con su casilla; tocar el resto
- * de la fila abre la Agenda en ese día.
+ * de la fila abre la Agenda en ese día. Con Suave (ADR 021), cada fila es un bloque sobre un velo,
+ * la fecha va en píldora y «Vencida» lleva su punto.
  */
 export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpenDay, onOpenAgenda }) => {
   const { events, setDone } = useAgenda();
@@ -70,13 +71,16 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
           Nada pendiente. Anota tareas, exámenes o recordatorios en la Agenda y te avisamos a tiempo.
         </p>
       ) : (
-        <ul className="mt-1">
+        <ul className="mt-1 soft:mt-2 soft:space-y-1.5 soft:pb-1.5">
           {items.map((event) => {
             const overdue = event.type === 'task' && event.date < todayKey;
             const isTask = event.type === 'task';
             const isCompleting = completing.has(event.id);
             return (
-              <li key={event.id} className="flex items-center gap-1 border-t border-[var(--color-md-outline-variant)]/60 first:border-t-0">
+              <li
+                key={event.id}
+                className="flex items-center gap-1 border-t border-[var(--color-md-outline-variant)]/60 first:border-t-0 soft:rounded-[20px] soft:border-t-0 soft:bg-[var(--color-md-on-surface)]/[0.05] soft:pl-1 soft:pr-1"
+              >
                 {/* Tareas: casilla táctil de 40 px para completarla sin abrir la Agenda */}
                 {isTask ? (
                   <button
@@ -85,7 +89,7 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
                     aria-checked={isCompleting}
                     aria-label={`Marcar «${event.title}» como completada`}
                     onClick={() => complete(event.id)}
-                    className="-ml-1.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--color-md-on-surface)]/[0.06] active:scale-95"
+                    className="-ml-1.5 flex h-10 w-10 shrink-0 soft:ml-0 items-center justify-center rounded-full transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--color-md-on-surface)]/[0.06] active:scale-95"
                   >
                     <span
                       aria-hidden="true"
@@ -121,12 +125,28 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
                     <span className="flex min-w-0 items-center gap-1.5 text-xs text-[var(--color-md-on-surface-variant)]">
                       {/* Estado vencido: etiqueta en rojo de error, además del borde rojo de la casilla */}
                       {overdue && (
-                        <span className={`shrink-0 rounded bg-[#BA1A1A]/10 px-1 py-px text-11px font-bold uppercase tracking-wide dark:bg-[#FFB4AB]/15 ${ERROR_TEXT}`}>
+                        <span
+                          className={`inline-flex shrink-0 items-center gap-1 rounded bg-[#BA1A1A]/10 px-1 py-px text-11px font-bold uppercase tracking-wide dark:bg-[#FFB4AB]/15 soft:rounded-full soft:px-2 ${ERROR_TEXT}`}
+                        >
+                          <span className="hidden h-1.5 w-1.5 rounded-full bg-current soft:inline-block" aria-hidden="true" />
                           Vencida
                         </span>
                       )}
                       <span className={`truncate ${overdue ? `font-semibold ${ERROR_TEXT}` : ''}`}>
-                        {AGENDA_TYPE_LABEL[event.type]} · {relativeDayLabel(event.date, todayKey)}
+                        {AGENDA_TYPE_LABEL[event.type]}
+                        {/* Con Suave, el día y la hora pasan a la píldora de al lado */}
+                        <span className="soft:hidden">
+                          {' · '}
+                          {relativeDayLabel(event.date, todayKey)}
+                          {event.time ? ` · ${event.time}` : ''}
+                        </span>
+                      </span>
+                      <span
+                        className={`hidden shrink-0 rounded-full bg-[var(--color-md-on-surface)]/[0.07] px-2 py-0.5 text-11px font-semibold tabular-nums soft:inline ${
+                          overdue ? ERROR_TEXT : 'text-[var(--color-md-on-surface)]'
+                        }`}
+                      >
+                        {relativeDayLabel(event.date, todayKey)}
                         {event.time ? ` · ${event.time}` : ''}
                       </span>
                     </span>

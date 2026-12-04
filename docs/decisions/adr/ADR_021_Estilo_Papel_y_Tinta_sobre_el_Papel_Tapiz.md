@@ -344,6 +344,11 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       «Empieza en…». El fondo es un velo del color del texto (`bg-current/15`), que se lee igual
       sobre el eco del papel tapiz que sobre el color principal.
 
+34. **«Próximos en tu agenda»** (fase 30, solo con Suave): cada evento deja las líneas divisorias y
+    pasa a ser un bloque sobre el velo. El día y la hora van en una píldora al lado del tipo
+    («Examen · Mañana · 10:00»), y «Vencida» es una píldora con su punto, en el rojo de error.
+    Con los demás acabados el texto sigue como antes («Tarea · mié 2 dic»).
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
