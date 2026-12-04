@@ -18,6 +18,8 @@ interface MonthCalendarProps {
 
 const WEEKDAY_HEADERS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const WEEKDAY_NAMES = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+/** Nombre corto en cada píldora de la semana plegada (ADR 021, la misma tira que el Horario). */
+const WEEKDAY_SHORT = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 const KEYBOARD_HINT_ID = 'agenda-calendar-keys';
 
 type DotTone = 'pending' | 'overdue' | 'done';
@@ -27,6 +29,13 @@ const DOT_CLASS: Record<DotTone, string> = {
   pending: 'bg-[var(--color-md-primary)]',
   overdue: 'bg-[#BA1A1A] dark:bg-[#FFB4AB]',
   done: 'bg-[var(--color-md-outline)] opacity-45',
+};
+
+/** Los mismos puntos sobre la píldora del día elegido (fondo del color principal). */
+const DOT_ON_SELECTED_CLASS: Record<DotTone, string> = {
+  pending: 'bg-[var(--color-md-on-primary)]',
+  overdue: 'bg-[#FFB4AB] dark:bg-[#BA1A1A]',
+  done: 'bg-[var(--color-md-on-primary)] opacity-45',
 };
 
 /** Día libre: el número con fondo rojo suave (forma distinta del punto rojo de «vencida»). */
@@ -209,20 +218,28 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
         )}
       </div>
 
-      <div className="mt-1 grid grid-cols-7" aria-hidden="true">
-        {WEEKDAY_HEADERS.map((label, index) => (
-          <span key={WEEKDAY_NAMES[index]} className="py-1 text-center text-xs font-bold text-[var(--color-md-on-surface-variant)]">
-            {label}
-          </span>
-        ))}
-      </div>
+      {/* Plegado, cada píldora ya lleva el nombre del día */}
+      {isOpen && (
+        <div className="mt-1 grid grid-cols-7" aria-hidden="true">
+          {WEEKDAY_HEADERS.map((label, index) => (
+            <span key={WEEKDAY_NAMES[index]} className="py-1 text-center text-xs font-bold text-[var(--color-md-on-surface-variant)]">
+              {label}
+            </span>
+          ))}
+        </div>
+      )}
       <p id={KEYBOARD_HINT_ID} className="sr-only">
         {isOpen
           ? 'Usa las flechas para cambiar de día y RePág o AvPág para cambiar de mes.'
           : 'Usa las flechas izquierda y derecha para cambiar de día.'}
       </p>
-      <div ref={gridRef} className="grid grid-cols-7" role="group" aria-label={isOpen ? title : `Semana del ${longDayLabel(cells[0].key).toLowerCase()}`}>
-        {cells.map((cell) => {
+      <div
+        ref={gridRef}
+        className={`grid grid-cols-7 ${isOpen ? '' : 'mt-1.5 gap-1'}`}
+        role="group"
+        aria-label={isOpen ? title : `Semana del ${longDayLabel(cells[0].key).toLowerCase()}`}
+      >
+        {cells.map((cell, index) => {
           const isToday = cell.key === todayKey;
           const isSelected = cell.key === selectedKey;
           const numberClass = isSelected
@@ -237,6 +254,43 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
           const label = `${longDayLabel(cell.key)}${cell.isHoliday ? ', día libre' : ''}${
             cell.pending ? `, ${cell.pending} en la agenda` : ''
           }${cell.hasOverdue ? ', con algo vencido' : ''}`;
+          // Semana plegada: cada día es una píldora (nombre, número y puntos), como la tira del Horario
+          const weekPillClass = isSelected
+            ? 'border-transparent bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] shadow-xs'
+            : cell.isHoliday
+              ? `border-transparent ${HOLIDAY_NUMBER_CLASS}`
+              : `bg-[var(--color-md-surface-container)] text-[var(--color-md-on-surface)] ${
+                  isToday ? 'border-[var(--color-md-primary)]' : 'border-transparent'
+                }`;
+          const dots = (
+            <span className="flex h-2 items-center gap-[3px]" aria-hidden="true">
+              {cell.dots.map((dot) => (
+                <span key={dot.id} className={`h-2 w-2 rounded-full ${(isSelected && !isOpen ? DOT_ON_SELECTED_CLASS : DOT_CLASS)[dot.tone]}`} />
+              ))}
+            </span>
+          );
+          if (!isOpen) {
+            return (
+              <button
+                key={cell.key}
+                type="button"
+                data-day={cell.key}
+                tabIndex={cell.key === rovingKey ? 0 : -1}
+                onClick={() => onSelectDay(cell.key)}
+                onFocus={() => setActiveKey(cell.key)}
+                onKeyDown={(event) => handleKeyDown(event, cell.key)}
+                aria-label={label}
+                aria-describedby={KEYBOARD_HINT_ID}
+                aria-pressed={isSelected}
+                aria-current={isToday ? 'date' : undefined}
+                className={`flex min-w-0 flex-col items-center gap-1 rounded-[18px] border-[1.5px] pb-1.5 pt-2 transition-[background-color,transform] duration-150 active:scale-95 ${weekPillClass}`}
+              >
+                <span className="text-11px font-semibold leading-none opacity-80">{WEEKDAY_SHORT[index]}</span>
+                <span className="text-lg font-black leading-none tabular-nums">{cell.day}</span>
+                {dots}
+              </button>
+            );
+          }
           return (
             <button
               key={cell.key}
@@ -253,11 +307,7 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
               className="flex h-12 flex-col items-center gap-0.5 rounded-xl pt-0.5 transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-on-surface)]/5 active:scale-95"
             >
               <span className={`flex h-8 w-8 items-center justify-center rounded-full text-13px ${numberClass}`}>{cell.day}</span>
-              <span className="flex h-2 items-center gap-[3px]" aria-hidden="true">
-                {cell.dots.map((dot) => (
-                  <span key={dot.id} className={`h-2 w-2 rounded-full ${DOT_CLASS[dot.tone]}`} />
-                ))}
-              </span>
+              {dots}
             </button>
           );
         })}

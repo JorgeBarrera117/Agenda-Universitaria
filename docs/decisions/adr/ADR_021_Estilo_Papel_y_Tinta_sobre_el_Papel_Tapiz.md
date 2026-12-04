@@ -79,6 +79,17 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
    sobre el color principal. `useWallpaperEcho` decide qué repetir. La lectura de la foto propia
    (`useCustomWallpaperImage`) se sacó de `AppWallpaper` a ese mismo archivo, para no duplicarla.
 
+8. **Tira de la Agenda** (fase 4, para todos los estilos):
+   - Con el calendario plegado, la semana es la misma tira de píldoras que el Horario: nombre corto, número y
+     los puntos de estado (pendiente, vencida, hecha o pasada).
+   - Hoy lleva contorno del color principal y el día elegido va relleno. Sobre él, los puntos cambian a colores
+     que se vean encima (claro sobre el principal, rojo claro para lo vencido).
+   - Los días libres conservan su fondo rojo suave.
+   - El mes desplegado no cambia. El teclado (flechas, Inicio, Fin) sigue igual.
+   - Los chips de estado de cada evento («Hecha», «Vencida», «Ya pasó») llevan un punto delante, como los
+     estados de la referencia. Siguen apareciendo solo cuando el grupo no lo deja claro (ADR 020); no se
+     añadieron chips redundantes.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
@@ -88,5 +99,5 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
 - Quien no elija la paleta ni el acabado Suave solo ve la nueva tira de días y los huecos libres.
 - `CardSurfaceStyle` y la validación de la copia de seguridad aceptan `'soft'`; una copia con `'soft'` restaurada
   en una versión anterior se rechaza campo por campo, como cualquier valor desconocido.
-- Pendiente (fases siguientes):
-  - aplicar la tira con fecha y los chips de estado en la Agenda.
+- Pendiente: probar en un teléfono real con una versión de prueba en borrador antes de pedir el visto bueno
+  para `main`.

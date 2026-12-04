@@ -69,7 +69,11 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({ event, subje
         {(showStatus || (event.checklist?.length ?? 0) > 0 || event.seriesId) && (
           <span className="flex flex-wrap items-center gap-1">
             {showStatus && (
-              <span className={`inline-flex rounded-full px-2 py-0.5 text-11px font-bold ${AGENDA_STATUS_CLASS[status.tone]}`}>{status.label}</span>
+              // Píldora con punto, como los estados de la referencia (ADR 021)
+              <span className={`inline-flex items-center gap-1.5 rounded-full py-0.5 pl-1.5 pr-2 text-11px font-bold ${AGENDA_STATUS_CLASS[status.tone]}`}>
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" />
+                {status.label}
+              </span>
             )}
             {event.checklist && event.checklist.length > 0 && (
               <span className="inline-flex items-center gap-1 rounded-full bg-white/60 px-2 py-0.5 text-11px font-bold text-[var(--color-md-on-surface-variant)] dark:bg-black/20">
