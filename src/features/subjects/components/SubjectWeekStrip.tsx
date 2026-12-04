@@ -39,11 +39,11 @@ export const SubjectWeekStrip: React.FC<SubjectWeekStripProps> = ({ slots, color
           return (
             <span
               key={day}
-              title={hasClass ? `${DAY_NAMES[day]}: hay clase` : DAY_NAMES[day]}
               className={`flex h-7 min-w-0 flex-1 items-center justify-center rounded-full text-11px font-bold ${
                 hasClass
                   ? 'text-white shadow-2xs'
-                  : 'bg-white/55 text-[var(--color-md-on-surface-variant)] dark:bg-black/20'
+                  : // Velo del color del texto: se ve igual sobre la tarjeta teñida y sobre una blanca
+                  'bg-[var(--color-md-on-surface)]/[0.07] text-[var(--color-md-on-surface-variant)]'
               } ${isToday ? 'ring-2 ring-[var(--color-md-primary)]' : ''}`}
               style={hasClass ? { backgroundColor: color } : undefined}
             >

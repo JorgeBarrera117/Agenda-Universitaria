@@ -136,6 +136,16 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     - **Tarjetas de apuntes** (todos los estilos): la materia lleva su punto de color y la fecha va en una
       píldora, como los estados y fechas de la Agenda.
 
+13. **Ficha de la materia** (fase 9, para todos los estilos):
+    - «Horario semanal» empieza con la misma tira de la semana de la tarjeta en Materias, con un ancho
+      máximo para que no se estire en la PC.
+    - Cada clase es un bloque redondeado, sin líneas divisorias, con una píldora del día a la izquierda
+      («Lun»; «Hoy / Vie» en el color principal si es hoy). Al lado van la hora con la duración
+      («10:30 – 12:30 · 2 h») y el aula.
+    - El encabezado conserva el color de la materia: es su identidad, no lleva el eco del papel tapiz.
+    - En la tira, los días sin clase usan un velo del color del texto en vez de blanco, para verse
+      igual sobre la tarjeta teñida y sobre una blanca.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

@@ -3,7 +3,6 @@ import {
   Archive,
   Award,
   CalendarDays,
-  Clock,
   Edit2,
   FolderOpen,
   GraduationCap,
@@ -32,11 +31,14 @@ import { studyTimer } from '../../study/state/studyTimerStore';
 import { formatStudyMinutes, useStudyWeekStats } from '../../study/hooks/useStudyStats';
 import { ProfessorAvatar } from '../../professors/components/ProfessorAvatar';
 import type { Professor } from '../../professors/types';
-import { DAY_NAMES, type ScheduleSlot } from '../../schedule/types';
+import { DAY_NAMES, SHORT_DAY_NAMES, type ScheduleSlot } from '../../schedule/types';
 import { describeSlotLocation, isSlotVirtual } from '../../schedule/utils/slotModality';
 import type { Subject } from '../types';
 import { SubjectIcon } from './SubjectIcon';
 import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
+import { useTodayKey } from '../../agenda/hooks/useTodayKey';
+import { scheduleWeekday } from '../../agenda/utils/agendaDates';
+import { SubjectWeekStrip } from './SubjectWeekStrip';
 
 interface SubjectDetailViewProps {
   subject: Subject;
@@ -96,6 +98,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
   onDeleteSlot,
 }) => {
   const timeFormatter = useTimeFormatter();
+  const todayWeekday = scheduleWeekday(useTodayKey());
   const sortedSlots = [...slots].sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.startTime.localeCompare(b.startTime));
   const weeklyMinutes = sortedSlots.reduce((sum, slot) => sum + Math.max(0, minutesOf(slot.endTime) - minutesOf(slot.startTime)), 0);
   const hasCredits = subject.credits !== undefined && subject.credits > 0;
@@ -244,40 +247,58 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
             )}
           </div>
         ) : (
-          <ul className="divide-y divide-[var(--color-md-outline-variant)]">
+          <div className="space-y-3">
+            {/* La semana de la materia, la misma tira de su tarjeta en Materias (ADR 021) */}
+            <div className="max-w-sm">
+              <SubjectWeekStrip slots={sortedSlots} color={subject.color} todayWeekday={todayWeekday} />
+            </div>
+          <ul className="space-y-2">
             {sortedSlots.map((slot) => {
               const virtual = isSlotVirtual(slot);
               const location = describeSlotLocation(slot);
+              const isToday = slot.dayOfWeek === todayWeekday;
+              const duration = Math.max(0, minutesOf(slot.endTime) - minutesOf(slot.startTime));
               return (
-                <li key={slot.id} className="-mx-2 flex items-center gap-1 py-1 first:pt-0 last:pb-0">
-                  {/* Fila de lista M3: tocarla abre la edición de esa clase; el menú ⋮, editar o eliminar */}
+                <li key={slot.id} className="flex items-center gap-1">
+                  {/* Fila sin líneas divisorias: la píldora con el día a la izquierda (hoy, en el color
+                      principal) y la hora y el aula al lado. Tocarla abre la edición; el menú ⋮, editar o eliminar */}
                   <button
                     type="button"
                     onClick={() => onEditSlot?.(slot)}
                     disabled={!onEditSlot}
                     aria-label={`Editar la clase del ${DAY_NAMES[slot.dayOfWeek].toLowerCase()}, ${timeFormatter.range(slot.startTime, slot.endTime, ' a ')}`}
-                    className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 py-2 text-left transition-colors hover:bg-[var(--color-md-surface-container)] disabled:pointer-events-none"
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-[20px] bg-[var(--color-md-surface-container)] p-2 pr-3 text-left transition-[filter] duration-150 hover:brightness-[0.97] disabled:pointer-events-none"
                   >
-                  <span className="w-20 shrink-0 text-sm font-bold text-[var(--color-md-on-surface)]">{DAY_NAMES[slot.dayOfWeek]}</span>
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--color-md-primary-container)] px-2 py-0.5 font-mono text-11px font-bold text-[var(--color-md-on-primary-container)]">
-                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                      {timeFormatter.range(slot.startTime, slot.endTime)}
+                    <span
+                      aria-hidden="true"
+                      className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-[16px] ${
+                        isToday
+                          ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
+                          : 'bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)] shadow-2xs'
+                      }`}
+                    >
+                      {isToday && <span className="text-[10px] font-bold uppercase leading-none tracking-wide opacity-80">Hoy</span>}
+                      <span className="text-sm font-black leading-tight">{SHORT_DAY_NAMES[slot.dayOfWeek]}</span>
                     </span>
-                    <p className="flex min-w-0 items-center gap-1 text-xs text-[var(--color-md-on-surface-variant)]">
-                      {virtual ? (
-                        <Laptop className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
-                      ) : (
-                        <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
-                      )}
-                      <span className="truncate">
-                        {virtual ? `Virtual${location ? ` · ${location}` : ''}` : (location ?? 'Presencial · sin aula indicada')}
+                    <span className="min-w-0 flex-1 space-y-0.5">
+                      <span className="block text-sm font-bold tabular-nums text-[var(--color-md-on-surface)]">
+                        {timeFormatter.range(slot.startTime, slot.endTime)}
+                        <span className="font-medium text-[var(--color-md-on-surface-variant)]"> · {formatDuration(duration)}</span>
                       </span>
-                    </p>
-                  </div>
-                  {onEditSlot && !onDeleteSlot && (
-                    <Edit2 className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
-                  )}
+                      <span className="flex min-w-0 items-center gap-1 text-xs text-[var(--color-md-on-surface-variant)]">
+                        {virtual ? (
+                          <Laptop className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
+                        ) : (
+                          <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
+                        )}
+                        <span className="truncate">
+                          {virtual ? `Virtual${location ? ` · ${location}` : ''}` : (location ?? 'Presencial · sin aula indicada')}
+                        </span>
+                      </span>
+                    </span>
+                    {onEditSlot && !onDeleteSlot && (
+                      <Edit2 className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
+                    )}
                   </button>
                   {onDeleteSlot && (
                     <M3KebabMenu
@@ -308,6 +329,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
               );
             })}
           </ul>
+          </div>
         )}
       </DetailSection>
 
