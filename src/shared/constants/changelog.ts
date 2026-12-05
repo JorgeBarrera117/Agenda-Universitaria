@@ -32,6 +32,14 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.22',
+    date: '2026-12-04',
+    title: 'La barra de abajo con tus colores',
+    changes: [
+      { kind: 'mejora', text: 'La barra de abajo vuelve a tomar los colores de tu paleta y se separa del contenido con una sombra gris: oscura en modo claro y clara en modo oscuro.' },
+    ],
+  },
+  {
     version: '1.7.11.21',
     date: '2026-12-04',
     title: 'Widgets nuevos de Agenda y Pomodoro',

@@ -10,6 +10,14 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [1.7.11.22] - 2026-12-04
+
+**La barra de abajo con tus colores**
+
+- **Mejora:** La barra de abajo vuelve a tomar los colores de tu paleta y se separa del contenido con una sombra gris: oscura en modo claro y clara en modo oscuro.
+
+---
+
 ## [1.7.11.21] - 2026-12-04
 
 **Widgets nuevos de Agenda y Pomodoro**
