@@ -24,7 +24,9 @@ interface BottomNavProps {
  *
  * Sus colores salen de la paleta del usuario (`--soft-nav-*`, index.css): fondo de tarjeta y pestaña
  * activa en tinta. Una sombra gris oscura en claro y gris clara en oscuro la separa del contenido
- * (decisión 63).
+ * (decisión 63). Con un color propio (Ajustes → Apariencia → Barra de abajo, decisión 64), applyNavBarColor
+ * fija en línea `--nav-*` (todos los acabados) y `--soft-nav-*` (Suave); sin él, `--nav-*` no existe y
+ * cada clase cae en su color de la paleta.
  */
 const SOFT_NAV_CLASS =
   'soft:inset-x-3 soft:bottom-[max(0.75rem,env(safe-area-inset-bottom))] soft:rounded-[28px] soft:border-t-0 soft:bg-[var(--soft-nav-fill)] soft:pb-2 soft:ring-1 soft:ring-[var(--soft-nav-ring)] soft:shadow-[shadow:var(--soft-nav-shadow)]!';
@@ -62,7 +64,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       <nav
         onPointerDown={onNavIntent}
         aria-label="Navegación principal móvil M3"
-        className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--color-md-surface-container)] border-t border-[var(--color-md-outline-variant)] px-1 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] shadow-xs transition-colors duration-200 ${SOFT_NAV_CLASS}`}
+        className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--nav-fill,var(--color-md-surface-container))] border-t border-[var(--color-md-outline-variant)] px-1 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] shadow-xs transition-colors duration-200 ${SOFT_NAV_CLASS}`}
       >
         <div className="flex items-center justify-between max-w-lg mx-auto" role="tablist">
           {navItems.map((item) => {
@@ -85,7 +87,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   {/* Capa de Píldora Animada (GPU transform: scaleX + opacity) */}
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-0 rounded-full bg-[var(--color-md-accent-container)] soft:bg-[var(--soft-nav-pill)] transition-[transform,opacity] duration-200 ease-out ${
+                    className={`absolute inset-0 rounded-full bg-[var(--nav-pill,var(--color-md-accent-container))] soft:bg-[var(--soft-nav-pill)] transition-[transform,opacity] duration-200 ease-out ${
                       isActive
                         ? 'scale-x-100 scale-y-100 opacity-100 shadow-2xs'
                         : 'scale-x-[0.35] scale-y-75 opacity-0 group-hover:opacity-25 group-hover:scale-x-75 group-active:opacity-45 group-active:scale-x-90'
@@ -95,15 +97,15 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   <Icon
                     className={`relative z-10 w-4 h-4 sm:w-5 sm:h-5 transition-all duration-200 ease-out ${
                       isActive
-                        ? 'stroke-[2.4] scale-110 -translate-y-[0.5px] text-[var(--color-md-on-accent-container)] soft:text-[var(--soft-nav-on-pill)]'
-                        : 'stroke-[1.8] scale-100 translate-y-0 text-[var(--color-md-on-surface-variant)] soft:text-[var(--soft-nav-ink-muted)] group-active:scale-95'
+                        ? 'stroke-[2.4] scale-110 -translate-y-[0.5px] text-[var(--nav-on-pill,var(--color-md-on-accent-container))] soft:text-[var(--soft-nav-on-pill)]'
+                        : 'stroke-[1.8] scale-100 translate-y-0 text-[var(--nav-ink-muted,var(--color-md-on-surface-variant))] soft:text-[var(--soft-nav-ink-muted)] group-active:scale-95'
                     }`}
                   />
 
                   {/* Sesión de estudio en marcha: punto verde */}
                   {item.id === 'study' && studyActive && (
                     <span
-                      className="absolute -top-0.5 right-1 z-20 h-2.5 w-2.5 motion-safe:animate-pulse rounded-full border-2 border-[var(--color-md-surface-container)] soft:border-[var(--soft-nav-fill)] bg-[#2E7D32]"
+                      className="absolute -top-0.5 right-1 z-20 h-2.5 w-2.5 motion-safe:animate-pulse rounded-full border-2 border-[var(--nav-fill,var(--color-md-surface-container))] soft:border-[var(--soft-nav-fill)] bg-[#2E7D32]"
                       aria-hidden="true"
                     />
                   )}
@@ -125,8 +127,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 <span
                   className={`text-11px tracking-[0.1px] mt-0.5 sm:mt-1 transition-all duration-200 ease-out leading-tight truncate max-w-full px-0.5 ${
                     isActive
-                      ? 'font-bold text-[var(--color-md-on-surface)] soft:text-[var(--soft-nav-ink)] translate-y-0 opacity-100'
-                      : 'font-medium text-[var(--color-md-on-surface-variant)] soft:text-[var(--soft-nav-ink-muted)] opacity-85 group-hover:opacity-100'
+                      ? 'font-bold text-[var(--nav-ink,var(--color-md-on-surface))] soft:text-[var(--soft-nav-ink)] translate-y-0 opacity-100'
+                      : 'font-medium text-[var(--nav-ink-muted,var(--color-md-on-surface-variant))] soft:text-[var(--soft-nav-ink-muted)] opacity-85 group-hover:opacity-100'
                   }`}
                 >
                   {item.label}

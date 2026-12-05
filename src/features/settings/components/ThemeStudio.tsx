@@ -1,9 +1,10 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Check, Layers, Monitor, Moon, Palette, Plus, Sun, Wand2, X, Zap } from 'lucide-react';
-import { SegmentedControl, type SegmentedOption } from '../../../shared/components/form';
+import { Check, Layers, Monitor, Moon, Palette, PanelBottom, Pipette, Plus, Sun, Wand2, X, Zap } from 'lucide-react';
+import { M3ColorPickerModal, SegmentedControl, type SegmentedOption } from '../../../shared/components/form';
 import {
   MATERIAL_COLOR_PALETTES,
   isValidCustomPalette,
+  navBarInkFor,
   paletteDisplayName,
   type ThemeTokenSet,
 } from '../../../shared/utils/theme';
@@ -257,3 +258,158 @@ export const CardStyleSection: React.FC<CardStyleSectionProps> = ({ settings, on
     />
   </>
 );
+
+/** Colores sugeridos para la barra de abajo: oscuros y claros, que combinan con el papel tapiz. */
+const NAV_BAR_PRESETS: { color: string; name: string }[] = [
+  { color: '#232326', name: 'Grafito' },
+  { color: '#1F2A44', name: 'Azul tinta' },
+  { color: '#5B1F2E', name: 'Vino' },
+  { color: '#1E3B2F', name: 'Bosque' },
+  { color: '#FFFFFF', name: 'Blanco' },
+  { color: '#EDE3D1', name: 'Arena' },
+  { color: '#DCD6F2', name: 'Lavanda' },
+  { color: '#D3EDE2', name: 'Menta' },
+];
+
+interface NavBarColorSectionProps {
+  /** Color propio guardado ('#RRGGBB'); sin valor, la barra sigue a la paleta. */
+  value?: string;
+  onChange: (color: string | undefined) => void;
+}
+
+/**
+ * Barra de abajo (ADR 021, decisión 64): «Paleta» (la de siempre) o un color propio, de los sugeridos o
+ * de «Otro color». El texto y la píldora activa se eligen solos para que se lean sobre el color.
+ */
+export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({ value, onChange }) => {
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const current = value?.toUpperCase();
+  const isPreset = NAV_BAR_PRESETS.some((preset) => preset.color === current);
+  // Orden del grupo: Paleta, los sugeridos y «Otro color» (que muestra el propio si no es sugerido)
+  const optionCount = NAV_BAR_PRESETS.length + 2;
+  const selectedIndex = !current ? 0 : isPreset ? NAV_BAR_PRESETS.findIndex((preset) => preset.color === current) + 1 : optionCount - 1;
+  const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
+  const currentName = !current ? 'Paleta' : (NAV_BAR_PRESETS.find((preset) => preset.color === current)?.name ?? current);
+
+  const selectIndex = (index: number) => {
+    if (index === 0) onChange(undefined);
+    else if (index <= NAV_BAR_PRESETS.length) onChange(NAV_BAR_PRESETS[index - 1].color);
+    else setPickerOpen(true);
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent, index: number) => {
+    const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
+    if (step === 0) return;
+    event.preventDefault();
+    const next = (index + step + optionCount) % optionCount;
+    // Con las flechas solo se mueve el foco hasta «Otro color»: abrir el selector espera a Enter o Espacio
+    if (next < optionCount - 1) selectIndex(next);
+    buttonsRef.current[next]?.focus();
+  };
+
+  const swatchClass = (selected: boolean) =>
+    `flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95 ${
+      selected
+        ? 'ring-2 ring-[var(--color-md-primary)] ring-offset-2 ring-offset-[var(--md-card-surface)]'
+        : 'ring-1 ring-[var(--color-md-outline-variant)] hover:scale-105'
+    }`;
+
+  return (
+    <SettingsPaperBlock
+      icon={<PanelBottom />}
+      title="Barra de abajo"
+      subtitle="Su color, el mismo en claro y en oscuro. «Paleta» usa los colores de tu tema."
+      aside={
+        <span className="inline-flex min-w-0 max-w-[8rem] items-center gap-1.5 rounded-full bg-[var(--color-md-primary-container)] px-2.5 py-1 text-11px font-bold text-[var(--color-md-on-primary-container)] sm:max-w-none">
+          <span
+            className="h-2 w-2 shrink-0 rounded-full ring-1 ring-[var(--color-md-outline-variant)]"
+            style={{ backgroundColor: current ?? 'var(--md-card-surface)' }}
+            aria-hidden="true"
+          />
+          <span className="truncate">{currentName}</span>
+        </span>
+      }
+    >
+      <div
+        role="radiogroup"
+        aria-label="Color de la barra de abajo"
+        data-no-swipe="true"
+        className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1.5 pr-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pr-1 sm:[mask-image:none]"
+      >
+        {/* Paleta: la barra con los colores del tema */}
+        <button
+          ref={(el) => {
+            buttonsRef.current[0] = el;
+          }}
+          type="button"
+          role="radio"
+          aria-checked={selectedIndex === 0}
+          aria-label="Paleta: los colores de tu tema"
+          title="Paleta"
+          tabIndex={selectedIndex === 0 ? 0 : -1}
+          onClick={() => selectIndex(0)}
+          onKeyDown={(e) => handleKeyDown(e, 0)}
+          className={`${swatchClass(selectedIndex === 0)} bg-[var(--md-card-surface)] text-[var(--color-md-primary)]`}
+        >
+          {selectedIndex === 0 ? <Check className="h-4 w-4 stroke-[3]" aria-hidden="true" /> : <Palette className="h-4 w-4" aria-hidden="true" />}
+        </button>
+
+        {NAV_BAR_PRESETS.map((preset, i) => {
+          const index = i + 1;
+          const selected = selectedIndex === index;
+          return (
+            <button
+              key={preset.color}
+              ref={(el) => {
+                buttonsRef.current[index] = el;
+              }}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              aria-label={preset.name}
+              title={preset.name}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => selectIndex(index)}
+              onKeyDown={(e) => handleKeyDown(e, index)}
+              className={swatchClass(selected)}
+              style={{ backgroundColor: preset.color, color: navBarInkFor(preset.color) }}
+            >
+              {selected && <Check className="h-4 w-4 stroke-[3]" aria-hidden="true" />}
+            </button>
+          );
+        })}
+
+        {/* Otro color: abre el selector; si el color guardado no es sugerido, se muestra aquí */}
+        <button
+          ref={(el) => {
+            buttonsRef.current[optionCount - 1] = el;
+          }}
+          type="button"
+          role="radio"
+          aria-checked={selectedIndex === optionCount - 1}
+          aria-label={current && !isPreset ? `Otro color: ${current}` : 'Otro color'}
+          title="Otro color"
+          tabIndex={selectedIndex === optionCount - 1 ? 0 : -1}
+          onClick={() => setPickerOpen(true)}
+          onKeyDown={(e) => handleKeyDown(e, optionCount - 1)}
+          className={`${swatchClass(selectedIndex === optionCount - 1)} ${current && !isPreset ? '' : 'border-2 border-dashed border-[var(--color-md-outline)] text-[var(--color-md-on-surface-variant)]'}`}
+          style={current && !isPreset ? { backgroundColor: current, color: navBarInkFor(current) } : undefined}
+        >
+          <Pipette className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+
+      <M3ColorPickerModal
+        isOpen={pickerOpen}
+        initialColor={current ?? '#232326'}
+        onClose={() => setPickerOpen(false)}
+        onApply={(color) => {
+          onChange(color.toUpperCase());
+          setPickerOpen(false);
+        }}
+        title="Color de la barra de abajo"
+        showIconContrastHint={false}
+      />
+    </SettingsPaperBlock>
+  );
+};

@@ -708,6 +708,20 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     - La sombra lleva `!` en Tailwind. La regla global `.shadow-xs` (con `!important`) pisaba la sombra
       y el contorno de la barra flotante desde la decisión 47 sin que se notara.
 
+64. **Color propio para la barra de abajo** (pedido del dueño; Ajustes → Apariencia y tema → «Barra de
+    abajo»).
+    - Opciones: «Paleta» (por defecto, la decisión 63), ocho colores sugeridos (Grafito, Azul tinta, Vino,
+      Bosque, Blanco, Arena, Lavanda, Menta) y «Otro color», que abre el selector de color M3 de la app.
+      Es un solo color para claro y oscuro. Se guarda en `navBarColor` ('#RRGGBB') y viaja en la copia de
+      seguridad (regla `hex`).
+    - `applyNavBarColor` (`theme.ts`) fija en línea, sobre `:root`, las variables `--nav-*` (todos los
+      acabados) y `--soft-nav-*` (Suave). En línea mandan sobre las de claro y oscuro de `index.css`; con
+      «Paleta» se quitan y cada clase de `BottomNav` cae en su color de la paleta
+      (`var(--nav-fill, var(--color-md-surface-container))`).
+    - La tinta se elige sola, casi blanca o casi negra según el contraste. Los textos inactivos llevan esa
+      tinta al 72 %; la píldora activa va en tinta con el ícono del color de la barra. Así cualquier color
+      se lee. La sombra gris por modo de la decisión 63 se mantiene.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

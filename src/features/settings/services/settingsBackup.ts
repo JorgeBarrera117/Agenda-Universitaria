@@ -30,6 +30,7 @@ type Rule =
   | { kind: 'text'; max: number }
   | { kind: 'number'; min: number; max: number }
   | { kind: 'time' }
+  | { kind: 'hex' }
   | { kind: 'image' };
 
 const TONES = NOTIFICATION_TONES.map((tone) => tone.id);
@@ -73,6 +74,7 @@ const RULES: Partial<Record<keyof AppSettings, Rule>> = {
   backupScope: { kind: 'enum', values: ['full', 'data'] },
   textScale: { kind: 'enum', values: Object.keys(TEXT_SCALE_FACTORS) },
   seasonalDecorations: BOOL,
+  navBarColor: { kind: 'hex' },
 };
 
 const BACKED_UP_KEYS = [...(Object.keys(RULES) as (keyof AppSettings)[]), 'customPalette'] as const;
@@ -92,6 +94,8 @@ function isValid(rule: Rule, value: unknown): boolean {
       return typeof value === 'number' && Number.isFinite(value) && value >= rule.min && value <= rule.max;
     case 'time':
       return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+    case 'hex':
+      return typeof value === 'string' && HEX.test(value);
     case 'image':
       return typeof value === 'string' && value.length <= MAX_IMAGE_CHARS && SAFE_IMAGE_DATA_URL.test(value);
   }

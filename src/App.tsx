@@ -22,7 +22,7 @@ import { seedInitialDataIfEmpty } from './shared/db/AppDatabase';
 import { useAppSettings } from './features/settings/hooks/useAppSettings';
 import { useAppLock } from './features/security/hooks/useAppLock';
 import { AppLockScreen } from './features/security/components/AppLockScreen';
-import { applyTheme, applyCardSurface, applyPerformanceMode, applyTextScale, setupSystemThemeListener } from './shared/utils/theme';
+import { applyTheme, applyCardSurface, applyNavBarColor, applyPerformanceMode, applyTextScale, setupSystemThemeListener } from './shared/utils/theme';
 import { useBackButton, BACK_PRIORITY } from './shared/hooks/useBackButton';
 import { useSwipeNavigation } from './shared/hooks/useSwipeNavigation';
 import { Capacitor } from '@capacitor/core';
@@ -251,6 +251,11 @@ export function App() {
   useLayoutEffect(() => {
     applyCardSurface(settings.cardSurfaceStyle);
   }, [settings.cardSurfaceStyle]);
+
+  // Color propio de la barra de abajo (o el de la paleta si no hay)
+  useLayoutEffect(() => {
+    applyNavBarColor(settings.navBarColor);
+  }, [settings.navBarColor]);
 
   // Una sola marca de desplazamiento para toda la app (variante CSS scrolled:)
   useScrolledAttribute();

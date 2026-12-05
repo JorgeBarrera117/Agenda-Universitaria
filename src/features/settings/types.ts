@@ -205,6 +205,11 @@ export interface AppSettings {
   textScale?: TextScale;
   /** Decoración de temporada (Navidad 1–30 dic, Año Nuevo 31 dic–31 ene). Activa salvo que se apague. */
   seasonalDecorations?: boolean;
+  /**
+   * Color propio de la barra de abajo ('#RRGGBB'), el mismo en claro y en oscuro. Sin valor, la barra
+   * toma los colores de la paleta (ADR 021, decisión 64).
+   */
+  navBarColor?: string;
 }
 
 export type TimeFormat = '24h' | '12h';

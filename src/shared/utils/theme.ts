@@ -644,6 +644,68 @@ export function applyCardSurface(style: CardSurfaceStyle = 'soft'): void {
   document.documentElement.setAttribute('data-card-surface', style);
 }
 
+/** Variables de la barra de abajo que un color propio fija en línea sobre :root (ver BottomNav e index.css). */
+const NAV_BAR_PROPERTIES = [
+  '--nav-fill',
+  '--nav-ink',
+  '--nav-ink-muted',
+  '--nav-pill',
+  '--nav-on-pill',
+  '--soft-nav-fill',
+  '--soft-nav-ink',
+  '--soft-nav-ink-muted',
+  '--soft-nav-ring',
+  '--soft-nav-pill',
+  '--soft-nav-on-pill',
+] as const;
+
+/** Luminancia relativa WCAG de un color #RRGGBB (0 negro, 1 blanco). */
+function hexLuminance(color: string): number {
+  const channel = (offset: number) => {
+    const v = parseInt(color.slice(offset, offset + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+}
+
+/** Tinta legible sobre un color de fondo: casi blanca o casi negra, la que más contraste dé. */
+export function navBarInkFor(color: string): string {
+  const l = hexLuminance(color);
+  // Contraste con #F5F5F7 (L≈0.913) frente a #1C1B1F (L≈0.0117)
+  return (0.913 + 0.05) / (l + 0.05) >= (l + 0.05) / (0.0117 + 0.05) ? '#F5F5F7' : '#1C1B1F';
+}
+
+/**
+ * Color propio de la barra de abajo (ADR 021, decisión 64). Fija en línea, sobre :root, las variables
+ * que usa BottomNav en todos los acabados: así manda sobre las de claro y oscuro de index.css. La tinta
+ * (texto, íconos y píldora activa) se elige sola para que se lea; el ícono activo lleva el color de la
+ * barra. Sin color (o uno no válido), se quitan y la barra vuelve a la paleta.
+ */
+export function applyNavBarColor(color?: string): void {
+  if (typeof document === 'undefined') return;
+  const style = document.documentElement.style;
+  if (!color || !/^#[0-9a-f]{6}$/i.test(color)) {
+    NAV_BAR_PROPERTIES.forEach((property) => style.removeProperty(property));
+    return;
+  }
+  const ink = navBarInkFor(color);
+  const inkMuted = `color-mix(in srgb, ${ink} 72%, ${color})`;
+  const values: Record<(typeof NAV_BAR_PROPERTIES)[number], string> = {
+    '--nav-fill': color,
+    '--nav-ink': ink,
+    '--nav-ink-muted': inkMuted,
+    '--nav-pill': ink,
+    '--nav-on-pill': color,
+    '--soft-nav-fill': color,
+    '--soft-nav-ink': ink,
+    '--soft-nav-ink-muted': inkMuted,
+    '--soft-nav-ring': `color-mix(in srgb, ${ink} 14%, transparent)`,
+    '--soft-nav-pill': ink,
+    '--soft-nav-on-pill': color,
+  };
+  NAV_BAR_PROPERTIES.forEach((property) => style.setProperty(property, values[property]));
+}
+
 /** Tamaño del texto: fija --text-scale en :root (index.css multiplica con él toda la tipografía). */
 export function applyTextScale(scale: TextScale = 'normal'): void {
   if (typeof document === 'undefined') return;

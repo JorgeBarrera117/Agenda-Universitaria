@@ -59,7 +59,7 @@ import { PageHeader, PAGE_HEADER_PRIMARY_BUTTON } from '../../../shared/componen
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { IMAGE_ACCEPT, SUPPORTED_IMAGE_FORMATS_LABEL, toBrowserReadableImage } from '../../../shared/utils/imageFormats';
 import { StudentCredential } from './StudentCredential';
-import { CardStyleSection, ThemeColorSection } from './ThemeStudio';
+import { CardStyleSection, NavBarColorSection, ThemeColorSection } from './ThemeStudio';
 import { StudentProfileForm, type ProfileFields } from './StudentProfileForm';
 import type { AppSettings, CardSurfaceStyle, CustomPaletteSettings, MaterialColorTheme } from '../types';
 
@@ -299,6 +299,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const handlePerformanceModeChange = (performanceMode: boolean) => {
     updateSettings({ ...settings, performanceMode, performanceModeChosen: true });
     onShowToast(performanceMode ? 'Modo Ultra Fluidez activado.' : 'Modo Ultra Fluidez desactivado.');
+  };
+
+  const handleNavBarColorChange = (navBarColor: string | undefined) => {
+    updateSettings({ ...settings, navBarColor });
+    onShowToast(navBarColor ? 'Barra de abajo: color propio' : 'Barra de abajo: colores de la paleta');
   };
 
   const handleCardSurfaceChange = (cardSurfaceStyle: CardSurfaceStyle) => {
@@ -582,7 +587,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   onPerformanceModeChange={handlePerformanceModeChange}
                 />
 
-                {/* 3. Fondo: papel tapiz adaptativo, el sello de tu agenda (la galería, plegada) */}
+                {/* 3. Barra de abajo: la paleta o un color propio (decisión 64) */}
+                <NavBarColorSection value={settings.navBarColor} onChange={handleNavBarColorChange} />
+
+                {/* 4. Fondo: papel tapiz adaptativo, el sello de tu agenda (la galería, plegada) */}
                 <SettingsPaperBlock
                   icon={<Sparkles />}
                   title="Papel tapiz"
