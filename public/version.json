@@ -1,15 +1,15 @@
 {
-  "latestVersion": "1.7.11.20",
+  "latestVersion": "1.7.11.21",
   "releaseDate": "2026-12-04",
   "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
-  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.20/Agenda-Universitaria-v1.7.11.20.apk",
-  "apkSha256": "0d36b7fa6203fc9e3bc37ce3556a9f261b9964f2426328a6587aedb18d994b04",
-  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.20/Agenda-Universitaria-Setup-v1.7.11.20.exe",
-  "desktopSha256": "a0ec7fa5e02a3ff28936adab0778070a79f9b02c3515de6ed7235eb9df27e936",
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.21/Agenda-Universitaria-v1.7.11.21.apk",
+  "apkSha256": "0ecd7c923fee8eeb94fa177ea0897f0665a734f214a0449b1ee9ee5c2552367e",
+  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.21/Agenda-Universitaria-Setup-v1.7.11.21.exe",
+  "desktopSha256": "66839fb4d5b923e0149c21ec761c6a73ff438c370d9bfafffa13a5995b34168a",
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
   "highlights": [
-    "Apariencia más compacta, con el papel tapiz plegado",
-    "Barra de abajo de color fijo y lo elegido en tinta",
-    "Cambios de pestaña más rápidos"
+    "Nuevos widgets de Agenda y Pomodoro",
+    "Widgets en estilo Papel y tinta que abren la app justo ahí",
+    "Barra de abajo oscura en claro y clara en oscuro"
   ]
 }
