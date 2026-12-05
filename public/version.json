@@ -1,15 +1,15 @@
 {
-  "latestVersion": "1.7.11.22",
+  "latestVersion": "1.7.11.23",
   "releaseDate": "2026-12-04",
   "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
-  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.22/Agenda-Universitaria-v1.7.11.22.apk",
-  "apkSha256": "5b111a69bd6a100bdb7a8ba76b77fe18e1cbcdb741278f086718dac9d2b44b39",
-  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.22/Agenda-Universitaria-Setup-v1.7.11.22.exe",
-  "desktopSha256": "94dd577a5f83fe2db42519cea98eb1e84831632cfea9ce5b9bf671cf48751cb3",
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.23/Agenda-Universitaria-v1.7.11.23.apk",
+  "apkSha256": "b125d31dbbb7f4cb52c5a38ad3792d7860b5e80cf66c08a87084e5bfaff54f86",
+  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.23/Agenda-Universitaria-Setup-v1.7.11.23.exe",
+  "desktopSha256": "3dced30ad5b04c9bea07842b90ed8ca05aad990d61adb4fa8569e14e06c4c5f0",
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
   "highlights": [
-    "La barra de abajo vuelve a tus colores",
-    "Sombra gris que la separa del contenido",
+    "Elige el color de la barra de abajo",
+    "Barra con los colores de tu paleta y sombra gris",
     "Nuevos widgets de Agenda y Pomodoro"
   ]
 }
