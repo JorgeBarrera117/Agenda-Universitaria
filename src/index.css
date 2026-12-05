@@ -110,8 +110,17 @@ body {
   --md-elevation-1: 0 1px 2px 0 rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
   /* Acabado Suave: sombra amplia y tenue, sin contorno (ADR 021) */
   --md-elevation-soft: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 8px 24px -6px rgb(0 0 0 / 0.12);
-  /* Barra inferior flotante de Suave: un color fijo por modo, no el de la paleta (ADR 021, decisión 52) */
-  --soft-nav-fill: #ffffff;
+  /*
+   * Barra inferior flotante de Suave: colores fijos por modo, no los de la paleta (ADR 021, decisión 52),
+   * y al revés que la pantalla (decisión 62): oscura en claro, clara en oscuro. La píldora de la pestaña
+   * activa lleva el fondo de la app y la tinta de la paleta, así sigue el color elegido.
+   */
+  --soft-nav-fill: #232326;
+  --soft-nav-ink: #f2f2f4;
+  --soft-nav-ink-muted: rgb(242 242 244 / 0.72);
+  --soft-nav-ring: rgb(0 0 0 / 0.22);
+  --soft-nav-pill: var(--color-md-surface);
+  --soft-nav-on-pill: var(--color-md-primary);
 }
 
 /*
@@ -128,7 +137,10 @@ body {
 .dark:root {
   --md-elevation-1: 0 1px 3px 0 rgb(0 0 0 / 0.55), 0 2px 8px 2px rgb(0 0 0 / 0.35);
   --md-elevation-soft: 0 1px 2px 0 rgb(0 0 0 / 0.4), 0 10px 28px -6px rgb(0 0 0 / 0.5);
-  --soft-nav-fill: #232326;
+  --soft-nav-fill: #ffffff;
+  --soft-nav-ink: #1c1b1f;
+  --soft-nav-ink-muted: rgb(28 27 31 / 0.66);
+  --soft-nav-ring: rgb(255 255 255 / 0.16);
 }
 
 /*

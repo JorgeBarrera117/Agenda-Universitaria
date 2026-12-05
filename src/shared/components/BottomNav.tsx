@@ -22,11 +22,12 @@ interface BottomNavProps {
  * Es del mismo papel que las tarjetas, así que un contorno fino en tinta y una sombra que también sube
  * la separan del contenido que pasa por debajo (decisión 47).
  *
- * Su color es fijo, uno para claro y otro para oscuro (`--soft-nav-fill`, index.css): no sigue a la
+ * Su color es fijo, uno para claro y otro para oscuro (`--soft-nav-*`, index.css): no sigue a la
  * paleta, así la barra se reconoce igual en cualquier pantalla y con cualquier color (decisión 52).
+ * Va al revés que la pantalla: oscura en modo claro y clara en modo oscuro (decisión 62).
  */
 const SOFT_NAV_CLASS =
-  'soft:inset-x-3 soft:bottom-[max(0.75rem,env(safe-area-inset-bottom))] soft:rounded-[28px] soft:border-t-0 soft:bg-[var(--soft-nav-fill)] soft:pb-2 soft:ring-1 soft:ring-[var(--color-md-on-surface)]/[0.12] soft:shadow-[0_-6px_18px_-10px_rgb(0_0_0/0.35),0_10px_30px_-8px_rgb(0_0_0/0.3)]';
+  'soft:inset-x-3 soft:bottom-[max(0.75rem,env(safe-area-inset-bottom))] soft:rounded-[28px] soft:border-t-0 soft:bg-[var(--soft-nav-fill)] soft:pb-2 soft:ring-1 soft:ring-[var(--soft-nav-ring)] soft:shadow-[0_-6px_18px_-10px_rgb(0_0_0/0.35),0_10px_30px_-8px_rgb(0_0_0/0.3)]';
 
 /**
  * Velo bajo la barra flotante: el fondo de la app sube en degradado y el contenido se desvanece antes
@@ -84,7 +85,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   {/* Capa de Píldora Animada (GPU transform: scaleX + opacity) */}
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-0 rounded-full bg-[var(--color-md-accent-container)] soft:bg-[var(--color-md-primary)] transition-[transform,opacity] duration-200 ease-out ${
+                    className={`absolute inset-0 rounded-full bg-[var(--color-md-accent-container)] soft:bg-[var(--soft-nav-pill)] transition-[transform,opacity] duration-200 ease-out ${
                       isActive
                         ? 'scale-x-100 scale-y-100 opacity-100 shadow-2xs'
                         : 'scale-x-[0.35] scale-y-75 opacity-0 group-hover:opacity-25 group-hover:scale-x-75 group-active:opacity-45 group-active:scale-x-90'
@@ -94,8 +95,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   <Icon
                     className={`relative z-10 w-4 h-4 sm:w-5 sm:h-5 transition-all duration-200 ease-out ${
                       isActive
-                        ? 'stroke-[2.4] scale-110 -translate-y-[0.5px] text-[var(--color-md-on-accent-container)] soft:text-[var(--color-md-on-primary)]'
-                        : 'stroke-[1.8] scale-100 translate-y-0 text-[var(--color-md-on-surface-variant)] group-active:scale-95'
+                        ? 'stroke-[2.4] scale-110 -translate-y-[0.5px] text-[var(--color-md-on-accent-container)] soft:text-[var(--soft-nav-on-pill)]'
+                        : 'stroke-[1.8] scale-100 translate-y-0 text-[var(--color-md-on-surface-variant)] soft:text-[var(--soft-nav-ink-muted)] group-active:scale-95'
                     }`}
                   />
 
@@ -124,8 +125,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 <span
                   className={`text-11px tracking-[0.1px] mt-0.5 sm:mt-1 transition-all duration-200 ease-out leading-tight truncate max-w-full px-0.5 ${
                     isActive
-                      ? 'font-bold text-[var(--color-md-on-surface)] translate-y-0 opacity-100'
-                      : 'font-medium text-[var(--color-md-on-surface-variant)] opacity-85 group-hover:opacity-100'
+                      ? 'font-bold text-[var(--color-md-on-surface)] soft:text-[var(--soft-nav-ink)] translate-y-0 opacity-100'
+                      : 'font-medium text-[var(--color-md-on-surface-variant)] soft:text-[var(--soft-nav-ink-muted)] opacity-85 group-hover:opacity-100'
                   }`}
                 >
                   {item.label}

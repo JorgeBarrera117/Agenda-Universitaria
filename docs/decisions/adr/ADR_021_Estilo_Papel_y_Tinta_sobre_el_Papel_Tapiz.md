@@ -688,6 +688,16 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
     - Con el temporizador en marcha, el estado del widget es el de la app: lo empezado desde el widget
       aparece en Estudio y en la notificación en curso.
 
+62. **La barra inferior va al revés que la pantalla** (pedido del dueño; cambia la decisión 52).
+    - Con «Suave», la barra es grafito (#232326) en modo claro y blanca en modo oscuro. Así contrasta
+      con el contenido que pasa por debajo y se distingue de las tarjetas, que son del color contrario.
+    - Sus colores están en `index.css` (`--soft-nav-fill`, `--soft-nav-ink`, `--soft-nav-ink-muted`,
+      `--soft-nav-ring`) y no siguen a la paleta.
+    - La píldora de la pestaña activa sí la sigue: lleva el fondo de la app (`--color-md-surface`) y el
+      ícono en la tinta de la paleta (`--color-md-primary`). Resulta clara sobre la barra oscura y oscura
+      sobre la clara, como en el modo contrario.
+    - Los otros acabados (Elevada, Cristal, Con borde) no cambian.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
