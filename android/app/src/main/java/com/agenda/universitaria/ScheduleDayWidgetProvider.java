@@ -14,7 +14,9 @@ import android.widget.RemoteViews;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.List;
 
 public class ScheduleDayWidgetProvider extends AppWidgetProvider {
 
@@ -158,19 +160,17 @@ public class ScheduleDayWidgetProvider extends AppWidgetProvider {
         WidgetThemeHelper.ThemeColors theme = WidgetThemeHelper.getThemeColors(context);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_schedule_day_layout);
 
-        // Capa de fondo tintable según el tema
-        views.setInt(R.id.widget_day_bg_image, "setColorFilter", theme.surface);
+        // Papel y tinta (ADR 021, decisión 59): papel del tema; el día elegido en tinta
+        views.setInt(R.id.widget_day_bg_image, "setColorFilter", theme.paper);
 
-        // Título dinámico con el día seleccionado
+        // Título: el día elegido; debajo, «Hoy» o a cuántos días está
         String dayName = DAY_NAMES_ES[selectedDay - 1];
-        String headerTitle = "Horario • " + dayName;
-        if (selectedDay == today) {
-            headerTitle += " (Hoy)";
-        }
-        views.setTextViewText(R.id.widget_day_title, headerTitle);
+        views.setTextViewText(R.id.widget_day_title, dayName);
         views.setTextColor(R.id.widget_day_title, theme.onSurface);
 
-        views.setTextViewText(R.id.widget_day_subtitle, "Toca un día para consultar");
+        int ahead = ((selectedDay - today) + 7) % 7;
+        String subtitle = ahead == 0 ? "Hoy · tu horario" : ahead == 1 ? "Mañana" : "En " + ahead + " días";
+        views.setTextViewText(R.id.widget_day_subtitle, subtitle);
         views.setTextColor(R.id.widget_day_subtitle, theme.onSurfaceVariant);
 
         // Configuración de los 7 botones de día (Lun a Dom) con píldoras dinámicas y puntito dorado en HOY
@@ -195,13 +195,15 @@ public class ScheduleDayWidgetProvider extends AppWidgetProvider {
                 views.setInt(btnBgId, "setColorFilter", theme.primary);
                 views.setTextColor(btnTextId, theme.onPrimary);
             } else {
-                views.setInt(btnBgId, "setColorFilter", theme.surfaceContainer);
+                views.setInt(btnBgId, "setColorFilter", theme.wash);
                 views.setTextColor(btnTextId, theme.onSurfaceVariant);
             }
 
-            // Indicador de Puntito Dorado persistente sobre el día en que se encuentra HOY el calendario
+            // Punto sobre el día de hoy
             if (isToday) {
                 views.setViewVisibility(btnDotId, View.VISIBLE);
+                // Punto de hoy en tinta (o en el color del texto sobre tinta si hoy es el elegido)
+                views.setInt(btnDotId, "setColorFilter", isSelected ? theme.onPrimary : theme.primary);
             } else {
                 views.setViewVisibility(btnDotId, View.GONE);
             }
@@ -220,9 +222,10 @@ public class ScheduleDayWidgetProvider extends AppWidgetProvider {
             views.setOnClickPendingIntent(btnFrameId, dayPending);
         }
 
-        // Botón "Hoy"
-        views.setInt(R.id.widget_day_btn_today_bg, "setColorFilter", theme.primary);
-        views.setTextColor(R.id.widget_day_btn_today_text, theme.onPrimary);
+        // Botón «Hoy»: en aguada (la tinta es para el día elegido); sobra si ya se ve hoy
+        views.setInt(R.id.widget_day_btn_today_bg, "setColorFilter", theme.wash);
+        views.setTextColor(R.id.widget_day_btn_today_text, theme.onSurface);
+        views.setViewVisibility(R.id.widget_day_btn_today, selectedDay == today ? View.GONE : View.VISIBLE);
 
         Intent todayIntent = new Intent(context, ScheduleDayWidgetProvider.class);
         todayIntent.setAction(ACTION_SELECT_TODAY);
@@ -237,17 +240,11 @@ public class ScheduleDayWidgetProvider extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.widget_day_btn_today, todayPending);
 
         // Botón para abrir la app desde cabecera o botón lateral
-        views.setInt(R.id.widget_day_btn_open_app_bg, "setColorFilter", theme.surfaceContainer);
-        views.setInt(R.id.widget_day_icon_open_app, "setColorFilter", theme.primary);
+        views.setInt(R.id.widget_day_btn_open_app_bg, "setColorFilter", theme.wash);
+        views.setInt(R.id.widget_day_icon_open_app, "setColorFilter", theme.onSurface);
 
-        Intent openAppIntent = new Intent(context, MainActivity.class);
-        openAppIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent openAppPending = PendingIntent.getActivity(
-                context,
-                appWidgetId * 100 + 9,
-                openAppIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-        );
+        PendingIntent openAppPending = WidgetOpenTarget.section(
+                context, WidgetOpenTarget.SCHEDULE, WidgetOpenTarget.requestCode(1, appWidgetId, 9));
         views.setOnClickPendingIntent(R.id.widget_day_header_clickable, openAppPending);
         views.setOnClickPendingIntent(R.id.widget_day_btn_open_app, openAppPending);
 
@@ -259,23 +256,22 @@ public class ScheduleDayWidgetProvider extends AppWidgetProvider {
         serviceIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
         serviceIntent.putExtra(EXTRA_DAY, selectedDay);
         serviceIntent.setData(Uri.parse("content://schedule_day_widget/widget_" + appWidgetId + "/day_" + selectedDay));
-        views.setRemoteAdapter(R.id.widget_day_list_view, serviceIntent);
+        List<RemoteViews> rows = null;
+        if (WidgetCollection.isInline()) {
+            rows = new ArrayList<>();
+            for (JSONObject item : ScheduleDayListRemoteViewsFactory.loadItems(context, selectedDay)) {
+                rows.add(ScheduleDayListRemoteViewsFactory.row(context, item, theme));
+            }
+        }
+        WidgetCollection.bind(views, R.id.widget_day_list_view, serviceIntent, rows);
         views.setEmptyView(R.id.widget_day_list_view, R.id.widget_day_empty_view);
 
-        // Plantilla para clics en elementos de la lista
-        Intent itemClickIntent = new Intent(context, ScheduleDayWidgetProvider.class);
-        itemClickIntent.setAction(ACTION_DAY_ITEM_CLICK);
-        itemClickIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
-        PendingIntent itemClickPending = PendingIntent.getBroadcast(
-                context,
-                appWidgetId * 100 + 10,
-                itemClickIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE
-        );
-        views.setPendingIntentTemplate(R.id.widget_day_list_view, itemClickPending);
+        // Tocar una clase abre el Horario (directo a la actividad)
+        views.setPendingIntentTemplate(R.id.widget_day_list_view,
+                WidgetOpenTarget.listTemplate(context, WidgetOpenTarget.requestCode(1, appWidgetId, 10)));
 
         appWidgetManager.updateAppWidget(appWidgetId, views);
-        appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.widget_day_list_view);
+        WidgetCollection.notifyChanged(appWidgetManager, appWidgetId, R.id.widget_day_list_view);
     }
 
     public static void updateAllWidgets(Context context) {
@@ -341,10 +337,11 @@ public class ScheduleDayWidgetProvider extends AppWidgetProvider {
             }
         } else if (ACTION_DAY_ITEM_CLICK.equals(action)) {
             String itemId = intent.getStringExtra("item_id");
+            // Solo para filas dibujadas por una versión anterior (hasta que el widget se redibuje)
             Intent openIntent = new Intent(context, MainActivity.class);
-            openIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            openIntent.putExtra("widget_target_type", "schedule");
-            if (itemId != null) openIntent.putExtra("widget_target_id", itemId);
+            openIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            openIntent.putExtra(WidgetOpenTarget.EXTRA_TYPE, WidgetOpenTarget.SCHEDULE);
+            if (itemId != null) openIntent.putExtra(WidgetOpenTarget.EXTRA_ID, itemId);
             context.startActivity(openIntent);
         } else if (Intent.ACTION_DATE_CHANGED.equals(action) ||
                    Intent.ACTION_TIME_CHANGED.equals(action) ||

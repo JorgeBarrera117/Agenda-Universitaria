@@ -37,6 +37,7 @@ import { backButtonManager } from './shared/services/backButtonManager';
 import { useLocalRoom } from './features/localRoom/hooks/useLocalRoom';
 import { setRoomScreenOpen } from './features/localRoom/services/roomStore';
 import { useIncomingSharedFile } from './shared/hooks/useIncomingSharedFile';
+import { useWidgetOpen } from './shared/hooks/useWidgetOpen';
 import { DETAIL_TAB, type DetailRequest, type DetailReturn, type DetailTarget } from './shared/navigation/detailNavigation';
 import {
   NAV_TAB_OF,
@@ -648,6 +649,15 @@ export function App() {
     });
     setIsSettingsOpen(false);
   }, [rememberSection]);
+
+  // Android: se tocó un widget. Una fila de la Agenda abre la ficha de ese evento; una de Apuntes,
+  // ese apunte; lo demás, su pestaña
+  useWidgetOpen((section, id) => {
+    setIsSettingsOpen(false);
+    if (section === 'agenda' && id) openAgendaEvent(id);
+    else if (section === 'notes' && id) handleNavigateToNotesFromSchedule(undefined, 'resume', id);
+    else handleTabChange(section);
+  });
 
   // Asistentes de IA (MCP): estado y acciones que lee registerMcpUi (ver arriba)
   useEffect(() => {

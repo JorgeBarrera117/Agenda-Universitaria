@@ -41,6 +41,12 @@ final class StudyTimerNotifier {
     static final String ACTION_RESUME = "com.agenda.universitaria.study.RESUME";
     static final String ACTION_STOP = "com.agenda.universitaria.study.STOP";
     static final String ACTION_SKIP = "com.agenda.universitaria.study.SKIP";
+    /**
+     * Empezar o reanudar desde el widget de Pomodoro: a diferencia de RESUME (botón de la
+     * notificación, que solo existe con una sesión empezada), también arranca la primera sesión.
+     * La app lo recibe como «resume» (studyTimer.start, que sirve para las dos cosas).
+     */
+    static final String ACTION_START = "com.agenda.universitaria.study.START";
     /** Redibuja la barra de avance cada minuto mientras corre (sin despertar el teléfono). */
     static final String ACTION_TICK = "com.agenda.universitaria.study.TICK";
     private static final long TICK_MS = 60_000L;
@@ -146,6 +152,15 @@ final class StudyTimerNotifier {
                     queueEvent(ctx, "stop", now);
                     render(ctx);
                     return "stop";
+                case ACTION_START:
+                    if (running) return null;
+                    s.put("endsAt", now + s.optLong("remainingMs"));
+                    s.put("running", true);
+                    s.put("started", true);
+                    saveState(ctx, s);
+                    queueEvent(ctx, "resume", now);
+                    render(ctx);
+                    return "resume";
                 case ACTION_SKIP:
                     skipPhase(ctx, s, now);
                     return "skip";
@@ -284,6 +299,16 @@ final class StudyTimerNotifier {
      * con el mismo id. Así un cambio de fase nunca deja dos tarjetas en la bandeja.
      */
     static void render(Context ctx, String alertTone, String alertMessage) {
+        renderNotification(ctx, alertTone, alertMessage);
+        // El widget de Pomodoro muestra el mismo estado (ADR 021, decisión 61)
+        try {
+            StudyTimerWidgetProvider.updateAllWidgets(ctx);
+        } catch (Exception ignored) {
+            // Un widget que no se pudo dibujar no detiene el temporizador
+        }
+    }
+
+    private static void renderNotification(Context ctx, String alertTone, String alertMessage) {
         JSONObject s = loadState(ctx);
         NotificationManagerCompat nm = NotificationManagerCompat.from(ctx);
         if (s == null || !s.optBoolean("started")) {
@@ -461,7 +486,8 @@ final class StudyTimerNotifier {
         if (am != null) am.cancel(actionIntent(ctx, ACTION_PHASE_END, 4));
     }
 
-    private static PendingIntent actionIntent(Context ctx, String action, int requestCode) {
+    /** También lo usan los botones del widget de Pomodoro (con sus propios requestCode, 21-24). */
+    static PendingIntent actionIntent(Context ctx, String action, int requestCode) {
         Intent intent = new Intent(ctx, StudyTimerReceiver.class).setAction(action);
         return PendingIntent.getBroadcast(ctx, requestCode, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }

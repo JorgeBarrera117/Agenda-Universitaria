@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Píldora (pestañas, días, insignias y botones): el código la tiñe de tinta o de aguada. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="#FFFFFF" />
-    <corners android:radius="10dp" />
+    <corners android:radius="999dp" />
 </shape>

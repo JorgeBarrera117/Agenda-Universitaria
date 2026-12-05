@@ -14,4 +14,25 @@
     <string name="widget_day_description">Consulta y navega tus clases de cualquier día de la semana</string>
     <string name="widget_day_empty">Sin clases programadas para este día</string>
     <string name="widget_btn_today">Hoy</string>
+    <!-- Widget de Agenda (ADR 021, decisión 60) -->
+    <string name="widget_events_name">Agenda: lo próximo</string>
+    <string name="widget_events_description">Tus próximas tareas, exámenes y recordatorios, con lo atrasado primero</string>
+    <string name="widget_events_title">Agenda</string>
+    <string name="widget_events_subtitle_default">Abre la app para ver lo próximo</string>
+    <string name="widget_events_open">Abrir la Agenda</string>
+    <string name="widget_events_filter_all">Todo</string>
+    <string name="widget_events_filter_tasks">Tareas</string>
+    <string name="widget_events_filter_exams">Exámenes</string>
+    <string name="widget_events_empty_all">Nada pendiente. ¡Buen trabajo!</string>
+    <string name="widget_events_empty_tasks">Sin tareas pendientes</string>
+    <string name="widget_events_empty_exams">Sin exámenes próximos</string>
+    <!-- Widget de Pomodoro (ADR 021, decisión 61) -->
+    <string name="widget_study_name">Pomodoro</string>
+    <string name="widget_study_description">El temporizador del modo estudio: empieza, pausa o salta sin abrir la app</string>
+    <string name="widget_study_open">Abrir Estudio</string>
+    <string name="widget_study_play">Empezar</string>
+    <string name="widget_study_pause">Pausar</string>
+    <string name="widget_study_resume">Reanudar</string>
+    <string name="widget_study_skip">Saltar fase</string>
+    <string name="widget_study_stop">Detener</string>
 </resources>

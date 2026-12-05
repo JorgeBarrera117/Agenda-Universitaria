@@ -3,7 +3,6 @@ package com.agenda.universitaria;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Color;
 import android.os.Binder;
 import android.widget.RemoteViews;
 import android.widget.RemoteViewsService;
@@ -61,28 +60,40 @@ class ScheduleDayListRemoteViewsFactory implements RemoteViewsService.RemoteView
             }
         }
 
-        String rawJson = prefs.getString("widget_data", null);
-        if (rawJson == null || rawJson.isEmpty()) {
-            return;
-        }
+        itemList.addAll(loadItems(context, selectedDay));
+    }
 
+    /** Clases del día (1 = lunes … 7 = domingo) que mandó la app. */
+    static List<JSONObject> loadItems(Context context, int day) {
+        List<JSONObject> items = new ArrayList<>();
+        String rawJson = context.getSharedPreferences(ScheduleDayWidgetProvider.PREFS_NAME, Context.MODE_PRIVATE).getString("widget_data", null);
+        if (rawJson == null || rawJson.isEmpty()) return items;
         try {
-            JSONObject root = new JSONObject(rawJson);
-            JSONObject scheduleByDay = root.optJSONObject("scheduleByDay");
-            if (scheduleByDay != null) {
-                JSONArray array = scheduleByDay.optJSONArray(String.valueOf(selectedDay));
-                if (array != null) {
-                    for (int i = 0; i < array.length(); i++) {
-                        JSONObject obj = array.optJSONObject(i);
-                        if (obj != null) {
-                            itemList.add(obj);
-                        }
-                    }
+            JSONObject scheduleByDay = new JSONObject(rawJson).optJSONObject("scheduleByDay");
+            JSONArray array = scheduleByDay == null ? null : scheduleByDay.optJSONArray(String.valueOf(day));
+            if (array != null) {
+                for (int i = 0; i < array.length(); i++) {
+                    JSONObject obj = array.optJSONObject(i);
+                    if (obj != null) items.add(obj);
                 }
             }
         } catch (Exception e) {
             e.printStackTrace();
         }
+        return items;
+    }
+
+    /** Una clase (también la usa el widget directamente en Android 12+, ver WidgetCollection). */
+    static RemoteViews row(Context context, JSONObject item, WidgetThemeHelper.ThemeColors theme) {
+        // En el widget por día la insignia «HOY» sobra (el título ya dice el día): solo la hora
+        RemoteViews views = WidgetRowBinder.build(context, item, theme,
+                item.optString("title", "Clase"),
+                item.optString("timeOrDate", ""),
+                item.optString("details", ""),
+                "",
+                false);
+        WidgetRowBinder.setClick(views, WidgetOpenTarget.SCHEDULE, item.optString("id", ""));
+        return views;
     }
 
     @Override
@@ -101,58 +112,7 @@ class ScheduleDayListRemoteViewsFactory implements RemoteViewsService.RemoteView
             return null;
         }
 
-        JSONObject item = itemList.get(position);
-        WidgetThemeHelper.ThemeColors theme = WidgetThemeHelper.getThemeColors(context);
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_list_item);
-
-        String title = item.optString("title", "Clase");
-        String timeOrDate = item.optString("timeOrDate", "");
-        String details = item.optString("details", "");
-        String badge = item.optString("badge", "");
-        boolean isToday = item.optBoolean("isToday", false);
-        String id = item.optString("id", "");
-
-        // Fondo de tarjeta adaptado al tema (Material You cardBg)
-        views.setInt(R.id.widget_item_bg_view, "setColorFilter", theme.cardBg);
-
-        // Textos con colores de alto contraste accesibles del tema
-        views.setTextViewText(R.id.widget_item_title, title);
-        views.setTextColor(R.id.widget_item_title, theme.onSurface);
-
-        views.setTextViewText(R.id.widget_item_time_or_date, timeOrDate);
-        views.setTextColor(R.id.widget_item_time_or_date, theme.primary);
-
-        views.setTextViewText(R.id.widget_item_details, details);
-        views.setTextColor(R.id.widget_item_details, theme.onSurfaceVariant);
-
-        // Badge de alta visibilidad y contraste (independiente del tema)
-        views.setTextViewText(R.id.widget_item_badge, badge);
-        if (isToday) {
-            if (theme.isDark) {
-                views.setInt(R.id.widget_item_badge, "setBackgroundResource", R.drawable.widget_badge_today_dark);
-                views.setTextColor(R.id.widget_item_badge, Color.parseColor("#1C1917"));
-            } else {
-                views.setInt(R.id.widget_item_badge, "setBackgroundResource", R.drawable.widget_badge_today_light);
-                views.setTextColor(R.id.widget_item_badge, Color.parseColor("#FFFFFF"));
-            }
-        } else {
-            if (theme.isDark) {
-                views.setInt(R.id.widget_item_badge, "setBackgroundResource", R.drawable.widget_badge_day_dark);
-                views.setTextColor(R.id.widget_item_badge, Color.parseColor("#E2E8F0"));
-            } else {
-                views.setInt(R.id.widget_item_badge, "setBackgroundResource", R.drawable.widget_badge_day_light);
-                views.setTextColor(R.id.widget_item_badge, Color.parseColor("#334155"));
-            }
-        }
-
-        // Ícono de la materia con su color (en lugar de la barra lateral)
-        SubjectIconHelper.bind(context, views, item, theme.primary);
-
-        Intent fillInIntent = new Intent();
-        fillInIntent.putExtra("item_id", id);
-        views.setOnClickFillInIntent(R.id.widget_item_container, fillInIntent);
-
-        return views;
+        return row(context, itemList.get(position), WidgetThemeHelper.getThemeColors(context));
     }
 
     @Override

@@ -55,10 +55,10 @@ export function BackgroundSyncManager(): null {
         customPalette: settings.customPalette,
         visibleDays: settings.visibleDays,
         timeFormat: settings.timeFormat,
-      }).catch(console.warn);
+      }, events).catch(console.warn);
     }, SYNC_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [slots, subjects, professors, notes, settings.theme, settings.colorPalette, settings.customPalette, settings.visibleDays, settings.timeFormat]);
+  }, [slots, subjects, professors, notes, events, settings.theme, settings.colorPalette, settings.customPalette, settings.visibleDays, settings.timeFormat]);
 
   return null;
 }

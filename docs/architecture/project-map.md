@@ -188,7 +188,7 @@ extensiones permitidas (`OPENABLE_DOCUMENT_EXTENSIONS`).
 |---|---|
 | `MainActivity.java` | Actividad de Capacitor; registra los plugins |
 | `WidgetBridgePlugin.java` | Puente nativo general (pese al nombre): datos de widgets, descargas y respaldos (SAF), compartir archivos y texto, portapapeles de imágenes, descarga e instalación de actualizaciones, servidor del QR, huella (biometría), contactos, abrir documentos y enlaces, imprimir (PrintManager) |
-| `AgendaWidgetProvider/Service`, `ScheduleDayWidgetProvider/Service` | Widgets de pantalla de inicio (RemoteViews) |
+| `AgendaWidgetProvider/Service`, `ScheduleDayWidgetProvider/Service`, `AgendaEventsWidgetProvider/Service`, `StudyTimerWidgetProvider` | Widgets de pantalla de inicio (RemoteViews): Horario y apuntes, Horario por día, Agenda y Pomodoro. Estilo común en `WidgetThemeHelper` (papel, aguada, tinta) y `WidgetRowBinder`; listas en `WidgetCollection`; abrir la app en una sección con `WidgetOpenTarget` (ADR 021, decisiones 59-61) |
 | `StudyTimerPlugin/Notifier/Receiver` | Temporizador de estudio con notificación persistente |
 | `campus/CampusSyncPlugin` / `CampusSyncWorker` / `CampusIcs` | Campus virtual: revisión cada 30 min con la app cerrada (WorkManager) y aviso de actividades nuevas (ADR 019, fase 4) |
 | `CampusBrowserPlugin` / `CampusBrowserActivity` | Campus virtual: pantalla con la página del campus para iniciar sesión y leer cursos, calendario y enunciados (ADR 019 §3.1) |

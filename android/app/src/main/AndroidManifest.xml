@@ -145,6 +145,41 @@
                 android:resource="@xml/schedule_day_widget_info" />
         </receiver>
 
+        <!-- Widget 3: Agenda, lo próximo (ADR 021, decisión 60) -->
+        <receiver
+            android:name=".AgendaEventsWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_events_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/agenda_events_widget_info" />
+        </receiver>
+
+        <service
+            android:name=".AgendaEventsWidgetService"
+            android:permission="android.permission.BIND_REMOTEVIEWS"
+            android:exported="false" />
+
+        <!-- Widget 4: Pomodoro del modo estudio (ADR 021, decisión 61). Sus botones van a
+             StudyTimerReceiver, el mismo de la notificación en curso. -->
+        <receiver
+            android:name=".StudyTimerWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_study_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/study_timer_widget_info" />
+        </receiver>
+
         <!-- Sala Local activa: mantiene la sala conectada con la app en segundo plano o la pantalla
              bloqueada (servidor y cliente HTTP/SSE de la red local y Nearby). connectedDevice: la app
              se comunica con otros dispositivos por wifi, Bluetooth y Wi-Fi Direct. -->

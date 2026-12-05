@@ -17,7 +17,10 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:paddingStart="14dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="12dp">
 
         <!-- Fila Superior: Título con Día Seleccionado y Acciones Rápidas -->
         <LinearLayout
@@ -25,7 +28,7 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingBottom="6dp">
+            android:paddingBottom="10dp">
 
             <LinearLayout
                 android:id="@+id/widget_day_header_clickable"
@@ -39,8 +42,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Horario • Jueves"
-                    android:textColor="#ffffff"
-                    android:textSize="13sp"
+                    android:textColor="#1C1B1F"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -48,16 +51,16 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Toca un día para consultar"
-                    android:textColor="#94a3b8"
-                    android:textSize="11sp" />
+                    android:textColor="#49454F"
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <!-- Botón para volver a HOY rápidamente -->
             <FrameLayout
                 android:id="@+id/widget_day_btn_today"
                 android:layout_width="wrap_content"
-                android:layout_height="26dp"
-                android:layout_marginEnd="6dp">
+                android:layout_height="34dp"
+                android:layout_marginEnd="8dp">
 
                 <ImageView
                     android:id="@+id/widget_day_btn_today_bg"
@@ -71,9 +74,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"
                     android:gravity="center"
-                    android:paddingHorizontal="8dp"
+                    android:paddingHorizontal="14dp"
                     android:text="@string/widget_btn_today"
-                    android:textColor="#ffffff"
+                    android:textColor="#1C1B1F"
                     android:textSize="11sp"
                     android:textStyle="bold" />
             </FrameLayout>
@@ -81,8 +84,8 @@
             <!-- Botón para abrir la app -->
             <FrameLayout
                 android:id="@+id/widget_day_btn_open_app"
-                android:layout_width="26dp"
-                android:layout_height="26dp">
+                android:layout_width="34dp"
+                android:layout_height="34dp">
 
                 <ImageView
                     android:id="@+id/widget_day_btn_open_app_bg"
@@ -106,14 +109,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:paddingTop="2dp"
-            android:paddingBottom="8dp">
+            android:paddingTop="0dp"
+            android:paddingBottom="10dp">
 
             <!-- Lunes (1) -->
             <FrameLayout
                 android:id="@+id/widget_btn_day_1"
                 android:layout_width="0dp"
-                android:layout_height="28dp"
+                android:layout_height="32dp"
                 android:layout_marginEnd="2dp"
                 android:layout_weight="1">
 
@@ -130,8 +133,8 @@
                     android:layout_height="match_parent"
                     android:gravity="center"
                     android:text="Lun"
-                    android:textColor="#94a3b8"
-                    android:textSize="10sp"
+                    android:textColor="#49454F"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <ImageView
@@ -139,7 +142,7 @@
                     android:layout_width="5dp"
                     android:layout_height="5dp"
                     android:layout_gravity="top|center_horizontal"
-                    android:layout_marginTop="2.5dp"
+                    android:layout_marginTop="3dp"
                     android:src="@drawable/widget_day_gold_dot"
                     android:visibility="gone" />
             </FrameLayout>
@@ -148,7 +151,7 @@
             <FrameLayout
                 android:id="@+id/widget_btn_day_2"
                 android:layout_width="0dp"
-                android:layout_height="28dp"
+                android:layout_height="32dp"
                 android:layout_marginHorizontal="2dp"
                 android:layout_weight="1">
 
@@ -165,8 +168,8 @@
                     android:layout_height="match_parent"
                     android:gravity="center"
                     android:text="Mar"
-                    android:textColor="#94a3b8"
-                    android:textSize="10sp"
+                    android:textColor="#49454F"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <ImageView
@@ -174,7 +177,7 @@
                     android:layout_width="5dp"
                     android:layout_height="5dp"
                     android:layout_gravity="top|center_horizontal"
-                    android:layout_marginTop="2.5dp"
+                    android:layout_marginTop="3dp"
                     android:src="@drawable/widget_day_gold_dot"
                     android:visibility="gone" />
             </FrameLayout>
@@ -183,7 +186,7 @@
             <FrameLayout
                 android:id="@+id/widget_btn_day_3"
                 android:layout_width="0dp"
-                android:layout_height="28dp"
+                android:layout_height="32dp"
                 android:layout_marginHorizontal="2dp"
                 android:layout_weight="1">
 
@@ -200,8 +203,8 @@
                     android:layout_height="match_parent"
                     android:gravity="center"
                     android:text="Mié"
-                    android:textColor="#94a3b8"
-                    android:textSize="10sp"
+                    android:textColor="#49454F"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <ImageView
@@ -209,7 +212,7 @@
                     android:layout_width="5dp"
                     android:layout_height="5dp"
                     android:layout_gravity="top|center_horizontal"
-                    android:layout_marginTop="2.5dp"
+                    android:layout_marginTop="3dp"
                     android:src="@drawable/widget_day_gold_dot"
                     android:visibility="gone" />
             </FrameLayout>
@@ -218,7 +221,7 @@
             <FrameLayout
                 android:id="@+id/widget_btn_day_4"
                 android:layout_width="0dp"
-                android:layout_height="28dp"
+                android:layout_height="32dp"
                 android:layout_marginHorizontal="2dp"
                 android:layout_weight="1">
 
@@ -235,8 +238,8 @@
                     android:layout_height="match_parent"
                     android:gravity="center"
                     android:text="Jue"
-                    android:textColor="#94a3b8"
-                    android:textSize="10sp"
+                    android:textColor="#49454F"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <ImageView
@@ -244,7 +247,7 @@
                     android:layout_width="5dp"
                     android:layout_height="5dp"
                     android:layout_gravity="top|center_horizontal"
-                    android:layout_marginTop="2.5dp"
+                    android:layout_marginTop="3dp"
                     android:src="@drawable/widget_day_gold_dot"
                     android:visibility="gone" />
             </FrameLayout>
@@ -253,7 +256,7 @@
             <FrameLayout
                 android:id="@+id/widget_btn_day_5"
                 android:layout_width="0dp"
-                android:layout_height="28dp"
+                android:layout_height="32dp"
                 android:layout_marginHorizontal="2dp"
                 android:layout_weight="1">
 
@@ -270,8 +273,8 @@
                     android:layout_height="match_parent"
                     android:gravity="center"
                     android:text="Vie"
-                    android:textColor="#94a3b8"
-                    android:textSize="10sp"
+                    android:textColor="#49454F"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <ImageView
@@ -279,7 +282,7 @@
                     android:layout_width="5dp"
                     android:layout_height="5dp"
                     android:layout_gravity="top|center_horizontal"
-                    android:layout_marginTop="2.5dp"
+                    android:layout_marginTop="3dp"
                     android:src="@drawable/widget_day_gold_dot"
                     android:visibility="gone" />
             </FrameLayout>
@@ -288,7 +291,7 @@
             <FrameLayout
                 android:id="@+id/widget_btn_day_6"
                 android:layout_width="0dp"
-                android:layout_height="28dp"
+                android:layout_height="32dp"
                 android:layout_marginHorizontal="2dp"
                 android:layout_weight="1">
 
@@ -305,8 +308,8 @@
                     android:layout_height="match_parent"
                     android:gravity="center"
                     android:text="Sáb"
-                    android:textColor="#94a3b8"
-                    android:textSize="10sp"
+                    android:textColor="#49454F"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <ImageView
@@ -314,7 +317,7 @@
                     android:layout_width="5dp"
                     android:layout_height="5dp"
                     android:layout_gravity="top|center_horizontal"
-                    android:layout_marginTop="2.5dp"
+                    android:layout_marginTop="3dp"
                     android:src="@drawable/widget_day_gold_dot"
                     android:visibility="gone" />
             </FrameLayout>
@@ -323,7 +326,7 @@
             <FrameLayout
                 android:id="@+id/widget_btn_day_7"
                 android:layout_width="0dp"
-                android:layout_height="28dp"
+                android:layout_height="32dp"
                 android:layout_marginStart="2dp"
                 android:layout_weight="1">
 
@@ -340,8 +343,8 @@
                     android:layout_height="match_parent"
                     android:gravity="center"
                     android:text="Dom"
-                    android:textColor="#94a3b8"
-                    android:textSize="10sp"
+                    android:textColor="#49454F"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <ImageView
@@ -349,7 +352,7 @@
                     android:layout_width="5dp"
                     android:layout_height="5dp"
                     android:layout_gravity="top|center_horizontal"
-                    android:layout_marginTop="2.5dp"
+                    android:layout_marginTop="3dp"
                     android:src="@drawable/widget_day_gold_dot"
                     android:visibility="gone" />
             </FrameLayout>
@@ -377,7 +380,7 @@
                 android:gravity="center"
                 android:padding="16dp"
                 android:text="@string/widget_day_empty"
-                android:textColor="#64748b"
+                android:textColor="#49454F"
                 android:textSize="12sp"
                 android:visibility="gone" />
         </FrameLayout>

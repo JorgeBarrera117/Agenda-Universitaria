@@ -10,7 +10,11 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.widget.RemoteViews;
 
+import org.json.JSONObject;
+
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Date;
 import java.util.Locale;
 
@@ -38,8 +42,8 @@ public class AgendaWidgetProvider extends AppWidgetProvider {
         WidgetThemeHelper.ThemeColors theme = WidgetThemeHelper.getThemeColors(context);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_agenda_layout);
 
-        // Capa de fondo tintable según el tema activo
-        views.setInt(R.id.widget_bg_image, "setColorFilter", theme.surface);
+        // Papel y tinta (ADR 021, decisión 59): papel del tema; lo elegido en tinta y lo demás en aguada
+        views.setInt(R.id.widget_bg_image, "setColorFilter", theme.paper);
 
         // Título de la app y fecha
         views.setTextColor(R.id.widget_title_text, theme.onSurface);
@@ -59,13 +63,13 @@ public class AgendaWidgetProvider extends AppWidgetProvider {
             views.setTextColor(R.id.widget_text_tab_schedule, theme.onPrimary);
             views.setInt(R.id.widget_icon_tab_schedule, "setColorFilter", theme.onPrimary);
 
-            views.setInt(R.id.widget_bg_tab_notes, "setColorFilter", theme.surfaceContainer);
+            views.setInt(R.id.widget_bg_tab_notes, "setColorFilter", theme.wash);
             views.setTextColor(R.id.widget_text_tab_notes, theme.onSurfaceVariant);
             views.setInt(R.id.widget_icon_tab_notes, "setColorFilter", theme.onSurfaceVariant);
 
             views.setTextViewText(R.id.widget_empty_view, context.getString(R.string.widget_empty_schedule));
         } else {
-            views.setInt(R.id.widget_bg_tab_schedule, "setColorFilter", theme.surfaceContainer);
+            views.setInt(R.id.widget_bg_tab_schedule, "setColorFilter", theme.wash);
             views.setTextColor(R.id.widget_text_tab_schedule, theme.onSurfaceVariant);
             views.setInt(R.id.widget_icon_tab_schedule, "setColorFilter", theme.onSurfaceVariant);
 
@@ -107,16 +111,14 @@ public class AgendaWidgetProvider extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.widget_btn_tab_notes, notesPending);
 
         // PendingIntent para abrir la App desde la cabecera o botón superior
-        views.setInt(R.id.widget_btn_open_app_bg, "setColorFilter", theme.surfaceContainer);
-        views.setInt(R.id.widget_icon_open_app, "setColorFilter", theme.primary);
+        views.setInt(R.id.widget_btn_open_app_bg, "setColorFilter", theme.wash);
+        views.setInt(R.id.widget_icon_open_app, "setColorFilter", theme.onSurface);
 
-        Intent openAppIntent = new Intent(context, MainActivity.class);
-        openAppIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent openAppPending = PendingIntent.getActivity(
+        // Abre la app en la pestaña que se ve en el widget
+        PendingIntent openAppPending = WidgetOpenTarget.section(
                 context,
-                appWidgetId * 10 + 3,
-                openAppIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+                isSchedule ? WidgetOpenTarget.SCHEDULE : WidgetOpenTarget.NOTES,
+                WidgetOpenTarget.requestCode(0, appWidgetId, 3)
         );
         views.setOnClickPendingIntent(R.id.widget_header_clickable, openAppPending);
         views.setOnClickPendingIntent(R.id.widget_btn_open_app, openAppPending);
@@ -126,23 +128,22 @@ public class AgendaWidgetProvider extends AppWidgetProvider {
         serviceIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
         serviceIntent.putExtra(EXTRA_TAB, selectedTab);
         serviceIntent.setData(Uri.parse("content://agenda_widget/widget_" + appWidgetId + "/tab_" + selectedTab));
-        views.setRemoteAdapter(R.id.widget_list_view, serviceIntent);
+        List<RemoteViews> rows = null;
+        if (WidgetCollection.isInline()) {
+            rows = new ArrayList<>();
+            for (JSONObject item : AgendaListRemoteViewsFactory.loadItems(context, selectedTab)) {
+                rows.add(AgendaListRemoteViewsFactory.row(context, item, theme, selectedTab));
+            }
+        }
+        WidgetCollection.bind(views, R.id.widget_list_view, serviceIntent, rows);
         views.setEmptyView(R.id.widget_list_view, R.id.widget_empty_view);
 
-        // Template para clics en cada elemento de la lista
-        Intent itemClickIntent = new Intent(context, AgendaWidgetProvider.class);
-        itemClickIntent.setAction(ACTION_ITEM_CLICK);
-        itemClickIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
-        PendingIntent itemClickPending = PendingIntent.getBroadcast(
-                context,
-                appWidgetId * 10 + 4,
-                itemClickIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE
-        );
-        views.setPendingIntentTemplate(R.id.widget_list_view, itemClickPending);
+        // Tocar una fila abre la app en esa clase o ese apunte (directo a la actividad)
+        views.setPendingIntentTemplate(R.id.widget_list_view,
+                WidgetOpenTarget.listTemplate(context, WidgetOpenTarget.requestCode(0, appWidgetId, 4)));
 
         appWidgetManager.updateAppWidget(appWidgetId, views);
-        appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.widget_list_view);
+        WidgetCollection.notifyChanged(appWidgetManager, appWidgetId, R.id.widget_list_view);
     }
 
     public static void updateAllWidgets(Context context) {
@@ -185,10 +186,11 @@ public class AgendaWidgetProvider extends AppWidgetProvider {
             String itemType = intent.getStringExtra("item_type");
             String itemId = intent.getStringExtra("item_id");
 
+            // Solo para filas dibujadas por una versión anterior (hasta que el widget se redibuje)
             Intent openIntent = new Intent(context, MainActivity.class);
-            openIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            if (itemType != null) openIntent.putExtra("widget_target_type", itemType);
-            if (itemId != null) openIntent.putExtra("widget_target_id", itemId);
+            openIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            if (itemType != null) openIntent.putExtra(WidgetOpenTarget.EXTRA_TYPE, itemType);
+            if (itemId != null) openIntent.putExtra(WidgetOpenTarget.EXTRA_ID, itemId);
             context.startActivity(openIntent);
         }
     }

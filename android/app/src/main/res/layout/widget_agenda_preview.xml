@@ -1,256 +1,241 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Widget Horario y apuntes. Vista previa del selector de widgets (Android 12+): colores fijos de la paleta por
+     defecto en claro; el widget real usa los colores del tema de la app. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_bg"
+    android:background="@drawable/widget_preview_paper"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:paddingStart="14dp"
+    android:paddingTop="14dp"
+    android:paddingEnd="14dp"
+    android:paddingBottom="12dp">
 
-    <!-- Fila Superior: Título de la App, Subtítulo y Botón de Apertura -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingBottom="6dp">
-
+        android:paddingBottom="10dp">
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:orientation="vertical">
-
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/widget_name"
-                android:textColor="#ffffff"
-                android:textSize="13sp"
+                android:text="Agenda Universitaria"
+                android:textColor="#191C20"
+                android:textSize="16sp"
                 android:textStyle="bold" />
-
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Clases de hoy y apuntes rápidos"
-                android:textColor="#94a3b8"
-                android:textSize="10sp" />
+                android:text="Jueves, 4 dic"
+                android:textColor="#43474E"
+                android:textSize="12sp" />
         </LinearLayout>
-
         <FrameLayout
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:background="@drawable/widget_add_btn_bg">
-
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="@drawable/widget_preview_pill_wash">
             <ImageView
                 android:layout_width="15dp"
                 android:layout_height="15dp"
                 android:layout_gravity="center"
-                android:contentDescription="Abrir Agenda"
-                android:src="@drawable/ic_widget_external_link" />
+                android:src="@drawable/ic_widget_external_link"
+                android:tint="#191C20" />
         </FrameLayout>
     </LinearLayout>
-
-    <!-- Fila de Pestañas: Horario y Apuntes -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:paddingTop="2dp"
-        android:paddingBottom="8dp">
-
-        <LinearLayout
+        android:paddingBottom="10dp">
+        <TextView
             android:layout_width="0dp"
-            android:layout_height="32dp"
-            android:layout_marginEnd="4dp"
+            android:layout_height="36dp"
             android:layout_weight="1"
-            android:background="@drawable/widget_tab_active"
+            android:layout_marginHorizontal="2dp"
+            android:background="@drawable/widget_preview_pill_ink"
             android:gravity="center"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:layout_width="14dp"
-                android:layout_height="14dp"
-                android:layout_marginEnd="5dp"
-                android:contentDescription="Icono Horario"
-                android:src="@drawable/ic_widget_calendar" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/widget_tab_schedule"
-                android:textColor="#ffffff"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <LinearLayout
+            android:maxLines="1"
+            android:text="Horario"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+        <TextView
             android:layout_width="0dp"
-            android:layout_height="32dp"
-            android:layout_marginStart="4dp"
+            android:layout_height="36dp"
             android:layout_weight="1"
-            android:background="@drawable/widget_tab_inactive"
+            android:layout_marginHorizontal="2dp"
+            android:background="@drawable/widget_preview_pill_wash"
             android:gravity="center"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:layout_width="14dp"
-                android:layout_height="14dp"
-                android:layout_marginEnd="5dp"
-                android:contentDescription="Icono Apuntes"
-                android:src="@drawable/ic_widget_notes" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/widget_tab_notes"
-                android:textColor="#94a3b8"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+            android:maxLines="1"
+            android:text="Apuntes"
+            android:textColor="#43474E"
+            android:textSize="12sp"
+            android:textStyle="bold" />
     </LinearLayout>
-
-    <!-- Tarjeta de Ejemplo 1 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="6dp"
-        android:background="@drawable/widget_item_bg"
+        android:background="@drawable/widget_preview_wash"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="8dp">
-
-        <ImageView
-            android:layout_width="4dp"
-            android:layout_height="match_parent"
-            android:layout_marginEnd="8dp"
-            android:background="#38bdf8"
-            android:contentDescription="Color" />
-
+        android:paddingStart="10dp"
+        android:paddingTop="9dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="9dp">
+        <FrameLayout
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginEnd="10dp">
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/widget_subject_icon_bg"
+                android:tint="#E8A33D" />
+            <ImageView
+                android:layout_width="17dp"
+                android:layout_height="17dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_subject_calculator" />
+        </FrameLayout>
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:orientation="vertical">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
                 android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:background="@drawable/widget_badge_today"
-                    android:paddingHorizontal="5dp"
-                    android:paddingVertical="1dp"
-                    android:text="HOY"
-                    android:textColor="#ffffff"
-                    android:textSize="9sp"
-                    android:textStyle="bold" />
-
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Calidad del Software"
-                    android:textColor="#ffffff"
-                    android:textSize="11sp"
+                    android:text="Cálculo diferencial"
+                    android:textColor="#191C20"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
-
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
                     android:text="08:00 - 10:00"
-                    android:textColor="#38bdf8"
-                    android:textSize="10sp"
+                    android:textColor="#00639B"
+                    android:textSize="11.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
-
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="Aula B-204 • Ing. Carlos Mendoza"
-                android:textColor="#94a3b8"
-                android:textSize="10sp" />
+                android:layout_marginTop="3dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="17dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/widget_preview_pill_ink"
+                    android:gravity="center"
+                    android:paddingHorizontal="7dp"
+                    android:text="HOY"
+                    android:textColor="#FFFFFF"
+                    android:textSize="9.5sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:text="Aula 204 • Prof. Rojas"
+                    android:textColor="#43474E"
+                    android:textSize="11sp" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
-
-    <!-- Tarjeta de Ejemplo 2 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/widget_item_bg"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/widget_preview_wash"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="8dp">
-
-        <ImageView
-            android:layout_width="4dp"
-            android:layout_height="match_parent"
-            android:layout_marginEnd="8dp"
-            android:background="#10b981"
-            android:contentDescription="Color" />
-
+        android:paddingStart="10dp"
+        android:paddingTop="9dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="9dp">
+        <FrameLayout
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginEnd="10dp">
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/widget_subject_icon_bg"
+                android:tint="#4F7CE0" />
+            <ImageView
+                android:layout_width="17dp"
+                android:layout_height="17dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_subject_code" />
+        </FrameLayout>
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:orientation="vertical">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
                 android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:background="@drawable/widget_badge_day"
-                    android:paddingHorizontal="5dp"
-                    android:paddingVertical="1dp"
-                    android:text="HOY"
-                    android:textColor="#e2e8f0"
-                    android:textSize="9sp"
-                    android:textStyle="bold" />
-
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Desarrollo Web"
-                    android:textColor="#ffffff"
-                    android:textSize="11sp"
+                    android:text="Programación"
+                    android:textColor="#191C20"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
-
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:text="10:30 - 12:30"
-                    android:textColor="#38bdf8"
-                    android:textSize="10sp"
+                    android:text="10:30 - 12:00"
+                    android:textColor="#00639B"
+                    android:textSize="11.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
-
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="Lab. Cómputo 2 • Presencial"
-                android:textColor="#94a3b8"
-                android:textSize="10sp" />
+                android:layout_marginTop="3dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="17dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/widget_preview_pill_wash"
+                    android:gravity="center"
+                    android:paddingHorizontal="7dp"
+                    android:text="VIE"
+                    android:textColor="#43474E"
+                    android:textSize="9.5sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:text="Laboratorio 3"
+                    android:textColor="#43474E"
+                    android:textSize="11sp" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

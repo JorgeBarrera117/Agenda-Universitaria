@@ -643,6 +643,51 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       200 ms de retraso (`.view-skeleton-delayed`), así no parpadea cuando el código llega a tiempo, y
       con «Suave» usa piezas de papel.
 
+59. **Widgets de Android en Papel y tinta** (pedido del dueño: llevar los widgets al estilo de la app).
+    - Los widgets de Horario y apuntes y de Horario por día pasan del fondo de pantalla del tema a una
+      hoja de papel (`WidgetThemeHelper.paper`: en claro, la tarjeta mezclada con 70 % de blanco, como
+      `--folder-fill`; en oscuro, la tarjeta). Las filas, los botones y las píldoras sin elegir son una
+      aguada de tinta (`wash`, el color del texto al 5,5–8 % sobre el papel). Lo elegido (pestaña, día,
+      filtro) y lo urgente (insignia «HOY») van en tinta (`primary`). Todo sale del tema que manda la
+      app, sin colores fijos; solo las vistas previas del selector los usan, porque no ejecutan código.
+    - Una sola fila para todas las listas (`widget_list_item.xml` + `WidgetRowBinder`): ícono de la
+      materia, título, hora en tinta y, debajo, la insignia en píldora y el detalle. En el widget por día
+      la insignia «HOY» se quita (el título ya dice el día), el título es el nombre del día con «Hoy»,
+      «Mañana» o «En N días» debajo, y «Hoy» solo aparece cuando se mira otro día.
+    - Tocar un widget abre la app en su sección (`WidgetOpenTarget` → evento `widgetOpen` →
+      `useWidgetOpen`): una fila de Apuntes abre ese apunte; una de la Agenda, la ficha del evento. El
+      intent va directo a `MainActivity` (no a un receptor que después abre la actividad, que Android
+      10+ puede bloquear). Antes los datos del elemento tocado llegaban a la app pero nadie los leía.
+    - Las listas van dentro de la actualización (`RemoteCollectionItems`, Android 12+; ver
+      `WidgetCollection`). Con el servicio de siempre, en Android 17 el sistema dejaba «diferida» la
+      actualización y el widget no cambiaba al tocar un filtro. En Android 7–11 sigue el servicio.
+    - El texto de los apuntes se limpia antes de recortarlo (`noteSnippet`). Recortar primero dejaba
+      etiquetas partidas a la vista (`<img class="rounded…`, `<li data-checked…`). También se decodifican
+      las entidades (`&iacute;` → «í»). El aula ya no sale repetida («Aula Aula 204»).
+
+60. **Widget de Agenda** (pedido del dueño).
+    - Muestra las tareas sin hacer (también las atrasadas, hasta 30 días), los exámenes, los
+      recordatorios y los días libres de los próximos 60 días, con filtros Todo, Tareas y Exámenes. Arriba
+      lleva un resumen («Esta semana: 2 tareas · 1 examen»).
+    - La app manda fechas, no etiquetas. «Hoy», «Mañana», «Atrasada» o «jue 11 dic» se calculan al
+      dibujar el widget, que también se redibuja al cambiar el día. Así no quedan viejas si la app no se
+      abre en días.
+    - Va en tinta lo atrasado, lo de hoy y los exámenes de los próximos 2 días; lo demás va en aguada.
+
+61. **Widget de Pomodoro** (pedido del dueño).
+    - No tiene temporizador propio. Lee el estado que la app ya guarda para la notificación del modo
+      estudio (`StudyTimerNotifier`), y sus botones envían a `StudyTimerReceiver` las mismas acciones que
+      esa notificación. Así funciona con la app cerrada, y la app se pone al día al volver con los
+      eventos de siempre.
+    - Nueva acción `START`: arranca también la primera sesión, cosa que `RESUME` (solo con una sesión
+      empezada) no hacía. La app la recibe como «resume» (`studyTimer.start`).
+    - `StudyTimerNotifier.render()` redibuja el widget en cada cambio. Mientras corre, la cuenta
+      regresiva la lleva el sistema (`Chronometer`), sin despertar la app; en pausa se ve el tiempo fijo.
+    - Muestra la fase en una píldora: concentración en tinta, descanso en el contenedor secundario del
+      tema y en pausa en aguada. Debajo, la sesión y la materia, y las sesiones del ciclo como puntos.
+    - Con el temporizador en marcha, el estado del widget es el de la app: lo empezado desde el widget
+      aparece en Estudio y en la notificación en curso.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.

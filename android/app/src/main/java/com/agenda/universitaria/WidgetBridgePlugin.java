@@ -82,9 +82,12 @@ public class WidgetBridgePlugin extends Plugin {
             SharedPreferences prefs = context.getSharedPreferences(AgendaWidgetProvider.PREFS_NAME, Context.MODE_PRIVATE);
             prefs.edit().putString("widget_data", dataJson).apply();
 
-            // Actualizar ambos widgets colocados en la pantalla de inicio
+            // Actualizar los widgets colocados en la pantalla de inicio (el de Pomodoro usa los
+            // colores del tema, que también llegan aquí)
             AgendaWidgetProvider.updateAllWidgets(context);
             ScheduleDayWidgetProvider.updateAllWidgets(context);
+            AgendaEventsWidgetProvider.updateAllWidgets(context);
+            StudyTimerWidgetProvider.updateAllWidgets(context);
 
             JSObject ret = new JSObject();
             ret.put("success", true);
@@ -816,6 +819,7 @@ public class WidgetBridgePlugin extends Plugin {
             // No impide abrir la app
         }
         handleIncomingIntent(getActivity().getIntent());
+        deliverWidgetOpen(getActivity().getIntent());
     }
 
     /** App ya abierta (launchMode singleTask): el archivo llega como intent nuevo. */
@@ -823,6 +827,25 @@ public class WidgetBridgePlugin extends Plugin {
     protected void handleOnNewIntent(Intent intent) {
         super.handleOnNewIntent(intent);
         handleIncomingIntent(intent);
+        deliverWidgetOpen(intent);
+    }
+
+    /**
+     * Se tocó un widget: entrega a la app la sección (y el elemento, si se tocó una fila) con el
+     * evento «widgetOpen». Se retiene hasta que JS escucha (arranque en frío) y se usa una sola vez.
+     */
+    private void deliverWidgetOpen(Intent intent) {
+        if (intent == null) return;
+        String type = intent.getStringExtra(WidgetOpenTarget.EXTRA_TYPE);
+        if (type == null) return;
+        String id = intent.getStringExtra(WidgetOpenTarget.EXTRA_ID);
+        intent.removeExtra(WidgetOpenTarget.EXTRA_TYPE);
+        intent.removeExtra(WidgetOpenTarget.EXTRA_ID);
+        if (!WidgetOpenTarget.isKnownType(type)) return;
+        JSObject data = new JSObject();
+        data.put("type", type);
+        if (id != null && !id.isEmpty() && id.length() <= 200) data.put("id", id);
+        notifyListeners("widgetOpen", data, true);
     }
 
     /**

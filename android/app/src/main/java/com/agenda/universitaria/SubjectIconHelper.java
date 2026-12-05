@@ -19,7 +19,8 @@ final class SubjectIconHelper {
 
     /** Recurso del ícono indicado por la app; si no existe (dato viejo o ícono nuevo), el libro. */
     static int resolveIcon(Context context, String name) {
-        if (name != null && name.startsWith("ic_subject_")) {
+        // ic_subject_*: íconos de materia; ic_widget_*: los de tipo de evento sin materia (Agenda)
+        if (name != null && (name.startsWith("ic_subject_") || name.startsWith("ic_widget_"))) {
             int id = context.getResources().getIdentifier(name, "drawable", context.getPackageName());
             if (id != 0) return id;
         }

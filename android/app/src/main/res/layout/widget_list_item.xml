@@ -1,44 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Fila de los widgets (Papel y tinta, ADR 021 decisión 59): aguada de tinta sobre el papel, ícono
+     de la materia, título, hora en tinta, insignia en píldora y detalle. Los colores los pone
+     WidgetRowBinder según el tema de la app. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_item_container"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
-    <!-- Fondo de Tarjeta con Esquinas Redondeadas Dinámico (Material You) -->
     <ImageView
         android:id="@+id/widget_item_bg_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:src="@drawable/widget_item_bg"
-        android:scaleType="fitXY" />
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_item_bg" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="52dp"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="8dp">
+        android:paddingStart="10dp"
+        android:paddingTop="9dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="9dp">
 
         <!-- Ícono de la materia (el que eligió el estudiante) sobre un círculo de su color -->
         <FrameLayout
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:layout_gravity="center_vertical"
-            android:layout_marginEnd="8dp">
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginEnd="10dp">
 
             <ImageView
                 android:id="@+id/widget_item_icon_bg"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:src="@drawable/widget_subject_icon_bg"
-                android:importantForAccessibility="no" />
+                android:importantForAccessibility="no"
+                android:src="@drawable/widget_subject_icon_bg" />
 
             <ImageView
                 android:id="@+id/widget_item_icon"
-                android:layout_width="16dp"
-                android:layout_height="16dp"
+                android:layout_width="17dp"
+                android:layout_height="17dp"
                 android:layout_gravity="center"
-                android:src="@drawable/ic_subject_book"
-                android:importantForAccessibility="no" />
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_subject_book" />
         </FrameLayout>
 
         <LinearLayout
@@ -47,25 +54,12 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <!-- Fila Superior: Badge (HOY/DÍA) + Título + Hora/Fecha -->
+            <!-- Título y hora/fecha -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/widget_item_badge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:background="@drawable/widget_badge_today_light"
-                    android:paddingHorizontal="6dp"
-                    android:paddingVertical="2dp"
-                    android:text="HOY"
-                    android:textColor="#ffffff"
-                    android:textSize="9.5sp"
-                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/widget_item_title"
@@ -75,8 +69,8 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="Título del elemento"
-                    android:textColor="#ffffff"
-                    android:textSize="12sp"
+                    android:textColor="#1C1B1F"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -84,23 +78,59 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
                     android:text="08:00 - 10:00"
-                    android:textColor="#38bdf8"
-                    android:textSize="11sp"
+                    android:textColor="#00639B"
+                    android:textSize="11.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Fila Inferior: Detalles de Aula y Profesor / Subtítulo -->
-            <TextView
-                android:id="@+id/widget_item_details"
+            <!-- Insignia (HOY, día, tipo) y detalle -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="Aula 101 • Docente"
-                android:textColor="#94a3b8"
-                android:textSize="10sp" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:id="@+id/widget_item_badge_frame"
+                    android:layout_width="wrap_content"
+                    android:layout_height="17dp"
+                    android:layout_marginEnd="6dp">
+
+                    <ImageView
+                        android:id="@+id/widget_item_badge_bg"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/widget_tab_active" />
+
+                    <TextView
+                        android:id="@+id/widget_item_badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:paddingHorizontal="7dp"
+                        android:text="HOY"
+                        android:textColor="#FFFFFF"
+                        android:textSize="9.5sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/widget_item_details"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Aula 101 • Docente"
+                    android:textColor="#49454F"
+                    android:textSize="11sp" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

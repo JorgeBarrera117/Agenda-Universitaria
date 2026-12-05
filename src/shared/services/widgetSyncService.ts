@@ -4,13 +4,15 @@ import { DAY_NAMES, SHORT_DAY_NAMES } from '../../features/schedule/types';
 import type { Subject } from '../../features/subjects/types';
 import type { Professor } from '../../features/professors/types';
 import type { Note } from '../../features/notes/types';
+import type { AgendaEvent } from '../../features/agenda/types';
 import type { AppSettings, CustomPaletteSettings, MaterialColorTheme, ThemeMode } from '../../features/settings/types';
 import { getDisplayedDays } from '../../features/schedule/utils/visibleDays';
 import { androidSubjectIconResource } from '../../features/subjects/utils/subjectIconResource';
 import { PERSONAL_COLOR, PERSONAL_ICON } from '../../features/notes/utils/personalNotes';
-import { formatTimeRange } from '../utils/timeFormat';
+import { formatClockTime, formatTimeRange } from '../utils/timeFormat';
 import { MATERIAL_COLOR_PALETTES, isValidCustomPalette } from '../utils/theme';
 import { WidgetBridge } from '../plugins/widgetBridge';
+import { fromDateKey, toDateKey } from '../utils/calendarDates';
 
 export interface WidgetThemeTokens {
   isDark: boolean;
@@ -28,6 +30,138 @@ export interface WidgetThemeTokens {
   onSurface: string;
   onSurfaceVariant: string;
   outline: string;
+}
+
+/** Fila de las listas de los widgets (ver WidgetRowBinder.java). */
+interface WidgetRow {
+  id: string;
+  title: string;
+  timeOrDate: string;
+  details: string;
+  color: string;
+  icon: string;
+  badge: string;
+  isToday: boolean;
+}
+
+/**
+ * Evento del widget de Agenda. Las etiquetas relativas («Hoy», «Mañana», «Atrasada») las pone el
+ * widget al dibujarse (AgendaEventsWidgetService.java), así no quedan viejas si la app no se abre.
+ */
+interface WidgetAgendaItem {
+  id: string;
+  type: AgendaEvent['type'];
+  title: string;
+  /** "YYYY-MM-DD" (hora local). */
+  date: string;
+  /** Último día de un período libre, "YYYY-MM-DD". */
+  endDate?: string;
+  /** Hora ya formateada según Ajustes (vacía si el evento no tiene hora). */
+  time: string;
+  details: string;
+  /** Color de la materia; vacío = el color principal del tema. */
+  color: string;
+  icon: string;
+}
+
+/** Tareas atrasadas que aún se muestran y horizonte de lo que viene. */
+const AGENDA_OVERDUE_DAYS = 30;
+const AGENDA_AHEAD_DAYS = 60;
+const AGENDA_MAX_ITEMS = 40;
+/** Ícono de cada tipo de evento sin materia (dibujos de res/drawable). */
+const AGENDA_TYPE_ICON: Record<AgendaEvent['type'], string> = {
+  task: 'ic_widget_notes',
+  exam: 'ic_subject_award',
+  reminder: 'ic_widget_calendar',
+  holiday: 'ic_subject_sparkles',
+};
+
+const NAMED_ENTITIES: Record<string, string> = {
+  nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", iexcl: '¡', iquest: '¿',
+  aacute: 'á', eacute: 'é', iacute: 'í', oacute: 'ó', uacute: 'ú', ntilde: 'ñ', uuml: 'ü',
+  Aacute: 'Á', Eacute: 'É', Iacute: 'Í', Oacute: 'Ó', Uacute: 'Ú', Ntilde: 'Ñ', Uuml: 'Ü',
+};
+
+/** «&amp;», «&iacute;», «&#233;» o «&#xE9;» → su carácter; una entidad desconocida queda igual. */
+function decodeEntity(entity: string, code: string): string {
+  if (code.startsWith('#')) {
+    const hex = code[1] === 'x' || code[1] === 'X';
+    const value = Number.parseInt(code.slice(hex ? 2 : 1), hex ? 16 : 10);
+    return Number.isInteger(value) && value > 0 && value <= 0x10ffff ? String.fromCodePoint(value) : ' ';
+  }
+  return NAMED_ENTITIES[code] ?? entity;
+}
+
+/**
+ * Texto corto de un apunte para el widget. Primero se quitan las etiquetas y después se recorta:
+ * recortar antes dejaba etiquetas partidas a la vista (`<img class="rounded…`, `<li data-checked…`).
+ * Las imágenes pegadas pueden ser enormes (base64), así que se limita lo que se revisa.
+ */
+export function noteSnippet(html: string, max = 60): string {
+  if (!html) return '';
+  return html
+    .slice(0, 200_000)
+    .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    // Una etiqueta que quedó abierta al final (contenido recortado)
+    .replace(/<[^>]*$/, ' ')
+    .replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]{2,8});/gi, decodeEntity)
+    .replace(/[#*`_~[\]]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max)
+    .trim();
+}
+
+/** Próximos eventos de la Agenda para su widget: tareas pendientes (también atrasadas), exámenes, recordatorios y días libres. */
+function buildAgendaItems(events: AgendaEvent[], subjectMap: Map<string, Subject>, timeFormat: AppSettings['timeFormat'], today: Date): WidgetAgendaItem[] {
+  const todayKey = toDateKey(today);
+  const from = new Date(today);
+  from.setDate(from.getDate() - AGENDA_OVERDUE_DAYS);
+  const until = new Date(today);
+  until.setDate(until.getDate() + AGENDA_AHEAD_DAYS);
+  const fromKey = toDateKey(from);
+  const untilKey = toDateKey(until);
+
+  return events
+    .filter((event) => {
+      if (event.type === 'task') return !event.done && event.date >= fromKey && event.date <= untilKey;
+      if (event.type === 'holiday') return (event.endDate ?? event.date) >= todayKey && event.date <= untilKey;
+      return event.date >= todayKey && event.date <= untilKey;
+    })
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '').localeCompare(b.time ?? ''))
+    .slice(0, AGENDA_MAX_ITEMS)
+    .map((event) => {
+      const subject = event.subjectId ? subjectMap.get(event.subjectId) : undefined;
+      const parts: string[] = [];
+      if (subject) parts.push(subject.name);
+      if (event.type === 'exam' && event.place) parts.push(event.place);
+      if (event.type === 'task' && event.checklist && event.checklist.length > 0) {
+        const done = event.checklist.filter((step) => step.done).length;
+        parts.push(`${done}/${event.checklist.length} pasos`);
+      }
+      if (event.type === 'holiday' && event.endDate && event.endDate !== event.date) {
+        const end = fromDateKey(event.endDate).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+        parts.push(`Hasta el ${end}`);
+      }
+      return {
+        id: event.id,
+        type: event.type,
+        title: event.title || 'Sin título',
+        date: event.date,
+        ...(event.endDate ? { endDate: event.endDate } : {}),
+        time: event.time ? formatClockTime(event.time, timeFormat) : '',
+        details: parts.join(' • '),
+        color: subject?.color ?? '',
+        icon: subject ? androidSubjectIconResource(subject.icon) : AGENDA_TYPE_ICON[event.type],
+      };
+    });
+}
+
+/** «204» → «Aula 204»; «Aula 204» o «Lab 3» se dejan tal cual (antes salía «Aula Aula 204»). */
+function classroomLabel(room: string): string {
+  const value = room.trim();
+  return /^(aula|sal[oó]n|lab|laboratorio|auditorio|taller)/i.test(value) ? value : `Aula ${value}`;
 }
 
 export class WidgetSyncService {
@@ -49,7 +183,9 @@ export class WidgetSyncService {
       visibleDays?: AppSettings['visibleDays'];
       /** Formato de hora de Ajustes → General. */
       timeFormat?: AppSettings['timeFormat'];
-    }
+    },
+    /** Eventos de la Agenda (widget de Agenda). */
+    events: AgendaEvent[] = []
   ): Promise<void> {
     if (!Capacitor.isNativePlatform()) return;
 
@@ -113,7 +249,10 @@ export class WidgetSyncService {
     const visibleDays = getDisplayedDays(themeSettings?.visibleDays ?? 'mon-fri', slots.map((s) => s.dayOfWeek));
 
     const timeFormat = themeSettings?.timeFormat ?? '24h';
-    const currentHash = `${timeFormat}_${todayDay}_${isDark ? 'dark' : 'light'}_${paletteName}_${visibleDays.join('')}_${slots.length}:${slots.map((s) => `${s.id}_${s.dayOfWeek}_${s.startTime}`).join(',')}|${subjects.length}:${subjects.map((s) => `${s.id}_${s.icon}_${s.color}`).join(',')}|${professors.length}|${notes.length}:${notes.slice(0, 10).map((n) => `${n.id}_${n.updatedAt}`).join(',')}`;
+    const now = new Date();
+    const todayKey = toDateKey(now);
+    const eventsHash = `${events.length}:${events.map((e) => `${e.id}_${e.updatedAt}_${e.done ? 1 : 0}`).join(',')}`;
+    const currentHash = `${timeFormat}_${todayKey}_${eventsHash}_${isDark ? 'dark' : 'light'}_${paletteName}_${visibleDays.join('')}_${slots.length}:${slots.map((s) => `${s.id}_${s.dayOfWeek}_${s.startTime}`).join(',')}|${subjects.length}:${subjects.map((s) => `${s.id}_${s.icon}_${s.color}`).join(',')}|${professors.length}|${notes.length}:${notes.slice(0, 10).map((n) => `${n.id}_${n.updatedAt}`).join(',')}`;
     if (currentHash === this.lastWidgetHash) {
       return;
     }
@@ -143,7 +282,7 @@ export class WidgetSyncService {
         return a.startTime.localeCompare(b.startTime);
       });
 
-      const scheduleData = sortedSlots.map((slot) => {
+      const scheduleData: WidgetRow[] = sortedSlots.map((slot) => {
         const subject = subjectMap.get(slot.subjectId);
         const professorId = slot.professorId || subject?.professorId;
         const prof = professorId ? professorMap.get(professorId) : undefined;
@@ -155,11 +294,11 @@ export class WidgetSyncService {
         }
 
         if (slot.classroom) {
-          detailsParts.push(`Aula ${slot.classroom}`);
+          detailsParts.push(classroomLabel(slot.classroom));
         } else if (slot.building) {
           detailsParts.push(slot.building);
         } else if (subject?.classroomDefault) {
-          detailsParts.push(`Aula ${subject.classroomDefault}`);
+          detailsParts.push(classroomLabel(subject.classroomDefault));
         }
 
         if (prof) {
@@ -186,19 +325,13 @@ export class WidgetSyncService {
       const recentNotes = [...notes]
         .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
         .slice(0, 20)
-        .map((note) => {
+        .map((note): WidgetRow => {
           const subject = note.subjectId ? subjectMap.get(note.subjectId) : undefined;
           const dateObj = new Date(note.updatedAt);
           const dateStr = dateObj.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
 
-          // Fragmento limpio de texto sin etiquetas HTML ni caracteres markdown (Truncado previo para proteger CPU)
-          const snippetSource = note.content ? note.content.slice(0, 200) : '';
-          const cleanSnippet = snippetSource
-            .replace(/<[^>]*>/g, ' ')
-            .replace(/[#*`_~>\-[\]\n\r]/g, ' ')
-            .replace(/\s+/g, ' ')
-            .slice(0, 50)
-            .trim();
+          // Fragmento de texto plano, sin etiquetas (ver noteSnippet)
+          const cleanSnippet = noteSnippet(note.content ?? '', 50);
 
           const badge = subject && subject.name.length > 0
             ? subject.name.slice(0, 4).toUpperCase()
@@ -219,7 +352,7 @@ export class WidgetSyncService {
         });
 
       // Agrupar clases por cada día de la semana (1 = Lunes ... 7 = Domingo) para el Widget de Horario por Día
-      const scheduleByDay: Record<number, any[]> = {};
+      const scheduleByDay: Record<number, WidgetRow[]> = {};
       for (let dayNum = 1; dayNum <= 7; dayNum++) {
         const daySlots = slots
           .filter((s) => s.dayOfWeek === dayNum)
@@ -233,11 +366,11 @@ export class WidgetSyncService {
 
           const detailsParts: string[] = [];
           if (slot.classroom) {
-            detailsParts.push(`Aula ${slot.classroom}`);
+            detailsParts.push(classroomLabel(slot.classroom));
           } else if (slot.building) {
             detailsParts.push(slot.building);
           } else if (subject?.classroomDefault) {
-            detailsParts.push(`Aula ${subject.classroomDefault}`);
+            detailsParts.push(classroomLabel(subject.classroomDefault));
           }
 
           if (prof) {
@@ -267,6 +400,7 @@ export class WidgetSyncService {
         notes: recentNotes,
         scheduleByDay,
         visibleDays,
+        agenda: buildAgendaItems(events, subjectMap, timeFormat, now),
       };
 
       await WidgetBridge.updateWidgetData({

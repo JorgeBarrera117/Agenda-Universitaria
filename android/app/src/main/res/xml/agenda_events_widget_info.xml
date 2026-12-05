@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget de Agenda (ADR 021, decisión 60): 3×3 por defecto, se puede agrandar. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_events_description"
+    android:initialLayout="@layout/widget_events_layout"
+    android:previewLayout="@layout/widget_events_preview"
+    android:previewImage="@drawable/widget_agenda_preview_img"
+    android:minWidth="180dp"
+    android:minHeight="180dp"
+    android:targetCellWidth="3"
+    android:targetCellHeight="3"
+    android:minResizeWidth="140dp"
+    android:minResizeHeight="140dp"
+    android:maxResizeWidth="550dp"
+    android:maxResizeHeight="650dp"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

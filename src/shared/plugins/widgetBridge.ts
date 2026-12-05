@@ -3,6 +3,9 @@ import { registerPlugin, type PermissionState, type PluginListenerHandle } from 
 export type MediaPermissionAlias = 'camera' | 'microphone';
 export type MediaPermissionStatus = Record<MediaPermissionAlias, PermissionState>;
 
+/** Secciones que abre un widget (WidgetOpenTarget.java). */
+export type WidgetOpenSection = 'schedule' | 'notes' | 'agenda' | 'study';
+
 export interface WidgetBridgePlugin {
   updateWidgetData(options: { dataJson: string }): Promise<{ success: boolean }>;
   saveToDownloads(options: { content: string; fileName: string }): Promise<{ success: boolean; fileName: string }>;
@@ -96,6 +99,14 @@ export interface WidgetBridgePlugin {
   addListener(
     eventName: 'incomingFile',
     listener: (event: { uri: string; mimeType?: string }) => void
+  ): Promise<PluginListenerHandle>;
+  /**
+   * Se tocó un widget de la pantalla de inicio: la sección que hay que abrir y, si se tocó una
+   * fila, su elemento. Se retiene hasta que haya un listener (arranque en frío).
+   */
+  addListener(
+    eventName: 'widgetOpen',
+    listener: (event: { type: WidgetOpenSection; id?: string }) => void
   ): Promise<PluginListenerHandle>;
   /** Progreso de downloadUpdate; percent es -1 si el servidor no informa el tamaño. */
   addListener(
