@@ -10,6 +10,19 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [1.7.11.21] - 2026-12-04
+
+**Widgets nuevos de Agenda y Pomodoro**
+
+- **Nuevo:** Nuevo widget «Agenda: lo próximo» para la pantalla de inicio: tus tareas pendientes (también las atrasadas), exámenes, recordatorios y días libres, con filtros Todo, Tareas y Exámenes y un resumen de la semana.
+- **Nuevo:** Nuevo widget de Pomodoro: empieza, pausa, salta o detén tu sesión de estudio desde la pantalla de inicio, aunque la app esté cerrada. Es el mismo temporizador de Estudio.
+- **Mejora:** Los widgets de Horario y Apuntes y de Horario por día tienen el estilo Papel y tinta y siguen los colores de tu tema.
+- **Mejora:** Al tocar una clase, un apunte o un evento en un widget, la app se abre justo ahí.
+- **Mejora:** La barra de abajo va al revés que la pantalla: oscura en modo claro y clara en modo oscuro.
+- **Corrección:** Los apuntes en el widget muestran su texto limpio, sin restos como «<img…» o «&iacute;», y el aula ya no sale repetida («Aula Aula 204»).
+
+---
+
 ## [1.7.11.20] - 2026-12-04
 
 **Apariencia más compacta y cambios de pestaña más rápidos**

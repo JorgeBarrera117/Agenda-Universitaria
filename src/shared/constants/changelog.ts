@@ -32,6 +32,19 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.21',
+    date: '2026-12-04',
+    title: 'Widgets nuevos de Agenda y Pomodoro',
+    changes: [
+      { kind: 'nuevo', text: 'Nuevo widget «Agenda: lo próximo» para la pantalla de inicio: tus tareas pendientes (también las atrasadas), exámenes, recordatorios y días libres, con filtros Todo, Tareas y Exámenes y un resumen de la semana.' },
+      { kind: 'nuevo', text: 'Nuevo widget de Pomodoro: empieza, pausa, salta o detén tu sesión de estudio desde la pantalla de inicio, aunque la app esté cerrada. Es el mismo temporizador de Estudio.' },
+      { kind: 'mejora', text: 'Los widgets de Horario y Apuntes y de Horario por día tienen el estilo Papel y tinta y siguen los colores de tu tema.' },
+      { kind: 'mejora', text: 'Al tocar una clase, un apunte o un evento en un widget, la app se abre justo ahí.' },
+      { kind: 'mejora', text: 'La barra de abajo va al revés que la pantalla: oscura en modo claro y clara en modo oscuro.' },
+      { kind: 'correccion', text: 'Los apuntes en el widget muestran su texto limpio, sin restos como «<img…» o «&iacute;», y el aula ya no sale repetida («Aula Aula 204»).' },
+    ],
+  },
+  {
     version: '1.7.11.20',
     date: '2026-12-04',
     title: 'Apariencia más compacta y cambios de pestaña más rápidos',
