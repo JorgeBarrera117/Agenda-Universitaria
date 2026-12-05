@@ -22,12 +22,12 @@ interface BottomNavProps {
  * Es del mismo papel que las tarjetas, así que un contorno fino en tinta y una sombra que también sube
  * la separan del contenido que pasa por debajo (decisión 47).
  *
- * Su color es fijo, uno para claro y otro para oscuro (`--soft-nav-*`, index.css): no sigue a la
- * paleta, así la barra se reconoce igual en cualquier pantalla y con cualquier color (decisión 52).
- * Va al revés que la pantalla: oscura en modo claro y clara en modo oscuro (decisión 62).
+ * Sus colores salen de la paleta del usuario (`--soft-nav-*`, index.css): fondo de tarjeta y pestaña
+ * activa en tinta. Una sombra gris oscura en claro y gris clara en oscuro la separa del contenido
+ * (decisión 63).
  */
 const SOFT_NAV_CLASS =
-  'soft:inset-x-3 soft:bottom-[max(0.75rem,env(safe-area-inset-bottom))] soft:rounded-[28px] soft:border-t-0 soft:bg-[var(--soft-nav-fill)] soft:pb-2 soft:ring-1 soft:ring-[var(--soft-nav-ring)] soft:shadow-[0_-6px_18px_-10px_rgb(0_0_0/0.35),0_10px_30px_-8px_rgb(0_0_0/0.3)]';
+  'soft:inset-x-3 soft:bottom-[max(0.75rem,env(safe-area-inset-bottom))] soft:rounded-[28px] soft:border-t-0 soft:bg-[var(--soft-nav-fill)] soft:pb-2 soft:ring-1 soft:ring-[var(--soft-nav-ring)] soft:shadow-[shadow:var(--soft-nav-shadow)]!';
 
 /**
  * Velo bajo la barra flotante: el fondo de la app sube en degradado y el contenido se desvanece antes

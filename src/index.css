@@ -111,16 +111,17 @@ body {
   /* Acabado Suave: sombra amplia y tenue, sin contorno (ADR 021) */
   --md-elevation-soft: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 8px 24px -6px rgb(0 0 0 / 0.12);
   /*
-   * Barra inferior flotante de Suave: colores fijos por modo, no los de la paleta (ADR 021, decisión 52),
-   * y al revés que la pantalla (decisión 62): oscura en claro, clara en oscuro. La píldora de la pestaña
-   * activa lleva el fondo de la app y la tinta de la paleta, así sigue el color elegido.
+   * Barra inferior flotante de Suave (ADR 021, decisión 63): del color de las tarjetas de la paleta que
+   * elige el usuario, con la pestaña activa en su tinta. La separa del contenido una sombra gris: oscura
+   * en modo claro y clara en modo oscuro.
    */
-  --soft-nav-fill: #232326;
-  --soft-nav-ink: #f2f2f4;
-  --soft-nav-ink-muted: rgb(242 242 244 / 0.72);
-  --soft-nav-ring: rgb(0 0 0 / 0.22);
-  --soft-nav-pill: var(--color-md-surface);
-  --soft-nav-on-pill: var(--color-md-primary);
+  --soft-nav-fill: var(--color-md-card-bg);
+  --soft-nav-ink: var(--color-md-on-surface);
+  --soft-nav-ink-muted: var(--color-md-on-surface-variant);
+  --soft-nav-ring: color-mix(in srgb, var(--color-md-on-surface) 12%, transparent);
+  --soft-nav-pill: var(--color-md-primary);
+  --soft-nav-on-pill: var(--color-md-on-primary);
+  --soft-nav-shadow: 0 -4px 16px -6px rgb(45 45 50 / 0.45), 0 10px 28px -6px rgb(45 45 50 / 0.5);
 }
 
 /*
@@ -137,10 +138,10 @@ body {
 .dark:root {
   --md-elevation-1: 0 1px 3px 0 rgb(0 0 0 / 0.55), 0 2px 8px 2px rgb(0 0 0 / 0.35);
   --md-elevation-soft: 0 1px 2px 0 rgb(0 0 0 / 0.4), 0 10px 28px -6px rgb(0 0 0 / 0.5);
-  --soft-nav-fill: #ffffff;
-  --soft-nav-ink: #1c1b1f;
-  --soft-nav-ink-muted: rgb(28 27 31 / 0.66);
-  --soft-nav-ring: rgb(255 255 255 / 0.16);
+  /* Como las tarjetas Suave en oscuro, y la sombra en gris claro: un halo que la despega del fondo */
+  --soft-nav-fill: color-mix(in srgb, var(--color-md-card-bg) 90%, var(--color-md-on-surface));
+  --soft-nav-ring: color-mix(in srgb, var(--color-md-on-surface) 14%, transparent);
+  --soft-nav-shadow: 0 -4px 16px -5px rgb(215 215 220 / 0.4), 0 10px 28px -6px rgb(215 215 220 / 0.34);
 }
 
 /*

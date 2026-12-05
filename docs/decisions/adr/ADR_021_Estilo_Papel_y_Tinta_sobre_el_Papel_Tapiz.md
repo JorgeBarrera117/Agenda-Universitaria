@@ -698,6 +698,16 @@ que conviva con el papel tapiz: este hace de lienzo y la interfaz flota encima.
       sobre la clara, como en el modo contrario.
     - Los otros acabados (Elevada, Cristal, Con borde) no cambian.
 
+63. **La barra inferior vuelve a los colores de la paleta, con sombra gris** (pedido del dueño; reemplaza
+    las decisiones 52 y 62).
+    - La barra invertida de la decisión 62 no convenció. Con «Suave», la barra toma el fondo de tarjeta
+      de la paleta (en oscuro, el mismo tono de las tarjetas Suave), y la pestaña activa va en tinta
+      (`--color-md-primary` / `--color-md-on-primary`).
+    - Lo que la separa del contenido es la sombra (`--soft-nav-shadow`, `index.css`): gris oscura en modo
+      claro y gris clara en modo oscuro, donde funciona como un halo.
+    - La sombra lleva `!` en Tailwind. La regla global `.shadow-xs` (con `!important`) pisaba la sombra
+      y el contorno de la barra flotante desde la decisión 47 sin que se notara.
+
 ## Alternativas descartadas
 - **Fondo liso por defecto en el estilo cálido:** se ve como las referencias, pero borra la identidad de la app.
 - **Barra solo con íconos, como en las referencias:** obliga a recordar qué es cada ícono.
