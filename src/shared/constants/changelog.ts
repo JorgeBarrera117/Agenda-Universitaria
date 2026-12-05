@@ -32,6 +32,14 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.23',
+    date: '2026-12-04',
+    title: 'Elige el color de la barra de abajo',
+    changes: [
+      { kind: 'nuevo', text: 'Ahora puedes elegir el color de la barra de abajo en Ajustes → Apariencia y tema → «Barra de abajo»: los colores de tu paleta, uno de los sugeridos o el que tú quieras. El texto se ajusta solo para que se lea.' },
+    ],
+  },
+  {
     version: '1.7.11.22',
     date: '2026-12-04',
     title: 'La barra de abajo con tus colores',

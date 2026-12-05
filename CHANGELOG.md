@@ -10,6 +10,14 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [1.7.11.23] - 2026-12-04
+
+**Elige el color de la barra de abajo**
+
+- **Nuevo:** Ahora puedes elegir el color de la barra de abajo en Ajustes → Apariencia y tema → «Barra de abajo»: los colores de tu paleta, uno de los sugeridos o el que tú quieras. El texto se ajusta solo para que se lea.
+
+---
+
 ## [1.7.11.22] - 2026-12-04
 
 **La barra de abajo con tus colores**
