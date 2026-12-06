@@ -43,5 +43,6 @@ añádelo a la tabla de abajo.
 | [019](adr/ADR_019_Integracion_con_el_Campus_Virtual_iCal.md) | Integración con el campus virtual (Moodle) por calendario iCal | Aceptado (fases 1, 3 y 4 hechas, falta la 2) |
 | [020](adr/ADR_020_Rediseno_con_Leyes_de_UX.md) | Rediseño de los apartados con 15 leyes de UX (cabecera común, color por apartado) | Implementado (publicado en la 1.7.11.16) |
 | [021](adr/ADR_021_Estilo_Papel_y_Tinta_sobre_el_Papel_Tapiz.md) | Estilo «Papel y tinta» con el papel tapiz como protagonista (acabado Suave, barra flotante, tira con fecha) | Aceptado (1.7.11.18) |
-| [022](adr/ADR_022_Version_Nativa_con_Compose_Multiplatform.md) | Versión nativa con Kotlin y Compose Multiplatform, por etapas y en el disco E | Propuesto (borrador; etapa 1 hecha) |
+| [022](adr/ADR_022_Version_Nativa_con_Compose_Multiplatform.md) | Versión nativa con Kotlin y Compose Multiplatform, por etapas y en el disco E | Propuesto (borrador; etapas 1 a 3 hechas) |
 | [023](adr/ADR_023_Base_de_Datos_Nativa_con_Room.md) | Base de datos de la versión nativa: Room multiplataforma con SQLite propio | Aceptado (etapa 2 nativa) |
+| [024](adr/ADR_024_Isla_Web_del_Editor_de_Apuntes.md) | Editor de apuntes como isla web (WebViewAssetLoader y puente de mensajes) en la versión nativa | Aceptado (etapa 3 nativa) |

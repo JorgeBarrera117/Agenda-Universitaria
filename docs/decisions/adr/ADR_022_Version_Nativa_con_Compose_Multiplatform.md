@@ -25,6 +25,12 @@ lista de pasos), Materias, Docentes y Estudio (Pomodoro y resumen semanal) guard
 [ADR 023](ADR_023_Base_de_Datos_Nativa_con_Room.md). Quedan para después el calendario del mes, las
 notificaciones (etapa 4), compartir y editar los bloques del horario.
 
+**Avance (2026-12-05): etapa 3 hecha y probada en el emulador.** Biblioteca: los apuntes (lista con
+búsqueda, filtros y etiquetas) se editan con la isla web del editor, según el
+[ADR 024](ADR_024_Isla_Web_del_Editor_de_Apuntes.md); los archivos y enlaces se guardan en el teléfono
+y se abren o comparten con otras apps. Quedan para después las notas de voz, la cámara directa, la
+vista de página y exportar apuntes.
+
 ## Contexto
 - Hoy un solo código React/TypeScript (unas 65 000 líneas) se distribuye como PWA, Android (Capacitor)
   y Windows (Electron). En Android corre dentro de un WebView: cada pantalla es una página web.
