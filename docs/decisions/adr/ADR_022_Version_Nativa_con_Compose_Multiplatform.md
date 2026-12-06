@@ -31,6 +31,10 @@ búsqueda, filtros y etiquetas) se editan con la isla web del editor, según el
 y se abren o comparten con otras apps. Quedan para después las notas de voz, la cámara directa, la
 vista de página y exportar apuntes.
 
+**Avance (2026-12-06): Ajustes y copias, probado en el emulador.** Pantalla de Ajustes (perfil, tema,
+las 23 paletas y los 20 papeles tapiz de la web con intensidad y tamaño) y copias de ida y vuelta con
+la web (completa o solo datos), según el [ADR 025](ADR_025_Ajustes_y_Copias_en_la_Version_Nativa.md).
+
 ## Contexto
 - Hoy un solo código React/TypeScript (unas 65 000 líneas) se distribuye como PWA, Android (Capacitor)
   y Windows (Electron). En Android corre dentro de un WebView: cada pantalla es una página web.
