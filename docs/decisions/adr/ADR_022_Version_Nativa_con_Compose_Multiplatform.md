@@ -20,6 +20,11 @@ madurez: 🌱 semilla
 tema, el papel tapiz, la barra flotante y Horario con datos importados de una copia (Compose
 Multiplatform 1.9.0, Kotlin 2.2.20). El proyecto tiene git local, sin repositorio remoto todavía.
 
+**Avance (2026-12-05): etapa 2 hecha y probada en el emulador.** Agenda (con repetición semanal y
+lista de pasos), Materias, Docentes y Estudio (Pomodoro y resumen semanal) guardan en Room, según el
+[ADR 023](ADR_023_Base_de_Datos_Nativa_con_Room.md). Quedan para después el calendario del mes, las
+notificaciones (etapa 4), compartir y editar los bloques del horario.
+
 ## Contexto
 - Hoy un solo código React/TypeScript (unas 65 000 líneas) se distribuye como PWA, Android (Capacitor)
   y Windows (Electron). En Android corre dentro de un WebView: cada pantalla es una página web.
