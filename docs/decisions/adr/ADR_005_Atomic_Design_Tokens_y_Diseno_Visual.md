@@ -16,6 +16,11 @@ project: "Agenda Universitaria"
 madurez: 🌱 consolidada
 ---
 
+> [!NOTE]
+> **Limpieza del 2026-12-05:** `src/shared/theme/quarks.ts` y `SettingsModal.tsx` se borraron porque
+> ningún archivo los usaba. Los colores salen hoy de las paletas de `src/shared/utils/theme.ts` (variables
+> `--color-md-…`, ADR 021) y los ajustes viven en `SettingsView.tsx`. Este ADR se conserva como registro histórico.
+
 # ⚖️ ADR 005: Estandarización de Tokens de Diseño y Componentes Atómicos (Atomic Design)
 
 ## 📌 Contexto
