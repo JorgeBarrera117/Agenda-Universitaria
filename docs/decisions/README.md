@@ -48,3 +48,4 @@ añádelo a la tabla de abajo.
 | [024](adr/ADR_024_Isla_Web_del_Editor_de_Apuntes.md) | Editor de apuntes como isla web (WebViewAssetLoader y puente de mensajes) en la versión nativa | Aceptado (etapa 3 nativa) |
 | [025](adr/ADR_025_Ajustes_y_Copias_en_la_Version_Nativa.md) | Ajustes y copias en la versión nativa: paletas y papeles tapiz generados desde la web, mini dibujante de SVG y copia `version: 2` en flujo | Aceptado (versión nativa 0.4.0) |
 | [026](adr/ADR_026_Avisos_en_la_Version_Nativa.md) | Avisos de clases y de la agenda en la versión nativa: lista calculada en código común (8 días, fechas sueltas) y programada con AlarmManager | Aceptado (versión nativa 0.5.0) |
+| [027](adr/ADR_027_Crea_tu_Paleta_en_la_Version_Nativa.md) | «Crea tu paleta» en la versión nativa: el generador de la web portado con Material Color Utilities (MaterialKolor) y la red de contraste | Aceptado (versión nativa 0.5.10) |
