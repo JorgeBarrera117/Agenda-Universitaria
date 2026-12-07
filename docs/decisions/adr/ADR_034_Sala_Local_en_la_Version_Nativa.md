@@ -82,6 +82,23 @@ publica no cambia.
 6. **La sala no se guarda.** Como en la web, si Android mata la app la sala termina. Solo se guarda
    en el teléfono el color de la sala, el identificador del dispositivo, su clave y las salas
    recordadas para volver.
+   - **Cambio en 0.5.43 (a pedido del dueño):** quitar la app de recientes ya no cierra la sala. El
+     servicio en primer plano sigue y llegan los avisos; se sale con «Salir» en el aviso. Para que MIUI
+     no lo detenga, Ajustes › Permisos ofrece «Funcionar en segundo plano» (excluir de la optimización
+     de batería).
+7. **Cómo viajan los elementos (C6c).**
+   - Mismo protocolo que la web: `uploadStart` → `uploadChunk` (base64) → `uploadFinish`, y
+     `fetchChunk` para descargar; 512 KB por bloque, 3 a la vez; hasta 300 MB por elemento y 1 GB en
+     el anfitrión; una subida sin actividad 120 s se descarta.
+   - El contenido se lee y escribe por partes (`RoomBlob` sobre `RandomAccessFile`): un PDF grande
+     nunca está entero en memoria. El anfitrión guarda lo subido en la caché (`sala/anfitrion`) y la
+     vacía al cerrar.
+   - Al guardar, el horario, la materia, el contacto y el apunte pasan por las ventanas de importar de
+     siempre (validan el formato y detectan duplicados) y deben coincidir con el tipo anunciado. Los
+     archivos se guardan en la materia que se elija (propone la de origen) y avisan si ya está el
+     mismo nombre y peso.
+   - Las subidas y descargas corren en el alcance de la sala, no en el de la pantalla: siguen si se
+     sale del hilo. La barra de avance permite cancelar; lo descargado a medias se borra.
 
 ## Consecuencias
 - ✅ La nativa y la app actual comparten salas en la misma clase, en cualquier sentido.
@@ -118,6 +135,22 @@ solo crea la tabla; la migración se probó sobre los datos reales del teléfono
   del hilo, uno del chat privado y el resumen del grupo; abrir el aviso privado lleva a ese chat con
   «1 mensaje nuevo en la sala · Volver». Si el anfitrión cierra con la app detrás, llega «La sala se
   ha cerrado» y el servicio se detiene.
+
+## Pruebas (C6c, 0.5.43-borrador)
+Mismo montaje, comparando la huella SHA-256 de lo enviado y lo recibido:
+- **La PC de anfitriona:** un archivo de 1,5 MB llega al teléfono con la materia de origen propuesta y
+  la misma huella; el teléfono comparte un contacto y la PC lo recibe como `single_professor`; la PC lo
+  devuelve y el teléfono abre la ventana de importar, que avisa del duplicado (se canceló); el teléfono
+  sube un archivo de 1,5 MB a la PC con la misma huella. Un archivo de 80 MB muestra el avance y
+  «Cancelar» lo detiene y borra lo descargado.
+- **El teléfono de anfitrión:** la PC sube 5 MB y el teléfono lo guarda con la misma huella; la PC
+  descarga 1,5 MB del teléfono en 0,7 s con la misma huella; al cerrar la sala se borra la caché.
+- **Teclado:** en el hilo y en los chats privados el teclado encoge la lista (la barra superior queda
+  fija) y la mantiene en el último mensaje.
+- ⚠️ Pendiente: subir de la PC al teléfono anfitrión va a ~0,4 MB/s en esta red. Se midió que el
+  teléfono procesa cada bloque en ~0,12 s; el tiempo se va en recibirlo por la red. Ampliar el búfer
+  de recepción no cambió nada.
+- Se borraron del teléfono los dos archivos de prueba.
 
 ## Relacionado
 - [[ADR 013 - Sala de Intercambio Local]] (el protocolo y sus fases).
