@@ -104,7 +104,20 @@ PC (`roomServer.cjs` y `roomBeacon.cjs` reales con el motor web empaquetado):
   QR del teléfono se lee bien; la PC espera, el teléfono la acepta y verifica la firma de WebCrypto;
   mensajes en los dos sentidos; «Bloquear la entrada» cambia el anuncio a `l=1` y la PC recibe «El
   anfitrión cerró la entrada a la sala.»; al cerrar, la PC recibe el fin y el anuncio deja de salir.
-- Falta: el emulador, la app de Windows empaquetada y dos teléfonos con la nativa (C6b).
+- Falta: el emulador, la app de Windows empaquetada y dos teléfonos con la nativa.
+
+## Pruebas (C6b, 0.5.41-borrador)
+Mismo montaje. Los compañeros guardados viven en la tabla `room_contacts` (Room v4, migración que
+solo crea la tabla; la migración se probó sobre los datos reales del teléfono):
+- **Chat privado:** la PC escribe en privado, el teléfono muestra «1 mensaje privado» en el botón de
+  participantes y «1 sin leer» en la persona; responde y solo la PC lo recibe (`to` con su id).
+- **Compañeros:** guardar a la PC; al volver a entrar con la sala de espera activa entra directo, y con
+  «Admitir compañeros guardados sin espera» apagado vuelve a esperar. En la recepción, el anfitrión
+  guardado aparece primero con su punto verde y su sala dice «· Compañero».
+- **Segundo plano:** notificación fija del servicio connectedDevice; con la app detrás llegan un aviso
+  del hilo, uno del chat privado y el resumen del grupo; abrir el aviso privado lleva a ese chat con
+  «1 mensaje nuevo en la sala · Volver». Si el anfitrión cierra con la app detrás, llega «La sala se
+  ha cerrado» y el servicio se detiene.
 
 ## Relacionado
 - [[ADR 013 - Sala de Intercambio Local]] (el protocolo y sus fases).
