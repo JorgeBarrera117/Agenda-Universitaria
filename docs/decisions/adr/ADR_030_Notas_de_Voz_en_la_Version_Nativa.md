@@ -93,11 +93,16 @@ proyecto `E:\proyectos\Agenda-Universitaria-Nativa\` (versión 0.5.29-borrador) 
 - **En contra:**
   - el audio pasa por el puente en base64 (un tercio más grande) una vez al guardar;
   - la isla guarda en memoria las grabaciones abiertas, un costo bajo con notas de voz de minutos.
-- **Pendiente (B9, parte 2):**
-  - exportar e importar `audios` en la copia `version: 2`;
-  - las `recordings` del `.agnote`, al compartir y al recibir;
-  - el contador de notas de voz en la lista de apuntes;
-  - la sección «Notas de voz» con las grabaciones que no están en el texto.
+- **Parte 2 (0.5.30-borrador):**
+  - la copia `version: 2` escribe `audios` en flujo, de a una grabación (el base64 va directo a la
+    salida), y al restaurar las valida con las reglas de la web (`SAFE_AUDIO_DATA_URL`);
+  - el `.agnote` lleva `recordings`; al importar, cada grabación recibe un id nuevo y su marcador
+    `data-voice-note` se reenlaza;
+  - la lista de apuntes muestra un micrófono con el número de notas de voz;
+  - al abrir un apunte, la app nativa manda los ids de sus grabaciones y la isla lista las que no
+    están en el texto («Notas de voz fuera del texto»);
+  - probado en el teléfono: exportar una copia con 3 grabaciones, restaurarla sobre una base sin
+    ellas y recuperarlas; compartir e importar un `.agnote` con grabación.
 
 ## Alternativas descartadas
 - **Archivos sueltos en `files/audios/`**, como los archivos de la Biblioteca. Obliga a limpiar
