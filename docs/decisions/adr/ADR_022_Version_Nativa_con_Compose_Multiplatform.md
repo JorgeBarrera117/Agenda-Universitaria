@@ -1,7 +1,7 @@
 ---
 title: "ADR 022: Versión nativa con Kotlin y Compose Multiplatform (borrador)"
 date_created: 2026-12-05
-date_modified: 2026-12-05
+date_modified: 2026-12-07
 type: permanente
 status: propuesto
 tags: [programacion, adr, android, kotlin, compose, multiplatform, rendimiento]
@@ -66,6 +66,11 @@ la web (completa o solo datos), según el [ADR 025](ADR_025_Ajustes_y_Copias_en_
 6. **Herramientas.** Android Studio en `E:\Android Studio`. Gradle 8.14.3 con JDK 24 (el que ya compila
    la app actual; Gradle 8.14 no corre con el JDK 25 de Android Studio). Caché de Gradle en
    `E:\DevCache\gradle`.
+
+## Actualización (2026-12-07): sin versión de Windows
+El dueño descartó reescribir la versión de Windows (fase D del plan). La de escritorio actual, la PWA
+empaquetada con Electron, le funciona bien y consume pocos recursos. La nativa queda solo para el
+teléfono: el código sigue siendo Kotlin Multiplatform, pero solo se compila el destino Android.
 
 ## Consecuencias
 - **A favor:** desplazamiento y animaciones nativas, arranque más rápido, menos memoria, mejor
