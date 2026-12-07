@@ -14,7 +14,7 @@ madurez: 🌿 en crecimiento
 ## Estado
 **Aceptado** como pasos C7a y C7b del plan de migración (`docs/plan-migracion.md` de la nativa).
 Afecta al proyecto `E:\proyectos\Agenda-Universitaria-Nativa\` (versiones 0.5.44-borrador y
-0.5.45-borrador). La app que se publica no cambia.
+0.5.45-borrador y 0.5.46-borrador). La app que se publica no cambia.
 
 ## Contexto
 - La app actual trae del campus virtual (Moodle) las tareas, exámenes y lecciones con fecha (ADR 019):
@@ -90,8 +90,16 @@ Afecta al proyecto `E:\proyectos\Agenda-Universitaria-Nativa\` (versiones 0.5.44
 - La pantalla del campus depende de que Moodle siga entregando sus servicios
   (`core_course_get_enrolled_courses_by_timeline_classification` y `core_calendar_*`). Si cambian,
   falla igual que en la app actual y se corrige en un solo archivo, compartido con ella.
+- Probado el 2026-12-07 con la sesión real del dueño, que escribió él mismo su contraseña: el campus
+  entregó sus 5 cursos y se emparejaron todos, también los que no tenían actividades en el calendario.
+  La lectura tarda cerca de minuto y medio.
+- En la primera prueba no se emparejó nada y la agenda no dijo por qué. Lo más probable es que la
+  pantalla se cerrara mientras leía. Desde la 0.5.46-borrador:
+  - si se cierra antes de terminar, la agenda lo avisa;
+  - mientras lee, la pantalla dice que tarda uno o dos minutos y que se cierra sola;
+  - en las compilaciones de prueba la WebView se puede inspeccionar desde la computadora, y en
+    ninguna guarda datos de formularios.
 - Pendiente:
-  - la prueba con la sesión real del dueño, porque la contraseña la escribe él;
   - «Pegar la página del campus», otra ayuda de la app actual para emparejar;
   - la revisión en segundo plano con la app cerrada (C7c).
 
