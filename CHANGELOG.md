@@ -10,6 +10,15 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [1.7.11.24] - 2026-12-08
+
+**Campus virtual: iniciar sesión sin que se cierre**
+
+- **Corrección:** Si al iniciar sesión en tu campus la página se cerraba sola sin dejarte escribir, ya no pasa: la agenda espera a que entres con tu cuenta, aunque el campus te haya abierto como invitado.
+- **Mejora:** Si pegas un enlace de moodle.org (la comunidad mundial de Moodle) en lugar del de tu universidad, la agenda te lo avisa y te explica dónde sacar el enlace correcto.
+
+---
+
 ## [1.7.11.23] - 2026-12-04
 
 **Elige el color de la barra de abajo**

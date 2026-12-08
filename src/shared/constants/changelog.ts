@@ -32,6 +32,15 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.24',
+    date: '2026-12-08',
+    title: 'Campus virtual: iniciar sesión sin que se cierre',
+    changes: [
+      { kind: 'correccion', text: 'Si al iniciar sesión en tu campus la página se cerraba sola sin dejarte escribir, ya no pasa: la agenda espera a que entres con tu cuenta, aunque el campus te haya abierto como invitado.' },
+      { kind: 'mejora', text: 'Si pegas un enlace de moodle.org (la comunidad mundial de Moodle) en lugar del de tu universidad, la agenda te lo avisa y te explica dónde sacar el enlace correcto.' },
+    ],
+  },
+  {
     version: '1.7.11.23',
     date: '2026-12-04',
     title: 'Elige el color de la barra de abajo',
