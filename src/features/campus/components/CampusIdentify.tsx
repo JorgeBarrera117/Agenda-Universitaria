@@ -3,6 +3,7 @@ import { Sparkles } from 'lucide-react';
 import { Button } from '../../../shared/components/atoms';
 import { formInputClass } from '../../../shared/components/form/formStyles';
 import type { CampusConflict, CampusIdentifyResult } from '../hooks/useCampus';
+import { campusLinkWarning } from '../services/campusDownload';
 import { campusAddressOfLink, normalizeCampusAddress } from '../services/campusLogin';
 
 export interface CampusIdentifyProps {
@@ -41,6 +42,12 @@ export const CampusIdentify: React.FC<CampusIdentifyProps> = ({ link, onIdentify
     const target = known ?? normalizeCampusAddress(address);
     if (!target) {
       setMessage({ text: 'Escribe la dirección de tu campus, por ejemplo campus.universidad.edu. Debe usar https.', isError: true });
+      return;
+    }
+    // moodle.org entra como invitado y no tiene tus cursos: se avisa en vez de abrirlo
+    const warning = campusLinkWarning(target);
+    if (warning) {
+      setMessage({ text: warning, isError: true });
       return;
     }
     setMessage(null);

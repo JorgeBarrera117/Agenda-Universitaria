@@ -9,7 +9,7 @@ import { SettingsBlock, SettingsCard } from '../../settings/components/SettingsP
 import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
 import { mediumDateLabel, toDateKey } from '../../../shared/utils/calendarDates';
 import { useCampus, type CampusPreview } from '../hooks/useCampus';
-import { isCampusLinkSupported, normalizeCampusLink } from '../services/campusDownload';
+import { campusLinkWarning, isCampusLinkSupported, normalizeCampusLink } from '../services/campusDownload';
 import { isCampusLoginSupported } from '../services/campusLogin';
 import { IGNORE_COURSE, type CampusCourseChoice, type CampusSource } from '../types';
 import { CampusPairing } from './CampusPairing';
@@ -83,6 +83,11 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
       setError('Ese no es el enlace de exportación del calendario. Debe empezar por https:// y contener «calendar/export_execute.php».');
       return;
     }
+    const warning = campusLinkWarning(url);
+    if (warning) {
+      setError(warning);
+      return;
+    }
     void open(() => campus.previewLink(url));
   };
 
@@ -139,6 +144,12 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
                 <p className="text-xs text-[var(--color-md-on-surface-variant)]">
                   Enlace guardado de <span className="font-bold text-[var(--color-md-on-surface)]">{new URL(connection.url).host}</span>.
                 </p>
+                {/* Un enlace de moodle.org guardado antes de este aviso: se explica y se ofrece quitarlo */}
+                {campusLinkWarning(connection.url) && (
+                  <p role="alert" className="rounded-xl bg-[var(--color-md-error-container)] p-3 text-xs font-medium text-[var(--color-md-on-error-container)]">
+                    {campusLinkWarning(connection.url)} Quita este enlace y pega el nuevo.
+                  </p>
+                )}
                 <div className="flex flex-wrap gap-2">
                   <Button
                     variant="primary"

@@ -10,10 +10,14 @@
 /**
  * Se ejecuta dentro de la página del campus. Con la sesión iniciada pide los cursos por el mismo
  * servicio que usa su página «Mis cursos»; si no, espera.
+ *
+ * Algunos Moodle (moodle.org, por ejemplo) entran solos como «invitado»: hay sesskey y la página no
+ * lleva «notloggedin», pero el menú de usuario muestra «Acceder». Eso también es esperar, no un fallo.
  */
 async function readCoursesInPage(base) {
   const cfg = window.M && window.M.cfg;
   if (!cfg || !cfg.sesskey || !document.body || document.body.classList.contains('notloggedin')) return { status: 'waiting' };
+  if (document.querySelector('.usermenu .login, .logininfo a[href*="/login/index.php"]')) return { status: 'waiting' };
   const call = async (methodname, args) => {
     const response = await fetch(`${base}/lib/ajax/service.php?sesskey=${encodeURIComponent(cfg.sesskey)}`, {
       method: 'POST',
