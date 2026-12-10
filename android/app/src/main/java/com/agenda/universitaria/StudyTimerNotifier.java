@@ -113,6 +113,19 @@ final class StudyTimerNotifier {
         return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    /** Detiene alarmas, borra el estado guardado y quita la notificación fija al restablecer la app. */
+    static void resetAll(Context ctx) {
+        cancelAlarm(ctx);
+        cancelTick(ctx);
+        prefs(ctx).edit().clear().apply();
+        try {
+            NotificationManagerCompat nm = NotificationManagerCompat.from(ctx);
+            nm.cancel(ONGOING_ID);
+            nm.cancel(ALERT_ID);
+        } catch (Exception ignored) {
+        }
+    }
+
     /* ------------------------------------------------------------------------------------------ */
     /* Transiciones (desde los botones de la notificación y la alarma)                             */
     /* ------------------------------------------------------------------------------------------ */

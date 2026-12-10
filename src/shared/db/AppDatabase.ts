@@ -7,6 +7,7 @@ import type { AgendaEvent } from '../../features/agenda/types';
 import type { StudySession } from '../../features/study/types';
 import type { RoomContact } from '../../features/localRoom/types/room';
 import type { CampusConnection, CampusCourse, CampusEvent } from '../../features/campus/types';
+import { SKIP_DEMO_SEED_KEY } from '../../features/settings/services/freshInstall';
 
 export class AppDatabase extends Dexie {
   subjects!: Table<Subject, string>;
@@ -72,6 +73,11 @@ export const db = new AppDatabase();
 
 // Función de inicialización con datos de muestra para el estudiante si está vacío
 export async function seedInitialDataIfEmpty() {
+  try {
+    if (localStorage.getItem(SKIP_DEMO_SEED_KEY) === '1') return;
+  } catch {
+    // Sin localStorage, seguimos el comportamiento habitual
+  }
   const subjectCount = await db.subjects.count();
   if (subjectCount > 0) return;
 

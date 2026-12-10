@@ -97,6 +97,29 @@ public class WidgetBridgePlugin extends Plugin {
         }
     }
 
+    /** Limpia preferencias nativas de widgets, temporizador y campus al restablecer la app. */
+    @PluginMethod
+    public void resetAppData(PluginCall call) {
+        try {
+            Context context = getContext();
+            StudyTimerNotifier.resetAll(context);
+            context.getSharedPreferences(AgendaWidgetProvider.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().apply();
+            context.getSharedPreferences("campus_sync", Context.MODE_PRIVATE).edit().clear().apply();
+            androidx.core.app.NotificationManagerCompat.from(context).cancelAll();
+
+            AgendaWidgetProvider.updateAllWidgets(context);
+            ScheduleDayWidgetProvider.updateAllWidgets(context);
+            AgendaEventsWidgetProvider.updateAllWidgets(context);
+            StudyTimerWidgetProvider.updateAllWidgets(context);
+
+            JSObject ret = new JSObject();
+            ret.put("success", true);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("No se pudieron limpiar los datos nativos: " + e.getMessage());
+        }
+    }
+
     @PluginMethod
     public void saveToDownloads(PluginCall call) {
         String content = call.getString("content");

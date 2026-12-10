@@ -8,6 +8,8 @@ export type WidgetOpenSection = 'schedule' | 'notes' | 'agenda' | 'study';
 
 export interface WidgetBridgePlugin {
   updateWidgetData(options: { dataJson: string }): Promise<{ success: boolean }>;
+  /** Limpia preferencias nativas de widgets, temporizador y campus al restablecer la app. */
+  resetAppData(): Promise<{ success: boolean }>;
   saveToDownloads(options: { content: string; fileName: string }): Promise<{ success: boolean; fileName: string }>;
   exportJsonFile(options: { content: string; fileName: string }): Promise<{ success: boolean; canceled?: boolean }>;
   shareJsonFile(options: { content: string; fileName: string }): Promise<{ success: boolean }>;

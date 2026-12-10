@@ -135,6 +135,8 @@ export interface ElectronAPI {
   setLaunchAtLogin: (enabled: boolean) => Promise<boolean>;
   /** Copia de seguridad automática en Documentos › Agenda Universitaria › Respaldos (guarda las 8 últimas). */
   saveBackupFile: (options: { fileName: string; content: string }) => Promise<{ success: boolean; path: string }>;
+  /** Restablece ajustes locales de Electron (recordatorios, permisos, MCP); no toca copias exportadas. */
+  resetAppData?: () => Promise<{ success: boolean }>;
   /** Abre el servidor temporal en la red local. `send` entrega `payload` (ya cifrado) al teléfono. */
   startTransfer: (options: { mode: 'receive' | 'send'; payload?: string }) => Promise<ElectronTransferSessionInfo>;
   stopTransfer: () => Promise<void>;

@@ -44,7 +44,7 @@ Añade también la misma entrada arriba de [CHANGELOG.md](../CHANGELOG.md) (form
 | Archivo | Qué cambiar |
 |---|---|
 | `android/app/build.gradle` | `versionCode` (+1) y `versionName "1.7.11.12"` |
-| `package.json` | `"version"`, `build.nsis.artifactName` (`…Setup-v1.7.11.12.${ext}`), `build.portable.artifactName` (`…Portable-v1.7.11.12.${ext}`) y `build.buildVersion` |
+| `package.json` | `"version"`, `build.nsis.artifactName` (`…Setup-v1.7.11.12.${ext}`) y `build.buildVersion` (Windows ya solo compila el instalador `Setup`, sin portable) |
 | `src/shared/constants/appInfo.ts` | `version: '1.7.11.12'` |
 | `src/shared/constants/changelog.ts` | La entrada del paso 1 |
 
@@ -91,7 +91,7 @@ apksigner verify --print-certs Agenda-Universitaria-v1.7.11.12.apk              
 
 ```powershell
 npx electron-builder --win --config.directories.output=release/v1.7.11.12
-Copy-Item release\v1.7.11.12\Agenda-Universitaria-Setup-v1.7.11.12.exe, release\v1.7.11.12\Agenda-Universitaria-Portable-v1.7.11.12.exe .
+Copy-Item release\v1.7.11.12\Agenda-Universitaria-Setup-v1.7.11.12.exe .
 ```
 
 - Usa una carpeta de salida propia (`release/v<versión>`): si la app de escritorio está abierta desde `release/win-unpacked`, electron-builder falla con `EBUSY`. No cierres la app de nadie para compilar.
@@ -101,9 +101,9 @@ Copy-Item release\v1.7.11.12\Agenda-Universitaria-Setup-v1.7.11.12.exe, release\
 ## 5. Publicar la Release
 
 ```powershell
-Get-FileHash Agenda-Universitaria-v1.7.11.12.apk, Agenda-Universitaria-Setup-v1.7.11.12.exe, Agenda-Universitaria-Portable-v1.7.11.12.exe -Algorithm SHA256
+Get-FileHash Agenda-Universitaria-v1.7.11.12.apk, Agenda-Universitaria-Setup-v1.7.11.12.exe -Algorithm SHA256
 $sha = git rev-parse HEAD   # el SHA completo: gh rechaza el corto
-gh release create v1.7.11.12 Agenda-Universitaria-v1.7.11.12.apk Agenda-Universitaria-Setup-v1.7.11.12.exe Agenda-Universitaria-Portable-v1.7.11.12.exe --target $sha --title "v1.7.11.12 — <tema>" --notes-file notas.md --latest
+gh release create v1.7.11.12 Agenda-Universitaria-v1.7.11.12.apk Agenda-Universitaria-Setup-v1.7.11.12.exe --target $sha --title "v1.7.11.12 — <tema>" --notes-file notas.md --latest
 ```
 
 Plantilla de `notas.md`: las secciones del changelog (Nuevo / Mejora / Corrección) y al final:
@@ -112,7 +112,6 @@ Plantilla de `notas.md`: las secciones del changelog (Nuevo / Mejora / Correcci�
 ## Descargas (SHA-256)
 - Android: `Agenda-Universitaria-v1.7.11.12.apk` — `<sha>`
 - Windows (instalador): `Agenda-Universitaria-Setup-v1.7.11.12.exe` — `<sha>`
-- Windows (portable): `Agenda-Universitaria-Portable-v1.7.11.12.exe` — `<sha>`
 
 Las apps instaladas se actualizan solas desde Ajustes → Acerca de la agenda → Buscar actualizaciones.
 ```

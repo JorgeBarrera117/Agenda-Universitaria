@@ -8,7 +8,7 @@ ADR correspondiente; si lo cambias, actualízalo o escribe uno nuevo.
 
 - **Fuente principal:** la bóveda de Obsidian del autor
   (`01_Proyectos/Agenda-Universitaria/02-Decisiones/`). Ahí se escriben primero.
-- **Copia en el repositorio:** [`adr/`](adr/) contiene la serie completa (001–019) copiada tal cual, para
+- **Copia en el repositorio:** [`adr/`](adr/) contiene la serie completa (001–038) copiada tal cual, para
   que cualquier persona o IA que clone el proyecto en otra computadora la tenga. Los enlaces
   `[[Nombre]]` son enlaces internos de Obsidian: el nombre indica la nota (las de conceptos no están en
   el repositorio).

@@ -17,6 +17,7 @@ import {
 import type { StudySession } from '../../features/study/types';
 import type { CampusAttachment, CampusCourse, CampusEvent, CampusItemKind } from '../../features/campus/types';
 import { isDateKey, isTimeValue } from '../../features/agenda/utils/agendaDates';
+import { toDateKey } from './calendarDates';
 import { WidgetBridge } from '../plugins/widgetBridge';
 import { sanitizeNoteHtml } from './sanitizeHtml';
 import { SAFE_AUDIO_DATA_URL, SAFE_IMAGE_DATA_URL, blobToDataUrl, dataUrlToBlob } from './dataUrl';
@@ -121,7 +122,8 @@ export async function generateBackupData(options: BackupOptions = {}): Promise<{
   };
 
   const jsonString = JSON.stringify(backupData, null, 2);
-  const fileName = `agenda_universitaria_${full ? 'copia_completa' : 'backup'}_${new Date().toISOString().split('T')[0]}.json`;
+  // Clave local AAAA-MM-DD (regla #10): evita que después de las 19:00 UTC-5 salga la fecha de mañana
+  const fileName = `agenda_universitaria_${full ? 'copia_completa' : 'backup'}_${toDateKey(new Date())}.json`;
   return { jsonString, fileName };
 }
 

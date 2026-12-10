@@ -42,6 +42,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   setLaunchAtLogin: (enabled) => ipcRenderer.invoke('set-launch-at-login', enabled),
   // Copia de seguridad automática en Documentos › Agenda Universitaria › Respaldos
   saveBackupFile: (options) => ipcRenderer.invoke('save-backup-file', options),
+  resetAppData: () => ipcRenderer.invoke('reset-app-data'),
   // Campus virtual: descargar el calendario iCal con el enlace de exportación
   campusDownload: (url) => ipcRenderer.invoke('campus-download', url),
   campusLogin: (base, eventIds) => ipcRenderer.invoke('campus-login', base, eventIds),

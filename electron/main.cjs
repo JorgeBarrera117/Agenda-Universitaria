@@ -264,6 +264,24 @@ ipcMain.handle('show-notification', (_event, options) => {
 
 ipcMain.handle('open-notification-settings', () => shell.openExternal('ms-settings:notifications'));
 
+/** Restablecer la app en escritorio: detiene servicios, vacía recordatorios y borra ajustes locales de userData. */
+ipcMain.handle('reset-app-data', () => {
+  reminders = [];
+  stopTransferSession();
+  stopRoomHost();
+  stopMcpEndpoint();
+  stopLanBeacon();
+  stopLanDiscovery();
+  for (const file of [permissionsFile(), mcpEndpointFile(), path.join(app.getPath('userData'), 'notification-icon.png')]) {
+    try {
+      fs.unlinkSync(file);
+    } catch {
+      // Puede no existir todavía
+    }
+  }
+  return { success: true };
+});
+
 /* ------------------------------------------------------------------------------------------------
  * Copia de seguridad automática (semanal, la decide la interfaz): se guarda en
  * Documentos › Agenda Universitaria › Respaldos y se conservan las 8 más recientes.

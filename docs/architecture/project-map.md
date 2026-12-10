@@ -1,7 +1,7 @@
 # Mapa del proyecto
 
-Referencia de **dónde está cada cosa** y **cómo se conectan las piezas**. Estado al 3 dic 2026,
-versión 1.7.11.15. Para el *porqué* de cada decisión, ver [`docs/decisions/`](../decisions/README.md).
+Referencia de **dónde está cada cosa** y **cómo se conectan las piezas**. Estado al 9 dic 2026,
+versión 1.7.11.24. Para el *porqué* de cada decisión, ver [`docs/decisions/`](../decisions/README.md).
 
 ---
 
@@ -89,7 +89,7 @@ feature/
 |---|---|---|
 | `schedule` | Horario semanal/diario, clase en curso, importar/compartir horario (`.agschedule`) | `ScheduleView.tsx`, `useSchedule.ts`, `scheduleRepository.ts`, `agscheduleFormat.ts`, `academicBundle.ts` |
 | `agenda` | Tareas, exámenes, recordatorios y días libres; calendario mensual; series y subtareas | `AgendaView.tsx`, `MonthCalendar.tsx`, `AgendaEventForm.tsx`, `agendaRepository.ts`, `agendaDates.ts`, `agendaNotifications.ts` |
-| `campus` | Campus virtual (Moodle) por calendario iCal: enlace o archivo, cursos ↔ materias e importación a la agenda sin duplicar (ADR 019) | `CampusSettings.tsx`, `CampusPairing.tsx`, `useCampus.ts`, `campusRepository.ts`, `campusDownload.ts`, `utils/icsParser.ts`, `utils/campusActivities.ts`, `utils/courseMatching.ts`, `utils/campusPageText.ts`, `services/campusLogin.ts`, `utils/enrolledCourses.ts`, `utils/campusHistory.ts` |
+| `campus` | Campus virtual (Moodle) por calendario iCal: enlace o archivo, cursos ↔ materias e importación a la agenda sin duplicar (ADR 019) | `CampusSettings.tsx`, `CampusPairing.tsx`, `useCampus.ts`, `campusRepository.ts`, `campusDownload.ts`, `utils/campusLinks.ts`, `utils/icsParser.ts`, `utils/campusActivities.ts`, `utils/courseMatching.ts`, `utils/campusPageText.ts`, `services/campusLogin.ts`, `utils/enrolledCourses.ts`, `utils/campusHistory.ts` |
 | `subjects` | Materias (color, ícono, créditos), documentos por materia, fin de semestre | `SubjectsView.tsx`, `subjectRepository.ts`, `documentStorage.ts` (AgendaDocsCacheDB), `academicCycleService.ts` |
 | `professors` | Directorio de docentes, asesorías, contacto | `ProfessorsView.tsx`, `professorRepository.ts`, `professorContactService.ts` |
 | `notes` | Apuntes: editor Tiptap con cinta tipo Word (abajo en el teléfono; en la PC, acoplada arriba con barra de estado, zoom, buscar y reemplazar, panel de navegación, interlineado y «Archivo» a pantalla completa — ADR 016), vista Hoja A4 paginada, APA 7, fórmulas (KaTeX/MathLive), fotos, notas de voz (compartir o guardar como archivo), exportar Word/Markdown/PDF | `NoteEditor.tsx`, `RichTextEditor.tsx`, `NoteBackstage.tsx`, `NoteDetailsModal.tsx`, `extensions/Pagination.ts`, `extensions/SearchReplace.ts`, `extensions/LineHeight.ts`, `extensions/ParagraphFormat.ts`, `utils/pageSetup.ts`, `utils/editorLayout.ts`, `noteRepository.ts`, `noteExportService.ts`, `notePrintService.ts`, `noteAudioShareService.ts` |
@@ -98,7 +98,7 @@ feature/
 | `localRoom` | Sala de Intercambio Local: compartir elementos en clase por wifi/Bluetooth, cifrado con PIN; «Salas en esta red» y volver a entrar | `roomHostEngine.ts` (reglas), `roomProtocol.ts`, `roomCrypto.ts`, `roomTransports.ts`, `roomLan.ts` (anuncio UDP), `roomRejoin.ts` (salas recordadas), `LocalRoomScreen.tsx`, `LanRoomsCard.tsx` |
 | `transfer` | Pasar todos los datos entre teléfono y PC con un QR | `hostTransferService.ts`, `phoneTransferClient.ts`, `transferCrypto.ts` |
 | `security` | Bloqueo de la app con PIN o huella | `useAppLock.ts`, `appLockService.ts`, `biometricService.ts` |
-| `settings` | Ajustes: tema y paletas, papel tapiz, perfil, respaldos (completos o solo datos), permisos (ventana del primer inicio y Ajustes → Permisos — ADR 017), notificaciones, actualizaciones, asistentes de IA | `SettingsView.tsx`, `useAppSettings.ts`, `GeneralSettings.tsx`, `BackupSection.tsx`, `UpdateSettings.tsx`, `services/appPermissions.ts`, `services/settingsBackup.ts`, `PermissionsIntroModal.tsx` |
+| `settings` | Ajustes: tema y paletas, papel tapiz, perfil, respaldos (completos o solo datos), permisos (ventana del primer inicio y Ajustes → Permisos — ADR 017), restablecer la app (`appResetService.ts`), notificaciones, actualizaciones, asistentes de IA | `SettingsView.tsx`, `useAppSettings.ts`, `GeneralSettings.tsx`, `BackupSection.tsx`, `UpdateSettings.tsx`, `services/appPermissions.ts`, `services/appResetService.ts`, `services/settingsBackup.ts`, `PermissionsIntroModal.tsx` |
 | `mcp` | Asistentes de IA (solo Windows, ver §6.3): 44 herramientas para toda la app (lectura, cambios y borrados con aprobación, media y archivos locales, permisos por área, navegación) | `mcpTools.ts` (lectura, marcadores de imágenes y audios), `mcpWriteTools.ts` y `mcpExtraTools.ts` (propuestas de cambio), `mcpArgs.ts` (validación), `mcpApprovalStore.ts` + `McpApprovalHost.tsx` (aprobar, rechazar, deshacer), `mcpUiBridge.ts` (navegar), `McpIntegrationSettings.tsx` (Ajustes), `mcpBridgeService.ts` |
 
 **Navegación:** cuatro pestañas principales (Horario, Agenda, Materias, Biblioteca) más Estudio; la
@@ -174,7 +174,7 @@ Todas las fechas de agenda son claves locales `AAAA-MM-DD` (`toDateKey`/`fromDat
 | `installer.nsh` | Macros NSIS (cerrar la app antes de instalar) |
 
 Canales IPC (`ipcMain.handle`): `sync-reminders`, `show-notification`, `open-notification-settings`,
-`save-backup-file`, `transfer-start/stop`, `room-host-*`, `room-client-*`, `room-lan-beacon`, `room-lan-discovery`, `room-notify`,
+`save-backup-file`, `reset-app-data`, `transfer-start/stop`, `room-host-*`, `room-client-*`, `room-lan-beacon`, `room-lan-discovery`, `room-notify`,
 `mcp-get-status`, `mcp-set-enabled`, `mcp-set-write-enabled`, `mcp-set-auto-apply`, `mcp-set-area`, `mcp-set-port`, `mcp-regenerate-token`, `mcp-respond`, `get/set-launch-at-login`, `download-update`,
 `install-update`, `open-document`. Al añadir uno: `main.cjs` + `preload.cjs` + `src/electron.d.ts`.
 

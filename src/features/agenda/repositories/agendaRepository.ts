@@ -42,6 +42,8 @@ function normalize<T extends UpdateAgendaEventDTO>(data: T): T {
   }
   if (result.study && result.study.length === 0) result.study = undefined;
   if (typeof result.title === 'string') result.title = result.title.trim().slice(0, 140);
+  if (typeof result.place === 'string') result.place = result.place.trim().slice(0, 80) || undefined;
+  if (typeof result.notes === 'string') result.notes = result.notes.trim().slice(0, 1000) || undefined;
   return result;
 }
 

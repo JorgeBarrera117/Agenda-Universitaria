@@ -14,6 +14,12 @@ const EARLIER_USE_KEYS = ['agenda_last_seen_version', 'agenda_desktop_notificati
  */
 export const SEEDED_SETTINGS_KEY = 'agenda_settings_seeded_v1';
 
+/**
+ * Tras «Restablecer la app», evita volver a sembrar materias y apuntes de ejemplo al recargar:
+ * la agenda queda vacía y con el aspecto de instalación nueva (no está en EARLIER_USE_KEYS).
+ */
+export const SKIP_DEMO_SEED_KEY = 'agenda_skip_demo_seed_v1';
+
 export function isFreshInstall(): boolean {
   try {
     return !EARLIER_USE_KEYS.some((key) => localStorage.getItem(key) !== null);

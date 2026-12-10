@@ -9,7 +9,7 @@ import { SettingsBlock, SettingsCard } from '../../settings/components/SettingsP
 import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
 import { mediumDateLabel, toDateKey } from '../../../shared/utils/calendarDates';
 import { useCampus, type CampusPreview } from '../hooks/useCampus';
-import { campusLinkWarning, isCampusLinkSupported, normalizeCampusLink } from '../services/campusDownload';
+import { campusHostOf, campusLinkWarning, isCampusLinkSupported, normalizeCampusLink } from '../services/campusDownload';
 import { isCampusLoginSupported } from '../services/campusLogin';
 import { IGNORE_COURSE, type CampusCourseChoice, type CampusSource } from '../types';
 import { CampusPairing } from './CampusPairing';
@@ -40,6 +40,7 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
   if (!campus.loaded) return null;
 
   const method: CampusSource | null = linkSupported ? (chosen ?? (connection?.url ? 'link' : (connection?.lastSource ?? null))) : 'file';
+  const savedLinkWarning = connection?.url ? campusLinkWarning(connection.url) : null;
   const lastImport = connection?.lastImportAt ? new Date(connection.lastImportAt) : null;
   const lastImportLabel = lastImport
     ? `${mediumDateLabel(toDateKey(lastImport))}, ${formatTime(`${String(lastImport.getHours()).padStart(2, '0')}:${String(lastImport.getMinutes()).padStart(2, '0')}`)}`
@@ -142,12 +143,12 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
             (connection?.url ? (
               <div className="space-y-2 pt-1">
                 <p className="text-xs text-[var(--color-md-on-surface-variant)]">
-                  Enlace guardado de <span className="font-bold text-[var(--color-md-on-surface)]">{new URL(connection.url).host}</span>.
+                  Enlace guardado de <span className="font-bold text-[var(--color-md-on-surface)]">{campusHostOf(connection.url)}</span>.
                 </p>
                 {/* Un enlace de moodle.org guardado antes de este aviso: se explica y se ofrece quitarlo */}
-                {campusLinkWarning(connection.url) && (
+                {savedLinkWarning && (
                   <p role="alert" className="rounded-xl bg-[var(--color-md-error-container)] p-3 text-xs font-medium text-[var(--color-md-on-error-container)]">
-                    {campusLinkWarning(connection.url)} Quita este enlace y pega el nuevo.
+                    {savedLinkWarning} Quita este enlace y pega el nuevo.
                   </p>
                 )}
                 <div className="flex flex-wrap gap-2">

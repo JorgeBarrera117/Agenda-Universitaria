@@ -44,8 +44,8 @@ const EVENT_FIELDS = {
   fecha: DATE,
   hora: str('HH:mm en 24 h. En actualizar_evento, "" la quita.'),
   materia: str('Nombre o código de una materia en curso. En actualizar_evento, "" la quita.'),
-  lugar: str('Solo exámenes (aula o lugar).'),
-  notas: str('Máx. 2000 caracteres.'),
+  lugar: str('Solo exámenes (aula o lugar, máx. 80 caracteres).'),
+  notas: str('Máx. 1000 caracteres.'),
 };
 const NOTE_CONTENT = {
   contentHtml: str('Contenido en HTML sencillo (p, h2, h3, ul, ol, li, strong, em, a, table…). Se limpia antes de guardar.'),

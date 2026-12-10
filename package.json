@@ -1,7 +1,7 @@
 {
   "name": "agenda-universitaria",
   "private": true,
-  "version": "1.7.11.24",
+  "version": "1.7.11.24.1",
   "description": "Agenda Universitaria PWA - POR Y PARA LOS ESTUDIANTES",
   "author": "Jorge I. Barrera V.",
   "type": "module",
@@ -16,8 +16,7 @@
     "electron:build": "npm run build && electron-builder --win",
     "electron:pack": "npm run build && electron-builder --win --dir",
     "android:github": "npm run build && npx cap sync android && cd android && gradlew.bat assembleGithubDebug",
-    "android:play": "npm run build && npx cap sync android && cd android && gradlew.bat bundlePlayRelease",
-    "electron:portable": "npm run build && electron-builder --win portable"
+    "android:play": "npm run build && npx cap sync android && cd android && gradlew.bat bundlePlayRelease"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",
@@ -95,12 +94,6 @@
     "win": {
       "target": [
         {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
           "target": "nsis",
           "arch": [
             "x64"
@@ -122,14 +115,11 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Agenda Universitaria",
-      "artifactName": "Agenda-Universitaria-Setup-v1.7.11.24.${ext}",
+      "artifactName": "Agenda-Universitaria-Setup-v1.7.11.24.1.${ext}",
       "include": "electron/installer.nsh",
       "deleteAppDataOnUninstall": false,
       "uninstallDisplayName": "Agenda Universitaria"
     },
-    "portable": {
-      "artifactName": "Agenda-Universitaria-Portable-v1.7.11.24.${ext}"
-    },
-    "buildVersion": "1.7.11.24"
+    "buildVersion": "1.7.11.24.1"
   }
 }

@@ -13,6 +13,7 @@ const { toCampusEvents } = await import('../src/features/campus/utils/campusHist
 const session = await import('../src/features/campus/utils/campusSessionData.ts');
 const { matchEnrolledCourses } = await import('../src/features/campus/utils/enrolledCourses.ts');
 const { suggestSubject, sameCourseName } = await import('../src/features/campus/utils/courseMatching.ts');
+const { campusLinkWarning, normalizeCampusLink } = await import('../src/features/campus/utils/campusLinks.ts');
 
 const calendar = (...events) => ['BEGIN:VCALENDAR', ...events.flatMap((e) => ['BEGIN:VEVENT', ...e, 'END:VEVENT']), 'END:VCALENDAR', ''].join('\r\n');
 const event = (uid, summary, start, course = 'CUR_01') => [`UID:${uid}@campus.test`, `SUMMARY:${summary}`, 'DESCRIPTION:', `DTSTART:${start}`, `CATEGORIES:${course}`];
@@ -209,6 +210,25 @@ test('las funciones de la página del campus se pueden ejecutar solas, como en A
   assert.ok(!/require\(/.test(source), 'no debe usar require: en Android se ejecuta dentro de la página');
   const run = new Function('window', 'document', `var module={exports:{}};${source}\nreturn module.exports.readCoursesInPage('https://campus.test');`);
   assert.deepEqual(await run({}, { body: { classList: { contains: () => true } } }), { status: 'waiting' });
+  // Sesión de invitado (hay sesskey y no hay notloggedin, pero aparece «Acceder»): debe esperar sin cerrar
+  assert.deepEqual(
+    await run(
+      { M: { cfg: { sesskey: 'invitado123' } } },
+      { body: { classList: { contains: () => false } }, querySelector: (sel) => (sel.includes('.usermenu .login') ? {} : null) }
+    ),
+    { status: 'waiting' }
+  );
+});
+
+test('rechaza enlaces de moodle.org y moodle.net pero acepta campus universitarios reales', () => {
+  assert.ok(campusLinkWarning('https://moodle.org/calendar/export_execute.php?authtoken=abc'));
+  assert.ok(campusLinkWarning('https://lang.moodle.org/my/'));
+  assert.ok(campusLinkWarning('moodle.net'));
+  assert.equal(campusLinkWarning('https://campusvirtual.ug.edu.ec/calendar/export_execute.php?authtoken=abc'), null);
+  assert.equal(campusLinkWarning(''), null);
+  assert.equal(normalizeCampusLink('https://campus.test/calendar/export_execute.php?authtoken=abc#frag'), 'https://campus.test/calendar/export_execute.php?authtoken=abc');
+  assert.equal(normalizeCampusLink('http://campus.test/calendar/export_execute.php?authtoken=abc'), null);
+  assert.equal(normalizeCampusLink('https://campus.test/calendar/export_execute.php'), null);
 });
 
 test('sugiere por horario si el examen cae en una sola clase', () => {

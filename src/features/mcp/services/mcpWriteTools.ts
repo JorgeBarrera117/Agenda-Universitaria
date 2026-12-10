@@ -48,7 +48,8 @@ import { MCP_WRITE_TOOL_NAMES, type McpChangeDetail, type McpChangeProposal, typ
  */
 
 const TITLE_MAX = 140;
-const NOTES_MAX = 2_000;
+const PLACE_MAX = 80;
+const NOTES_MAX = 1_000;
 const NOTE_TITLE_MAX = 200;
 const NOTE_CONTENT_MAX = 200_000;
 const SUBJECT_NAME_MAX = 80;
@@ -263,7 +264,7 @@ async function crearEvento(args: ToolArgs): Promise<McpChangeProposal> {
   const date = resolveDay(requiredString(args, 'fecha'), toDateKey(new Date()));
   const timeInput = optionalString(args, 'hora');
   const time = timeInput ? parseTime(timeInput) : undefined;
-  const place = optionalString(args, 'lugar', 200);
+  const place = optionalString(args, 'lugar', PLACE_MAX);
   if (place && type !== 'exam') throw new Error('«lugar» solo se usa en exámenes.');
   const notes = optionalString(args, 'notas', NOTES_MAX);
   const leadInput = optionalString(args, 'aviso');
@@ -347,7 +348,7 @@ async function actualizarEvento(args: ToolArgs): Promise<McpChangeProposal> {
       detalles.push({ etiqueta: 'Materia', antes: subjectName(event.subjectId), valor: subjectName(subjectId) });
     }
   }
-  const placeInput = optionalString(args, 'lugar', 200);
+  const placeInput = optionalString(args, 'lugar', PLACE_MAX);
   if (placeInput !== undefined) {
     if (placeInput && event.type !== 'exam') throw new Error('«lugar» solo se usa en exámenes.');
     const place = placeInput || undefined;

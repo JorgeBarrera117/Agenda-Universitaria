@@ -49,6 +49,7 @@ import { useExitTransition, MOTION_EXIT_MS } from '../../../shared/hooks/useExit
 import { SettingsCard, SettingsGroup, SettingsPaperBlock, SettingsRow, SettingsStack, M3Switch } from './SettingsPrimitives';
 import { PermissionsList } from './PermissionsList';
 import { useAppPermissions } from '../hooks/useAppPermissions';
+import { resetAllAppData } from '../services/appResetService';
 import { ScheduleSettings } from './ScheduleSettings';
 import { NotificationSettings } from './NotificationSettings';
 import { MediaSettings } from './MediaSettings';
@@ -269,6 +270,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   // se crea la paleta propia. Si ya había una paleta propia, antes se pregunta (solo hay una).
   const [photoPaletteBusy, setPhotoPaletteBusy] = useState(false);
   const [confirmPhotoPalette, setConfirmPhotoPalette] = useState(false);
+  const [confirmResetApp, setConfirmResetApp] = useState(false);
+
+  const handleResetApp = async () => {
+    try {
+      await resetAllAppData();
+    } catch {
+      setConfirmResetApp(false);
+      onShowToast('No se pudieron borrar todos los datos. Inténtalo otra vez.');
+    }
+  };
   const applyPhotoPalette = async () => {
     setConfirmPhotoPalette(false);
     if (!customWallpaperPreview || photoPaletteBusy) return;
@@ -513,6 +524,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 value={!permissions.loaded ? '…' : permissions.pendingCount === 0 ? 'Todo activado' : `${permissions.pendingCount} sin activar`}
                 valueTone={!permissions.loaded ? 'neutral' : permissions.pendingCount === 0 ? 'active' : 'attention'}
                 onClick={() => setActiveSubView('permissions')}
+              />
+              <SettingsRow
+                icon={<Trash2 className="h-4 w-4 text-[var(--color-md-error)]" />}
+                title="Restablecer la app"
+                subtitle="Borra todos los datos de la agenda"
+                onClick={() => setConfirmResetApp(true)}
               />
             </SettingsGroup>
 
@@ -1055,6 +1072,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       >
         Ya tienes una paleta propia. Con los colores de tu foto se creará una nueva en su lugar. Las paletas
         incluidas siguen disponibles.
+      </ConfirmDialog>
+
+      {/* Restablecer la app: borra todos los datos locales (incluido Campus virtual) y vuelve a empezar */}
+      <ConfirmDialog
+        isOpen={confirmResetApp}
+        title="¿Borrar todos los datos?"
+        tone="danger"
+        confirmLabel="Borrar todos los datos"
+        confirmIcon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
+        onConfirm={handleResetApp}
+        onCancel={() => setConfirmResetApp(false)}
+      >
+        Se borrarán tu agenda, apuntes, archivos, ajustes y la conexión y datos del Campus virtual de este
+        dispositivo. La app volverá a empezar desde cero. Las copias exportadas siguen donde las guardaste.
       </ConfirmDialog>
     </div>
   );

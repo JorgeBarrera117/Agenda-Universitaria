@@ -75,6 +75,34 @@ export async function deleteBlob(id: string): Promise<void> {
   });
 }
 
+/** Borra todos los binarios y metadatos de Archivos (usado al restablecer la app). */
+export async function clearAllDocumentsDatabase(): Promise<void> {
+  try {
+    const db = await openDocsDB();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error ?? new Error('No se pudieron borrar los archivos.'));
+    });
+    db.close();
+  } catch {
+    // Si no existía o no se pudo abrir, intentamos igualmente eliminar la base entera
+  }
+  await new Promise<void>((resolve) => {
+    const req = indexedDB.deleteDatabase(DB_NAME);
+    req.onsuccess = () => resolve();
+    req.onerror = () => resolve();
+    req.onblocked = () => resolve();
+  });
+  try {
+    localStorage.removeItem(DOCUMENTS_STORAGE_KEY);
+  } catch {
+    // Ignorar en entornos sin localStorage
+  }
+}
+
 /** Reemplaza todo el contenido del almacén en una sola transacción (o nada, si falla). */
 async function replaceAllBlobs(entries: { id: string; blob: Blob }[]): Promise<void> {
   const db = await openDocsDB();
