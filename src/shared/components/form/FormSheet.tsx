@@ -92,7 +92,7 @@ export const FormSheet: React.FC<FormSheetProps> = ({
         subtitle={subtitle}
         onBack={requestBack}
         backLabel={backLabel}
-        className="-mx-4 mb-1 px-4"
+        className="-mx-4 mb-1"
         actions={
           <button type="submit" disabled={isSubmitting || submitDisabled} className={PAGE_HEADER_PRIMARY_BUTTON}>
             {isSubmitting ? (

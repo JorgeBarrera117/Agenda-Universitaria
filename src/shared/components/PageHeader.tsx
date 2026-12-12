@@ -25,7 +25,7 @@ interface PageHeaderProps {
   onTitleClick?: () => void;
   /** Ayuda del botón del título. */
   titleActionLabel?: string;
-  /** Para anular el ancho de borde a borde (-mx-4/px-4) donde el contenedor no tiene margen. */
+  /** Para anular el ancho de borde a borde (-mx-4) donde el contenedor no tiene margen. */
   className?: string;
   style?: React.CSSProperties;
 }
@@ -41,20 +41,22 @@ export const PAGE_HEADER_PRIMARY_BUTTON =
 /** Estas pantallas ocultan el Navbar: el encabezado se pega al borde superior. */
 const topEdge = () => 0;
 
-/** Cápsula del encabezado (mismo estilo que HEADER_SCRIM_CLASS), con su fondo según el estado. */
-const CAPSULE_CLASS =
-  'flex items-center gap-2.5 rounded-2xl border border-[var(--color-md-outline-variant)]/30 p-3 transition-[background-color,box-shadow] duration-200';
+/**
+ * Barra del encabezado (borrador): como la barra superior de la app, a todo el ancho, pegada arriba
+ * y con solo las esquinas de abajo redondeadas. El relleno de `before:` la une con el borde de
+ * arriba mientras no está pegada (el contenedor deja unos píxeles de aire encima).
+ */
+const BAR_CLASS =
+  'relative flex items-center gap-2.5 rounded-b-[24px] border-b border-[var(--color-md-outline-variant)]/35 bg-[var(--color-md-surface-container)]/95 px-3 py-2.5 backdrop-blur-md shadow-[0_1px_2px_rgb(0_0_0/0.05),0_6px_16px_-6px_rgb(0_0_0/0.18)] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-[var(--color-md-surface-container)]/95 sm:px-4';
 
 /** PC: barra de título plana (sin cápsula flotante), sobre la cinta del editor. */
 const DESKTOP_TITLE_BAR_CLASS =
   'wide:rounded-none wide:border-x-0 wide:border-t-0 wide:bg-[var(--color-md-surface-container)] wide:px-4 wide:py-2 wide:shadow-none wide:backdrop-blur-none';
 
 /**
- * Encabezado de pantalla con el estilo de Ajustes: cápsula translúcida con botón de volver
- * (cuadrado, flecha en color primario), título y subtítulo, y las acciones de cada pantalla.
- * Se queda fijo arriba al hacer scroll como una cápsula flotante: no hay franja detrás (solo se
- * ve la cápsula con sus esquinas redondeadas); al quedar pegada se vuelve más opaca y gana
- * sombra para que el contenido que pasa por debajo no estorbe la lectura.
+ * Encabezado de las pantallas de crear, editar, ver y Ajustes (borrador): una barra como la superior
+ * de la app, a todo el ancho y con solo las esquinas de abajo redondeadas, con botón de volver,
+ * título y subtítulo, y las acciones de cada pantalla. Se queda fija arriba al hacer scroll.
  */
 export const PageHeader: React.FC<PageHeaderProps> = ({
   title,
@@ -67,7 +69,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   desktopTitleBar = false,
   onTitleClick,
   titleActionLabel,
-  className = '-mx-4 px-4',
+  className = '-mx-4',
   style,
 }) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -78,16 +80,9 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
       ref={ref}
       style={style}
       data-stuck={isStuck || undefined}
-      className={`sticky top-0 z-40 py-2 ${className}`}
+      className={`sticky top-0 z-40 pb-2 ${className}`}
     >
-      <div
-        className={`${CAPSULE_CLASS} ${
-          // Pegada: 92 % + blur-lg para que el contenido que pasa por debajo no compita con el título
-          isStuck
-            ? 'bg-[var(--color-md-surface)]/92 shadow-md backdrop-blur-lg'
-            : 'bg-[var(--color-md-surface)]/70 shadow-2xs backdrop-blur-md'
-        } ${desktopTitleBar ? DESKTOP_TITLE_BAR_CLASS : ''}`}
-      >
+      <div className={`${BAR_CLASS} ${desktopTitleBar ? DESKTOP_TITLE_BAR_CLASS : ''}`}>
         <button
           type="button"
           onClick={onBack}
