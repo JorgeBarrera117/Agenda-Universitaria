@@ -44,10 +44,11 @@ const SOFT_NAV_CLASS =
  *   en espejo de la barra superior.
  */
 const NAV_SHAPE_CLASS: Record<NavBarShape, string> = {
+  // Delgada y simétrica: la píldora queda a 7 px del borde arriba, abajo y a los lados
   capsule:
-    'inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] rounded-[28px] pb-0 ring-1 ring-[var(--color-md-outline-variant)] shadow-lg',
+    'inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] rounded-full p-1 ring-1 ring-[var(--color-md-outline-variant)] shadow-lg',
   docked:
-    'inset-x-0 bottom-0 rounded-t-[24px] border-t border-[var(--color-md-outline-variant)] pb-[max(0.375rem,env(safe-area-inset-bottom))] shadow-xs soft:border-t-0 soft:ring-1',
+    'inset-x-0 bottom-0 rounded-t-[24px] border-t border-[var(--color-md-outline-variant)] px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-xs soft:border-t-0 soft:ring-1',
 };
 
 /** Cuánto crece la pestaña elegida respecto de las demás (como la nativa, hasta 2,55 veces). */
@@ -88,11 +89,11 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       <nav
         onPointerDown={onNavIntent}
         aria-label="Navegación principal móvil M3"
-        className={`md:hidden fixed z-40 bg-[var(--nav-fill,var(--color-md-surface-container))] px-2 pt-1 transition-colors duration-200 ${NAV_SHAPE_CLASS[shape]} ${SOFT_NAV_CLASS}`}
+        className={`md:hidden fixed z-40 bg-[var(--nav-fill,var(--color-md-surface-container))] transition-colors duration-200 ${NAV_SHAPE_CLASS[shape]} ${SOFT_NAV_CLASS}`}
       >
         {/* Como la versión nativa: las pestañas en una fila, la elegida crece en una píldora con su
             nombre (las demás, solo el ícono). Si se elige, el botón de crear va a la derecha */}
-        <div className="mx-auto flex max-w-[520px] items-center gap-1.5 p-1.5">
+        <div className="mx-auto flex max-w-[520px] items-center gap-1.5">
           <div className="flex min-w-0 flex-1 items-center" role="tablist">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -108,7 +109,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   aria-label={navTabAccessibleName(item.label, badge?.count ?? 0, item.id === 'study' && studyActive)}
                   onClick={() => onNavTabChange(item.id)}
                   style={{ flexGrow: isActive ? ACTIVE_TAB_GROW : 1 }}
-                  className="group flex h-12 min-w-0 basis-0 cursor-pointer select-none items-center justify-center rounded-full px-0.5 py-[3px] transition-[flex-grow,transform] duration-200 ease-out active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-md-primary)] motion-reduce:transition-none"
+                  className="group flex h-12 min-w-0 basis-0 cursor-pointer select-none items-center justify-center rounded-full px-[3px] py-[3px] transition-[flex-grow,transform] duration-200 ease-out active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-md-primary)] motion-reduce:transition-none"
                 >
                   <span
                     className={`flex h-full w-full min-w-0 items-center justify-center gap-1 rounded-full px-1 transition-colors duration-200 ${
@@ -157,7 +158,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           {actionInBar && (
             <div
               ref={registerNavActionSlot}
-              className="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full empty:bg-[var(--color-md-on-surface)]/10"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full empty:bg-[var(--color-md-on-surface)]/10"
             />
           )}
         </div>

@@ -440,11 +440,11 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
         aria-label={label}
         title={label}
         style={areaColor ? areaStyle(areaColor) : undefined}
-        className={`flex h-[50px] w-[50px] items-center justify-center rounded-full border border-white/20 shadow-xs transition-transform duration-150 ease-out active:scale-95 dark:border-white/10 ${
+        className={`flex h-[42px] w-[42px] items-center justify-center rounded-full border border-white/20 shadow-xs transition-transform duration-150 ease-out active:scale-95 dark:border-white/10 ${
           areaColor ? 'bg-[var(--area)] text-white' : `${currentTheme.bg} ${currentTheme.text}`
         } ${className}`}
       >
-        {icon || <Plus className="h-6 w-6 stroke-[2.4]" />}
+        <span className="flex items-center justify-center [&>svg]:h-5 [&>svg]:w-5">{icon || <Plus className="h-5 w-5 stroke-[2.4]" />}</span>
       </button>,
       navSlot
     );
