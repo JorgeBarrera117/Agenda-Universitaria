@@ -128,7 +128,7 @@ const NavbarBase: React.FC<NavbarProps> = ({
     // Suave en md o mayor (ADR 021): cápsula flotante, como la barra inferior del teléfono. El aire
     // de arriba lo suman las barras fijas de debajo con --header-gap (index.css)
     // En el teléfono, solo las esquinas de abajo redondeadas: arriba sigue pegada a la barra de estado
-    <header className="sticky top-0 z-40 rounded-b-[24px] bg-[var(--color-md-surface-container)]/95 backdrop-blur-md border-b border-[var(--color-md-outline-variant)]/35 text-[var(--color-md-on-surface)] shadow-[0_1px_2px_rgb(0_0_0/0.05),0_6px_16px_-6px_rgb(0_0_0/0.18)] transition-colors duration-200 md:soft:top-2 md:soft:mx-2 md:soft:mt-2 md:soft:rounded-[28px] md:soft:border-b-0 md:soft:bg-[var(--color-md-card-bg)]/95 md:soft:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_10px_30px_-8px_rgb(0_0_0/0.25)] xl:soft:mx-5">
+    <header data-app-bar="top" className="sticky top-0 z-40 rounded-b-[24px] bg-[var(--color-md-surface-container)]/95 backdrop-blur-md border-b border-[var(--color-md-outline-variant)]/35 text-[var(--color-md-on-surface)] shadow-[0_1px_2px_rgb(0_0_0/0.05),0_6px_16px_-6px_rgb(0_0_0/0.18)] transition-colors duration-200 md:soft:top-2 md:soft:mx-2 md:soft:mt-2 md:soft:rounded-[28px] md:soft:border-b-0 md:soft:bg-[var(--color-md-card-bg)]/95 md:soft:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_10px_30px_-8px_rgb(0_0_0/0.25)] xl:soft:mx-5">
       <div
         className="w-full mx-auto px-3 sm:px-6 lg:px-8 2xl:px-10"
         style={{

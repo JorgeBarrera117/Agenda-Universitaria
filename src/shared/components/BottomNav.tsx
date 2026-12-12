@@ -62,6 +62,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     <>
       <div aria-hidden="true" className={SOFT_NAV_SCRIM_CLASS} />
       <nav
+        data-app-bar="bottom"
         onPointerDown={onNavIntent}
         aria-label="Navegación principal móvil M3"
         className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--nav-fill,var(--color-md-surface-container))] border-t border-[var(--color-md-outline-variant)] px-1 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] shadow-xs transition-colors duration-200 ${SOFT_NAV_CLASS}`}

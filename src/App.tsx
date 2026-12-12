@@ -14,6 +14,7 @@ import { Navbar, type TabType } from './shared/components/Navbar';
 import { BottomNav } from './shared/components/BottomNav';
 import { ContextualToast } from './shared/components/ContextualToast';
 import { AppWallpaper } from './shared/components/AppWallpaper';
+import { ContentFrame } from './shared/components/ContentFrame';
 import { SeasonalEffects } from './shared/seasons/SeasonalEffects';
 import { BackgroundSyncManager } from './shared/components/BackgroundSyncManager';
 import { ViewSkeleton } from './shared/components/ViewSkeleton';
@@ -737,6 +738,9 @@ export function App() {
 
       {/* Sincronización de notificaciones y widget Android, aislada del árbol visual */}
       <BackgroundSyncManager />
+
+      {/* Prueba: el contenido solo se ve entre la barra superior y el menú inferior */}
+      {!isAnyEditorActive && !isSettingsOpen && <ContentFrame />}
 
       {/* Barra de navegación superior de Campus (Oculta al crear apuntes, formularios o en Ajustes) */}
       {!isAnyEditorActive && !isSettingsOpen && (
