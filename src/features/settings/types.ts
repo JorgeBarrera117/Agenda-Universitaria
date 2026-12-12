@@ -209,9 +209,11 @@ export interface AppSettings {
   seasonalDecorations?: boolean;
   /**
    * Color propio de la barra de abajo ('#RRGGBB'), el mismo en claro y en oscuro. Sin valor, la barra
-   * toma los colores de la paleta (ADR 021, decisión 64).
+   * toma un tono hondo de la paleta que resalta sobre el fondo (ADR 021, decisión 64).
    */
   navBarColor?: string;
+  /** Color propio de la barra superior ('#RRGGBB'). Sin valor, el mismo tono automático que la de abajo. */
+  topBarColor?: string;
   /**
    * Forma de la barra de abajo: 'capsule' (o sin valor) flota con aire alrededor; 'docked' va pegada
    * al borde de abajo, a todo el ancho, con solo las esquinas de arriba redondeadas.

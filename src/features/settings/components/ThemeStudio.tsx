@@ -273,9 +273,13 @@ const NAV_BAR_PRESETS: { color: string; name: string }[] = [
 ];
 
 interface NavBarColorSectionProps {
-  /** Color propio guardado ('#RRGGBB'); sin valor, la barra sigue a la paleta. */
+  /** Color propio guardado ('#RRGGBB'); sin valor, la barra toma el tono automático de la paleta. */
   value?: string;
   onChange: (color: string | undefined) => void;
+  /** Textos para usarla también con la barra superior. */
+  subtitle?: string;
+  ariaLabel?: string;
+  pickerTitle?: string;
 }
 
 interface NavBarLayoutSectionProps {
@@ -322,7 +326,13 @@ export const NavBarLayoutSection: React.FC<NavBarLayoutSectionProps> = ({ shape,
   </>
 );
 
-export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({ value, onChange }) => {
+export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({
+  value,
+  onChange,
+  subtitle = 'El mismo en claro y en oscuro. «Automático» usa un tono de tu paleta que resalta sobre el fondo.',
+  ariaLabel = 'Color de la barra de abajo',
+  pickerTitle = 'Color de la barra de abajo',
+}) => {
   const [pickerOpen, setPickerOpen] = useState(false);
   const current = value?.toUpperCase();
   const isPreset = NAV_BAR_PRESETS.some((preset) => preset.color === current);
@@ -330,7 +340,7 @@ export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({ value, o
   const optionCount = NAV_BAR_PRESETS.length + 2;
   const selectedIndex = !current ? 0 : isPreset ? NAV_BAR_PRESETS.findIndex((preset) => preset.color === current) + 1 : optionCount - 1;
   const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
-  const currentName = !current ? 'Paleta' : (NAV_BAR_PRESETS.find((preset) => preset.color === current)?.name ?? current);
+  const currentName = !current ? 'Automático' : (NAV_BAR_PRESETS.find((preset) => preset.color === current)?.name ?? current);
 
   const selectIndex = (index: number) => {
     if (index === 0) onChange(undefined);
@@ -359,7 +369,7 @@ export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({ value, o
     <SettingsPaperBlock
       icon={<Palette />}
       title="Color"
-      subtitle="El mismo en claro y en oscuro. «Paleta» usa los colores de tu tema."
+      subtitle={subtitle}
       aside={
         <span className="inline-flex min-w-0 max-w-[8rem] items-center gap-1.5 rounded-full bg-[var(--color-md-primary-container)] px-2.5 py-1 text-11px font-bold text-[var(--color-md-on-primary-container)] sm:max-w-none">
           <span
@@ -373,11 +383,11 @@ export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({ value, o
     >
       <div
         role="radiogroup"
-        aria-label="Color de la barra de abajo"
+        aria-label={ariaLabel}
         data-no-swipe="true"
         className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1.5 pr-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pr-1 sm:[mask-image:none]"
       >
-        {/* Paleta: la barra con los colores del tema */}
+        {/* Automático: un tono hondo de la paleta que resalta sobre el fondo (index.css, --bar-auto-*) */}
         <button
           ref={(el) => {
             buttonsRef.current[0] = el;
@@ -385,12 +395,12 @@ export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({ value, o
           type="button"
           role="radio"
           aria-checked={selectedIndex === 0}
-          aria-label="Paleta: los colores de tu tema"
-          title="Paleta"
+          aria-label="Automático: un tono de tu paleta que resalta"
+          title="Automático"
           tabIndex={selectedIndex === 0 ? 0 : -1}
           onClick={() => selectIndex(0)}
           onKeyDown={(e) => handleKeyDown(e, 0)}
-          className={`${swatchClass(selectedIndex === 0)} bg-[var(--md-card-surface)] text-[var(--color-md-primary)]`}
+          className={`${swatchClass(selectedIndex === 0)} bg-[var(--bar-auto-fill)] text-[var(--bar-auto-ink)]`}
         >
           {selectedIndex === 0 ? <Check className="h-4 w-4 stroke-[3]" aria-hidden="true" /> : <Palette className="h-4 w-4" aria-hidden="true" />}
         </button>
@@ -448,7 +458,7 @@ export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({ value, o
           onChange(color.toUpperCase());
           setPickerOpen(false);
         }}
-        title="Color de la barra de abajo"
+        title={pickerTitle}
         showIconContrastHint={false}
       />
     </SettingsPaperBlock>

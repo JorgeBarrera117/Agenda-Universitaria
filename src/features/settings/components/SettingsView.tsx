@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   Palette,
   PanelBottom,
+  PanelTop,
 } from 'lucide-react';
 import { useAppSettings } from '../hooks/useAppSettings';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
@@ -74,7 +75,8 @@ export type SettingsCategory =
   | 'security'
   | 'permissions'
   | 'campus'
-  | 'bottomBar';
+  | 'bottomBar'
+  | 'topBar';
 
 interface SettingsViewProps {
   onBack: () => void;
@@ -97,6 +99,7 @@ const SUBVIEW_TITLES: Record<SettingsCategory, string> = {
   permissions: 'Permisos',
   campus: 'Campus virtual',
   bottomBar: 'Menú inferior',
+  topBar: 'Menú superior',
 };
 
 const CARD_SURFACE_OPTIONS: { id: CardSurfaceStyle; label: string; description: string }[] = [
@@ -223,7 +226,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
    */
   const leaveSubView = () => {
     if (activeSubView === 'changelog') setActiveSubView('about');
-    else if (activeSubView === 'bottomBar') setActiveSubView('appearance');
+    else if (activeSubView === 'bottomBar' || activeSubView === 'topBar') setActiveSubView('appearance');
     else if (initialSubView && activeSubView === initialSubView) onBack();
     else closeSubView();
   };
@@ -304,7 +307,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   const handleNavBarColorChange = (navBarColor: string | undefined) => {
     updateSettings({ ...settings, navBarColor });
-    onShowToast(navBarColor ? 'Barra de abajo: color propio' : 'Barra de abajo: colores de la paleta');
+    onShowToast(navBarColor ? 'Menú de abajo: color propio' : 'Menú de abajo: color automático');
+  };
+
+  const handleTopBarColorChange = (topBarColor: string | undefined) => {
+    updateSettings({ ...settings, topBarColor });
+    onShowToast(topBarColor ? 'Menú de arriba: color propio' : 'Menú de arriba: color automático');
   };
 
   const handleCardSurfaceChange = (cardSurfaceStyle: CardSurfaceStyle) => {
@@ -542,12 +550,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             {/* Cabecera de la sub-página, fija al hacer scroll */}
             <PageHeader
               title={SUBVIEW_TITLES[activeSubView]}
-              subtitle={activeSubView === 'changelog' ? 'Acerca de la agenda' : activeSubView === 'bottomBar' ? 'Apariencia y tema' : 'Ajustes'}
+              subtitle={activeSubView === 'changelog' ? 'Acerca de la agenda' : activeSubView === 'bottomBar' || activeSubView === 'topBar' ? 'Apariencia y tema' : 'Ajustes'}
               onBack={backFromSubView}
               backLabel={
                 activeSubView === 'changelog'
                   ? 'Regresar a Acerca de la agenda'
-                  : activeSubView === 'bottomBar'
+                  : activeSubView === 'bottomBar' || activeSubView === 'topBar'
                     ? 'Regresar a Apariencia y tema'
                     : 'Regresar a Ajustes'
               }
@@ -594,12 +602,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   onPerformanceModeChange={handlePerformanceModeChange}
                 />
 
-                {/* 3. Menú inferior: forma, botón de crear y color en su propio apartado */}
-                <SettingsGroup title="Menú inferior">
+                {/* 3. Menús: el de arriba (su color) y el de abajo (forma, botón de crear y color) */}
+                <SettingsGroup title="Menús">
+                  <SettingsRow
+                    icon={<PanelTop className="h-4 w-4" />}
+                    title="Menú superior"
+                    subtitle={settings.topBarColor ? 'Color propio' : 'Color automático, resalta sobre tu paleta'}
+                    onClick={() => setActiveSubView('topBar')}
+                  />
                   <SettingsRow
                     icon={<PanelBottom className="h-4 w-4" />}
                     title="Menú inferior"
-                    subtitle={`${settings.navBarShape === 'docked' ? 'Acoplado' : 'En cápsula'} · botón ${settings.navActionInBar ? 'dentro' : 'flotante'} · ${settings.navBarColor ? 'color propio' : 'paleta'}`}
+                    subtitle={`${settings.navBarShape === 'docked' ? 'Acoplado' : 'En cápsula'} · botón ${settings.navActionInBar ? 'dentro' : 'flotante'} · ${settings.navBarColor ? 'color propio' : 'color automático'}`}
                     onClick={() => setActiveSubView('bottomBar')}
                   />
                 </SettingsGroup>
@@ -1005,6 +1019,19 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   }}
                 />
                 <NavBarColorSection value={settings.navBarColor} onChange={handleNavBarColorChange} />
+              </SettingsStack>
+            )}
+
+            {/* Menú superior: su color (cuelga de Apariencia) */}
+            {activeSubView === 'topBar' && (
+              <SettingsStack>
+                <NavBarColorSection
+                  value={settings.topBarColor}
+                  onChange={handleTopBarColorChange}
+                  subtitle="La barra de arriba, con tu nombre y la fecha. «Automático» usa un tono de tu paleta que resalta sobre el fondo."
+                  ariaLabel="Color de la barra de arriba"
+                  pickerTitle="Color de la barra de arriba"
+                />
               </SettingsStack>
             )}
           </div>

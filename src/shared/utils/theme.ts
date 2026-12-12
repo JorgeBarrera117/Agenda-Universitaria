@@ -706,6 +706,35 @@ export function applyNavBarColor(color?: string): void {
   NAV_BAR_PROPERTIES.forEach((property) => style.setProperty(property, values[property]));
 }
 
+const TOP_BAR_PROPERTIES = ['--top-fill', '--top-ink', '--top-ink-muted', '--top-online', '--top-offline', '--top-pill', '--top-on-pill'] as const;
+
+/**
+ * Color propio de la barra superior: como applyNavBarColor, fija en línea las variables que usa
+ * .app-top-bar (index.css) con una tinta legible y los colores de «En línea» / «Sin conexión» que se
+ * leen sobre ella. Sin color, se quitan y vuelve el tono automático que resalta sobre la paleta.
+ */
+export function applyTopBarColor(color?: string): void {
+  if (typeof document === 'undefined') return;
+  const style = document.documentElement.style;
+  if (!color || !/^#[0-9a-f]{6}$/i.test(color)) {
+    TOP_BAR_PROPERTIES.forEach((property) => style.removeProperty(property));
+    return;
+  }
+  const ink = navBarInkFor(color);
+  const lightInk = ink === '#F5F5F7';
+  const values: Record<(typeof TOP_BAR_PROPERTIES)[number], string> = {
+    '--top-fill': color,
+    '--top-ink': ink,
+    '--top-ink-muted': `color-mix(in srgb, ${ink} 74%, ${color})`,
+    '--top-online': lightInk ? '#6ee7b7' : '#065f46',
+    '--top-offline': lightInk ? '#fcd34d' : '#92400e',
+    // Pestaña activa (escritorio): en tinta, con el texto del color de la barra, como la de abajo
+    '--top-pill': ink,
+    '--top-on-pill': color,
+  };
+  TOP_BAR_PROPERTIES.forEach((property) => style.setProperty(property, values[property]));
+}
+
 /** Tamaño del texto: fija --text-scale en :root (index.css multiplica con él toda la tipografía). */
 export function applyTextScale(scale: TextScale = 'normal'): void {
   if (typeof document === 'undefined') return;

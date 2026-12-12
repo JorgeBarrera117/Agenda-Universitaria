@@ -76,6 +76,7 @@ const RULES: Partial<Record<keyof AppSettings, Rule>> = {
   textScale: { kind: 'enum', values: Object.keys(TEXT_SCALE_FACTORS) },
   seasonalDecorations: BOOL,
   navBarColor: { kind: 'hex' },
+  topBarColor: { kind: 'hex' },
   navBarShape: { kind: 'enum', values: ['capsule', 'docked'] },
   navActionInBar: BOOL,
 };

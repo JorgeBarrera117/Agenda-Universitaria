@@ -128,7 +128,7 @@ const NavbarBase: React.FC<NavbarProps> = ({
     // Suave en md o mayor (ADR 021): cápsula flotante, como la barra inferior del teléfono. El aire
     // de arriba lo suman las barras fijas de debajo con --header-gap (index.css)
     // En el teléfono, solo las esquinas de abajo redondeadas: arriba sigue pegada a la barra de estado
-    <header className="sticky top-0 z-40 rounded-b-[24px] bg-[var(--color-md-surface-container)]/95 backdrop-blur-md border-b border-[var(--color-md-outline-variant)]/35 text-[var(--color-md-on-surface)] shadow-[0_1px_2px_rgb(0_0_0/0.05),0_6px_16px_-6px_rgb(0_0_0/0.18)] transition-colors duration-200 md:soft:top-2 md:soft:mx-2 md:soft:mt-2 md:soft:rounded-[28px] md:soft:border-b-0 md:soft:bg-[var(--color-md-card-bg)]/95 md:soft:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_10px_30px_-8px_rgb(0_0_0/0.25)] xl:soft:mx-5">
+    <header className="app-top-bar sticky top-0 z-40 rounded-b-[24px] bg-[var(--color-md-surface-container)]/95 backdrop-blur-md border-b border-[var(--color-md-outline-variant)]/35 text-[var(--color-md-on-surface)] shadow-[0_1px_2px_rgb(0_0_0/0.05),0_6px_16px_-6px_rgb(0_0_0/0.18)] transition-colors duration-200 md:soft:top-2 md:soft:mx-2 md:soft:mt-2 md:soft:rounded-[28px] md:soft:border-b-0 md:soft:bg-[var(--color-md-card-bg)]/95 md:soft:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_10px_30px_-8px_rgb(0_0_0/0.25)] xl:soft:mx-5">
       <div
         className="w-full mx-auto px-3 sm:px-6 lg:px-8 2xl:px-10"
         style={{
@@ -192,12 +192,12 @@ const NavbarBase: React.FC<NavbarProps> = ({
                     <span className="truncate">{customStatus}</span>
                   </span>
                 ) : isOnline ? (
-                  <span className="inline-flex items-center gap-1 text-emerald-800 dark:text-emerald-400 text-11px lg:text-xs font-semibold shrink-0">
+                  <span className="inline-flex items-center gap-1 text-[var(--top-online)] text-11px lg:text-xs font-semibold shrink-0">
                     <Wifi className="w-3 h-3 lg:w-3.5 lg:h-3.5" />
                     En línea
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400 text-11px lg:text-xs font-semibold shrink-0">
+                  <span className="inline-flex items-center gap-1 text-[var(--top-offline)] text-11px lg:text-xs font-semibold shrink-0">
                     <WifiOff className="w-3 h-3 lg:w-3.5 lg:h-3.5" />
                     Offline
                   </span>
@@ -215,7 +215,7 @@ const NavbarBase: React.FC<NavbarProps> = ({
             <span
               ref={indicatorRef}
               aria-hidden="true"
-              className="pointer-events-none absolute left-0 top-0 rounded-full bg-[var(--color-md-accent-container)] opacity-0 shadow-xs soft:bg-[var(--color-md-primary)] data-[ready=true]:transition-[transform,opacity] data-[ready=true]:duration-200 data-[ready=true]:ease-out motion-reduce:transition-none"
+              className="pointer-events-none absolute left-0 top-0 rounded-full bg-[var(--top-pill)] opacity-0 shadow-xs data-[ready=true]:transition-[transform,opacity] data-[ready=true]:duration-200 data-[ready=true]:ease-out motion-reduce:transition-none"
             />
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -233,8 +233,8 @@ const NavbarBase: React.FC<NavbarProps> = ({
                   onClick={() => onNavTabChange(item.id)}
                   className={`group flex items-center gap-1.5 lg:gap-2 xl:gap-2.5 md:px-2.5 md:py-1.5 lg:px-3.5 lg:py-2 xl:px-4.5 xl:py-2 2xl:px-6 2xl:py-2.5 rounded-full text-xs lg:text-xs xl:text-sm 2xl:text-15px whitespace-nowrap relative z-10 transition-all duration-200 ease-out active:scale-95 cursor-pointer select-none ${
                     isActive
-                      ? // Suave: la pestaña activa en tinta, como en la barra inferior
-                        'text-[var(--color-md-on-accent-container)] font-bold soft:text-[var(--color-md-on-primary)]'
+                      ? // La pestaña activa en la píldora de la barra (--top-pill, index.css), que resalta sobre ella
+                        'text-[var(--top-on-pill)] font-bold'
                       : 'text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-on-surface)]/5 font-medium'
                   }`}
                 >
@@ -254,7 +254,7 @@ const NavbarBase: React.FC<NavbarProps> = ({
                       aria-hidden="true"
                       className={`ml-0.5 px-1.5 min-w-[16px] lg:min-w-[20px] h-4 lg:h-5 rounded-full text-11px lg:text-xs font-bold flex items-center justify-center transition-colors ${
                         isActive
-                          ? 'bg-[var(--color-md-on-accent-container)] text-[var(--color-md-accent-container)] soft:bg-[var(--color-md-on-primary)] soft:text-[var(--color-md-primary)]'
+                          ? 'bg-[var(--top-on-pill)] text-[var(--top-pill)]'
                           : 'bg-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface)]'
                       }`}
                     >
@@ -273,7 +273,7 @@ const NavbarBase: React.FC<NavbarProps> = ({
               onClick={onOpenSettings}
               title="Ajustes y Personalización de la Agenda"
               aria-label="Abrir Ajustes"
-              className="flex items-center justify-center gap-2 w-10 h-10 lg:w-11 lg:h-11 xl:w-auto xl:px-5 xl:h-12 rounded-full bg-[var(--color-md-surface-container-high)] hover:bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-surface)] transition-all duration-200 active:scale-95 cursor-pointer shadow-2xs group"
+              className="flex items-center justify-center gap-2 w-10 h-10 lg:w-11 lg:h-11 xl:w-auto xl:px-5 xl:h-12 rounded-full bg-[var(--color-md-surface-container-high)] hover:bg-[var(--color-md-on-surface)]/20 text-[var(--color-md-on-surface)] transition-all duration-200 active:scale-95 cursor-pointer shadow-2xs group"
             >
               <div className="w-5 h-5 flex items-center justify-center text-[var(--color-md-on-surface-variant)] group-hover:rotate-90 transition-transform duration-300">
                 <Settings className="w-4 h-4 lg:w-5 lg:h-5" />
