@@ -10,7 +10,8 @@ import { SectionHeader } from '../../../shared/components/SectionHeader';
 import { NotchPiece } from '../../../shared/components/SectionTabPieces';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
-import { getStudyTimerState, isStudyLongBreak, remainingNow, studyTimer, useStudyTimer } from '../state/studyTimerStore';
+import { getStudyTimerState, isPhaseUntouched, isStudyLongBreak, remainingNow, studyTimer, useStudyTimer } from '../state/studyTimerStore';
+import { M3KebabMenu, type KebabMenuItem } from '../../../shared/components/M3KebabMenu';
 import { StudyRhythmPanel } from './StudyRhythmPanel';
 import { StudyLogModal } from './StudyLogModal';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
@@ -141,6 +142,35 @@ export const StudyView: React.FC = () => {
     if (finished === 'focus') saveInterrupted(focusMinutes, startedAt);
   };
 
+  // El botón principal dice qué va a pasar, como en la nativa
+  const primaryLabel = timer.running
+    ? isBreak
+      ? 'Pausar descanso'
+      : 'Pausar concentración'
+    : isBreak
+      ? isPhaseUntouched(timer)
+        ? 'Iniciar descanso'
+        : 'Continuar descanso'
+      : sessionStarted
+        ? 'Continuar concentración'
+        : waitingNext
+          ? 'Iniciar siguiente sesión'
+          : 'Iniciar concentración';
+  // ⋮ del temporizador: sonidos siempre; saltar o terminar con una fase en curso; reiniciar si hay ciclo
+  const cycleActive = isBreak || sessionStarted || timer.focusCount > 0;
+  const timerMenu: KebabMenuItem[] = [
+    {
+      id: 'sounds',
+      label: soundOn ? 'Sonidos: activados' : 'Sonidos: en silencio',
+      icon: soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />,
+      onClick: () => setSoundsOpen(true),
+    },
+    ...(isBreak || sessionStarted
+      ? [{ id: 'skip', label: isBreak ? 'Saltar el descanso' : 'Terminar esta sesión', icon: <SkipForward aria-hidden="true" />, onClick: skip }]
+      : []),
+    ...(cycleActive ? [{ id: 'reset', label: 'Reiniciar ciclo', icon: <RotateCcw aria-hidden="true" />, onClick: reset }] : []),
+  ];
+
   return (
     // Dentro del Estudio, el «principal» del tema es su malva: así los controles compartidos (ritmo,
     // interruptores, selector) siguen la paleta sin tocar cada componente
@@ -202,16 +232,13 @@ export const StudyView: React.FC = () => {
                 })),
               ]}
             />
-            {/* Sonidos del Estudio sin salir a Ajustes (el ícono dice si el sonido está activo) */}
-            <button
-              type="button"
-              onClick={() => setSoundsOpen(true)}
-              aria-label={soundOn ? 'Sonidos del Estudio (activados)' : 'Sonidos del Estudio (en silencio)'}
-              title="Sonidos del Estudio"
-              className={`mb-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${STUDY_SECONDARY}`}
-            >
-              {soundOn ? <Volume2 className="h-5 w-5" aria-hidden="true" /> : <VolumeX className="h-5 w-5" aria-hidden="true" />}
-            </button>
+            {/* Lo que no es la acción principal va en ⋮ (como la nativa): sonidos, saltar y reiniciar */}
+            <M3KebabMenu
+              ariaLabel="Opciones del temporizador"
+              className="mb-0.5 shrink-0"
+              triggerClassName={`h-11 w-11 ${STUDY_SECONDARY}`}
+              items={timerMenu}
+            />
           </div>
 
           <div className="flex flex-col items-center gap-3">
@@ -276,35 +303,16 @@ export const StudyView: React.FC = () => {
             </div>
             </div>
 
-            <div className="flex items-center gap-5">
-              <button
-                type="button"
-                onClick={reset}
-                aria-label="Reiniciar"
-                title="Reiniciar"
-                className={`flex h-14 w-14 items-center justify-center rounded-full ${STUDY_SECONDARY}`}
-              >
-                <RotateCcw className="h-6 w-6" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => (timer.running ? studyTimer.pause() : studyTimer.start())}
-                aria-label={timer.running ? 'Pausar' : sessionStarted ? 'Continuar' : 'Iniciar'}
-                className="flex h-20 w-20 items-center justify-center rounded-[28px] shadow-[0_6px_16px_rgba(0,0,0,0.25)] active:scale-95 motion-reduce:transition-none"
-                style={{ backgroundColor: ringColor, color: onRing, transition: `transform 0.15s ease, ${PHASE_TRANSITION}` }}
-              >
-                {timer.running ? <Pause className="h-9 w-9" aria-hidden="true" /> : <Play className="ml-1 h-9 w-9" aria-hidden="true" />}
-              </button>
-              <button
-                type="button"
-                onClick={skip}
-                aria-label={isBreak ? 'Saltar el descanso' : 'Terminar esta sesión'}
-                title={isBreak ? 'Saltar el descanso' : 'Terminar esta sesión'}
-                className={`flex h-14 w-14 items-center justify-center rounded-full ${STUDY_SECONDARY}`}
-              >
-                <SkipForward className="h-6 w-6" aria-hidden="true" />
-              </button>
-            </div>
+            {/* La acción principal, con texto: dice qué va a pasar (como la nativa) */}
+            <button
+              type="button"
+              onClick={() => (timer.running ? studyTimer.pause() : studyTimer.start())}
+              className="flex h-14 w-full items-center justify-center gap-2.5 rounded-full px-5 text-base font-bold shadow-[0_4px_12px_rgba(0,0,0,0.18)] active:scale-[0.98] motion-reduce:transition-none"
+              style={{ backgroundColor: ringColor, color: onRing, transition: `transform 0.15s ease, ${PHASE_TRANSITION}` }}
+            >
+              {timer.running ? <Pause className="h-5 w-5 shrink-0" aria-hidden="true" /> : <Play className="h-5 w-5 shrink-0" aria-hidden="true" />}
+              {primaryLabel}
+            </button>
             {/* Pausa: mensaje grande con lo que queda para volver */}
             {isBreak && (
               <div className="flex w-full items-start gap-3 rounded-2xl soft:rounded-[20px] bg-[var(--study-rest-container)] px-3.5 py-2.5 text-[var(--study-on-rest-container)]" role="status">
@@ -318,7 +326,7 @@ export const StudyView: React.FC = () => {
                         Vuelves a estudiar en <strong className="font-mono tabular-nums">{formatClock(remaining)}</strong>.
                       </>
                     ) : (
-                      'Toca ▶ para empezar la pausa.'
+                      'Toca «Iniciar descanso» para empezar la pausa.'
                     )}
                   </p>
                 </div>
@@ -330,7 +338,7 @@ export const StudyView: React.FC = () => {
                 <div className="min-w-0">
                   <p className="text-base font-black">¡Pausa terminada!</p>
                   <p className="text-sm">
-                    Toca ▶ para empezar la sesión {cycleIndex + 1} de {every}.
+                    Toca «Iniciar siguiente sesión» para empezar la sesión {cycleIndex + 1} de {every}.
                   </p>
                 </div>
               </div>
@@ -376,7 +384,7 @@ export const StudyView: React.FC = () => {
               <p className="text-center text-xs text-[var(--color-md-on-surface-variant)]">
                 {timer.running
                   ? 'Puedes cambiar de pestaña o salir de la app: te avisamos al terminar.'
-                  : 'Toca ▶ para empezar el descanso, o salta a la siguiente sesión.'}
+                  : 'Toca «Iniciar descanso», o salta a la siguiente sesión desde ⋮.'}
               </p>
             )}
           </div>

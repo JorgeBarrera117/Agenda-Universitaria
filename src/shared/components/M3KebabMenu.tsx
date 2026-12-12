@@ -28,7 +28,10 @@ export interface M3KebabMenuProps {
   label?: string;
   /** Ícono del botón con texto (por defecto, los tres puntos). */
   icon?: React.ReactNode;
-  /** Con texto: reemplaza el estilo tonal del disparador (p. ej. botón flotante de color sólido). */
+  /**
+   * Reemplaza el estilo del disparador: con texto, el tonal (p. ej. botón flotante de color sólido);
+   * sin texto, el tamaño y el color del círculo (p. ej. los botones crema del Estudio).
+   */
   triggerClassName?: string;
   triggerStyle?: React.CSSProperties;
 }
@@ -221,11 +224,13 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
           aria-label={ariaLabel}
           aria-haspopup="menu"
           aria-expanded={isOpen}
-          className={`relative flex items-center justify-center rounded-full transition-all duration-150 ease-out cursor-pointer active:scale-95 ${triggerSizeClasses} ${
-            isOpen
+          className={`relative flex items-center justify-center rounded-full transition-all duration-150 ease-out cursor-pointer active:scale-95 ${
+            triggerClassName ??
+            `${triggerSizeClasses} ${isOpen
               ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] shadow-2xs'
               : // Con Suave, solo el ⋮ sobre el papel; el velo aparece al pasar el cursor (ADR 021)
                 'bg-[var(--color-md-on-surface)]/[0.07] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-on-surface)]/[0.12] soft:bg-transparent soft:text-[var(--color-md-on-surface-variant)] soft:hover:bg-[var(--color-md-on-surface)]/[0.08] soft:hover:text-[var(--color-md-on-surface)]'
+            }`
           }`}
         >
           {/* Pseudo-elemento táctil invisible de 44x44px para cumplir WCAG en pantallas móviles */}
