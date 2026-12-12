@@ -29,14 +29,20 @@ interface BottomNavProps {
  * cada clase cae en su color de la paleta.
  */
 const SOFT_NAV_CLASS =
-  'soft:inset-x-3 soft:bottom-[max(0.75rem,env(safe-area-inset-bottom))] soft:rounded-[28px] soft:border-t-0 soft:bg-[var(--soft-nav-fill)] soft:pb-2 soft:ring-1 soft:ring-[var(--soft-nav-ring)] soft:shadow-[shadow:var(--soft-nav-shadow)]!';
+  'soft:border-t-0 soft:bg-[var(--soft-nav-fill)] soft:ring-1 soft:ring-[var(--soft-nav-ring)] soft:shadow-[shadow:var(--soft-nav-shadow)]!';
+
+/**
+ * Borrador: el mismo trato que la barra superior, en espejo. Pegada al borde de abajo, a todo el
+ * ancho y con solo las esquinas de arriba redondeadas (antes flotaba como cápsula con aire alrededor).
+ */
+const DOCKED_NAV_CLASS = 'rounded-t-[24px]';
 
 /**
  * Velo bajo la barra flotante: el fondo de la app sube en degradado y el contenido se desvanece antes
  * de llegar a ella, en vez de pasar pegado y confundirse. Va debajo de la barra y de los botones flotantes.
  */
 const SOFT_NAV_SCRIM_CLASS =
-  'pointer-events-none fixed inset-x-0 bottom-0 z-30 hidden h-[calc(7rem+env(safe-area-inset-bottom))] bg-linear-to-t from-[var(--color-md-surface)] from-35% to-transparent soft:block md:soft:hidden';
+  'pointer-events-none fixed inset-x-0 bottom-0 z-30 hidden h-[calc(7rem+env(safe-area-inset-bottom))] bg-linear-to-t from-[var(--color-md-surface)] from-35% to-transparent';
 
 export const BottomNav: React.FC<BottomNavProps> = ({
   activeTab,
@@ -64,7 +70,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       <nav
         onPointerDown={onNavIntent}
         aria-label="Navegación principal móvil M3"
-        className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--nav-fill,var(--color-md-surface-container))] border-t border-[var(--color-md-outline-variant)] px-1 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] shadow-xs transition-colors duration-200 ${SOFT_NAV_CLASS}`}
+        className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--nav-fill,var(--color-md-surface-container))] border-t border-[var(--color-md-outline-variant)] px-1 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] shadow-xs transition-colors duration-200 ${DOCKED_NAV_CLASS} ${SOFT_NAV_CLASS}`}
       >
         <div className="flex items-center justify-between max-w-lg mx-auto" role="tablist">
           {navItems.map((item) => {
