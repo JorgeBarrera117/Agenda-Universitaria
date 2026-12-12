@@ -10,8 +10,7 @@ import { SectionHeader } from '../../../shared/components/SectionHeader';
 import { NotchPiece } from '../../../shared/components/SectionTabPieces';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
-import { isLongBreakAfter } from '../types';
-import { getStudyTimerState, remainingNow, studyTimer, useStudyTimer } from '../state/studyTimerStore';
+import { getStudyTimerState, isStudyLongBreak, remainingNow, studyTimer, useStudyTimer } from '../state/studyTimerStore';
 import { StudyRhythmPanel } from './StudyRhythmPanel';
 import { studyRepository } from '../repositories/studyRepository';
 import { formatSessions, formatStudyMinutes, useStudyWeekStats } from '../hooks/useStudyStats';
@@ -100,7 +99,7 @@ export const StudyView: React.FC = () => {
   const every = config.longBreakEvery;
   const progress = total > 0 ? 1 - remaining / total : 0;
   const isBreak = timer.phase === 'break';
-  const isLongBreak = isBreak && isLongBreakAfter(timer.focusCount, every);
+  const isLongBreak = isStudyLongBreak(timer);
   const sessionStarted = timer.running || timer.focusStartedAt !== null;
   const radius = (RING_SIZE - RING_STROKE) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -110,16 +109,18 @@ export const StudyView: React.FC = () => {
   // Pausa terminada: esperando que empiece la siguiente sesión del ciclo
   const waitingNext = !isBreak && !timer.running && timer.focusCount > 0 && timer.focusStartedAt === null;
   // Ciclo: «cada N» sesiones con su pausa (la última, larga). Durante la pausa, focusCount ya
-  // cuenta la sesión que acaba de terminar
+  // cuenta la sesión que acaba de terminar, salvo si se cortó antes (esa no cuenta)
   const cycleIndex = timer.focusCount % every;
-  const sessionsDone = isBreak && cycleIndex === 0 ? every : cycleIndex;
+  const sessionsDone = isBreak && !timer.breakAfterSkip && cycleIndex === 0 ? every : cycleIndex;
+  // La pausa en curso va después de la última sesión hecha, o de la que se cortó
+  const currentBreak = timer.breakAfterSkip ? cycleIndex : sessionsDone - 1;
   const cycleSteps = Array.from({ length: every }, (_, i) => ({
     i,
     isLast: i === every - 1,
     sessionDone: i < sessionsDone,
     sessionCurrent: !isBreak && i === cycleIndex,
-    breakCurrent: isBreak && i === sessionsDone - 1,
-    breakDone: i < (isBreak ? sessionsDone - 1 : cycleIndex),
+    breakCurrent: isBreak && i === currentBreak,
+    breakDone: i < (isBreak ? currentBreak : cycleIndex),
   }));
 
   const activeSubjects = subjects.filter((s) => !s.isArchived || s.id === timer.subjectId);

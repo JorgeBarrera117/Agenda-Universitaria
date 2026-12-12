@@ -40,6 +40,11 @@ export interface StudyTimerState {
   focusStartedAt: string | null;
   /** Milisegundos de concentración ya acumulados antes de la última pausa. */
   focusElapsedMs: number;
+  /**
+   * La pausa en curso llegó tras cortar una sesión antes de tiempo: esa sesión no cuenta en el
+   * ciclo y la pausa es siempre la corta (como en la nativa).
+   */
+  breakAfterSkip: boolean;
 }
 
 const STORAGE_KEY = 'agenda_study_timer_v1';
@@ -51,6 +56,16 @@ const minutes = (value: number) => value * 60_000;
 export function phaseDurationMs(phase: StudyPhase, config: StudyConfig, focusCount: number): number {
   if (phase === 'focus') return minutes(config.focusMin);
   return minutes(isLongBreakAfter(focusCount, config.longBreakEvery) ? config.longBreakMin : config.shortBreakMin);
+}
+
+/** Duración de la fase en curso del estado: tras cortar una sesión, la pausa es la corta. */
+function stateDurationMs(phase: StudyPhase, config: StudyConfig, focusCount: number, breakAfterSkip: boolean): number {
+  return phase === 'break' && breakAfterSkip ? minutes(config.shortBreakMin) : phaseDurationMs(phase, config, focusCount);
+}
+
+/** ¿La fase en curso es el descanso largo? (no lo es la pausa que sigue a una sesión cortada) */
+export function isStudyLongBreak(current: StudyTimerState): boolean {
+  return current.phase === 'break' && !current.breakAfterSkip && isLongBreakAfter(current.focusCount, current.config.longBreakEvery);
 }
 
 function initialState(config: StudyConfig = DEFAULT_STUDY_CONFIG): StudyTimerState {
@@ -66,6 +81,7 @@ function initialState(config: StudyConfig = DEFAULT_STUDY_CONFIG): StudyTimerSta
     focusCount: 0,
     focusStartedAt: null,
     focusElapsedMs: 0,
+    breakAfterSkip: false,
   };
 }
 
@@ -84,7 +100,8 @@ function load(): StudyTimerState {
     const base = initialState(config);
     const phase: StudyPhase = parsed.phase === 'break' ? 'break' : 'focus';
     const focusCount = typeof parsed.focusCount === 'number' && Number.isInteger(parsed.focusCount) && parsed.focusCount >= 0 ? parsed.focusCount : 0;
-    const expected = phaseDurationMs(phase, config, focusCount);
+    const breakAfterSkip = phase === 'break' && parsed.breakAfterSkip === true;
+    const expected = stateDurationMs(phase, config, focusCount, breakAfterSkip);
     const remainingMs = finiteMs(parsed.remainingMs, expected);
     const phaseTotalMs = Math.max(finiteMs(parsed.phaseTotalMs, expected), remainingMs);
     const running = Boolean(parsed.running && typeof parsed.endsAt === 'number' && Number.isFinite(parsed.endsAt));
@@ -99,6 +116,7 @@ function load(): StudyTimerState {
       focusCount,
       focusStartedAt: typeof parsed.focusStartedAt === 'string' ? parsed.focusStartedAt : null,
       focusElapsedMs: finiteMs(parsed.focusElapsedMs, 0),
+      breakAfterSkip,
       // Una petición de abrir no sobrevive a reabrir la app
       openRequest: 0,
     };
@@ -170,7 +188,7 @@ export const studyTimer = {
   setConfig(patch: Partial<StudyConfig>): void {
     const config = clampStudyConfig({ ...state.config, ...patch });
     if (isPhaseUntouched(state)) {
-      const total = phaseDurationMs(state.phase, config, state.focusCount);
+      const total = stateDurationMs(state.phase, config, state.focusCount, state.breakAfterSkip);
       setState({ config, remainingMs: total, phaseTotalMs: total });
     } else {
       setState({ config });
@@ -212,11 +230,13 @@ export const studyTimer = {
       // Lo que duró de verdad esta sesión (no el ritmo actual, que pudo cambiar a mitad)
       focusMinutes = (completed ? state.phaseTotalMs : focusElapsedNow(state, now)) / 60_000;
       const focusCount = completed ? state.focusCount + 1 : state.focusCount;
-      const breakMs = phaseDurationMs('break', config, focusCount);
+      const breakAfterSkip = !completed;
+      const breakMs = stateDurationMs('break', config, focusCount, breakAfterSkip);
       const autoStart = completed && config.autoStartBreaks;
       setState({
         phase: 'break',
         focusCount,
+        breakAfterSkip,
         running: autoStart,
         endsAt: autoStart ? now + breakMs : null,
         remainingMs: breakMs,
@@ -229,6 +249,7 @@ export const studyTimer = {
       const autoStart = completed && config.autoStartPomodoros;
       setState({
         phase: 'focus',
+        breakAfterSkip: false,
         running: autoStart,
         endsAt: autoStart ? now + focusMs : null,
         remainingMs: focusMs,
@@ -253,6 +274,7 @@ export const studyTimer = {
       focusCount: 0,
       focusStartedAt: null,
       focusElapsedMs: 0,
+      breakAfterSkip: false,
     });
     return { focusMinutes, startedAt };
   },

@@ -4,9 +4,9 @@ import { NotificationService, sectionTones } from '../../../shared/services/noti
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { studyRepository } from '../repositories/studyRepository';
-import { getStudyTimerState, studyTimer, useStudyTimer } from '../state/studyTimerStore';
+import { getStudyTimerState, isStudyLongBreak, studyTimer, useStudyTimer } from '../state/studyTimerStore';
 import { hasNativeStudyTimer, studyNativeTimer, toNativeState } from '../services/studyNativeTimer';
-import { isLongBreakAfter, type StudyPhase } from '../types';
+import { type StudyPhase } from '../types';
 
 const FALLBACK_COLOR = '#00639B';
 
@@ -73,7 +73,7 @@ export const StudyTimerHost: React.FC = () => {
         const end = current.endsAt;
         const subjectId = current.subjectId;
         // ¿La fase que termina es el descanso largo? (cierre de ciclo: su propio sonido)
-        lastWasLongBreak = current.phase === 'break' && isLongBreakAfter(current.focusCount, current.config.longBreakEvery);
+        lastWasLongBreak = isStudyLongBreak(current);
         const { finished, focusMinutes, startedAt } = studyTimer.advance(true, end);
         if (finished === 'focus') saveFocus(focusMinutes, startedAt, subjectId);
         last = finished;
