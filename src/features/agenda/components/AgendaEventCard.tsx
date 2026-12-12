@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { Check, Edit2, ListChecks, MapPin, Repeat, Trash2 } from 'lucide-react';
+import { Check, Edit2, ListChecks, MapPin, Repeat, Trash2, X } from 'lucide-react';
 import { Card } from '../../../shared/components/atoms';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { ABOVE_STRETCHED_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
@@ -33,10 +33,12 @@ interface AgendaEventCardProps {
   inDay?: boolean;
   /** Apertura del campus de este evento: «Publicada» (o «Abre»); sin ella, «Añadida» con su createdAt. */
   opening?: CampusOpening;
+  /** Dentro de «Hechas y pasadas»: con el color de su materia y una equis si no se marcó como hecha. */
+  inDone?: boolean;
 }
 
 /** Píldora de la columna de fecha: hoy en el color principal, vencida en rojo y el resto en la tarjeta. */
-const DatePill: React.FC<{ dateKey: string; todayKey: string; overdue: boolean }> = ({ dateKey, todayKey, overdue }) => {
+const DatePill: React.FC<{ dateKey: string; todayKey: string; overdue: boolean; missed?: boolean }> = ({ dateKey, todayKey, overdue, missed }) => {
   const date = fromDateKey(dateKey);
   const isToday = dateKey === todayKey;
   // El mes solo cuando no es el actual («5 / ene»); el año nunca, el texto accesible ya lo dice
@@ -54,6 +56,12 @@ const DatePill: React.FC<{ dateKey: string; todayKey: string; overdue: boolean }
       <span className="text-[10px] font-bold uppercase tracking-wide opacity-75">{isToday ? 'Hoy' : WEEKDAYS_SHORT[date.getDay()]}</span>
       <span className="text-lg font-black leading-tight tabular-nums">{date.getDate()}</span>
       {showMonth && <span className="text-[10px] font-bold opacity-75">{MONTHS_SHORT[date.getMonth()]}</span>}
+      {/* Ya pasó y no se marcó como hecha: una equis bajo la fecha */}
+      {missed && (
+        <span className="mt-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#FFDAD6] text-[#410002] dark:bg-[#93000A] dark:text-[#FFDAD6]">
+          <X className="h-3 w-3 stroke-[3]" />
+        </span>
+      )}
     </span>
   );
 };
@@ -73,6 +81,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
   dateColumn,
   inDay = false,
   opening,
+  inDone = false,
 }) => {
   const subject = event.subjectId ? subjects.find((s) => s.id === event.subjectId) : undefined;
   const color = agendaEventColor(event, subjects);
@@ -88,7 +97,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
   const showReminder = event.remind !== 'none' && !event.done && event.type !== 'holiday' && event.date >= todayKey;
 
   const card = (
-    <Card padding="compact" interactive tint={color} className={`flex items-start gap-3 ${event.done ? 'opacity-70' : ''}`}>
+    <Card padding="compact" interactive tint={color} className={`flex items-start gap-3 ${event.done && !inDone ? 'opacity-70' : ''}`}>
       {/* Con la fecha o la hora a la izquierda, en el teléfono el ícono cede su sitio al título:
           el tipo lo dice el renglón de arriba, con su ícono pequeño */}
       <div
@@ -210,7 +219,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
     <div className="grid grid-cols-[42px_minmax(0,1fr)] gap-2 sm:grid-cols-[52px_minmax(0,1fr)] sm:gap-2.5">
       <div className="flex justify-center">
         {dateColumn === 'first' ? (
-          <DatePill dateKey={event.date} todayKey={todayKey} overdue={overdue} />
+          <DatePill dateKey={event.date} todayKey={todayKey} overdue={overdue} missed={inDone && !event.done} />
         ) : (
           // Mismo día que el evento de arriba: solo el hilo de la línea de tiempo
           <span aria-hidden="true" className="-mt-2.5 w-0.5 rounded-full bg-[var(--md-card-surface)] opacity-80 sm:-mt-3" />

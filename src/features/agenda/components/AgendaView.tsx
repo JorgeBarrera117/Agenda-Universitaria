@@ -713,6 +713,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                         onDelete={setToDelete}
                         onToggleDone={toggleDone}
                         opening={campusOpens.get(event.id)}
+                        inDone
                         dateColumn={index > 0 && doneEvents[index - 1].date === event.date ? 'repeat' : 'first'}
                       />
                     ))}
