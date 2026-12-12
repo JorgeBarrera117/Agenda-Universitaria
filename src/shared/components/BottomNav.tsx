@@ -2,7 +2,6 @@ import React from 'react';
 import { CalendarCheck, Clock, BookOpen, Library, Brain } from 'lucide-react';
 import type { TabType } from './Navbar';
 import { NAV_TAB_OF, navTabAccessibleName, type NavTabId } from '../navigation/sections';
-import { registerNavActionSlot } from './navActionSlot';
 
 interface BottomNavProps {
   activeTab: TabType;
@@ -77,7 +76,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--nav-fill,var(--color-md-surface-container))] border-t border-[var(--color-md-outline-variant)] px-2 pt-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] shadow-xs transition-colors duration-200 ${DOCKED_NAV_CLASS} ${SOFT_NAV_CLASS}`}
       >
         {/* Como la versión nativa: las pestañas en una fila, la elegida crece en una píldora con su
-            nombre (las demás, solo el ícono), y a la derecha el botón de crear del apartado */}
+            nombre (las demás, solo el ícono). El botón de crear sigue flotando (DraggableFAB) */}
         <div className="mx-auto flex max-w-[520px] items-center gap-1.5 p-1.5">
           <div className="flex min-w-0 flex-1 items-center" role="tablist">
             {navItems.map((item) => {
@@ -139,11 +138,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               );
             })}
           </div>
-          {/* Hueco del botón de crear del apartado (DraggableFAB se dibuja aquí); vacío, un círculo tenue */}
-          <div
-            ref={registerNavActionSlot}
-            className="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full empty:bg-[var(--color-md-on-surface)]/10"
-          />
         </div>
       </nav>
     </>
