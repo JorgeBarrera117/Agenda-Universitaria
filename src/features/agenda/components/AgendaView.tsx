@@ -53,6 +53,9 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: 'task', label: 'Tareas' },
   { value: 'exam', label: 'Exámenes' },
   { value: 'reminder', label: 'Recordatorios' },
+  { value: 'lesson', label: 'Lecciones' },
+  { value: 'forum', label: 'Foros' },
+  { value: 'birthday', label: 'Cumpleaños' },
   { value: 'holiday', label: 'Días libres' },
 ];
 

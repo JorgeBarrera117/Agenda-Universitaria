@@ -72,6 +72,29 @@ test('reconoce el tipo por el título, en español e inglés', () => {
   assert.deepEqual(classifyTitle('Foro pendiente'), { kind: 'other', title: 'Foro pendiente' });
 });
 
+test('reconoce lecciones, foros y cumpleaños sin cambiar las tareas', () => {
+  const activities = groupActivities(
+    rowsOf(
+      event('f', 'Vencimiento de U2 S4 Foro de discusión', '20261212T045900Z'),
+      event('b', 'Cumpleaños de Ana', '20261213T130000Z'),
+      event('t', 'Vencimiento de Trabajo escrito', '20261213T045900Z'),
+    )
+  );
+  assert.deepEqual(
+    Object.fromEntries(activities.map((a) => [a.uids[0].split('@')[0], a.type])),
+    { f: 'forum', b: 'birthday', t: 'task' }
+  );
+  const lesson = groupActivities(
+    rowsOf(event('lo', 'Se abre Actividad 4', '20261210T130000Z'), event('lc', 'Se cierra Actividad 4', '20261211T045900Z')).map((row) => ({
+      ...row,
+      url: 'https://campus.test/mod/lesson/view.php?id=1',
+    }))
+  );
+  assert.equal(lesson.length, 1);
+  assert.equal(lesson[0].type, 'lesson');
+  assert.ok(lesson[0].opens && lesson[0].closes);
+});
+
 test('apertura y cierre del mismo día: una actividad, a la hora en que abre', () => {
   const rows = rowsOf(event(1, 'Se abre Examen', '20261201T175000Z'), event(2, 'Se cierra Examen', '20261201T185000Z'));
   const activities = groupActivities(rows);

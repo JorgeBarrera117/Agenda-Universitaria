@@ -72,6 +72,9 @@ const AGENDA_MAX_ITEMS = 40;
 const AGENDA_TYPE_ICON: Record<AgendaEvent['type'], string> = {
   task: 'ic_widget_notes',
   exam: 'ic_subject_award',
+  lesson: 'ic_subject_book',
+  forum: 'ic_subject_languages',
+  birthday: 'ic_subject_heart',
   reminder: 'ic_widget_calendar',
   holiday: 'ic_subject_sparkles',
 };

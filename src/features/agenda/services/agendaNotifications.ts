@@ -1,5 +1,5 @@
 import type { Subject } from '../../subjects/types';
-import { AGENDA_STUDY_DAYS, AGENDA_STUDY_LABEL, type AgendaEvent } from '../types';
+import { AGENDA_STUDY_DAYS, AGENDA_STUDY_LABEL, AGENDA_TYPE_LABEL, type AgendaEvent } from '../types';
 import {
   addDaysToKey,
   fromDateKey,
@@ -60,6 +60,9 @@ export function buildAgendaReminders(events: readonly AgendaEvent[], subjects: r
     } else if (event.type === 'exam') {
       title = `Examen: ${event.title}`;
       body = `Es ${day}${time}${subjectPart}${event.place ? ` · ${event.place}` : ''}`;
+    } else if (event.type === 'lesson' || event.type === 'forum' || event.type === 'birthday') {
+      title = `${AGENDA_TYPE_LABEL[event.type]}: ${event.title}`;
+      body = `Es ${day}${time}${subjectPart}`;
     } else {
       title = event.title;
       body = `Recordatorio para ${day}${time}${subjectPart}`;

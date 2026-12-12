@@ -1,5 +1,6 @@
 import { agendaRepository } from '../../agenda/repositories/agendaRepository';
 import {
+  AGENDA_DEFAULT_LEAD,
   AGENDA_TYPE_LABEL,
   type AgendaEvent,
   type AgendaEventType,
@@ -56,7 +57,16 @@ const SUBJECT_NAME_MAX = 80;
 const DEFAULT_SUBJECT_COLOR = '#006BBB';
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
-const TYPE_BY_WORD: Record<string, Exclude<AgendaEventType, 'holiday'>> = { tarea: 'task', examen: 'exam', recordatorio: 'reminder' };
+const TYPE_BY_WORD: Record<string, Exclude<AgendaEventType, 'holiday'>> = {
+  tarea: 'task',
+  examen: 'exam',
+  lección: 'lesson',
+  leccion: 'lesson',
+  foro: 'forum',
+  cumpleaños: 'birthday',
+  cumpleanos: 'birthday',
+  recordatorio: 'reminder',
+};
 const LEAD_BY_WORD: Record<string, AgendaReminderLead> = {
   ninguno: 'none',
   'a la hora': 'at',
@@ -65,8 +75,6 @@ const LEAD_BY_WORD: Record<string, AgendaReminderLead> = {
   '2 días antes': '2d',
 };
 const LEAD_LABEL: Record<AgendaReminderLead, string> = { none: 'Sin aviso', at: 'A la hora', '1h': '1 hora antes', '1d': '1 día antes', '2d': '2 días antes' };
-/** Igual que el formulario de la agenda: tareas y exámenes un día antes, recordatorios a la hora. */
-const DEFAULT_LEAD: Record<Exclude<AgendaEventType, 'holiday'>, AgendaReminderLead> = { task: '1d', exam: '1d', reminder: 'at' };
 
 const dayLabel = (key: string) => `${longDayLabel(key)} (${key})`;
 const typeLabel = (type: AgendaEventType) => AGENDA_TYPE_LABEL[type].toLowerCase();
@@ -258,7 +266,7 @@ async function crearEvento(args: ToolArgs): Promise<McpChangeProposal> {
   rejectUnknownKeys(args, ['tipo', 'titulo', 'fecha', 'hora', 'materia', 'lugar', 'notas', 'aviso']);
   const typeWord = requiredString(args, 'tipo').toLowerCase();
   const type = TYPE_BY_WORD[typeWord];
-  if (!type) throw new Error('«tipo» debe ser tarea, examen o recordatorio.');
+  if (!type) throw new Error('«tipo» debe ser tarea, examen, lección, foro, cumpleaños o recordatorio.');
   const title = requiredString(args, 'titulo', TITLE_MAX);
   const date = resolveDay(requiredString(args, 'fecha'), toDateKey(new Date()));
   const timeInput = optionalString(args, 'hora');
@@ -267,7 +275,7 @@ async function crearEvento(args: ToolArgs): Promise<McpChangeProposal> {
   if (place && type !== 'exam') throw new Error('«lugar» solo se usa en exámenes.');
   const notes = optionalString(args, 'notas', NOTES_MAX);
   const leadInput = optionalString(args, 'aviso');
-  const remind = leadInput ? LEAD_BY_WORD[leadInput.toLowerCase()] : DEFAULT_LEAD[type];
+  const remind = leadInput ? LEAD_BY_WORD[leadInput.toLowerCase()] : AGENDA_DEFAULT_LEAD[type];
   if (!remind) throw new Error('«aviso» debe ser: ninguno, a la hora, 1 hora antes, 1 día antes o 2 días antes.');
   const subject = subjectFor(optionalString(args, 'materia'), await subjectRepository.getAll());
 

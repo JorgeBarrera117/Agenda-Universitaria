@@ -1,8 +1,9 @@
 /**
- * Agenda: tareas, exámenes, recordatorios y días libres con fecha concreta (a diferencia del
- * horario, que se repite cada semana).
+ * Agenda: tareas, exámenes, lecciones, foros, cumpleaños, recordatorios y días libres con fecha
+ * concreta (a diferencia del horario, que se repite cada semana). Los mismos valores usa la
+ * versión nativa de Android, así que viajan igual en las copias.
  */
-export type AgendaEventType = 'task' | 'exam' | 'reminder' | 'holiday';
+export type AgendaEventType = 'task' | 'exam' | 'lesson' | 'forum' | 'birthday' | 'reminder' | 'holiday';
 
 /** Cuándo avisar antes del evento. Sin hora, el evento cuenta como a las 08:00 de su día. */
 export type AgendaReminderLead = 'none' | 'at' | '1h' | '1d' | '2d';
@@ -56,14 +57,28 @@ export interface AgendaEvent {
 export type CreateAgendaEventDTO = Omit<AgendaEvent, 'id' | 'createdAt' | 'updatedAt'>;
 export type UpdateAgendaEventDTO = Partial<CreateAgendaEventDTO>;
 
-export const AGENDA_EVENT_TYPES: readonly AgendaEventType[] = ['task', 'exam', 'reminder', 'holiday'];
+export const AGENDA_EVENT_TYPES: readonly AgendaEventType[] = ['task', 'exam', 'lesson', 'forum', 'birthday', 'reminder', 'holiday'];
 export const AGENDA_REMINDER_LEADS: readonly AgendaReminderLead[] = ['none', 'at', '1h', '1d', '2d'];
 
 export const AGENDA_TYPE_LABEL: Record<AgendaEventType, string> = {
   task: 'Tarea',
   exam: 'Examen',
+  lesson: 'Lección',
+  forum: 'Foro',
+  birthday: 'Cumpleaños',
   reminder: 'Recordatorio',
   holiday: 'Día libre',
+};
+
+/** Aviso por defecto de cada tipo al crear (el estudiante lo puede cambiar). */
+export const AGENDA_DEFAULT_LEAD: Record<AgendaEventType, AgendaReminderLead> = {
+  task: '1d',
+  exam: '1d',
+  lesson: '1d',
+  forum: '1d',
+  birthday: 'at',
+  reminder: 'at',
+  holiday: 'none',
 };
 
 export const AGENDA_STUDY_LEADS: readonly AgendaStudyLead[] = ['7d', '3d', '1d'];

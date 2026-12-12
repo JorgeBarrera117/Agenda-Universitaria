@@ -10,6 +10,8 @@ import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
 import { mediumDateLabel } from '../../../shared/utils/calendarDates';
 import type { Subject } from '../../subjects/types';
 import {
+  AGENDA_DEFAULT_LEAD,
+  AGENDA_EVENT_TYPES,
   AGENDA_LEAD_LABEL,
   AGENDA_TYPE_LABEL,
   AGENDA_REMINDER_LEADS,
@@ -39,22 +41,23 @@ interface AgendaEventFormProps {
   onCancel: () => void;
 }
 
-const TYPE_OPTIONS: { value: AgendaEventType; label: string; shortLabel: string }[] = [
-  { value: 'task', label: 'Tarea', shortLabel: 'Tarea' },
-  { value: 'exam', label: 'Examen', shortLabel: 'Examen' },
-  { value: 'reminder', label: 'Recordatorio', shortLabel: 'Aviso' },
-  { value: 'holiday', label: 'Día libre', shortLabel: 'Libre' },
-];
+/** Siete tipos no caben como botones en el teléfono: se eligen en un menú desplegable. */
+const TYPE_OPTIONS = AGENDA_EVENT_TYPES.map((value) => ({
+  value,
+  label: AGENDA_TYPE_LABEL[value],
+  icon: <AgendaTypeIcon type={value} className="h-4 w-4 shrink-0" />,
+}));
 
 const TITLE_HINT: Record<AgendaEventType, string> = {
   task: 'Ej.: Entregar el proyecto',
   exam: 'Ej.: Parcial 2',
+  lesson: 'Ej.: Lección de la unidad 3',
+  forum: 'Ej.: Foro de discusión',
+  birthday: 'Ej.: Cumpleaños de Ana',
   reminder: 'Ej.: Llevar la calculadora',
   holiday: 'Ej.: Carnaval, vacaciones',
 };
 
-/** Aviso por defecto de cada tipo al crear (el estudiante lo puede cambiar). */
-const DEFAULT_LEAD: Record<AgendaEventType, AgendaReminderLead> = { task: '1d', exam: '1d', reminder: 'at', holiday: 'none' };
 
 /**
  * Formulario de la agenda (mismo FormSheet que los demás formularios): tipo, título, fecha y hora,
@@ -76,7 +79,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
   const [subjectId, setSubjectId] = useState(initialData?.subjectId ?? '');
   const [place, setPlace] = useState(initialData?.place ?? '');
   const [notes, setNotes] = useState(initialData?.notes ?? '');
-  const [remind, setRemind] = useState<AgendaReminderLead>(initialData?.remind ?? DEFAULT_LEAD.task);
+  const [remind, setRemind] = useState<AgendaReminderLead>(initialData?.remind ?? AGENDA_DEFAULT_LEAD.task);
   const [remindTouched, setRemindTouched] = useState(Boolean(initialData));
   const [checklist, setChecklist] = useState<AgendaChecklistItem[]>(initialData?.checklist ?? []);
   const [newStep, setNewStep] = useState('');
@@ -91,7 +94,8 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
   const titleRef = useRef<HTMLInputElement>(null);
 
   const isHoliday = type === 'holiday';
-  const canRepeat = !initialData && !isHoliday;
+  // Un cumpleaños es una sola fecha: repetirlo cada semana no tiene sentido
+  const canRepeat = !initialData && !isHoliday && type !== 'birthday';
   const repeatCount =
     canRepeat && repeatEvery !== 'none' && isDateKey(date) && isDateKey(repeatUntil)
       ? repeatDates(date, Number(repeatEvery), repeatUntil, AGENDA_REPEAT_MAX).length
@@ -112,7 +116,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
   const changeType = (next: AgendaEventType) => {
     setType(next);
     // Mientras el estudiante no elija un aviso, se ajusta al tipo
-    if (!remindTouched) setRemind(DEFAULT_LEAD[next]);
+    if (!remindTouched) setRemind(AGENDA_DEFAULT_LEAD[next]);
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -219,12 +223,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
       onDismissError={() => setError(null)}
     >
       <FormSection title="Tipo">
-        <SegmentedControl
-          value={type}
-          onChange={changeType}
-          ariaLabel="Tipo"
-          options={TYPE_OPTIONS.map((option) => ({ ...option, icon: <AgendaTypeIcon type={option.value} className="h-4 w-4 shrink-0" /> }))}
-        />
+        <M3Select<AgendaEventType> value={type} onChange={changeType} options={TYPE_OPTIONS} label="Tipo de evento" />
         {isHoliday && (
           <p className="text-xs text-[var(--color-md-on-surface-variant)]">
             Ese día (o esos días) la app no te avisará de tus clases. Útil para feriados, Carnaval o vacaciones.

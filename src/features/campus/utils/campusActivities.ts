@@ -55,6 +55,26 @@ export interface CampusActivity {
 
 const TYPE_BY_KIND: Record<CampusItemKind, CampusActivity['type']> = { due: 'task', open: 'exam', close: 'exam', other: 'reminder' };
 
+const ACTIVITY_MODULE = /\/mod\/(lesson|forum)\//i;
+const COURSE_UNIT_PREFIX = /^(?:[usw]\s*\d+\s+)+/;
+const ACTIVITY_TITLES: readonly { type: CampusActivity['type']; pattern: RegExp }[] = [
+  { type: 'lesson', pattern: /^(?:lecciones?|leccion|lesson)\b/ },
+  { type: 'forum', pattern: /^(?:foros?|forum)\b/ },
+  { type: 'birthday', pattern: /^(?:cumpleanos|birthday)\b/ },
+];
+
+/**
+ * Lecciones, foros y cumpleaños: por el enlace de Moodle (`/mod/lesson/`, `/mod/forum/`) o por el
+ * título («U2 S4 Foro de discusión»). Lo demás sale de la fase (entrega, apertura o cierre).
+ * Misma regla que `campusAgendaType` de la versión nativa.
+ */
+export function campusAgendaType(title: string, url?: string): CampusActivity['type'] | undefined {
+  const module = url ? ACTIVITY_MODULE.exec(url)?.[1].toLowerCase() : undefined;
+  if (module === 'lesson' || module === 'forum') return module;
+  const name = comparableName(title).replace(COURSE_UNIT_PREFIX, '');
+  return ACTIVITY_TITLES.find(({ pattern }) => pattern.test(name))?.type;
+}
+
 function toActivity(rows: readonly CampusEvent[]): CampusActivity {
   const open = rows.find((row) => row.kind === 'open');
   const close = rows.find((row) => row.kind === 'close');
@@ -63,7 +83,7 @@ function toActivity(rows: readonly CampusEvent[]): CampusActivity {
   return {
     uids: rows.map((row) => row.uid),
     course: main.course,
-    type: TYPE_BY_KIND[main.kind],
+    type: rows.map((row) => campusAgendaType(row.title, row.url)).find(Boolean) ?? TYPE_BY_KIND[main.kind],
     title: main.title,
     date: main.date,
     time: main.time,

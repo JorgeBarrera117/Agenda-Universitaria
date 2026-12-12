@@ -1,5 +1,5 @@
 import { db } from '../../../shared/db/AppDatabase';
-import type { AgendaEvent } from '../../agenda/types';
+import { AGENDA_DEFAULT_LEAD, type AgendaEvent } from '../../agenda/types';
 import { IGNORE_COURSE, type CampusConnection, type CampusCourse, type CampusCourseChoice, type CampusEvent, type CampusSource } from '../types';
 import { activityEventId, groupActivities, type CampusActivity } from '../utils/campusActivities';
 
@@ -65,7 +65,7 @@ function newAgendaEvent(id: string, activity: CampusActivity, subjectId: string 
     date: activity.date,
     time: activity.time,
     subjectId,
-    remind: isPast ? 'none' : activity.type === 'reminder' ? 'at' : '1d',
+    remind: isPast ? 'none' : AGENDA_DEFAULT_LEAD[activity.type],
     done: activity.type === 'task' ? isPast : undefined,
     createdAt: now,
     updatedAt: now,
@@ -75,6 +75,10 @@ function newAgendaEvent(id: string, activity: CampusActivity, subjectId: string 
 /** Cambios del campus que se aplican: solo en los campos que el estudiante dejó como llegaron. */
 function campusChanges(event: AgendaEvent, previous: CampusActivity, next: CampusActivity): Partial<AgendaEvent> | null {
   const changes: Partial<AgendaEvent> = {};
+  // El campus ahora distingue lecciones y foros: se corrige el tipo si el estudiante no lo cambió
+  if (next.type !== previous.type && event.type === previous.type && ['lesson', 'forum', 'birthday'].includes(next.type)) {
+    changes.type = next.type;
+  }
   if (next.title !== previous.title && event.title === previous.title) changes.title = next.title;
   const moved = next.date !== previous.date || next.time !== previous.time;
   if (moved && event.type !== 'holiday' && event.date === previous.date && event.time === previous.time) {
