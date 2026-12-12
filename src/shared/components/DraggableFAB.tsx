@@ -15,6 +15,7 @@ import {
   type DockPosition,
 } from './fabLayout';
 import { AREA_COLOR, areaStyle, SOFT_FLOATING_SHADOW } from './floatingStyles';
+import { useNavActionSlot } from './navActionSlot';
 
 export type FABColorScheme =
   | 'schedule'
@@ -115,6 +116,8 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
   className = '',
 }) => {
   const currentTheme = FAB_THEMES[colorScheme] || FAB_THEMES.schedule;
+  // Hueco del menú inferior (teléfono): ahí va el botón en vez de flotar
+  const navSlot = useNavActionSlot();
   // Cada apartado con color propio (Horario, Agenda, Materias, Docentes, Apuntes y Archivos) usa el
   // mismo color que su botón de agregar de la cabecera y su selector (ADR 020, conexión uniforme)
   const areaColor = colorScheme in AREA_COLOR ? AREA_COLOR[colorScheme as keyof typeof AREA_COLOR] : null;
@@ -427,6 +430,25 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
       </button>
     </div>
   );
+
+  // En el teléfono, con el menú inferior a la vista, el botón va dentro del menú (como la nativa)
+  if (navSlot) {
+    return createPortal(
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={label}
+        title={label}
+        style={areaColor ? areaStyle(areaColor) : undefined}
+        className={`flex h-[50px] w-[50px] items-center justify-center rounded-full border border-white/20 shadow-xs transition-transform duration-150 ease-out active:scale-95 dark:border-white/10 ${
+          areaColor ? 'bg-[var(--area)] text-white' : `${currentTheme.bg} ${currentTheme.text}`
+        } ${className}`}
+      >
+        {icon || <Plus className="h-6 w-6 stroke-[2.4]" />}
+      </button>,
+      navSlot
+    );
+  }
 
   if (typeof document !== 'undefined') {
     return createPortal(fabElement, document.body);

@@ -2,6 +2,7 @@ import React from 'react';
 import { CalendarCheck, Clock, BookOpen, Library, Brain } from 'lucide-react';
 import type { TabType } from './Navbar';
 import { NAV_TAB_OF, navTabAccessibleName, type NavTabId } from '../navigation/sections';
+import { registerNavActionSlot } from './navActionSlot';
 
 interface BottomNavProps {
   activeTab: TabType;
@@ -37,6 +38,9 @@ const SOFT_NAV_CLASS =
  */
 const DOCKED_NAV_CLASS = 'rounded-t-[24px]';
 
+/** Cuánto crece la pestaña elegida respecto de las demás (como la nativa, hasta 2,55 veces). */
+const ACTIVE_TAB_GROW = 2.55;
+
 /**
  * Velo bajo la barra flotante: el fondo de la app sube en degradado y el contenido se desvanece antes
  * de llegar a ella, en vez de pasar pegado y confundirse. Va debajo de la barra y de los botones flotantes.
@@ -70,78 +74,76 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       <nav
         onPointerDown={onNavIntent}
         aria-label="Navegación principal móvil M3"
-        className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--nav-fill,var(--color-md-surface-container))] border-t border-[var(--color-md-outline-variant)] px-1 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] shadow-xs transition-colors duration-200 ${DOCKED_NAV_CLASS} ${SOFT_NAV_CLASS}`}
+        className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--nav-fill,var(--color-md-surface-container))] border-t border-[var(--color-md-outline-variant)] px-2 pt-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] shadow-xs transition-colors duration-200 ${DOCKED_NAV_CLASS} ${SOFT_NAV_CLASS}`}
       >
-        <div className="flex items-center justify-between max-w-lg mx-auto" role="tablist">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeNavTab === item.id;
-            const badge = getBadgeInfo(item.id);
+        {/* Como la versión nativa: las pestañas en una fila, la elegida crece en una píldora con su
+            nombre (las demás, solo el ícono), y a la derecha el botón de crear del apartado */}
+        <div className="mx-auto flex max-w-[520px] items-center gap-1.5 p-1.5">
+          <div className="flex min-w-0 flex-1 items-center" role="tablist">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeNavTab === item.id;
+              const badge = getBadgeInfo(item.id);
 
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                aria-label={navTabAccessibleName(item.label, badge?.count ?? 0, item.id === 'study' && studyActive)}
-                onClick={() => onNavTabChange(item.id)}
-                className="flex-1 flex flex-col items-center justify-center min-w-0 py-0.5 rounded-2xl transition-transform duration-150 ease-out active:scale-95 cursor-pointer select-none group focus:outline-none"
-              >
-                {/* M3 Active Indicator Pill (Expansión horizontal elástica desde el centro) */}
-                <div className="relative w-13 sm:w-15 h-7 sm:h-8 rounded-full flex items-center justify-center">
-                  {/* Capa de Píldora Animada (GPU transform: scaleX + opacity) */}
-                  <span
-                    aria-hidden="true"
-                    className={`absolute inset-0 rounded-full bg-[var(--nav-pill,var(--color-md-accent-container))] soft:bg-[var(--soft-nav-pill)] transition-[transform,opacity] duration-200 ease-out ${
-                      isActive
-                        ? 'scale-x-100 scale-y-100 opacity-100 shadow-2xs'
-                        : 'scale-x-[0.35] scale-y-75 opacity-0 group-hover:opacity-25 group-hover:scale-x-75 group-active:opacity-45 group-active:scale-x-90'
-                    }`}
-                  />
-
-                  <Icon
-                    className={`relative z-10 w-4 h-4 sm:w-5 sm:h-5 transition-all duration-200 ease-out ${
-                      isActive
-                        ? 'stroke-[2.4] scale-110 -translate-y-[0.5px] text-[var(--nav-on-pill,var(--color-md-on-accent-container))] soft:text-[var(--soft-nav-on-pill)]'
-                        : 'stroke-[1.8] scale-100 translate-y-0 text-[var(--nav-ink-muted,var(--color-md-on-surface-variant))] soft:text-[var(--soft-nav-ink-muted)] group-active:scale-95'
-                    }`}
-                  />
-
-                  {/* Sesión de estudio en marcha: punto verde */}
-                  {item.id === 'study' && studyActive && (
-                    <span
-                      className="absolute -top-0.5 right-1 z-20 h-2.5 w-2.5 motion-safe:animate-pulse rounded-full border-2 border-[var(--nav-fill,var(--color-md-surface-container))] soft:border-[var(--soft-nav-fill)] bg-[#2E7D32]"
-                      aria-hidden="true"
-                    />
-                  )}
-
-                  {/* M3 Badges */}
-                  {badge && badge.count > 0 && (
-                    <span
-                      aria-hidden="true"
-                      className={`absolute -top-1 -right-0.5 z-20 px-1 min-w-4 h-4 rounded-full text-11px font-bold ${badge.color} flex items-center justify-center shadow-xs transition-transform duration-200 ease-out ${
-                        isActive ? 'scale-105' : 'scale-100'
-                      }`}
-                    >
-                      {badge.count}
-                    </span>
-                  )}
-                </div>
-
-                {/* M3 Label text */}
-                <span
-                  className={`text-11px tracking-[0.1px] mt-0.5 sm:mt-1 transition-all duration-200 ease-out leading-tight truncate max-w-full px-0.5 ${
-                    isActive
-                      ? 'font-bold text-[var(--nav-ink,var(--color-md-on-surface))] soft:text-[var(--soft-nav-ink)] translate-y-0 opacity-100'
-                      : 'font-medium text-[var(--nav-ink-muted,var(--color-md-on-surface-variant))] soft:text-[var(--soft-nav-ink-muted)] opacity-85 group-hover:opacity-100'
-                  }`}
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={navTabAccessibleName(item.label, badge?.count ?? 0, item.id === 'study' && studyActive)}
+                  onClick={() => onNavTabChange(item.id)}
+                  style={{ flexGrow: isActive ? ACTIVE_TAB_GROW : 1 }}
+                  className="group flex h-12 min-w-0 basis-0 cursor-pointer select-none items-center justify-center rounded-full px-0.5 py-[3px] transition-[flex-grow,transform] duration-200 ease-out active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-md-primary)] motion-reduce:transition-none"
                 >
-                  {item.label}
-                </span>
-              </button>
-            );
-          })}
+                  <span
+                    className={`flex h-full w-full min-w-0 items-center justify-center gap-1 rounded-full px-1 transition-colors duration-200 ${
+                      isActive
+                        ? // Como la nativa: relleno tonal de la paleta; con color propio, el de --nav-pill
+                          'bg-[var(--nav-pill,var(--color-md-primary-container))]'
+                        : 'bg-transparent group-hover:bg-[var(--color-md-on-surface)]/5'
+                    }`}
+                  >
+                    <span className="relative shrink-0">
+                      <Icon
+                        aria-hidden="true"
+                        className={`h-5 w-5 transition-colors duration-200 ${
+                          isActive
+                            ? 'stroke-[2.2] text-[var(--nav-on-pill,var(--color-md-on-primary-container))]'
+                            : 'stroke-[1.9] text-[var(--nav-ink-muted,var(--color-md-on-surface-variant))] soft:text-[var(--soft-nav-ink-muted)]'
+                        }`}
+                      />
+                      {/* Sesión de estudio en marcha: punto verde */}
+                      {item.id === 'study' && studyActive && (
+                        <span
+                          className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-[var(--nav-fill,var(--color-md-surface-container))] bg-[#2E7D32] motion-safe:animate-pulse soft:border-[var(--soft-nav-fill)]"
+                          aria-hidden="true"
+                        />
+                      )}
+                      {badge && badge.count > 0 && (
+                        <span
+                          aria-hidden="true"
+                          className={`absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-11px font-bold shadow-xs ${badge.color}`}
+                        >
+                          {badge.count}
+                        </span>
+                      )}
+                    </span>
+                    {isActive && (
+                      <span className="truncate text-xs font-bold text-[var(--nav-on-pill,var(--color-md-on-primary-container))]">
+                        {item.label}
+                      </span>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {/* Hueco del botón de crear del apartado (DraggableFAB se dibuja aquí); vacío, un círculo tenue */}
+          <div
+            ref={registerNavActionSlot}
+            className="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full empty:bg-[var(--color-md-on-surface)]/10"
+          />
         </div>
       </nav>
     </>
