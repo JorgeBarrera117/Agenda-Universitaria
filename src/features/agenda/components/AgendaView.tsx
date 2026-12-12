@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
-import { AlertCircle, ArrowLeft, CalendarCheck, CalendarDays, ChevronDown, ChevronRight, ClipboardPlus, History, Plus, Sun } from 'lucide-react';
+import { AlertCircle, ArrowLeft, CalendarCheck, CalendarDays, ChevronDown, ChevronRight, ClipboardPlus, History, List, Plus, Sun } from 'lucide-react';
+import { AgendaTypeIcon } from './AgendaTypeIcon';
 import { useAgenda } from '../hooks/useAgenda';
 import { useTodayKey } from '../hooks/useTodayKey';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
@@ -473,6 +474,14 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                   onClick={() => setFilter(option.value)}
                   className={filterChipClass(selected)}
                 >
+                  {/* Cada tipo con el ícono de sus tarjetas; «Todo», una lista */}
+                  <span className={selected ? undefined : 'text-[var(--color-md-primary)]'}>
+                    {option.value === 'all' ? (
+                      <List className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <AgendaTypeIcon type={option.value} className="h-4 w-4" />
+                    )}
+                  </span>
                   {option.label}
                 </button>
               );

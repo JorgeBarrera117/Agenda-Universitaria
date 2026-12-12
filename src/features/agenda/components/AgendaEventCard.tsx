@@ -10,6 +10,7 @@ import { MONTHS_SHORT, WEEKDAYS_SHORT } from '../../../shared/utils/calendarDate
 import { agendaEventColor } from './agendaVisuals';
 import { AGENDA_STATUS_CLASS, agendaStatus } from '../utils/agendaStatus';
 import { AgendaTypeIcon } from './AgendaTypeIcon';
+import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 
 interface AgendaEventCardProps {
   event: AgendaEvent;
@@ -89,14 +90,11 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
         .join(' · ')
     : `${range}${event.time ? ` · ${event.time}` : ''}`;
   const showReminder = event.remind !== 'none' && !event.done && event.type !== 'holiday' && event.date >= todayKey;
-  const kicker = `${AGENDA_TYPE_LABEL[event.type]} · ${
-    event.type === 'holiday' ? 'Sin avisos de clase' : subject?.name ?? 'Personal'
-  }`;
 
   const card = (
     <Card padding="compact" interactive tint={color} className={`flex items-start gap-3 ${event.done ? 'opacity-70' : ''}`}>
       {/* Con la fecha o la hora a la izquierda, en el teléfono el ícono cede su sitio al título:
-          el tipo ya lo dice el renglón de arriba */}
+          el tipo lo dice el renglón de arriba, con su ícono pequeño */}
       <div
         className={`h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-2xs ${
           dateColumn || inDay ? 'hidden sm:flex' : 'flex'
@@ -108,7 +106,16 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
       </div>
 
       <div className="min-w-0 flex-1 space-y-0.5">
-        <p className="truncate text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">{kicker}</p>
+        <p className="flex min-w-0 items-center gap-1 text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">
+          {/* Cuando el ícono grande cede su sitio, el tipo se reconoce por su ícono pequeño, el mismo del filtro */}
+          <span className={dateColumn || inDay ? 'shrink-0 sm:hidden' : 'hidden'} aria-hidden="true">
+            <AgendaTypeIcon type={event.type} className="h-3.5 w-3.5" />
+          </span>
+          <span className="shrink-0">{AGENDA_TYPE_LABEL[event.type]} ·</span>
+          {/* La materia con su ícono sobre su color, como en Materias */}
+          {event.type !== 'holiday' && subject && <SubjectBadge icon={subject.icon} color={subject.color} size="xs" className="shrink-0" />}
+          <span className="truncate">{event.type === 'holiday' ? 'Sin avisos de clase' : subject?.name ?? 'Personal'}</span>
+        </p>
         <h3
           className={`text-sm font-bold leading-snug sm:text-15px ${
             event.done ? 'text-[var(--color-md-on-surface-variant)] line-through' : 'text-[var(--color-md-on-surface)]'
