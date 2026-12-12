@@ -353,6 +353,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
           tres tarjetas y el número de materias se repetía cuatro veces (carga cognitiva) */}
       <input {...agclassPicker.inputProps} />
       <SectionHeader
+        areaColor={AREA_COLOR.subjects}
         title="Materias"
         subtitle={subjectsSummary}
         secondaryOnPhone

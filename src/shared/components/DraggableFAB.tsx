@@ -121,9 +121,9 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
   // Cada apartado con color propio (Horario, Agenda, Materias, Docentes, Apuntes y Archivos) usa el
   // mismo color que su botón de agregar de la cabecera y su selector (ADR 020, conexión uniforme)
   const areaColor = colorScheme in AREA_COLOR ? AREA_COLOR[colorScheme as keyof typeof AREA_COLOR] : null;
-  // Con Suave (ADR 021) el botón va en tinta, como la acción principal de la cabecera, y el color del
-  // área pasa al círculo del ícono
-  const fabColors = `${areaColor ? 'bg-[var(--area)] text-white' : `${currentTheme.bg} ${currentTheme.text}`} soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)]`;
+  // Todo del color del área, también con Suave: sin aro de tinta (se veía como un contorno negro). El
+  // contorno es un tono más claro del mismo color
+  const fabColors = areaColor ? 'bg-[var(--area)] text-white' : `${currentTheme.bg} ${currentTheme.text}`;
   // Dimensiones del viewport
   const [viewport, setViewport] = useState({
     width: typeof window !== 'undefined' ? fabViewportWidth() : 390,
@@ -410,7 +410,7 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
           touchAction: 'none',
           ...(areaColor ? areaStyle(areaColor) : {}),
         }}
-        className={`fixed top-0 left-0 z-40 w-14 h-14 rounded-2xl flex items-center justify-center ${fabColors} ${currentTheme.shadow} border border-white/20 dark:border-white/10 soft:rounded-full soft:border-transparent ${SOFT_FLOATING_SHADOW} touch-none select-none cursor-grab active:cursor-grabbing ${
+        className={`fixed top-0 left-0 z-40 w-14 h-14 rounded-2xl flex items-center justify-center ${fabColors} ${currentTheme.shadow} border-2 border-white/30 soft:rounded-full ${SOFT_FLOATING_SHADOW} touch-none select-none cursor-grab active:cursor-grabbing ${
           isDragging
             ? `shadow-2xl ${currentTheme.dragRing} opacity-95`
             : 'opacity-100 sm:opacity-0 sm:pointer-events-none scrolled:sm:opacity-100 scrolled:sm:pointer-events-auto'
@@ -418,8 +418,6 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
       >
         <span
           className={`flex items-center justify-center rounded-full transition-transform duration-200 ${
-            areaColor ? 'soft:h-11 soft:w-11 soft:bg-[var(--area)] soft:text-white' : ''
-          } ${
             isDragging
               ? 'scale-110'
               : 'scale-100 sm:scale-50 scrolled:sm:scale-100 group-active:scale-95'
@@ -440,7 +438,7 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
         aria-label={label}
         title={label}
         style={areaColor ? areaStyle(areaColor) : undefined}
-        className={`flex h-[42px] w-[42px] items-center justify-center rounded-full border border-white/20 shadow-xs transition-transform duration-150 ease-out active:scale-95 dark:border-white/10 ${
+        className={`flex h-[42px] w-[42px] items-center justify-center rounded-full border-[1.5px] border-white/30 shadow-xs transition-transform duration-150 ease-out active:scale-95 ${
           areaColor ? 'bg-[var(--area)] text-white' : `${currentTheme.bg} ${currentTheme.text}`
         } ${className}`}
       >

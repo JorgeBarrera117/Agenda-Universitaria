@@ -276,6 +276,9 @@ interface NavBarColorSectionProps {
   /** Color propio guardado ('#RRGGBB'); sin valor, la barra sigue a la paleta. */
   value?: string;
   onChange: (color: string | undefined) => void;
+}
+
+interface NavBarLayoutSectionProps {
   /** Forma de la barra: cápsula flotante o acoplada abajo. */
   shape: NavBarShape;
   onShapeChange: (shape: NavBarShape) => void;
@@ -298,14 +301,28 @@ const NAV_ACTION_OPTIONS: SegmentedOption<'floating' | 'inBar'>[] = [
  * Barra de abajo (ADR 021, decisión 64): «Paleta» (la de siempre) o un color propio, de los sugeridos o
  * de «Otro color». El texto y la píldora activa se eligen solos para que se lean sobre el color.
  */
-export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({
-  value,
-  onChange,
-  shape,
-  onShapeChange,
-  actionInBar,
-  onActionInBarChange,
-}) => {
+/**
+ * Menú inferior (Ajustes → Apariencia → Menú inferior): su forma y dónde va el botón de crear, cada
+ * uno en su bloque (en pantallas anchas no hay menú abajo y el botón sigue flotando).
+ */
+export const NavBarLayoutSection: React.FC<NavBarLayoutSectionProps> = ({ shape, onShapeChange, actionInBar, onActionInBarChange }) => (
+  <>
+    <SettingsPaperBlock icon={<PanelBottom />} title="Forma del menú" subtitle="En cápsula flota con aire alrededor; acoplado va pegado al borde de abajo.">
+      <SegmentedControl tone="tonal" value={shape} onChange={onShapeChange} options={NAV_SHAPE_OPTIONS} ariaLabel="Forma del menú de abajo" />
+    </SettingsPaperBlock>
+    <SettingsPaperBlock icon={<MousePointerClick />} title="Botón de crear" subtitle="El botón de cada apartado para añadir algo nuevo.">
+      <SegmentedControl
+        tone="tonal"
+        value={actionInBar ? 'inBar' : 'floating'}
+        onChange={(next) => onActionInBarChange(next === 'inBar')}
+        options={NAV_ACTION_OPTIONS}
+        ariaLabel="Lugar del botón de crear"
+      />
+    </SettingsPaperBlock>
+  </>
+);
+
+export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({ value, onChange }) => {
   const [pickerOpen, setPickerOpen] = useState(false);
   const current = value?.toUpperCase();
   const isPreset = NAV_BAR_PRESETS.some((preset) => preset.color === current);
@@ -340,9 +357,9 @@ export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({
 
   return (
     <SettingsPaperBlock
-      icon={<PanelBottom />}
-      title="Barra de abajo"
-      subtitle="Su forma, dónde va el botón de crear y su color (el mismo en claro y en oscuro)."
+      icon={<Palette />}
+      title="Color"
+      subtitle="El mismo en claro y en oscuro. «Paleta» usa los colores de tu tema."
       aside={
         <span className="inline-flex min-w-0 max-w-[8rem] items-center gap-1.5 rounded-full bg-[var(--color-md-primary-container)] px-2.5 py-1 text-11px font-bold text-[var(--color-md-on-primary-container)] sm:max-w-none">
           <span
@@ -354,28 +371,6 @@ export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({
         </span>
       }
     >
-      {/* Forma del menú y lugar del botón de crear (solo en el teléfono: en pantallas anchas no hay barra) */}
-      <div className="space-y-1.5">
-        <p className="flex items-center gap-1.5 text-xs font-bold text-[var(--color-md-on-surface-variant)]">
-          <PanelBottom className="h-3.5 w-3.5" aria-hidden="true" />
-          Forma del menú
-        </p>
-        <SegmentedControl tone="tonal" value={shape} onChange={onShapeChange} options={NAV_SHAPE_OPTIONS} ariaLabel="Forma del menú de abajo" />
-      </div>
-      <div className="space-y-1.5">
-        <p className="flex items-center gap-1.5 text-xs font-bold text-[var(--color-md-on-surface-variant)]">
-          <MousePointerClick className="h-3.5 w-3.5" aria-hidden="true" />
-          Botón de crear
-        </p>
-        <SegmentedControl
-          tone="tonal"
-          value={actionInBar ? 'inBar' : 'floating'}
-          onChange={(next) => onActionInBarChange(next === 'inBar')}
-          options={NAV_ACTION_OPTIONS}
-          ariaLabel="Lugar del botón de crear"
-        />
-      </div>
-      <p className="text-xs font-bold text-[var(--color-md-on-surface-variant)]">Color</p>
       <div
         role="radiogroup"
         aria-label="Color de la barra de abajo"

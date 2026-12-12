@@ -825,6 +825,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
       {/* 1. CABECERA COMÚN (ADR 020): «Importar» delineado y «Nuevo apunte», la única acción rellena.
           Sin la insignia con el total, que ya dicen el selector de sección y «Todos (N)» */}
       <SectionHeader
+        areaColor={AREA_COLOR.notes}
         title="Apuntes"
         subtitle="Notas de clase, fotos del pizarrón y fórmulas por materia."
         secondaryOnPhone

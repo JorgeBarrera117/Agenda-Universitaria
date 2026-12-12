@@ -134,6 +134,7 @@ export const StudyView: React.FC = () => {
       {/* Cabecera común (ADR 020), a lo ancho como en las demás pestañas. Lo estudiado en la semana va en
           la línea de ayuda; antes era una insignia que repetía el total de «Esta semana» */}
       <SectionHeader
+        areaColor={'#C62828'}
         title="Estudio"
         notch={
           // Con Suave, en tableta y PC: lo estudiado esta semana encaja en el hueco (ADR 021)

@@ -422,6 +422,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
       {/* Cabecera común (ADR 020): lo pendiente de hoy junto al título y una sola acción rellena,
           «Nuevo en la agenda», en el color de Agenda (el mismo de su botón flotante) */}
       <SectionHeader
+        areaColor={AREA_COLOR.agenda}
         title="Agenda"
         badge={
           pendingToday > 0 ? (

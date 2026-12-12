@@ -378,6 +378,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
       {/* 1. CABECERA COMÚN (ADR 020): el total y el tamaño pasan a la línea de ayuda (antes una
           insignia que competía con el título); «Agregar archivo», la única acción rellena */}
       <SectionHeader
+        areaColor={AREA_COLOR.documents}
         title="Archivos"
         subtitle={
           stats.totalCount === 0

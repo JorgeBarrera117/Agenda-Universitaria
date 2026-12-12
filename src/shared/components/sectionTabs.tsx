@@ -67,8 +67,18 @@ export const buildSectionTabs = (
   };
 };
 
-/** Papel de la cabecera con piezas (--folder-fill en index.css): la pieza activa es del mismo papel. */
-export const NOTCH_FILL = 'var(--folder-fill)';
+/**
+ * Papel de la cabecera con piezas: el color mate de su apartado (--section-fill, que pone SectionHeader)
+ * o, sin él, el papel de siempre (--folder-fill en index.css). La pieza activa es del mismo papel.
+ */
+export const NOTCH_FILL = 'var(--section-fill, var(--folder-fill))';
+
+/**
+ * Versión mate del color de un apartado para su cabecera: el mismo color de su botón de crear, apagado
+ * con gris (menos saturado, sin brillos) y mezclado con el papel (--area-matte-amount en index.css).
+ */
+export const sectionMatteFill = (areaColor: string): string =>
+  `color-mix(in srgb, color-mix(in srgb, ${areaColor} 72%, #8c8c8c) var(--area-matte-amount), var(--folder-fill))`;
 /** Radio de la esquina curva hacia dentro de la cabecera, donde la parte alta se une al cuerpo. */
 export const NOTCH_RADIUS = 24;
 /** Margen entre las piezas y la cabecera. Las esquinas de las piezas (radio − margen) siguen su curva. */

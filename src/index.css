@@ -204,11 +204,14 @@ body {
  */
 :root {
   --folder-fill: var(--color-md-card-bg);
+  /* Cuánto color mate de su apartado lleva la cabecera (sectionMatteFill) */
+  --area-matte-amount: 30%;
   --notched-shadow: drop-shadow(0 1px 1px rgb(0 0 0 / 0.05)) drop-shadow(0 6px 14px rgb(0 0 0 / 0.1));
 }
 
 .dark:root {
   --folder-fill: color-mix(in srgb, var(--color-md-card-bg) 90%, var(--color-md-on-surface));
+  --area-matte-amount: 38%;
   --notched-shadow: drop-shadow(0 1px 1px rgb(0 0 0 / 0.4)) drop-shadow(0 8px 18px rgb(0 0 0 / 0.45));
 }
 

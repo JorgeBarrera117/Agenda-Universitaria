@@ -400,6 +400,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
           «Nueva clase», la única acción rellena, en el color de Horario (el mismo de su botón flotante) */}
       <input {...agschedulePicker.inputProps} />
       <SectionHeader
+        areaColor={AREA_COLOR.schedule}
         title="Horario"
         badge={
           <Badge variant="primary" size="sm">

@@ -16,7 +16,7 @@ const OPTIONS: { value: CardSurfaceStyle; label: string; description: string }[]
   {
     value: 'soft',
     label: 'Suave',
-    description: 'Opaca y muy redondeada sobre tu papel tapiz, con la barra de abajo flotando.',
+    description: 'Opaca y muy redondeada sobre tu papel tapiz, sin bordes.',
   },
 ];
 

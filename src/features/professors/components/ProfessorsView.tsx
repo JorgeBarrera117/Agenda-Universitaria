@@ -295,6 +295,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
           secundaria: lo primero bajo la cabecera es buscar y la lista (Pareto) */}
       <input {...agcontactPicker.inputProps} />
       <SectionHeader
+        areaColor={AREA_COLOR.professors}
         title="Docentes"
         subtitle="Contactos, cubículos y horarios de asesoría."
         secondaryOnPhone

@@ -1,7 +1,7 @@
 import React from 'react';
 import { HEADER_SCRIM_CLASS } from '../styles/surfaces';
 import { useAppSettings } from '../../features/settings/hooks/useAppSettings';
-import { NOTCH_FILL, NOTCH_GAP, NOTCH_RADIUS, useSectionTabs } from './sectionTabs';
+import { NOTCH_FILL, NOTCH_GAP, NOTCH_RADIUS, sectionMatteFill, useSectionTabs } from './sectionTabs';
 import { SectionTabPieces } from './SectionTabPieces';
 import { SeasonalGreetingChip } from '../seasons/SeasonalGreeting';
 
@@ -36,6 +36,8 @@ export interface SectionHeaderProps {
    * controles de vista (una NotchPiece con un dato del día). Si no, no se muestra.
    */
   notch?: React.ReactNode;
+  /** Color del apartado (`AREA_COLOR`): con Suave, la cabecera lo toma en su versión mate. */
+  areaColor?: string;
 }
 
 /**
@@ -104,7 +106,7 @@ const SectionActions: React.FC<
  * sueltas, separadas por un margen; abajo sigue a todo el ancho con la ayuda y las acciones. Donde
  * la parte alta se une al cuerpo, una esquina curva hacia dentro.
  */
-export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subtitle, notch: notchPiece, ...actions }) => {
+export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subtitle, notch: notchPiece, areaColor, ...actions }) => {
   const tabs = useSectionTabs();
   const { settings } = useAppSettings();
   const isSoft = settings.cardSurfaceStyle === 'soft';
@@ -119,7 +121,10 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
     const actionsBelow = tabs || !actions.controls ? actions : { ...actions, controls: undefined };
     const hasActions = Boolean(actionsBelow.controls || actionsBelow.secondary || actionsBelow.primary);
     return (
-      <header className={`grid ${notch ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-1'} ${NOTCHED_SHADOW}`}>
+      <header
+        className={`grid ${notch ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-1'} ${NOTCHED_SHADOW}`}
+        style={areaColor ? ({ '--section-fill': sectionMatteFill(areaColor) } as React.CSSProperties) : undefined}
+      >
         {notch && (
           // El hueco: lo que encaja, a un margen de la parte alta y del cuerpo
           <div className="flex min-w-max items-end" style={{ paddingRight: NOTCH_GAP, paddingBottom: NOTCH_GAP }}>

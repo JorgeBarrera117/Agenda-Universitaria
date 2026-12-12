@@ -23,6 +23,7 @@ import {
   ShieldCheck,
   Palette,
   Loader2,
+  PanelBottom,
 } from 'lucide-react';
 import { useAppSettings } from '../hooks/useAppSettings';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
@@ -59,7 +60,7 @@ import { PageHeader, PAGE_HEADER_PRIMARY_BUTTON } from '../../../shared/componen
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { IMAGE_ACCEPT, SUPPORTED_IMAGE_FORMATS_LABEL, toBrowserReadableImage } from '../../../shared/utils/imageFormats';
 import { StudentCredential } from './StudentCredential';
-import { CardStyleSection, NavBarColorSection, ThemeColorSection } from './ThemeStudio';
+import { CardStyleSection, NavBarColorSection, NavBarLayoutSection, ThemeColorSection } from './ThemeStudio';
 import { StudentProfileForm, type ProfileFields } from './StudentProfileForm';
 import type { AppSettings, CardSurfaceStyle, CustomPaletteSettings, MaterialColorTheme } from '../types';
 
@@ -75,7 +76,8 @@ export type SettingsCategory =
   | 'general'
   | 'security'
   | 'permissions'
-  | 'campus';
+  | 'campus'
+  | 'bottomBar';
 
 interface SettingsViewProps {
   onBack: () => void;
@@ -97,6 +99,7 @@ const SUBVIEW_TITLES: Record<SettingsCategory, string> = {
   security: 'Bloqueo de la app',
   permissions: 'Permisos',
   campus: 'Campus virtual',
+  bottomBar: 'Menú inferior',
 };
 
 const CARD_SURFACE_OPTIONS: { id: CardSurfaceStyle; label: string; description: string }[] = [
@@ -223,6 +226,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
    */
   const leaveSubView = () => {
     if (activeSubView === 'changelog') setActiveSubView('about');
+    else if (activeSubView === 'bottomBar') setActiveSubView('appearance');
     else if (initialSubView && activeSubView === initialSubView) onBack();
     else closeSubView();
   };
@@ -541,9 +545,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             {/* Cabecera de la sub-página, fija al hacer scroll */}
             <PageHeader
               title={SUBVIEW_TITLES[activeSubView]}
-              subtitle={activeSubView === 'changelog' ? 'Acerca de la agenda' : 'Ajustes'}
+              subtitle={activeSubView === 'changelog' ? 'Acerca de la agenda' : activeSubView === 'bottomBar' ? 'Apariencia y tema' : 'Ajustes'}
               onBack={backFromSubView}
-              backLabel={activeSubView === 'changelog' ? 'Regresar a Acerca de la agenda' : 'Regresar a Ajustes'}
+              backLabel={
+                activeSubView === 'changelog'
+                  ? 'Regresar a Acerca de la agenda'
+                  : activeSubView === 'bottomBar'
+                    ? 'Regresar a Apariencia y tema'
+                    : 'Regresar a Ajustes'
+              }
               actions={
                 activeSubView === 'profile' ? (
                   <button type="submit" form="student-profile-form" disabled={!profileDirty} className={PAGE_HEADER_PRIMARY_BUTTON}>
@@ -587,21 +597,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   onPerformanceModeChange={handlePerformanceModeChange}
                 />
 
-                {/* 3. Barra de abajo: la paleta o un color propio (decisión 64) */}
-                <NavBarColorSection
-                  value={settings.navBarColor}
-                  onChange={handleNavBarColorChange}
-                  shape={settings.navBarShape ?? 'capsule'}
-                  onShapeChange={(navBarShape) => {
-                    updateSettings({ ...settings, navBarShape });
-                    onShowToast(navBarShape === 'docked' ? 'Menú de abajo: acoplado' : 'Menú de abajo: en cápsula');
-                  }}
-                  actionInBar={settings.navActionInBar ?? false}
-                  onActionInBarChange={(navActionInBar) => {
-                    updateSettings({ ...settings, navActionInBar });
-                    onShowToast(navActionInBar ? 'Botón de crear: dentro del menú' : 'Botón de crear: flotante');
-                  }}
-                />
+                {/* 3. Menú inferior: forma, botón de crear y color en su propio apartado */}
+                <SettingsGroup title="Menú inferior">
+                  <SettingsRow
+                    icon={<PanelBottom className="h-4 w-4" />}
+                    title="Menú inferior"
+                    subtitle={`${settings.navBarShape === 'docked' ? 'Acoplado' : 'En cápsula'} · botón ${settings.navActionInBar ? 'dentro' : 'flotante'} · ${settings.navBarColor ? 'color propio' : 'paleta'}`}
+                    onClick={() => setActiveSubView('bottomBar')}
+                  />
+                </SettingsGroup>
 
                 {/* 4. Fondo: papel tapiz adaptativo, el sello de tu agenda (la galería, plegada) */}
                 <SettingsPaperBlock
@@ -1027,6 +1031,25 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
             {/* ---------------- SUB-VISTA 7: NOVEDADES DE LA VERSIÓN ---------------- */}
             {activeSubView === 'changelog' && <ChangelogList />}
+
+            {/* Menú inferior: su forma, el lugar del botón de crear y su color (cuelga de Apariencia) */}
+            {activeSubView === 'bottomBar' && (
+              <SettingsStack>
+                <NavBarLayoutSection
+                  shape={settings.navBarShape ?? 'capsule'}
+                  onShapeChange={(navBarShape) => {
+                    updateSettings({ ...settings, navBarShape });
+                    onShowToast(navBarShape === 'docked' ? 'Menú de abajo: acoplado' : 'Menú de abajo: en cápsula');
+                  }}
+                  actionInBar={settings.navActionInBar ?? false}
+                  onActionInBarChange={(navActionInBar) => {
+                    updateSettings({ ...settings, navActionInBar });
+                    onShowToast(navActionInBar ? 'Botón de crear: dentro del menú' : 'Botón de crear: flotante');
+                  }}
+                />
+                <NavBarColorSection value={settings.navBarColor} onChange={handleNavBarColorChange} />
+              </SettingsStack>
+            )}
           </div>
         )}
       </div>
