@@ -37,11 +37,11 @@ const Stepper: React.FC<StepperProps> = ({ id, label, icon, unit, value, min, ma
     if (Number.isFinite(n)) onChange(Math.min(max, Math.max(min, n)));
     setDraft(null);
   };
-  const stepButton = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] transition-transform active:scale-95 disabled:opacity-35';
+  const stepButton = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--study-secondary-edge)] bg-[var(--study-secondary)] text-[var(--study-on-secondary)] transition-transform active:scale-95 disabled:opacity-35';
   return (
     <div className="space-y-1">
       <label htmlFor={id} className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-md-on-surface)]">
-        <span className="text-[var(--color-md-primary)]" aria-hidden="true">
+        <span className="text-[var(--study-accent)]" aria-hidden="true">
           {icon}
         </span>
         {label}
@@ -66,7 +66,7 @@ const Stepper: React.FC<StepperProps> = ({ id, label, icon, unit, value, min, ma
                 commit();
               }
             }}
-            className="h-10 w-full rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] pr-10 text-center font-mono text-base font-bold text-[var(--color-md-on-surface)] focus:border-[var(--color-md-primary)] focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            className="h-10 w-full rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] pr-10 text-center font-mono text-base font-bold text-[var(--color-md-on-surface)] focus:border-[var(--study-accent)] focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
           <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-11px font-semibold text-[var(--color-md-on-surface-variant)]">{unit}</span>
         </div>
@@ -123,7 +123,7 @@ export const StudyRhythmPanel: React.FC = () => {
   return (
     <section className="md-card space-y-3 rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-4 shadow-xs sm:p-5" aria-label="Ritmo">
       <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">
-        <SlidersHorizontal className="h-4 w-4 text-[var(--color-md-primary)]" aria-hidden="true" />
+        <SlidersHorizontal className="h-4 w-4 text-[var(--study-accent)]" aria-hidden="true" />
         Ritmo
       </h3>
 
@@ -148,7 +148,7 @@ export const StudyRhythmPanel: React.FC = () => {
         onClick={() => setShowCustom((v) => !v)}
         aria-expanded={showCustom}
         aria-controls="study-custom-times"
-        className="flex min-h-11 w-full items-center gap-2.5 rounded-2xl bg-[var(--color-md-secondary-container)] px-3.5 text-left text-sm font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-95 active:scale-[0.98]"
+        className="flex min-h-11 w-full items-center gap-2.5 rounded-2xl border border-[var(--study-secondary-edge)] bg-[var(--study-secondary)] px-3.5 text-left text-sm font-bold text-[var(--study-on-secondary)] transition-[filter,transform] duration-150 hover:brightness-95 active:scale-[0.98]"
       >
         <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span className="flex-1">Ajustar los tiempos a mano</span>
@@ -193,7 +193,7 @@ export const StudyRhythmPanel: React.FC = () => {
             studyTimer.resetConfig();
             setShowCustom(false);
           }}
-          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-[var(--color-md-outline)] text-sm font-bold text-[var(--color-md-primary)] transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-primary)]/[0.08] active:scale-[0.98] active:bg-[var(--color-md-primary)]/[0.14]"
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-[var(--color-md-outline)] text-sm font-bold text-[var(--study-accent)] transition-[background-color,transform] duration-150 hover:bg-[var(--study-accent)]/[0.08] active:scale-[0.98] active:bg-[var(--study-accent)]/[0.14]"
         >
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
           Restaurar valores por defecto

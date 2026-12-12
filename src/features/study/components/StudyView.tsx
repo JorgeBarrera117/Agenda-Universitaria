@@ -18,10 +18,19 @@ import { formatSessions, formatStudyMinutes, useStudyWeekStats } from '../hooks/
 import { echoSurface, useWallpaperEcho } from '../../../shared/wallpapers/useWallpaperEcho';
 import { WallpaperEchoLayer } from '../../../shared/components/WallpaperEchoLayer';
 
-/** Sin materia, el Estudio toma el color principal del tema que eligió el estudiante. */
-const THEME_COLOR = 'var(--color-md-primary)';
-const THEME_ON_COLOR = 'var(--color-md-on-primary)';
-const BREAK_COLOR = '#2E7D32';
+/**
+ * Paleta del Estudio (--study-* en index.css, la misma que StudyPalette.kt de la nativa): acento malva
+ * para la concentración y verde salvia para el descanso.
+ */
+const STUDY_ACCENT = 'var(--study-accent)';
+const STUDY_ON_ACCENT = 'var(--study-on-accent)';
+const REST_COLOR = 'var(--study-rest)';
+const REST_ON_COLOR = 'var(--study-on-rest)';
+/** Al pasar de concentración a descanso los colores viran despacio (lavanda → salvia), sin saltos. */
+const PHASE_TRANSITION = 'background-color 0.7s ease, color 0.7s ease, stroke 0.7s ease';
+/** Botón secundario del Estudio: crema con borde sutil, para no competir con el temporizador. */
+const STUDY_SECONDARY =
+  'border border-[var(--study-secondary-edge)] bg-[var(--study-secondary)] text-[var(--study-on-secondary)] shadow-2xs transition-[transform,filter] duration-150 hover:brightness-95 active:scale-95';
 /** Un poco más chico que antes: la tarjeta entera (con el aviso) cabe en la pantalla del teléfono. */
 const RING_SIZE = 236;
 const WEEKDAY_SHORT = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
@@ -84,10 +93,6 @@ export const StudyView: React.FC = () => {
     };
   }, [timer.running]);
 
-  const subject = subjects.find((s) => s.id === timer.subjectId);
-  const color = subject?.color ?? THEME_COLOR;
-  // Texto sobre ese color: blanco sobre el de la materia; el «sobre primario» del tema si no hay materia
-  const onColor = subject ? '#FFFFFF' : THEME_ON_COLOR;
   const remaining = remainingNow(timer, timer.running ? now : undefined);
   // Duración de la fase tal como empezó (un cambio de ritmo a mitad no hace saltar el aro)
   const total = timer.phaseTotalMs;
@@ -100,7 +105,8 @@ export const StudyView: React.FC = () => {
   const radius = (RING_SIZE - RING_STROKE) / 2;
   const circumference = 2 * Math.PI * radius;
   const doneInCycle = timer.focusCount % every;
-  const ringColor = isBreak ? BREAK_COLOR : color;
+  const ringColor = isBreak ? REST_COLOR : STUDY_ACCENT;
+  const onRing = isBreak ? REST_ON_COLOR : STUDY_ON_ACCENT;
   // Pausa terminada: esperando que empiece la siguiente sesión del ciclo
   const waitingNext = !isBreak && !timer.running && timer.focusCount > 0 && timer.focusStartedAt === null;
   // Ciclo: «cada N» sesiones con su pausa (la última, larga). Durante la pausa, focusCount ya
@@ -130,15 +136,23 @@ export const StudyView: React.FC = () => {
   };
 
   return (
-    <div className="glass-legible w-full space-y-3.5">
+    // Dentro del Estudio, el «principal» del tema es su malva: así los controles compartidos (ritmo,
+    // interruptores, selector) siguen la paleta sin tocar cada componente
+    <div
+      className="glass-legible w-full space-y-3.5"
+      style={{ '--color-md-primary': 'var(--study-accent)', '--color-md-on-primary': 'var(--study-on-accent)' } as React.CSSProperties}
+    >
       {/* Cabecera común (ADR 020), a lo ancho como en las demás pestañas. Lo estudiado en la semana va en
           la línea de ayuda; antes era una insignia que repetía el total de «Esta semana» */}
       <SectionHeader
-        areaColor={'#C62828'}
+        // La cabecera en lavanda con tinta ciruela (paleta del Estudio)
+        fill="var(--study-header)"
+        ink="var(--study-on-header)"
+        inkMuted="var(--study-on-header-muted)"
         title="Estudio"
         notch={
           // Con Suave, en tableta y PC: lo estudiado esta semana encaja en el hueco (ADR 021)
-          <NotchPiece color="var(--color-md-primary)" icon={<BarChart3 aria-hidden="true" />}>
+          <NotchPiece color={STUDY_ACCENT} icon={<BarChart3 aria-hidden="true" />}>
             {formatStudyMinutes(stats.totalMinutes)} esta semana
           </NotchPiece>
         }
@@ -162,7 +176,8 @@ export const StudyView: React.FC = () => {
               onChange={(value) => studyTimer.setSubject(value || undefined)}
               label="Materia"
               placeholder="Sin materia"
-              className="min-w-0 flex-1"
+              // El selector de materia, botón secundario: crema con borde sutil
+              className="min-w-0 flex-1 [&_[role=combobox]]:border-[var(--study-secondary-edge)]! [&_[role=combobox]]:bg-[var(--study-secondary)]! [&_[role=combobox]]:text-[var(--study-on-secondary)]!"
               options={[
                 { value: '', label: 'Sin materia' },
                 ...activeSubjects.map((s) => ({
@@ -179,18 +194,26 @@ export const StudyView: React.FC = () => {
               onClick={() => setSoundsOpen(true)}
               aria-label={soundOn ? 'Sonidos del Estudio (activados)' : 'Sonidos del Estudio (en silencio)'}
               title="Sonidos del Estudio"
-              className="mb-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] shadow-2xs transition-[transform,filter] duration-150 hover:brightness-95 active:scale-95"
+              className={`mb-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${STUDY_SECONDARY}`}
             >
               {soundOn ? <Volume2 className="h-5 w-5" aria-hidden="true" /> : <VolumeX className="h-5 w-5" aria-hidden="true" />}
             </button>
           </div>
 
           <div className="flex flex-col items-center gap-3">
-            {/* Con eco, el reloj va en su propio panel con el papel tapiz; sin eco, el panel no existe */}
-            <div
-              className={echo ? `relative isolate flex w-full justify-center overflow-hidden rounded-[28px] py-2.5 sm:py-4 ${dial.className}` : 'contents'}
-              style={dial.style}
-            >
+            {/* El contenedor del temporizador: carbón con subtono violeta (verdoso en el descanso). Con
+                Suave, el papel tapiz se asoma apenas por debajo (el papel tapiz es el sello de la app) */}
+            <div className="relative isolate flex w-full justify-center overflow-hidden rounded-[28px] py-2.5 text-[var(--study-on-timer)] sm:py-4">
+              {dial.style && <span aria-hidden="true" className="absolute inset-0 -z-30" style={dial.style} />}
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 -z-20 motion-reduce:transition-none"
+                style={{
+                  backgroundColor: isBreak ? 'var(--study-timer-rest)' : 'var(--study-timer)',
+                  opacity: echo?.kind === 'photo' ? 0.86 : 1,
+                  transition: PHASE_TRANSITION,
+                }}
+              />
             <WallpaperEchoLayer echo={echo} />
             <div className="relative" style={{ width: RING_SIZE, height: RING_SIZE }}>
               <svg width={RING_SIZE} height={RING_SIZE} className="-rotate-90" aria-hidden="true">
@@ -200,8 +223,7 @@ export const StudyView: React.FC = () => {
                   r={radius}
                   fill="none"
                   strokeWidth={RING_STROKE}
-                  className={echo ? 'stroke-current' : 'stroke-[var(--color-md-surface-container-high)]'}
-                  strokeOpacity={echo ? 0.25 : 1}
+                  stroke="var(--study-track)"
                 />
                 <circle
                   cx={RING_SIZE / 2}
@@ -210,24 +232,26 @@ export const StudyView: React.FC = () => {
                   fill="none"
                   strokeWidth={RING_STROKE}
                   strokeLinecap="round"
-                  // Sin materia, sobre el eco con patrón el color principal no se vería: va en el del texto
-                  stroke={echo && !subject && !isBreak ? 'currentColor' : ringColor}
+                  stroke={ringColor}
                   strokeDasharray={circumference}
                   strokeDashoffset={circumference * (1 - Math.min(1, Math.max(0, progress)))}
-                  style={{ transition: 'stroke-dashoffset 0.5s linear' }}
+                  style={{ transition: `stroke-dashoffset 0.5s linear, ${PHASE_TRANSITION}` }}
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
-                    isBreak ? 'bg-[#C8E6C9] text-[#1B5E20]' : 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold motion-reduce:transition-none ${
+                    isBreak
+                      ? 'bg-[var(--study-rest-container)] text-[var(--study-on-rest-container)]'
+                      : 'bg-[var(--study-header)] text-[var(--study-on-header)]'
                   }`}
+                  style={{ transition: PHASE_TRANSITION }}
                 >
                   {isBreak ? <Coffee className="h-3.5 w-3.5" aria-hidden="true" /> : <Timer className="h-3.5 w-3.5" aria-hidden="true" />}
                   {isBreak ? (isLongBreak ? 'Descanso largo' : 'Descanso') : 'Concentración'}
                 </span>
                 <span
-                  className={`font-mono text-6xl font-black tabular-nums ${echo ? '' : 'text-[var(--color-md-on-surface)]'}`}
+                  className="font-mono text-6xl font-black tabular-nums"
                   role="timer"
                   aria-live="off"
                 >
@@ -244,7 +268,7 @@ export const StudyView: React.FC = () => {
                 onClick={reset}
                 aria-label="Reiniciar"
                 title="Reiniciar"
-                className="flex h-14 w-14 items-center justify-center rounded-full border border-[var(--color-md-outline)]/60 soft:border-transparent bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] shadow-2xs transition-[transform,filter] duration-150 hover:brightness-95 active:scale-95"
+                className={`flex h-14 w-14 items-center justify-center rounded-full ${STUDY_SECONDARY}`}
               >
                 <RotateCcw className="h-6 w-6" aria-hidden="true" />
               </button>
@@ -252,8 +276,8 @@ export const StudyView: React.FC = () => {
                 type="button"
                 onClick={() => (timer.running ? studyTimer.pause() : studyTimer.start())}
                 aria-label={timer.running ? 'Pausar' : sessionStarted ? 'Continuar' : 'Iniciar'}
-                className="flex h-20 w-20 items-center justify-center rounded-[28px] shadow-[0_6px_16px_rgba(0,0,0,0.25)] transition-transform active:scale-95"
-                style={{ backgroundColor: ringColor, color: isBreak ? '#FFFFFF' : onColor }}
+                className="flex h-20 w-20 items-center justify-center rounded-[28px] shadow-[0_6px_16px_rgba(0,0,0,0.25)] active:scale-95 motion-reduce:transition-none"
+                style={{ backgroundColor: ringColor, color: onRing, transition: `transform 0.15s ease, ${PHASE_TRANSITION}` }}
               >
                 {timer.running ? <Pause className="h-9 w-9" aria-hidden="true" /> : <Play className="ml-1 h-9 w-9" aria-hidden="true" />}
               </button>
@@ -262,14 +286,14 @@ export const StudyView: React.FC = () => {
                 onClick={skip}
                 aria-label={isBreak ? 'Saltar el descanso' : 'Terminar esta sesión'}
                 title={isBreak ? 'Saltar el descanso' : 'Terminar esta sesión'}
-                className="flex h-14 w-14 items-center justify-center rounded-full border border-[var(--color-md-outline)]/60 soft:border-transparent bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] shadow-2xs transition-[transform,filter] duration-150 hover:brightness-95 active:scale-95"
+                className={`flex h-14 w-14 items-center justify-center rounded-full ${STUDY_SECONDARY}`}
               >
                 <SkipForward className="h-6 w-6" aria-hidden="true" />
               </button>
             </div>
             {/* Pausa: mensaje grande con lo que queda para volver */}
             {isBreak && (
-              <div className="flex w-full items-start gap-3 rounded-2xl soft:rounded-[20px] bg-[#C8E6C9] px-3.5 py-2.5 text-[#1B5E20] dark:bg-[#1B5E20]/60 dark:text-[#C8E6C9]" role="status">
+              <div className="flex w-full items-start gap-3 rounded-2xl soft:rounded-[20px] bg-[var(--study-rest-container)] px-3.5 py-2.5 text-[var(--study-on-rest-container)]" role="status">
                 <Coffee className="mt-0.5 h-6 w-6 shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
                   <p className="text-base font-black">{isLongBreak ? '¡Descanso largo, te lo ganaste!' : '¡Hora de una pausa!'}</p>
@@ -287,7 +311,7 @@ export const StudyView: React.FC = () => {
               </div>
             )}
             {waitingNext && (
-              <div className="flex w-full items-start gap-3 rounded-2xl soft:rounded-[20px] bg-[var(--color-md-primary-container)] px-3.5 py-2.5 text-[var(--color-md-on-primary-container)]" role="status">
+              <div className="flex w-full items-start gap-3 rounded-2xl soft:rounded-[20px] bg-[var(--study-header)] px-3.5 py-2.5 text-[var(--study-on-header)]" role="status">
                 <Timer className="mt-0.5 h-6 w-6 shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
                   <p className="text-base font-black">¡Pausa terminada!</p>
@@ -307,10 +331,9 @@ export const StudyView: React.FC = () => {
                     <li
                       className={`flex h-9 flex-[5] items-center justify-center rounded-lg text-11px font-bold soft:rounded-full ${
                         step.sessionCurrent || step.sessionDone
-                          ? ''
-                          : 'bg-[var(--color-md-surface-container-high)] text-[var(--color-md-on-surface-variant)]'
-                      } ${step.sessionCurrent ? 'ring-2 ring-[var(--color-md-on-surface)]/40' : ''}`}
-                      style={step.sessionCurrent || step.sessionDone ? { backgroundColor: color, color: onColor, opacity: step.sessionCurrent ? 1 : 0.55 } : undefined}
+                          ? 'bg-[var(--study-accent)] text-[var(--study-on-accent)]'
+                          : 'border border-[var(--study-secondary-edge)] bg-[var(--study-secondary)] text-[var(--study-on-secondary)]'
+                      } ${step.sessionCurrent ? 'ring-2 ring-[var(--study-on-header)]/45' : step.sessionDone ? 'opacity-55' : ''}`}
                       aria-label={`Sesión ${step.i + 1}: ${config.focusMin} min${step.sessionCurrent ? ', ahora' : step.sessionDone ? ', hecha' : ''}`}
                     >
                       {config.focusMin}′
@@ -318,10 +341,10 @@ export const StudyView: React.FC = () => {
                     <li
                       className={`flex h-9 items-center justify-center rounded-lg soft:rounded-full ${step.isLast ? 'flex-[3]' : 'flex-[2]'} ${
                         step.breakCurrent
-                          ? 'bg-[#2E7D32] text-white ring-2 ring-[var(--color-md-on-surface)]/40'
+                          ? 'bg-[var(--study-rest)] text-[var(--study-on-rest)] ring-2 ring-[var(--study-on-rest-container)]/45'
                           : step.breakDone
-                            ? 'bg-[#2E7D32]/55 text-white'
-                            : 'bg-[#C8E6C9]/70 text-[#1B5E20] dark:bg-[#1B5E20]/40 dark:text-[#C8E6C9]'
+                            ? 'bg-[var(--study-rest)] text-[var(--study-on-rest)] opacity-55'
+                            : 'bg-[var(--study-rest-container)] text-[var(--study-on-rest-container)]'
                       }`}
                       aria-label={`${step.isLast ? 'Pausa larga' : 'Pausa'}: ${step.isLast ? config.longBreakMin : config.shortBreakMin} min${
                         step.breakCurrent ? ', ahora' : step.breakDone ? ', hecha' : ''
@@ -367,7 +390,7 @@ export const StudyView: React.FC = () => {
                       className={`relative flex h-16 w-full max-w-7 overflow-hidden rounded-full bg-[var(--color-md-surface-container-high)] ${i > todayIndex ? 'opacity-45' : ''}`}
                     >
                       <span
-                        className="absolute inset-x-0 bottom-0 bg-[var(--color-md-primary)]"
+                        className="absolute inset-x-0 bottom-0 bg-[var(--study-accent)]"
                         style={{ height: minutes > 0 ? `${Math.max(18, (minutes / maxDay) * 100)}%` : 0 }}
                       />
                     </span>
@@ -375,7 +398,7 @@ export const StudyView: React.FC = () => {
                       aria-hidden="true"
                       className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-11px font-bold ${
                         i === todayIndex
-                          ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
+                          ? 'bg-[var(--study-accent)] text-[var(--study-on-accent)]'
                           : 'text-[var(--color-md-on-surface-variant)]'
                       }`}
                     >
@@ -403,7 +426,7 @@ export const StudyView: React.FC = () => {
                       <div className="h-1.5 overflow-hidden rounded-full bg-[var(--color-md-surface-container-high)]" aria-hidden="true">
                         <div
                           className="h-full rounded-full"
-                          style={{ width: `${Math.max(4, (row.minutes / maxMinutes) * 100)}%`, backgroundColor: rowSubject?.color ?? THEME_COLOR }}
+                          style={{ width: `${Math.max(4, (row.minutes / maxMinutes) * 100)}%`, backgroundColor: rowSubject?.color ?? STUDY_ACCENT }}
                         />
                       </div>
                     </li>
@@ -416,7 +439,7 @@ export const StudyView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setWeekOpen(true)}
-                className="mt-1 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-95 active:scale-[0.98]"
+                className={`mt-1 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full text-xs font-bold ${STUDY_SECONDARY}`}
               >
                 <BarChart3 className="h-4 w-4" aria-hidden="true" />
                 Ver la semana día por día
@@ -442,12 +465,12 @@ export const StudyView: React.FC = () => {
                   className="w-full rounded-t-lg"
                   style={{
                     height: `${Math.max(minutes > 0 ? 6 : 2, (minutes / maxDay) * 100)}%`,
-                    backgroundColor: minutes > 0 ? THEME_COLOR : 'var(--color-md-outline-variant)',
+                    backgroundColor: minutes > 0 ? STUDY_ACCENT : 'var(--color-md-outline-variant)',
                     opacity: i > todayIndex ? 0.35 : 1,
                   }}
                   aria-label={`${WEEKDAY_LONG[i]}: ${formatStudyMinutes(minutes)}`}
                 />
-                <span className={`text-xs font-bold ${i === todayIndex ? 'text-[var(--color-md-primary)]' : 'text-[var(--color-md-on-surface-variant)]'}`}>
+                <span className={`text-xs font-bold ${i === todayIndex ? 'text-[var(--study-accent)]' : 'text-[var(--color-md-on-surface-variant)]'}`}>
                   {WEEKDAY_SHORT[i]}
                 </span>
               </li>

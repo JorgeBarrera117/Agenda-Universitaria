@@ -95,7 +95,7 @@ const PieceLabel: React.FC<{ label: string; iconOnlyOnPhone: boolean }> = ({ lab
 export const NotchPiece: React.FC<{ color: string; icon?: React.ReactNode; children: React.ReactNode }> = ({ color, icon, children }) => (
   <span
     style={{ borderRadius: NOTCH_RADIUS - NOTCH_GAP, backgroundColor: NOTCH_FILL }}
-    className="flex h-11 items-center gap-2 whitespace-nowrap px-3 text-sm sm:px-4 font-bold text-[var(--color-md-on-surface)] [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0 [&>svg]:text-[var(--color-md-on-surface-variant)]"
+    className="flex h-11 items-center gap-2 whitespace-nowrap px-3 text-sm sm:px-4 font-bold text-[var(--section-ink,var(--color-md-on-surface))] [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0 [&>svg]:text-[var(--section-ink,var(--color-md-on-surface-variant))]"
   >
     <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
     {icon}

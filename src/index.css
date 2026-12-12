@@ -202,6 +202,48 @@ body {
  * tarjetas, con un hueco donde encajan las dos secciones. Su sombra es un filtro (drop-shadow) para
  * que siga la silueta, hueco y esquina curva incluidos; box-shadow solo dibujaría rectángulos.
  */
+/*
+ * Paleta del Estudio (la misma que StudyPalette.kt de la nativa): morados desaturados (lavanda, malva,
+ * ciruela) que transmiten calma y foco sobre la base crema. El azul y el verde ya son de otros
+ * apartados; el verde salvia queda solo para el descanso.
+ */
+:root {
+  --study-header: #e6dff0;
+  --study-on-header: #4a3b5c;
+  --study-on-header-muted: #65577a;
+  --study-timer: #232029;
+  --study-timer-rest: #1f2622;
+  --study-on-timer: #ffffff;
+  --study-track: rgb(255 255 255 / 0.14);
+  --study-accent: #7b6896;
+  --study-on-accent: #ffffff;
+  --study-secondary: #efece6;
+  --study-secondary-edge: #ddd8cf;
+  --study-on-secondary: #4a3b5c;
+  --study-rest: #7fa283;
+  --study-on-rest: #ffffff;
+  --study-rest-container: #dce7d8;
+  --study-on-rest-container: #3f5c44;
+}
+
+.dark:root {
+  --study-header: #3a3247;
+  --study-on-header: #ece5f5;
+  --study-on-header-muted: #c9bed8;
+  --study-timer: #1b1820;
+  --study-timer-rest: #171e1a;
+  --study-track: rgb(255 255 255 / 0.12);
+  --study-accent: #a897c4;
+  --study-on-accent: #221a2d;
+  --study-secondary: #2b2930;
+  --study-secondary-edge: #433e4a;
+  --study-on-secondary: #ece5f5;
+  --study-rest: #93b597;
+  --study-on-rest: #14201a;
+  --study-rest-container: #2c3a2e;
+  --study-on-rest-container: #cfe3cf;
+}
+
 :root {
   --folder-fill: var(--color-md-card-bg);
   /* Cuánto color mate de su apartado lleva la cabecera (sectionMatteFill) */

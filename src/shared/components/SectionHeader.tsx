@@ -38,6 +38,10 @@ export interface SectionHeaderProps {
   notch?: React.ReactNode;
   /** Color del apartado (`AREA_COLOR`): con Suave, la cabecera lo toma en su versión mate. */
   areaColor?: string;
+  /** Papel y tinta propios de la cabecera (la paleta del Estudio); van por encima del color mate. */
+  fill?: string;
+  ink?: string;
+  inkMuted?: string;
 }
 
 /**
@@ -106,7 +110,7 @@ const SectionActions: React.FC<
  * sueltas, separadas por un margen; abajo sigue a todo el ancho con la ayuda y las acciones. Donde
  * la parte alta se une al cuerpo, una esquina curva hacia dentro.
  */
-export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subtitle, notch: notchPiece, areaColor, ...actions }) => {
+export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subtitle, notch: notchPiece, areaColor, fill: ownFill, ink, inkMuted, ...actions }) => {
   const tabs = useSectionTabs();
   const { settings } = useAppSettings();
   const isSoft = settings.cardSurfaceStyle === 'soft';
@@ -123,7 +127,13 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
     return (
       <header
         className={`grid ${notch ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-1'} ${NOTCHED_SHADOW}`}
-        style={areaColor ? ({ '--section-fill': sectionMatteFill(areaColor) } as React.CSSProperties) : undefined}
+        style={
+          {
+            ...(ownFill ? { '--section-fill': ownFill } : areaColor ? { '--section-fill': sectionMatteFill(areaColor) } : {}),
+            ...(ink ? { '--section-ink': ink } : {}),
+            ...(inkMuted ? { '--section-ink-muted': inkMuted } : {}),
+          } as React.CSSProperties
+        }
       >
         {notch && (
           // El hueco: lo que encaja, a un margen de la parte alta y del cuerpo
@@ -149,7 +159,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
               }}
             />
           )}
-          <h2 className="text-xl font-black tracking-tight text-[var(--color-md-on-surface)] sm:text-2xl">{title}</h2>
+          <h2 className="text-xl font-black tracking-tight text-[var(--section-ink,var(--color-md-on-surface))] sm:text-2xl">{title}</h2>
           {/* En el teléfono el dato del título baja a la fila de las acciones (ver abajo) */}
           {badge && <span className="hidden sm:contents">{badge}</span>}
           {/* En PC, el saludo de temporada ocupa el hueco libre a la derecha del título */}
@@ -165,7 +175,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
             borderBottomRightRadius: NOTCH_RADIUS,
           }}
         >
-          <p className="min-w-0 text-13px text-[var(--color-md-on-surface-variant)]">{subtitle}</p>
+          <p className="min-w-0 text-13px text-[var(--section-ink-muted,var(--color-md-on-surface-variant))]">{subtitle}</p>
           {(hasActions || badge) && (
             // Teléfono: las acciones a la izquierda y el dato del título (el semestre, los pendientes) a la
             // derecha, en el hueco libre. Desde tableta la fila desaparece (contents) y el dato va junto al título
@@ -183,7 +193,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
     <header className={`flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between ${HEADER_SCRIM_CLASS}`}>
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-xl font-black tracking-tight text-[var(--color-md-on-surface)] sm:text-2xl">{title}</h2>
+          <h2 className="text-xl font-black tracking-tight text-[var(--section-ink,var(--color-md-on-surface))] sm:text-2xl">{title}</h2>
           {badge}
           <SeasonalGreetingChip className="ml-1 hidden max-w-[22rem] lg:flex" />
         </div>
