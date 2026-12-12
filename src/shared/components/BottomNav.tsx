@@ -2,6 +2,8 @@ import React from 'react';
 import { CalendarCheck, Clock, BookOpen, Library, Brain } from 'lucide-react';
 import type { TabType } from './Navbar';
 import { NAV_TAB_OF, navTabAccessibleName, type NavTabId } from '../navigation/sections';
+import type { NavBarShape } from '../../features/settings/types';
+import { registerNavActionSlot } from './navActionSlot';
 
 interface BottomNavProps {
   activeTab: TabType;
@@ -13,11 +15,15 @@ interface BottomNavProps {
   studyActive?: boolean;
   /** Al empezar a tocar la barra: pide el código de las pestañas antes de soltar el dedo (decisión 58). */
   onNavIntent?: () => void;
+  /** Cápsula flotante o acoplada abajo (Ajustes → Apariencia). */
+  shape?: NavBarShape;
+  /** El botón de crear del apartado va dentro de la barra, a la derecha, en vez de flotar. */
+  actionInBar?: boolean;
 }
 
 /**
- * Acabado Suave (ADR 021): la barra se despega del borde y flota en cápsula sobre el papel tapiz,
- * opaca y con sombra difusa. Conserva el nombre de cada pestaña (reconocer en vez de recordar, ADR 020).
+ * Colores del acabado Suave (ADR 021). La forma ya no depende del acabado: la elige el usuario
+ * (NAV_SHAPE_CLASS), cápsula opaca y con sombra difusa o acoplada abajo. Conserva el nombre de cada pestaña (reconocer en vez de recordar, ADR 020).
  *
  * Es del mismo papel que las tarjetas, así que un contorno fino en tinta y una sombra que también sube
  * la separan del contenido que pasa por debajo (decisión 47).
@@ -29,13 +35,20 @@ interface BottomNavProps {
  * cada clase cae en su color de la paleta.
  */
 const SOFT_NAV_CLASS =
-  'soft:border-t-0 soft:bg-[var(--soft-nav-fill)] soft:ring-1 soft:ring-[var(--soft-nav-ring)] soft:shadow-[shadow:var(--soft-nav-shadow)]!';
+  'soft:bg-[var(--soft-nav-fill)] soft:ring-[var(--soft-nav-ring)] soft:shadow-[shadow:var(--soft-nav-shadow)]!';
 
 /**
- * Borrador: el mismo trato que la barra superior, en espejo. Pegada al borde de abajo, a todo el
- * ancho y con solo las esquinas de arriba redondeadas (antes flotaba como cápsula con aire alrededor).
+ * Forma de la barra (Ajustes → Apariencia → Barra de abajo):
+ * - cápsula: flota con aire alrededor, sobre el velo en degradado;
+ * - acoplada: pegada al borde de abajo, a todo el ancho y con solo las esquinas de arriba redondeadas,
+ *   en espejo de la barra superior.
  */
-const DOCKED_NAV_CLASS = 'rounded-t-[24px]';
+const NAV_SHAPE_CLASS: Record<NavBarShape, string> = {
+  capsule:
+    'inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] rounded-[28px] pb-0 ring-1 ring-[var(--color-md-outline-variant)] shadow-lg',
+  docked:
+    'inset-x-0 bottom-0 rounded-t-[24px] border-t border-[var(--color-md-outline-variant)] pb-[max(0.375rem,env(safe-area-inset-bottom))] shadow-xs soft:border-t-0 soft:ring-1',
+};
 
 /** Cuánto crece la pestaña elegida respecto de las demás (como la nativa, hasta 2,55 veces). */
 const ACTIVE_TAB_GROW = 2.55;
@@ -45,7 +58,7 @@ const ACTIVE_TAB_GROW = 2.55;
  * de llegar a ella, en vez de pasar pegado y confundirse. Va debajo de la barra y de los botones flotantes.
  */
 const SOFT_NAV_SCRIM_CLASS =
-  'pointer-events-none fixed inset-x-0 bottom-0 z-30 hidden h-[calc(7rem+env(safe-area-inset-bottom))] bg-linear-to-t from-[var(--color-md-surface)] from-35% to-transparent';
+  'pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(7rem+env(safe-area-inset-bottom))] bg-linear-to-t from-[var(--color-md-surface)] from-35% to-transparent md:hidden';
 
 export const BottomNav: React.FC<BottomNavProps> = ({
   activeTab,
@@ -53,6 +66,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   agendaDueCount = 0,
   studyActive = false,
   onNavIntent,
+  shape = 'capsule',
+  actionInBar = false,
 }) => {
   // Cinco pestañas (el máximo que pide Material 3): botones anchos y fáciles de tocar
   const navItems: { id: NavTabId; label: string; icon: typeof BookOpen }[] = [
@@ -69,14 +84,14 @@ export const BottomNav: React.FC<BottomNavProps> = ({
 
   return (
     <>
-      <div aria-hidden="true" className={SOFT_NAV_SCRIM_CLASS} />
+      {shape === 'capsule' && <div aria-hidden="true" className={SOFT_NAV_SCRIM_CLASS} />}
       <nav
         onPointerDown={onNavIntent}
         aria-label="Navegación principal móvil M3"
-        className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--nav-fill,var(--color-md-surface-container))] border-t border-[var(--color-md-outline-variant)] px-2 pt-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] shadow-xs transition-colors duration-200 ${DOCKED_NAV_CLASS} ${SOFT_NAV_CLASS}`}
+        className={`md:hidden fixed z-40 bg-[var(--nav-fill,var(--color-md-surface-container))] px-2 pt-1 transition-colors duration-200 ${NAV_SHAPE_CLASS[shape]} ${SOFT_NAV_CLASS}`}
       >
         {/* Como la versión nativa: las pestañas en una fila, la elegida crece en una píldora con su
-            nombre (las demás, solo el ícono). El botón de crear sigue flotando (DraggableFAB) */}
+            nombre (las demás, solo el ícono). Si se elige, el botón de crear va a la derecha */}
         <div className="mx-auto flex max-w-[520px] items-center gap-1.5 p-1.5">
           <div className="flex min-w-0 flex-1 items-center" role="tablist">
             {navItems.map((item) => {
@@ -138,6 +153,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               );
             })}
           </div>
+          {/* Hueco del botón de crear del apartado (DraggableFAB se dibuja aquí); vacío, un círculo tenue */}
+          {actionInBar && (
+            <div
+              ref={registerNavActionSlot}
+              className="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full empty:bg-[var(--color-md-on-surface)]/10"
+            />
+          )}
         </div>
       </nav>
     </>

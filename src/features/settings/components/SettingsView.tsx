@@ -588,7 +588,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 />
 
                 {/* 3. Barra de abajo: la paleta o un color propio (decisión 64) */}
-                <NavBarColorSection value={settings.navBarColor} onChange={handleNavBarColorChange} />
+                <NavBarColorSection
+                  value={settings.navBarColor}
+                  onChange={handleNavBarColorChange}
+                  shape={settings.navBarShape ?? 'capsule'}
+                  onShapeChange={(navBarShape) => {
+                    updateSettings({ ...settings, navBarShape });
+                    onShowToast(navBarShape === 'docked' ? 'Menú de abajo: acoplado' : 'Menú de abajo: en cápsula');
+                  }}
+                  actionInBar={settings.navActionInBar ?? false}
+                  onActionInBarChange={(navActionInBar) => {
+                    updateSettings({ ...settings, navActionInBar });
+                    onShowToast(navActionInBar ? 'Botón de crear: dentro del menú' : 'Botón de crear: flotante');
+                  }}
+                />
 
                 {/* 4. Fondo: papel tapiz adaptativo, el sello de tu agenda (la galería, plegada) */}
                 <SettingsPaperBlock

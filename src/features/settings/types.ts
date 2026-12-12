@@ -210,7 +210,16 @@ export interface AppSettings {
    * toma los colores de la paleta (ADR 021, decisión 64).
    */
   navBarColor?: string;
+  /**
+   * Forma de la barra de abajo: 'capsule' (o sin valor) flota con aire alrededor; 'docked' va pegada
+   * al borde de abajo, a todo el ancho, con solo las esquinas de arriba redondeadas.
+   */
+  navBarShape?: NavBarShape;
+  /** El botón de crear de cada apartado va dentro de la barra de abajo en vez de flotar (teléfono). */
+  navActionInBar?: boolean;
 }
+
+export type NavBarShape = 'capsule' | 'docked';
 
 export type TimeFormat = '24h' | '12h';
 

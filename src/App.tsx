@@ -1008,6 +1008,8 @@ export function App() {
           onNavTabChange={handleNavTabChange}
           agendaDueCount={agendaDueCount}
           studyActive={studyActive}
+          shape={settings.navBarShape ?? 'capsule'}
+          actionInBar={settings.navActionInBar ?? false}
         />
       )}
     </div>

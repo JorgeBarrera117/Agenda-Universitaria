@@ -75,6 +75,8 @@ const RULES: Partial<Record<keyof AppSettings, Rule>> = {
   textScale: { kind: 'enum', values: Object.keys(TEXT_SCALE_FACTORS) },
   seasonalDecorations: BOOL,
   navBarColor: { kind: 'hex' },
+  navBarShape: { kind: 'enum', values: ['capsule', 'docked'] },
+  navActionInBar: BOOL,
 };
 
 const BACKED_UP_KEYS = [...(Object.keys(RULES) as (keyof AppSettings)[]), 'customPalette'] as const;
