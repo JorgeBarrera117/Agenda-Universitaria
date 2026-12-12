@@ -13,6 +13,16 @@ import type { ThemeTokenSet } from './theme';
 const TEXT_MIN = 4.5;
 /** Bordes de campos y controles (WCAG 1.4.11). */
 const UI_MIN = 3;
+/**
+ * Jerarquía de capas: lo mínimo que deben separarse del color de las tarjetas el fondo de la app, los
+ * contenedores tonales (píldoras, chips, tarjeta destacada) y los campos. Sin esto, en muchas paletas
+ * claras las tarjetas eran casi del color del fondo y no se distinguía dónde empezaba cada contenido.
+ */
+const LAYER_MIN = 1.1;
+const CONTAINER_MIN = 1.15;
+/** Paso de cada ajuste de capa: más fino que el del texto, para mover el color lo justo. */
+const LAYER_STEP = 0.015;
+
 /** Paso de cada ajuste (mezcla hacia blanco o negro) y número máximo de pasos. */
 const STEP = 0.04;
 const MAX_STEPS = 60;
@@ -53,6 +63,34 @@ function pushUntil(color: string, backgrounds: string[], min: number, target: 'w
   return next;
 }
 
+/** Aleja `color` de `from` (mezclando hacia `target`) hasta separarse lo pedido. */
+function separate(color: string, from: string, min: number, target: 'white' | 'black'): string {
+  let next = color;
+  for (let step = 0; step < MAX_STEPS * 2 && contrast(next, from) < min; step++) {
+    next = mixToward(next, target, LAYER_STEP);
+  }
+  return next;
+}
+
+/** Hacia dónde alejarse de `from`: al lado contrario de donde está, salvo que ya toque el extremo. */
+const awayFrom = (color: string, from: string): 'white' | 'black' => (luminance(color) <= luminance(from) ? 'black' : 'white');
+
+/**
+ * Capas que se distinguen: el fondo se aparta de las tarjetas (si ya no puede, por ser negro o blanco
+ * puro, son las tarjetas las que se apartan) y los contenedores tonales se apartan de las tarjetas.
+ * Se mueve solo la luminosidad del mismo color, así cada paleta conserva su tono.
+ */
+function separateLayers(t: ThemeTokenSet): void {
+  const surface = separate(t.surface, t.cardBg, LAYER_MIN, awayFrom(t.surface, t.cardBg));
+  if (contrast(surface, t.cardBg) >= LAYER_MIN) t.surface = surface;
+  else t.cardBg = separate(t.cardBg, t.surface, LAYER_MIN, awayFrom(t.cardBg, t.surface));
+
+  if (HEX.test(t.primaryContainer)) t.primaryContainer = separate(t.primaryContainer, t.cardBg, CONTAINER_MIN, awayFrom(t.primaryContainer, t.cardBg));
+  if (HEX.test(t.secondaryContainer)) t.secondaryContainer = separate(t.secondaryContainer, t.cardBg, LAYER_MIN, awayFrom(t.secondaryContainer, t.cardBg));
+  if (HEX.test(t.surfaceContainerHigh))
+    t.surfaceContainerHigh = separate(t.surfaceContainerHigh, t.cardBg, LAYER_MIN, awayFrom(t.surfaceContainerHigh, t.cardBg));
+}
+
 /** Texto sobre un relleno: se aleja del relleno (hacia blanco si es más claro que él, si no hacia negro). */
 const readableOn = (fill: string, text: string): string =>
   pushUntil(text, [fill], TEXT_MIN, luminance(text) >= luminance(fill) ? 'white' : 'black');
@@ -61,6 +99,9 @@ export function ensureReadableTokens(source: ThemeTokenSet, isDark: boolean): Th
   const t: ThemeTokenSet = { ...source };
   const colors = [t.primary, t.cardBg, t.surface, t.onSurface, t.onSurfaceVariant];
   if (!colors.every((c) => HEX.test(c))) return source;
+
+  // 0. Jerarquía: fondo, tarjetas y contenedores que se distinguen (antes del texto, que se mide sobre ellos)
+  separateLayers(t);
 
   // 1. Lo que se usa como texto sobre tarjetas y fondo
   const towardText = isDark ? 'white' : 'black';
