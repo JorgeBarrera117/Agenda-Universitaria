@@ -167,6 +167,8 @@ export interface AppSettings {
   wallpaperScale: number;
   wallpaperBlur: number;
   wallpaperTintWithTheme: boolean;
+  /** Color del fondo liso ('#RRGGBB'), cuando wallpaperStyle es 'none'. Sin valor, el del tema. */
+  wallpaperSolidColor?: string;
   // Notificaciones y Recordatorios de Cátedras
   notificationsEnabled: boolean;
   notifyAtClassStart: boolean;

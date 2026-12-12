@@ -118,7 +118,18 @@ export const AppWallpaper: React.FC<AppWallpaperProps> = ({ secondary = false })
   }, [patternData, style, scale, opacity]);
   useFrostedPatternVars(secondary ? null : frost);
 
-  if (style === 'none') return null;
+  // Fondo liso: el color que eligió el estudiante, entero; sin color propio, el del tema (sin capa)
+  if (style === 'none') {
+    const solid = settings.wallpaperSolidColor;
+    if (!solid || !/^#[0-9a-f]{6}$/i.test(solid)) return null;
+    return (
+      <div
+        aria-hidden="true"
+        className={`fixed inset-0 pointer-events-none ${secondary ? '-z-10' : 'z-0'} transition-colors duration-300`}
+        style={{ ...WALLPAPER_LAYER_STYLE, backgroundColor: solid }}
+      />
+    );
+  }
 
   // Renderizado de Foto Personalizada
   if (style === 'custom') {

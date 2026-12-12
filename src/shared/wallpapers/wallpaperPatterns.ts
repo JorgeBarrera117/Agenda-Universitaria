@@ -23,7 +23,7 @@ export const WALLPAPER_CATEGORIES: { id: WallpaperCategory | 'personal'; label: 
   { id: 'geometric', label: 'Geométricos' },
   { id: 'nature', label: 'Naturaleza' },
   { id: 'tech', label: 'Tecnología' },
-  { id: 'personal', label: 'Mi foto y liso' },
+  { id: 'personal', label: 'Foto o color' },
 ];
 
 export interface WallpaperPattern {

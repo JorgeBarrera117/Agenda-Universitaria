@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { Check, ChevronDown, ImageIcon } from 'lucide-react';
+import { Check, ChevronDown, ImageIcon, Loader2, Palette, Pipette, Trash2 } from 'lucide-react';
+import { M3ColorPickerModal } from '../../../shared/components/form';
+import { navBarInkFor } from '../../../shared/utils/theme';
 import type { WallpaperStyle } from '../types';
 import {
   WALLPAPER_CATEGORIES,
@@ -20,7 +22,30 @@ interface WallpaperPickerProps {
   customPreview: string | null;
   /** Abre el selector de archivos para subir una foto. */
   onRequestUpload: () => void;
+  /** Borra la foto propia. */
+  onRemovePhoto: () => void;
+  /** Crea la paleta de la app con los colores de la foto. */
+  onUsePhotoColors: () => void;
+  photoColorsBusy: boolean;
+  /** Color del fondo liso ('#RRGGBB'); sin valor, el del tema. */
+  solidColor?: string;
+  /** Pone el fondo liso con ese color (undefined: el del tema). */
+  onSolidColorChange: (color: string | undefined) => void;
 }
+
+/** Colores sugeridos para el fondo liso: claros para el modo claro y oscuros para el oscuro. */
+const SOLID_PRESETS: { color: string; name: string }[] = [
+  { color: '#F3ECE2', name: 'Arena' },
+  { color: '#E6DFF0', name: 'Lavanda' },
+  { color: '#DCE7D8', name: 'Salvia' },
+  { color: '#DCE8F2', name: 'Cielo' },
+  { color: '#F5DFDC', name: 'Rosa' },
+  { color: '#FFF3CC', name: 'Vainilla' },
+  { color: '#26232B', name: 'Carbón' },
+  { color: '#1E2A3A', name: 'Noche' },
+];
+
+const validSolid = (color: string | undefined) => (color && /^#[0-9a-f]{6}$/i.test(color) ? color.toUpperCase() : undefined);
 
 function categoryOf(style: WallpaperStyle): CategoryId {
   return isPatternWallpaper(style) ? WALLPAPER_PATTERNS[style].category : 'personal';
@@ -36,9 +61,21 @@ const PATTERN_IDS = Object.keys(WALLPAPER_PATTERNS) as PatternWallpaperId[];
  * - Cada miniatura muestra el patrón real con el color del tema.
  * - El nombre del fondo elegido se ve siempre, aunque esté en otra categoría.
  */
-export const WallpaperPicker: React.FC<WallpaperPickerProps> = ({ value, onChange, customPreview, onRequestUpload }) => {
+export const WallpaperPicker: React.FC<WallpaperPickerProps> = ({
+  value,
+  onChange,
+  customPreview,
+  onRequestUpload,
+  onRemovePhoto,
+  onUsePhotoColors,
+  photoColorsBusy,
+  solidColor,
+  onSolidColorChange,
+}) => {
   const [category, setCategory] = useState<CategoryId>(() => categoryOf(value));
   const [open, setOpen] = useState(false);
+  const [colorPickerOpen, setColorPickerOpen] = useState(false);
+  const solid = validSolid(solidColor);
 
   const items = useMemo(
     () => (category === 'personal' ? [] : PATTERN_IDS.filter((id) => WALLPAPER_PATTERNS[id].category === category)),
@@ -49,7 +86,9 @@ export const WallpaperPicker: React.FC<WallpaperPickerProps> = ({ value, onChang
     ? WALLPAPER_PATTERNS[value].label
     : value === 'custom'
       ? 'Mi foto'
-      : 'Fondo liso';
+      : solid
+        ? `Color liso · ${SOLID_PRESETS.find((preset) => preset.color === solid)?.name ?? 'tu color'}`
+        : 'Color liso · del tema';
 
   return (
     <div className="space-y-3">
@@ -64,7 +103,7 @@ export const WallpaperPicker: React.FC<WallpaperPickerProps> = ({ value, onChang
           ) : value === 'custom' && customPreview ? (
             <img src={customPreview} alt="" className="h-full w-full object-cover" />
           ) : (
-            <span className="text-11px font-bold text-[var(--color-md-on-surface-variant)]">Liso</span>
+            <SolidThumb color={solid} />
           )}
         </span>
         <span className="min-w-0 flex-1" aria-live="polite">
@@ -147,15 +186,126 @@ export const WallpaperPicker: React.FC<WallpaperPickerProps> = ({ value, onChang
                   </span>
                 )}
               </WallpaperTile>
-              <WallpaperTile label="Fondo liso" selected={value === 'none'} onSelect={() => onChange('none')}>
-                <span className="text-11px font-bold text-[var(--color-md-on-surface-variant)]">Sin dibujo</span>
+              <WallpaperTile label="Color liso" selected={value === 'none'} onSelect={() => onSolidColorChange(solid)}>
+                <SolidThumb color={solid} />
               </WallpaperTile>
             </>
           )}
         </div>
 
+        {/* Tu foto: cambiarla, quitarla o sacar de ella los colores de la app (todo en un mismo sitio) */}
+        {category === 'personal' && value === 'custom' && customPreview && (
+          <div className="space-y-2 rounded-2xl bg-[var(--color-md-on-surface)]/[0.05] p-3">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onRequestUpload}
+                className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-4 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-transform duration-150 ease-out active:scale-[0.98]"
+              >
+                <ImageIcon className="h-4 w-4" aria-hidden="true" />
+                Cambiar foto
+              </button>
+              <button
+                type="button"
+                onClick={onRemovePhoto}
+                aria-label="Quitar mi foto"
+                title="Quitar mi foto"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-on-surface)]/[0.08] hover:text-[var(--color-md-on-surface)]"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            {/* El color de la app sale de la foto, como Material You en Android (ADR 021) */}
+            <button
+              type="button"
+              onClick={onUsePhotoColors}
+              disabled={photoColorsBusy}
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-md-primary)] px-4 text-xs font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-[transform,opacity] duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
+            >
+              {photoColorsBusy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Palette className="h-4 w-4" aria-hidden="true" />}
+              Usar los colores de mi foto
+            </button>
+          </div>
+        )}
+
+        {/* Color liso: el del tema, uno sugerido o cualquiera con «Otro color» */}
+        {category === 'personal' && value === 'none' && (
+          <div className="space-y-2 rounded-2xl bg-[var(--color-md-on-surface)]/[0.05] p-3">
+            <span className="block text-xs font-bold text-[var(--color-md-on-surface)]">Color del fondo</span>
+            <div
+              role="radiogroup"
+              aria-label="Color del fondo liso"
+              data-no-swipe="true"
+              className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1.5 pr-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pr-1 sm:[mask-image:none]"
+            >
+              <button
+                type="button"
+                role="radio"
+                aria-checked={!solid}
+                aria-label="Del tema: el color de fondo de tu paleta"
+                title="Del tema"
+                onClick={() => onSolidColorChange(undefined)}
+                className={`${swatchClass(!solid)} bg-[var(--color-md-surface)] text-[var(--color-md-primary)]`}
+              >
+                {!solid ? <Check className="h-4 w-4 stroke-[3]" aria-hidden="true" /> : <Palette className="h-4 w-4" aria-hidden="true" />}
+              </button>
+              {SOLID_PRESETS.map((preset) => {
+                const selected = solid === preset.color;
+                return (
+                  <button
+                    key={preset.color}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    aria-label={preset.name}
+                    title={preset.name}
+                    onClick={() => onSolidColorChange(preset.color)}
+                    className={swatchClass(selected)}
+                    style={{ backgroundColor: preset.color, color: navBarInkFor(preset.color) }}
+                  >
+                    {selected && <Check className="h-4 w-4 stroke-[3]" aria-hidden="true" />}
+                  </button>
+                );
+              })}
+              {/* Otro color: cualquiera; si el elegido no es sugerido, se ve aquí */}
+              {(() => {
+                const own = solid && !SOLID_PRESETS.some((preset) => preset.color === solid);
+                return (
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={Boolean(own)}
+                    aria-label={own ? `Otro color: ${solid}` : 'Otro color'}
+                    title="Otro color"
+                    onClick={() => setColorPickerOpen(true)}
+                    className={`${swatchClass(Boolean(own))} ${own ? '' : 'border-2 border-dashed border-[var(--color-md-outline)] text-[var(--color-md-on-surface-variant)]'}`}
+                    style={own && solid ? { backgroundColor: solid, color: navBarInkFor(solid) } : undefined}
+                  >
+                    <Pipette className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                );
+              })()}
+            </div>
+            <p className="text-11px text-[var(--color-md-on-surface-variant)]">
+              «Del tema» usa el fondo de tu paleta y cambia solo entre claro y oscuro.
+            </p>
+          </div>
+        )}
+
         </div>
       )}
+
+      <M3ColorPickerModal
+        isOpen={colorPickerOpen}
+        initialColor={solid ?? '#E6DFF0'}
+        onClose={() => setColorPickerOpen(false)}
+        onApply={(color) => {
+          onSolidColorChange(color.toUpperCase());
+          setColorPickerOpen(false);
+        }}
+        title="Color del fondo"
+        showIconContrastHint={false}
+      />
     </div>
   );
 };
@@ -210,3 +360,21 @@ const PatternThumb: React.FC<{ id: PatternWallpaperId }> = ({ id }) => {
     />
   );
 };
+
+const swatchClass = (selected: boolean) =>
+  `flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95 ${
+    selected
+      ? 'ring-2 ring-[var(--color-md-primary)] ring-offset-2 ring-offset-[var(--md-card-surface)]'
+      : 'ring-1 ring-[var(--color-md-outline-variant)] hover:scale-105'
+  }`;
+
+/** Miniatura del fondo liso: el color elegido o, sin él, el fondo del tema. */
+const SolidThumb: React.FC<{ color?: string }> = ({ color }) => (
+  <span
+    aria-hidden="true"
+    className="flex h-full w-full items-center justify-center text-11px font-bold"
+    style={color ? { backgroundColor: color, color: navBarInkFor(color) } : undefined}
+  >
+    {!color && <span className="text-[var(--color-md-on-surface-variant)]">Del tema</span>}
+  </span>
+);

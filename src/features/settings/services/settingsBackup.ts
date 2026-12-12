@@ -55,6 +55,7 @@ const RULES: Partial<Record<keyof AppSettings, Rule>> = {
   wallpaperScale: { kind: 'number', min: 50, max: 200 },
   wallpaperBlur: { kind: 'number', min: 0, max: 16 },
   wallpaperTintWithTheme: BOOL,
+  wallpaperSolidColor: { kind: 'hex' },
   notificationsEnabled: BOOL,
   notifyAtClassStart: BOOL,
   notify15MinBefore: BOOL,

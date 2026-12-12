@@ -15,14 +15,11 @@ import {
   Save,
   Sparkles,
   Snowflake,
-  Image as ImageIcon,
   Sliders,
-  Trash2,
   RotateCcw,
   ChevronDown,
   ShieldCheck,
   Palette,
-  Loader2,
   PanelBottom,
 } from 'lucide-react';
 import { useAppSettings } from '../hooks/useAppSettings';
@@ -649,6 +646,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     onChange={(wallpaperStyle) => updateSettings({ ...settings, wallpaperStyle })}
                     customPreview={customWallpaperPreview}
                     onRequestUpload={() => wallpaperInputRef.current?.click()}
+                    onRemovePhoto={handleRemoveCustomWallpaper}
+                    onUsePhotoColors={handlePhotoPaletteClick}
+                    photoColorsBusy={photoPaletteBusy}
+                    solidColor={settings.wallpaperSolidColor}
+                    onSolidColorChange={(wallpaperSolidColor) =>
+                      updateSettings({ ...settings, wallpaperStyle: 'none', wallpaperSolidColor })
+                    }
                   />
 
                   {/* Decoración de temporada: Navidad (1–30 dic) y Año Nuevo (31 dic–31 ene), ver shared/seasons */}
@@ -668,53 +672,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       label="Decoración de temporada"
                     />
                   </div>
-
-                  {/* Acciones de Fotografía Personalizada */}
-                  {(settings.wallpaperStyle === 'custom' || customWallpaperPreview) && (
-                    <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--color-md-surface-container)] border border-[var(--color-md-outline-variant)] flex-wrap soft:rounded-[20px] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <ImageIcon className="w-3.5 h-3.5 text-[var(--color-md-primary)] shrink-0" />
-                        <span className="text-xs font-bold text-[var(--color-md-on-surface)] truncate">
-                          Foto personalizada de fondo
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => wallpaperInputRef.current?.click()}
-                          className="inline-flex h-10 items-center rounded-full bg-[var(--color-md-secondary-container)] px-4 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-all active:scale-95"
-                        >
-                          Cambiar
-                        </button>
-                        {customWallpaperPreview && (
-                          <button
-                            type="button"
-                            onClick={handleRemoveCustomWallpaper}
-                            className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-all duration-150 ease-out hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] active:scale-95"
-                            aria-label="Eliminar foto personalizada"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                      </div>
-                      {/* El color de la app sale de la foto, como Material You en Android (ADR 021) */}
-                      {customWallpaperPreview && (
-                        <button
-                          type="button"
-                          onClick={handlePhotoPaletteClick}
-                          disabled={photoPaletteBusy}
-                          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-md-primary)] px-4 text-xs font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-[transform,opacity] duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
-                        >
-                          {photoPaletteBusy ? (
-                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                          ) : (
-                            <Palette className="h-4 w-4" aria-hidden="true" />
-                          )}
-                          Usar los colores de mi foto
-                        </button>
-                      )}
-                    </div>
-                  )}
 
                   {/* Controles de Opacidad, Tamaño y Desenfoque */}
                   {(settings.wallpaperStyle || 'campus') !== 'none' && (
