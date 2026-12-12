@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
 import { AlertCircle, ArrowLeft, CalendarCheck, CalendarDays, ChevronDown, ChevronRight, ClipboardPlus, History, List, Plus, Sun } from 'lucide-react';
 import { AgendaTypeIcon } from './AgendaTypeIcon';
+import { useCampusOpens } from '../../campus/hooks/useCampusOpens';
 import { useAgenda } from '../hooks/useAgenda';
 import { useTodayKey } from '../hooks/useTodayKey';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
@@ -35,8 +36,10 @@ import { EmptyState } from '../../../shared/components/EmptyState';
 export interface AgendaFocusRequest {
   /** Día a mostrar en el calendario. */
   day?: string;
-  /** Evento cuya ficha abrir (al tocar su aviso). */
+  /** Evento cuya ficha abrir (al tocar su aviso o en «Próximos» del Horario). */
   eventId?: string;
+  /** Al cerrar esa ficha, volver al Horario (se abrió desde allí). */
+  backToSchedule?: boolean;
   nonce: number;
 }
 
@@ -45,6 +48,8 @@ interface AgendaViewProps {
   /** Tocar una clase del día abre la ficha de su materia (al volver, regresa a la Agenda). */
   onOpenSubjectDetail?: (subjectId: string) => void;
   onEditorActiveChange?: (isActive: boolean) => void;
+  /** Vuelve a la pestaña Horario (la ficha se abrió desde «Próximos en tu agenda»). */
+  onBackToSchedule?: () => void;
 }
 
 type Filter = 'all' | AgendaEventType;
@@ -94,7 +99,7 @@ interface Group {
  * (Vencidas, Hoy, Mañana, Próximos 7 días, Más adelante). Al tocar un día se ven sus clases (del
  * horario) y lo que tiene en la agenda.
  */
-export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubjectDetail, onEditorActiveChange }) => {
+export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubjectDetail, onEditorActiveChange, onBackToSchedule }) => {
   const { events, addEvent, addSeries, updateEvent, setDone, setChecklist, removeEvent, removeSeries } = useAgenda();
   const { subjects } = useSubjects();
   const { slots } = useSchedule();
@@ -112,6 +117,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
   const [formState, setFormState] = useState<{ event?: AgendaEvent; defaultDate: string } | null>(null);
   // Ficha abierta (id): se lee de la lista en vivo para que refleje "hecha" y los cambios al editar
   const [detailId, setDetailId] = useState<string | null>(null);
+  const campusOpens = useCampusOpens();
   const [toDelete, setToDelete] = useState<AgendaEvent | null>(null);
   const [toast, setToast] = useState<{ id: number; text: string; action?: ToastAction } | null>(null);
   const showToast = useCallback(
@@ -121,8 +127,10 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
 
   // Pedido de otra pestaña: se atiende durante el render al cambiar el nonce (sin efectos)
   const [seenFocusNonce, setSeenFocusNonce] = useState<number | null>(null);
+  const [detailBackToSchedule, setDetailBackToSchedule] = useState(false);
   if (focusRequest && focusRequest.nonce !== seenFocusNonce) {
     setSeenFocusNonce(focusRequest.nonce);
+    setDetailBackToSchedule(Boolean(focusRequest.eventId && focusRequest.backToSchedule));
     if (focusRequest.day) {
       setSelectedDay(focusRequest.day);
       const date = fromDateKey(focusRequest.day);
@@ -176,7 +184,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
 
   const filtered = useMemo(() => (filter === 'all' ? events : events.filter((e) => e.type === filter)), [events, filter]);
 
-  const { groups, doneCount } = useMemo(() => {
+  const { groups, doneCount, doneEvents } = useMemo(() => {
     // Hechas y pasadas: tareas hechas y lo que ya pasó (un examen o recordatorio de días atrás).
     // No desaparecen: se ven con "Mostrar hechas y pasadas" y al tocar su día en el calendario
     const doneList = filtered
@@ -187,6 +195,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
       return {
         groups: dayEvents.length ? [{ key: 'day', label: 'En tu agenda', events: dayEvents }] : [],
         doneCount: 0,
+        doneEvents: [],
       };
     }
     if (filter === 'holiday') {
@@ -195,7 +204,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
       const result: Group[] = [];
       if (upcoming.length) result.push({ key: 'next', label: 'Próximos días libres', events: upcoming });
       if (past.length) result.push({ key: 'past', label: 'Ya pasaron', events: past });
-      return { groups: result, doneCount: 0 };
+      return { groups: result, doneCount: 0, doneEvents: [] };
     }
     const tomorrow = addDaysToKey(todayKey, 1);
     const weekEnd = addDaysToKey(todayKey, 7);
@@ -208,9 +217,9 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
       { key: 'week', label: 'Próximos 7 días', events: pending.filter((e) => e.date > tomorrow && e.date <= weekEnd) },
       { key: 'later', label: 'Más adelante', events: pending.filter((e) => e.date > weekEnd) },
     ];
-    if (showDone && doneList.length) result.push({ key: 'done', label: 'Hechas y pasadas', events: doneList });
-    return { groups: result.filter((g) => g.events.length > 0), doneCount: doneList.length };
-  }, [filtered, selectedDay, filter, todayKey, showDone]);
+    // Las hechas y pasadas van aparte, dentro del acordeón (abierto o cerrado)
+    return { groups: result.filter((g) => g.events.length > 0), doneCount: doneList.length, doneEvents: doneList };
+  }, [filtered, selectedDay, filter, todayKey]);
 
   const selectedHoliday = selectedDay ? holidayOn(events, selectedDay) : undefined;
   const selectedClasses = useMemo(() => {
@@ -378,7 +387,14 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
           todayKey={todayKey}
           timeFormat={settings.timeFormat}
           notificationsEnabled={settings.notificationsEnabled}
-          onBack={() => setDetailId(null)}
+          onBack={() => {
+            setDetailId(null);
+            // Abierta desde «Próximos en tu agenda»: Atrás vuelve al Horario, donde estaba
+            if (detailBackToSchedule) {
+              setDetailBackToSchedule(false);
+              onBackToSchedule?.();
+            }
+          }}
           onEdit={() => openEdit(detailEvent)}
           onDelete={() => setToDelete(detailEvent)}
           onToggleDone={() => toggleDone(detailEvent)}
@@ -575,6 +591,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                           onEdit={openEdit}
                           onDelete={setToDelete}
                           onToggleDone={toggleDone}
+                          opening={campusOpens.get(item.event.id)}
                           inDay
                         />
                       )}
@@ -645,6 +662,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                       onEdit={openEdit}
                       onDelete={setToDelete}
                       onToggleDone={toggleDone}
+                      opening={campusOpens.get(event.id)}
                       dateColumn={index > 0 && group.events[index - 1].date === event.date ? 'repeat' : 'first'}
                     />
                   ))}
@@ -654,20 +672,54 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
           )}
 
           {!selectedDay && filter !== 'holiday' && doneCount > 0 && (
-            // Botón tonal y opaco (con sombra) para que se vea sobre el fondo con dibujos o con imagen
-            <button
-              type="button"
-              onClick={() => setShowDone((v) => !v)}
-              aria-expanded={showDone}
-              className="md-card flex h-12 w-full items-center gap-2.5 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-secondary-container)] px-4 text-sm font-bold text-[var(--color-md-on-secondary-container)] shadow-xs transition-[filter,transform] duration-150 hover:brightness-95 active:scale-[0.98] sm:w-auto"
-            >
-              <History className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-              <span className="flex-1 text-left">{showDone ? 'Ocultar hechas y pasadas' : 'Mostrar hechas y pasadas'}</span>
-              {!showDone && (
-                <span className="rounded-full bg-[var(--color-md-primary)] px-2 py-0.5 text-11px font-black text-[var(--color-md-on-primary)]">{doneCount}</span>
-              )}
-              <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${showDone ? 'rotate-180' : ''}`} aria-hidden="true" />
-            </button>
+            /* Acordeón: la cabecera (tarjeta opaca, se lee sobre cualquier fondo) muestra u oculta las
+               tarjetas de hechas y pasadas, justo debajo */
+            <section aria-label="Hechas y pasadas" className="space-y-2.5">
+              <button
+                type="button"
+                onClick={() => setShowDone((v) => !v)}
+                aria-expanded={showDone}
+                aria-controls="agenda-done-list"
+                className="md-card flex w-full items-center gap-3 rounded-[24px] border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] px-3.5 py-3 text-left shadow-xs transition-transform duration-150 active:scale-[0.98]"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-surface-container-high)] text-[var(--color-md-primary)]" aria-hidden="true">
+                  <History className="h-[18px] w-[18px]" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-15px font-semibold text-[var(--color-md-on-surface)]">Hechas y pasadas</span>
+                  <span className="block text-xs text-[var(--color-md-on-surface-variant)]">
+                    {showDone ? 'Toca para ocultarlas' : `${doneCount} ${doneCount === 1 ? 'elemento' : 'elementos'} · toca para verlos`}
+                  </span>
+                </span>
+                <ChevronDown
+                  className={`h-5 w-5 shrink-0 text-[var(--color-md-on-surface-variant)] transition-transform duration-200 ${showDone ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+              <div
+                id="agenda-done-list"
+                className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${showDone ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+              >
+                <div className="min-h-0 overflow-hidden" inert={!showDone}>
+                  <div className="grid grid-cols-1 gap-2.5 pb-1 sm:gap-3">
+                    {doneEvents.map((event, index) => (
+                      <AgendaEventCard
+                        key={event.id}
+                        event={event}
+                        subjects={subjects}
+                        todayKey={todayKey}
+                        onOpen={(e) => setDetailId(e.id)}
+                        onEdit={openEdit}
+                        onDelete={setToDelete}
+                        onToggleDone={toggleDone}
+                        opening={campusOpens.get(event.id)}
+                        dateColumn={index > 0 && doneEvents[index - 1].date === event.date ? 'repeat' : 'first'}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </section>
           )}
         </div>
       </div>

@@ -578,6 +578,15 @@ export function App() {
     [handleTabChange]
   );
   const openAgenda = useCallback(() => handleTabChange('agenda'), [handleTabChange]);
+  // Tocar un evento de «Próximos en tu agenda»: su ficha completa, y Atrás regresa al Horario
+  const openAgendaEventFromSchedule = useCallback(
+    (eventId: string) => {
+      setAgendaFocus((prev) => ({ eventId, backToSchedule: true, nonce: (prev?.nonce ?? 0) + 1 }));
+      handleTabChange('agenda');
+    },
+    [handleTabChange]
+  );
+  const backToSchedule = useCallback(() => handleTabChange('schedule'), [handleTabChange]);
   // Tocar el aviso de un evento (Android o Windows): su ficha en la Agenda
   const openAgendaEvent = useCallback(
     (eventId: string) => {
@@ -918,6 +927,7 @@ export function App() {
                 onOpenSubjectDetail={openSubjectDetailFromSchedule}
                 onEditorActiveChange={handleScheduleEditorChange}
                 onOpenAgendaDay={openAgendaDay}
+                onOpenAgendaEvent={openAgendaEventFromSchedule}
                 onOpenAgenda={openAgenda}
               />
             </div>
@@ -928,6 +938,7 @@ export function App() {
                     focusRequest={agendaFocus}
                     onOpenSubjectDetail={openSubjectDetailFromAgenda}
                     onEditorActiveChange={handleAgendaEditorChange}
+                    onBackToSchedule={backToSchedule}
                   />
                 </Suspense>
               )}

@@ -4,13 +4,15 @@ import { Card } from '../../../shared/components/atoms';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { ABOVE_STRETCHED_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
 import type { Subject } from '../../subjects/types';
-import { AGENDA_LEAD_LABEL, AGENDA_TYPE_LABEL, type AgendaEvent } from '../types';
-import { fromDateKey, longDayLabel, relativeDayLabel } from '../utils/agendaDates';
+import { AGENDA_LEAD_LABEL, type AgendaEvent } from '../types';
+import { fromDateKey, longDayLabel } from '../utils/agendaDates';
 import { MONTHS_SHORT, WEEKDAYS_SHORT } from '../../../shared/utils/calendarDates';
+import type { CampusOpening } from '../../campus/hooks/useCampusOpens';
 import { agendaEventColor } from './agendaVisuals';
 import { AGENDA_STATUS_CLASS, agendaStatus } from '../utils/agendaStatus';
 import { AgendaTypeIcon } from './AgendaTypeIcon';
-import { SubjectBadge } from '../../subjects/components/SubjectIcon';
+import { AgendaKicker } from './AgendaKicker';
+import { agendaPostedLabel, agendaWhenLabel } from '../utils/agendaCardLabels';
 
 interface AgendaEventCardProps {
   event: AgendaEvent;
@@ -29,6 +31,8 @@ interface AgendaEventCardProps {
   dateColumn?: 'first' | 'repeat';
   /** Dentro de la línea de tiempo del día elegido: el día y la hora ya están a la izquierda. */
   inDay?: boolean;
+  /** Apertura del campus de este evento: «Publicada» (o «Abre»); sin ella, «Añadida» con su createdAt. */
+  opening?: CampusOpening;
 }
 
 /** Píldora de la columna de fecha: hoy en el color principal, vencida en rojo y el resto en la tarjeta. */
@@ -68,6 +72,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
   onToggleDone,
   dateColumn,
   inDay = false,
+  opening,
 }) => {
   const subject = event.subjectId ? subjects.find((s) => s.id === event.subjectId) : undefined;
   const color = agendaEventColor(event, subjects);
@@ -77,18 +82,9 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
   // El estado se marca solo cuando no es obvio por el grupo: hecha, vencida o ya pasó
   const showStatus = status.tone === 'done' || status.tone === 'danger' || status.tone === 'past';
 
-  const range =
-    event.type === 'holiday' && event.endDate && event.endDate > event.date
-      ? `${relativeDayLabel(event.date, todayKey)} – ${relativeDayLabel(event.endDate, todayKey)}`
-      : relativeDayLabel(event.date, todayKey);
-  const isRange = event.type === 'holiday' && Boolean(event.endDate && event.endDate > event.date);
-  // Con columna de fecha, el día ya está a la izquierda: aquí solo la hora (o hasta cuándo dura)
-  const when =
-    dateColumn || inDay
-    ? [isRange && event.endDate ? `Hasta ${relativeDayLabel(event.endDate, todayKey).toLowerCase()}` : null, inDay ? null : event.time]
-        .filter(Boolean)
-        .join(' · ')
-    : `${range}${event.time ? ` · ${event.time}` : ''}`;
+  // La fecha dice qué es («Entrega: hoy, 23:59») y cuándo llegó: la columna de la izquierda sola no lo decía
+  const when = agendaWhenLabel(event, todayKey);
+  const posted = agendaPostedLabel(event, todayKey, opening);
   const showReminder = event.remind !== 'none' && !event.done && event.type !== 'holiday' && event.date >= todayKey;
 
   const card = (
@@ -106,16 +102,8 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
       </div>
 
       <div className="min-w-0 flex-1 space-y-0.5">
-        <p className="flex min-w-0 items-center gap-1 text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">
-          {/* Cuando el ícono grande cede su sitio, el tipo se reconoce por su ícono pequeño, el mismo del filtro */}
-          <span className={dateColumn || inDay ? 'shrink-0 sm:hidden' : 'hidden'} aria-hidden="true">
-            <AgendaTypeIcon type={event.type} className="h-3.5 w-3.5" />
-          </span>
-          <span className="shrink-0">{AGENDA_TYPE_LABEL[event.type]} ·</span>
-          {/* La materia con su ícono sobre su color, como en Materias */}
-          {event.type !== 'holiday' && subject && <SubjectBadge icon={subject.icon} color={subject.color} size="xs" className="shrink-0" />}
-          <span className="truncate">{event.type === 'holiday' ? 'Sin avisos de clase' : subject?.name ?? 'Personal'}</span>
-        </p>
+        {/* Cuando el ícono grande cede su sitio, el tipo se reconoce por su ícono pequeño */}
+        <AgendaKicker event={event} subject={subject} typeIconClassName={dateColumn || inDay ? 'shrink-0 sm:hidden' : 'hidden'} />
         <h3
           className={`text-sm font-bold leading-snug sm:text-15px ${
             event.done ? 'text-[var(--color-md-on-surface-variant)] line-through' : 'text-[var(--color-md-on-surface)]'
@@ -153,7 +141,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
         {(when || showReminder) && (
           <p
             className={`text-xs ${
-              overdue && !dateColumn && !inDay ? 'font-bold text-[#BA1A1A] dark:text-[#FFB4AB]' : 'text-[var(--color-md-on-surface-variant)]'
+              overdue && !dateColumn && !inDay ? 'font-bold text-[#BA1A1A] dark:text-[#FFB4AB]' : 'font-medium text-[var(--color-md-on-surface-variant)]'
             }`}
           >
             {when}
@@ -165,6 +153,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
             )}
           </p>
         )}
+        {posted && <p className="text-11px text-[var(--color-md-on-surface-variant)] opacity-80">{posted}</p>}
         {event.place && (
           <p className="flex items-center gap-1 text-xs text-[var(--color-md-on-surface-variant)]">
             <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

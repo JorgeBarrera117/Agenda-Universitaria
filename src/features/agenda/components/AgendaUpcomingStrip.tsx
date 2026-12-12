@@ -3,12 +3,15 @@ import { ArrowRight, CalendarCheck, Check, ChevronRight } from 'lucide-react';
 import { useAgenda } from '../hooks/useAgenda';
 import { useTodayKey } from '../hooks/useTodayKey';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
-import { AGENDA_TYPE_LABEL } from '../types';
-import { relativeDayLabel } from '../utils/agendaDates';
+import { agendaPostedLabel, agendaWhenLabel } from '../utils/agendaCardLabels';
+import { AgendaKicker } from './AgendaKicker';
+import { useCampusOpens } from '../../campus/hooks/useCampusOpens';
 import { agendaEventColor } from './agendaVisuals';
 
 interface AgendaUpcomingStripProps {
   onOpenDay: (day: string) => void;
+  /** Abre la ficha del evento; sin ella, se abre la Agenda en su día. */
+  onOpenEvent?: (eventId: string) => void;
   onOpenAgenda: () => void;
 }
 
@@ -24,10 +27,12 @@ const ERROR_TEXT = 'text-[#BA1A1A] dark:text-[#FFB4AB]';
  * de la fila abre la Agenda en ese día. Con Suave (ADR 021), cada fila es un bloque sobre un velo,
  * la fecha va en píldora y «Vencida» lleva su punto.
  */
-export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpenDay, onOpenAgenda }) => {
+export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpenDay, onOpenEvent, onOpenAgenda }) => {
   const { events, setDone } = useAgenda();
   const { subjects } = useSubjects();
   const todayKey = useTodayKey();
+  const campusOpens = useCampusOpens();
+  const posted = (event: (typeof events)[number]) => agendaPostedLabel(event, todayKey, campusOpens.get(event.id));
   const [completing, setCompleting] = useState<ReadonlySet<string>>(() => new Set());
 
   const items = useMemo(() => {
@@ -111,10 +116,12 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
                 )}
                 <button
                   type="button"
-                  onClick={() => onOpenDay(event.date < todayKey ? todayKey : event.date)}
+                  onClick={() => (onOpenEvent ? onOpenEvent(event.id) : onOpenDay(event.date < todayKey ? todayKey : event.date))}
                   className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2 rounded-xl px-1 py-2 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/5 active:bg-[var(--color-md-on-surface)]/[0.08]"
                 >
-                  <span className="min-w-0 flex-1">
+                  {/* Lo mismo que su tarjeta en la Agenda: tipo y materia con íconos, fecha con rótulo y cuándo llegó */}
+                  <span className="min-w-0 flex-1 space-y-0.5">
+                    <AgendaKicker event={event} subject={subjects.find((s) => s.id === event.subjectId)} />
                     <span
                       className={`block truncate text-sm font-bold text-[var(--color-md-on-surface)] ${
                         isCompleting ? 'line-through opacity-60' : ''
@@ -122,34 +129,22 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
                     >
                       {event.title}
                     </span>
-                    <span className="flex min-w-0 items-center gap-1.5 text-xs text-[var(--color-md-on-surface-variant)]">
+                    <span className="flex min-w-0 items-center gap-1.5 text-xs">
                       {/* Estado vencido: etiqueta en rojo de error, además del borde rojo de la casilla */}
                       {overdue && (
                         <span
                           className={`inline-flex shrink-0 items-center gap-1 rounded bg-[#BA1A1A]/10 px-1 py-px text-11px font-bold uppercase tracking-wide dark:bg-[#FFB4AB]/15 soft:rounded-full soft:px-2 ${ERROR_TEXT}`}
                         >
-                          <span className="hidden h-1.5 w-1.5 rounded-full bg-current soft:inline-block" aria-hidden="true" />
                           Vencida
                         </span>
                       )}
-                      <span className={`truncate ${overdue ? `font-semibold ${ERROR_TEXT}` : ''}`}>
-                        {AGENDA_TYPE_LABEL[event.type]}
-                        {/* Con Suave, el día y la hora pasan a la píldora de al lado */}
-                        <span className="soft:hidden">
-                          {' · '}
-                          {relativeDayLabel(event.date, todayKey)}
-                          {event.time ? ` · ${event.time}` : ''}
-                        </span>
-                      </span>
-                      <span
-                        className={`hidden shrink-0 rounded-full bg-[var(--color-md-on-surface)]/[0.07] px-2 py-0.5 text-11px font-semibold tabular-nums soft:inline ${
-                          overdue ? ERROR_TEXT : 'text-[var(--color-md-on-surface)]'
-                        }`}
-                      >
-                        {relativeDayLabel(event.date, todayKey)}
-                        {event.time ? ` · ${event.time}` : ''}
+                      <span className={`truncate font-medium ${overdue ? ERROR_TEXT : 'text-[var(--color-md-on-surface-variant)]'}`}>
+                        {agendaWhenLabel(event, todayKey)}
                       </span>
                     </span>
+                    {posted(event) && (
+                      <span className="block truncate text-11px text-[var(--color-md-on-surface-variant)] opacity-80">{posted(event)}</span>
+                    )}
                   </span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
                 </button>

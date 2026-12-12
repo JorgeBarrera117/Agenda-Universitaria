@@ -105,6 +105,8 @@ interface ScheduleViewProps {
   onEditorActiveChange?: (isActive: boolean) => void;
   /** "Próximos en tu agenda": abre la Agenda en un día o la Agenda sin más. */
   onOpenAgendaDay?: (day: string) => void;
+  /** Tocar un evento de «Próximos en tu agenda» abre su ficha. */
+  onOpenAgendaEvent?: (eventId: string) => void;
   onOpenAgenda?: () => void;
 }
 
@@ -144,6 +146,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   onOpenSubjectDetail,
   onEditorActiveChange,
   onOpenAgendaDay,
+  onOpenAgendaEvent,
   onOpenAgenda,
 }) => {
   const { slots, addSlots, updateSlot, removeSlot } = useSchedule();
@@ -455,7 +458,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
           pulse={pulse}
           onTakeNote={onNavigateToNotes ? (subjectId) => onNavigateToNotes(subjectId, 'compose') : undefined}
         />
-        {isWide && onOpenAgendaDay && onOpenAgenda && <AgendaUpcomingStrip onOpenDay={onOpenAgendaDay} onOpenAgenda={onOpenAgenda} />}
+        {isWide && onOpenAgendaDay && onOpenAgenda && <AgendaUpcomingStrip onOpenDay={onOpenAgendaDay} onOpenEvent={onOpenAgendaEvent} onOpenAgenda={onOpenAgenda} />}
       </div>
 
       {/* 3. SELECTOR DE DÍAS (solo en la vista Día: en Semana se ve toda la semana a la vez) */}
@@ -959,7 +962,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
       </div>
 
       {/* Próximos en tu agenda: debajo del horario, que es lo principal de esta pestaña */}
-      {!isWide && onOpenAgendaDay && onOpenAgenda && <AgendaUpcomingStrip onOpenDay={onOpenAgendaDay} onOpenAgenda={onOpenAgenda} />}
+      {!isWide && onOpenAgendaDay && onOpenAgenda && <AgendaUpcomingStrip onOpenDay={onOpenAgendaDay} onOpenEvent={onOpenAgendaEvent} onOpenAgenda={onOpenAgenda} />}
 
       {deleteSlotDialog}
 
