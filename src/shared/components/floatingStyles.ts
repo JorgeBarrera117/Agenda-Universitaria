@@ -48,6 +48,8 @@ export const AREA_COLOR = {
   documents: '#1565C0',
   schedule: '#AD1457',
   agenda: '#2E7D32',
+  // Estudio: malva suave de su paleta (--study-accent), calma y foco
+  study: '#7B6896',
 } as const;
 
 /** Áreas con color propio (ADR 016 §7 y ADR 020). */

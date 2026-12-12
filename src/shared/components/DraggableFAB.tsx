@@ -24,6 +24,7 @@ export type FABColorScheme =
   | 'professors'
   | 'notes'
   | 'documents'
+  | 'study'
   | 'blue'
   | 'emerald'
   | 'amber'
@@ -45,6 +46,12 @@ const FAB_THEMES: Record<
     dragRing: 'ring-4 ring-[var(--color-md-accent-container)]',
   },
   agenda: {
+    bg: 'bg-[var(--color-md-accent)]',
+    text: 'text-[var(--color-md-on-accent)]',
+    shadow: 'shadow-[0_6px_16px_rgba(0,0,0,0.28),0_2px_4px_rgba(0,0,0,0.2)]',
+    dragRing: 'ring-4 ring-[var(--color-md-accent-container)]',
+  },
+  study: {
     bg: 'bg-[var(--color-md-accent)]',
     text: 'text-[var(--color-md-on-accent)]',
     shadow: 'shadow-[0_6px_16px_rgba(0,0,0,0.28),0_2px_4px_rgba(0,0,0,0.2)]',

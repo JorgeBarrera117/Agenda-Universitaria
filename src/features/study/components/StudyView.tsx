@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { getVisibleTab, subscribeVisibleTab } from '../../../shared/navigation/activeTabStore';
-import { BarChart3, Coffee, Pause, Play, RotateCcw, SkipForward, Timer, Volume2, VolumeX } from 'lucide-react';
+import { BarChart3, Coffee, History, Pause, Play, RotateCcw, SkipForward, Timer, Volume2, VolumeX } from 'lucide-react';
 import { Modal } from '../../../shared/components/Modal';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { SoundsSheet } from '../../settings/components/SoundsSheet';
@@ -12,6 +12,9 @@ import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { getStudyTimerState, isStudyLongBreak, remainingNow, studyTimer, useStudyTimer } from '../state/studyTimerStore';
 import { StudyRhythmPanel } from './StudyRhythmPanel';
+import { StudyLogModal } from './StudyLogModal';
+import { DraggableFAB } from '../../../shared/components/DraggableFAB';
+import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
 import { studyRepository } from '../repositories/studyRepository';
 import { formatSessions, formatStudyMinutes, useStudyWeekStats } from '../hooks/useStudyStats';
 import { echoSurface, useWallpaperEcho } from '../../../shared/wallpapers/useWallpaperEcho';
@@ -62,6 +65,8 @@ export const StudyView: React.FC = () => {
   const [now, setNow] = useState(() => Date.now());
   const [soundsOpen, setSoundsOpen] = useState(false);
   const [weekOpen, setWeekOpen] = useState(false);
+  // Registro de estudio (como en la nativa): desde la pieza de la semana, la tarjeta o el botón flotante
+  const [logOpen, setLogOpen] = useState(false);
   const soundOn = settings.notificationSound;
   // Con el acabado Suave, el reloj va sobre el papel tapiz (ADR 021)
   const echo = useWallpaperEcho();
@@ -153,9 +158,17 @@ export const StudyView: React.FC = () => {
         title="Estudio"
         notch={
           // Con Suave, en tableta y PC: lo estudiado esta semana encaja en el hueco (ADR 021)
-          <NotchPiece color={STUDY_ACCENT} icon={<BarChart3 aria-hidden="true" />}>
-            {formatStudyMinutes(stats.totalMinutes)} esta semana
-          </NotchPiece>
+          // Tocar los minutos de la semana abre el registro, como en la nativa
+          <button
+            type="button"
+            onClick={() => setLogOpen(true)}
+            aria-label={`${formatStudyMinutes(stats.totalMinutes)} esta semana. Abrir el registro de estudio`}
+            className="rounded-2xl transition-transform duration-150 active:scale-[0.97]"
+          >
+            <NotchPiece color={STUDY_ACCENT} icon={<BarChart3 aria-hidden="true" />}>
+              {formatStudyMinutes(stats.totalMinutes)} esta semana
+            </NotchPiece>
+          </button>
         }
         subtitle={
           stats.totalMinutes > 0
@@ -436,19 +449,36 @@ export const StudyView: React.FC = () => {
               </ul>
               </>
             )}
-            {stats.totalMinutes > 0 && (
+            <div className="mt-1 flex gap-2">
+              {stats.totalMinutes > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setWeekOpen(true)}
+                  className={`inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-xs font-bold ${STUDY_SECONDARY}`}
+                >
+                  <BarChart3 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Día por día
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => setWeekOpen(true)}
-                className={`mt-1 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full text-xs font-bold ${STUDY_SECONDARY}`}
+                onClick={() => setLogOpen(true)}
+                aria-label="Registro de sesiones"
+                className={`inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-xs font-bold ${STUDY_SECONDARY}`}
               >
-                <BarChart3 className="h-4 w-4" aria-hidden="true" />
-                Ver la semana día por día
+                <History className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Registro
               </button>
-            )}
+            </div>
           </DetailSection>
         </div>
       </div>
+
+      <StudyLogModal isOpen={logOpen} onClose={() => setLogOpen(false)} subjects={subjects} />
+      {/* El botón del apartado (como en la nativa): en Estudio abre el registro */}
+      <WhenTabVisible tab="study">
+        <DraggableFAB colorScheme="study" onClick={() => setLogOpen(true)} label="Abrir registro de estudio" icon={<History className="h-6 w-6 stroke-[2.2]" />} />
+      </WhenTabVisible>
 
       <SoundsSheet isOpen={soundsOpen} onClose={() => setSoundsOpen(false)} settings={settings} onUpdate={updateSettings} />
 
