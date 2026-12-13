@@ -1,5 +1,5 @@
 import React, { useId, useState } from 'react';
-import { CalendarClock, CheckCircle2, ChevronDown, Clock, Coffee, FilePlus2, Laptop, MapPin, UserRound } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Clock, Coffee, FilePlus2, Laptop, MapPin, Timer, UserRound } from 'lucide-react';
 import { Button } from '../../../shared/components/atoms';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
@@ -35,33 +35,35 @@ function nextClassWhen(next: NextClassPulse, formatTime: (time: string) => strin
 }
 
 /**
- * Hora, lugar y docente como texto con íconos sutiles: son datos, no botones. Con Suave van en
- * píldoras sobre un velo del color del texto, que se lee igual sobre el eco del papel tapiz (ADR 021).
+ * Hora, lugar y docente como líneas con su ícono, como ScheduleClassDetails de la versión nativa:
+ * la hora en negrita junto al lugar y, debajo, el docente. Son datos, no botones.
  */
 function ClassDetails({ info }: { info: PulseClass }) {
   const formatter = useTimeFormatter();
   return (
-    <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium soft:gap-x-1.5 soft:gap-y-1.5">
-      <li className="inline-flex items-center gap-1 tabular-nums soft:rounded-full soft:bg-current/15 soft:px-2.5 soft:py-1">
-        <Clock className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
-        {formatter.range(info.slot.startTime, info.slot.endTime)}
-      </li>
-      {(info.isVirtual || info.location) && (
-        <li className="inline-flex min-w-0 items-center gap-1 soft:rounded-full soft:bg-current/15 soft:px-2.5 soft:py-1">
-          {info.isVirtual ? (
-            <Laptop className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
-          ) : (
-            <MapPin className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
-          )}
-          <span className="max-w-[200px] truncate">
-            {info.isVirtual ? `Virtual${info.location ? ` · ${info.location}` : ''}` : info.location}
+    <ul className="flex flex-col gap-1 text-13px">
+      <li className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="inline-flex items-center gap-1.5 font-bold tabular-nums">
+          <Clock className="h-[15px] w-[15px] shrink-0 opacity-80" aria-hidden="true" />
+          {formatter.range(info.slot.startTime, info.slot.endTime)}
+        </span>
+        {(info.isVirtual || info.location) && (
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            {info.isVirtual ? (
+              <Laptop className="h-[15px] w-[15px] shrink-0 opacity-80" aria-hidden="true" />
+            ) : (
+              <MapPin className="h-[15px] w-[15px] shrink-0 opacity-80" aria-hidden="true" />
+            )}
+            <span className="max-w-[220px] truncate">
+              {info.isVirtual ? `Virtual${info.location ? ` · ${info.location}` : ''}` : info.location}
+            </span>
           </span>
-        </li>
-      )}
+        )}
+      </li>
       {info.professor && (
-        <li className="inline-flex min-w-0 items-center gap-1 soft:rounded-full soft:bg-current/15 soft:px-2.5 soft:py-1">
-          <UserRound className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
-          <span className="max-w-[180px] truncate">{info.professor.name}</span>
+        <li className="inline-flex min-w-0 items-center gap-1.5">
+          <UserRound className="h-[15px] w-[15px] shrink-0 opacity-80" aria-hidden="true" />
+          <span className="truncate">{info.professor.name}</span>
         </li>
       )}
     </ul>
@@ -74,9 +76,9 @@ function SubjectTitle({ info }: { info: PulseClass }) {
     <div className="flex min-w-0 items-center gap-2.5">
       <SubjectBadge icon={info.subject?.icon} color={info.subject?.color} size="md" />
       <div className="min-w-0">
-        <h3 className="truncate text-base font-bold leading-tight tracking-tight">{info.subject?.name || 'Clase universitaria'}</h3>
+        <h3 className="line-clamp-2 text-[17px] font-bold leading-tight tracking-tight">{info.subject?.name || 'Clase universitaria'}</h3>
         {info.subject?.code && (
-          <p className="truncate font-mono text-11px font-medium opacity-75">
+          <p className="truncate font-mono text-xs opacity-90">
             <span className="sr-only">Código: </span>
             {info.subject.code}
           </p>
@@ -257,8 +259,8 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
                 <ClassDetails info={nextClass} />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-sm font-bold soft:rounded-full soft:bg-current/15 soft:px-3 soft:py-1.5">
-                  <CalendarClock className="h-4 w-4" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 py-0.5 text-13px font-semibold">
+                  <Timer className="h-[15px] w-[15px]" aria-hidden="true" />
                   {nextClassWhen(nextClass, formatter.time)}
                 </span>
               </div>

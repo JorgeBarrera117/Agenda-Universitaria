@@ -28,7 +28,7 @@ los aspectos en todos los apartados».
 | 3 | Biblioteca, barra de búsqueda: campo rectangular, «Ordenar» y vista como botones cuadrados, píldoras de filtro como `FilterPill` (también en Archivos; la píldora es común, así que Agenda y Ajustes también cambian) | **Hecho** |
 | 4 | Biblioteca, tarjeta de apunte de la cuadrícula: la materia arriba, título de 16 px, caja gris con el extracto, etiquetas y fecha con reloj; sin lomo de color. **Falta** la vista en lista | **Hecho** |
 | 5 | Materias, tarjeta de materia: sin lomo, ícono de 44 px, nombre de 17 px, aula y créditos en pastillas, «Próxima clase». **El dueño eligió conservar** el docente, el aula, «1 apunte» y «Tomar apunte» | **Hecho** |
-| 6 | Horario, tarjeta de la jornada | Pendiente |
+| 6 | Horario, tarjeta de la jornada: hora en negrita junto al aula y el docente debajo, en líneas con ícono (no en pastillas); título de 17 px; «⏱ Mañana 08:00» | **Hecho** |
 | 7 | Agenda, lista de eventos y tarjeta «Esta semana» | Pendiente |
 | 8 | Estudio | Pendiente (diferencias menores) |
 | 9 | Ajustes y sus subpáginas | Pendiente |
