@@ -57,6 +57,16 @@ Entre tres opciones (perfiles completos, apartados que salen de la paleta, color
    - «Archivos», el de Archivos;
    - «Contacto» y «Correo», el de Docentes.
 
+## Ampliación (2026-12-13): tarjetas de la Agenda
+
+El dueño notó que las tarjetas de eventos seguían sin este trato. Desde la web `02fa38f` y la nativa
+0.5.101 cambian así:
+- **Fondo:** usan la superficie de las demás tarjetas, sin el tinte pastel de la materia.
+- **Color de la materia:** va en una píldora tonal con el tipo y la materia (`.agenda-chip`). Fija la
+  luminosidad para que se lea con cualquier color.
+- **Fecha:** lleva su reloj.
+- **«Hoy» y la casilla hecha:** van en el verde profundo de la Agenda.
+
 ## Consecuencias
 - Con un toque se cambia el aspecto de toda la app, y cada parte sigue siendo configurable.
 - Los colores de cada apartado se reconocen en todas partes: cabecera, botón de crear y botones que llevan a él.
