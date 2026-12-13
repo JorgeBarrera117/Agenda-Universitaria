@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { Check, Edit2, ListChecks, MapPin, Repeat, Trash2, X } from 'lucide-react';
+import { Check, Clock, Edit2, ListChecks, MapPin, Repeat, Trash2, X } from 'lucide-react';
 import { Card } from '../../../shared/components/atoms';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { ABOVE_STRETCHED_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
@@ -37,14 +37,14 @@ interface AgendaEventCardProps {
   inDone?: boolean;
 }
 
-/** Píldora de la columna de fecha: hoy en el color principal, vencida en rojo y el resto en la tarjeta. */
+/** Píldora de la columna de fecha: hoy en el verde profundo de la Agenda, vencida en rojo y el resto en la tarjeta. */
 const DatePill: React.FC<{ dateKey: string; todayKey: string; overdue: boolean; missed?: boolean }> = ({ dateKey, todayKey, overdue, missed }) => {
   const date = fromDateKey(dateKey);
   const isToday = dateKey === todayKey;
   // El mes solo cuando no es el actual («5 / ene»); el año nunca, el texto accesible ya lo dice
   const showMonth = dateKey.slice(0, 7) !== todayKey.slice(0, 7);
   const tone = isToday
-    ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
+    ? 'bg-[var(--area-agenda)] text-[#F6F2EA]'
     : overdue
       ? 'bg-[#FFDAD6] text-[#410002] dark:bg-[#93000A] dark:text-[#FFDAD6]'
       : 'bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)]';
@@ -67,8 +67,9 @@ const DatePill: React.FC<{ dateKey: string; todayKey: string; overdue: boolean; 
 };
 
 /**
- * Tarjeta de un evento: el color de su materia (variante tonal, como en Materias), ícono del tipo,
- * cuándo y, en las tareas, la casilla para marcarla como hecha. Tocarla abre la edición.
+ * Tarjeta de un evento (ADR 039): la superficie de las tarjetas, como Materias; el color de su materia
+ * en la píldora del tipo (y en el ícono, donde cabe), cuándo con su reloj y, en las tareas, la casilla
+ * para marcarla como hecha. Tocarla abre su ficha.
  */
 const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
   event,
@@ -97,7 +98,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
   const showReminder = event.remind !== 'none' && !event.done && event.type !== 'holiday' && event.date >= todayKey;
 
   const card = (
-    <Card padding="compact" interactive tint={color} className={`flex items-start gap-3 ${event.done && !inDone ? 'opacity-70' : ''}`}>
+    <Card padding="compact" interactive className={`flex items-start gap-3 ${event.done && !inDone ? 'opacity-70' : ''}`}>
       {/* Con la fecha o la hora a la izquierda, en el teléfono el ícono cede su sitio al título:
           el tipo lo dice el renglón de arriba, con su ícono pequeño */}
       <div
@@ -110,9 +111,9 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
         <AgendaTypeIcon type={event.type} />
       </div>
 
-      <div className="min-w-0 flex-1 space-y-0.5">
+      <div className="min-w-0 flex-1 space-y-1">
         {/* Cuando el ícono grande cede su sitio, el tipo se reconoce por su ícono pequeño */}
-        <AgendaKicker event={event} subject={subject} typeIconClassName={dateColumn || inDay ? 'shrink-0 sm:hidden' : 'hidden'} />
+        <AgendaKicker event={event} subject={subject} chipColor={color} typeIconClassName={dateColumn || inDay ? 'shrink-0 sm:hidden' : 'hidden'} />
         <h3
           className={`text-sm font-bold leading-snug sm:text-15px ${
             event.done ? 'text-[var(--color-md-on-surface-variant)] line-through' : 'text-[var(--color-md-on-surface)]'
@@ -134,13 +135,13 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
               </span>
             )}
             {event.checklist && event.checklist.length > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/60 px-2 py-0.5 text-11px font-bold text-[var(--color-md-on-surface-variant)] dark:bg-black/20">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-md-surface-container-high)] px-2 py-0.5 text-11px font-bold text-[var(--color-md-on-surface-variant)]">
                 <ListChecks className="h-3 w-3" aria-hidden="true" />
                 {event.checklist.filter((item) => item.done).length}/{event.checklist.length}
               </span>
             )}
             {event.seriesId && (
-              <span className="inline-flex items-center rounded-full bg-white/60 px-1.5 py-0.5 text-[var(--color-md-on-surface-variant)] dark:bg-black/20" title="Se repite">
+              <span className="inline-flex items-center rounded-full bg-[var(--color-md-surface-container-high)] px-1.5 py-0.5 text-[var(--color-md-on-surface-variant)]" title="Se repite">
                 <Repeat className="h-3 w-3" aria-hidden="true" />
                 <span className="sr-only">Se repite</span>
               </span>
@@ -149,10 +150,12 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
         )}
         {(when || showReminder) && (
           <p
-            className={`text-xs ${
+            className={`flex items-start gap-1 text-xs ${
               overdue && !dateColumn && !inDay ? 'font-bold text-[#BA1A1A] dark:text-[#FFB4AB]' : 'font-medium text-[var(--color-md-on-surface-variant)]'
             }`}
           >
+            <Clock className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>
             {when}
             {showReminder && (
               <span className="text-[var(--color-md-on-surface-variant)]">
@@ -160,9 +163,10 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
                 {when ? 'aviso' : 'Aviso'} {AGENDA_LEAD_LABEL[event.remind].toLowerCase()}
               </span>
             )}
+            </span>
           </p>
         )}
-        {posted && <p className="text-11px text-[var(--color-md-on-surface-variant)] opacity-80">{posted}</p>}
+        {posted && <p className="pl-[1.125rem] text-11px text-[var(--color-md-on-surface-variant)] opacity-80">{posted}</p>}
         {event.place && (
           <p className="flex items-center gap-1 text-xs text-[var(--color-md-on-surface-variant)]">
             <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -183,7 +187,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
             <span
               className={`flex h-5 w-5 items-center justify-center rounded-md border-2 transition-colors ${
                 event.done
-                  ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
+                  ? 'border-[var(--area-agenda)] bg-[var(--area-agenda)] text-[#F6F2EA]'
                   : 'border-[var(--color-md-on-surface-variant)] text-transparent'
               }`}
             >

@@ -499,6 +499,30 @@ body {
 }
 
 /*
+ * Píldora del tipo y la materia en las tarjetas de la Agenda (ADR 039): un velo del color de la
+ * materia con su texto hondo. Sin OKLCH, una mezcla simple; con OKLCH (abajo), luminosidad fija
+ * para que el texto se lea con cualquier color de materia, también los claros.
+ */
+.agenda-chip {
+  background-color: color-mix(in srgb, var(--area) 14%, var(--md-card-surface, var(--color-md-card-bg)));
+  color: color-mix(in srgb, var(--area) 60%, #000000);
+}
+.dark .agenda-chip {
+  background-color: color-mix(in srgb, var(--area) 30%, var(--md-card-surface, var(--color-md-card-bg)));
+  color: color-mix(in srgb, var(--area) 30%, #ffffff);
+}
+@supports (color: oklch(from red l c h)) {
+  .agenda-chip {
+    background-color: oklch(from var(--area) 0.935 clamp(0.02, calc(c * 0.4), 0.06) h);
+    color: oklch(from var(--area) 0.38 clamp(0.04, c, 0.13) h);
+  }
+  .dark .agenda-chip {
+    background-color: oklch(from var(--area) 0.33 clamp(0.03, calc(c * 0.5), 0.08) h);
+    color: oklch(from var(--area) 0.88 clamp(0.03, c, 0.1) h);
+  }
+}
+
+/*
  * Variantes tonales al estilo Material 3: del color se conserva el tono (h) y se fija la
  * luminosidad (L, en OKLCH, perceptual). Así cualquier color da un pastel claro en modo claro y
  * uno profundo en modo oscuro: un azul marino casi negro o un amarillo muy claro también se ven,
