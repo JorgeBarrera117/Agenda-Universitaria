@@ -10,6 +10,24 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [1.7.11.25] - 2026-12-13
+
+**Nuevo diseño, igual al de la nueva app**
+
+- **Nuevo:** Nuevo diseño, igual al de la nueva app: pestañas tipo navegador en Materias y Biblioteca, cabeceras con el color de cada apartado y tarjetas más claras en todas las pantallas.
+- **Nuevo:** La Agenda empieza por «Hoy»: tus clases y pendientes del día, en orden, arriba de todo.
+- **Nuevo:** En la Agenda hay tres tipos nuevos: lección, foro y cumpleaños, con íconos en los filtros y en las tarjetas.
+- **Nuevo:** Cada materia muestra cuándo es tu próxima clase («Próxima clase: mañana 08:00» o «En clase ahora»).
+- **Nuevo:** En Estudio, un registro de tus sesiones, y el ritmo (Clásico, Rápido, Deep Work o Propio) se pliega con su resumen.
+- **Nuevo:** En Ajustes → Apariencia y tema eliges un perfil de colores, la forma de la barra de abajo (en cápsula o pegada abajo) y dónde va el botón de crear.
+- **Mejora:** Biblioteca: buscador, orden y filtros más cómodos; los apuntes se ven en tarjetas, en cuadrícula o en lista.
+- **Mejora:** Los avisos de borrar o confirmar salen en el centro de la pantalla, y los menús ⋮ muestran arriba el nombre de lo que vas a tocar.
+- **Mejora:** Ajustes tiene filas y bloques más fáciles de leer.
+- **Corrección:** En Estudio, saltar una sesión ya no marca todo el ciclo como hecho.
+- **Corrección:** Todas las tarjetas de apuntes de la cuadrícula miden lo mismo.
+
+---
+
 ## [1.7.11.24] - 2026-12-08
 
 **Campus virtual: iniciar sesión sin que se cierre**

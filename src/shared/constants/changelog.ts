@@ -32,6 +32,24 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.25',
+    date: '2026-12-13',
+    title: 'Nuevo diseño, igual al de la nueva app',
+    changes: [
+      { kind: 'nuevo', text: 'Nuevo diseño, igual al de la nueva app: pestañas tipo navegador en Materias y Biblioteca, cabeceras con el color de cada apartado y tarjetas más claras en todas las pantallas.' },
+      { kind: 'nuevo', text: 'La Agenda empieza por «Hoy»: tus clases y pendientes del día, en orden, arriba de todo.' },
+      { kind: 'nuevo', text: 'En la Agenda hay tres tipos nuevos: lección, foro y cumpleaños, con íconos en los filtros y en las tarjetas.' },
+      { kind: 'nuevo', text: 'Cada materia muestra cuándo es tu próxima clase («Próxima clase: mañana 08:00» o «En clase ahora»).' },
+      { kind: 'nuevo', text: 'En Estudio, un registro de tus sesiones, y el ritmo (Clásico, Rápido, Deep Work o Propio) se pliega con su resumen.' },
+      { kind: 'nuevo', text: 'En Ajustes → Apariencia y tema eliges un perfil de colores, la forma de la barra de abajo (en cápsula o pegada abajo) y dónde va el botón de crear.' },
+      { kind: 'mejora', text: 'Biblioteca: buscador, orden y filtros más cómodos; los apuntes se ven en tarjetas, en cuadrícula o en lista.' },
+      { kind: 'mejora', text: 'Los avisos de borrar o confirmar salen en el centro de la pantalla, y los menús ⋮ muestran arriba el nombre de lo que vas a tocar.' },
+      { kind: 'mejora', text: 'Ajustes tiene filas y bloques más fáciles de leer.' },
+      { kind: 'correccion', text: 'En Estudio, saltar una sesión ya no marca todo el ciclo como hecho.' },
+      { kind: 'correccion', text: 'Todas las tarjetas de apuntes de la cuadrícula miden lo mismo.' },
+    ],
+  },
+  {
     version: '1.7.11.24',
     date: '2026-12-08',
     title: 'Campus virtual: iniciar sesión sin que se cierre',
