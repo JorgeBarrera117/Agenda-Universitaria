@@ -13,7 +13,7 @@ madurez: 🌱 semilla
 
 ## Estado
 **Propuesto.** Está en la rama borrador `borrador/compatibilidad-y-cabeceras` de la nativa (versiones
-0.5.106 y 0.5.107). Pasa a `main` solo con el visto bueno del dueño.
+0.5.106 a 0.5.108). Pasa a `main` solo con el visto bueno del dueño.
 
 ## Contexto
 El 2026-12-13 el dueño pidió: «en modo horizontal en el celular haz que la app tome forma de su versión
@@ -81,6 +81,18 @@ ancho, es decir, md.
    `IslandEditor.tsx` (en `editor.patch`) solo las conecta. En tableta, la vista de hoja empieza
    encendida y se recuerda aparte de la del teléfono.
 
+7. **Paneles dobles en pantalla grande (0.5.108).** Desde lg (1024 dp), como las cuadrículas
+   `lg:grid-cols-[…]` de la web:
+   - **Agenda:** «Esta semana» y el calendario en un panel fijo de 380 dp a la izquierda; la cabecera,
+     los filtros y el día o la lista a la derecha.
+   - **Horario:** «Próximos en tu agenda» (380 dp) al lado de la jornada, en vez de al final.
+   - **Estudio:** el ritmo y la semana en una columna de 380 dp (420 dp desde xl) al lado del
+     temporizador.
+
+   `TwoPaneList` (en `Adaptive.kt`) pone dos listas perezosas lado a lado. Cada una se desplaza sola,
+   así que el panel de la izquierda queda quieto como el `lg:sticky` de la web. La cabecera de la
+   Agenda va arriba del panel derecho y no a todo el ancho: así la lista sigue siendo perezosa.
+
 ## Alternativas descartadas
 - **Bloquear la orientación vertical.** No es lo que pidió el dueño, y en una tableta deja la app
   estirada.
@@ -90,8 +102,6 @@ ancho, es decir, md.
 - **`LazyVerticalGrid` en cada pestaña.** Las pestañas mezclan cabeceras, filtros y tarjetas en una
   sola `LazyColumn`. Cambiarla por una cuadrícula obligaría a marcar cada elemento de ancho completo y
   a rehacer las animaciones. Las filas de tarjetas encajan en la lista que ya existe.
-- **Paneles dobles de lg** (Agenda con el calendario al lado, Estudio con el registro al lado). Solo
-  aparecen desde 1024 dp, o sea, en tabletas. Quedan para después.
 
 ## Consecuencias
 - Girado, el teléfono muestra el doble de contenido: sin la barra de abajo, con la barra de arriba más
@@ -99,7 +109,6 @@ ancho, es decir, md.
 - La vista Semana y la lista de clases del día no muestran la hora libre entre clases cuando hay
   columnas, igual que la web («solo en el teléfono, donde la lista es una columna»).
 - Una pantalla nueva con una lista de tarjetas debe decidir sus columnas con `LocalWindowSize`.
-- Pendiente: los paneles dobles de lg para tabletas.
 
 ## Conceptos
 - [[Diseño adaptable]] · [[Puntos de corte]] · [[Composition Local]]
