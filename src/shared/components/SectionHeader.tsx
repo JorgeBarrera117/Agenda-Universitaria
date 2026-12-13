@@ -54,7 +54,7 @@ export interface SectionHeaderProps {
  * la cabecera de papel (tableta y PC), es una píldora de velo sin borde con el texto en tinta (ADR 021).
  */
 export const SECTION_SECONDARY_BUTTON =
-  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-bold text-[var(--color-md-primary)] transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--color-md-primary)]/[0.08] active:scale-[0.98] [&_svg]:h-4 [&_svg]:w-4 md:soft:border-transparent md:soft:bg-[var(--color-md-on-surface)]/[0.06] md:soft:text-[var(--color-md-on-surface)] md:soft:hover:bg-[var(--color-md-on-surface)]/[0.1] md:soft:[&_svg]:text-[var(--color-md-on-surface-variant)]';
+  'section-secondary-button inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-bold text-[var(--color-md-primary)] transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--color-md-primary)]/[0.08] active:scale-[0.98] [&_svg]:h-4 [&_svg]:w-4 md:soft:border-transparent md:soft:bg-[var(--color-md-on-surface)]/[0.06] md:soft:text-[var(--color-md-on-surface)] md:soft:hover:bg-[var(--color-md-on-surface)]/[0.1] md:soft:[&_svg]:text-[var(--color-md-on-surface-variant)]';
 
 /**
  * Dato de la cabecera con Suave (el semestre del Horario): en el teléfono, gemelo de «Compartir» (mismo
@@ -173,6 +173,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
         {/* Parte alta: el título */}
         <div
           className="relative flex min-w-0 flex-wrap items-center gap-2 px-4 pb-1.5 pt-3.5 sm:px-5"
+          data-deep-header={deep || undefined}
           style={{ ...fill, ...tokens, borderTopLeftRadius: NOTCH_RADIUS, borderTopRightRadius: NOTCH_RADIUS }}
         >
           {notch && (
@@ -197,6 +198,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
         {/* Cuerpo a todo el ancho: la ayuda y las acciones (en el teléfono, una debajo de la otra) */}
         <div
           className="col-span-full flex flex-col items-stretch gap-2.5 px-4 pb-4 pt-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5"
+          data-deep-header={deep || undefined}
           style={{
             ...fill,
             ...tokens,

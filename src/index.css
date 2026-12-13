@@ -312,6 +312,24 @@ body {
   --notched-shadow: drop-shadow(0 1px 1px rgb(0 0 0 / 0.05)) drop-shadow(0 6px 14px rgb(0 0 0 / 0.1));
 }
 
+/*
+ * Botones secundarios (Compartir, Importar, Asesorías…) sobre la cabecera de color profundo: píldora
+ * rellena en tinta clara con el texto del color del apartado. Delineados en tinta se confundían con el
+ * título. Fuera de las capas de Tailwind para ganar a sus utilidades.
+ */
+[data-deep-header] .section-secondary-button {
+  border-color: transparent;
+  background-color: var(--section-ink);
+  color: var(--section-fill);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.18), 0 3px 8px rgb(0 0 0 / 0.14);
+}
+[data-deep-header] .section-secondary-button svg {
+  color: var(--section-fill);
+}
+[data-deep-header] .section-secondary-button:hover {
+  background-color: color-mix(in srgb, var(--section-ink) 90%, var(--section-fill));
+}
+
 .dark:root {
   --folder-fill: color-mix(in srgb, var(--color-md-card-bg) 90%, var(--color-md-on-surface));
   --area-lift: 6%;
