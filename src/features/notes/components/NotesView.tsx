@@ -21,6 +21,7 @@ import {
   FileDown,
   Mic,
   FilePlus2,
+  Check,
 } from 'lucide-react';
 import { useNotes } from '../hooks/useNotes';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
@@ -848,18 +849,18 @@ export const NotesView: React.FC<NotesViewProps> = ({
           <SearchField
             value={searchQuery}
             onChange={setSearchQuery}
-            placeholder="Buscar apuntes o #etiquetas…"
+            placeholder="Buscar o #etiqueta"
             ariaLabel="Buscar apuntes por título, contenido o #etiqueta"
             className="min-w-0 flex-1"
+            shape="square"
           />
           <M3Select<'updatedAt' | 'createdAt' | 'title'>
-            variant="pill"
+            variant="icon"
             menuAlign="right"
             value={sortBy}
             onChange={setSortBy}
-            compactOnPhone
             className="shrink-0"
-            leadingIcon={<ArrowUpDown className="w-3.5 h-3.5" />}
+            leadingIcon={<ArrowUpDown aria-hidden="true" />}
             placeholder="Ordenar apuntes por"
             options={[
               { value: 'updatedAt', label: 'Modificación' },
@@ -873,73 +874,41 @@ export const NotesView: React.FC<NotesViewProps> = ({
             onClick={() => setGalleryLayout(galleryLayout === 'grid' ? 'list' : 'grid')}
             aria-label={galleryLayout === 'grid' ? 'Cambiar a vista de lista' : 'Cambiar a vista de cuadrícula'}
             title={galleryLayout === 'grid' ? 'Vista de lista' : 'Vista de cuadrícula'}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--color-md-outline)] bg-[var(--color-md-card-bg)] text-[var(--color-md-on-surface-variant)] shadow-2xs soft:shadow-[var(--md-elevation-soft)] transition-[background-color,transform] duration-150 hover:text-[var(--color-md-on-surface)] active:scale-95 sm:h-11 sm:w-11"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--color-md-card-bg)] text-[var(--color-md-on-surface)] shadow-2xs soft:shadow-[var(--md-elevation-soft)] transition-[background-color,transform] duration-150 active:scale-95 sm:h-[52px] sm:w-[52px]"
           >
-            {galleryLayout === 'grid' ? <ListIcon className="h-4 w-4" aria-hidden="true" /> : <LayoutGrid className="h-4 w-4" aria-hidden="true" />}
+            {galleryLayout === 'grid' ? <ListIcon className="h-5 w-5" aria-hidden="true" /> : <LayoutGrid className="h-5 w-5" aria-hidden="true" />}
           </button>
         </div>
       </StickyToolbar>
 
       {/* Píldoras de Materias Compactas */}
       <div className="flex items-center sm:flex-wrap gap-2 overflow-x-auto sm:overflow-visible py-0.5 px-0.5 pr-8 sm:pr-0.5 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] sm:[mask-image:none] scrollbar-none select-none">
-        <button
-          type="button"
-          onClick={() => setSelectedSubjectId('all')}
-          aria-pressed={selectedSubjectId === 'all'}
-          className={filterChipClass(selectedSubjectId === 'all')}
-        >
-          <BookOpen className="w-3 h-3 shrink-0" />
-          <span>Todos ({notes.length})</span>
-        </button>
-
-        {/* Apuntes sin materia: ideas, pendientes, notas de la vida universitaria */}
-        {(() => {
-          const isSelected = selectedSubjectId === PERSONAL_CHOICE;
+        {/* Como la versión nativa: la elegida en el contenedor primario con una ✓; la materia, en su cuadrito de color */}
+        {[
+          { id: 'all', name: `Todos (${notes.length})`, color: undefined, icon: undefined },
+          { id: PERSONAL_CHOICE, name: PERSONAL_CATEGORY.name, color: PERSONAL_CATEGORY.color, icon: PERSONAL_CATEGORY.icon },
+          ...subjects.map((sub) => ({ id: sub.id, name: sub.name, color: sub.color, icon: sub.icon })),
+        ].map((chip) => {
+          const isSelected = selectedSubjectId === chip.id;
           return (
             <button
+              key={chip.id}
               type="button"
-              onClick={() => setSelectedSubjectId(PERSONAL_CHOICE)}
+              onClick={() => setSelectedSubjectId(chip.id)}
               aria-pressed={isSelected}
-              className={filterChipClass(isSelected, true)}
-              style={{ backgroundColor: isSelected ? PERSONAL_CATEGORY.color : undefined }}
+              className={`${filterChipClass(isSelected)} ${chip.color ? 'pl-2' : ''}`}
             >
-              <div
-                className={`w-4 h-4 rounded-md flex items-center justify-center shrink-0 transition-all ${
-                  isSelected ? 'bg-white/25 text-white' : 'text-white shadow-2xs'
-                }`}
-                style={{ backgroundColor: isSelected ? undefined : PERSONAL_CATEGORY.color }}
-              >
-                <SubjectIcon icon={PERSONAL_CATEGORY.icon} className="w-2.5 h-2.5 text-white" />
-              </div>
-              <span>{PERSONAL_CATEGORY.name}</span>
-            </button>
-          );
-        })()}
-
-        {subjects.map((sub) => {
-          const isSelected = selectedSubjectId === sub.id;
-          return (
-            <button
-              key={sub.id}
-              type="button"
-              onClick={() => setSelectedSubjectId(sub.id)}
-              aria-pressed={isSelected}
-              className={filterChipClass(isSelected, true)}
-              style={{
-                backgroundColor: isSelected ? sub.color : undefined,
-              }}
-            >
-              <div
-                className={`w-4 h-4 rounded-md flex items-center justify-center shrink-0 transition-all ${
-                  isSelected ? 'bg-white/25 text-white' : 'text-white shadow-2xs'
-                }`}
-                style={{
-                  backgroundColor: isSelected ? undefined : sub.color,
-                }}
-              >
-                <SubjectIcon icon={sub.icon} className="w-2.5 h-2.5 text-white" />
-              </div>
-              <span className="truncate max-w-[160px] sm:max-w-none">{sub.name}</span>
+              {chip.color && (
+                <span
+                  aria-hidden="true"
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px]"
+                  style={{ backgroundColor: chip.color }}
+                >
+                  <SubjectIcon icon={chip.icon} className="h-3 w-3 text-white" />
+                </span>
+              )}
+              <span className="max-w-[160px] truncate sm:max-w-none">{chip.name}</span>
+              {isSelected && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
             </button>
           );
         })}

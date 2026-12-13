@@ -399,15 +399,15 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
             placeholder="Buscar archivos…"
             ariaLabel="Buscar archivos por nombre o por materia"
             className="flex-1"
+            shape="square"
           />
 
           {/* Selector de Ordenamiento M3 */}
           <M3Select<SortByType>
             value={sortBy}
             onChange={setSortBy}
-            variant="pill"
-            compactOnPhone
-            leadingIcon={<ArrowUpDown className="w-3.5 h-3.5" />}
+            variant="icon"
+            leadingIcon={<ArrowUpDown aria-hidden="true" />}
             menuAlign="right"
             options={[
               { value: 'newest', label: 'Más recientes' },
@@ -446,13 +446,12 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => setSelectedSubjectFilter(subj.id)}
-                style={isSelected ? { backgroundColor: subj.color } : undefined}
-                className={filterChipClass(isSelected, true)}
+                className={`${filterChipClass(isSelected)} pl-2`}
               >
                 <SubjectBadge icon={subj.icon} color={subj.color} size="sm" className="h-5 w-5 shrink-0 rounded-md ring-1 ring-white/20" />
                 <span className="max-w-[140px] truncate sm:max-w-none">{subj.name}</span>
                 {count > 0 && (
-                  <span className={`rounded-full px-1.5 text-11px ${isSelected ? 'bg-white/20' : 'bg-[var(--color-md-surface-container-high)]'}`}>{count}</span>
+                  <span className="rounded-full bg-[var(--color-md-surface-container-high)] px-1.5 text-11px">{count}</span>
                 )}
               </button>
             );

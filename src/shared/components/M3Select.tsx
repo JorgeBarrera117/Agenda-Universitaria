@@ -24,7 +24,8 @@ export interface M3SelectProps<T extends string | number = string> {
   error?: string | null;
   required?: boolean;
   /** Variante visual: 'field' para formularios y 'pill' para barras de herramientas/ordenamiento */
-  variant?: 'field' | 'pill';
+  /** «icon»: botón cuadrado con solo el ícono (Ordenar de la versión nativa); el valor queda para lectores de pantalla. */
+  variant?: 'field' | 'pill' | 'icon';
   /** Ícono opcional fijo a la izquierda del disparador (ej. ArrowUpDown en ordenamiento) */
   leadingIcon?: React.ReactNode;
   /** Alineación del menú desplegable cuando es variante 'pill' */
@@ -86,7 +87,8 @@ export const M3Select = <T extends string | number = string>({
   const optionId = (index: number) => `${listboxId}-option-${index}`;
   const { isClosing, runExit } = useExitTransition(presentation === 'sheet' ? MOTION_EXIT_MS.dialog : MOTION_EXIT_MS.menu);
 
-  const isPill = variant === 'pill';
+  const isIcon = variant === 'icon';
+  const isPill = variant === 'pill' || isIcon;
   const selectedIndex = options.findIndex((opt) => opt.value === value);
   const selectedOption = selectedIndex >= 0 ? options[selectedIndex] : undefined;
 
@@ -385,8 +387,9 @@ export const M3Select = <T extends string | number = string>({
         aria-activedescendant={isOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined}
         aria-required={required || undefined}
         aria-invalid={error ? true : undefined}
-        className={`flex w-full cursor-pointer select-none items-center justify-between border text-left transition-all ${
-          isPill ? (dense ? 'h-7 gap-1.5 rounded-full px-2.5 text-xs font-bold' : 'h-10 gap-2 rounded-full px-3.5 text-xs font-bold shadow-2xs sm:h-11') : 'gap-2.5 rounded-2xl px-3.5 py-2.5'
+        className={`flex cursor-pointer select-none items-center border text-left transition-all ${
+          isIcon ? 'h-12 w-12 justify-center rounded-2xl sm:h-[52px] sm:w-[52px]' : 'w-full justify-between'} ${
+          isIcon ? '' : isPill ? (dense ? 'h-7 gap-1.5 rounded-full px-2.5 text-xs font-bold' : 'h-10 gap-2 rounded-full px-3.5 text-xs font-bold shadow-2xs sm:h-11') : 'gap-2.5 rounded-2xl px-3.5 py-2.5'
         } ${
           isOpen
             ? 'border-[var(--color-md-primary)] bg-[var(--color-md-card-bg)] shadow-xs ring-2 ring-[var(--color-md-primary)]/20'
@@ -396,16 +399,18 @@ export const M3Select = <T extends string | number = string>({
                   // Píldora: va en barras sobre el papel tapiz, con el papel de las tarjetas para que se
                   // vea con cualquier tema, como la búsqueda. Suave (ADR 021): el campo es un bloque
                   // relleno, como los inputs del formulario
-                  isPill
+                  isIcon
+                    ? 'border-transparent bg-[var(--color-md-card-bg)] shadow-2xs soft:shadow-[var(--md-elevation-soft)]'
+                    : isPill
                     ? `border-[var(--color-md-outline)] bg-[var(--color-md-card-bg)] ${dense ? '' : 'soft:shadow-[var(--md-elevation-soft)]'}`
                     : 'border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] soft:border-transparent soft:bg-[var(--color-md-surface-container)] soft:hover:border-[var(--color-md-outline-variant)]'
                 }`
         } ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
       >
-        <div className="flex min-w-0 flex-1 items-center gap-2">
+        <div className={`flex min-w-0 items-center gap-2 ${isIcon ? 'justify-center' : 'flex-1'}`}>
           {/* Ícono fijo izquierdo (ej. Ordenar) o indicador de la opción elegida */}
           {leadingIcon ? (
-            <span className="flex shrink-0 items-center justify-center text-[var(--color-md-primary)]">{leadingIcon}</span>
+            <span className={`flex shrink-0 items-center justify-center ${isIcon ? 'text-[var(--color-md-on-surface)] [&>svg]:h-5 [&>svg]:w-5' : 'text-[var(--color-md-primary)]'}`}>{leadingIcon}</span>
           ) : selectedOption ? (
             selectedOption.icon ? (
               <span className="flex shrink-0 items-center justify-center">{selectedOption.icon}</span>
@@ -420,7 +425,7 @@ export const M3Select = <T extends string | number = string>({
           ) : null}
 
           {/* Texto principal y secundario */}
-          <div id={valueId} className={`min-w-0 flex-1 truncate ${isPill && compactOnPhone ? 'max-sm:sr-only' : ''}`}>
+          <div id={valueId} className={`min-w-0 flex-1 truncate ${isIcon ? 'sr-only' : isPill && compactOnPhone ? 'max-sm:sr-only' : ''}`}>
             {selectedOption ? (
               <div className="flex items-center gap-1.5 truncate">
                 {/* El nombre manda: el detalle (código, docente…) es lo que se recorta si no cabe.
@@ -444,7 +449,7 @@ export const M3Select = <T extends string | number = string>({
 
         {/* Chevron indicador con rotación suave */}
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)] transition-transform duration-200 ${
+          className={`${isIcon ? 'hidden' : ''} h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)] transition-transform duration-200 ${
             isOpen ? 'rotate-180 text-[var(--color-md-primary)]' : ''
           }`}
         />

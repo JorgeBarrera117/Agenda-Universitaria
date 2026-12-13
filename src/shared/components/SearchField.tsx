@@ -8,6 +8,8 @@ interface SearchFieldProps {
   /** Nombre accesible si el placeholder no basta (por defecto, el propio placeholder). */
   ariaLabel?: string;
   className?: string;
+  /** «square»: rectángulo redondeado de 48–52 px, como la búsqueda de la versión nativa. */
+  shape?: 'pill' | 'square';
 }
 
 /**
@@ -18,10 +20,10 @@ interface SearchFieldProps {
  * Va sobre el papel tapiz: lleva el papel de las tarjetas y un borde, no un gris del tema (con
  * algunas paletas casi igual al fondo), para que se vea con cualquier tema (ADR 021).
  */
-export const SearchField: React.FC<SearchFieldProps> = ({ value, onChange, placeholder, ariaLabel, className = '' }) => (
+export const SearchField: React.FC<SearchFieldProps> = ({ value, onChange, placeholder, ariaLabel, className = '', shape = 'pill' }) => (
   <div
     role="search"
-    className={`flex h-11 min-w-0 items-center gap-2.5 rounded-full border border-[var(--color-md-outline)] bg-[var(--color-md-card-bg)] pl-4 pr-1.5 shadow-2xs soft:shadow-[var(--md-elevation-soft)] transition-[border-color,box-shadow] duration-150 focus-within:border-[var(--color-md-primary)] focus-within:ring-2 focus-within:ring-[var(--color-md-primary)]/20 ${className}`}
+    className={`flex min-w-0 items-center gap-2.5 ${shape === 'square' ? 'h-12 rounded-2xl sm:h-[52px]' : 'h-11 rounded-full'} border border-[var(--color-md-outline)] bg-[var(--color-md-card-bg)] pl-4 pr-1.5 shadow-2xs soft:shadow-[var(--md-elevation-soft)] transition-[border-color,box-shadow] duration-150 focus-within:border-[var(--color-md-primary)] focus-within:ring-2 focus-within:ring-[var(--color-md-primary)]/20 ${className}`}
   >
     <Search className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
     <input

@@ -27,13 +27,17 @@ export const HEADER_SCRIM_CLASS =
  * Con Suave la elegida va en tinta (relleno del color principal): el tonal claro se perdía entre las
  * blancas sin elegir (decisión 51).
  */
+/**
+ * Píldora de filtro (FilterPill de la versión nativa): 44 px de alto; la elegida en el contenedor
+ * primario, las demás en el papel de las tarjetas, sin borde. `colored` queda por compatibilidad:
+ * la elegida ya no se rellena con el color de la materia (el color va en su cuadrito).
+ */
 export function filterChipClass(selected: boolean, colored = false): string {
-  return `inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-13px font-bold transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] ${
+  void colored;
+  return `inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] ${
     selected
-      ? colored
-        ? 'text-white shadow-2xs'
-        : 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] shadow-2xs soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)]'
-      : 'md-card border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container-high)]'
+      ? 'bg-[var(--color-md-primary-container)] font-semibold text-[var(--color-md-on-primary-container)] shadow-2xs'
+      : 'bg-[var(--color-md-card-bg)] font-medium text-[var(--color-md-on-surface)] shadow-2xs soft:shadow-[var(--md-elevation-soft)] hover:bg-[var(--color-md-surface-container-high)]'
   }`;
 }
 
