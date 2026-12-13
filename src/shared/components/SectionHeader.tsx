@@ -2,7 +2,7 @@ import React from 'react';
 import { HEADER_SCRIM_CLASS } from '../styles/surfaces';
 import { useAppSettings } from '../../features/settings/hooks/useAppSettings';
 import { NOTCH_FILL, NOTCH_GAP, NOTCH_RADIUS, SECTION_INK, SECTION_INK_MUTED, sectionMatteFill, useSectionTabs } from './sectionTabs';
-import { SectionTabPieces } from './SectionTabPieces';
+import { SectionBrowserTabs } from './SectionTabPieces';
 import { SeasonalGreetingChip } from '../seasons/SeasonalGreeting';
 
 /** Acción principal de un apartado: la única rellena, en el color del apartado (ADR 020). */
@@ -141,28 +141,67 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
   const { settings } = useAppSettings();
   const isSoft = settings.cardSurfaceStyle === 'soft';
 
+  const headerStyle = (deep: boolean) =>
+    ({
+      ...(ownFill ? { '--section-fill': ownFill } : areaColor ? { '--section-fill': sectionMatteFill(areaColor) } : {}),
+      // Con color de apartado, la cabecera es profunda y la tinta, clara
+      ...(ink ? { '--section-ink': ink } : deep ? { '--section-ink': SECTION_INK } : {}),
+      ...(inkMuted ? { '--section-ink-muted': inkMuted } : deep ? { '--section-ink-muted': SECTION_INK_MUTED } : {}),
+    }) as React.CSSProperties;
+
+  if (isSoft && tabs) {
+    // Apartados con dos secciones: pestañas de navegador unidas a la cabecera, como la versión nativa
+    // (TabbedSectionHeader). El nombre del apartado lo muestra la pestaña activa; no se repite dentro.
+    const deep = Boolean(areaColor && !ownFill);
+    const hasActions = Boolean(actions.controls || actions.secondary || actions.primary);
+    const firstActive = tabs.options[0]?.value === tabs.value;
+    return (
+      <header className={`flex flex-col ${NOTCHED_SHADOW}`} style={headerStyle(deep)}>
+        <h2 className="sr-only">{title}</h2>
+        <div className="flex min-w-0 items-end gap-2">
+          <SectionBrowserTabs {...tabs} />
+          {/* En PC, el saludo de temporada va a la derecha de las pestañas */}
+          <SeasonalGreetingChip className="mb-2 ml-auto hidden max-w-[22rem] lg:flex" />
+        </div>
+        <div
+          className="flex flex-col items-stretch gap-2.5 px-4 pb-4 pt-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5"
+          data-deep-header={deep || undefined}
+          style={{
+            backgroundColor: NOTCH_FILL,
+            ...(deep ? DEEP_TOKENS : {}),
+            borderTopLeftRadius: firstActive ? 0 : NOTCH_RADIUS,
+            borderTopRightRadius: NOTCH_RADIUS,
+            borderBottomLeftRadius: NOTCH_RADIUS,
+            borderBottomRightRadius: NOTCH_RADIUS,
+          }}
+        >
+          <p className="min-w-0 text-sm text-[var(--section-ink-muted,var(--color-md-on-surface-variant))]">{subtitle}</p>
+          {(hasActions || badge) && (
+            <div className="flex flex-wrap items-center gap-2 sm:contents">
+              <SectionActions {...actions} secondaryOnPhone ink />
+              {badge}
+            </div>
+          )}
+        </div>
+      </header>
+    );
+  }
+
   if (isSoft) {
     const fill = { backgroundColor: NOTCH_FILL };
-    // Lo que encaja en el hueco: las dos secciones del apartado; si no, los controles de vista
-    // (Semana | Día del Horario); si no, una pieza con un dato (la fecha en Agenda, los minutos en
-    // Estudio). Sin ninguno no hay hueco y la parte alta ocupa todo el ancho.
-    const notch = tabs ? <SectionTabPieces {...tabs} /> : (notchTabs ?? actions.controls ?? notchPiece);
+    // Lo que encaja en el hueco: los controles de vista (Semana | Día del Horario); si no, una pieza
+    // con un dato (la fecha en Agenda, los minutos en Estudio). Sin ninguno no hay hueco y la parte
+    // alta ocupa todo el ancho.
+    const notch = notchTabs ?? actions.controls ?? notchPiece;
     // Los controles que encajan en el hueco no se repiten abajo
-    const actionsBelow = tabs || !actions.controls ? actions : { ...actions, controls: undefined };
+    const actionsBelow = !actions.controls ? actions : { ...actions, controls: undefined };
     const hasActions = Boolean(actionsBelow.controls || actionsBelow.secondary || actionsBelow.primary);
     const deep = Boolean(areaColor && !ownFill);
     const tokens = deep ? DEEP_TOKENS : undefined;
     return (
       <header
         className={`grid ${notch ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-1'} ${NOTCHED_SHADOW}`}
-        style={
-          {
-            ...(ownFill ? { '--section-fill': ownFill } : areaColor ? { '--section-fill': sectionMatteFill(areaColor) } : {}),
-            // Con color de apartado, la cabecera es profunda y la tinta, clara
-            ...(ink ? { '--section-ink': ink } : deep ? { '--section-ink': SECTION_INK } : {}),
-            ...(inkMuted ? { '--section-ink-muted': inkMuted } : deep ? { '--section-ink-muted': SECTION_INK_MUTED } : {}),
-          } as React.CSSProperties
-        }
+        style={headerStyle(deep)}
       >
         {notch && (
           // El hueco: lo que encaja, a un margen de la parte alta y del cuerpo

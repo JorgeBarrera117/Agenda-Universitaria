@@ -120,3 +120,102 @@ export const NotchPiece: React.FC<{ color: string; icon?: React.ReactNode; child
     {children}
   </span>
 );
+
+/** Radio de las esquinas de arriba de la pestaña activa (TAB_RADIUS de la nativa). */
+const TAB_RADIUS = 16;
+/** Esquina curva hacia fuera al pie de la pestaña activa, donde se une con la cabecera. */
+const TAB_FOOT = 12;
+
+/** Esquina curva hacia fuera (pie) de la pestaña activa: `side` es el lado de la pestaña. */
+const TabFoot: React.FC<{ side: 'left' | 'right' }> = ({ side }) => (
+  <span
+    aria-hidden="true"
+    className="pointer-events-none absolute bottom-0"
+    style={{
+      [side]: -TAB_FOOT,
+      width: TAB_FOOT,
+      height: TAB_FOOT,
+      background: `radial-gradient(circle at ${side === 'left' ? '0 0' : '100% 0'}, transparent ${TAB_FOOT - 0.5}px, ${NOTCH_FILL} ${TAB_FOOT}px)`,
+    }}
+  />
+);
+
+/**
+ * Las secciones de un apartado como pestañas de navegador (Materias | Docentes, Apuntes | Archivos),
+ * igual que BrowserTabs de la versión nativa. La activa es del mismo papel que la cabecera y se une
+ * a ella con pies curvos; su nombre es el título del apartado, que ya no se repite dentro. Las demás
+ * quedan detrás, más bajas y teñidas con el color de su área.
+ *
+ * Es el mismo grupo de radio accesible que SegmentedControl: se recorre con las flechas.
+ */
+export const SectionBrowserTabs = <T extends string>({ value, onChange, options, ariaLabel }: TabPiecesProps<T>) => {
+  const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const handleKeyDown = (event: React.KeyboardEvent, index: number) => {
+    const step =
+      event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
+    if (step === 0) return;
+    event.preventDefault();
+    const nextIndex = (index + step + options.length) % options.length;
+    onChange(options[nextIndex].value);
+    window.requestAnimationFrame(() => {
+      const visible = [...document.querySelectorAll<HTMLElement>('[data-section-tab-piece][aria-checked="true"]')].find((el) =>
+        el.checkVisibility()
+      );
+      (visible ?? buttonsRef.current[nextIndex])?.focus();
+    });
+  };
+
+  return (
+    <div role="radiogroup" aria-label={ariaLabel} className="flex min-w-0 items-end gap-1">
+      {options.map((option, index) => {
+        const isSelected = option.value === value;
+        // La primera pestaña va pegada al borde: su lado izquierdo baja recto hacia la cabecera
+        const flushLeft = index === 0;
+        return (
+          <button
+            key={option.value}
+            ref={(el) => {
+              buttonsRef.current[index] = el;
+            }}
+            type="button"
+            role="radio"
+            data-section-tab-piece=""
+            aria-checked={isSelected}
+            tabIndex={isSelected ? 0 : -1}
+            onClick={() => onChange(option.value)}
+            onKeyDown={(e) => handleKeyDown(e, index)}
+            style={
+              isSelected
+                ? {
+                    backgroundColor: NOTCH_FILL,
+                    borderTopLeftRadius: TAB_RADIUS,
+                    borderTopRightRadius: TAB_RADIUS,
+                    marginLeft: flushLeft ? 0 : TAB_FOOT,
+                    marginRight: TAB_FOOT,
+                  }
+                : {
+                    backgroundColor: option.color
+                      ? `color-mix(in srgb, ${option.color} 22%, var(--color-md-surface))`
+                      : 'var(--color-md-surface-container-high)',
+                  }
+            }
+            className={`relative flex min-w-0 items-center gap-2 font-bold outline-offset-2 transition-[filter,color] duration-200 ease-out [&>svg]:shrink-0 ${
+              isSelected
+                ? 'h-12 px-4 text-[17px] text-[var(--section-ink,var(--color-md-on-surface))] [&>svg]:h-[18px] [&>svg]:w-[18px] [&>svg]:text-[var(--section-ink-muted,currentColor)]'
+                : 'mb-1.5 h-9 rounded-[14px] px-3 text-sm font-semibold text-[var(--color-md-on-surface-variant)] hover:text-[var(--color-md-on-surface)] hover:brightness-[0.97] [&>svg]:h-4 [&>svg]:w-4'
+            }`}
+          >
+            {isSelected && !flushLeft && <TabFoot side="left" />}
+            {isSelected && <TabFoot side="right" />}
+            {isSelected && (
+              <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: `var(--section-ink, ${option.color})` }} />
+            )}
+            {option.icon}
+            <PieceLabel label={option.label} />
+          </button>
+        );
+      })}
+    </div>
+  );
+};
