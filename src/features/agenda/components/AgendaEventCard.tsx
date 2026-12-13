@@ -192,6 +192,9 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
           </button>
         )}
         <M3KebabMenu
+          title={event.title}
+          subtitle={subject?.name}
+          accent={subject?.color}
           size="md"
           ariaLabel={`Opciones de «${event.title}»`}
           items={[

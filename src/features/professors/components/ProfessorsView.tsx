@@ -23,7 +23,7 @@ import { ErrorBoundary } from '../../../shared/components/ErrorBoundary';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
-import { AREA_COLOR } from '../../../shared/components/floatingStyles';
+import { AREA_COLOR, areaVars } from '../../../shared/components/floatingStyles';
 import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { Button, Card } from '../../../shared/components/atoms';
@@ -436,6 +436,9 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
 
                 {/* Acciones secundarias y de gestión agrupadas en el menú ⋮ */}
                 <M3KebabMenu
+                  title={prof.name}
+                  subtitle={prof.email?.trim() || 'Docente'}
+                  accent={AREA_COLOR.professors}
                   size="md"
                   className={ABOVE_STRETCHED_CLASS}
                   items={[
@@ -500,7 +503,8 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                       type="button"
                       onClick={() => setContactProf(prof)}
                       // Contacto y Correo tienen el mismo peso: el mismo botón tonal (ley de similitud)
-                      className="relative z-10 inline-flex items-center gap-1.5 h-10 px-4 shrink-0 rounded-full text-xs font-bold whitespace-nowrap bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] hover:brightness-[0.97] transition-all duration-150 ease-out active:scale-[0.98]"
+                      style={areaVars('professors')}
+                      className="area-tonal relative z-10 inline-flex items-center gap-1.5 h-10 px-4 shrink-0 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-150 ease-out active:scale-[0.98]"
                       aria-label={`Contactar a ${prof.name}: llamar, WhatsApp, Telegram o guardar`}
                     >
                       <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -510,7 +514,8 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                   {hasEmail && (
                     <a
                       href={`mailto:${prof.email?.trim()}`}
-                      className="relative z-10 inline-flex items-center gap-1.5 h-10 px-4 shrink-0 rounded-full text-xs font-bold whitespace-nowrap bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] hover:brightness-[0.97] transition-all duration-150 ease-out active:scale-[0.98]"
+                      style={areaVars('professors')}
+                      className="area-tonal relative z-10 inline-flex items-center gap-1.5 h-10 px-4 shrink-0 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-150 ease-out active:scale-[0.98]"
                       aria-label={`Enviar correo a ${prof.name}`}
                     >
                       <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

@@ -1,5 +1,6 @@
 import type { ThemeTokenSet } from '../../shared/utils/theme';
 import type { GeneratedPaletteId } from '../../shared/utils/generatedPalettes';
+import type { AreaToneSet } from '../../shared/utils/areaTones';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
@@ -214,6 +215,8 @@ export interface AppSettings {
   navBarColor?: string;
   /** Color propio de la barra superior ('#RRGGBB'). Sin valor, el mismo tono automático que la de abajo. */
   topBarColor?: string;
+  /** Tonos de los apartados (cabeceras, botones de crear). Sin valor, los profundos del perfil Elegante. */
+  areaTones?: AreaToneSet;
   /**
    * Forma de la barra de abajo: 'capsule' (o sin valor) flota con aire alrededor; 'docked' va pegada
    * al borde de abajo, a todo el ancho, con solo las esquinas de arriba redondeadas.

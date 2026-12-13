@@ -34,7 +34,19 @@ export interface M3KebabMenuProps {
    */
   triggerClassName?: string;
   triggerStyle?: React.CSSProperties;
+  /**
+   * Encabezado del menú (como en la app nativa): el nombre de lo que se va a tocar, una línea de
+   * contexto y el color de su materia o apartado. Así no se borra o edita lo que no era.
+   */
+  title?: string;
+  subtitle?: string;
+  accent?: string;
 }
+
+/** Medidas del menú desplegado, para calcular hacia dónde abre. */
+const MENU_WIDTH = 256;
+const ITEM_HEIGHT = 52;
+const HEADER_HEIGHT = 62;
 
 /**
  * M3KebabMenu - Menú contextual canónico Material Design 3 de 3 puntos (⋮ / Overflow Menu).
@@ -57,6 +69,9 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
   icon,
   triggerClassName,
   triggerStyle,
+  title,
+  subtitle,
+  accent,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [coords, setCoords] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
@@ -85,8 +100,8 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
     if (!triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
 
-    const menuWidth = 248; // 248 px: «Archivos vinculados (0)» entra entero también en el teléfono
-    const menuHeight = items.length * 44 + 16 + (hasDangerDivider ? 9 : 0);
+    const menuWidth = MENU_WIDTH; // «Archivos vinculados (0)» entra entero también en el teléfono
+    const menuHeight = items.length * ITEM_HEIGHT + 16 + (hasDangerDivider ? 9 : 0) + (title ? HEADER_HEIGHT : 0);
     const spaceBelow = window.innerHeight - rect.bottom;
     const spaceAbove = rect.top;
 
@@ -110,7 +125,7 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
     left = Math.max(8, Math.min(window.innerWidth - menuWidth - 8, left));
 
     setCoords({ top, left });
-  }, [align, items.length, hasDangerDivider]);
+  }, [align, items.length, hasDangerDivider, title]);
 
   // Manejo de eventos de cierre (clic fuera, escape, resize, scroll)
   useEffect(() => {
@@ -250,17 +265,29 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
               position: 'fixed',
               top: `${coords.top}px`,
               left: `${coords.left}px`,
-              width: '248px',
+              width: `${MENU_WIDTH}px`,
               maxWidth: 'calc(100vw - 20px)',
               zIndex: 9999,
             }}
-            className={`bg-[var(--color-md-card-bg)] border border-[var(--color-md-outline-variant)] rounded-2xl shadow-2xl p-1.5 space-y-0.5 select-none soft:rounded-[22px] soft:border-transparent ${isClosing ? 'm3-menu-exit' : 'm3-menu-enter'} ${
+            className={`bg-[var(--color-md-card-bg)] border border-[var(--color-md-outline-variant)] rounded-3xl shadow-2xl p-1.5 space-y-0.5 select-none soft:border-[color-mix(in_srgb,var(--color-md-card-bg),#000_12%)] dark:soft:border-[color-mix(in_srgb,var(--color-md-card-bg),#fff_10%)] ${isClosing ? 'm3-menu-exit' : 'm3-menu-enter'} ${
               openDirection === 'up'
                 ? align === 'right' ? 'origin-bottom-right' : 'origin-bottom-left'
                 : align === 'right' ? 'origin-top-right' : 'origin-top-left'
             }`}
             onClick={(e) => e.stopPropagation()}
           >
+            {title && (
+              <>
+                <div className="flex items-center gap-2.5 px-3 pb-2 pt-1.5">
+                  {accent && <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: accent }} />}
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-2 text-[15px] font-bold leading-5 text-[var(--color-md-on-surface)]">{title}</p>
+                    {subtitle && <p className="truncate text-13px leading-[18px] text-[var(--color-md-on-surface-variant)]">{subtitle}</p>}
+                  </div>
+                </div>
+                <div role="separator" className="mx-2 mb-1 h-px bg-[var(--color-md-outline-variant)]" />
+              </>
+            )}
             {items.map((item, index) => {
               const isDestructive = item.variant === 'destructive';
               const isPrimary = item.variant === 'primary';
@@ -275,19 +302,27 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
                     role="menuitem"
                     disabled={item.disabled}
                     onClick={(e) => handleItemClick(e, item)}
-                    className={`w-full flex min-h-12 sm:min-h-10 items-center gap-3 px-3.5 py-2 rounded-xl soft:rounded-2xl text-sm font-semibold transition-colors text-left cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed select-none active:scale-[0.98] ${
+                    className={`w-full flex min-h-[52px] sm:min-h-11 items-center gap-3 px-2.5 py-1.5 rounded-2xl text-[15px] sm:text-sm font-semibold transition-colors text-left cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed select-none active:scale-[0.98] ${
                       isDestructive
-                        ? 'text-[#BA1A1A] dark:text-[#FFB4AB] hover:bg-[#BA1A1A]/10 dark:hover:bg-[#FFB4AB]/10'
+                        ? 'text-[#BA1A1A] dark:text-[#FFB4AB] hover:bg-[#BA1A1A]/[0.08] dark:hover:bg-[#FFB4AB]/10'
                         : isPrimary
                         ? 'text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary-container)]'
-                        : 'text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container-high)]'
+                        : 'text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-on-surface)]/[0.06]'
                     }`}
                   >
-                    {item.icon && (
-                      <span className="shrink-0 flex items-center justify-center w-5 h-5 [&>svg]:w-[18px] [&>svg]:h-[18px]">
-                        {item.icon}
-                      </span>
-                    )}
+                    {/* Cada acción con su ícono en una baldosa; lo que borra, en baldosa roja (como la nativa) */}
+                    <span
+                      aria-hidden="true"
+                      className={`shrink-0 flex items-center justify-center w-8 h-8 rounded-xl [&>svg]:w-[17px] [&>svg]:h-[17px] [&>svg]:text-inherit ${
+                        isDestructive
+                          ? 'bg-[#FFDAD6] text-[#93000A] dark:bg-[#93000A] dark:text-[#FFDAD6]'
+                          : isPrimary
+                          ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
+                          : 'bg-[var(--color-md-on-surface)]/[0.07] text-[var(--color-md-on-surface)]'
+                      }`}
+                    >
+                      {item.icon ?? <span className="h-1.5 w-1.5 rounded-full bg-current" />}
+                    </span>
                     <span className="truncate flex-1">{item.label}</span>
                   </button>
                 </React.Fragment>

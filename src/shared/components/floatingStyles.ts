@@ -42,17 +42,23 @@ export const CAPSULE_ICON_CLASS =
  * estudiante, así cada área se reconoce siempre y el texto blanco se lee bien sobre ellos.
  */
 export const AREA_COLOR = {
-  // Tonos profundos y sobrios, repartidos por todo el círculo de color para que ningún par se confunda
-  // (los de un mismo apartado, Materias | Docentes y Apuntes | Archivos, quedan casi opuestos). Con la
-  // tinta clara de la cabecera (#F6F2EA) todos superan 6:1, y su tinta tenue, 4,5:1.
-  subjects: '#3E3A84', // índigo
-  professors: '#22585C', // petróleo
-  notes: '#8A4A2B', // coñac
-  documents: '#2B4F78', // azul marino
-  schedule: '#7D2E46', // burdeos
-  agenda: '#2F5E48', // verde bosque
-  study: '#553C6B', // ciruela
+  // Variables del perfil de colores (shared/utils/areaTones.ts): el juego elegido las fija en :root.
+  // Los valores de index.css son los profundos, por si se pinta antes de aplicar los ajustes.
+  subjects: 'var(--area-subjects)',
+  professors: 'var(--area-professors)',
+  notes: 'var(--area-notes)',
+  documents: 'var(--area-documents)',
+  schedule: 'var(--area-schedule)',
+  agenda: 'var(--area-agenda)',
+  study: 'var(--area-study)',
 } as const;
 
 /** Áreas con color propio (ADR 016 §7 y ADR 020). */
 export type AreaKey = keyof typeof AREA_COLOR;
+
+/**
+ * Botones de una tarjeta que llevan a otro apartado («Tomar apunte» → Apuntes, «Archivos» → Archivos):
+ * toman el tono de ese apartado del perfil de colores. Se usan con las clases area-filled, area-tonal o
+ * area-text de index.css, que leen --area.
+ */
+export const areaVars = (area: keyof typeof AREA_COLOR): React.CSSProperties => ({ '--area': AREA_COLOR[area] }) as React.CSSProperties;

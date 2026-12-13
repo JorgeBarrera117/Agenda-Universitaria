@@ -59,6 +59,9 @@ import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { IMAGE_ACCEPT, SUPPORTED_IMAGE_FORMATS_LABEL, toBrowserReadableImage } from '../../../shared/utils/imageFormats';
 import { StudentCredential } from './StudentCredential';
 import { CardStyleSection, NavBarColorSection, NavBarLayoutSection, ThemeColorSection } from './ThemeStudio';
+import { ColorProfileSection } from './ColorProfileSection';
+import { withColorProfile, type ColorProfile } from '../colorProfiles';
+import { AREA_TONE_SETS, type AreaToneSet } from '../../../shared/utils/areaTones';
 import { StudentProfileForm, type ProfileFields } from './StudentProfileForm';
 import type { AppSettings, CardSurfaceStyle, CustomPaletteSettings, MaterialColorTheme } from '../types';
 
@@ -303,6 +306,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const handlePerformanceModeChange = (performanceMode: boolean) => {
     updateSettings({ ...settings, performanceMode, performanceModeChosen: true });
     onShowToast(performanceMode ? 'Modo Ultra Fluidez activado.' : 'Modo Ultra Fluidez desactivado.');
+  };
+
+  // Perfil de colores: paleta, tonos de los apartados y color de los menús de una vez
+  const handleColorProfileChange = (profile: ColorProfile) => {
+    applyTheme(settings.theme, profile.palette, settings.customPalette);
+    updateSettings(withColorProfile(settings, profile));
+    onShowToast(`Perfil de colores: ${profile.name}`);
+  };
+
+  const handleAreaTonesChange = (areaTones: AreaToneSet) => {
+    updateSettings({ ...settings, areaTones });
+    onShowToast(`Colores de los apartados: ${AREA_TONE_SETS[areaTones].name}`);
   };
 
   const handleNavBarColorChange = (navBarColor: string | undefined) => {
@@ -587,6 +602,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             {/* ---------------- SUB-VISTA 1: APARIENCIA ---------------- */}
             {activeSubView === 'appearance' && (
               <SettingsStack>
+                {/* 0. Perfil de colores: todo de una vez (Elegante por defecto), y los tonos de los apartados */}
+                <ColorProfileSection
+                  settings={settings}
+                  isDark={typeof document !== 'undefined' && document.documentElement.classList.contains('dark')}
+                  onProfileChange={handleColorProfileChange}
+                  onAreaTonesChange={handleAreaTonesChange}
+                />
+
                 {/* 1. Color: modo de luminosidad, paleta y "Crea tu paleta", cada uno en su bloque (ADR 021) */}
                 <ThemeColorSection
                   settings={settings}

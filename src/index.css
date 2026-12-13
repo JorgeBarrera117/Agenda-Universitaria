@@ -309,7 +309,50 @@ body {
   --folder-fill: var(--color-md-card-bg);
   /* Cuánto se aclara el color profundo de la cabecera de un apartado (sectionMatteFill) */
   --area-lift: 0%;
+  /* Tonos de los apartados: los profundos; el perfil de colores los cambia (areaTones.ts) */
+  --area-schedule: #7d2e46;
+  --area-agenda: #2f5e48;
+  --area-subjects: #3e3a84;
+  --area-professors: #22585c;
+  --area-notes: #8a4a2b;
+  --area-documents: #2b4f78;
+  --area-study: #553c6b;
   --notched-shadow: drop-shadow(0 1px 1px rgb(0 0 0 / 0.05)) drop-shadow(0 6px 14px rgb(0 0 0 / 0.1));
+}
+
+/*
+ * Botones de tarjeta con el tono de un apartado (areaVars en floatingStyles.ts): relleno con tinta clara,
+ * tonal (velo del tono con su tinta) o solo texto. En oscuro, el velo y la tinta se aclaran para leerse.
+ * Fuera de las capas de Tailwind para ganar a las variantes del botón.
+ */
+.area-filled {
+  background-color: var(--area);
+  color: #f6f2ea;
+  box-shadow: none;
+}
+.area-filled:hover {
+  filter: brightness(1.12);
+}
+.area-tonal {
+  background-color: color-mix(in srgb, var(--area) 14%, var(--md-card-surface, var(--color-md-card-bg)));
+  color: color-mix(in srgb, var(--area) 82%, #000000);
+  box-shadow: none;
+}
+.area-tonal:hover {
+  background-color: color-mix(in srgb, var(--area) 22%, var(--md-card-surface, var(--color-md-card-bg)));
+}
+.area-text {
+  color: color-mix(in srgb, var(--area) 85%, #000000);
+}
+.dark .area-tonal {
+  background-color: color-mix(in srgb, var(--area) 42%, var(--md-card-surface, var(--color-md-card-bg)));
+  color: color-mix(in srgb, var(--area) 22%, #ffffff);
+}
+.dark .area-tonal:hover {
+  background-color: color-mix(in srgb, var(--area) 55%, var(--md-card-surface, var(--color-md-card-bg)));
+}
+.dark .area-text {
+  color: color-mix(in srgb, var(--area) 35%, #ffffff);
 }
 
 /*

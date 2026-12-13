@@ -40,7 +40,7 @@ import { useSubjectDocuments } from '../hooks/useSubjectDocuments';
 import { ProfessorAvatar } from '../../professors/components/ProfessorAvatar';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
-import { AREA_COLOR } from '../../../shared/components/floatingStyles';
+import { AREA_COLOR, areaVars } from '../../../shared/components/floatingStyles';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
@@ -500,6 +500,9 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
 
                   {/* Acciones de gestión agrupadas en el menú ⋮ para dejar una sola acción visible */}
                   <M3KebabMenu
+                    title={subject.name}
+                    subtitle={prof?.name ?? 'Materia'}
+                    accent={subject.color}
                     size="md"
                     className={ABOVE_STRETCHED_CLASS}
                     items={[
@@ -611,7 +614,9 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                       onClick={() => onNavigateToNotes(subject.id, 'compose')}
                       aria-label={`Tomar apunte de ${subject.name}`}
                       icon={<FilePlus2 className="h-4 w-4 stroke-[2.2]" />}
-                      className={`${ABOVE_STRETCHED_CLASS} ml-auto min-h-10 shrink-0 whitespace-nowrap soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)] soft:shadow-none soft:hover:bg-[var(--color-md-primary-hover)]`}
+                      // Lleva a Apuntes: con su tono del perfil de colores
+                      style={areaVars('notes')}
+                      className={`${ABOVE_STRETCHED_CLASS} area-filled ml-auto min-h-10 shrink-0 whitespace-nowrap`}
                     >
                       Tomar apunte
                     </Button>
@@ -621,7 +626,8 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                       size="xs"
                       onClick={() => setSelectedSubjectForDocs(subject)}
                       icon={<FolderOpen className="h-4 w-4 stroke-[2.2]" />}
-                      className={`${ABOVE_STRETCHED_CLASS} ml-auto min-h-10 shrink-0 whitespace-nowrap soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)] soft:shadow-none soft:hover:bg-[var(--color-md-primary-hover)]`}
+                      style={areaVars('documents')}
+                      className={`${ABOVE_STRETCHED_CLASS} area-filled ml-auto min-h-10 shrink-0 whitespace-nowrap`}
                     >
                       Archivos
                     </Button>

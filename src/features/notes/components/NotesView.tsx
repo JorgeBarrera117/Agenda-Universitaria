@@ -504,6 +504,9 @@ export const NotesView: React.FC<NotesViewProps> = ({
             <span>Editar</span>
           </button>
           <M3KebabMenu
+            title={readingNote.title || 'Apunte'}
+            subtitle={readingCategory.name}
+            accent={readingCategory.color}
             size="md"
             ariaLabel="Opciones del apunte"
             items={[
@@ -999,6 +1002,9 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
                   {/* Menú Contextual M3 (Kebab ⋮), con área táctil cómoda */}
                   <M3KebabMenu
+                    title={note.title || 'Apunte'}
+                    subtitle={category.name}
+                    accent={category.color}
                     size="md"
                     items={[
                       {
@@ -1196,6 +1202,9 @@ export const NotesView: React.FC<NotesViewProps> = ({
                 {/* Menú Contextual M3 (Kebab ⋮) */}
                 <div className="shrink-0 ml-2">
                   <M3KebabMenu
+                    title={note.title || 'Apunte'}
+                    subtitle={category.name}
+                    accent={category.color}
                     items={[
                       {
                         id: 'read',

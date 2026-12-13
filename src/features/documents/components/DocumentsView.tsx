@@ -583,6 +583,9 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
 
                   {/* Menú Contextual M3 (Kebab ⋮) para Descongestionar Tarjetas */}
                   <M3KebabMenu
+                    title={doc.name}
+                    subtitle={subj?.name ?? 'Archivo'}
+                    accent={subj?.color}
                     size="md"
                     items={[
                       {

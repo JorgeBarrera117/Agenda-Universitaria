@@ -50,7 +50,7 @@ import { DeleteSlotDialog } from './DeleteSlotDialog';
 import { ErrorBoundary } from '../../../shared/components/ErrorBoundary';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { FloatingMenuButton, type FloatingMenuItem } from '../../../shared/components/FloatingMenuButton';
-import { AREA_COLOR } from '../../../shared/components/floatingStyles';
+import { AREA_COLOR, areaVars } from '../../../shared/components/floatingStyles';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { SectionHeader, SECTION_INFO_CHIP, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
 import { SectionTabPieces } from '../../../shared/components/SectionTabPieces';
@@ -676,6 +676,9 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                               <div className="flex items-center justify-between gap-2">
                                 <SubjectBadge icon={subject?.icon} color={color} size="md" />
                                 <M3KebabMenu
+                                  title={subject?.name || 'Clase'}
+                                  subtitle={timeFormatter.range(slot.startTime, slot.endTime)}
+                                  accent={color}
                                   size="sm"
                                   className={ABOVE_STRETCHED_CLASS}
                                   ariaLabel={`Opciones de ${subject?.name || 'la clase'}`}
@@ -879,6 +882,9 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
 
                     {/* Gestión en el menú ⋮ (40×40); las acciones visibles van en el pie */}
                     <M3KebabMenu
+                      title={subject?.name || 'Clase'}
+                      subtitle={timeFormatter.range(slot.startTime, slot.endTime)}
+                      accent={subject?.color}
                       size="md"
                       className={ABOVE_STRETCHED_CLASS}
                       items={[
@@ -954,7 +960,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                           onClick={() => setSubjectForFiles(subject)}
                           aria-label={`Ver archivos de ${subject.name}`}
                           icon={<FolderOpen className="h-4 w-4" />}
-                          className={`${ABOVE_STRETCHED_CLASS} min-h-10 shrink-0 whitespace-nowrap`}
+                          style={areaVars('documents')}
+                          className={`${ABOVE_STRETCHED_CLASS} area-text min-h-10 shrink-0 whitespace-nowrap`}
                         >
                           Archivos
                         </Button>
@@ -967,7 +974,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                           onClick={() => onNavigateToNotes(slot.subjectId, 'compose')}
                           aria-label={`Tomar apunte de ${subject?.name || 'la clase'}`}
                           icon={<FilePlus2 className="h-4 w-4" />}
-                          className={`${ABOVE_STRETCHED_CLASS} min-h-10 shrink-0 whitespace-nowrap`}
+                          style={areaVars('notes')}
+                          className={`${ABOVE_STRETCHED_CLASS} area-tonal min-h-10 shrink-0 whitespace-nowrap`}
                         >
                           Tomar apunte
                         </Button>

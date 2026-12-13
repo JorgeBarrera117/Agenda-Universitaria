@@ -22,6 +22,7 @@ import { seedInitialDataIfEmpty } from './shared/db/AppDatabase';
 import { useAppSettings } from './features/settings/hooks/useAppSettings';
 import { useAppLock } from './features/security/hooks/useAppLock';
 import { AppLockScreen } from './features/security/components/AppLockScreen';
+import { applyAreaTones } from './shared/utils/areaTones';
 import { applyTheme, applyCardSurface, applyNavBarColor, applyPerformanceMode, applyTopBarColor, applyTextScale, setupSystemThemeListener } from './shared/utils/theme';
 import { useBackButton, BACK_PRIORITY } from './shared/hooks/useBackButton';
 import { useSwipeNavigation } from './shared/hooks/useSwipeNavigation';
@@ -261,6 +262,11 @@ export function App() {
   useLayoutEffect(() => {
     applyTopBarColor(settings.topBarColor);
   }, [settings.topBarColor]);
+
+  // Tonos de los apartados del perfil de colores (cabeceras y botones de crear)
+  useLayoutEffect(() => {
+    applyAreaTones(settings.areaTones);
+  }, [settings.areaTones]);
 
   // Una sola marca de desplazamiento para toda la app (variante CSS scrolled:)
   useScrolledAttribute();
