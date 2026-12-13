@@ -31,7 +31,7 @@ los aspectos en todos los apartados».
 | 6 | Horario, tarjeta de la jornada: hora en negrita junto al aula y el docente debajo, en líneas con ícono (no en pastillas); título de 17 px; «⏱ Mañana 08:00» | **Hecho** |
 | 7 | Agenda: «Hoy» siempre arriba, con su tarjeta («Hoy, domingo 13 de diciembre · N clases · M en la agenda») y las clases del día junto a sus eventos; fila de clase como `ClassRow` (también en el día elegido). «Esta semana» ya era igual | **Hecho** |
 | 8 | Estudio: «Ritmo» plegado con su resumen, como `RhythmCard`; dentro, «Personalizar ritmo» con los tiempos, los interruptores y «Restaurar». El temporizador, «Tu ciclo» y «Esta semana» ya eran iguales | **Hecho** |
-| 9 | Ajustes y sus subpáginas | Pendiente |
+| 9 | Ajustes, página principal: ya era casi igual. Las filas toman `SettingsRow` de la nativa: ícono en cuadrado redondeado de 36 px, título de 15 px, ayuda de 13 px y valores en cápsula. **Faltan** las subpáginas (Apariencia, General, Datos…) | Hecho en parte |
 | 10 | Ventanas, formularios y menús | Pendiente |
 
 ## Diferencias ya vistas (PWA → nativa)

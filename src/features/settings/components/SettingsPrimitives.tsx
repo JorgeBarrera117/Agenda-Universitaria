@@ -142,22 +142,22 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({ icon, title, subtitle,
     onClick={onClick}
     className="group flex min-h-[56px] w-full items-center gap-3 px-3 py-2.5 text-left transition-colors duration-150 ease-out hover:bg-[var(--color-md-surface-container)] active:bg-[var(--color-md-surface-container-high)] sm:px-4 soft:rounded-[20px] soft:bg-[var(--color-md-surface-container)] soft:px-2.5 soft:hover:bg-[var(--color-md-surface-container-high)] sm:soft:px-3"
   >
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-secondary-container)] text-[var(--color-md-primary)] transition-transform duration-150 ease-out group-hover:scale-105 soft:rounded-full soft:bg-[var(--md-card-surface)] soft:shadow-2xs">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-secondary-container)] text-[var(--color-md-primary)] transition-transform duration-150 ease-out group-hover:scale-105 soft:bg-[var(--md-card-surface)] [&>svg]:h-[18px] [&>svg]:w-[18px]">
       {icon}
     </span>
     <span className="min-w-0 flex-1">
       {/* Dos líneas antes de cortar: con el texto grande los títulos no deben quedar a medias */}
-      <span className="block line-clamp-2 text-sm font-bold leading-snug text-[var(--color-md-on-surface)]">{title}</span>
-      <span className="block line-clamp-2 text-xs leading-snug text-[var(--color-md-on-surface-variant)]">{subtitle}</span>
+      <span className="block line-clamp-2 text-15px font-semibold leading-5 text-[var(--color-md-on-surface)]">{title}</span>
+      <span className="block line-clamp-2 text-13px leading-[18px] text-[var(--color-md-on-surface-variant)]">{subtitle}</span>
     </span>
     {/* Píldora solo para estados activos; los valores informativos van como texto junto al chevron */}
     {value !== undefined && (
       <span
         className={`max-w-[40%] shrink-0 truncate text-xs ${
           valueTone === 'active'
-            ? 'rounded-lg bg-[var(--color-md-primary-container)] px-2 py-0.5 font-semibold text-[var(--color-md-on-primary-container)]'
+            ? 'rounded-full bg-[var(--color-md-primary-container)] px-2 py-0.5 font-semibold text-[var(--color-md-on-primary-container)]'
             : valueTone === 'attention'
-              ? 'inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-md-outline)] px-2 py-0.5 font-bold text-[var(--color-md-on-surface)]'
+              ? 'inline-flex items-center gap-1.5 rounded-full border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] px-2 py-0.5 font-bold text-[var(--color-md-on-surface)]'
               : 'font-medium text-[var(--color-md-on-surface-variant)]'
         }`}
       >
