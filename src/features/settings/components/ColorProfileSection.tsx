@@ -11,7 +11,6 @@ interface ColorProfileSectionProps {
   /** Se ve en oscuro: la muestra de cada perfil usa los tonos de su paleta en oscuro. */
   isDark: boolean;
   onProfileChange: (profile: ColorProfile) => void;
-  onAreaTonesChange: (tones: AreaToneSet) => void;
 }
 
 const TONE_KEYS = Object.keys(AREA_TONE_SETS) as AreaToneSet[];
@@ -40,43 +39,45 @@ const ProfilePreview: React.FC<{ profile: ColorProfile; isDark: boolean }> = ({ 
   // Sin color propio, las barras toman un tono hondo de la paleta (aquí, su color principal)
   const barAuto = `color-mix(in srgb, ${tokens.primary} 88%, #000000)`;
   return (
-    <span className="relative block h-24 overflow-hidden rounded-2xl" style={{ backgroundColor: tokens.surface }} aria-hidden="true">
-      <span className="absolute inset-x-2 top-2 h-2.5 rounded-full" style={{ backgroundColor: profile.topBarColor ?? barAuto }} />
-      <span className="absolute inset-x-2 top-6 h-7 rounded-xl" style={{ backgroundColor: tones.subjects }}>
-        <span className="absolute left-2 top-2 h-1.5 w-10 rounded-full bg-[#F6F2EA]" />
-        <span className="absolute left-2 top-[18px] h-1 w-16 rounded-full bg-[#F6F2EA]/70" />
+    <span className="relative block h-[4.5rem] overflow-hidden rounded-xl" style={{ backgroundColor: tokens.surface }} aria-hidden="true">
+      <span className="absolute inset-x-1.5 top-1.5 h-2 rounded-full" style={{ backgroundColor: profile.topBarColor ?? barAuto }} />
+      <span className="absolute inset-x-1.5 top-[1.1rem] h-5 rounded-lg" style={{ backgroundColor: tones.subjects }}>
+        <span className="absolute left-1.5 top-1.5 h-1 w-2/5 rounded-full bg-[#F6F2EA]" />
+        <span className="absolute left-1.5 top-3 h-1 w-3/5 rounded-full bg-[#F6F2EA]/70" />
       </span>
-      <span className="absolute inset-x-2 top-[3.75rem] flex h-5 items-center gap-1.5 rounded-lg px-1.5" style={{ backgroundColor: tokens.cardBg }}>
-        <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: tones.notes }} />
-        <span className="h-1 w-12 rounded-full" style={{ backgroundColor: tokens.onSurfaceVariant, opacity: 0.5 }} />
+      <span className="absolute inset-x-1.5 top-[2.6rem] flex h-3.5 items-center gap-1 rounded-md px-1" style={{ backgroundColor: tokens.cardBg }}>
+        <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: tones.notes }} />
+        <span className="h-1 w-3/5 rounded-full" style={{ backgroundColor: tokens.onSurfaceVariant, opacity: 0.5 }} />
       </span>
-      <span className="absolute bottom-1 left-1/2 h-2.5 w-16 -translate-x-1/2 rounded-full" style={{ backgroundColor: profile.navBarColor ?? barAuto }} />
+      <span className="absolute bottom-1 left-1/2 h-2 w-1/2 -translate-x-1/2 rounded-full" style={{ backgroundColor: profile.navBarColor ?? barAuto }} />
     </span>
   );
 };
 
 /**
- * Perfil de colores (Ajustes → Apariencia, el primer bloque): Elegante, Vivo, Tierra o Grafito. Cada
- * uno fija de una vez la paleta, los tonos de los apartados y el color de los menús. Debajo, los tonos
- * de los apartados se pueden cambiar solos; si algo ya no coincide, el perfil queda «Personalizado».
+ * Perfil de colores (Ajustes → Apariencia, después del modo): Elegante, Vivo, Tierra o Grafito, en una
+ * fila de miniaturas. Cada uno fija de una vez la paleta, los tonos de los apartados y el color de los
+ * menús; el subtítulo cuenta qué es el elegido. Si algo ya no coincide, queda «Personalizado».
  */
-export const ColorProfileSection: React.FC<ColorProfileSectionProps> = ({ settings, isDark, onProfileChange, onAreaTonesChange }) => {
+export const ColorProfileSection: React.FC<ColorProfileSectionProps> = ({ settings, isDark, onProfileChange }) => {
   const active = activeColorProfile(settings);
-  const tones = settings.areaTones ?? DEFAULT_AREA_TONES;
 
   return (
-    <>
-      <SettingsPaperBlock
+    <SettingsPaperBlock
         icon={<SwatchBook />}
         title="Perfil de colores"
-        subtitle="Cambia de una vez la paleta, los apartados y los menús. El papel tapiz se queda como está."
+        subtitle={
+          active
+            ? `${active.description} Cambia paleta, apartados y menús; el papel tapiz no se toca.`
+            : 'Cambiaste parte de los colores. Elige un perfil para volver a uno completo; el papel tapiz no se toca.'
+        }
         aside={
           <span className="rounded-full bg-[var(--color-md-primary-container)] px-2.5 py-1 text-11px font-bold text-[var(--color-md-on-primary-container)]">
             {active?.name ?? 'Personalizado'}
           </span>
         }
       >
-        <div role="radiogroup" aria-label="Perfil de colores" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div role="radiogroup" aria-label="Perfil de colores" className="grid grid-cols-4 gap-2">
           {COLOR_PROFILES.map((profile) => {
             const selected = active?.id === profile.id;
             return (
@@ -86,39 +87,41 @@ export const ColorProfileSection: React.FC<ColorProfileSectionProps> = ({ settin
                 role="radio"
                 aria-checked={selected}
                 onClick={() => onProfileChange(profile)}
-                className={`group flex flex-col gap-2 rounded-[22px] p-1.5 pb-2.5 text-left transition-all duration-150 ease-out active:scale-[0.98] ${
+                aria-label={`${profile.name}: ${profile.description}`}
+                className={`group flex flex-col gap-1.5 rounded-2xl p-1 pb-1.5 text-left transition-all duration-150 ease-out active:scale-[0.98] ${
                   selected
                     ? 'bg-[var(--color-md-primary-container)] ring-2 ring-[var(--color-md-primary)]'
                     : 'bg-[var(--color-md-on-surface)]/[0.04] ring-1 ring-[var(--color-md-outline-variant)] hover:bg-[var(--color-md-on-surface)]/[0.07]'
                 }`}
               >
                 <ProfilePreview profile={profile} isDark={isDark} />
-                <span className="flex items-center gap-1.5 px-1.5">
+                <span className="flex items-center gap-1 px-1">
                   <span
-                    className={`min-w-0 flex-1 truncate text-sm font-bold ${
+                    className={`min-w-0 flex-1 truncate text-xs font-bold ${
                       selected ? 'text-[var(--color-md-on-primary-container)]' : 'text-[var(--color-md-on-surface)]'
                     }`}
                   >
                     {profile.name}
                   </span>
-                  {selected && <Check className="h-4 w-4 shrink-0 stroke-[3] text-[var(--color-md-on-primary-container)]" aria-hidden="true" />}
-                </span>
-                <span className="px-1.5">
-                  <ToneDots tones={profile.areaTones} />
-                </span>
-                <span
-                  className={`px-1.5 text-11px leading-snug ${
-                    selected ? 'text-[var(--color-md-on-primary-container)]' : 'text-[var(--color-md-on-surface-variant)]'
-                  }`}
-                >
-                  {profile.description}
+                  {selected && <Check className="h-3.5 w-3.5 shrink-0 stroke-[3] text-[var(--color-md-on-primary-container)]" aria-hidden="true" />}
                 </span>
               </button>
             );
           })}
         </div>
-      </SettingsPaperBlock>
+    </SettingsPaperBlock>
+  );
+};
 
+interface AreaTonesSectionProps {
+  settings: AppSettings;
+  onAreaTonesChange: (tones: AreaToneSet) => void;
+}
+
+/** Colores de los apartados (Apariencia → Paleta y apartados): el juego de tonos, aparte del perfil. */
+export const AreaTonesSection: React.FC<AreaTonesSectionProps> = ({ settings, onAreaTonesChange }) => {
+  const tones = settings.areaTones ?? DEFAULT_AREA_TONES;
+  return (
       <SettingsPaperBlock
         icon={<Paintbrush />}
         title="Colores de los apartados"
@@ -150,6 +153,5 @@ export const ColorProfileSection: React.FC<ColorProfileSectionProps> = ({ settin
           })}
         </div>
       </SettingsPaperBlock>
-    </>
   );
 };

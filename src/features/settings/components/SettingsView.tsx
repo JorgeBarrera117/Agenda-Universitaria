@@ -20,7 +20,8 @@ import {
   ChevronDown,
   ShieldCheck,
   Palette,
-  PanelBottom,
+  Image as ImageIcon,
+  Layers,
   PanelTop,
 } from 'lucide-react';
 import { useAppSettings } from '../hooks/useAppSettings';
@@ -39,7 +40,7 @@ import {
   getCustomWallpaperDataUrl,
   saveCustomWallpaperDataUrl,
 } from '../../../shared/components/AppWallpaper';
-import { getPatternMask, isPatternWallpaper, patternMaskSize } from '../../../shared/wallpapers/wallpaperPatterns';
+import { WALLPAPER_PATTERNS, getPatternMask, isPatternWallpaper, patternMaskSize } from '../../../shared/wallpapers/wallpaperPatterns';
 import { settingsChipClass } from '../../../shared/styles/surfaces';
 import { WallpaperPicker } from './WallpaperPicker';
 import { APP_INFO } from '../../../shared/constants/appInfo';
@@ -58,10 +59,10 @@ import { PageHeader, PAGE_HEADER_PRIMARY_BUTTON } from '../../../shared/componen
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { IMAGE_ACCEPT, SUPPORTED_IMAGE_FORMATS_LABEL, toBrowserReadableImage } from '../../../shared/utils/imageFormats';
 import { StudentCredential } from './StudentCredential';
-import { CardStyleSection, NavBarColorSection, NavBarLayoutSection, ThemeColorSection } from './ThemeStudio';
-import { ColorProfileSection } from './ColorProfileSection';
+import { CardFinishSection, NavBarColorSection, NavBarLayoutSection, PerformanceModeSection, ThemeColorSection, ThemeModeSection } from './ThemeStudio';
+import { AreaTonesSection, ColorProfileSection } from './ColorProfileSection';
 import { withColorProfile, type ColorProfile } from '../colorProfiles';
-import { AREA_TONE_SETS, type AreaToneSet } from '../../../shared/utils/areaTones';
+import { AREA_TONE_SETS, DEFAULT_AREA_TONES, type AreaToneSet } from '../../../shared/utils/areaTones';
 import { StudentProfileForm, type ProfileFields } from './StudentProfileForm';
 import type { AppSettings, CardSurfaceStyle, CustomPaletteSettings, MaterialColorTheme } from '../types';
 
@@ -78,8 +79,13 @@ export type SettingsCategory =
   | 'security'
   | 'permissions'
   | 'campus'
-  | 'bottomBar'
-  | 'topBar';
+  | 'colors'
+  | 'wallpaper'
+  | 'cards'
+  | 'menus';
+
+/** Sub-páginas que cuelgan de «Apariencia y tema» (ADR 040): Atrás vuelve a Apariencia. */
+const APPEARANCE_CHILDREN: ReadonlySet<SettingsCategory> = new Set(['colors', 'wallpaper', 'cards', 'menus']);
 
 interface SettingsViewProps {
   onBack: () => void;
@@ -101,8 +107,10 @@ const SUBVIEW_TITLES: Record<SettingsCategory, string> = {
   security: 'Bloqueo de la app',
   permissions: 'Permisos',
   campus: 'Campus virtual',
-  bottomBar: 'Menú inferior',
-  topBar: 'Menú superior',
+  colors: 'Paleta y apartados',
+  wallpaper: 'Papel tapiz',
+  cards: 'Tarjetas',
+  menus: 'Menús',
 };
 
 const CARD_SURFACE_OPTIONS: { id: CardSurfaceStyle; label: string; description: string }[] = [
@@ -217,6 +225,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   // Volver de una subvista al menú con animación de salida (sin corte a 0 ms)
   const subViewExit = useExitTransition(MOTION_EXIT_MS.sheet);
+  // Cada sub-página abre desde arriba (si no, hereda el desplazamiento de la anterior y el título queda oculto)
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [activeSubView]);
   const closeSubView = () => subViewExit.runExit(() => setActiveSubView(null));
   // Mi perfil: cambios sin guardar y el aviso antes de salir
   const [profileDirty, setProfileDirty] = useState(false);
@@ -229,7 +241,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
    */
   const leaveSubView = () => {
     if (activeSubView === 'changelog') setActiveSubView('about');
-    else if (activeSubView === 'bottomBar' || activeSubView === 'topBar') setActiveSubView('appearance');
+    else if (activeSubView && APPEARANCE_CHILDREN.has(activeSubView)) setActiveSubView('appearance');
     else if (initialSubView && activeSubView === initialSubView) onBack();
     else closeSubView();
   };
@@ -276,6 +288,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   // se crea la paleta propia. Si ya había una paleta propia, antes se pregunta (solo hay una).
   const [photoPaletteBusy, setPhotoPaletteBusy] = useState(false);
   const [confirmPhotoPalette, setConfirmPhotoPalette] = useState(false);
+  // Resumen del papel tapiz para su fila en Apariencia
+  const currentWallpaper = settings.wallpaperStyle || 'campus';
+  const wallpaperSummary =
+    currentWallpaper === 'custom'
+      ? 'Tu foto'
+      : isPatternWallpaper(currentWallpaper)
+        ? WALLPAPER_PATTERNS[currentWallpaper].label
+        : settings.wallpaperSolidColor
+          ? 'Color liso'
+          : 'Sin dibujo';
   const applyPhotoPalette = async () => {
     setConfirmPhotoPalette(false);
     if (!customWallpaperPreview || photoPaletteBusy) return;
@@ -565,12 +587,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             {/* Cabecera de la sub-página, fija al hacer scroll */}
             <PageHeader
               title={SUBVIEW_TITLES[activeSubView]}
-              subtitle={activeSubView === 'changelog' ? 'Acerca de la agenda' : activeSubView === 'bottomBar' || activeSubView === 'topBar' ? 'Apariencia y tema' : 'Ajustes'}
+              subtitle={activeSubView === 'changelog' ? 'Acerca de la agenda' : APPEARANCE_CHILDREN.has(activeSubView) ? 'Apariencia y tema' : 'Ajustes'}
               onBack={backFromSubView}
               backLabel={
                 activeSubView === 'changelog'
                   ? 'Regresar a Acerca de la agenda'
-                  : activeSubView === 'bottomBar' || activeSubView === 'topBar'
+                  : APPEARANCE_CHILDREN.has(activeSubView)
                     ? 'Regresar a Apariencia y tema'
                     : 'Regresar a Ajustes'
               }
@@ -602,49 +624,74 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             {/* ---------------- SUB-VISTA 1: APARIENCIA ---------------- */}
             {activeSubView === 'appearance' && (
               <SettingsStack>
-                {/* 0. Perfil de colores: todo de una vez (Elegante por defecto), y los tonos de los apartados */}
+                {/* ADR 040: lo que se toca a diario arriba y lo fino en sub-páginas. 1. Modo, siempre primero */}
+                <ThemeModeSection value={settings.theme} onChange={handleThemeChange} />
+
+                {/* 2. Perfil de colores: todo de una vez (Elegante por defecto), ADR 039 */}
                 <ColorProfileSection
                   settings={settings}
                   isDark={typeof document !== 'undefined' && document.documentElement.classList.contains('dark')}
                   onProfileChange={handleColorProfileChange}
-                  onAreaTonesChange={handleAreaTonesChange}
                 />
 
-                {/* 1. Color: modo de luminosidad, paleta y "Crea tu paleta", cada uno en su bloque (ADR 021) */}
-                <ThemeColorSection
-                  settings={settings}
-                  onThemeChange={handleThemeChange}
-                  onPaletteChange={handleColorPaletteChange}
-                  onCustomPaletteApply={handleCustomPaletteApply}
-                />
-
-                {/* 2. Tarjetas y rendimiento: también son de toda la app, van antes que el fondo (decisión 54) */}
-                <CardStyleSection
-                  settings={settings}
-                  onCardSurfaceChange={handleCardSurfaceChange}
-                  onPerformanceModeChange={handlePerformanceModeChange}
-                />
-
-                {/* 3. Menús: el de arriba (su color) y el de abajo (forma, botón de crear y color) */}
-                <SettingsGroup title="Menús">
+                {/* 3. Cada parte por separado, con su valor actual a la vista */}
+                <SettingsGroup title="Personalizar">
                   <SettingsRow
-                    icon={<PanelTop className="h-4 w-4" />}
-                    title="Menú superior"
-                    subtitle={settings.topBarColor ? 'Color propio' : 'Color automático, resalta sobre tu paleta'}
-                    onClick={() => setActiveSubView('topBar')}
+                    icon={<Palette className="h-4 w-4" />}
+                    title="Paleta y apartados"
+                    subtitle={`${paletteDisplayName(settings.colorPalette || 'default')} · apartados ${AREA_TONE_SETS[settings.areaTones ?? DEFAULT_AREA_TONES].name.toLowerCase()}`}
+                    onClick={() => setActiveSubView('colors')}
                   />
                   <SettingsRow
-                    icon={<PanelBottom className="h-4 w-4" />}
-                    title="Menú inferior"
-                    subtitle={`${settings.navBarShape === 'docked' ? 'Acoplado' : 'En cápsula'} · botón ${settings.navActionInBar ? 'dentro' : 'flotante'} · ${settings.navBarColor ? 'color propio' : 'color automático'}`}
-                    onClick={() => setActiveSubView('bottomBar')}
+                    icon={<ImageIcon className="h-4 w-4" />}
+                    title="Papel tapiz"
+                    subtitle={`${wallpaperSummary} · ${settings.wallpaperOpacity ?? 16} %`}
+                    onClick={() => setActiveSubView('wallpaper')}
+                  />
+                  <SettingsRow
+                    icon={<Layers className="h-4 w-4" />}
+                    title="Tarjetas"
+                    subtitle={CARD_SURFACE_OPTIONS.find((option) => option.id === (settings.cardSurfaceStyle ?? 'solid'))?.label ?? 'Elevada'}
+                    onClick={() => setActiveSubView('cards')}
+                  />
+                  <SettingsRow
+                    icon={<PanelTop className="h-4 w-4" />}
+                    title="Menús"
+                    subtitle={`Superior: ${settings.topBarColor ? 'color propio' : 'automático'} · inferior: ${settings.navBarShape === 'docked' ? 'acoplado' : 'en cápsula'}, botón ${settings.navActionInBar ? 'dentro' : 'flotante'}`}
+                    onClick={() => setActiveSubView('menus')}
                   />
                 </SettingsGroup>
 
-                {/* 4. Fondo: papel tapiz adaptativo, el sello de tu agenda (la galería, plegada) */}
+                {/* 4. Rendimiento, al final: no cambia colores */}
+                <PerformanceModeSection settings={settings} onPerformanceModeChange={handlePerformanceModeChange} />
+              </SettingsStack>
+            )}
+
+            {/* Paleta y apartados: la paleta (con «Crea tu paleta») y los tonos de los apartados */}
+            {activeSubView === 'colors' && (
+              <SettingsStack>
+                <ThemeColorSection
+                  settings={settings}
+                  onPaletteChange={handleColorPaletteChange}
+                  onCustomPaletteApply={handleCustomPaletteApply}
+                />
+                <AreaTonesSection settings={settings} onAreaTonesChange={handleAreaTonesChange} />
+              </SettingsStack>
+            )}
+
+            {/* Tarjetas: su acabado sobre el papel tapiz */}
+            {activeSubView === 'cards' && (
+              <SettingsStack>
+                <CardFinishSection settings={settings} onCardSurfaceChange={handleCardSurfaceChange} />
+              </SettingsStack>
+            )}
+
+            {/* Papel tapiz: el sello de tu agenda (galería, temporada y ajustes finos) */}
+            {activeSubView === 'wallpaper' && (
+              <SettingsStack>
                 <SettingsPaperBlock
                   icon={<Sparkles />}
-                  title="Papel tapiz"
+                  title="Dibujo o foto"
                   subtitle="El dibujo o la foto que va detrás de toda tu agenda."
                   aside={
                     <button
@@ -1026,9 +1073,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             {/* ---------------- SUB-VISTA 7: NOVEDADES DE LA VERSIÓN ---------------- */}
             {activeSubView === 'changelog' && <ChangelogList />}
 
-            {/* Menú inferior: su forma, el lugar del botón de crear y su color (cuelga de Apariencia) */}
-            {activeSubView === 'bottomBar' && (
+            {/* Menús (ADR 040): el de arriba y el de abajo en una sola página, cada uno con su título */}
+            {activeSubView === 'menus' && (
               <SettingsStack>
+                <h2 className="px-1 pt-1 text-xs font-semibold uppercase tracking-wider text-[var(--color-md-primary)]">Menú superior</h2>
+                <NavBarColorSection
+                  value={settings.topBarColor}
+                  onChange={handleTopBarColorChange}
+                  title="Color del menú superior"
+                  subtitle="La barra de arriba, con tu nombre y la fecha. «Automático» usa un tono de tu paleta que resalta sobre el fondo."
+                  ariaLabel="Color de la barra de arriba"
+                  pickerTitle="Color de la barra de arriba"
+                />
+
+                <h2 className="px-1 pt-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-md-primary)]">Menú inferior</h2>
                 <NavBarLayoutSection
                   shape={settings.navBarShape ?? 'capsule'}
                   onShapeChange={(navBarShape) => {
@@ -1041,20 +1099,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     onShowToast(navActionInBar ? 'Botón de crear: dentro del menú' : 'Botón de crear: flotante');
                   }}
                 />
-                <NavBarColorSection value={settings.navBarColor} onChange={handleNavBarColorChange} />
-              </SettingsStack>
-            )}
-
-            {/* Menú superior: su color (cuelga de Apariencia) */}
-            {activeSubView === 'topBar' && (
-              <SettingsStack>
-                <NavBarColorSection
-                  value={settings.topBarColor}
-                  onChange={handleTopBarColorChange}
-                  subtitle="La barra de arriba, con tu nombre y la fecha. «Automático» usa un tono de tu paleta que resalta sobre el fondo."
-                  ariaLabel="Color de la barra de arriba"
-                  pickerTitle="Color de la barra de arriba"
-                />
+                <NavBarColorSection value={settings.navBarColor} onChange={handleNavBarColorChange} title="Color del menú inferior" />
               </SettingsStack>
             )}
           </div>

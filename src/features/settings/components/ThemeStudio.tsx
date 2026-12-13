@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Check, Layers, Monitor, Moon, MousePointerClick, Palette, PanelBottom, Pipette, Plus, Sun, Wand2, X, Zap } from 'lucide-react';
+import { Check, Layers, Monitor, Moon, MousePointerClick, Palette, PanelBottom, Pipette, Plus, Sun, SunMoon, Wand2, X, Zap } from 'lucide-react';
 import { M3ColorPickerModal, SegmentedControl, type SegmentedOption } from '../../../shared/components/form';
 import {
   MATERIAL_COLOR_PALETTES,
@@ -30,23 +30,32 @@ const THEME_OPTIONS: SegmentedOption<ThemeMode>[] = [
 
 const PRESET_KEYS = Object.keys(MATERIAL_COLOR_PALETTES) as PresetPalette[];
 
+interface ThemeModeSectionProps {
+  value: ThemeMode;
+  onChange: (theme: ThemeMode) => void;
+}
+
+/** Modo (Ajustes → Apariencia, siempre el primero): claro, oscuro o el del dispositivo. */
+export const ThemeModeSection: React.FC<ThemeModeSectionProps> = ({ value, onChange }) => (
+  <SettingsPaperBlock icon={<SunMoon />} title="Modo" subtitle="«Auto» sigue al modo claro u oscuro de tu dispositivo.">
+    <SegmentedControl tone="tonal" value={value} onChange={onChange} options={THEME_OPTIONS} ariaLabel="Modo de luminosidad" />
+  </SettingsPaperBlock>
+);
+
 interface ThemeColorSectionProps {
   settings: AppSettings;
-  onThemeChange: (theme: ThemeMode) => void;
   onPaletteChange: (palette: MaterialColorTheme) => void;
   /** Guarda y aplica la paleta creada a partir de un color propio. */
   onCustomPaletteApply: (palette: CustomPaletteSettings) => void;
 }
 
 /**
- * Color (ADR 021, decisión 53): un solo bloque de papel con el modo de luminosidad y las paletas en
- * una fila de círculos que se desliza (el nombre de la elegida va en la etiqueta del título). Antes eran
- * dos bloques y una cuadrícula de cinco filas que ocupaba media pantalla del teléfono. El círculo «+»,
- * siempre primero, abre "Crea tu paleta" en su propio bloque, debajo.
+ * Paleta (ADR 021, decisión 53; Apariencia → Paleta y apartados): las paletas en una fila de círculos
+ * que se desliza (el nombre de la elegida va en la etiqueta del título). El modo va aparte, primero en
+ * Apariencia (ADR 040). El círculo «+», siempre primero, abre "Crea tu paleta" en su propio bloque.
  */
 export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
   settings,
-  onThemeChange,
   onPaletteChange,
   onCustomPaletteApply,
 }) => {
@@ -95,8 +104,8 @@ export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
     <>
       <SettingsPaperBlock
         icon={<Palette />}
-        title="Color"
-        subtitle="Modo y paleta de toda la app. Con «+» creas la tuya."
+        title="Paleta"
+        subtitle="Los colores de fondo, tarjetas y botones de toda la app. Con «+» creas la tuya."
         aside={
           <span className="inline-flex min-w-0 max-w-[9rem] items-center gap-1.5 rounded-full bg-[var(--color-md-primary-container)] px-2.5 py-1 text-11px font-bold text-[var(--color-md-on-primary-container)] sm:max-w-none">
             <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--color-md-primary)]" aria-hidden="true" />
@@ -104,9 +113,6 @@ export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
           </span>
         }
       >
-        {/* Auto sigue al modo claro u oscuro del dispositivo */}
-        <SegmentedControl tone="tonal" value={settings.theme} onChange={onThemeChange} options={THEME_OPTIONS} ariaLabel="Modo de luminosidad" />
-
         {/* Teléfono: fila deslizable, «+» fijo al inicio y un degradado que avisa que hay más. Desde tableta, todas a la vista */}
         <div className="-mx-1 flex items-center gap-2 sm:items-start">
           {/* «+»: crear o editar tu paleta */}
@@ -230,9 +236,8 @@ interface CardStyleSectionProps {
   onPerformanceModeChange: (enabled: boolean) => void;
 }
 
-/** "Tarjetas y rendimiento": acabado de tarjetas y Modo Ultra Fluidez, cada uno en su bloque. */
-export const CardStyleSection: React.FC<CardStyleSectionProps> = ({ settings, onCardSurfaceChange, onPerformanceModeChange }) => (
-  <>
+/** Acabado de tarjetas (Apariencia → Tarjetas). */
+export const CardFinishSection: React.FC<Omit<CardStyleSectionProps, 'onPerformanceModeChange'>> = ({ settings, onCardSurfaceChange }) => (
     <SettingsPaperBlock icon={<Layers />} title="Acabado de tarjetas" subtitle="Cómo se ven las tarjetas sobre tu papel tapiz.">
       <CardSurfacePicker value={settings.cardSurfaceStyle} onChange={onCardSurfaceChange} wallpaperStyle={settings.wallpaperStyle || 'campus'} />
       {isPerformanceModeOn(settings) && settings.cardSurfaceStyle === 'glass' && (
@@ -241,7 +246,10 @@ export const CardStyleSection: React.FC<CardStyleSectionProps> = ({ settings, on
         </p>
       )}
     </SettingsPaperBlock>
+);
 
+/** Modo Ultra Fluidez (al final de Apariencia): es de rendimiento, no de color. */
+export const PerformanceModeSection: React.FC<Omit<CardStyleSectionProps, 'onCardSurfaceChange'>> = ({ settings, onPerformanceModeChange }) => (
     <SettingsPaperBlock
       icon={<Zap />}
       title="Modo Ultra Fluidez (Bajo consumo)"
@@ -257,7 +265,6 @@ export const CardStyleSection: React.FC<CardStyleSectionProps> = ({ settings, on
       }
       aside={<M3Switch checked={isPerformanceModeOn(settings)} onChange={onPerformanceModeChange} label="Modo Ultra Fluidez (Bajo consumo)" />}
     />
-  </>
 );
 
 /** Colores sugeridos para la barra de abajo: oscuros y claros, que combinan con el papel tapiz. */
@@ -277,6 +284,7 @@ interface NavBarColorSectionProps {
   value?: string;
   onChange: (color: string | undefined) => void;
   /** Textos para usarla también con la barra superior. */
+  title?: string;
   subtitle?: string;
   ariaLabel?: string;
   pickerTitle?: string;
@@ -329,6 +337,7 @@ export const NavBarLayoutSection: React.FC<NavBarLayoutSectionProps> = ({ shape,
 export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({
   value,
   onChange,
+  title = 'Color',
   subtitle = 'El mismo en claro y en oscuro. «Automático» usa un tono de tu paleta que resalta sobre el fondo.',
   ariaLabel = 'Color de la barra de abajo',
   pickerTitle = 'Color de la barra de abajo',
@@ -368,7 +377,7 @@ export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({
   return (
     <SettingsPaperBlock
       icon={<Palette />}
-      title="Color"
+      title={title}
       subtitle={subtitle}
       aside={
         <span className="inline-flex min-w-0 max-w-[8rem] items-center gap-1.5 rounded-full bg-[var(--color-md-primary-container)] px-2.5 py-1 text-11px font-bold text-[var(--color-md-on-primary-container)] sm:max-w-none">
