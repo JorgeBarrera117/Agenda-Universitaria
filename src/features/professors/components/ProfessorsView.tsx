@@ -13,7 +13,9 @@ import {
   UserPlus,
   CalendarCheck,
   Share2,
+  ArrowUpDown,
 } from 'lucide-react';
+import { M3Select } from '../../../shared/components/M3Select';
 import { useProfessors } from '../hooks/useProfessors';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { ProfessorForm } from './ProfessorForm';
@@ -31,7 +33,6 @@ import { EmptyState } from '../../../shared/components/EmptyState';
 import type { Professor, CreateProfessorDTO } from '../types';
 import {
   ABOVE_STRETCHED_CLASS,
-  LIST_HEADER_CLASS,
   STRETCHED_CARD_BUTTON_CLASS,
 } from '../../../shared/styles/surfaces';
 import { useDetailSelection, type DetailRequest, type DetailReturn } from '../../../shared/navigation/detailNavigation';
@@ -62,6 +63,16 @@ interface ProfessorsViewProps {
   /** Al cerrar una ficha a la que se llegó desde otra pestaña: volver ahí. */
   onReturnFromDetail?: (to: DetailReturn) => void;
 }
+
+/** Órdenes del directorio de docentes. */
+type ProfessorSort = 'name' | 'subject' | 'advisory' | 'recent';
+
+const PROFESSOR_SORT_OPTIONS: { value: ProfessorSort; label: string }[] = [
+  { value: 'name', label: 'Alfabético (A-Z)' },
+  { value: 'subject', label: 'Por materia' },
+  { value: 'advisory', label: 'Con asesoría primero' },
+  { value: 'recent', label: 'Recién agregados' },
+];
 
 export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
   onEditorActiveChange,
@@ -128,12 +139,35 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
     }
   };
 
-  // Filtrado y ordenamiento alfabético optimizado
+  // Orden del directorio, elegido en el encabezado de la lista
+  const [sortBy, setSortBy] = useState<ProfessorSort>('name');
+
+  // Filtrado y ordenamiento
   const filteredProfessors = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    const sorted = [...professors].sort((a, b) =>
-      a.name.localeCompare(b.name, 'es', { sensitivity: 'base' })
-    );
+    const byName = (a: Professor, b: Professor) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' });
+    // Primera materia (en orden alfabético) de cada docente; sin materias, al final
+    const firstSubject = (prof: Professor) =>
+      (prof.subjectIds || [])
+        .map((sid) => subjectMap.get(sid)?.name)
+        .filter((name): name is string => Boolean(name))
+        .sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }))[0];
+    const hasAdvisory = (prof: Professor) => Boolean(prof.office?.trim() || prof.notes?.trim());
+    const sorted = [...professors].sort((a, b) => {
+      if (sortBy === 'subject') {
+        const sa = firstSubject(a);
+        const sb = firstSubject(b);
+        if (sa && sb && sa !== sb) return sa.localeCompare(sb, 'es', { sensitivity: 'base' });
+        if (sa !== sb) return sa ? -1 : 1;
+      } else if (sortBy === 'advisory') {
+        const diff = Number(hasAdvisory(b)) - Number(hasAdvisory(a));
+        if (diff !== 0) return diff;
+      } else if (sortBy === 'recent') {
+        const diff = b.createdAt.localeCompare(a.createdAt);
+        if (diff !== 0) return diff;
+      }
+      return byName(a, b);
+    });
 
     if (!query) return sorted;
 
@@ -149,7 +183,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
         return sub?.name.toLowerCase().includes(query);
       });
     });
-  }, [professors, searchQuery, subjectMap]);
+  }, [professors, searchQuery, subjectMap, sortBy]);
 
   // Avisos breves (p. ej. tras copiar un contacto al portapapeles)
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
@@ -324,14 +358,22 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
         />
       </StickyToolbar>
 
-      {/* Encabezado de la lista: texto alineado a la izquierda (no una píldora que parezca botón) */}
-      <div className={`${LIST_HEADER_CLASS} !items-center`}>
-        <h3 className="text-sm font-black text-[var(--color-md-on-surface)]">
-          {searchQuery ? 'Resultados' : 'Directorio alfabético'}
-          <span className="ml-1.5 text-xs font-medium text-[var(--color-md-on-surface-variant)]">
-            {filteredProfessors.length} {filteredProfessors.length === 1 ? 'docente' : 'docentes'}
-          </span>
-        </h3>
+      {/* Encabezado de la lista: el orden del directorio se elige aquí (botón con ▾) y al lado va
+          cuántos docentes hay. Antes era una píldora con «Directorio alfabético» que no hacía nada. */}
+      <div className="flex items-center gap-2">
+        <h3 className="sr-only">{searchQuery ? 'Resultados' : 'Directorio de docentes'}</h3>
+        <M3Select<ProfessorSort>
+          variant="pill"
+          value={sortBy}
+          onChange={setSortBy}
+          className="shrink-0"
+          leadingIcon={<ArrowUpDown className="h-3.5 w-3.5" />}
+          options={PROFESSOR_SORT_OPTIONS}
+          placeholder="Ordenar docentes por"
+        />
+        <span className="min-w-0 flex-1 truncate text-xs font-semibold text-[var(--color-md-on-surface-variant)]">
+          {filteredProfessors.length} {filteredProfessors.length === 1 ? 'docente' : 'docentes'}
+        </span>
         {searchQuery && (
           <button
             type="button"

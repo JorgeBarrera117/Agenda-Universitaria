@@ -860,6 +860,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
             compactOnPhone
             className="shrink-0"
             leadingIcon={<ArrowUpDown className="w-3.5 h-3.5" />}
+            placeholder="Ordenar apuntes por"
             options={[
               { value: 'updatedAt', label: 'Modificación' },
               { value: 'createdAt', label: 'Fecha' },
