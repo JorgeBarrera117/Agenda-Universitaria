@@ -36,6 +36,11 @@ export interface SectionHeaderProps {
    * controles de vista (una NotchPiece con un dato del día). Si no, no se muestra.
    */
   notch?: React.ReactNode;
+  /**
+   * Con Suave: las vistas del apartado como piezas del hueco (Semana | Día del Horario, con
+   * `SectionTabPieces`), iguales a las de las secciones. Reemplazan a `controls` en el hueco.
+   */
+  notchTabs?: React.ReactNode;
   /** Color del apartado (`AREA_COLOR`): con Suave, la cabecera lo toma en su versión mate. */
   areaColor?: string;
   /** Papel y tinta propios de la cabecera (la paleta del Estudio); van por encima del color mate. */
@@ -50,6 +55,13 @@ export interface SectionHeaderProps {
  */
 export const SECTION_SECONDARY_BUTTON =
   'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-bold text-[var(--color-md-primary)] transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--color-md-primary)]/[0.08] active:scale-[0.98] [&_svg]:h-4 [&_svg]:w-4 md:soft:border-transparent md:soft:bg-[var(--color-md-on-surface)]/[0.06] md:soft:text-[var(--color-md-on-surface)] md:soft:hover:bg-[var(--color-md-on-surface)]/[0.1] md:soft:[&_svg]:text-[var(--color-md-on-surface-variant)]';
+
+/**
+ * Dato de la cabecera con Suave (el semestre del Horario): en el teléfono, gemelo de «Compartir» (mismo
+ * alto, forma, letra e ícono) pero sin borde, porque no se toca; desde tableta, junto al título, más chico.
+ */
+export const SECTION_INFO_CHIP =
+  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-transparent bg-[var(--color-md-on-surface)]/[0.07] px-4 text-sm font-bold text-[var(--section-ink,var(--color-md-on-surface))] [&_svg]:h-4 [&_svg]:w-4 [&_svg]:shrink-0 [&_svg]:text-[var(--section-ink-muted,var(--color-md-on-surface-variant))] sm:h-7 sm:px-3 sm:text-xs';
 
 /** Sombra de la cabecera con piezas: sigue su silueta (hueco y esquina curva incluidos), ver index.css. */
 const NOTCHED_SHADOW = '[filter:var(--notched-shadow)]';
@@ -110,7 +122,7 @@ const SectionActions: React.FC<
  * sueltas, separadas por un margen; abajo sigue a todo el ancho con la ayuda y las acciones. Donde
  * la parte alta se une al cuerpo, una esquina curva hacia dentro.
  */
-export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subtitle, notch: notchPiece, areaColor, fill: ownFill, ink, inkMuted, ...actions }) => {
+export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subtitle, notch: notchPiece, notchTabs, areaColor, fill: ownFill, ink, inkMuted, ...actions }) => {
   const tabs = useSectionTabs();
   const { settings } = useAppSettings();
   const isSoft = settings.cardSurfaceStyle === 'soft';
@@ -120,7 +132,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
     // Lo que encaja en el hueco: las dos secciones del apartado; si no, los controles de vista
     // (Semana | Día del Horario); si no, una pieza con un dato (la fecha en Agenda, los minutos en
     // Estudio). Sin ninguno no hay hueco y la parte alta ocupa todo el ancho.
-    const notch = tabs ? <SectionTabPieces {...tabs} /> : (actions.controls ?? notchPiece);
+    const notch = tabs ? <SectionTabPieces {...tabs} /> : (notchTabs ?? actions.controls ?? notchPiece);
     // Los controles que encajan en el hueco no se repiten abajo
     const actionsBelow = tabs || !actions.controls ? actions : { ...actions, controls: undefined };
     const hasActions = Boolean(actionsBelow.controls || actionsBelow.secondary || actionsBelow.primary);

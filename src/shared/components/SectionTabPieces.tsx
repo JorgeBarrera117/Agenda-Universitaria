@@ -1,14 +1,29 @@
 import React, { useRef } from 'react';
-import { NOTCH_FILL, NOTCH_GAP, NOTCH_RADIUS, type SectionTabs } from './sectionTabs';
+import { NOTCH_FILL, NOTCH_GAP, NOTCH_RADIUS } from './sectionTabs';
+import type { SegmentedOption } from './form/SegmentedControl';
+
+/** Dos o más piezas para el hueco: las secciones de un apartado o las vistas (Semana | Día). */
+export interface TabPiecesProps<T extends string> {
+  value: T;
+  onChange: (value: T) => void;
+  options: SegmentedOption<T>[];
+  ariaLabel: string;
+}
 
 /**
  * Las dos secciones de un apartado como piezas sueltas encajadas en el hueco de la cabecera
  * (SectionHeader con Suave; ADR 021). La activa es del mismo papel que la cabecera,
  * con el punto del color de su área; la otra queda teñida con el suyo.
  *
+ * También las vistas de un apartado (Semana | Día del Horario), para que todas las cabeceras tengan
+ * las mismas piezas, con la misma letra y el mismo alto.
+ *
+ * En teléfonos de menos de 400 px las piezas dejan el ícono (quedan el nombre y el punto de color), así las
+ * dos piezas con su nombre y el título caben en la misma fila.
+ *
  * Es el mismo grupo de radio accesible que SegmentedControl: se recorre con las flechas.
  */
-export const SectionTabPieces: React.FC<SectionTabs> = ({ value, onChange, options, ariaLabel }) => {
+export const SectionTabPieces = <T extends string>({ value, onChange, options, ariaLabel }: TabPiecesProps<T>) => {
   const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
 
   const handleKeyDown = (event: React.KeyboardEvent, index: number) => {
@@ -53,7 +68,7 @@ export const SectionTabPieces: React.FC<SectionTabs> = ({ value, onChange, optio
                   ? `color-mix(in srgb, ${option.color} 20%, var(--color-md-surface))`
                   : 'var(--color-md-surface-container-high)',
             }}
-            className={`flex h-11 items-center gap-2 px-3 text-sm sm:px-4 font-bold outline-offset-2 transition-[filter,color] duration-200 ease-out [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0 ${
+            className={`flex h-11 items-center gap-2 px-3 text-sm sm:px-4 font-bold outline-offset-2 max-[399px]:[&>svg]:hidden transition-[filter,color] duration-200 ease-out [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0 ${
               isSelected
                 ? 'text-[var(--color-md-on-surface)]'
                 : 'text-[var(--color-md-on-surface-variant)] hover:text-[var(--color-md-on-surface)] hover:brightness-[0.97]'
@@ -62,7 +77,7 @@ export const SectionTabPieces: React.FC<SectionTabs> = ({ value, onChange, optio
             {/* Punto del color del área, como los estados con punto */}
             {isSelected && <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: option.color }} />}
             {option.icon}
-            <PieceLabel label={option.label} iconOnlyOnPhone={!isSelected} />
+            <PieceLabel label={option.label} />
           </button>
         );
       })}
@@ -71,12 +86,12 @@ export const SectionTabPieces: React.FC<SectionTabs> = ({ value, onChange, optio
 };
 
 /**
- * «Materias (3)»: en el teléfono la cuenta se oculta y la pieza que no está activa muestra solo su
- * ícono (el nombre queda para los lectores de pantalla), para que las dos piezas y el título quepan.
+ * «Materias (3)»: en el teléfono la cuenta se oculta para que las dos piezas y el título quepan. Las dos
+ * piezas muestran siempre su nombre: solo con el ícono no se sabía qué era la otra sección.
  */
-const PieceLabel: React.FC<{ label: string; iconOnlyOnPhone: boolean }> = ({ label, iconOnlyOnPhone }) => {
+const PieceLabel: React.FC<{ label: string }> = ({ label }) => {
   const match = /^(.*?)(\s\(\d+\))$/.exec(label);
-  const visibility = `whitespace-nowrap${iconOnlyOnPhone ? ' sr-only sm:not-sr-only' : ''}`;
+  const visibility = 'whitespace-nowrap';
   if (!match) return <span className={visibility}>{label}</span>;
   return (
     <span className={visibility}>
@@ -95,7 +110,7 @@ const PieceLabel: React.FC<{ label: string; iconOnlyOnPhone: boolean }> = ({ lab
 export const NotchPiece: React.FC<{ color: string; icon?: React.ReactNode; children: React.ReactNode }> = ({ color, icon, children }) => (
   <span
     style={{ borderRadius: NOTCH_RADIUS - NOTCH_GAP, backgroundColor: NOTCH_FILL }}
-    className="flex h-11 items-center gap-2 whitespace-nowrap px-3 text-sm sm:px-4 font-bold text-[var(--section-ink,var(--color-md-on-surface))] [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0 [&>svg]:text-[var(--section-ink,var(--color-md-on-surface-variant))]"
+    className="flex h-11 items-center gap-2 whitespace-nowrap px-3 text-sm sm:px-4 font-bold max-[399px]:[&>svg]:hidden text-[var(--section-ink,var(--color-md-on-surface))] [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0 [&>svg]:text-[var(--section-ink,var(--color-md-on-surface-variant))]"
   >
     <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
     {icon}

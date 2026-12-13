@@ -23,6 +23,7 @@ import {
   Video,
   FolderOpen,
   Coffee,
+  GraduationCap,
 } from 'lucide-react';
 import { ContextualToast } from '../../../shared/components/ContextualToast';
 import { useSharedFilePicker } from '../../../shared/hooks/useSharedFilePicker';
@@ -51,7 +52,8 @@ import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { FloatingMenuButton, type FloatingMenuItem } from '../../../shared/components/FloatingMenuButton';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
-import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
+import { SectionHeader, SECTION_INFO_CHIP, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
+import { SectionTabPieces } from '../../../shared/components/SectionTabPieces';
 import { SegmentedControl } from '../../../shared/components/form/SegmentedControl';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
@@ -403,11 +405,30 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
         areaColor={AREA_COLOR.schedule}
         title="Horario"
         badge={
-          <Badge variant="primary" size="sm">
-            {settings.semesterName}
-          </Badge>
+          settings.cardSurfaceStyle === 'soft' ? (
+            <span className={SECTION_INFO_CHIP}>
+              <GraduationCap aria-hidden="true" />
+              {settings.semesterName}
+            </span>
+          ) : (
+            <Badge variant="primary" size="sm">
+              {settings.semesterName}
+            </Badge>
+          )
         }
         subtitle="Tus clases de la semana, con aula y docente."
+        // Con Suave, Semana | Día son piezas del hueco, iguales a las secciones de Materias y Apuntes
+        notchTabs={
+          <SectionTabPieces
+            value={viewMode}
+            onChange={setViewMode}
+            ariaLabel="Ver el horario por"
+            options={[
+              { value: 'weekly', label: 'Semana', icon: <LayoutGrid aria-hidden="true" />, color: AREA_COLOR.schedule },
+              { value: 'daily', label: 'Día', icon: <List aria-hidden="true" />, color: AREA_COLOR.schedule },
+            ]}
+          />
+        }
         controls={
           <SegmentedControl
             value={viewMode}
