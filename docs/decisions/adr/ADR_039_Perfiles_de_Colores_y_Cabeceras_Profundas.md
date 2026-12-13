@@ -1,7 +1,7 @@
 ---
 title: "ADR 039: Perfiles de colores y cabeceras profundas"
 date_created: 2026-12-12
-date_modified: 2026-12-12
+date_modified: 2026-12-13
 type: permanente
 status: propuesto
 tags: [programacion, adr, react, tailwind, ux, accesibilidad, color, temas]
@@ -63,7 +63,10 @@ Entre tres opciones (perfiles completos, apartados que salen de la paleta, color
 - Las reglas `area-*` y las de la cabecera profunda van fuera de las capas de Tailwind, para ganar a
   las variantes de los botones. Por eso no se pueden pisar con utilidades: hay que cambiarlas en
   `index.css`.
-- Falta portar a la versión nativa (`AppMenu` ya tiene el encabezado; faltan los tonos y los perfiles).
+- Portado a la versión nativa en 0.5.99-borrador (rama `borrador/compatibilidad-y-cabeceras`):
+  `AreaTones` y `LocalAreaTones`, perfiles en `features/settings/ColorProfiles.kt`, cabeceras profundas
+  en `ui/SectionChrome.kt`, fichas de Apuntes iguales y orden de Docentes. Su `AppMenu` ya tenía el
+  encabezado y las baldosas.
 
 ## Alternativas descartadas
 - **Apartados que salen de la paleta:** con paletas claras quedaban lavados y parecidos entre sí. El
