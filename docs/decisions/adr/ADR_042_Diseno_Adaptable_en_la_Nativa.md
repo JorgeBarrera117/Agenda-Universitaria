@@ -12,8 +12,8 @@ madurez: 🌱 semilla
 # ADR 042: Diseño adaptable en la nativa, como la PWA
 
 ## Estado
-**Propuesto.** Está en la rama borrador `borrador/compatibilidad-y-cabeceras` de la nativa (versión
-0.5.106). Pasa a `main` solo con el visto bueno del dueño.
+**Propuesto.** Está en la rama borrador `borrador/compatibilidad-y-cabeceras` de la nativa (versiones
+0.5.106 y 0.5.107). Pasa a `main` solo con el visto bueno del dueño.
 
 ## Contexto
 El 2026-12-13 el dueño pidió: «en modo horizontal en el celular haz que la app tome forma de su versión
@@ -65,6 +65,22 @@ ancho, es decir, md.
 5. **Recortes de pantalla.** Las barras y las listas respetan los bordes seguros horizontales
    (`safeDrawing`), para que nada quede debajo de la cámara al girar.
 
+6. **El editor de apuntes en tableta (0.5.107).** El dueño mostró el editor de la PWA en pantalla
+   ancha y pidió esa misma vista para tabletas. La isla web de la nativa (ADR 024) usaba siempre la
+   versión de teléfono. Ahora, con al menos 768 × 560 px, toma el diseño de escritorio de la PWA:
+   - la cinta acoplada arriba, con «Volver», las pestañas, el título y deshacer/rehacer;
+   - la regla en centímetros y la hoja centrada sobre fondo gris;
+   - una barra de estado abajo con:
+     - las palabras;
+     - la materia y las etiquetas, que abren la ventana de datos de la app nativa;
+     - las vistas Normal, Hoja y Enfoque;
+     - el zoom.
+
+   El corte es el mismo `WIDE_EDITOR_QUERY` de la web. Un teléfono girado no llega a 560 px de alto, así
+   que sigue con la barra de abajo. Las piezas están en `tools/island/WideChrome.tsx`, y
+   `IslandEditor.tsx` (en `editor.patch`) solo las conecta. En tableta, la vista de hoja empieza
+   encendida y se recuerda aparte de la del teléfono.
+
 ## Alternativas descartadas
 - **Bloquear la orientación vertical.** No es lo que pidió el dueño, y en una tableta deja la app
   estirada.
@@ -83,8 +99,7 @@ ancho, es decir, md.
 - La vista Semana y la lista de clases del día no muestran la hora libre entre clases cuando hay
   columnas, igual que la web («solo en el teléfono, donde la lista es una columna»).
 - Una pantalla nueva con una lista de tarjetas debe decidir sus columnas con `LocalWindowSize`.
-- Pendiente: los paneles dobles de lg para tabletas y el editor de apuntes a pantalla completa en
-  horizontal.
+- Pendiente: los paneles dobles de lg para tabletas.
 
 ## Conceptos
 - [[Diseño adaptable]] · [[Puntos de corte]] · [[Composition Local]]
