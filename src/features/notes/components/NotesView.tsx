@@ -970,7 +970,8 @@ export const NotesView: React.FC<NotesViewProps> = ({
         />
       ) : galleryLayout === 'grid' ? (
         /* Cuadrícula Compacta Responsiva */
-        <div className="grid grid-cols-2 items-start gap-2.5 pb-28 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+        // Todas las tarjetas del mismo tamaño: título con dos líneas reservadas y vista previa 4:3, con o sin foto
+        <div className="grid grid-cols-2 items-stretch gap-2.5 pb-28 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
           {sortedNotes.map((note) => {
             const category = getNoteCategory(note, subjectMap);
             const imageCount = imageCounts?.[note.id] || 0;
@@ -1043,8 +1044,9 @@ export const NotesView: React.FC<NotesViewProps> = ({
                   />
                 </div>
 
-                {/* Título a todo el ancho: no compite con el menú y se lee completo (hasta 3 líneas) */}
-                <h3 className="mt-0.5 text-xs font-bold text-[var(--color-md-on-surface)] line-clamp-3 leading-snug [overflow-wrap:anywhere] group-hover:text-[var(--color-md-primary)] transition-colors">
+                {/* Título a todo el ancho: no compite con el menú. Siempre ocupa dos líneas (aunque sea corto)
+                    para que todas las tarjetas midan lo mismo; el completo se ve al abrirlo */}
+                <h3 title={note.title || 'Apunte'} className="mt-0.5 min-h-[2.75em] text-xs font-bold text-[var(--color-md-on-surface)] line-clamp-2 leading-snug [overflow-wrap:anywhere] group-hover:text-[var(--color-md-primary)] transition-colors">
                   {note.title || 'Apunte'}
                 </h3>
 
@@ -1084,8 +1086,8 @@ export const NotesView: React.FC<NotesViewProps> = ({
                   </div>
                 ) : (
                   /* Hoja de papel en miniatura con el extracto en texto plano */
-                  <div className="min-h-[4.5rem] rounded-xl bg-white dark:bg-slate-100 border border-slate-200/80 p-2 overflow-hidden text-slate-800 shadow-2xs my-2 flex flex-col justify-between gap-1.5 select-none relative group-hover:border-[#00639B]/40 transition-colors soft:rounded-[16px] soft:border-transparent soft:shadow-[0_1px_3px_rgb(0_0_0/0.1)] soft:group-hover:border-transparent">
-                    <div className="space-y-1 min-h-0">
+                  <div className="aspect-[4/3] rounded-xl bg-white dark:bg-slate-100 border border-slate-200/80 p-2 overflow-hidden text-slate-800 shadow-2xs my-2 flex flex-col justify-between gap-1.5 select-none relative group-hover:border-[#00639B]/40 transition-colors soft:rounded-[16px] soft:border-transparent soft:shadow-[0_1px_3px_rgb(0_0_0/0.1)] soft:group-hover:border-transparent">
+                    <div className="space-y-1 min-h-0 flex-1 overflow-hidden">
                       <div className="w-1/2 h-1 rounded-full bg-slate-300 dark:bg-slate-400 mb-1" />
                       <p
                         className={`text-11px leading-snug line-clamp-4 font-sans ${
