@@ -47,7 +47,7 @@ const topEdge = () => 0;
  * arriba mientras no está pegada (el contenedor deja unos píxeles de aire encima).
  */
 const BAR_CLASS =
-  'relative flex items-center gap-2.5 rounded-b-[24px] border-b border-[var(--color-md-outline-variant)]/35 bg-[var(--color-md-surface-container)]/95 px-3 py-2.5 backdrop-blur-md shadow-[0_1px_2px_rgb(0_0_0/0.05),0_6px_16px_-6px_rgb(0_0_0/0.18)] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-[var(--color-md-surface-container)]/95 sm:px-4';
+  'app-top-bar relative flex items-center gap-2.5 rounded-b-[24px] border-b border-[var(--color-md-outline-variant)]/35 bg-[var(--color-md-surface-container)]/95 px-3 py-2.5 backdrop-blur-md shadow-[0_1px_2px_rgb(0_0_0/0.05),0_6px_16px_-6px_rgb(0_0_0/0.18)] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-[var(--color-md-surface-container)]/95 sm:px-4';
 
 /** PC: barra de título plana (sin cápsula flotante), sobre la cinta del editor. */
 const DESKTOP_TITLE_BAR_CLASS =

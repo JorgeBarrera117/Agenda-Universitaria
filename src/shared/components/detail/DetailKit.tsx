@@ -136,7 +136,8 @@ export const DetailChip: React.FC<DetailChipProps> = ({ icon, children, tone = '
 
 /** Fila de acciones principales debajo de la identidad: botones grandes que se reparten el ancho. */
 export const DetailActions: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="mt-4 flex flex-wrap gap-2">{children}</div>
+  // Como un menú: del color del menú inferior (automático o propio), ver .app-bottom-bar en index.css
+  <div className="app-bottom-bar mt-4 flex flex-wrap gap-2 rounded-[22px] p-1.5 shadow-xs soft:rounded-full">{children}</div>
 );
 
 interface DetailActionProps {

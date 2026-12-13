@@ -185,6 +185,24 @@ body {
   --color-md-on-surface-variant: var(--top-ink-muted);
   --color-md-surface-container-high: color-mix(in srgb, var(--top-ink) 13%, var(--top-fill));
   --color-md-outline-variant: color-mix(in srgb, var(--top-ink) 22%, var(--top-fill));
+  /* Botones principales (Guardar) y la flecha de volver: en la píldora de la barra, que resalta sobre ella */
+  --color-md-primary: var(--top-pill);
+  --color-md-primary-hover: var(--top-pill);
+  --color-md-on-primary: var(--top-on-pill);
+}
+
+/*
+ * Barra de acciones de un detalle («Marcar como hecha», «Estudiar», «Compartir»): sigue al menú inferior
+ * (sus colores automáticos o el propio). Los botones toman su píldora y su tinta.
+ */
+.app-bottom-bar {
+  background-color: var(--nav-fill);
+  color: var(--nav-ink);
+  --color-md-primary: var(--nav-pill);
+  --color-md-on-primary: var(--nav-on-pill);
+  --color-md-secondary-container: color-mix(in srgb, var(--nav-ink) 14%, var(--nav-fill));
+  --color-md-on-secondary-container: var(--nav-ink);
+  --color-md-outline: color-mix(in srgb, var(--nav-ink) 45%, var(--nav-fill));
 }
 
 /*
