@@ -20,6 +20,11 @@ interface ModalProps {
    * hoja se apoya encima de él y sus botones quedan a la vista.
    */
   bottomInset?: number;
+  /**
+   * Aviso corto (confirmar, borrar): también en el teléfono va centrado como tarjeta, igual que
+   * `AppAlertDialog` de la versión nativa, en vez de subir como hoja desde abajo.
+   */
+  centered?: boolean;
 }
 
 type RenderState = 'open' | 'closing' | 'closed';
@@ -54,7 +59,7 @@ function prefersReducedMotion(): boolean {
  * mantiene pegado abajo. El foco entra al abrir, no se escapa con Tab y vuelve al botón que lo
  * abrió al cerrar. Sigue montado ~150 ms tras `isOpen = false` para animar la salida.
  */
-export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, maxWidth = 'md', dismissOnBackdrop = false, bottomInset = 0 }) => {
+export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, maxWidth = 'md', dismissOnBackdrop = false, bottomInset = 0, centered = false }) => {
   const titleId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const backdropPressRef = useRef(false);
@@ -149,7 +154,7 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, 
 
   const modalElement = (
     <div
-      className={`fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-xs sm:items-center sm:p-4 ${
+      className={`fixed inset-0 z-50 flex justify-center bg-black/40 backdrop-blur-xs sm:items-center sm:p-4 ${centered ? 'items-center p-4' : 'items-end'} ${
         isClosing ? 'm3-backdrop-exit' : 'm3-backdrop-enter'
       }`}
       style={bottomInset > 0 ? { paddingBottom: bottomInset } : undefined}
@@ -169,7 +174,11 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, 
         aria-labelledby={titleId}
         tabIndex={-1}
         style={bottomInset > 0 ? { maxHeight: `calc(92dvh - ${bottomInset}px)` } : undefined}
-        className={`flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[28px] border border-b-0 border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] pb-[env(safe-area-inset-bottom,0px)] text-[var(--color-md-on-surface)] shadow-[0_-4px_24px_rgba(0,0,0,0.18)] outline-none sm:max-h-[90dvh] sm:rounded-[28px] sm:border-b sm:pb-0 sm:shadow-[0_8px_24px_4px_rgba(0,0,0,0.18)] soft:border-transparent ${MAX_WIDTH_CLASS[maxWidth]} ${
+        className={`flex max-h-[92dvh] w-full flex-col overflow-hidden border border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface)] outline-none sm:max-h-[90dvh] sm:pb-0 soft:border-transparent ${
+          centered
+            ? 'max-w-[540px] rounded-[24px] bg-[var(--md-card-surface)] [--modal-surface:var(--md-card-surface)] shadow-[0_8px_24px_4px_rgba(0,0,0,0.18)]'
+            : 'rounded-t-[28px] border-b-0 bg-[var(--color-md-surface-container)] pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-4px_24px_rgba(0,0,0,0.18)] sm:rounded-[28px] sm:border-b sm:shadow-[0_8px_24px_4px_rgba(0,0,0,0.18)]'
+        } ${MAX_WIDTH_CLASS[maxWidth]} ${
           isClosing ? 'm3-modal-exit' : 'm3-modal-enter'
         }`}
       >
@@ -234,7 +243,7 @@ const ACTIONS_LAYOUT: Record<NonNullable<ModalActionsProps['layout']>, string> =
  */
 export const ModalActions: React.FC<ModalActionsProps> = ({ children, layout = 'end', className = '' }) => (
   <div
-    className={`sticky -bottom-5 z-10 -mx-5 -mb-5 mt-4 border-t border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] px-5 py-3 sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:py-4 soft:border-transparent ${ACTIONS_LAYOUT[layout]} ${ACTION_BUTTONS} ${className}`}
+    className={`sticky -bottom-5 z-10 -mx-5 -mb-5 mt-4 border-t border-[var(--color-md-outline-variant)] bg-[var(--modal-surface,var(--color-md-surface-container))] px-5 py-3 sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:py-4 soft:border-transparent ${ACTIONS_LAYOUT[layout]} ${ACTION_BUTTONS} ${className}`}
   >
     {children}
   </div>

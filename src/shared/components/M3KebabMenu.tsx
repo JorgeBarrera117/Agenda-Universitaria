@@ -302,7 +302,7 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
                     role="menuitem"
                     disabled={item.disabled}
                     onClick={(e) => handleItemClick(e, item)}
-                    className={`w-full flex min-h-[52px] sm:min-h-11 items-center gap-3 px-2.5 py-1.5 rounded-2xl text-[15px] sm:text-sm font-semibold transition-colors text-left cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed select-none active:scale-[0.98] ${
+                    className={`w-full flex min-h-[52px] sm:min-h-11 items-center gap-3 px-2.5 py-1.5 rounded-2xl text-15px font-semibold transition-colors text-left cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed select-none active:scale-[0.98] ${
                       isDestructive
                         ? 'text-[#BA1A1A] dark:text-[#FFB4AB] hover:bg-[#BA1A1A]/[0.08] dark:hover:bg-[#FFB4AB]/10'
                         : isPrimary

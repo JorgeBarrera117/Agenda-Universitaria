@@ -56,8 +56,8 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={() => !busy && onCancel()} title={title} maxWidth="sm">
-      <div className="text-sm text-[var(--color-md-on-surface-variant)] [&_strong]:text-[var(--color-md-on-surface)]">{children}</div>
+    <Modal isOpen={isOpen} onClose={() => !busy && onCancel()} title={title} maxWidth="sm" centered>
+      <div className="text-15px leading-[22px] text-[var(--color-md-on-surface-variant)] [&_strong]:text-[var(--color-md-on-surface)]">{children}</div>
       {secondaryAction && (
         <button type="button" className={SECONDARY_DANGER_BUTTON} disabled={busy} onClick={() => void run(secondaryAction.onClick)}>
           {secondaryAction.icon}

@@ -32,7 +32,7 @@ los aspectos en todos los apartados».
 | 7 | Agenda: «Hoy» siempre arriba, con su tarjeta («Hoy, domingo 13 de diciembre · N clases · M en la agenda») y las clases del día junto a sus eventos; fila de clase como `ClassRow` (también en el día elegido). «Esta semana» ya era igual | **Hecho** |
 | 8 | Estudio: «Ritmo» plegado con su resumen, como `RhythmCard`; dentro, «Personalizar ritmo» con los tiempos, los interruptores y «Restaurar». El temporizador, «Tu ciclo» y «Esta semana» ya eran iguales | **Hecho** |
 | 9 | Ajustes, página principal: ya era casi igual. Las filas toman `SettingsRow` de la nativa: ícono en cuadrado redondeado de 36 px, título de 15 px, ayuda de 13 px y valores en cápsula. Subpáginas: el bloque común `SettingsPaperBlock` toma `PaperBlock` de la nativa (ícono en cuadrado de 36 px, título de 16 px, ayuda de 13 px, radio de 24 px). El resto ya venía de la web. Revisadas General y Apariencia | **Hecho** |
-| 10 | Ventanas, formularios y menús | Pendiente |
+| 10 | Ventanas y menús: los avisos cortos (`ConfirmDialog`) van centrados como tarjeta también en el teléfono, como `AppAlertDialog` (radio de 24 px, fondo de tarjeta, texto de 15 px, sin franja en los botones). Los menús ⋮ ya eran `AppMenu`; solo la letra queda en 15 px en todos los tamaños. Los formularios siguen como hoja desde abajo | **Hecho** |
 
 ## Diferencias ya vistas (PWA → nativa)
 
