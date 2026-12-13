@@ -320,11 +320,10 @@ const NAV_ACTION_OPTIONS: SegmentedOption<'floating' | 'inBar'>[] = [
 export const NavBarLayoutSection: React.FC<NavBarLayoutSectionProps> = ({ shape, onShapeChange, actionInBar, onActionInBarChange }) => (
   <>
     <SettingsPaperBlock icon={<PanelBottom />} title="Forma del menú" subtitle="En cápsula flota con aire alrededor; acoplado va pegado al borde de abajo.">
-      <SegmentedControl tone="tonal" value={shape} onChange={onShapeChange} options={NAV_SHAPE_OPTIONS} ariaLabel="Forma del menú de abajo" />
+      <SegmentedControl value={shape} onChange={onShapeChange} options={NAV_SHAPE_OPTIONS} ariaLabel="Forma del menú de abajo" />
     </SettingsPaperBlock>
     <SettingsPaperBlock icon={<MousePointerClick />} title="Botón de crear" subtitle="El botón de cada apartado para añadir algo nuevo.">
       <SegmentedControl
-        tone="tonal"
         value={actionInBar ? 'inBar' : 'floating'}
         onChange={(next) => onActionInBarChange(next === 'inBar')}
         options={NAV_ACTION_OPTIONS}
