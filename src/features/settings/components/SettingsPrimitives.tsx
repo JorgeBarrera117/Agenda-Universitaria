@@ -59,6 +59,18 @@ export const SettingsStack: React.FC<{ children: React.ReactNode }> = ({ childre
   <div className="space-y-3 soft:space-y-4">{children}</div>
 );
 
+/**
+ * Título de sección dentro de una sub-página (p. ej. «Menú superior»). Va sobre una placa de la
+ * superficie de las tarjetas: suelto sobre el papel tapiz se confundiría con el dibujo o la foto.
+ */
+export const SettingsSectionTitle: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
+  <h2
+    className={`inline-flex rounded-full bg-[var(--md-card-surface)] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[var(--color-md-primary)] shadow-2xs ring-1 ring-[var(--color-md-outline-variant)] ${className}`}
+  >
+    {children}
+  </h2>
+);
+
 /** Zona dentro de un bloque (estado del permiso, una fila con interruptor): un velo, sin borde con Suave. */
 export const SettingsVeil: React.FC<{ className?: string; children: React.ReactNode }> = ({ className = '', children }) => (
   <div

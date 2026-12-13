@@ -46,7 +46,7 @@ import { WallpaperPicker } from './WallpaperPicker';
 import { APP_INFO } from '../../../shared/constants/appInfo';
 import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
 import { useExitTransition, MOTION_EXIT_MS } from '../../../shared/hooks/useExitTransition';
-import { SettingsCard, SettingsGroup, SettingsPaperBlock, SettingsRow, SettingsStack, M3Switch } from './SettingsPrimitives';
+import { SettingsCard, SettingsGroup, SettingsPaperBlock, SettingsRow, SettingsSectionTitle, SettingsStack, M3Switch } from './SettingsPrimitives';
 import { PermissionsList } from './PermissionsList';
 import { useAppPermissions } from '../hooks/useAppPermissions';
 import { ScheduleSettings } from './ScheduleSettings';
@@ -986,10 +986,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     </div>
                   )}
                 </SettingsPaperBlock>
-
-                <p className="px-1 text-11px text-[var(--color-md-on-surface-variant)] leading-snug">
-                  Los cambios se aplican al instante.
-                </p>
               </SettingsStack>
             )}
 
@@ -1076,7 +1072,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             {/* Menús (ADR 040): el de arriba y el de abajo en una sola página, cada uno con su título */}
             {activeSubView === 'menus' && (
               <SettingsStack>
-                <h2 className="px-1 pt-1 text-xs font-semibold uppercase tracking-wider text-[var(--color-md-primary)]">Menú superior</h2>
+                <SettingsSectionTitle>Menú superior</SettingsSectionTitle>
                 <NavBarColorSection
                   value={settings.topBarColor}
                   onChange={handleTopBarColorChange}
@@ -1086,7 +1082,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   pickerTitle="Color de la barra de arriba"
                 />
 
-                <h2 className="px-1 pt-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-md-primary)]">Menú inferior</h2>
+                <SettingsSectionTitle className="mt-2">Menú inferior</SettingsSectionTitle>
                 <NavBarLayoutSection
                   shape={settings.navBarShape ?? 'capsule'}
                   onShapeChange={(navBarShape) => {
