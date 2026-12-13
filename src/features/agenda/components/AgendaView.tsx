@@ -11,7 +11,7 @@ import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { AGENDA_TYPE_LABEL, type AgendaEvent, type AgendaEventType, type AgendaRepeat, type CreateAgendaEventDTO } from '../types';
 import { addDaysToKey, eventCoversDay, fromDateKey, holidayOn, longDayLabel, scheduleWeekday } from '../utils/agendaDates';
 import { MonthCalendar } from './MonthCalendar';
-import { AgendaEventCard } from './AgendaEventCard';
+import { AgendaEventCard, DatePill } from './AgendaEventCard';
 import { AgendaWeekCard } from './AgendaWeekCard';
 import { AgendaEventForm } from './AgendaEventForm';
 import { AgendaEventDetail } from './AgendaEventDetail';
@@ -99,6 +99,26 @@ interface Group {
  * (Vencidas, Hoy, Mañana, Próximos 7 días, Más adelante). Al tocar un día se ven sus clases (del
  * horario) y lo que tiene en la agenda.
  */
+/** Una clase del horario dentro de la Agenda (ClassRow de la versión nativa): toca para abrir la materia. */
+const AgendaClassRow: React.FC<{ subject?: Subject; time: string; classroom?: string; onOpen?: () => void }> = ({ subject, time, classroom, onOpen }) => (
+  <button
+    type="button"
+    disabled={!onOpen}
+    onClick={onOpen}
+    className="flex w-full items-center gap-2.5 rounded-[18px] bg-[var(--color-md-surface-container)] p-2.5 text-left transition-transform duration-150 active:scale-[0.98] disabled:active:scale-100"
+  >
+    <SubjectBadge icon={subject?.icon} color={subject?.color ?? '#00639B'} size="md" />
+    <span className="min-w-0 flex-1">
+      <span className="block text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">Clase</span>
+      <span className="block truncate text-15px font-semibold text-[var(--color-md-on-surface)]">{subject?.name ?? 'Clase'}</span>
+      <span className="block text-13px text-[var(--color-md-on-surface-variant)]">
+        {time}
+        {classroom ? ` · ${classroom}` : ''}
+      </span>
+    </span>
+  </button>
+);
+
 export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubjectDetail, onEditorActiveChange, onBackToSchedule }) => {
   const { events, addEvent, addSeries, updateEvent, setDone, setChecklist, removeEvent, removeSeries } = useAgenda();
   const { subjects } = useSubjects();
@@ -230,6 +250,24 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
       .sort((a, b) => a.startTime.localeCompare(b.startTime))
       .map((slot) => ({ slot, subject: subjects.find((s) => s.id === slot.subjectId) }));
   }, [selectedDay, selectedHoliday, slots, subjects]);
+
+  // Lista general: hoy siempre arriba, con las clases del horario (DaySection de la versión nativa)
+  const todayHoliday = holidayOn(events, todayKey);
+  const todayClasses = useMemo(() => {
+    if (selectedDay || filter === 'holiday' || todayHoliday) return [];
+    const weekday = scheduleWeekday(todayKey);
+    return slots
+      .filter((slot) => slot.dayOfWeek === weekday)
+      .sort((a, b) => a.startTime.localeCompare(b.startTime))
+      .map((slot) => ({ slot, subject: subjects.find((s) => s.id === slot.subjectId) }));
+  }, [selectedDay, filter, todayHoliday, todayKey, slots, subjects]);
+  const todayEvents = groups.find((g) => g.key === 'today')?.events ?? [];
+  const showToday = !selectedDay && filter !== 'holiday' && (todayClasses.length > 0 || todayEvents.length > 0);
+  const todayTimeline: DayTimelineItem[] = [
+    ...todayClasses.map(({ slot, subject }): DayTimelineItem => ({ kind: 'class', key: `c-${slot.id}`, time: slot.startTime, slot, subject })),
+    ...todayEvents.map((event): DayTimelineItem => ({ kind: 'event', key: `e-${event.id}`, time: event.time ?? '', event })),
+  ].sort((a, b) => a.time.localeCompare(b.time));
+  const otherGroups = showToday ? groups.filter((g) => g.key !== 'today') : groups;
 
   const pendingToday = events.filter(
     (e) => !e.done && e.type !== 'holiday' && ((e.type === 'task' && e.date < todayKey) || e.date === todayKey)
@@ -559,30 +597,12 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                       </span>
                       {item.kind === 'class' ? (
                         // Toda la fila abre la ficha de la materia, como en el Horario
-                        <button
-                          type="button"
-                          disabled={!item.subject || !onOpenSubjectDetail}
-                          onClick={() => item.subject && onOpenSubjectDetail?.(item.subject.id)}
-                          className="card-tinted md-card flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-transform duration-150 active:scale-[0.98] disabled:active:scale-100"
-                          style={{ '--card-tint': item.subject?.color ?? '#00639B' } as React.CSSProperties}
-                        >
-                          <SubjectBadge icon={item.subject?.icon} color={item.subject?.color ?? '#00639B'} size="md" />
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">
-                              Clase
-                            </span>
-                            <span className="block truncate text-sm font-bold text-[var(--color-md-on-surface)]">
-                              {item.subject?.name ?? 'Clase'}
-                            </span>
-                            <span className="block text-xs text-[var(--color-md-on-surface-variant)]">
-                              {formatTimeRange(item.slot.startTime, item.slot.endTime, settings.timeFormat)}
-                              {item.slot.classroom ? ` · ${item.slot.classroom}` : ''}
-                            </span>
-                          </span>
-                          {item.subject && onOpenSubjectDetail && (
-                            <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
-                          )}
-                        </button>
+                        <AgendaClassRow
+                          subject={item.subject}
+                          time={formatTimeRange(item.slot.startTime, item.slot.endTime, settings.timeFormat)}
+                          classroom={item.slot.classroom}
+                          onOpen={item.subject && onOpenSubjectDetail ? () => onOpenSubjectDetail(item.subject!.id) : undefined}
+                        />
                       ) : (
                         <AgendaEventCard
                           event={item.event}
@@ -618,7 +638,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                 </div>
               )}
             </section>
-          ) : groups.length === 0 ? (
+          ) : groups.length === 0 && !showToday ? (
             <EmptyState
               icon={<CalendarCheck />}
               title={events.length === 0 ? 'Tu agenda está vacía' : filter === 'all' ? 'Nada pendiente por ahora' : 'Nada pendiente con este filtro'}
@@ -635,7 +655,59 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
               }
             />
           ) : (
-            groups.map((group) => (
+            <>
+            {showToday && (
+              <section id="agenda-group-today" className="scroll-mt-24 space-y-2.5" aria-label="Hoy">
+                {/* Cabecera del día, como la nativa: «Hoy, domingo 13 de diciembre» y el resumen */}
+                <div className="md-card flex items-center gap-2.5 rounded-[20px] bg-[var(--md-card-surface)] px-3 py-2 shadow-2xs soft:shadow-[var(--md-elevation-soft)]">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]" aria-hidden="true">
+                    <CalendarDays className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate text-15px font-bold text-[var(--color-md-on-surface)]">Hoy, {longDayLabel(todayKey).replace(/^./, (c) => c.toLowerCase())}</h3>
+                    <p className="truncate text-xs text-[var(--color-md-on-surface-variant)]">
+                      {todayClasses.length} {todayClasses.length === 1 ? 'clase' : 'clases'} · {todayEvents.length} en la agenda
+                    </p>
+                  </div>
+                </div>
+                <ol className="space-y-2.5" aria-label="Hoy en orden">
+                  {todayTimeline.map((item, index) => (
+                    <li key={item.key}>
+                      {item.kind === 'class' ? (
+                        <div className="grid grid-cols-[42px_minmax(0,1fr)] gap-2 sm:grid-cols-[52px_minmax(0,1fr)] sm:gap-2.5">
+                          <div className="flex justify-center">
+                            {index === 0 ? (
+                              <DatePill dateKey={todayKey} todayKey={todayKey} overdue={false} />
+                            ) : (
+                              <span aria-hidden="true" className="-mt-2.5 w-0.5 rounded-full bg-[var(--md-card-surface)] opacity-80 sm:-mt-3" />
+                            )}
+                          </div>
+                          <AgendaClassRow
+                            subject={item.subject}
+                            time={formatTimeRange(item.slot.startTime, item.slot.endTime, settings.timeFormat)}
+                            classroom={item.slot.classroom}
+                            onOpen={item.subject && onOpenSubjectDetail ? () => onOpenSubjectDetail(item.subject!.id) : undefined}
+                          />
+                        </div>
+                      ) : (
+                        <AgendaEventCard
+                          event={item.event}
+                          subjects={subjects}
+                          todayKey={todayKey}
+                          onOpen={(e) => setDetailId(e.id)}
+                          onEdit={openEdit}
+                          onDelete={setToDelete}
+                          onToggleDone={toggleDone}
+                          opening={campusOpens.get(item.event.id)}
+                          dateColumn={index === 0 ? 'first' : 'repeat'}
+                        />
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+            {otherGroups.map((group) => (
               <section key={group.key} id={`agenda-group-${group.key}`} className="scroll-mt-24 space-y-2.5" aria-label={group.label}>
                 {/* Chip con fondo propio: sobre el papel tapiz y con cualquier paleta se lee igual */}
                 <h3>
@@ -669,7 +741,8 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                   ))}
                 </div>
               </section>
-            ))
+            ))}
+            </>
           )}
 
           {!selectedDay && filter !== 'holiday' && doneCount > 0 && (

@@ -29,7 +29,7 @@ los aspectos en todos los apartados».
 | 4 | Biblioteca, tarjeta de apunte de la cuadrícula: la materia arriba, título de 16 px, caja gris con el extracto, etiquetas y fecha con reloj; sin lomo de color. **Falta** la vista en lista | **Hecho** |
 | 5 | Materias, tarjeta de materia: sin lomo, ícono de 44 px, nombre de 17 px, aula y créditos en pastillas, «Próxima clase». **El dueño eligió conservar** el docente, el aula, «1 apunte» y «Tomar apunte» | **Hecho** |
 | 6 | Horario, tarjeta de la jornada: hora en negrita junto al aula y el docente debajo, en líneas con ícono (no en pastillas); título de 17 px; «⏱ Mañana 08:00» | **Hecho** |
-| 7 | Agenda, lista de eventos y tarjeta «Esta semana» | Pendiente |
+| 7 | Agenda: «Hoy» siempre arriba, con su tarjeta («Hoy, domingo 13 de diciembre · N clases · M en la agenda») y las clases del día junto a sus eventos; fila de clase como `ClassRow` (también en el día elegido). «Esta semana» ya era igual | **Hecho** |
 | 8 | Estudio | Pendiente (diferencias menores) |
 | 9 | Ajustes y sus subpáginas | Pendiente |
 | 10 | Ventanas, formularios y menús | Pendiente |

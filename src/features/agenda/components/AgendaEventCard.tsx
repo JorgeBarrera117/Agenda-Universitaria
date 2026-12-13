@@ -38,7 +38,7 @@ interface AgendaEventCardProps {
 }
 
 /** Píldora de la columna de fecha: hoy en el verde profundo de la Agenda, vencida en rojo y el resto en la tarjeta. */
-const DatePill: React.FC<{ dateKey: string; todayKey: string; overdue: boolean; missed?: boolean }> = ({ dateKey, todayKey, overdue, missed }) => {
+export const DatePill: React.FC<{ dateKey: string; todayKey: string; overdue: boolean; missed?: boolean }> = ({ dateKey, todayKey, overdue, missed }) => {
   const date = fromDateKey(dateKey);
   const isToday = dateKey === todayKey;
   // El mes solo cuando no es el actual («5 / ene»); el año nunca, el texto accesible ya lo dice
