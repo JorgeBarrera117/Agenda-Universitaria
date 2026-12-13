@@ -305,6 +305,29 @@ body {
   --study-on-rest-container: #cfe3cf;
 }
 
+/*
+ * Apartados «De la paleta» (ADR 041): los morados del Estudio pasan al color de la paleta
+ * (--area-study). El carbón del temporizador y el verde del descanso se quedan: distinguen
+ * concentración y pausa. Igual que tintedWith de StudyPalette.kt en la nativa.
+ */
+:root[data-area-tones='palette'] {
+  --study-header: color-mix(in srgb, var(--area-study) 14%, #ffffff);
+  --study-on-header: var(--area-study);
+  --study-on-header-muted: color-mix(in srgb, var(--area-study) 90%, #000000);
+  --study-accent: var(--area-study);
+  --study-on-accent: #ffffff;
+  --study-on-secondary: var(--area-study);
+}
+
+.dark:root[data-area-tones='palette'] {
+  --study-header: color-mix(in srgb, var(--area-study) 65%, #000000);
+  --study-on-header: color-mix(in srgb, var(--area-study) 15%, #ffffff);
+  --study-on-header-muted: color-mix(in srgb, var(--area-study) 30%, #ffffff);
+  --study-accent: color-mix(in srgb, var(--area-study) 55%, #ffffff);
+  --study-on-accent: #1a1714;
+  --study-on-secondary: color-mix(in srgb, var(--area-study) 20%, #ffffff);
+}
+
 :root {
   --folder-fill: var(--color-md-card-bg);
   /* Cuánto se aclara el color profundo de la cabecera de un apartado (sectionMatteFill) */

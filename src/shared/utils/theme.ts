@@ -768,6 +768,16 @@ function resolvePalette(colorPalette: MaterialColorTheme, customPalette?: Custom
   return { ...palette, light: ensureReadableTokens(palette.light, false), dark: ensureReadableTokens(palette.dark, true) };
 }
 
+/** La variante clara de la paleta, ya legible: de su principal salen los apartados «De la paleta» (ADR 041). */
+export function paletteLightTokens(colorPalette: MaterialColorTheme, customPalette?: CustomPaletteSettings): ThemeTokenSet {
+  return resolvePalette(colorPalette, customPalette).light;
+}
+
+/** El color principal de la variante clara de la paleta. */
+export function paletteLightPrimary(colorPalette: MaterialColorTheme, customPalette?: CustomPaletteSettings): string {
+  return paletteLightTokens(colorPalette, customPalette).primary;
+}
+
 /**
  * Variables de color de la variante CLARA de la paleta, con la superficie blanca: la «hoja blanca»
  * del editor de apuntes las aplica a la hoja, así se ve como papel también en modo oscuro.

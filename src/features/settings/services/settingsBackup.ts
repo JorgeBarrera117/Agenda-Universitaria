@@ -6,7 +6,7 @@ import { WALLPAPER_PATTERNS } from '../../../shared/wallpapers/wallpaperPatterns
 import { SAFE_IMAGE_DATA_URL } from '../../../shared/utils/dataUrl';
 import { getCustomWallpaperDataUrl, saveCustomWallpaperDataUrl } from '../../../shared/components/AppWallpaper';
 import { readStoredSettings, writeStoredSettings } from '../hooks/useAppSettings';
-import { AREA_TONE_SETS } from '../../../shared/utils/areaTones';
+import { AREA_TONE_IDS } from '../../../shared/utils/areaTones';
 
 /**
  * Perfil y personalización en la copia de seguridad completa: nombre, carrera, foto, estado,
@@ -78,7 +78,7 @@ const RULES: Partial<Record<keyof AppSettings, Rule>> = {
   seasonalDecorations: BOOL,
   navBarColor: { kind: 'hex' },
   topBarColor: { kind: 'hex' },
-  areaTones: { kind: 'enum', values: Object.keys(AREA_TONE_SETS) },
+  areaTones: { kind: 'enum', values: AREA_TONE_IDS },
   navBarShape: { kind: 'enum', values: ['capsule', 'docked'] },
   navActionInBar: BOOL,
 };

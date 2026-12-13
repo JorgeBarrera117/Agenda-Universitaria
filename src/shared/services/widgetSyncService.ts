@@ -10,9 +10,9 @@ import { getDisplayedDays } from '../../features/schedule/utils/visibleDays';
 import { androidSubjectIconResource } from '../../features/subjects/utils/subjectIconResource';
 import { PERSONAL_COLOR, PERSONAL_ICON } from '../../features/notes/utils/personalNotes';
 import { formatClockTime, formatTimeRange } from '../utils/timeFormat';
-import { MATERIAL_COLOR_PALETTES, isValidCustomPalette } from '../utils/theme';
+import { MATERIAL_COLOR_PALETTES, isValidCustomPalette, paletteLightPrimary } from '../utils/theme';
 import { WidgetBridge } from '../plugins/widgetBridge';
-import { AREA_TONE_SETS, DEFAULT_AREA_TONES, type AreaToneSet } from '../utils/areaTones';
+import { resolveAreaColors, type AreaToneSet } from '../utils/areaTones';
 import { fromDateKey, toDateKey } from '../utils/calendarDates';
 
 export interface WidgetThemeTokens {
@@ -232,8 +232,8 @@ export class WidgetSyncService {
         : (paletteName !== 'custom' && MATERIAL_COLOR_PALETTES[paletteName]) || MATERIAL_COLOR_PALETTES.default;
     const tokens = isDark ? paletteDef.dark : paletteDef.light;
 
-    const areaTones = themeSettings?.areaTones ?? DEFAULT_AREA_TONES;
-    const areaColors = (AREA_TONE_SETS[areaTones] ?? AREA_TONE_SETS[DEFAULT_AREA_TONES]).colors;
+    // Los del perfil, o todos el principal de la paleta («De la paleta», ADR 041)
+    const areaColors = resolveAreaColors(themeSettings?.areaTones, paletteLightPrimary(paletteName, customPalette));
 
     const themePayload: WidgetThemeTokens = {
       isDark,
@@ -270,7 +270,7 @@ export class WidgetSyncService {
     const now = new Date();
     const todayKey = toDateKey(now);
     const eventsHash = `${events.length}:${events.map((e) => `${e.id}_${e.updatedAt}_${e.done ? 1 : 0}`).join(',')}`;
-    const currentHash = `${timeFormat}_${todayKey}_${eventsHash}_${isDark ? 'dark' : 'light'}_${paletteName}_${areaTones}_${visibleDays.join('')}_${slots.length}:${slots.map((s) => `${s.id}_${s.dayOfWeek}_${s.startTime}`).join(',')}|${subjects.length}:${subjects.map((s) => `${s.id}_${s.icon}_${s.color}`).join(',')}|${professors.length}|${notes.length}:${notes.slice(0, 10).map((n) => `${n.id}_${n.updatedAt}`).join(',')}`;
+    const currentHash = `${timeFormat}_${todayKey}_${eventsHash}_${isDark ? 'dark' : 'light'}_${paletteName}_${areaColors.schedule}${areaColors.agenda}_${visibleDays.join('')}_${slots.length}:${slots.map((s) => `${s.id}_${s.dayOfWeek}_${s.startTime}`).join(',')}|${subjects.length}:${subjects.map((s) => `${s.id}_${s.icon}_${s.color}`).join(',')}|${professors.length}|${notes.length}:${notes.slice(0, 10).map((n) => `${n.id}_${n.updatedAt}`).join(',')}`;
     if (currentHash === this.lastWidgetHash) {
       return;
     }

@@ -1,5 +1,5 @@
 import type { AppSettings, MaterialColorTheme } from './types';
-import { DEFAULT_AREA_TONES, type AreaToneSet } from '../../shared/utils/areaTones';
+import { DEFAULT_AREA_TONES, type PresetAreaToneSet } from '../../shared/utils/areaTones';
 
 /**
  * Perfiles de colores: un solo toque fija la paleta, los tonos de los apartados y el color de los
@@ -13,7 +13,8 @@ export interface ColorProfile {
   name: string;
   description: string;
   palette: MaterialColorTheme;
-  areaTones: AreaToneSet;
+  /** Solo los perfiles dan a cada apartado su color propio (ADR 041). */
+  areaTones: PresetAreaToneSet;
   /** Sin valor: el tono automático que resalta sobre la paleta. */
   navBarColor?: string;
   topBarColor?: string;

@@ -23,7 +23,7 @@ import { useAppSettings } from './features/settings/hooks/useAppSettings';
 import { useAppLock } from './features/security/hooks/useAppLock';
 import { AppLockScreen } from './features/security/components/AppLockScreen';
 import { applyAreaTones } from './shared/utils/areaTones';
-import { applyTheme, applyCardSurface, applyNavBarColor, applyPerformanceMode, applyTopBarColor, applyTextScale, setupSystemThemeListener } from './shared/utils/theme';
+import { applyTheme, applyCardSurface, applyNavBarColor, applyPerformanceMode, applyTopBarColor, applyTextScale, paletteLightPrimary, setupSystemThemeListener } from './shared/utils/theme';
 import { useBackButton, BACK_PRIORITY } from './shared/hooks/useBackButton';
 import { useSwipeNavigation } from './shared/hooks/useSwipeNavigation';
 import { Capacitor } from '@capacitor/core';
@@ -263,10 +263,10 @@ export function App() {
     applyTopBarColor(settings.topBarColor);
   }, [settings.topBarColor]);
 
-  // Tonos de los apartados del perfil de colores (cabeceras y botones de crear)
+  // Tonos de los apartados: los del perfil (ADR 039) o los de la paleta (ADR 041)
   useLayoutEffect(() => {
-    applyAreaTones(settings.areaTones);
-  }, [settings.areaTones]);
+    applyAreaTones(settings.areaTones, paletteLightPrimary(settings.colorPalette || 'default', settings.customPalette));
+  }, [settings.areaTones, settings.colorPalette, settings.customPalette]);
 
   // Una sola marca de desplazamiento para toda la app (variante CSS scrolled:)
   useScrolledAttribute();

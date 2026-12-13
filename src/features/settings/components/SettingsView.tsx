@@ -62,7 +62,7 @@ import { StudentCredential } from './StudentCredential';
 import { CardFinishSection, NavBarColorSection, NavBarLayoutSection, PerformanceModeSection, ThemeColorSection, ThemeModeSection } from './ThemeStudio';
 import { AreaTonesSection, ColorProfileSection } from './ColorProfileSection';
 import { withColorProfile, type ColorProfile } from '../colorProfiles';
-import { AREA_TONE_SETS, DEFAULT_AREA_TONES, type AreaToneSet } from '../../../shared/utils/areaTones';
+import { PALETTE_AREA_TONES, areaTonesName, type AreaToneSet } from '../../../shared/utils/areaTones';
 import { StudentProfileForm, type ProfileFields } from './StudentProfileForm';
 import type { AppSettings, CardSurfaceStyle, CustomPaletteSettings, MaterialColorTheme } from '../types';
 
@@ -273,14 +273,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   // Manejador de cambio de paleta dinámica Material You
   const handleColorPaletteChange = (newPalette: MaterialColorTheme) => {
     applyTheme(settings.theme, newPalette, settings.customPalette);
-    updateSettings({ ...settings, colorPalette: newPalette });
-    onShowToast(`Paleta de color actualizada: ${paletteDisplayName(newPalette)}`);
+    // Elegir una paleta suelta pinta también los apartados con ella (ADR 041)
+    updateSettings({ ...settings, colorPalette: newPalette, areaTones: PALETTE_AREA_TONES });
+    onShowToast(`Paleta ${paletteDisplayName(newPalette)}: los apartados toman su color`);
   };
 
   // Paleta propia creada en Temas: se guarda ya calculada y queda seleccionada
   const handleCustomPaletteApply = (customPalette: CustomPaletteSettings) => {
     applyTheme(settings.theme, 'custom', customPalette);
-    updateSettings({ colorPalette: 'custom', customPalette });
+    updateSettings({ colorPalette: 'custom', customPalette, areaTones: PALETTE_AREA_TONES });
     onShowToast('Tu paleta está aplicada.');
   };
 
@@ -312,7 +313,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       const recipe = { ...DEFAULT_RECIPE, seed };
       const tokens = generatePaletteTokens(recipe);
       applyTheme(settings.theme, 'custom', { seed, recipe, light: tokens.light, dark: tokens.dark });
-      updateSettings({ colorPalette: 'custom', customPalette: { seed, recipe, light: tokens.light, dark: tokens.dark } });
+      updateSettings({ colorPalette: 'custom', customPalette: { seed, recipe, light: tokens.light, dark: tokens.dark }, areaTones: PALETTE_AREA_TONES });
       onShowToast('Listo: la agenda usa ahora los colores de tu foto.');
     } catch {
       onShowToast('No se pudo leer el color de la foto. Prueba con otra.');
@@ -339,7 +340,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   const handleAreaTonesChange = (areaTones: AreaToneSet) => {
     updateSettings({ ...settings, areaTones });
-    onShowToast(`Colores de los apartados: ${AREA_TONE_SETS[areaTones].name}`);
+    onShowToast(areaTones === PALETTE_AREA_TONES ? 'Los apartados toman el color de tu paleta' : `Colores de los apartados: ${areaTonesName(areaTones)}`);
   };
 
   const handleNavBarColorChange = (navBarColor: string | undefined) => {
@@ -639,7 +640,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <SettingsRow
                     icon={<Palette className="h-4 w-4" />}
                     title="Paleta y apartados"
-                    subtitle={`${paletteDisplayName(settings.colorPalette || 'default')} · apartados ${AREA_TONE_SETS[settings.areaTones ?? DEFAULT_AREA_TONES].name.toLowerCase()}`}
+                    subtitle={`${paletteDisplayName(settings.colorPalette || 'default')} · apartados ${areaTonesName(settings.areaTones).toLowerCase()}`}
                     onClick={() => setActiveSubView('colors')}
                   />
                   <SettingsRow

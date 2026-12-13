@@ -9,14 +9,22 @@
 export const AREA_KEYS = ['schedule', 'agenda', 'subjects', 'professors', 'notes', 'documents', 'study'] as const;
 export type AreaKey = (typeof AREA_KEYS)[number];
 
-export type AreaToneSet = 'deep' | 'vivid' | 'earth' | 'graphite';
+import { argbFromHex, hexFromArgb, Hct } from '@material/material-color-utilities';
+import { contrastRatio } from './paletteGenerator';
+
+/** Juegos fijos: cada apartado con su color propio (los usan los perfiles de colores). */
+export type PresetAreaToneSet = 'deep' | 'vivid' | 'earth' | 'graphite';
+/** «palette» = De la paleta (ADR 041): todos los apartados con el color principal de la paleta. */
+export type AreaToneSet = PresetAreaToneSet | 'palette';
+
+export const PALETTE_AREA_TONES = 'palette' as const;
 
 export interface AreaToneDefinition {
   name: string;
   colors: Record<AreaKey, string>;
 }
 
-export const AREA_TONE_SETS: Record<AreaToneSet, AreaToneDefinition> = {
+export const AREA_TONE_SETS: Record<PresetAreaToneSet, AreaToneDefinition> = {
   // Profundos y sobrios: burdeos, bosque, índigo, petróleo, coñac, marino y ciruela
   deep: {
     name: 'Profundos',
@@ -71,12 +79,63 @@ export const AREA_TONE_SETS: Record<AreaToneSet, AreaToneDefinition> = {
   },
 };
 
-export const DEFAULT_AREA_TONES: AreaToneSet = 'deep';
+export const DEFAULT_AREA_TONES: PresetAreaToneSet = 'deep';
 
-/** Fija las variables --area-* en :root con el juego elegido (sin valor o desconocido, el profundo). */
-export function applyAreaTones(set?: AreaToneSet): void {
+/** Todos los juegos válidos, para validar copias y ajustes. */
+export const AREA_TONE_IDS: AreaToneSet[] = [...(Object.keys(AREA_TONE_SETS) as PresetAreaToneSet[]), PALETTE_AREA_TONES];
+
+/** Tinta clara de las cabeceras profundas. */
+const HEADER_INK = '#F6F2EA';
+
+/** Mezcla dos #RRGGBB (amount = cuánto de b). */
+function mixHex(a: string, b: string, amount: number): string {
+  const pa = parseInt(a.slice(1), 16);
+  const pb = parseInt(b.slice(1), 16);
+  const ch = (shift: number) => Math.round(((pa >> shift) & 255) * (1 - amount) + ((pb >> shift) & 255) * amount);
+  return `#${((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, '0').toUpperCase()}`;
+}
+
+/**
+ * El color principal de la paleta, hondo: mismo matiz y croma, con el tono justo para que la tinta
+ * clara de la cabecera se lea con 4,5:1 o más, también en oscuro (donde se aclara un 6 %, --area-lift).
+ * El mismo cálculo que paletteDeepTone de la nativa.
+ */
+export function paletteDeepTone(primary: string): string {
+  const hct = Hct.fromInt(argbFromHex(primary));
+  let tone = Math.min(hct.tone, 40);
+  const at = (t: number) => hexFromArgb(Hct.from(hct.hue, hct.chroma, t).toInt()).toUpperCase();
+  while (tone > 6) {
+    const color = at(tone);
+    if (contrastRatio(HEADER_INK, color) >= 4.6 && contrastRatio(HEADER_INK, mixHex(color, '#FFFFFF', 0.06)) >= 4.6) return color;
+    tone -= 2;
+  }
+  return at(tone);
+}
+
+/** Los colores de cada apartado: los del juego elegido, o todos el de la paleta (primary = su principal claro). */
+export function resolveAreaColors(set: AreaToneSet | undefined, primary: string): Record<AreaKey, string> {
+  if (set === PALETTE_AREA_TONES) {
+    const deep = paletteDeepTone(primary);
+    return Object.fromEntries(AREA_KEYS.map((key) => [key, deep])) as Record<AreaKey, string>;
+  }
+  return ((set && AREA_TONE_SETS[set]) || AREA_TONE_SETS[DEFAULT_AREA_TONES]).colors;
+}
+
+/** Nombre del juego elegido, para los resúmenes de Ajustes. */
+export function areaTonesName(set: AreaToneSet | undefined): string {
+  if (set === PALETTE_AREA_TONES) return 'De la paleta';
+  return ((set && AREA_TONE_SETS[set]) || AREA_TONE_SETS[DEFAULT_AREA_TONES]).name;
+}
+
+/**
+ * Fija las variables --area-* en :root con el juego elegido (sin valor o desconocido, el profundo).
+ * Con «De la paleta» marca data-area-tones="palette": el Estudio cambia entonces sus morados (index.css).
+ */
+export function applyAreaTones(set: AreaToneSet | undefined, primary: string): void {
   if (typeof document === 'undefined') return;
-  const tones = (set && AREA_TONE_SETS[set]) || AREA_TONE_SETS[DEFAULT_AREA_TONES];
-  const style = document.documentElement.style;
-  AREA_KEYS.forEach((key) => style.setProperty(`--area-${key}`, tones.colors[key]));
+  const colors = resolveAreaColors(set, primary);
+  const root = document.documentElement;
+  AREA_KEYS.forEach((key) => root.style.setProperty(`--area-${key}`, colors[key]));
+  if (set === PALETTE_AREA_TONES) root.setAttribute('data-area-tones', PALETTE_AREA_TONES);
+  else root.removeAttribute('data-area-tones');
 }
