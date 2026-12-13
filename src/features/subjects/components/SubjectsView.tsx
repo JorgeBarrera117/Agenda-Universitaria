@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { nextClassLabel } from '../utils/nextClassLabel';
 import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
 import type { NotesIntent } from '../../notes/types/notesRequest';
 import {
@@ -456,23 +457,23 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
             return (
               <Card
                 key={subject.id}
-                padding="compact"
-                tint={subject.color}
+                padding="none"
                 interactive
-                className="flex flex-col gap-2.5 group"
+                // Como SubjectCard de la versión nativa: sin lomo de color, el ícono en un cuadrado grande
+                className="flex flex-col gap-[9px] rounded-[24px]! p-4 group"
               >
                 {/* Nivel 1 · Identidad: ícono, nombre (protagonista) y código como dato secundario */}
-                <div className="flex items-start gap-3">
+                <div className="flex items-center gap-3">
                   <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-2xs shrink-0 ring-1 ring-white/20 soft:rounded-full soft:shadow-none! soft:ring-1 soft:ring-[var(--color-md-outline-variant)] soft:ring-offset-2 soft:ring-offset-[var(--md-card-surface)]"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white"
                     style={{ backgroundColor: subject.color }}
                     aria-hidden="true"
                   >
-                    <SubjectIcon icon={subject.icon} className="w-5 h-5 text-white" />
+                    <SubjectIcon icon={subject.icon} className="h-[22px] w-[22px] text-white" />
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-sm sm:text-base font-extrabold text-[var(--color-md-on-surface)] group-hover:text-[var(--color-md-primary)] transition-colors duration-150 leading-snug line-clamp-2">
+                    <h3 className="text-[17px] font-semibold text-[var(--color-md-on-surface)] group-hover:text-[var(--color-md-primary)] transition-colors duration-150 leading-snug line-clamp-2">
                       {/* Toda la tarjeta abre la ficha técnica */}
                       <button type="button" onClick={() => detail.open(subject.id)} className={STRETCHED_CARD_BUTTON_CLASS}>
                         {subject.name}
@@ -483,7 +484,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                       <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                         {/* Código como texto (no parece botón) */}
                         {subject.code && (
-                          <span className="font-mono text-11px font-medium text-[var(--color-md-on-surface-variant)]">
+                          <span className="font-mono text-13px text-[var(--color-md-on-surface-variant)]">
                             <span className="sr-only">Código: </span>
                             {subject.code}
                           </span>
@@ -557,7 +558,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
 
                 {/* Nivel 2 · Docente titular: entidad clara, sin caja que la encierre */}
                 {prof && (
-                  <div className="flex items-center gap-2 py-0.5 text-xs text-[var(--color-md-on-surface)]">
+                  <div className="flex items-center gap-2 text-13px text-[var(--color-md-on-surface)]">
                     <ProfessorAvatar
                       name={prof.name}
                       icon={prof.icon}
@@ -574,17 +575,17 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
 
                 {/* Nivel 3 · Aula y créditos: texto secundario con íconos sutiles (son datos, no botones) */}
                 {(subject.classroomDefault || (subject.credits !== undefined && subject.credits > 0)) && (
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-md-on-surface-variant)]">
+                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-[var(--color-md-on-surface)]">
                     {subject.classroomDefault && (
-                      <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 soft:rounded-full soft:bg-[var(--color-md-on-surface)]/[0.06] soft:px-2.5 soft:py-1 soft:text-[var(--color-md-on-surface)]">
-                        <MapPin className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
+                      <span className="inline-flex min-w-0 max-w-full items-center gap-[5px] rounded-full bg-[var(--color-md-on-surface)]/[0.06] px-2 py-1">
+                        <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
                         <span className="sr-only">Aula: </span>
                         <span className="truncate">{subject.classroomDefault}</span>
                       </span>
                     )}
                     {subject.credits !== undefined && subject.credits > 0 && (
-                      <span className="inline-flex items-center gap-1.5 soft:rounded-full soft:bg-[var(--color-md-on-surface)]/[0.06] soft:px-2.5 soft:py-1 soft:text-[var(--color-md-on-surface)]">
-                        <Award className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
+                      <span className="inline-flex items-center gap-[5px] rounded-full bg-[var(--color-md-on-surface)]/[0.06] px-2 py-1">
+                        <Award className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
                         {subject.credits} {subject.credits === 1 ? 'crédito' : 'créditos'}
                       </span>
                     )}
@@ -594,10 +595,15 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                 {/* Nivel 4 · La semana de la materia en píldoras, como la tira del Horario (ADR 021) */}
                 <SubjectWeekStrip slots={subjectSlots} color={subject.color} todayWeekday={todayWeekday} />
 
+                {/* «Próxima clase: lun 08:00», como la nativa (las archivadas no tienen) */}
+                {!subject.isArchived && nextClassLabel(subjectSlots) && (
+                  <p className="text-13px font-semibold text-[var(--color-md-on-surface)]">{nextClassLabel(subjectSlots)}</p>
+                )}
+
                 {/* Nivel 5 · Pie anclado abajo, sin línea divisoria: apuntes y archivos (solo los que
                     tienen algo, sin «0 archivos») y la acción en la zona del pulgar */}
                 {/* Con Suave, separado por una línea fina, como el pie de una ficha (ADR 021) */}
-                <div className="mt-auto flex items-center justify-between gap-1.5 text-xs soft:border-t soft:border-[var(--color-md-outline-variant)] soft:pt-3">
+                <div className="mt-auto flex items-center justify-between gap-1.5 border-t border-[var(--color-md-outline-variant)] pt-3 text-xs">
                   <p className="min-w-0 text-11px font-medium leading-snug text-[var(--color-md-on-surface-variant)]">
                     {[
                       noteCount > 0 ? `${noteCount} ${noteCount === 1 ? 'apunte' : 'apuntes'}` : '',

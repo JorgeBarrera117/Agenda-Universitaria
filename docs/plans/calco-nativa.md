@@ -27,7 +27,7 @@ los aspectos en todos los apartados».
 | 2 | Cabecera de Materias y Biblioteca: pestañas de navegador; la activa se une a la cabecera y no se repite el título | **Hecho** (`78f0aa9`, `SectionBrowserTabs`) |
 | 3 | Biblioteca, barra de búsqueda: campo rectangular, «Ordenar» y vista como botones cuadrados, píldoras de filtro como `FilterPill` (también en Archivos; la píldora es común, así que Agenda y Ajustes también cambian) | **Hecho** |
 | 4 | Biblioteca, tarjeta de apunte de la cuadrícula: la materia arriba, título de 16 px, caja gris con el extracto, etiquetas y fecha con reloj; sin lomo de color. **Falta** la vista en lista | **Hecho** |
-| 5 | Materias, tarjeta de materia | Pendiente |
+| 5 | Materias, tarjeta de materia: sin lomo, ícono de 44 px, nombre de 17 px, aula y créditos en pastillas, «Próxima clase». **El dueño eligió conservar** el docente, el aula, «1 apunte» y «Tomar apunte» | **Hecho** |
 | 6 | Horario, tarjeta de la jornada | Pendiente |
 | 7 | Agenda, lista de eventos y tarjeta «Esta semana» | Pendiente |
 | 8 | Estudio | Pendiente (diferencias menores) |
@@ -60,7 +60,7 @@ los aspectos en todos los apartados».
 - Un chip de créditos («4 créditos»).
 - Los días van en círculos: rellenos con el color de la materia los días con clase, grises los demás, y hoy con contorno.
 - Abajo, «Próxima clase: lun 08:00».
-- La nativa no muestra docente, aula, «1 apunte» ni «Tomar apunte» en la tarjeta: eso está en la ficha. Pedir el OK del dueño antes de quitarlos de la PWA.
+- La nativa no muestra «1 apunte» ni «Tomar apunte» en la tarjeta. **Decisión del dueño (2026-12-13): la PWA los conserva.**
 - La cabecera de Materias en la nativa trae «Importar»; la PWA trae «Compartir ▾». Esto es una diferencia de funciones: no tocarla sin preguntar.
 
 **6. Horario** (`ui/ScheduleScreen.kt`)
