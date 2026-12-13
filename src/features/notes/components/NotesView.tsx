@@ -22,6 +22,7 @@ import {
   Mic,
   FilePlus2,
   Check,
+  Clock,
 } from 'lucide-react';
 import { useNotes } from '../hooks/useNotes';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
@@ -956,20 +957,20 @@ export const NotesView: React.FC<NotesViewProps> = ({
               <div
                 key={note.id}
                 onClick={() => handleOpenRead(note)}
-                // Con Suave, el lomo del color de la materia, como las tarjetas de Materias (card-spine, ADR 021)
-                style={{ '--card-tint': category.color } as React.CSSProperties}
-                className={`${CARD_SURFACE_CLASS} ${CARD_INTERACTIVE_CLASS} card-spine content-auto p-2.5 sm:p-3.5 flex flex-col justify-between cursor-pointer group`}
+                // Como NoteTile de la versión nativa: la materia arriba, título, vista previa, etiquetas y fecha
+                className={`${CARD_SURFACE_CLASS} ${CARD_INTERACTIVE_CLASS} content-auto flex cursor-pointer flex-col gap-1.5 pb-3 pl-3 pr-1 pt-2 group`}
               >
-                {/* Cabecera de la Tarjeta */}
-                <div className="-mr-1 -mt-1 flex items-center justify-between gap-1.5">
+                {/* Cabecera: la materia (cuadrito de color y nombre) y el menú */}
+                <div className="flex items-center gap-1.5">
                   <div
-                    className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 shadow-2xs text-white soft:rounded-full soft:shadow-none! soft:ring-1 soft:ring-[var(--color-md-outline-variant)] soft:ring-offset-2 soft:ring-offset-[var(--md-card-surface)]"
-                    style={{
-                      backgroundColor: category.color,
-                    }}
+                    className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[7px] text-white"
+                    style={{ backgroundColor: category.color }}
                   >
-                    <SubjectIcon icon={category.icon} className="w-3.5 h-3.5 text-white" />
+                    <SubjectIcon icon={category.icon} className="h-[13px] w-[13px] text-white" />
                   </div>
+                  <span className="min-w-0 flex-1 truncate text-xs font-semibold text-[var(--color-md-on-surface-variant)]" title={category.name}>
+                    {category.name}
+                  </span>
 
                   {/* Menú Contextual M3 (Kebab ⋮), con área táctil cómoda */}
                   <M3KebabMenu
@@ -1016,13 +1017,13 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
                 {/* Título a todo el ancho: no compite con el menú. Siempre ocupa dos líneas (aunque sea corto)
                     para que todas las tarjetas midan lo mismo; el completo se ve al abrirlo */}
-                <h3 title={note.title || 'Apunte'} className="mt-0.5 min-h-[2.75em] text-xs font-bold text-[var(--color-md-on-surface)] line-clamp-2 leading-snug [overflow-wrap:anywhere] group-hover:text-[var(--color-md-primary)] transition-colors">
+                <h3 title={note.title || 'Apunte'} className="mr-2 min-h-[2.5rem] text-base font-semibold leading-5 text-[var(--color-md-on-surface)] line-clamp-2 [overflow-wrap:anywhere] group-hover:text-[var(--color-md-primary)] transition-colors">
                   {note.title || 'Apunte'}
                 </h3>
 
                 {preview.coverImageUrl ? (
                   /* Portada: primera foto del apunte con el extracto superpuesto */
-                  <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 my-2 shadow-2xs group-hover:border-[#00639B]/40 transition-colors soft:rounded-[16px] soft:border-transparent soft:group-hover:border-transparent">
+                  <div className="relative mr-2 aspect-[4/3] overflow-hidden rounded-xl bg-[var(--color-md-surface-container)]">
                     <img
                       src={preview.coverImageUrl}
                       alt=""
@@ -1047,63 +1048,53 @@ export const NotesView: React.FC<NotesViewProps> = ({
                       )}
                     </div>
                     {preview.hasText && (
-                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-1.5 pt-4">
-                        <p className="text-11px text-white/95 leading-tight line-clamp-1 font-medium drop-shadow-xs">
+                      <div className="absolute inset-x-0 bottom-0 bg-[var(--color-md-card-bg)]/95 px-[7px] py-1">
+                        <p className="text-11px leading-4 text-[var(--color-md-on-surface)] line-clamp-2">
                           {preview.cleanText}
                         </p>
                       </div>
                     )}
                   </div>
                 ) : (
-                  /* Hoja de papel en miniatura con el extracto en texto plano */
-                  <div className="aspect-[4/3] rounded-xl bg-white dark:bg-slate-100 border border-slate-200/80 p-2 overflow-hidden text-slate-800 shadow-2xs my-2 flex flex-col justify-between gap-1.5 select-none relative group-hover:border-[#00639B]/40 transition-colors soft:rounded-[16px] soft:border-transparent soft:shadow-[0_1px_3px_rgb(0_0_0/0.1)] soft:group-hover:border-transparent">
-                    <div className="space-y-1 min-h-0 flex-1 overflow-hidden">
-                      <div className="w-1/2 h-1 rounded-full bg-slate-300 dark:bg-slate-400 mb-1" />
-                      <p
-                        className={`text-11px leading-snug line-clamp-4 font-sans ${
-                          // En oscuro la hoja sigue clara: «!» gana a la regla global que aclara los grises (index.css)
-                          preview.hasText ? 'text-slate-600 dark:text-slate-700!' : 'italic text-slate-400 dark:text-slate-600!'
-                        }`}
-                      >
-                        {preview.cleanText}
-                      </p>
-                    </div>
-
-                    {/* Pie de la hoja: fotos y notas de voz, solo si hay. La materia ya va arriba y al pie */}
+                  /* Caja con el extracto en texto plano, como la nativa */
+                  <div className="mr-2 flex aspect-[4/3] select-none flex-col gap-1 overflow-hidden rounded-xl bg-[var(--color-md-surface-container)] p-2.5">
+                    <p
+                      className={`min-h-0 text-13px leading-[18px] text-[var(--color-md-on-surface-variant)] line-clamp-4 ${preview.hasText ? '' : 'italic'}`}
+                    >
+                      {preview.cleanText}
+                    </p>
                     {(imageCount > 0 || audioCount > 0) && (
-                    <div className="flex items-center pt-1 border-t border-slate-100">
-                      <div className="flex items-center gap-1">
+                      <div className="mt-auto flex items-center gap-1">
                         {imageCount > 0 && (
-                          <span className="inline-flex items-center gap-0.5 text-11px font-bold text-amber-700 bg-amber-50 px-1 py-0.5 rounded">
-                            <Camera className="w-2.5 h-2.5" aria-hidden="true" />
+                          <span className="inline-flex items-center gap-0.5 rounded-md bg-[var(--color-md-surface-container-high)] px-1.5 py-0.5 text-11px text-[var(--color-md-on-surface)]">
+                            <Camera className="h-2.5 w-2.5" aria-hidden="true" />
                             <span>{imageCount}</span>
                           </span>
                         )}
                         {audioCount > 0 && (
-                          <span className="inline-flex items-center gap-0.5 rounded bg-[var(--color-md-primary-container)] px-1 py-0.5 text-11px font-bold text-[var(--color-md-on-primary-container)]">
-                            <Mic className="w-2.5 h-2.5" aria-hidden="true" />
+                          <span className="inline-flex items-center gap-0.5 rounded-md bg-[var(--color-md-primary-container)] px-1.5 py-0.5 text-11px font-bold text-[var(--color-md-on-primary-container)]">
+                            <Mic className="h-2.5 w-2.5" aria-hidden="true" />
                             <span>{audioCount}</span>
                             <span className="sr-only">notas de voz</span>
                           </span>
                         )}
                       </div>
-                    </div>
                     )}
                   </div>
                 )}
 
-                {/* Pie de la Tarjeta: la materia con su punto de color y la fecha en una píldora, como los
-                    estados y las fechas de la Agenda (ADR 021) */}
-                <div className="flex items-center justify-between gap-1.5 text-11px text-[var(--color-md-on-surface-variant)] soft:border-t soft:border-[var(--color-md-outline-variant)] soft:pt-2">
-                  <span className="flex min-w-0 flex-1 items-center gap-1.5 font-medium">
-                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: category.color }} aria-hidden="true" />
-                    <span className="truncate" title={category.name}>
-                      {category.name}
+                {/* Etiquetas en una sola fila de alto fijo, para que todas las tarjetas midan lo mismo */}
+                <div className="mr-2 flex h-6 items-center gap-1 overflow-hidden">
+                  {(note.tags ?? []).slice(0, 3).map((tag) => (
+                    <span key={tag} className="max-w-full shrink-0 truncate rounded-full bg-[var(--color-md-surface-container-high)] px-2 py-0.5 text-xs font-medium text-[var(--color-md-on-surface-variant)]">
+                      #{tag}
                     </span>
-                  </span>
-                  <span className="shrink-0 rounded-full bg-[var(--color-md-surface-container-high)] px-2 py-0.5 text-11px font-bold tabular-nums text-[var(--color-md-on-surface-variant)] soft:bg-[var(--color-md-on-surface)]/[0.06]">
-                    {dateFormatted}
-                  </span>
+                  ))}
+                </div>
+                {/* Pie: la fecha de la última edición con un reloj */}
+                <div className="mt-auto flex items-center gap-1 text-xs text-[var(--color-md-on-surface-variant)]">
+                  <Clock className="h-[13px] w-[13px] shrink-0" aria-hidden="true" />
+                  <span className="truncate tabular-nums">{dateFormatted}</span>
                 </div>
               </div>
             );

@@ -26,7 +26,7 @@ los aspectos en todos los apartados».
 | 1 | Barra de arriba y barra de abajo | **Iguales.** La nativa copia la web, con las mismas opciones (cápsula flotante o acoplada, botón de crear dentro o flotante). |
 | 2 | Cabecera de Materias y Biblioteca: pestañas de navegador; la activa se une a la cabecera y no se repite el título | **Hecho** (`78f0aa9`, `SectionBrowserTabs`) |
 | 3 | Biblioteca, barra de búsqueda: campo rectangular, «Ordenar» y vista como botones cuadrados, píldoras de filtro como `FilterPill` (también en Archivos; la píldora es común, así que Agenda y Ajustes también cambian) | **Hecho** |
-| 4 | Biblioteca, tarjeta de apunte | Pendiente |
+| 4 | Biblioteca, tarjeta de apunte de la cuadrícula: la materia arriba, título de 16 px, caja gris con el extracto, etiquetas y fecha con reloj; sin lomo de color. **Falta** la vista en lista | **Hecho** |
 | 5 | Materias, tarjeta de materia | Pendiente |
 | 6 | Horario, tarjeta de la jornada | Pendiente |
 | 7 | Agenda, lista de eventos y tarjeta «Esta semana» | Pendiente |
