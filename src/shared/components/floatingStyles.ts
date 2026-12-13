@@ -42,14 +42,16 @@ export const CAPSULE_ICON_CLASS =
  * estudiante, así cada área se reconoce siempre y el texto blanco se lee bien sobre ellos.
  */
 export const AREA_COLOR = {
-  subjects: '#5B4BC4',
-  professors: '#00796B',
-  notes: '#C2410C',
-  documents: '#1565C0',
-  schedule: '#AD1457',
-  agenda: '#2E7D32',
-  // Estudio: malva suave de su paleta (--study-accent), calma y foco
-  study: '#7B6896',
+  // Tonos profundos y sobrios, repartidos por todo el círculo de color para que ningún par se confunda
+  // (los de un mismo apartado, Materias | Docentes y Apuntes | Archivos, quedan casi opuestos). Con la
+  // tinta clara de la cabecera (#F6F2EA) todos superan 6:1, y su tinta tenue, 4,5:1.
+  subjects: '#3E3A84', // índigo
+  professors: '#22585C', // petróleo
+  notes: '#8A4A2B', // coñac
+  documents: '#2B4F78', // azul marino
+  schedule: '#7D2E46', // burdeos
+  agenda: '#2F5E48', // verde bosque
+  study: '#553C6B', // ciruela
 } as const;
 
 /** Áreas con color propio (ADR 016 §7 y ADR 020). */

@@ -1,7 +1,7 @@
 import React from 'react';
 import { HEADER_SCRIM_CLASS } from '../styles/surfaces';
 import { useAppSettings } from '../../features/settings/hooks/useAppSettings';
-import { NOTCH_FILL, NOTCH_GAP, NOTCH_RADIUS, sectionMatteFill, useSectionTabs } from './sectionTabs';
+import { NOTCH_FILL, NOTCH_GAP, NOTCH_RADIUS, SECTION_INK, SECTION_INK_MUTED, sectionMatteFill, useSectionTabs } from './sectionTabs';
 import { SectionTabPieces } from './SectionTabPieces';
 import { SeasonalGreetingChip } from '../seasons/SeasonalGreeting';
 
@@ -62,6 +62,20 @@ export const SECTION_SECONDARY_BUTTON =
  */
 export const SECTION_INFO_CHIP =
   'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-transparent bg-[var(--color-md-on-surface)]/[0.07] px-4 text-sm font-bold text-[var(--section-ink,var(--color-md-on-surface))] [&_svg]:h-4 [&_svg]:w-4 [&_svg]:shrink-0 [&_svg]:text-[var(--section-ink-muted,var(--color-md-on-surface-variant))] sm:h-7 sm:px-3 sm:text-xs';
+
+/**
+ * Dentro de la cabecera de color profundo, los botones y textos del tema toman la tinta clara: «Compartir»
+ * queda delineado en tinta, la acción principal es una píldora de tinta con el texto del color del
+ * apartado. Solo en la parte alta y el cuerpo; las piezas del hueco y los menús (en un portal) no cambian.
+ */
+const DEEP_TOKENS = {
+  '--color-md-on-surface': 'var(--section-ink)',
+  '--color-md-on-surface-variant': 'var(--section-ink-muted)',
+  '--color-md-primary': 'var(--section-ink)',
+  '--color-md-on-primary': 'var(--section-fill)',
+  '--color-md-outline': 'color-mix(in srgb, var(--section-ink) 45%, transparent)',
+  '--color-md-outline-variant': 'color-mix(in srgb, var(--section-ink) 25%, transparent)',
+} as React.CSSProperties;
 
 /** Sombra de la cabecera con piezas: sigue su silueta (hueco y esquina curva incluidos), ver index.css. */
 const NOTCHED_SHADOW = '[filter:var(--notched-shadow)]';
@@ -136,14 +150,17 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
     // Los controles que encajan en el hueco no se repiten abajo
     const actionsBelow = tabs || !actions.controls ? actions : { ...actions, controls: undefined };
     const hasActions = Boolean(actionsBelow.controls || actionsBelow.secondary || actionsBelow.primary);
+    const deep = Boolean(areaColor && !ownFill);
+    const tokens = deep ? DEEP_TOKENS : undefined;
     return (
       <header
         className={`grid ${notch ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-1'} ${NOTCHED_SHADOW}`}
         style={
           {
             ...(ownFill ? { '--section-fill': ownFill } : areaColor ? { '--section-fill': sectionMatteFill(areaColor) } : {}),
-            ...(ink ? { '--section-ink': ink } : {}),
-            ...(inkMuted ? { '--section-ink-muted': inkMuted } : {}),
+            // Con color de apartado, la cabecera es profunda y la tinta, clara
+            ...(ink ? { '--section-ink': ink } : deep ? { '--section-ink': SECTION_INK } : {}),
+            ...(inkMuted ? { '--section-ink-muted': inkMuted } : deep ? { '--section-ink-muted': SECTION_INK_MUTED } : {}),
           } as React.CSSProperties
         }
       >
@@ -156,7 +173,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
         {/* Parte alta: el título */}
         <div
           className="relative flex min-w-0 flex-wrap items-center gap-2 px-4 pb-1.5 pt-3.5 sm:px-5"
-          style={{ ...fill, borderTopLeftRadius: NOTCH_RADIUS, borderTopRightRadius: NOTCH_RADIUS }}
+          style={{ ...fill, ...tokens, borderTopLeftRadius: NOTCH_RADIUS, borderTopRightRadius: NOTCH_RADIUS }}
         >
           {notch && (
             // Esquina curva hacia dentro: une la parte alta con el cuerpo, junto al hueco
@@ -182,6 +199,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
           className="col-span-full flex flex-col items-stretch gap-2.5 px-4 pb-4 pt-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5"
           style={{
             ...fill,
+            ...tokens,
             borderTopLeftRadius: notch ? NOTCH_RADIUS : 0,
             borderBottomLeftRadius: NOTCH_RADIUS,
             borderBottomRightRadius: NOTCH_RADIUS,

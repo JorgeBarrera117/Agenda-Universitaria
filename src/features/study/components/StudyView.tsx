@@ -7,6 +7,7 @@ import { SoundsSheet } from '../../settings/components/SoundsSheet';
 import { M3Select } from '../../../shared/components/M3Select';
 import { DetailSection } from '../../../shared/components/detail/DetailKit';
 import { SectionHeader } from '../../../shared/components/SectionHeader';
+import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { NotchPiece } from '../../../shared/components/SectionTabPieces';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
@@ -181,10 +182,8 @@ export const StudyView: React.FC = () => {
       {/* Cabecera común (ADR 020), a lo ancho como en las demás pestañas. Lo estudiado en la semana va en
           la línea de ayuda; antes era una insignia que repetía el total de «Esta semana» */}
       <SectionHeader
-        // La cabecera en lavanda con tinta ciruela (paleta del Estudio)
-        fill="var(--study-header)"
-        ink="var(--study-on-header)"
-        inkMuted="var(--study-on-header-muted)"
+        // Ciruela profunda, como las cabeceras de los demás apartados
+        areaColor={AREA_COLOR.study}
         title="Estudio"
         notch={
           // Con Suave, en tableta y PC: lo estudiado esta semana encaja en el hueco (ADR 021)

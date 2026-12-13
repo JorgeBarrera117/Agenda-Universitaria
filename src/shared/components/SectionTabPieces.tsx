@@ -70,12 +70,15 @@ export const SectionTabPieces = <T extends string>({ value, onChange, options, a
             }}
             className={`flex h-11 items-center gap-2 px-3 text-sm sm:px-4 font-bold outline-offset-2 max-[399px]:[&>svg]:hidden transition-[filter,color] duration-200 ease-out [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0 ${
               isSelected
-                ? 'text-[var(--color-md-on-surface)]'
+                ? 'text-[var(--section-ink,var(--color-md-on-surface))] [&>svg]:text-[var(--section-ink-muted,currentColor)]'
                 : 'text-[var(--color-md-on-surface-variant)] hover:text-[var(--color-md-on-surface)] hover:brightness-[0.97]'
             }`}
           >
             {/* Punto del color del área, como los estados con punto */}
-            {isSelected && <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: option.color }} />}
+            {/* Sobre la cabecera profunda (del mismo color que el área), el punto va en tinta */}
+            {isSelected && (
+              <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: `var(--section-ink, ${option.color})` }} />
+            )}
             {option.icon}
             <PieceLabel label={option.label} />
           </button>
@@ -112,7 +115,7 @@ export const NotchPiece: React.FC<{ color: string; icon?: React.ReactNode; child
     style={{ borderRadius: NOTCH_RADIUS - NOTCH_GAP, backgroundColor: NOTCH_FILL }}
     className="flex h-11 items-center gap-2 whitespace-nowrap px-3 text-sm sm:px-4 font-bold max-[399px]:[&>svg]:hidden text-[var(--section-ink,var(--color-md-on-surface))] [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0 [&>svg]:text-[var(--section-ink,var(--color-md-on-surface-variant))]"
   >
-    <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+    <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: `var(--section-ink, ${color})` }} />
     {icon}
     {children}
   </span>
