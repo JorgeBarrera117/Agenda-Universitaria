@@ -1101,73 +1101,76 @@ export const NotesView: React.FC<NotesViewProps> = ({
           })}
         </div>
       ) : (
-        /* Vista de Lista Agrupada */
-        <div className="mb-28 bg-white dark:bg-[#1D2024] border border-[#C3C7D0]/40 dark:border-[#43474E]/40 rounded-2xl divide-y divide-slate-100 dark:divide-white/5 overflow-hidden shadow-2xs">
+        /* Vista de lista: una tarjeta por apunte, como NoteCard de la versión nativa */
+        <div className="mb-28 space-y-2.5">
           {sortedNotes.map((note) => {
             const category = getNoteCategory(note, subjectMap);
             const imageCount = imageCounts?.[note.id] || 0;
             const audioCount = audioCounts[note.id] || 0;
+            const preview = previewsById[note.id] ?? parseNotePreview(note.content);
             const dateFormatted = new Date(note.updatedAt).toLocaleDateString('es-ES', {
               day: 'numeric',
               month: 'short',
-              year: 'numeric',
             });
+            const tags = (note.tags ?? []).slice(0, 4);
 
             return (
               <div
                 key={note.id}
                 onClick={() => handleOpenRead(note)}
-                className="content-auto [contain-intrinsic-size:auto_64px] flex items-center justify-between p-2.5 sm:p-3 hover:bg-slate-50/80 dark:hover:bg-white/[0.03] transition-colors cursor-pointer group relative"
+                className={`${CARD_SURFACE_CLASS} ${CARD_INTERACTIVE_CLASS} content-auto [contain-intrinsic-size:auto_96px] flex cursor-pointer items-start gap-3 py-3.5 pl-4 pr-1 group`}
               >
-                <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <div
-                    className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-2xs text-white"
-                    style={{
-                      backgroundColor: category.color,
-                    }}
-                  >
-                    <SubjectIcon icon={category.icon} className="w-4 h-4 text-white" />
-                  </div>
+                <div
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
+                  style={{ backgroundColor: category.color }}
+                >
+                  <SubjectIcon icon={category.icon} className="h-5 w-5 text-white" />
+                </div>
 
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate group-hover:text-[#00639B] dark:group-hover:text-[#92CCFF] transition-colors leading-tight">
-                      {note.title || 'Apunte sin título'}
-                    </h3>
-                    <div className="flex items-center gap-1.5 text-11px text-slate-500 dark:text-slate-400 mt-0.5">
-                      <span className="truncate max-w-[120px] font-semibold text-slate-600 dark:text-slate-300">
-                        {category.name}
+                <div className="min-w-0 flex-1 space-y-1">
+                  <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug text-[var(--color-md-on-surface)]">
+                    {note.title || 'Apunte sin título'}
+                  </h3>
+                  <div className="flex items-center gap-1.5 text-13px text-[var(--color-md-on-surface-variant)]">
+                    <span className="min-w-0 truncate">
+                      {category.name} · {dateFormatted}
+                    </span>
+                    {imageCount > 0 && (
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-md-surface-container-high)] px-1.5 py-0.5 text-xs font-semibold">
+                        <Camera className="h-3 w-3" aria-hidden="true" />
+                        {imageCount}
+                        <span className="sr-only">fotos</span>
                       </span>
-                      <span>•</span>
-                      <span>{dateFormatted}</span>
-                      {imageCount > 0 && (
-                        <>
-                          <span>•</span>
-                          <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-semibold">
-                            <Camera className="w-2.5 h-2.5" />
-                            {imageCount}
-                          </span>
-                        </>
-                      )}
-                      {audioCount > 0 && (
-                        <>
-                          <span>•</span>
-                          <span className="inline-flex items-center gap-1 font-semibold text-[var(--color-md-primary)]">
-                            <Mic className="w-2.5 h-2.5" aria-hidden="true" />
-                            {audioCount}
-                            <span className="sr-only">notas de voz</span>
-                          </span>
-                        </>
-                      )}
-                    </div>
+                    )}
+                    {audioCount > 0 && (
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-md-surface-container-high)] px-1.5 py-0.5 text-xs font-semibold">
+                        <Mic className="h-3 w-3" aria-hidden="true" />
+                        {audioCount}
+                        <span className="sr-only">notas de voz</span>
+                      </span>
+                    )}
                   </div>
+                  {preview.hasText && (
+                    <p className="line-clamp-2 text-sm leading-[19px] text-[var(--color-md-on-surface-variant)]">{preview.cleanText}</p>
+                  )}
+                  {tags.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {tags.map((tag) => (
+                        <span key={tag} className="max-w-full truncate rounded-full bg-[var(--color-md-surface-container-high)] px-2 py-0.5 text-xs font-medium text-[var(--color-md-on-surface-variant)]">
+                          #{tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Menú Contextual M3 (Kebab ⋮) */}
-                <div className="shrink-0 ml-2">
+                <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
                   <M3KebabMenu
                     title={note.title || 'Apunte'}
                     subtitle={category.name}
                     accent={category.color}
+                    size="md"
                     items={[
                       {
                         id: 'read',

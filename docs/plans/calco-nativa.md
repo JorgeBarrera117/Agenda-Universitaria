@@ -87,3 +87,5 @@ los aspectos en todos los apartados».
 Para capturar con los mismos datos en las dos apps, usa una copia JSON sintética con todo marcado
 «(prueba)». La entrada del 2026-12-13 de la bitácora nativa explica cómo importarla en el Galaxy.
 En el navegador, usa un perfil temporal; nunca los datos reales del dueño.
+
+- 4b. Apuntes, vista en lista: una tarjeta por apunte como `NoteCard` de la nativa. **Hecho**.
