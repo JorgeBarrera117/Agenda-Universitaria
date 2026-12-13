@@ -1726,14 +1726,14 @@ p.apa-ref {
 
 /* Nieve de temporada (shared/seasons/SeasonalSnowfall.tsx): solo transform, en la GPU */
 @keyframes season-snow-fall {
-  from { transform: translate3d(0, -12vh, 0); }
-  to { transform: translate3d(var(--snow-drift, 0px), 112vh, 0); }
+  from { transform: translate3d(0, -12vh, 0) rotate(0deg); }
+  to { transform: translate3d(var(--snow-drift, 0px), 112vh, 0) rotate(var(--snow-spin, 180deg)); }
 }
 
 .season-snowflake {
   position: absolute;
   top: 0;
-  border-radius: 9999px;
+  display: block;
   animation-name: season-snow-fall;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
