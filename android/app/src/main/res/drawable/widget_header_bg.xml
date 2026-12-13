@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cabecera profunda del widget (ADR 039): bloque redondeado que el código tiñe con el color del
+     apartado (Horario, Agenda…), como la cabecera de ese apartado en la app. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#FFFFFF" />
+    <corners android:radius="16dp" />
+</shape>

@@ -86,12 +86,13 @@ class ScheduleDayListRemoteViewsFactory implements RemoteViewsService.RemoteView
     /** Una clase (también la usa el widget directamente en Android 12+, ver WidgetCollection). */
     static RemoteViews row(Context context, JSONObject item, WidgetThemeHelper.ThemeColors theme) {
         // En el widget por día la insignia «HOY» sobra (el título ya dice el día): solo la hora
-        RemoteViews views = WidgetRowBinder.build(context, item, theme,
+        RemoteViews views = WidgetRowBinder.build(context, item, theme, theme.schedule,
                 item.optString("title", "Clase"),
                 item.optString("timeOrDate", ""),
                 item.optString("details", ""),
                 "",
-                false);
+                false,
+                WidgetRowBinder.DETAIL_PLACE);
         WidgetRowBinder.setClick(views, WidgetOpenTarget.SCHEDULE, item.optString("id", ""));
         return views;
     }

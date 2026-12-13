@@ -120,6 +120,16 @@
                         android:textStyle="bold" />
                 </FrameLayout>
 
+                <!-- Ícono del detalle: reloj (hora) o lugar (aula), como en las tarjetas de la app -->
+                <ImageView
+                    android:id="@+id/widget_item_detail_icon"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:layout_marginEnd="4dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_widget_clock"
+                    android:visibility="gone" />
+
                 <TextView
                     android:id="@+id/widget_item_details"
                     android:layout_width="0dp"

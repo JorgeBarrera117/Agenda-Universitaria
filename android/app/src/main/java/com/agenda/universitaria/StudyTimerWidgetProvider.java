@@ -66,9 +66,9 @@ public class StudyTimerWidgetProvider extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.widget_study_phase_pill, openStudy);
 
         // Botón principal y secundarios: tinta y aguada
-        views.setInt(R.id.widget_study_btn_main_bg, "setColorFilter", theme.primary);
-        views.setInt(R.id.widget_study_btn_main_icon, "setColorFilter", theme.onPrimary);
-        views.setTextColor(R.id.widget_study_btn_main_text, theme.onPrimary);
+        views.setInt(R.id.widget_study_btn_main_bg, "setColorFilter", theme.study);
+        views.setInt(R.id.widget_study_btn_main_icon, "setColorFilter", theme.headerInk);
+        views.setTextColor(R.id.widget_study_btn_main_text, theme.headerInk);
         views.setInt(R.id.widget_study_btn_skip_bg, "setColorFilter", theme.wash);
         views.setInt(R.id.widget_study_btn_skip_icon, "setColorFilter", theme.onSurface);
         views.setInt(R.id.widget_study_btn_stop_bg, "setColorFilter", theme.wash);
@@ -171,8 +171,8 @@ public class StudyTimerWidgetProvider extends AppWidgetProvider {
      * secundario del tema (otro tono, sin color fijo); detenido, en aguada.
      */
     private static void bindPhasePill(RemoteViews views, WidgetThemeHelper.ThemeColors theme, String text, int icon, boolean running, boolean isBreak) {
-        int bg = !running ? theme.wash : isBreak ? theme.secondaryContainer : theme.primary;
-        int fg = !running ? theme.onSurface : isBreak ? theme.onSecondaryContainer : theme.onPrimary;
+        int bg = !running ? theme.wash : isBreak ? theme.secondaryContainer : theme.study;
+        int fg = !running ? theme.onSurface : isBreak ? theme.onSecondaryContainer : theme.headerInk;
         views.setInt(R.id.widget_study_phase_bg, "setColorFilter", bg);
         views.setInt(R.id.widget_study_phase_icon, "setColorFilter", fg);
         views.setImageViewResource(R.id.widget_study_phase_icon, icon);
@@ -193,7 +193,7 @@ public class StudyTimerWidgetProvider extends AppWidgetProvider {
                 continue;
             }
             views.setViewVisibility(DOT_IDS[i], View.VISIBLE);
-            views.setInt(DOT_IDS[i], "setColorFilter", started && i < done ? theme.primary : theme.washStrong);
+            views.setInt(DOT_IDS[i], "setColorFilter", started && i < done ? theme.inkOf(theme.study) : theme.washStrong);
         }
     }
 

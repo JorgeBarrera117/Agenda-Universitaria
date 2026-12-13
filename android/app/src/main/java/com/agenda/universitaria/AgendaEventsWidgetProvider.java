@@ -55,9 +55,12 @@ public class AgendaEventsWidgetProvider extends AppWidgetProvider {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_events_layout);
 
         views.setInt(R.id.widget_events_bg_image, "setColorFilter", theme.paper);
-        views.setTextColor(R.id.widget_events_title, theme.onSurface);
+        // Cabecera profunda en el color de Agenda, con tinta clara (ADR 039)
+        views.setInt(R.id.widget_events_header_bg, "setColorFilter", theme.agenda);
+        views.setInt(R.id.widget_events_header_icon, "setColorFilter", theme.headerInk);
+        views.setTextColor(R.id.widget_events_title, theme.headerInk);
         views.setTextViewText(R.id.widget_events_subtitle, weekSummary(context));
-        views.setTextColor(R.id.widget_events_subtitle, theme.onSurfaceVariant);
+        views.setTextColor(R.id.widget_events_subtitle, theme.headerInkMuted);
 
         bindFilter(context, views, theme, appWidgetId, FILTER_ALL, filter,
                 R.id.widget_events_filter_all, R.id.widget_events_filter_all_bg, R.id.widget_events_filter_all_text, 1);
@@ -66,8 +69,8 @@ public class AgendaEventsWidgetProvider extends AppWidgetProvider {
         bindFilter(context, views, theme, appWidgetId, FILTER_EXAMS, filter,
                 R.id.widget_events_filter_exams, R.id.widget_events_filter_exams_bg, R.id.widget_events_filter_exams_text, 3);
 
-        views.setInt(R.id.widget_events_btn_open_app_bg, "setColorFilter", theme.wash);
-        views.setInt(R.id.widget_events_icon_open_app, "setColorFilter", theme.onSurface);
+        views.setInt(R.id.widget_events_btn_open_app_bg, "setColorFilter", theme.headerInk);
+        views.setInt(R.id.widget_events_icon_open_app, "setColorFilter", theme.agenda);
         PendingIntent openAgenda = WidgetOpenTarget.section(context, WidgetOpenTarget.AGENDA, WidgetOpenTarget.requestCode(KIND, appWidgetId, 4));
         views.setOnClickPendingIntent(R.id.widget_events_header_clickable, openAgenda);
         views.setOnClickPendingIntent(R.id.widget_events_btn_open_app, openAgenda);
@@ -104,8 +107,8 @@ public class AgendaEventsWidgetProvider extends AppWidgetProvider {
     private static void bindFilter(Context context, RemoteViews views, WidgetThemeHelper.ThemeColors theme, int appWidgetId,
                                    String value, String selected, int frameId, int bgId, int textId, int slot) {
         boolean isSelected = value.equals(selected);
-        views.setInt(bgId, "setColorFilter", isSelected ? theme.primary : theme.wash);
-        views.setTextColor(textId, isSelected ? theme.onPrimary : theme.onSurfaceVariant);
+        views.setInt(bgId, "setColorFilter", isSelected ? theme.agenda : theme.wash);
+        views.setTextColor(textId, isSelected ? theme.headerInk : theme.onSurfaceVariant);
 
         Intent intent = new Intent(context, AgendaEventsWidgetProvider.class);
         intent.setAction(ACTION_FILTER);

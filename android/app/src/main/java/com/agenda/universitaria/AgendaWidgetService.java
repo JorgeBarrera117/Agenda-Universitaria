@@ -84,7 +84,7 @@ class AgendaListRemoteViewsFactory implements RemoteViewsService.RemoteViewsFact
 
     /** Una fila (también la usa el widget directamente en Android 12+, ver WidgetCollection). */
     static RemoteViews row(Context context, JSONObject item, WidgetThemeHelper.ThemeColors theme, String tab) {
-        RemoteViews views = WidgetRowBinder.buildFromItem(context, item, theme, "Elemento");
+        RemoteViews views = WidgetRowBinder.buildFromItem(context, item, theme, "notes".equals(tab) ? theme.notes : theme.schedule, "Elemento");
         WidgetRowBinder.setClick(views, "notes".equals(tab) ? WidgetOpenTarget.NOTES : WidgetOpenTarget.SCHEDULE, item.optString("id", ""));
         return views;
     }

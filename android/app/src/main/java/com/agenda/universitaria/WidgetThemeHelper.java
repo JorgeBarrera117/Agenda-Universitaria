@@ -4,6 +4,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 
+import androidx.core.graphics.ColorUtils;
+
 import org.json.JSONObject;
 
 public class WidgetThemeHelper {
@@ -31,6 +33,31 @@ public class WidgetThemeHelper {
         public int wash = 0xFF273449;
         /** Aguada un poco más marcada (insignias de días que no son hoy). */
         public int washStrong = 0xFF334155;
+
+        /* Cabeceras profundas (ADR 039): el color de cada apartado según el perfil de colores */
+        public int schedule = 0xFF7D2E46;
+        public int agenda = 0xFF2F5E48;
+        public int notes = 0xFF8A4A2B;
+        public int study = 0xFF553C6B;
+        /** Tinta clara de las cabeceras profundas y su versión tenue. */
+        public final int headerInk = 0xFFF6F2EA;
+        public final int headerInkMuted = 0xCCF6F2EA;
+
+        /** El color de un apartado como tinta sobre el papel (más claro en oscuro). */
+        public int inkOf(int area) {
+            return isDark ? blend(0xFFFFFFFF, area, 0.3f) : area;
+        }
+
+        /** Chip teñido con el color de la materia: {fondo, texto} (como las tarjetas de la Agenda). */
+        public int[] chipOf(int base) {
+            float[] hsl = new float[3];
+            ColorUtils.colorToHSL(base, hsl);
+            float h = hsl[0], s = hsl[1];
+            if (isDark) {
+                return new int[] { ColorUtils.HSLToColor(new float[] { h, Math.min(s, 0.45f), 0.24f }), ColorUtils.HSLToColor(new float[] { h, Math.min(s, 0.6f), 0.86f }) };
+            }
+            return new int[] { ColorUtils.HSLToColor(new float[] { h, Math.min(s, 0.6f), 0.92f }), ColorUtils.HSLToColor(new float[] { h, Math.min(s, 0.7f), 0.27f }) };
+        }
     }
 
     public static ThemeColors getThemeColors(Context context) {
@@ -56,6 +83,10 @@ public class WidgetThemeHelper {
                     colors.onSurface = parseColorSafe(themeObj.optString("onSurface"), colors.onSurface);
                     colors.onSurfaceVariant = parseColorSafe(themeObj.optString("onSurfaceVariant"), colors.onSurfaceVariant);
                     colors.outline = parseColorSafe(themeObj.optString("outline"), colors.outline);
+                    colors.schedule = parseColorSafe(themeObj.optString("areaSchedule"), colors.schedule);
+                    colors.agenda = parseColorSafe(themeObj.optString("areaAgenda"), colors.agenda);
+                    colors.notes = parseColorSafe(themeObj.optString("areaNotes"), colors.notes);
+                    colors.study = parseColorSafe(themeObj.optString("areaStudy"), colors.study);
                 }
             }
         } catch (Exception e) {
@@ -74,6 +105,13 @@ public class WidgetThemeHelper {
         colors.paper = colors.isDark ? colors.cardBg : blend(colors.cardBg, 0xFFFFFFFF, 0.30f);
         colors.wash = blend(colors.onSurface, colors.paper, colors.isDark ? 0.08f : 0.055f);
         colors.washStrong = blend(colors.onSurface, colors.paper, colors.isDark ? 0.14f : 0.10f);
+        // En oscuro, las cabeceras un poco más claras para separarse del papel (areaDeepFill)
+        if (colors.isDark) {
+            colors.schedule = blend(0xFFFFFFFF, colors.schedule, 0.06f);
+            colors.agenda = blend(0xFFFFFFFF, colors.agenda, 0.06f);
+            colors.notes = blend(0xFFFFFFFF, colors.notes, 0.06f);
+            colors.study = blend(0xFFFFFFFF, colors.study, 0.06f);
+        }
     }
 
     /** Mezcla `top` sobre `bottom` con la proporción `amount` (0 = solo bottom, 1 = solo top). */

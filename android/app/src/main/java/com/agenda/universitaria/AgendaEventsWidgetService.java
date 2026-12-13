@@ -151,7 +151,8 @@ class AgendaEventsRemoteViewsFactory implements RemoteViewsService.RemoteViewsFa
         String line = time.isEmpty() ? details : details.isEmpty() ? time : time + " • " + details;
         if (line.isEmpty()) line = "Sin hora";
 
-        RemoteViews views = WidgetRowBinder.build(context, item, theme, item.optString("title", "Evento"), when, line, badge, urgent);
+        RemoteViews views = WidgetRowBinder.build(context, item, theme, theme.agenda, item.optString("title", "Evento"), when, line, badge, urgent,
+                time.isEmpty() ? WidgetRowBinder.DETAIL_NONE : WidgetRowBinder.DETAIL_TIME);
         WidgetRowBinder.setClick(views, WidgetOpenTarget.AGENDA, item.optString("id", ""));
         return views;
     }

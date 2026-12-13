@@ -58,10 +58,17 @@ public class AgendaWidgetProvider extends AppWidgetProvider {
 
         // Configurar pestañas visuales con iconos vectoriales de la app adaptadas al tema
         boolean isSchedule = "schedule".equals(selectedTab);
+        // Cabecera profunda en el color de la pestaña (Horario o Apuntes), con tinta clara (ADR 039)
+        int area = isSchedule ? theme.schedule : theme.notes;
+        views.setInt(R.id.widget_header_bg, "setColorFilter", area);
+        views.setImageViewResource(R.id.widget_header_icon, isSchedule ? R.drawable.ic_widget_clock : R.drawable.ic_widget_notes);
+        views.setInt(R.id.widget_header_icon, "setColorFilter", theme.headerInk);
+        views.setTextColor(R.id.widget_title_text, theme.headerInk);
+        views.setTextColor(R.id.widget_date_subtitle, theme.headerInkMuted);
         if (isSchedule) {
-            views.setInt(R.id.widget_bg_tab_schedule, "setColorFilter", theme.primary);
-            views.setTextColor(R.id.widget_text_tab_schedule, theme.onPrimary);
-            views.setInt(R.id.widget_icon_tab_schedule, "setColorFilter", theme.onPrimary);
+            views.setInt(R.id.widget_bg_tab_schedule, "setColorFilter", area);
+            views.setTextColor(R.id.widget_text_tab_schedule, theme.headerInk);
+            views.setInt(R.id.widget_icon_tab_schedule, "setColorFilter", theme.headerInk);
 
             views.setInt(R.id.widget_bg_tab_notes, "setColorFilter", theme.wash);
             views.setTextColor(R.id.widget_text_tab_notes, theme.onSurfaceVariant);
@@ -73,9 +80,9 @@ public class AgendaWidgetProvider extends AppWidgetProvider {
             views.setTextColor(R.id.widget_text_tab_schedule, theme.onSurfaceVariant);
             views.setInt(R.id.widget_icon_tab_schedule, "setColorFilter", theme.onSurfaceVariant);
 
-            views.setInt(R.id.widget_bg_tab_notes, "setColorFilter", theme.primary);
-            views.setTextColor(R.id.widget_text_tab_notes, theme.onPrimary);
-            views.setInt(R.id.widget_icon_tab_notes, "setColorFilter", theme.onPrimary);
+            views.setInt(R.id.widget_bg_tab_notes, "setColorFilter", area);
+            views.setTextColor(R.id.widget_text_tab_notes, theme.headerInk);
+            views.setInt(R.id.widget_icon_tab_notes, "setColorFilter", theme.headerInk);
 
             views.setTextViewText(R.id.widget_empty_view, context.getString(R.string.widget_empty_notes));
         }
@@ -111,8 +118,8 @@ public class AgendaWidgetProvider extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.widget_btn_tab_notes, notesPending);
 
         // PendingIntent para abrir la App desde la cabecera o botón superior
-        views.setInt(R.id.widget_btn_open_app_bg, "setColorFilter", theme.wash);
-        views.setInt(R.id.widget_icon_open_app, "setColorFilter", theme.onSurface);
+        views.setInt(R.id.widget_btn_open_app_bg, "setColorFilter", theme.headerInk);
+        views.setInt(R.id.widget_icon_open_app, "setColorFilter", area);
 
         // Abre la app en la pestaña que se ve en el widget
         PendingIntent openAppPending = WidgetOpenTarget.section(

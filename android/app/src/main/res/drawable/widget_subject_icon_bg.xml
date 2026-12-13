@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Círculo detrás del ícono de la materia en el widget: blanco, se tiñe con el color de la materia -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+<!-- Cuadro redondeado detrás del ícono de la materia (como en las tarjetas de la app): blanco, se tiñe
+     con el color de la materia -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#FFFFFFFF" />
+    <corners android:radius="10dp" />
 </shape>

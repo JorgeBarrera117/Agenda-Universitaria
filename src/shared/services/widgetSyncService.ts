@@ -12,6 +12,7 @@ import { PERSONAL_COLOR, PERSONAL_ICON } from '../../features/notes/utils/person
 import { formatClockTime, formatTimeRange } from '../utils/timeFormat';
 import { MATERIAL_COLOR_PALETTES, isValidCustomPalette } from '../utils/theme';
 import { WidgetBridge } from '../plugins/widgetBridge';
+import { AREA_TONE_SETS, DEFAULT_AREA_TONES, type AreaToneSet } from '../utils/areaTones';
 import { fromDateKey, toDateKey } from '../utils/calendarDates';
 
 export interface WidgetThemeTokens {
@@ -30,6 +31,11 @@ export interface WidgetThemeTokens {
   onSurface: string;
   onSurfaceVariant: string;
   outline: string;
+  /** Colores profundos de los apartados (perfil de colores, ADR 039): cabeceras de los widgets. */
+  areaSchedule: string;
+  areaAgenda: string;
+  areaNotes: string;
+  areaStudy: string;
 }
 
 /** Fila de las listas de los widgets (ver WidgetRowBinder.java). */
@@ -186,6 +192,8 @@ export class WidgetSyncService {
       visibleDays?: AppSettings['visibleDays'];
       /** Formato de hora de Ajustes → General. */
       timeFormat?: AppSettings['timeFormat'];
+      /** Juego de tonos de los apartados (perfil de colores). */
+      areaTones?: AreaToneSet;
     },
     /** Eventos de la Agenda (widget de Agenda). */
     events: AgendaEvent[] = []
@@ -224,6 +232,9 @@ export class WidgetSyncService {
         : (paletteName !== 'custom' && MATERIAL_COLOR_PALETTES[paletteName]) || MATERIAL_COLOR_PALETTES.default;
     const tokens = isDark ? paletteDef.dark : paletteDef.light;
 
+    const areaTones = themeSettings?.areaTones ?? DEFAULT_AREA_TONES;
+    const areaColors = (AREA_TONE_SETS[areaTones] ?? AREA_TONE_SETS[DEFAULT_AREA_TONES]).colors;
+
     const themePayload: WidgetThemeTokens = {
       isDark,
       palette: paletteName,
@@ -240,6 +251,10 @@ export class WidgetSyncService {
       onSurface: tokens.onSurface,
       onSurfaceVariant: tokens.onSurfaceVariant,
       outline: tokens.outline,
+      areaSchedule: areaColors.schedule,
+      areaAgenda: areaColors.agenda,
+      areaNotes: areaColors.notes,
+      areaStudy: areaColors.study,
     };
 
     // Guard de rendimiento: Si el contenido ni el tema han variado, evitar serialización JSON y bridge IPC
@@ -255,7 +270,7 @@ export class WidgetSyncService {
     const now = new Date();
     const todayKey = toDateKey(now);
     const eventsHash = `${events.length}:${events.map((e) => `${e.id}_${e.updatedAt}_${e.done ? 1 : 0}`).join(',')}`;
-    const currentHash = `${timeFormat}_${todayKey}_${eventsHash}_${isDark ? 'dark' : 'light'}_${paletteName}_${visibleDays.join('')}_${slots.length}:${slots.map((s) => `${s.id}_${s.dayOfWeek}_${s.startTime}`).join(',')}|${subjects.length}:${subjects.map((s) => `${s.id}_${s.icon}_${s.color}`).join(',')}|${professors.length}|${notes.length}:${notes.slice(0, 10).map((n) => `${n.id}_${n.updatedAt}`).join(',')}`;
+    const currentHash = `${timeFormat}_${todayKey}_${eventsHash}_${isDark ? 'dark' : 'light'}_${paletteName}_${areaTones}_${visibleDays.join('')}_${slots.length}:${slots.map((s) => `${s.id}_${s.dayOfWeek}_${s.startTime}`).join(',')}|${subjects.length}:${subjects.map((s) => `${s.id}_${s.icon}_${s.color}`).join(',')}|${professors.length}|${notes.length}:${notes.slice(0, 10).map((n) => `${n.id}_${n.updatedAt}`).join(',')}`;
     if (currentHash === this.lastWidgetHash) {
       return;
     }

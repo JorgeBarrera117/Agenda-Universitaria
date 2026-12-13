@@ -166,12 +166,15 @@ public class ScheduleDayWidgetProvider extends AppWidgetProvider {
         // Título: el día elegido; debajo, «Hoy» o a cuántos días está
         String dayName = DAY_NAMES_ES[selectedDay - 1];
         views.setTextViewText(R.id.widget_day_title, dayName);
-        views.setTextColor(R.id.widget_day_title, theme.onSurface);
+        // Cabecera profunda en el color de Horario, con tinta clara (ADR 039)
+        views.setInt(R.id.widget_day_header_bg, "setColorFilter", theme.schedule);
+        views.setInt(R.id.widget_day_header_icon, "setColorFilter", theme.headerInk);
+        views.setTextColor(R.id.widget_day_title, theme.headerInk);
 
         int ahead = ((selectedDay - today) + 7) % 7;
         String subtitle = ahead == 0 ? "Hoy · tu horario" : ahead == 1 ? "Mañana" : "En " + ahead + " días";
         views.setTextViewText(R.id.widget_day_subtitle, subtitle);
-        views.setTextColor(R.id.widget_day_subtitle, theme.onSurfaceVariant);
+        views.setTextColor(R.id.widget_day_subtitle, theme.headerInkMuted);
 
         // Configuración de los 7 botones de día (Lun a Dom) con píldoras dinámicas y puntito dorado en HOY
         for (int i = 0; i < 7; i++) {
@@ -192,8 +195,8 @@ public class ScheduleDayWidgetProvider extends AppWidgetProvider {
 
             // Estilo de la píldora según esté seleccionada o inactiva
             if (isSelected) {
-                views.setInt(btnBgId, "setColorFilter", theme.primary);
-                views.setTextColor(btnTextId, theme.onPrimary);
+                views.setInt(btnBgId, "setColorFilter", theme.schedule);
+                views.setTextColor(btnTextId, theme.headerInk);
             } else {
                 views.setInt(btnBgId, "setColorFilter", theme.wash);
                 views.setTextColor(btnTextId, theme.onSurfaceVariant);
@@ -202,8 +205,8 @@ public class ScheduleDayWidgetProvider extends AppWidgetProvider {
             // Punto sobre el día de hoy
             if (isToday) {
                 views.setViewVisibility(btnDotId, View.VISIBLE);
-                // Punto de hoy en tinta (o en el color del texto sobre tinta si hoy es el elegido)
-                views.setInt(btnDotId, "setColorFilter", isSelected ? theme.onPrimary : theme.primary);
+                // Punto de hoy en el color de Horario (o en tinta clara si hoy es el elegido)
+                views.setInt(btnDotId, "setColorFilter", isSelected ? theme.headerInk : theme.inkOf(theme.schedule));
             } else {
                 views.setViewVisibility(btnDotId, View.GONE);
             }
@@ -222,9 +225,9 @@ public class ScheduleDayWidgetProvider extends AppWidgetProvider {
             views.setOnClickPendingIntent(btnFrameId, dayPending);
         }
 
-        // Botón «Hoy»: en aguada (la tinta es para el día elegido); sobra si ya se ve hoy
-        views.setInt(R.id.widget_day_btn_today_bg, "setColorFilter", theme.wash);
-        views.setTextColor(R.id.widget_day_btn_today_text, theme.onSurface);
+        // Botón «Hoy»: píldora crema sobre la cabecera (como los botones de la app); sobra si ya se ve hoy
+        views.setInt(R.id.widget_day_btn_today_bg, "setColorFilter", theme.headerInk);
+        views.setTextColor(R.id.widget_day_btn_today_text, theme.schedule);
         views.setViewVisibility(R.id.widget_day_btn_today, selectedDay == today ? View.GONE : View.VISIBLE);
 
         Intent todayIntent = new Intent(context, ScheduleDayWidgetProvider.class);
@@ -240,8 +243,8 @@ public class ScheduleDayWidgetProvider extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.widget_day_btn_today, todayPending);
 
         // Botón para abrir la app desde cabecera o botón lateral
-        views.setInt(R.id.widget_day_btn_open_app_bg, "setColorFilter", theme.wash);
-        views.setInt(R.id.widget_day_icon_open_app, "setColorFilter", theme.onSurface);
+        views.setInt(R.id.widget_day_btn_open_app_bg, "setColorFilter", theme.headerInk);
+        views.setInt(R.id.widget_day_icon_open_app, "setColorFilter", theme.schedule);
 
         PendingIntent openAppPending = WidgetOpenTarget.section(
                 context, WidgetOpenTarget.SCHEDULE, WidgetOpenTarget.requestCode(1, appWidgetId, 9));
