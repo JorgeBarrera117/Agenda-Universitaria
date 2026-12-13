@@ -1,15 +1,15 @@
 {
-  "latestVersion": "1.7.11.24",
-  "releaseDate": "2026-12-08",
+  "latestVersion": "1.7.11.25",
+  "releaseDate": "2026-12-13",
   "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
-  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.24/Agenda-Universitaria-v1.7.11.24.apk",
-  "apkSha256": "3aaff847be7e290cc6ce212d00b568e1673d68adb606e0f3b6f062b7b1cf2edd",
-  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.24/Agenda-Universitaria-Setup-v1.7.11.24.exe",
-  "desktopSha256": "bb394e821c439a972e9939e715958dae26ec1c5fff3f49bf65904774a35c5cee",
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.25/Agenda-Universitaria-v1.7.11.25.apk",
+  "apkSha256": "25448b1a4690d539e7cd803b2042ac866dabb79ce6c06b8d55cfebe52c68f38c",
+  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.25/Agenda-Universitaria-Setup-v1.7.11.25.exe",
+  "desktopSha256": "156856366b486636f700a07f6ec64fca0eac57b3bdfdb2d8cc2a9f27bd3fddee",
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
   "highlights": [
-    "El campus ya no se cierra solo al iniciar sesión",
-    "Aviso si pegas un enlace de moodle.org en vez del de tu universidad",
-    "Elige el color de la barra de abajo"
+    "Nuevo diseño, igual al de la nueva app",
+    "La Agenda empieza por «Hoy» con tus clases y pendientes",
+    "Próxima clase en cada materia y registro de Estudio"
   ]
 }
