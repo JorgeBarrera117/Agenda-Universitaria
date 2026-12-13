@@ -32,20 +32,20 @@ export const SettingsPaperBlock: React.FC<SettingsPaperBlockProps> = ({ icon, ti
     <section
       id={id}
       aria-labelledby={titleId}
-      className={`md-card space-y-4 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-4 text-[var(--color-md-on-surface)] shadow-2xs sm:p-5 soft:rounded-[28px] ${className}`}
+      className={`md-card space-y-3 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-4 text-[var(--color-md-on-surface)] shadow-2xs soft:rounded-[24px] ${className}`}
     >
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] [&>svg]:h-4 [&>svg]:w-4"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] [&>svg]:h-[18px] [&>svg]:w-[18px]"
         >
           {icon}
         </span>
         <div className="min-w-0 flex-1 pt-0.5">
-          <h3 id={titleId} className="text-sm font-black text-[var(--color-md-on-surface)]">
+          <h3 id={titleId} className="text-base font-bold leading-[21px] text-[var(--color-md-on-surface)]">
             {title}
           </h3>
-          {subtitle && <p className="mt-0.5 text-xs leading-snug text-[var(--color-md-on-surface-variant)]">{subtitle}</p>}
+          {subtitle && <p className="text-13px leading-[18px] text-[var(--color-md-on-surface-variant)]">{subtitle}</p>}
         </div>
         {aside && <div className="flex shrink-0 items-center self-center">{aside}</div>}
       </div>
