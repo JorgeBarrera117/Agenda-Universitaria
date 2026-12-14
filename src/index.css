@@ -224,6 +224,17 @@ body {
 }
 
 /*
+ * En las barras de arriba, el ⋮ (solo ícono) lleva siempre su círculo tonal, como los demás botones de
+ * ícono de la barra: sobre el fondo oscuro se reconoce que es un botón. Fuera de las capas para ganar al
+ * «sin fondo» del acabado Suave. Los ⋮ con texto (Compartir ▾) conservan su estilo.
+ */
+.app-top-bar button[aria-haspopup='menu'][aria-expanded='false']:not(:has(> span:not([aria-hidden='true']))) {
+  background-color: color-mix(in srgb, var(--top-ink) 22%, var(--top-fill));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--top-ink) 18%, transparent);
+  color: var(--top-ink);
+}
+
+/*
  * Barra de acciones de un detalle («Marcar como hecha», «Estudiar», «Compartir»): sigue al menú inferior
  * (sus colores automáticos o el propio). Los botones toman su píldora y su tinta.
  */

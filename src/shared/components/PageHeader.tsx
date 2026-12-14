@@ -33,7 +33,8 @@ interface PageHeaderProps {
 
 /** Botón de icono para las acciones del encabezado (deshacer, compartir…), 36px como el de volver. */
 export const PAGE_HEADER_ICON_BUTTON =
-  'hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors duration-150 hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] active:scale-95 disabled:pointer-events-none disabled:opacity-40';
+  // Con fondo tonal siempre visible (no solo al pasar el cursor): se ve que es un botón
+  'hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-md-on-surface)_22%,var(--color-md-surface-container))] text-[var(--color-md-on-surface)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-md-on-surface)_18%,transparent)] transition-[background-color,transform] duration-150 hover:bg-[color-mix(in_srgb,var(--color-md-on-surface)_30%,var(--color-md-surface-container))] active:scale-95 disabled:pointer-events-none disabled:opacity-40';
 
 /** Acción principal del encabezado (Guardar). */
 export const PAGE_HEADER_PRIMARY_BUTTON =
@@ -131,9 +132,11 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           title={backLabel}
           aria-label={backLabel}
           // En PC, del tamaño del avatar de la barra de la app: el título queda a la misma altura y distancia
-          className={`hit-44 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] text-[var(--color-md-on-surface)] shadow-2xs transition-all active:scale-95 ${desktopTitleBar ? '' : PC_BACK_BUTTON_CLASS}`}
+          // Relleno con la píldora de la barra (la misma de la pestaña activa): contrasta con la barra oscura y
+          // se reconoce como botón de un vistazo. Antes era del color de la barra con un borde casi invisible.
+          className={`hit-44 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[var(--top-pill)] text-[var(--top-on-pill)] shadow-[0_1px_2px_rgb(0_0_0/0.25)] transition-[transform,filter] duration-150 hover:brightness-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--top-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--top-fill)] ${desktopTitleBar ? '' : PC_BACK_BUTTON_CLASS}`}
         >
-          <ArrowLeft className="h-4.5 w-4.5 text-[var(--color-md-primary)]" aria-hidden="true" />
+          <ArrowLeft className="h-4.5 w-4.5 stroke-[2.5]" aria-hidden="true" />
         </button>
 
         <div className="min-w-0 flex-1">
