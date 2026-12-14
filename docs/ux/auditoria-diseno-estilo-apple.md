@@ -223,6 +223,40 @@ En Estudio, el cuadro oscuro del cronómetro muestra los dibujos de temporada (�
 
 ---
 
+## Estado (14 de diciembre de 2026, rama `borrador/escritorio-simetria`)
+
+| Hallazgo | Estado | Commit |
+|---|---|---|
+| 00 Dos barras en las fichas | Corregido | `666c8b2` |
+| 01 Botón ⋮ de 4 tamaños | Corregido: 36 px con zona táctil de 44 px e ícono de 18 px | `0ac1d69` |
+| 02 Menú de una opción | Corregido: botón directo de sonido cuando no hay sesión | `0de3f69` |
+| 03 Menús que se confunden | Corregido: contorno suave más sombra difusa | `45fe986` |
+| 04 Botones principales en competencia | Corregido: píldora suave del color de la materia; «Editar» de las fichas, suave | `0ac1d69`, `497cee7` |
+| 05 Botones flotantes que tapan | Sin cambio: medido de nuevo, al final de cada lista nada queda tapado | — |
+| 06 Zonas táctiles < 44 px | Corregido con la utilidad `hit-44` | `0ac1d69` |
+| 07 Escala de letra | Corregido: 12 · 13 · 15 · 17 · 20 · 24 | `d197d92` |
+| 08 Esquinas | Corregido: 8 · 12 · 16 · 24 · píldora | `d197d92` |
+| 09 Fichas y formularios en PC | Corregido: dos columnas alineadas con la barra | `e67de98` |
+| 10 Campos de 14 px | Corregido: 16 px en el teléfono | `0de3f69` |
+| 11 Nombre repetido en el formulario | Corregido (materia y docente) | `0de3f69` |
+| 12 Saludo en los 5 apartados | Corregido: solo en Horario | `0de3f69` |
+| 13 Dibujos dentro del cronómetro | Pendiente: los dibujos del papel tapiz son el sello de la app; se decide con el dueño | — |
+
+### Medidas que corregí al volver a revisar
+
+- **03:** el menú sí tenía sombra. Mi medida inicial cortaba el valor: era `0 25px 50px -12px`, que solo cae hacia abajo. El problema era el de arriba y los lados, que no tenían sombra, y eso es lo que se arregló.
+- **06:** los nombres de materia «de 18 px» no eran un problema: toda la tarjeta se puede tocar (`STRETCHED_CARD_BUTTON_CLASS`), y el medidor solo veía el texto.
+- **05:** el tapado del botón flotante solo ocurre mientras se desplaza. Al llegar al final de cada lista, nada queda debajo.
+
+### Medido después de los arreglos
+
+| Medida | Antes | Después |
+|---|---|---|
+| Tamaños de letra por apartado, a 1440 px | 7 a 9 | 5 a 7 (los extra son el cronómetro y las iniciales de avatares diminutos) |
+| Radios por apartado, a 1440 px | 4 a 6 | 3 o 4 |
+
+Nada se desborda a 412, 1024, 1280 ni 1440 px.
+
 ## Por dónde empezar (más impacto con menos trabajo)
 
 | Orden | Hallazgos | Trabajo |
