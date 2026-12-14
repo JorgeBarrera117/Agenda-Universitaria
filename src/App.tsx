@@ -31,6 +31,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { syncCampusNow, useCampusAutoSync } from './features/campus/hooks/useCampusAutoSync';
 import { campusEventIdOfUid } from './features/campus/services/campusBackgroundWatch';
 import { CampusSync } from './shared/plugins/campusSync';
+import { startSystemBarColorSync } from './shared/plugins/systemBarColors';
 import { useTabCounts } from './shared/hooks/useTabCounts';
 import { useScrolledAttribute } from './shared/hooks/useScrolledAttribute';
 import { isPerformanceModeOn } from './shared/utils/deviceProfile';
@@ -270,6 +271,8 @@ export function App() {
 
   // Una sola marca de desplazamiento para toda la app (variante CSS scrolled:)
   useScrolledAttribute();
+  // Android: las franjas de la hora y de los gestos toman el color de la barra de arriba y del borde de abajo
+  useEffect(() => startSystemBarColorSync(), []);
 
   // Plataforma en :root (p. ej. menos efectos costosos en Android, ver index.css)
   useLayoutEffect(() => {

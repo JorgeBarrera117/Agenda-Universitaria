@@ -17,6 +17,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WidgetBridgePlugin.class);
         registerPlugin(StudyTimerPlugin.class);
         registerPlugin(CampusBrowserPlugin.class);
+        registerPlugin(SystemBarColorsPlugin.class);
         registerPlugin(com.agenda.universitaria.campus.CampusSyncPlugin.class);
         registerPlugin(com.agenda.universitaria.room.LocalRoomPlugin.class);
         clearStaleServiceWorkerOnUpdate();
