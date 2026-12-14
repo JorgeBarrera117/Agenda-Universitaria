@@ -59,6 +59,10 @@ const FULL_BLEED_CLASS =
   'lg:mr-0 lg:px-0 lg:ml-[calc(50%_-_(100vw_-_var(--scrollbar-w,0px))/2)] lg:w-[calc(100vw_-_var(--scrollbar-w,0px))]';
 const NAVBAR_HEIGHT_CLASS = 'lg:min-h-[76px] lg:py-0 lg:px-4 xl:min-h-20';
 
+/** PC: botón de volver del tamaño del avatar de la barra de la app, y título y ayuda con su misma letra. */
+const PC_BACK_BUTTON_CLASS = 'lg:h-11 lg:w-11 lg:rounded-2xl xl:h-12 xl:w-12 [&>svg]:lg:h-5 [&>svg]:lg:w-5';
+const PC_TITLE_CLASS = 'lg:text-lg lg:font-extrabold lg:leading-tight xl:text-xl';
+
 /** Ancho de la barra de desplazamiento de la ventana, en --scrollbar-w (para el ancho completo en PC). */
 function useScrollbarWidthVar() {
   useEffect(() => {
@@ -110,14 +114,16 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
       className={`sticky top-0 z-40 pb-2 ${className} ${FULL_BLEED_CLASS}`}
     >
       <div className={`${BAR_CLASS} ${desktopTitleBar ? DESKTOP_TITLE_BAR_CLASS : NAVBAR_HEIGHT_CLASS}`}>
-        {/* En PC, el contenido de la barra se alinea con el de los apartados, como en la barra de arriba */}
-        <div className={`flex min-w-0 flex-1 items-center gap-2.5 lg:mx-auto ${desktopTitleBar ? '' : CONTENT_MAX_WIDTH_CLASS}`}>
+        {/* En PC, el contenido de la barra se alinea con el de los apartados, como en la barra de arriba;
+            entra desde la derecha (top-bar-push), como al abrir una pantalla en iOS */}
+        <div className={`top-bar-push flex min-w-0 flex-1 items-center gap-2.5 lg:mx-auto ${desktopTitleBar ? '' : `lg:gap-3.5 ${CONTENT_MAX_WIDTH_CLASS}`}`}>
         <button
           type="button"
           onClick={onBack}
           title={backLabel}
           aria-label={backLabel}
-          className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] text-[var(--color-md-on-surface)] shadow-2xs transition-all active:scale-95"
+          // En PC, del tamaño del avatar de la barra de la app: el título queda a la misma altura y distancia
+          className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] text-[var(--color-md-on-surface)] shadow-2xs transition-all active:scale-95 ${desktopTitleBar ? '' : PC_BACK_BUTTON_CLASS}`}
         >
           <ArrowLeft className="h-4.5 w-4.5 text-[var(--color-md-primary)]" aria-hidden="true" />
         </button>
@@ -127,7 +133,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
             className={
               hideTitle
                 ? `sr-only ${desktopTitleBar ? 'wide:not-sr-only wide:truncate wide:text-base wide:font-black wide:tracking-tight wide:text-[var(--color-md-on-surface)]' : ''}`
-                : `m3-menu-enter font-black tracking-tight text-[var(--color-md-on-surface)] ${onTitleClick ? 'text-sm leading-snug sm:text-base' : 'truncate text-base sm:text-lg'}`
+                : `font-black tracking-tight text-[var(--color-md-on-surface)] ${onTitleClick ? 'text-sm leading-snug sm:text-base' : 'truncate text-base sm:text-lg'} ${desktopTitleBar ? '' : PC_TITLE_CLASS}`
             }
           >
             {onTitleClick ? (
@@ -147,7 +153,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
             )}
           </Title>
           {subtitle && (
-            <p className="truncate text-11px font-medium text-[var(--color-md-on-surface-variant)]">{subtitle}</p>
+            <p className={`truncate text-11px font-medium text-[var(--color-md-on-surface-variant)] ${desktopTitleBar ? '' : 'lg:mt-0.5 lg:text-13px'}`}>{subtitle}</p>
           )}
         </div>
 

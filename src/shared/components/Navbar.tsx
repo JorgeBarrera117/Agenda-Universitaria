@@ -19,6 +19,9 @@ import { NAV_TAB_OF, navTabAccessibleName, type NavTabId, type SectionId } from 
 import { LocalRoomButton } from '../../features/localRoom/components/LocalRoomButton';
 import { NAVBAR_CONTENT_MAX_WIDTH_CLASS } from '../styles/surfaces';
 
+/** Si la barra ya se mostró una vez en esta sesión (para animar solo al volver, no al abrir la app). */
+let navbarShownBefore = false;
+
 /** Sección visible (ver navigation/sections.ts). Se conserva el nombre para no tocar todo el código. */
 export type TabType = SectionId;
 
@@ -58,6 +61,12 @@ const NavbarBase: React.FC<NavbarProps> = ({
   const customStatus = studentStatusMode === 'custom' ? studentCustomStatus?.trim() : undefined;
   const StatusIcon = customStatus ? (findStatusPreset(customStatus)?.icon ?? CUSTOM_STATUS_ICON) : null;
   const [isOnline, setIsOnline] = useState(navigator.onLine);
+  // Al volver de Ajustes o de una ficha la barra se monta de nuevo: su contenido llega desde la izquierda,
+  // como al volver atrás en iOS. Al abrir la app no se anima.
+  const [returning] = useState(() => navbarShownBefore);
+  useEffect(() => {
+    navbarShownBefore = true;
+  }, []);
   const tabsRef = useRef<HTMLElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
 
@@ -131,7 +140,7 @@ const NavbarBase: React.FC<NavbarProps> = ({
     <header className="app-top-bar sticky top-0 z-40 rounded-b-[24px] bg-[var(--color-md-surface-container)]/95 backdrop-blur-md border-b border-[var(--color-md-outline-variant)]/35 text-[var(--color-md-on-surface)] shadow-[0_1px_2px_rgb(0_0_0/0.05),0_6px_16px_-6px_rgb(0_0_0/0.18)] transition-colors duration-200 md:soft:border-b-0 md:soft:bg-[var(--color-md-card-bg)]/95 md:soft:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_10px_30px_-8px_rgb(0_0_0/0.25)]">
       <div
         // Su contenido se alinea con el de los apartados: el mismo ancho máximo centrado
-        className={`w-full mx-auto px-3 sm:px-6 lg:px-8 2xl:px-10 ${NAVBAR_CONTENT_MAX_WIDTH_CLASS}`}
+        className={`w-full mx-auto px-3 sm:px-6 lg:px-8 2xl:px-10 ${NAVBAR_CONTENT_MAX_WIDTH_CLASS} ${returning ? 'top-bar-pop' : ''}`}
         style={{
           paddingLeft: 'max(1rem, env(safe-area-inset-left, 0px))',
           paddingRight: 'max(1rem, env(safe-area-inset-right, 0px))',

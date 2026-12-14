@@ -1950,6 +1950,31 @@ p.apa-ref {
   animation: m3-shared-axis-x-left 220ms cubic-bezier(0.22, 0.88, 0.32, 1) backwards;
 }
 
+/*
+ * Cambio de barra de arriba, como la barra de navegación de iOS: el fondo de la barra se queda quieto
+ * (las dos barras miden y se ven igual) y solo cambia su contenido. Al entrar a una pantalla (Ajustes,
+ * una ficha) el contenido llega desde la derecha; al volver, el de la barra de la app llega desde la
+ * izquierda. Ambos con un leve fundido.
+ */
+@keyframes top-bar-push {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+@keyframes top-bar-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
+}
+.top-bar-push {
+  animation: top-bar-push 340ms cubic-bezier(0.2, 0.85, 0.25, 1) backwards;
+}
+.top-bar-pop {
+  animation: top-bar-pop 340ms cubic-bezier(0.2, 0.85, 0.25, 1) backwards;
+}
+
 /* Esqueleto de carga con retraso: solo aparece si el código de la pestaña tarda más de 200 ms en llegar,
    así no parpadea entre la animación de entrada y el contenido (decisión 58) */
 @keyframes view-skeleton-appear {
@@ -1993,6 +2018,8 @@ p.apa-ref {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .top-bar-push,
+  .top-bar-pop,
   .m3-tab-enter-right,
   .m3-tab-enter-left,
   .m3-view-enter,
