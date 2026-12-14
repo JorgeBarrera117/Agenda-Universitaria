@@ -1,15 +1,14 @@
 {
-  "latestVersion": "1.7.11.27",
+  "latestVersion": "1.7.11.28",
   "releaseDate": "2026-12-14",
   "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
-  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.27/Agenda-Universitaria-v1.7.11.27.apk",
-  "apkSha256": "0029deb2186bd5b02bff56fc23b7bd16cae80d0313d86ac47b8bd829196ca841",
-  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.27/Agenda-Universitaria-Setup-v1.7.11.27.exe",
-  "desktopSha256": "3aff5d8246aa89606a0bb94639c32deedb866050477339588ea6f671aaaafcd6",
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.28/Agenda-Universitaria-v1.7.11.28.apk",
+  "apkSha256": "bbb79c6116ad2e2ea7dcea5437a3ba5bfdd29007dcc9719c54a99f23a99536bb",
+  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.28/Agenda-Universitaria-Setup-v1.7.11.28.exe",
+  "desktopSha256": "dce074da79172acf812527d8dcc1d14d4a8782ce70819f21c9f9a720cf6aecd4",
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
   "highlights": [
-    "Diseño más ordenado, con barra de arriba animada",
-    "La app pregunta antes de perder lo que escribiste",
-    "Enlaces, correos y créditos se revisan antes de guardar"
+    "Reiniciar y terminar la sesión de estudio, a la vista",
+    "Botón propio para los sonidos del cronómetro"
   ]
 }
