@@ -125,14 +125,9 @@ body {
 }
 
 /*
- * Suave en pantallas md o mayores: el Navbar flota como cápsula (top-2 + mt-2). --header-gap es el
- * aire que suman las barras fijas que van debajo (StickyToolbar) para no quedar tapadas.
+ * --header-gap: aire de la barra superior que suman las barras fijas de debajo (StickyToolbar). Hoy vale
+ * 0 en todos los tamaños: la barra va pegada arriba también en PC (antes flotaba como cápsula).
  */
-@media (min-width: 48rem) {
-  :root[data-card-surface='soft'] {
-    --header-gap: 0.75rem;
-  }
-}
 
 /* En oscuro una sombra suave no se ve sobre el fondo casi negro: más densa y más abierta */
 .dark:root {

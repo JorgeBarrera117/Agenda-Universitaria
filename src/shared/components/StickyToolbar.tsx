@@ -9,8 +9,8 @@ interface StickyToolbarProps {
  * Barra (búsqueda, orden…) que se queda fija justo debajo del Navbar al hacer scroll.
  *
  * - Desplazamientos = altura del Navbar en cada tamaño: h-14 (móvil y horizontal < lg), sm:h-16,
- *   lg:h-[76px], xl:h-20. Más --header-gap: el aire de la barra flotante del acabado Suave en
- *   pantallas md o mayores (ver index.css); en los demás casos vale 0.
+ *   lg:h-[76px], xl:h-20. Más --header-gap: el aire de la barra si vuelve a flotar (hoy vale 0, ver
+ *   index.css).
  * - Sin fondo propio: solo flotan las cápsulas (búsqueda, orden), que ya son opacas. Al bajar
  *   (variante scrolled:, ver useScrolledAttribute) su sombra crece para separarlas de las tarjetas
  *   que pasan por detrás. Lo decide el CSS: no hay que medir la barra en cada cuadro de scroll.
