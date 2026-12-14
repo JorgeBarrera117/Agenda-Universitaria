@@ -314,7 +314,7 @@ const TimePickerDialog: React.FC<TimePickerDialogProps> = ({ initial, use12h, al
             <button
               type="button"
               onClick={() => onConfirm('')}
-              className="h-10 rounded-full px-3 text-sm font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/10"
+              className="hit-44 h-10 rounded-full px-3 text-sm font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/10"
             >
               Borrar
             </button>
@@ -330,7 +330,7 @@ const TimePickerDialog: React.FC<TimePickerDialogProps> = ({ initial, use12h, al
           <button
             type="button"
             onClick={() => onConfirm(value)}
-            className="h-10 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-bold text-[var(--color-md-on-primary)]"
+            className="hit-44 h-10 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-bold text-[var(--color-md-on-primary)]"
           >
             Aceptar
           </button>

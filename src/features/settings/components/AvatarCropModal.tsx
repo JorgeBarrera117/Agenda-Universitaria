@@ -263,7 +263,7 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({ file, onCancel
             onClick={() => setZoom(view.zoom / 1.25)}
             disabled={!natural || view.zoom <= 1}
             aria-label="Alejar"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-surface-container-high)] disabled:opacity-40"
+            className="hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-surface-container-high)] disabled:opacity-40"
           >
             <ZoomOut className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -287,7 +287,7 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({ file, onCancel
             onClick={() => setZoom(view.zoom * 1.25)}
             disabled={!natural || view.zoom >= MAX_ZOOM}
             aria-label="Acercar"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-surface-container-high)] disabled:opacity-40"
+            className="hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-surface-container-high)] disabled:opacity-40"
           >
             <ZoomIn className="h-5 w-5" aria-hidden="true" />
           </button>

@@ -289,7 +289,7 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="-ml-2 mt-1 h-8 rounded-full px-2 text-xs font-bold underline-offset-2 transition-all duration-150 ease-out hover:bg-[var(--color-md-card-bg)] hover:underline active:scale-95"
+                    className="hit-44 -ml-2 mt-1 h-8 rounded-full px-2 text-xs font-bold underline-offset-2 transition-all duration-150 ease-out hover:bg-[var(--color-md-card-bg)] hover:underline active:scale-95"
                   >
                     Cambiar archivo
                   </button>
@@ -298,7 +298,7 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
                   type="button"
                   onClick={() => setSelectedFile(null)}
                   aria-label="Quitar archivo seleccionado"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-150 ease-out hover:bg-[var(--color-md-card-bg)] active:scale-95"
+                  className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-150 ease-out hover:bg-[var(--color-md-card-bg)] active:scale-95"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -347,7 +347,7 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
                       if (!linkUrl) setLinkUrl(preset.urlPrefix);
                       if (!linkName) setLinkName(`Carpeta en ${preset.label}`);
                     }}
-                    className="h-8 rounded-full border border-[var(--color-md-outline-variant)] px-3 text-xs font-bold text-[var(--color-md-on-surface-variant)] transition-all duration-150 ease-out hover:border-[var(--color-md-outline)] hover:text-[var(--color-md-on-surface)] active:scale-95"
+                    className="hit-44 h-8 rounded-full border border-[var(--color-md-outline-variant)] px-3 text-xs font-bold text-[var(--color-md-on-surface-variant)] transition-all duration-150 ease-out hover:border-[var(--color-md-outline)] hover:text-[var(--color-md-on-surface)] active:scale-95"
                   >
                     + {preset.label}
                   </button>

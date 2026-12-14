@@ -557,7 +557,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                   onClick={() => setSelectedDay(null)}
                   aria-label="Volver a todos los pendientes"
                   title="Volver a todos los pendientes"
-                  className="-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-primary)]/10 active:scale-95"
+                  className="hit-44 -ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-primary)]/10 active:scale-95"
                 >
                   <ArrowLeft className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -631,7 +631,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                   <button
                     type="button"
                     onClick={() => openCreate(selectedDay)}
-                    className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-3.5 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-[0.97] active:scale-95"
+                    className="hit-44 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-3.5 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-[0.97] active:scale-95"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                     Añadir evento para este día
@@ -648,7 +648,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                 <button
                   type="button"
                   onClick={() => openCreate()}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-3.5 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-[0.97] active:scale-95"
+                  className="hit-44 inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-3.5 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-[0.97] active:scale-95"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   Añadir a la agenda

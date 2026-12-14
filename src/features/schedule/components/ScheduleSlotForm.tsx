@@ -394,7 +394,7 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
                   onClick={() => toggleDay(day)}
                   aria-pressed={selected}
                   aria-label={DAY_NAMES[day]}
-                  className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors duration-150 ease-out ${
+                  className={`hit-44 inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors duration-150 ease-out ${
                     selected
                       ? 'border-transparent bg-[var(--color-md-secondary-container)] pl-2 text-[var(--color-md-on-secondary-container)]'
                       : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-on-surface)]/[0.06]'
@@ -531,7 +531,7 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
                       type="button"
                       onClick={() => setVirtualPlatform(platform)}
                       aria-pressed={isSelected}
-                      className={`h-8 rounded-full border px-3 text-xs font-bold transition-all duration-150 ease-out active:scale-95 ${
+                      className={`hit-44 h-8 rounded-full border px-3 text-xs font-bold transition-all duration-150 ease-out active:scale-95 ${
                         isSelected
                           ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
                           : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:border-[var(--color-md-outline)]'

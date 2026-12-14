@@ -321,7 +321,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
                     type="button"
                     onClick={() => setChecklist((prev) => prev.filter((i) => i.id !== item.id))}
                     aria-label={`Quitar «${item.text}»`}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)]"
+                    className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)]"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -373,7 +373,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
                     setRemind(lead);
                     setRemindTouched(true);
                   }}
-                  className={`min-h-10 rounded-xl px-3.5 text-xs font-bold transition-colors ${
+                  className={`hit-44 min-h-10 rounded-xl px-3.5 text-xs font-bold transition-colors ${
                     selected
                       ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
                       : 'border border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)]'
@@ -407,7 +407,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
                   type="button"
                   aria-pressed={selected}
                   onClick={() => toggleStudy(lead)}
-                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-colors ${
+                  className={`hit-44 inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-colors ${
                     selected
                       ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
                       : 'border border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)]'

@@ -138,7 +138,7 @@ export const DocumentDetailView: React.FC<DocumentDetailViewProps> = ({
       onClick={() => copy(text, key)}
       aria-label={`Copiar ${label}`}
       title="Copiar"
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/10"
+      className="hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/10"
     >
       {copiedField === key ? <Check className="h-4 w-4 stroke-[2.6]" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
     </button>
@@ -222,7 +222,7 @@ export const DocumentDetailView: React.FC<DocumentDetailViewProps> = ({
               <button
                 type="button"
                 onClick={() => onRequestReassign(doc)}
-                className="h-9 shrink-0 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/10"
+                className="hit-44 h-9 shrink-0 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/10"
               >
                 Cambiar
               </button>

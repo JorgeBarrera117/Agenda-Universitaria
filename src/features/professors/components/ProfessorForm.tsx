@@ -184,7 +184,7 @@ export const ProfessorForm: React.FC<ProfessorFormProps> = ({ initialData, onSub
                   type="button"
                   onClick={() => toggleSubject(sub.id)}
                   aria-pressed={isSelected}
-                  className={`inline-flex min-h-[36px] max-w-full items-center gap-2 rounded-full border px-3 text-xs font-bold transition-all duration-150 ease-out active:scale-95 ${
+                  className={`hit-44 inline-flex min-h-[36px] max-w-full items-center gap-2 rounded-full border px-3 text-xs font-bold transition-all duration-150 ease-out active:scale-95 ${
                     isSelected
                       ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
                       : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:border-[var(--color-md-outline)]'

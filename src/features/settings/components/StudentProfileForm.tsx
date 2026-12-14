@@ -278,7 +278,7 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => setCustomStatus(preset.text)}
-                    className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] ${
+                    className={`hit-44 inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] ${
                       isSelected
                         ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] soft:border-transparent soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)]'
                         : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:border-[var(--color-md-outline)] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05] soft:hover:bg-[var(--color-md-on-surface)]/[0.09]'

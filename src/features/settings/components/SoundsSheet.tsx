@@ -120,7 +120,7 @@ export const SoundsSheet: React.FC<SoundsSheetProps> = ({ isOpen, onClose, setti
               stop();
               setEditing(null);
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--color-md-secondary-container)] pl-3 pr-4 text-sm font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-95 active:scale-95"
+            className="hit-44 inline-flex h-10 items-center gap-2 rounded-full bg-[var(--color-md-secondary-container)] pl-3 pr-4 text-sm font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-95 active:scale-95"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Todos los sonidos
@@ -174,7 +174,7 @@ export const SoundsSheet: React.FC<SoundsSheetProps> = ({ isOpen, onClose, setti
                           onClick={() => preview(slot.key)}
                           aria-label={isPlaying ? `Detener ${tone.label}` : `Escuchar el sonido de ${slot.label}`}
                           aria-pressed={isPlaying}
-                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${
+                          className={`hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${
                             isPlaying
                               ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
                               : 'text-[var(--color-md-primary)] hover:bg-[var(--color-md-surface-container-high)]'

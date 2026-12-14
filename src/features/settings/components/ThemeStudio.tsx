@@ -201,7 +201,7 @@ export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
               onClick={() => setCreatorOpen(false)}
               aria-label="Cerrar el creador de paletas"
               title="Cerrar"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-on-surface)]/[0.08]"
+              className="hit-44 flex h-10 w-10 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-on-surface)]/[0.08]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

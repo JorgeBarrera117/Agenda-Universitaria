@@ -69,7 +69,7 @@ export const AboutSettings: React.FC<AboutSettingsProps> = ({ updateResult, onUp
           type="button"
           onClick={() => setMessageOpen((open) => !open)}
           aria-expanded={messageOpen}
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/10 active:scale-[0.98]"
+          className="hit-44 inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/10 active:scale-[0.98]"
         >
           {messageOpen ? 'Mostrar menos' : 'Leer mensaje completo'}
           <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${messageOpen ? 'rotate-180' : ''}`} aria-hidden="true" />

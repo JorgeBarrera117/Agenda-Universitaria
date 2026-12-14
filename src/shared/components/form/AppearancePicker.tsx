@@ -72,7 +72,7 @@ export const AppearancePicker: React.FC<AppearancePickerProps> = ({
           <button
             type="button"
             onClick={() => setIsOpen(false)}
-            className="h-10 rounded-full bg-[var(--color-md-primary)] px-6 text-sm font-bold text-[var(--color-md-on-primary)] transition-colors hover:bg-[var(--color-md-primary-hover)]"
+            className="hit-44 h-10 rounded-full bg-[var(--color-md-primary)] px-6 text-sm font-bold text-[var(--color-md-on-primary)] transition-colors hover:bg-[var(--color-md-primary-hover)]"
           >
             Listo
           </button>

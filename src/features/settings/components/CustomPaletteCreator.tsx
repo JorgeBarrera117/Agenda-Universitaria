@@ -260,7 +260,7 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
                 role="radio"
                 aria-checked={mode === m}
                 onClick={() => setMode(m)}
-                className={`inline-flex h-8 items-center gap-1 rounded-full px-3 text-xs font-semibold transition-colors ${
+                className={`hit-44 inline-flex h-8 items-center gap-1 rounded-full px-3 text-xs font-semibold transition-colors ${
                   mode === m
                     ? 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] soft:bg-[var(--md-card-surface)] soft:text-[var(--color-md-on-surface)] soft:shadow-2xs'
                     : 'text-[var(--color-md-on-surface-variant)]'

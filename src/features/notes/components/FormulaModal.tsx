@@ -152,7 +152,7 @@ export const FormulaModal: React.FC<FormulaModalProps> = ({ initialLatex = '', i
                 role="tab"
                 aria-selected={group === item.label}
                 onClick={() => setGroup(item.label)}
-                className={`h-8 shrink-0 rounded-full px-3 text-xs font-bold transition-colors ${
+                className={`hit-44 h-8 shrink-0 rounded-full px-3 text-xs font-bold transition-colors ${
                   group === item.label
                     ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
                     : 'text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)]'

@@ -2191,7 +2191,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         aria-haspopup="menu"
         aria-expanded={open}
         title={id === 'font' ? 'Fuente' : 'Tamaño de letra'}
-        className={`flex h-7 shrink-0 items-center justify-between gap-1 rounded-md border px-2 text-xs transition-colors duration-150 ${
+        className={`hit-44 flex h-7 shrink-0 items-center justify-between gap-1 rounded-md border px-2 text-xs transition-colors duration-150 ${
           id === 'font' ? 'w-24 min-[1100px]:w-36' : 'w-14'
         } ${
           open
@@ -2222,7 +2222,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         aria-expanded={searchMode !== null}
         title="Buscar y reemplazar (Ctrl+F / Ctrl+H)"
         aria-label="Buscar y reemplazar"
-        className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2 text-xs font-bold transition-colors min-[1100px]:px-3 ${
+        className={`hit-44 inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2 text-xs font-bold transition-colors min-[1100px]:px-3 ${
           searchMode
             ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
             : 'text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)]'
@@ -2364,7 +2364,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                     onKeyDown={(event) => handleTabKeyDown(event, index)}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => chooseSection(item.id)}
-                    className={`h-7 shrink-0 rounded-full px-3 text-xs font-bold transition-colors duration-150 ${
+                    className={`hit-44 h-7 shrink-0 rounded-full px-3 text-xs font-bold transition-colors duration-150 ${
                       selected
                         ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
                         : item.id === 'formato'
@@ -2530,7 +2530,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               type="button"
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => setMoving(null)}
-              className="min-h-[38px] shrink-0 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-surface-container-high)]"
+              className="hit-44 min-h-[38px] shrink-0 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-surface-container-high)]"
             >
               Cancelar
             </button>
@@ -2575,7 +2575,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                       onClick={() => updateSelectedImage({ width: preset.width })}
                       aria-label={`${preset.name} (${preset.width} %)`}
                       aria-pressed={currentWidth === preset.width}
-                      className={`min-h-[36px] rounded-full text-xs font-bold transition-colors ${
+                      className={`hit-44 min-h-[36px] rounded-full text-xs font-bold transition-colors ${
                         currentWidth === preset.width
                           ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
                           : 'bg-[var(--color-md-surface-container)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container-highest)]'
@@ -2686,7 +2686,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                   type="button"
                   onClick={() => editor.commands.replaceCurrentMatch(replaceText)}
                   disabled={searchCurrent === 0}
-                  className="inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-xs font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-surface-container)] disabled:opacity-40"
+                  className="hit-44 inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-xs font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-surface-container)] disabled:opacity-40"
                 >
                   <Replace className="h-3.5 w-3.5" aria-hidden="true" />
                   Reemplazar
@@ -2696,7 +2696,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                   onClick={() => editor.commands.replaceAllMatches(replaceText)}
                   disabled={searchTotal === 0}
                   title="Reemplazar todas (se deshace con Ctrl+Z)"
-                  className="inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-xs font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-surface-container)] disabled:opacity-40"
+                  className="hit-44 inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-xs font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-surface-container)] disabled:opacity-40"
                 >
                   <ReplaceAll className="h-3.5 w-3.5" aria-hidden="true" />
                   Todas
@@ -2856,7 +2856,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                     onPageLayoutChange(openMenu === 'margins' ? { margins: option.id as NoteMargins } : { size: option.id as NotePaperSize });
                     setOpenMenu(null);
                   }}
-                  className={`flex min-h-[40px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm transition-colors disabled:opacity-40 ${
+                  className={`hit-44 flex min-h-[40px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm transition-colors disabled:opacity-40 ${
                     option.current
                       ? 'bg-[var(--color-md-primary-container)] font-bold text-[var(--color-md-on-primary-container)]'
                       : 'text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container)]'
@@ -2891,7 +2891,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                       chain().setBlockLineHeight(option.value).run();
                       setOpenMenu(null);
                     }}
-                    className={`flex min-h-[38px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm tabular-nums transition-colors ${
+                    className={`hit-44 flex min-h-[38px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm tabular-nums transition-colors ${
                       isCurrent
                         ? 'bg-[var(--color-md-primary-container)] font-bold text-[var(--color-md-on-primary-container)]'
                         : 'text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container)]'
@@ -2961,7 +2961,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => insertSymbol(symbol)}
                     aria-label={`Insertar ${symbol}`}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl text-base text-[var(--color-md-on-surface)] transition-colors hover:bg-[var(--color-md-surface-container)] active:scale-95"
+                    className="hit-44 flex h-9 w-9 items-center justify-center rounded-xl text-base text-[var(--color-md-on-surface)] transition-colors hover:bg-[var(--color-md-surface-container)] active:scale-95"
                   >
                     {symbol}
                   </button>
@@ -3008,7 +3008,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                     onClick={() => applyShade(color.id)}
                     aria-label={`Sombrear en ${color.label.toLowerCase()}`}
                     title={color.label}
-                    className={`note-hl-swatch flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95 ${
+                    className={`hit-44 note-hl-swatch flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95 ${
                       activeShade === color.id
                         ? 'ring-2 ring-[var(--color-md-primary)] ring-offset-2 ring-offset-[var(--color-md-surface-container-high)]'
                         : 'ring-1 ring-black/10 dark:ring-white/15'
@@ -3022,7 +3022,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => applyShade(null)}
-                className="mt-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-surface-container)]"
+                className="hit-44 mt-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-surface-container)]"
               >
                 <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
                 Sin sombreado
@@ -3046,7 +3046,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                       aria-pressed={isCurrent}
                       title={color.label}
                       style={{ backgroundColor: color.value }}
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95 ${
+                      className={`hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95 ${
                         isCurrent ? 'ring-2 ring-[var(--color-md-primary)] ring-offset-2 ring-offset-[var(--color-md-surface-container-high)]' : 'ring-1 ring-black/10 dark:ring-white/15'
                       }`}
                     >
@@ -3060,7 +3060,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => applyTextColor(null)}
                 disabled={!activeTextColor}
-                className="mt-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-surface-container)] disabled:opacity-40"
+                className="hit-44 mt-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-surface-container)] disabled:opacity-40"
               >
                 <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
                 Color normal
@@ -3089,7 +3089,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                       aria-label={`Resaltar en ${color.label.toLowerCase()}`}
                       aria-pressed={isCurrent}
                       title={color.label}
-                      className={`note-hl-swatch flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95 ${
+                      className={`hit-44 note-hl-swatch flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95 ${
                         isCurrent
                           ? 'ring-2 ring-[var(--color-md-primary)] ring-offset-2 ring-offset-[var(--color-md-surface-container-high)]'
                           : color.id === lastHighlight
@@ -3110,7 +3110,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                   setOpenMenu(null);
                 }}
                 disabled={!activeHighlight}
-                className="mt-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-surface-container)] disabled:opacity-40"
+                className="hit-44 mt-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-surface-container)] disabled:opacity-40"
               >
                 <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
                 Quitar resaltado
@@ -3245,7 +3245,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               aria-expanded={openMenu === 'more'}
               aria-label="Más opciones: buscar, compartir y exportar"
               title="Más opciones"
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors active:scale-95 ${
+              className={`hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors active:scale-95 ${
                 openMenu === 'more'
                   ? 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)]'
                   : 'text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)]'

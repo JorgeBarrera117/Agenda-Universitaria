@@ -943,7 +943,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
                   disabled={!editorInstance || !editorInstance.can().undo()}
                   aria-label="Deshacer"
                   title="Deshacer (Ctrl+Z)"
-                  className="flex h-8 w-8 items-center justify-center rounded-md text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] disabled:opacity-40"
+                  className="hit-44 flex h-8 w-8 items-center justify-center rounded-md text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] disabled:opacity-40"
                 >
                   <Undo2 className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -953,7 +953,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
                   disabled={!editorInstance || !editorInstance.can().redo()}
                   aria-label="Rehacer"
                   title="Rehacer (Ctrl+Y)"
-                  className="flex h-8 w-8 items-center justify-center rounded-md text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] disabled:opacity-40"
+                  className="hit-44 flex h-8 w-8 items-center justify-center rounded-md text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] disabled:opacity-40"
                 >
                   <Redo2 className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -1015,7 +1015,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
                     if (isFocusMode) toggleFocusMode();
                     if ((option.id === 'sheet') !== isSheetView) toggleSheetView();
                   }}
-                  className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2 transition-colors duration-150 ${
+                  className={`hit-44 inline-flex h-7 items-center gap-1.5 rounded-md px-2 transition-colors duration-150 ${
                     option.selected
                       ? 'bg-[var(--color-md-secondary-container)] font-bold text-[var(--color-md-on-secondary-container)]'
                       : 'hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)]'
@@ -1036,7 +1036,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
                 disabled={effectiveZoom <= ZOOM_STEPS[0] + 0.001}
                 aria-label="Alejar"
                 title="Alejar"
-                className="flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] disabled:opacity-40"
+                className="hit-44 flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] disabled:opacity-40"
               >
                 <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -1045,7 +1045,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
                 onClick={() => changeZoom(null)}
                 title="Ajustar al ancho de la ventana"
                 aria-label={`Zoom ${Math.round(effectiveZoom * 100)} %. Ajustar al ancho`}
-                className={`h-7 min-w-14 rounded-md px-1.5 tabular-nums transition-colors hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] ${
+                className={`hit-44 h-7 min-w-14 rounded-md px-1.5 tabular-nums transition-colors hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] ${
                   userZoom === null ? '' : 'font-bold text-[var(--color-md-on-surface)]'
                 }`}
               >
@@ -1057,7 +1057,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
                 disabled={effectiveZoom >= ZOOM_STEPS[ZOOM_STEPS.length - 1] - 0.001}
                 aria-label="Acercar"
                 title="Acercar"
-                className="flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] disabled:opacity-40"
+                className="hit-44 flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] disabled:opacity-40"
               >
                 <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
               </button>

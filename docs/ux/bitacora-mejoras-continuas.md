@@ -29,3 +29,15 @@ Cada entrada dice **qué se encontró** (con la medida o el mensaje), **qué se 
 - **Resultado:** 4 de 4 toques en todas las subpantallas de Ajustes. El «Guardar» del perfil aparecía en la lista solo porque está desactivado mientras no hay cambios.
 - **Commit:** ver abajo (`fix(ui): zona táctil de 44 px…`).
 
+### 2 · Segunda pasada de zona táctil: 87 botones que la primera no vio
+
+- **Qué se encontró:** en la Agenda, «Volver a todos los pendientes» y el círculo para marcar una tarea como hecha medían 40 × 40. Al tocar a 21 px del centro, ningún toque de 4 acertaba. El script de la entrada 1 cortaba la etiqueta `<button` en el `>` de `onClick={() => …}`, así que se saltaba todos los botones que tienen la acción antes de la clase.
+- **Qué se hizo:**
+  - el script ahora lee la etiqueta respetando las llaves;
+  - hit-44 añadido a 87 botones de 39 archivos (editor de apuntes, bloqueo con PIN, formularios, selectores de fecha y hora, recortar foto, etc.);
+  - se excluyen los que ya se colocan por su cuenta (`absolute`, `relative`…) o que dibujan con `before:` / `after:`.
+- **Comprobado:**
+  - ninguna barra que se desplaza de lado ganó un desplazamiento vertical, en el teléfono ni en PC (5 apartados más el editor);
+  - en PC ninguna página se desborda a lo ancho.
+- **Commit:** `fix(ui): segunda pasada de zona táctil…`
+

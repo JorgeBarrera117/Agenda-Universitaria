@@ -47,7 +47,7 @@ export const SaveCompanionButton: React.FC<SaveCompanionButtonProps> = ({ member
       aria-pressed={saved}
       aria-label={saved ? `${member.name} está guardado como compañero (tocar para quitar)` : `Guardar a ${member.name} como compañero`}
       title={saved ? 'Guardado (tocar para quitar)' : 'Guardar compañero'}
-      className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full text-xs font-bold transition-all active:scale-95 disabled:opacity-60 [&>svg]:h-4 [&>svg]:w-4 ${
+      className={`hit-44 inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full text-xs font-bold transition-all active:scale-95 disabled:opacity-60 [&>svg]:h-4 [&>svg]:w-4 ${
         compact ? 'h-10 w-10' : 'min-h-9 px-3'
       } ${
         saved

@@ -379,7 +379,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
           <button
             type="button"
             onClick={() => setSearchQuery('')}
-            className="h-9 shrink-0 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/10 active:scale-95"
+            className="hit-44 h-9 shrink-0 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/10 active:scale-95"
           >
             Borrar búsqueda
           </button>
@@ -401,7 +401,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="inline-flex h-9 items-center rounded-full bg-[var(--color-md-secondary-container)] px-3.5 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-[0.97] active:scale-95"
+                className="hit-44 inline-flex h-9 items-center rounded-full bg-[var(--color-md-secondary-container)] px-3.5 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-[0.97] active:scale-95"
               >
                 Borrar filtro
               </button>

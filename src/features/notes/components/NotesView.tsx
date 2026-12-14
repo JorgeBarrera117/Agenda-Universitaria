@@ -683,7 +683,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                       disabled={isUploadingInReader}
                       onClick={() => readerCameraInputRef.current?.click()}
                       aria-label="Tomar otra foto"
-                      className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:opacity-50"
+                      className="hit-44 flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:opacity-50"
                     >
                       <Camera className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -692,7 +692,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                       disabled={isUploadingInReader}
                       onClick={() => readerGalleryInputRef.current?.click()}
                       aria-label="Añadir desde la galería"
-                      className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:opacity-50"
+                      className="hit-44 flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:opacity-50"
                     >
                       <ImageIcon className="h-4 w-4" aria-hidden="true" />
                     </button>

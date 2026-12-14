@@ -174,7 +174,7 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({ onUnlock }) => {
                 setMode('recovery');
                 setRecoveryError(null);
               }}
-              className="h-10 rounded-full px-4 text-sm font-medium text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/[0.08]"
+              className="hit-44 h-10 rounded-full px-4 text-sm font-medium text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/[0.08]"
             >
               ¿Olvidaste tu PIN?
             </button>
@@ -212,14 +212,14 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({ onUnlock }) => {
               <button
                 type="button"
                 onClick={() => setMode('pin')}
-                className="h-10 rounded-full px-4 text-sm font-medium text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/[0.08]"
+                className="hit-44 h-10 rounded-full px-4 text-sm font-medium text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/[0.08]"
               >
                 Volver
               </button>
               <button
                 type="submit"
                 disabled={isChecking || lockoutMs > 0 || recoveryCode.replace(/[^a-z0-9]/gi, '').length < 12}
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-medium text-[var(--color-md-on-primary)] disabled:opacity-40"
+                className="hit-44 inline-flex h-10 items-center gap-2 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-medium text-[var(--color-md-on-primary)] disabled:opacity-40"
               >
                 <KeyRound className="h-4 w-4" aria-hidden="true" />
                 Verificar

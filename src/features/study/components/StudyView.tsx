@@ -476,7 +476,7 @@ export const StudyView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setWeekOpen(true)}
-                  className={`inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-xs font-bold ${STUDY_SECONDARY}`}
+                  className={`hit-44 inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-xs font-bold ${STUDY_SECONDARY}`}
                 >
                   <BarChart3 className="h-4 w-4 shrink-0" aria-hidden="true" />
                   Día por día
@@ -486,7 +486,7 @@ export const StudyView: React.FC = () => {
                 type="button"
                 onClick={() => setLogOpen(true)}
                 aria-label="Registro de sesiones"
-                className={`inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-xs font-bold ${STUDY_SECONDARY}`}
+                className={`hit-44 inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-xs font-bold ${STUDY_SECONDARY}`}
               >
                 <History className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Registro

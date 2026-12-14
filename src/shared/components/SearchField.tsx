@@ -41,7 +41,7 @@ export const SearchField: React.FC<SearchFieldProps> = ({ value, onChange, place
         type="button"
         onClick={() => onChange('')}
         aria-label="Limpiar búsqueda"
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-on-surface)]/10 hover:text-[var(--color-md-on-surface)]"
+        className="hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-on-surface)]/10 hover:text-[var(--color-md-on-surface)]"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>

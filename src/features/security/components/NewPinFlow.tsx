@@ -74,7 +74,7 @@ export const NewPinFlow: React.FC<NewPinFlowProps> = ({ onDone, onCancel }) => {
               onCancel?.();
             }
           }}
-          className="h-10 rounded-full px-4 text-sm font-medium text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/[0.08]"
+          className="hit-44 h-10 rounded-full px-4 text-sm font-medium text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/[0.08]"
         >
           {step === 'confirm' ? 'Atrás' : 'Cancelar'}
         </button>
@@ -83,7 +83,7 @@ export const NewPinFlow: React.FC<NewPinFlowProps> = ({ onDone, onCancel }) => {
             type="button"
             disabled={first.length < MIN_LENGTH}
             onClick={() => setStep('confirm')}
-            className="h-10 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-medium text-[var(--color-md-on-primary)] disabled:opacity-40"
+            className="hit-44 h-10 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-medium text-[var(--color-md-on-primary)] disabled:opacity-40"
           >
             Continuar
           </button>

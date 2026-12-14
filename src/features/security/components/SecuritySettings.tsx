@@ -103,7 +103,7 @@ export const SecuritySettings: React.FC<SecuritySettingsProps> = ({ onShowToast 
               onClick={() => {
                 void navigator.clipboard?.writeText(recoveryCode).then(() => setCopied(true));
               }}
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-medium text-[var(--color-md-primary)]"
+              className="hit-44 inline-flex h-10 items-center gap-2 rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-medium text-[var(--color-md-primary)]"
             >
               {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
               {copied ? 'Copiado' : 'Copiar'}
@@ -116,7 +116,7 @@ export const SecuritySettings: React.FC<SecuritySettingsProps> = ({ onShowToast 
                 setView('main');
                 onShowToast('Bloqueo activado.');
               }}
-              className="h-10 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-medium text-[var(--color-md-on-primary)]"
+              className="hit-44 h-10 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-medium text-[var(--color-md-on-primary)]"
             >
               Ya lo anoté
             </button>
@@ -159,7 +159,7 @@ export const SecuritySettings: React.FC<SecuritySettingsProps> = ({ onShowToast 
               setVerifyValue('');
               setView('main');
             }}
-            className="h-10 rounded-full px-4 text-sm font-medium text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/[0.08]"
+            className="hit-44 h-10 rounded-full px-4 text-sm font-medium text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/[0.08]"
           >
             Cancelar
           </button>
@@ -187,7 +187,7 @@ export const SecuritySettings: React.FC<SecuritySettingsProps> = ({ onShowToast 
         <button
           type="button"
           onClick={() => setView('setup')}
-          className="inline-flex h-10 items-center gap-2 self-start rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-medium text-[var(--color-md-on-primary)]"
+          className="hit-44 inline-flex h-10 items-center gap-2 self-start rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-medium text-[var(--color-md-on-primary)]"
         >
           <LockKeyhole className="h-4 w-4" aria-hidden="true" />
           Activar bloqueo con PIN
@@ -232,7 +232,7 @@ export const SecuritySettings: React.FC<SecuritySettingsProps> = ({ onShowToast 
                       updateLockOptions({ lockAfterMinutes: minutes });
                       refresh();
                     }}
-                    className={`h-8 rounded-lg border px-3 text-sm font-medium transition-colors ${
+                    className={`hit-44 h-8 rounded-lg border px-3 text-sm font-medium transition-colors ${
                       selected
                         ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
                         : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-on-surface)]/[0.06]'
@@ -254,14 +254,14 @@ export const SecuritySettings: React.FC<SecuritySettingsProps> = ({ onShowToast 
             <button
               type="button"
               onClick={() => setView('verify-change')}
-              className="h-10 rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-medium text-[var(--color-md-primary)]"
+              className="hit-44 h-10 rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-medium text-[var(--color-md-primary)]"
             >
               Cambiar PIN
             </button>
             <button
               type="button"
               onClick={() => setView('verify-disable')}
-              className="h-10 rounded-full px-4 text-sm font-medium text-red-700 hover:bg-red-600/10 dark:text-red-300"
+              className="hit-44 h-10 rounded-full px-4 text-sm font-medium text-red-700 hover:bg-red-600/10 dark:text-red-300"
             >
               Desactivar bloqueo
             </button>

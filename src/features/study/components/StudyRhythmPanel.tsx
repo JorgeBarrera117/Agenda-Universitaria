@@ -211,7 +211,7 @@ export const StudyRhythmPanel: React.FC = () => {
             studyTimer.resetConfig();
             setShowCustom(false);
           }}
-          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-[var(--color-md-outline)] text-sm font-bold text-[var(--study-accent)] transition-[background-color,transform] duration-150 hover:bg-[var(--study-accent)]/[0.08] active:scale-[0.98] active:bg-[var(--study-accent)]/[0.14]"
+          className="hit-44 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-[var(--color-md-outline)] text-sm font-bold text-[var(--study-accent)] transition-[background-color,transform] duration-150 hover:bg-[var(--study-accent)]/[0.08] active:scale-[0.98] active:bg-[var(--study-accent)]/[0.14]"
         >
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
           Restaurar valores por defecto

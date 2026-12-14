@@ -119,7 +119,7 @@ export const WallpaperPicker: React.FC<WallpaperPickerProps> = ({
           }}
           aria-expanded={open}
           aria-controls="wallpaper-gallery"
-          className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-md-on-surface)]/[0.06] px-4 text-sm font-bold text-[var(--color-md-on-surface)] transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--color-md-on-surface)]/[0.1] active:scale-[0.98]"
+          className="hit-44 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-md-on-surface)]/[0.06] px-4 text-sm font-bold text-[var(--color-md-on-surface)] transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--color-md-on-surface)]/[0.1] active:scale-[0.98]"
         >
           {open ? 'Listo' : 'Cambiar'}
           <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -146,7 +146,7 @@ export const WallpaperPicker: React.FC<WallpaperPickerProps> = ({
                 aria-selected={selected}
                 onClick={() => setCategory(cat.id)}
                 // Con Suave (ADR 021): píldoras como el resto de Ajustes; la elegida en tinta, las demás sobre un velo
-                className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] soft:rounded-full soft:px-3.5 soft:font-bold ${
+                className={`hit-44 inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] soft:rounded-full soft:px-3.5 soft:font-bold ${
                   selected
                     ? 'border-transparent bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)]'
                     : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-on-surface)]/[0.06] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05] soft:hover:bg-[var(--color-md-on-surface)]/[0.09]'

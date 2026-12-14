@@ -53,7 +53,7 @@ export const AdvisingHoursHelper: React.FC<AdvisingHoursHelperProps> = ({ onAdd 
               aria-pressed={selected}
               aria-label={day.name}
               onClick={() => toggle(day.name)}
-              className={`h-10 w-10 rounded-full text-sm font-bold transition-colors ${
+              className={`hit-44 h-10 w-10 rounded-full text-sm font-bold transition-colors ${
                 selected
                   ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
                   : 'border border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)]'
@@ -75,7 +75,7 @@ export const AdvisingHoursHelper: React.FC<AdvisingHoursHelperProps> = ({ onAdd 
           onAdd(`${joinDays(days)} de ${formatClockTime(from, settings.timeFormat)} a ${formatClockTime(to, settings.timeFormat)}`);
           setDays([]);
         }}
-        className="flex h-10 items-center gap-2 rounded-full bg-[var(--color-md-secondary-container)] px-4 text-13px font-bold text-[var(--color-md-on-secondary-container)] transition-opacity disabled:opacity-45"
+        className="hit-44 flex h-10 items-center gap-2 rounded-full bg-[var(--color-md-secondary-container)] px-4 text-13px font-bold text-[var(--color-md-on-secondary-container)] transition-opacity disabled:opacity-45"
       >
         <CalendarPlus className="h-4 w-4" aria-hidden="true" />
         Agregar al texto

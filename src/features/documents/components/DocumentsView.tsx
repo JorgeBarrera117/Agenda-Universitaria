@@ -658,7 +658,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                       e.stopPropagation();
                       handleOpenDoc(doc);
                     }}
-                    className="inline-flex h-9 items-center gap-1.5 px-3.5 rounded-full text-xs font-bold bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] hover:brightness-[0.97] hover:shadow-xs active:scale-95 transition-[filter,transform,box-shadow] duration-150 shadow-2xs cursor-pointer disabled:opacity-50 shrink-0"
+                    className="hit-44 inline-flex h-9 items-center gap-1.5 px-3.5 rounded-full text-xs font-bold bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] hover:brightness-[0.97] hover:shadow-xs active:scale-95 transition-[filter,transform,box-shadow] duration-150 shadow-2xs cursor-pointer disabled:opacity-50 shrink-0"
                   >
                     <ArrowUpRight className={`h-4 w-4 ${isOpening ? 'animate-spin' : ''}`} />
                     <span>{isOpening ? 'Abriendo...' : 'Abrir'}</span>

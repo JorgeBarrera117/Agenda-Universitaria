@@ -713,7 +713,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         });
                         onShowToast('Papel tapiz restablecido a valores por defecto');
                       }}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/10"
+                      className="hit-44 inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/10"
                     >
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Restablecer</span>
