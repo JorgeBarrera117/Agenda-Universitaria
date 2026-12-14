@@ -148,3 +148,14 @@ Se paró al 83 % del límite de 5 horas, para dejar margen para cerrar y para el
 - **Visto de paso:** el perfil ya pregunta «Guardar y salir» si hay cambios, así que no necesitaba el arreglo de la entrada 8.
 - **Commit:** `fix(a11y): …`
 
+### 10 · Estudio: los controles del cronómetro vuelven a estar a la vista
+
+- **Qué pidió el dueño (14 de diciembre de 2026):** «Sonidos», «Terminar esta sesión» y «Reiniciar ciclo» estaban escondidos tras ⋮ (hallazgo 02 de la auditoría) y le pareció mala idea.
+- **Qué se hizo:**
+  - **Sonidos:** botón directo junto a «Materia», con el ícono de su estado.
+  - **Reiniciar ciclo** y **Terminar sesión** (o **Saltar descanso** durante una pausa): dos botones con texto bajo el botón principal, que solo aparecen cuando sirven.
+  - Las dos acciones guardan los minutos ya estudiados, así que no hace falta pedir confirmación.
+- **Comprobado:**
+  - en PC, a 800 px de ancho de vista;
+  - en el teléfono a 375 px: botones de 152 × 44 con el texto entero (13 px en el teléfono, 15 px desde `sm`).
+

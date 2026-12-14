@@ -13,7 +13,6 @@ import { NotchPiece } from '../../../shared/components/SectionTabPieces';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { getStudyTimerState, isPhaseUntouched, isStudyLongBreak, remainingNow, studyTimer, useStudyTimer } from '../state/studyTimerStore';
-import { M3KebabMenu, type KebabMenuItem } from '../../../shared/components/M3KebabMenu';
 import { StudyRhythmPanel } from './StudyRhythmPanel';
 import { StudyLogModal } from './StudyLogModal';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
@@ -158,20 +157,10 @@ export const StudyView: React.FC = () => {
         : waitingNext
           ? 'Iniciar siguiente sesión'
           : 'Iniciar concentración';
-  // ⋮ del temporizador: sonidos siempre; saltar o terminar con una fase en curso; reiniciar si hay ciclo
+  // Controles del temporizador, a la vista (antes en ⋮; el dueño los quería visibles): saltar o terminar
+  // con una fase en curso y reiniciar si hay ciclo. Sonidos queda como botón junto a «Materia»
   const cycleActive = isBreak || sessionStarted || timer.focusCount > 0;
-  const timerMenu: KebabMenuItem[] = [
-    {
-      id: 'sounds',
-      label: soundOn ? 'Sonidos: activados' : 'Sonidos: en silencio',
-      icon: soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />,
-      onClick: () => setSoundsOpen(true),
-    },
-    ...(isBreak || sessionStarted
-      ? [{ id: 'skip', label: isBreak ? 'Saltar el descanso' : 'Terminar esta sesión', icon: <SkipForward aria-hidden="true" />, onClick: skip }]
-      : []),
-    ...(cycleActive ? [{ id: 'reset', label: 'Reiniciar ciclo', icon: <RotateCcw aria-hidden="true" />, onClick: reset }] : []),
-  ];
+  const canSkip = isBreak || sessionStarted;
 
   return (
     // Dentro del Estudio, el «principal» del tema es su malva: así los controles compartidos (ritmo,
@@ -232,27 +221,16 @@ export const StudyView: React.FC = () => {
                 })),
               ]}
             />
-            {/* Lo que no es la acción principal va en ⋮ (como la nativa): sonidos, saltar y reiniciar. Sin
-                sesión en curso solo queda «Sonidos»: entonces es un botón directo, no un menú de una opción
-                (auditoría de diseño, hallazgo 02) */}
-            {timerMenu.length > 1 ? (
-              <M3KebabMenu
-                ariaLabel="Opciones del temporizador"
-                className="mb-0.5 shrink-0"
-                triggerClassName={`h-11 w-11 ${STUDY_SECONDARY}`}
-                items={timerMenu}
-              />
-            ) : (
-              <button
-                type="button"
-                onClick={() => setSoundsOpen(true)}
-                aria-label={soundOn ? 'Sonidos: activados' : 'Sonidos: en silencio'}
-                title="Sonidos"
-                className={`mb-0.5 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full ${STUDY_SECONDARY}`}
-              >
-                {soundOn ? <Volume2 className="h-[18px] w-[18px]" aria-hidden="true" /> : <VolumeX className="h-[18px] w-[18px]" aria-hidden="true" />}
-              </button>
-            )}
+            {/* Sonidos: botón directo con su estado en el ícono */}
+            <button
+              type="button"
+              onClick={() => setSoundsOpen(true)}
+              aria-label={soundOn ? 'Sonidos: activados' : 'Sonidos: en silencio'}
+              title="Sonidos"
+              className={`mb-0.5 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full ${STUDY_SECONDARY}`}
+            >
+              {soundOn ? <Volume2 className="h-[18px] w-[18px]" aria-hidden="true" /> : <VolumeX className="h-[18px] w-[18px]" aria-hidden="true" />}
+            </button>
           </div>
 
           <div className="flex flex-col items-center gap-3">
@@ -327,6 +305,31 @@ export const StudyView: React.FC = () => {
               {timer.running ? <Pause className="h-5 w-5 shrink-0" aria-hidden="true" /> : <Play className="h-5 w-5 shrink-0" aria-hidden="true" />}
               {primaryLabel}
             </button>
+            {/* Acciones secundarias con texto, bajo la principal: solo cuando sirven */}
+            {(canSkip || cycleActive) && (
+              <div className="flex w-full gap-2">
+                {cycleActive && (
+                  <button
+                    type="button"
+                    onClick={reset}
+                    className={`hit-44 flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2.5 text-13px font-bold sm:gap-2 sm:px-3 sm:text-sm ${STUDY_SECONDARY}`}
+                  >
+                    <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">Reiniciar ciclo</span>
+                  </button>
+                )}
+                {canSkip && (
+                  <button
+                    type="button"
+                    onClick={skip}
+                    className={`hit-44 flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2.5 text-13px font-bold sm:gap-2 sm:px-3 sm:text-sm ${STUDY_SECONDARY}`}
+                  >
+                    <SkipForward className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{isBreak ? 'Saltar descanso' : 'Terminar sesión'}</span>
+                  </button>
+                )}
+              </div>
+            )}
             {/* Pausa: mensaje grande con lo que queda para volver */}
             {isBreak && (
               <div className="flex w-full items-start gap-3 rounded-2xl soft:rounded-3xl bg-[var(--study-rest-container)] px-3.5 py-2.5 text-[var(--study-on-rest-container)]" role="status">
