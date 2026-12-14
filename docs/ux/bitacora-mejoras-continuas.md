@@ -118,3 +118,13 @@ Cada entrada dice **qué se encontró** (con la medida o el mensaje), **qué se 
 - **Detalle menor:** a 412 px, «Salir sin guardar» ocupa dos líneas en su botón. Se deja así porque se entiende.
 - **Commit:** `fix(formularios): …`
 
+### 9 · Los errores de los formularios se borraban solos a los 6 segundos
+
+- **Qué se encontró:** el aviso de error de un formulario (por ejemplo, «Esa dirección no es un enlace web. Cópiala desde el navegador…», de ~100 caracteres) desaparecía a los 6 s. Además se anunciaba como `status` cortés, igual que un «Guardado» (WCAG 2.2.1 y 4.1.3).
+- **Qué se hizo:**
+  - en `FormSheet`, el error se queda hasta que se toca o se vuelve a guardar (`durationMs={0}`);
+  - `ContextualToast` usa `role="alert"` y `aria-live="assertive"` en los errores; los demás avisos siguen como `status`.
+- **Comprobado** en «Vincular archivo» con los campos vacíos: «Completa el nombre y la dirección del enlace.» sigue visible a los 7,5 s, es `role="alert"` y se quita al tocarlo.
+- **Visto de paso:** el perfil ya pregunta «Guardar y salir» si hay cambios, así que no necesitaba el arreglo de la entrada 8.
+- **Commit:** `fix(a11y): …`
+

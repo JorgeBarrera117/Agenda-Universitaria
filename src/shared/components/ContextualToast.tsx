@@ -167,8 +167,9 @@ export const ContextualToast: React.FC<ContextualToastProps> = ({
 
   const toastNode = (
     <div
-      role="status"
-      aria-live="polite"
+      // Los errores se anuncian al momento (alert); lo demás, cuando el lector termina (status)
+      role={resolvedVariant === 'error' ? 'alert' : 'status'}
+      aria-live={resolvedVariant === 'error' ? 'assertive' : 'polite'}
       className={`fixed inset-x-0 z-[100] flex justify-center px-4 pointer-events-none ${
         bottomOffset === 'compact'
           ? 'bottom-[max(1.5rem,calc(env(safe-area-inset-bottom,0px)+1rem))]'

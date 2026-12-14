@@ -131,6 +131,8 @@ export const FormSheet: React.FC<FormSheetProps> = ({
         message={error ?? null}
         variant="error"
         bottomOffset="compact"
+        // El error dice qué corregir: se queda hasta tocarlo o volver a guardar (a los 6 s se perdía)
+        durationMs={0}
         onClose={() => onDismissError?.()}
       />
 
