@@ -53,3 +53,24 @@ Cada entrada dice **qué se encontró** (con la medida o el mensaje), **qué se 
 - **Queda (menor):** después de borrar, la ficha desaparece y el foco cae en la página. Lo correcto sería llevarlo a la lista.
 - **Commit:** `fix(a11y): el foco vuelve al ⋮…`
 
+### 4 · Archivos vacío: buscador y filtros que no sirven
+
+- **Qué se encontró:** con 0 archivos, «Archivos» mostraba igual el buscador, el botón de ordenar y 4 filtros («Todas (0)» y una pastilla por materia). Eran controles que no hacían nada, encima del mensaje vacío y su botón.
+- **Qué se hizo:** con 0 archivos se esconden búsqueda, orden y filtros. Solo queda «Aún no has vinculado ningún archivo» con «Vincular mi primer archivo». Al vincular el primero, vuelven a aparecer.
+- **Nombre:** la sección se llama «Archivos», pero el formulario decía «Vincular documento», «Volver al catálogo de documentos» y «Origen del documento». Ahora dice «archivo» en todo el formulario (un mismo nombre para una misma cosa).
+
+### 5 · Los enlaces aceptaban cualquier texto
+
+- **Qué se encontró:** «Vincular archivo → Enlace web» guardó «ejemplo sin protocolo» como dirección. Al tocar «Abrir», el navegador buscaba esa ruta dentro de la propia app. Además, la cabecera decía «1 archivo · 0 B»: los enlaces no ocupan espacio y «0 B» no informa nada.
+- **Qué se hizo:**
+  - `normalizeWebUrl`, en el hook `useSubjectDocuments`:
+    - acepta «drive.google.com/…» sin `https://` y lo completa;
+    - rechaza espacios, direcciones sin dominio y otros protocolos, con el mensaje «Esa dirección no es un enlace web. Cópiala desde el navegador…».
+  - «Abrir» valida también los enlaces guardados antes; si uno no sirve, lo dice y no abre nada.
+  - El tamaño solo se muestra si es mayor que 0.
+- **Comprobado** con dos enlaces «(prueba)», que después se borraron:
+  - el malo se rechaza;
+  - `drive.google.com/prueba` se guarda como `https://drive.google.com/prueba`;
+  - el malo antiguo muestra el aviso al abrirlo, sin abrir ninguna ventana.
+- **Commit:** `fix(archivos): …`
+

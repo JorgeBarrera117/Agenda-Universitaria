@@ -71,6 +71,24 @@ export function readStoredDocumentsCount(): number {
   }
 }
 
+/**
+ * Deja una dirección web lista para abrir: acepta «drive.google.com/…» sin «https://» y rechaza lo que
+ * no es un enlace (espacios, sin dominio, otros protocolos). Antes se guardaba cualquier texto y al
+ * tocar «Abrir» no pasaba nada (bitácora de mejoras continuas, entrada 5).
+ */
+export function normalizeWebUrl(input: string): string | null {
+  const raw = input.trim();
+  if (!raw || /\s/.test(raw)) return null;
+  const withScheme = /^https?:\/\//i.test(raw) ? raw : `https://${raw.replace(/^\/+/, '')}`;
+  try {
+    const parsed = new URL(withScheme);
+    if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || !parsed.hostname.includes('.')) return null;
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
 export function useSubjectDocuments(subjectId?: string) {
   const [documents, setDocuments] = useState<SubjectDocumentItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -138,6 +156,10 @@ export function useSubjectDocuments(subjectId?: string) {
     name: string,
     url: string
   ): Promise<SubjectDocumentItem> => {
+    const webUrl = normalizeWebUrl(url);
+    if (!webUrl) {
+      throw new Error('Esa dirección no es un enlace web. Cópiala desde el navegador, por ejemplo: https://drive.google.com/…');
+    }
     const ext = 'url';
     const newDoc: SubjectDocumentItem = {
       id: `doc-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
@@ -147,7 +169,7 @@ export function useSubjectDocuments(subjectId?: string) {
       mimeType: 'text/uri-list',
       createdAt: new Date().toISOString(),
       isExternalLink: true,
-      externalUrl: url.trim(),
+      externalUrl: webUrl,
     };
 
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -162,7 +184,10 @@ export function useSubjectDocuments(subjectId?: string) {
   // Abrir documento (puente hacia la app correspondiente del SO)
   const openDocument = async (doc: SubjectDocumentItem) => {
     if (doc.isExternalLink && doc.externalUrl) {
-      window.open(doc.externalUrl, '_blank', 'noopener,noreferrer');
+      // Los enlaces guardados antes de validar pueden no ser web: abrirlos llevaba a una página de la app
+      const webUrl = normalizeWebUrl(doc.externalUrl);
+      if (!webUrl) throw new Error('Este enlace no tiene una dirección web válida. Bórralo y vuélvelo a vincular.');
+      window.open(webUrl, '_blank', 'noopener,noreferrer');
       return;
     }
 

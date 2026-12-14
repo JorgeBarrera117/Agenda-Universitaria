@@ -172,7 +172,7 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
         await onSubmitExternalLink(selectedSubjectId, linkName.trim(), linkUrl.trim());
       }
     } catch (err: unknown) {
-      setErrorMessage(err instanceof Error ? err.message : 'No se pudo vincular el documento.');
+      setErrorMessage(err instanceof Error ? err.message : 'No se pudo vincular el archivo.');
       setIsSubmitting(false);
     }
   };
@@ -220,12 +220,12 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
     <>
       <FormSheet
         preview={preview}
-        title="Vincular documento"
+        title="Vincular archivo"
         subtitle={currentSubject ? `Para ${currentSubject.name}` : 'Guías, diapositivas y enlaces por materia'}
         onBack={onCancel}
         onRequestBack={handleRequestBack}
         sheetRef={sheetRef}
-        backLabel="Volver al catálogo de documentos"
+        backLabel="Volver a los archivos"
         backPriority={BACK_PRIORITY.SUBVIEW}
         onSubmit={handleSubmit}
         submitLabel={addMode === 'file' ? 'Vincular' : 'Guardar enlace'}
@@ -247,7 +247,7 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
           />
         </FormSection>
 
-        <FormSection title="Origen del documento">
+        <FormSection title="Origen del archivo">
           <SegmentedControl
             value={addMode}
             onChange={(mode) => {
@@ -255,7 +255,7 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
               setErrorMessage(null);
             }}
             options={MODE_OPTIONS}
-            ariaLabel="Origen del documento"
+            ariaLabel="Origen del archivo"
           />
 
           <input

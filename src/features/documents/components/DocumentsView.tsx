@@ -383,11 +383,16 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
         subtitle={
           stats.totalCount === 0
             ? 'Presentaciones, guías PDF, archivos Word y enlaces por materia.'
-            : `${stats.totalCount} ${stats.totalCount === 1 ? 'archivo' : 'archivos'} · ${stats.totalBytesFormatted} · PDF, presentaciones, Word y enlaces`
+            : // Si solo hay enlaces no ocupan espacio: «0 B» no le dice nada a nadie
+              `${stats.totalCount} ${stats.totalCount === 1 ? 'archivo' : 'archivos'}${stats.totalBytesRaw > 0 ? ` · ${stats.totalBytesFormatted}` : ''} · PDF, presentaciones, Word y enlaces`
         }
         primary={{ label: 'Agregar archivo', icon: <FolderPlus aria-hidden="true" />, onClick: handleOpenAdd, color: AREA_COLOR.documents }}
       />
 
+      {/* Sin ningún archivo, buscar, ordenar y filtrar no sirven: solo queda el estado vacío con su
+          botón (bitácora de mejoras continuas, entrada 4) */}
+      {documents.length > 0 && (
+      <>
       {/* 2. Búsqueda y orden: fijos bajo el Navbar al hacer scroll. Van fuera del bloque de
           filtros porque un elemento sticky solo se queda pegado mientras su contenedor esté visible */}
       <StickyToolbar className="lg:max-w-3xl">
@@ -478,6 +483,8 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
           </div>
         )}
       </div>
+      </>
+      )}
 
       {/* 3. Listado de Archivos en Rejilla M3 */}
       {filteredAndSortedDocs.length === 0 ? (
