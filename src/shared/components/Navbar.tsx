@@ -17,6 +17,7 @@ import { HollyBadge } from '../seasons/HollyBadge';
 import { PartyHat } from '../seasons/PartyHat';
 import { NAV_TAB_OF, navTabAccessibleName, type NavTabId, type SectionId } from '../navigation/sections';
 import { LocalRoomButton } from '../../features/localRoom/components/LocalRoomButton';
+import { NAVBAR_CONTENT_MAX_WIDTH_CLASS } from '../styles/surfaces';
 
 /** Sección visible (ver navigation/sections.ts). Se conserva el nombre para no tocar todo el código. */
 export type TabType = SectionId;
@@ -129,7 +130,8 @@ const NavbarBase: React.FC<NavbarProps> = ({
     // (antes, en PC con Suave, flotaba como cápsula y el contenido se asomaba alrededor al desplazarse)
     <header className="app-top-bar sticky top-0 z-40 rounded-b-[24px] bg-[var(--color-md-surface-container)]/95 backdrop-blur-md border-b border-[var(--color-md-outline-variant)]/35 text-[var(--color-md-on-surface)] shadow-[0_1px_2px_rgb(0_0_0/0.05),0_6px_16px_-6px_rgb(0_0_0/0.18)] transition-colors duration-200 md:soft:border-b-0 md:soft:bg-[var(--color-md-card-bg)]/95 md:soft:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_10px_30px_-8px_rgb(0_0_0/0.25)]">
       <div
-        className="w-full mx-auto px-3 sm:px-6 lg:px-8 2xl:px-10"
+        // Su contenido se alinea con el de los apartados: el mismo ancho máximo centrado
+        className={`w-full mx-auto px-3 sm:px-6 lg:px-8 2xl:px-10 ${NAVBAR_CONTENT_MAX_WIDTH_CLASS}`}
         style={{
           paddingLeft: 'max(1rem, env(safe-area-inset-left, 0px))',
           paddingRight: 'max(1rem, env(safe-area-inset-right, 0px))',
@@ -175,9 +177,8 @@ const NavbarBase: React.FC<NavbarProps> = ({
                 <h1 className="text-sm sm:text-15px lg:text-lg xl:text-xl font-extrabold tracking-tight text-[var(--color-md-on-surface)] leading-tight whitespace-nowrap truncate max-w-[200px] sm:max-w-none">
                   {firstName ? `Hola, ${firstName}` : 'Agenda Universitaria'}
                 </h1>
-                <span className="hidden 2xl:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] shrink-0">
-                  Campus Digital
-                </span>
+                {/* Sin la etiqueta «Campus Digital» de los monitores grandes: con la barra alineada al ancho
+                    del contenido, recortaba el título */}
               </div>
               <div className="flex landscape:max-lg:hidden items-center gap-1.5 sm:gap-2 mt-0.5 text-11px sm:text-xs lg:text-13px text-[var(--color-md-on-surface-variant)] font-medium whitespace-nowrap">
                 <span className="capitalize">{capitalizedDate}</span>

@@ -15,6 +15,7 @@ import { BottomNav } from './shared/components/BottomNav';
 import { ContextualToast } from './shared/components/ContextualToast';
 import { AppWallpaper } from './shared/components/AppWallpaper';
 import { TopScrollShield } from './shared/components/TopScrollShield';
+import { CONTENT_MAX_WIDTH_CLASS } from './shared/styles/surfaces';
 import { SeasonalEffects } from './shared/seasons/SeasonalEffects';
 import { BackgroundSyncManager } from './shared/components/BackgroundSyncManager';
 import { ViewSkeleton } from './shared/components/ViewSkeleton';
@@ -927,9 +928,9 @@ export function App() {
             </Suspense>
           </div>
         ) : (
-          // En monitores muy anchos el contenido no pasa de 1600 px: sin estirarse de lado a lado
-          // El editor de apuntes (PC, como Word) sí ocupa todo el ancho de la ventana
-          <div className={`mx-auto w-full min-w-0 flex-1 ${isAnyEditorActive && activeTab === 'notes' ? 'wide:max-w-none' : 'max-w-[1600px]'}`}>
+          // En monitores anchos el contenido se detiene en un ancho centrado (CONTENT_MAX_WIDTH_CLASS),
+          // con el mismo margen a cada lado. El editor de apuntes (PC, como Word) sí ocupa toda la ventana
+          <div className={`mx-auto w-full min-w-0 flex-1 ${isAnyEditorActive && activeTab === 'notes' ? 'wide:max-w-none' : CONTENT_MAX_WIDTH_CLASS}`}>
             {/* Materias | Profesores y Apuntes | Archivos: se oculta en fichas, formularios y editores */}
             {!isAnyEditorActive && (
               <SectionSwitcher

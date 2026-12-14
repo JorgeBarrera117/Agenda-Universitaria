@@ -71,6 +71,17 @@ export const CARD_SURFACE_CLASS =
   'md-card relative rounded-[24px] sm:rounded-[28px] border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)] shadow-[0_1px_3px_1px_rgba(0,0,0,0.05),0_1px_2px_0_rgba(0,0,0,0.08)] transition-[transform,box-shadow,border-color] duration-150 ease-out';
 
 /**
+ * Ancho máximo del contenido de los apartados y de Ajustes, centrado: hasta la tableta y el portátil
+ * pequeño ocupa todo el ancho; desde 1280 px se detiene en 1200 px y desde 1536 px en 1400 px, con el
+ * mismo margen a cada lado. Así nada se estira de borde a borde en monitores anchos.
+ * La barra de arriba alinea su contenido con este mismo ancho (NAVBAR_CONTENT_MAX_WIDTH_CLASS).
+ */
+export const CONTENT_MAX_WIDTH_CLASS = 'xl:max-w-[1200px] 2xl:max-w-[1400px]';
+
+/** El mismo ancho para la barra de arriba, cuyo contenedor incluye su margen de 1 rem a cada lado. */
+export const NAVBAR_CONTENT_MAX_WIDTH_CLASS = 'xl:max-w-[1232px] 2xl:max-w-[1432px]';
+
+/**
  * Reparto de los apartados con columna lateral (Horario, Agenda, Estudio): en PC el contenido principal
  * a la izquierda y la columna lateral, del mismo ancho en todos, a la derecha. Cada uno añade cómo
  * alinea sus filas (lg:items-start o lg:items-stretch).
