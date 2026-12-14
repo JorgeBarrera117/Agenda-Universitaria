@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useImperativeHandle } from 'react';
 import { Check, Loader2 } from 'lucide-react';
 import { ContextualToast } from '../ContextualToast';
 import { PAGE_HEADER_PRIMARY_BUTTON, PageHeader } from '../PageHeader';
+import { DETAIL_ASIDE_CLASS, DETAIL_COLUMNS_CLASS, DETAIL_PC_WIDTH_CLASS } from '../detail/DetailKit';
 import { useBackButton, BACK_PRIORITY } from '../../hooks/useBackButton';
 import { useExitTransition, MOTION_EXIT_MS } from '../../hooks/useExitTransition';
 import { useAppSettings } from '../../../features/settings/hooks/useAppSettings';
@@ -85,7 +86,11 @@ export const FormSheet: React.FC<FormSheetProps> = ({
   }, [requestBack]);
 
   return (
-    <form onSubmit={onSubmit} noValidate className={`mx-auto w-full max-w-3xl pb-10 ${isClosing ? 'm3-sheet-exit' : 'm3-sheet-enter'}`}>
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      className={`mx-auto w-full max-w-3xl pb-10 ${preview ? DETAIL_PC_WIDTH_CLASS : ''} ${isClosing ? 'm3-sheet-exit' : 'm3-sheet-enter'}`}
+    >
       {/* Encabezado fijo con el estilo de Ajustes: volver · título · Guardar (envía el formulario) */}
       <PageHeader
         title={title}
@@ -112,20 +117,23 @@ export const FormSheet: React.FC<FormSheetProps> = ({
         onClose={() => onDismissError?.()}
       />
 
-      {preview && (
-        <div className="mb-3" aria-label="Vista previa">
-          {preview}
-        </div>
-      )}
+      {/* En PC, como las fichas: la vista previa a la izquierda (fija) y las secciones a la derecha */}
+      <div className={preview ? DETAIL_COLUMNS_CLASS : ''}>
+        {preview && (
+          <div className={`mb-3 lg:mb-0 ${DETAIL_ASIDE_CLASS}`} aria-label="Vista previa">
+            {preview}
+          </div>
+        )}
 
-      <div
-        className={
-          isSoft
-            ? 'space-y-3 text-[var(--color-md-on-surface)]'
-            : 'md-card divide-y divide-[var(--color-md-outline-variant)] overflow-hidden rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)] shadow-xs'
-        }
-      >
-        {children}
+        <div
+          className={
+            isSoft
+              ? 'min-w-0 space-y-3 text-[var(--color-md-on-surface)]'
+              : 'md-card min-w-0 divide-y divide-[var(--color-md-outline-variant)] overflow-hidden rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)] shadow-xs'
+          }
+        >
+          {children}
+        </div>
       </div>
     </form>
   );

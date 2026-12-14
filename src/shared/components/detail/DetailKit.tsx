@@ -15,6 +15,14 @@ import { MOTION_EXIT_MS, useExitTransition } from '../../hooks/useExitTransition
 
 /* -------------------------------------------------------------------------------------------- */
 
+/** PC: la ficha o el formulario usan el ancho de los apartados (el mismo tope que el contenido). */
+export const DETAIL_PC_WIDTH_CLASS = 'lg:max-w-[1760px]';
+/** PC: columna de identidad (2/5) y columna de secciones (3/5). */
+export const DETAIL_COLUMNS_CLASS =
+  'space-y-3 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start lg:gap-4 lg:space-y-0';
+/** PC: la columna de identidad queda fija bajo la barra al desplazarse. */
+export const DETAIL_ASIDE_CLASS = 'min-w-0 lg:sticky lg:top-[96px]';
+
 interface DetailScreenProps {
   title: string;
   subtitle?: React.ReactNode;
@@ -33,10 +41,17 @@ export const DetailScreen: React.FC<DetailScreenProps> = ({ title, subtitle, bac
     return true;
   }, BACK_PRIORITY.SUBVIEW);
 
+  // En PC, dos columnas (auditoría de diseño, hallazgo 09): a la izquierda la tarjeta de identidad con
+  // sus acciones, fija al desplazarse; a la derecha las secciones. Así la ficha usa el mismo ancho que los
+  // apartados y su contenido queda alineado con la barra. En el teléfono y la tableta, una columna.
+  const [hero, ...sections] = React.Children.toArray(children);
   return (
-    <div className={`${isClosing ? 'm3-sheet-exit' : 'm3-sheet-enter'} mx-auto w-full max-w-3xl space-y-3 pb-10`}>
+    <div className={`${isClosing ? 'm3-sheet-exit' : 'm3-sheet-enter'} mx-auto w-full max-w-3xl space-y-3 pb-10 ${DETAIL_PC_WIDTH_CLASS}`}>
       <PageHeader title={title} subtitle={subtitle} onBack={exit} backLabel={backLabel} actions={actions} />
-      {children}
+      <div className={DETAIL_COLUMNS_CLASS}>
+        <div className={DETAIL_ASIDE_CLASS}>{hero}</div>
+        <div className="min-w-0 space-y-3">{sections}</div>
+      </div>
     </div>
   );
 };
