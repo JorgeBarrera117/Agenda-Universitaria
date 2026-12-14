@@ -32,6 +32,16 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.26',
+    date: '2026-12-13',
+    title: 'Arreglos de Android y formato de imagen',
+    changes: [
+      { kind: 'mejora', text: 'En el editor de apuntes, al tocar una imagen o una nota de voz aparece resaltado el apartado «Formato de imagen» en la barra de herramientas; la barra ya no cambia sola.' },
+      { kind: 'correccion', text: 'En Android, la franja de la hora y la de abajo toman el color de la app en lugar de verse grises.' },
+      { kind: 'correccion', text: 'En Android, al abrir la app se ve su logo y no una imagen de ejemplo.' },
+    ],
+  },
+  {
     version: '1.7.11.25',
     date: '2026-12-13',
     title: 'Nuevo diseño, igual al de la nueva app',

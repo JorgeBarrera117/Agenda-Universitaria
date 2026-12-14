@@ -10,6 +10,16 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [1.7.11.26] - 2026-12-13
+
+**Arreglos de Android y formato de imagen**
+
+- **Mejora:** En el editor de apuntes, al tocar una imagen o una nota de voz aparece resaltado el apartado «Formato de imagen» en la barra de herramientas; la barra ya no cambia sola.
+- **Corrección:** En Android, la franja de la hora y la de abajo toman el color de la app en lugar de verse grises.
+- **Corrección:** En Android, al abrir la app se ve su logo y no una imagen de ejemplo.
+
+---
+
 ## [1.7.11.25] - 2026-12-13
 
 **Nuevo diseño, igual al de la nueva app**
