@@ -240,7 +240,7 @@ En Estudio, el cuadro oscuro del cronómetro muestra los dibujos de temporada (�
 | 10 Campos de 14 px | Corregido: 16 px en el teléfono | `0de3f69` |
 | 11 Nombre repetido en el formulario | Corregido (materia y docente) | `0de3f69` |
 | 12 Saludo en los 5 apartados | Corregido: solo en Horario | `0de3f69` |
-| 13 Dibujos dentro del cronómetro | Pendiente: los dibujos del papel tapiz son el sello de la app; se decide con el dueño | — |
+| 13 Dibujos dentro del cronómetro | Se quedan: el dueño lo decidió el 14 de diciembre de 2026 (el papel tapiz es el sello de la app) | — |
 
 ### Medidas que corregí al volver a revisar
 
