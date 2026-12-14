@@ -158,7 +158,7 @@ const StudyLogContent: React.FC<{
     },
   ];
   const pillClass = (selected: boolean) =>
-    `inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-13px font-bold transition-[background-color,transform] duration-150 active:scale-95 ${
+    `hit-44 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-13px font-bold transition-[background-color,transform] duration-150 active:scale-95 ${
       selected ? 'text-white' : 'bg-[var(--color-md-surface-container-high)] text-[var(--color-md-on-surface)]'
     }`;
 

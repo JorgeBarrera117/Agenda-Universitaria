@@ -102,7 +102,7 @@ const SectionActions: React.FC<
           onClick={primary.onClick}
           aria-label={primary.ariaLabel}
           style={ink ? undefined : { backgroundColor: primary.color }}
-          className={`hidden h-10 items-center gap-2 whitespace-nowrap rounded-full text-sm font-bold transition-[filter,transform,opacity] duration-200 ease-out hover:brightness-110 active:scale-[0.98] sm:inline-flex scrolled:sm:pointer-events-none scrolled:sm:scale-90 scrolled:sm:opacity-0 [&_svg]:h-4 [&_svg]:w-4 ${
+          className={`hit-44 hidden h-10 items-center gap-2 whitespace-nowrap rounded-full text-sm font-bold transition-[filter,transform,opacity] duration-200 ease-out hover:brightness-110 active:scale-[0.98] sm:inline-flex scrolled:sm:pointer-events-none scrolled:sm:scale-90 scrolled:sm:opacity-0 [&_svg]:h-4 [&_svg]:w-4 ${
             ink
               ? 'bg-[var(--color-md-primary)] pl-1.5 pr-5 text-[var(--color-md-on-primary)] shadow-[var(--md-elevation-soft)] hover:brightness-125'
               : 'px-5 text-white shadow-xs'

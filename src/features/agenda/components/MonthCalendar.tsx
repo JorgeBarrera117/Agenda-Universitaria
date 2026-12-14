@@ -204,7 +204,7 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
             <button
               type="button"
               onClick={onGoToday}
-              className="h-9 shrink-0 rounded-full bg-[var(--color-md-secondary-container)] px-3.5 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-[0.97] active:scale-95"
+              className="hit-44 h-9 shrink-0 rounded-full bg-[var(--color-md-secondary-container)] px-3.5 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-[0.97] active:scale-95"
             >
               Hoy
             </button>

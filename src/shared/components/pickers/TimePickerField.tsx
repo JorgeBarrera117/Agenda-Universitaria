@@ -323,7 +323,7 @@ const TimePickerDialog: React.FC<TimePickerDialogProps> = ({ initial, use12h, al
           <button
             type="button"
             onClick={onCancel}
-            className="h-10 rounded-full px-4 text-sm font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/10"
+            className="hit-44 h-10 rounded-full px-4 text-sm font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/10"
           >
             Cancelar
           </button>

@@ -189,7 +189,7 @@ export const M3Switch: React.FC<M3SwitchProps> = ({ checked, onChange, label, di
     aria-label={label}
     disabled={disabled}
     onClick={() => onChange(!checked)}
-    className={`relative inline-flex h-8 w-[52px] shrink-0 items-center rounded-full border-2 transition-colors duration-150 ease-out disabled:opacity-40 ${
+    className={`hit-44 inline-flex h-8 w-[52px] shrink-0 items-center rounded-full border-2 transition-colors duration-150 ease-out disabled:opacity-40 ${
       checked
         ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary)]'
         : 'border-[var(--color-md-outline)] bg-[var(--color-md-surface-container-high)]'

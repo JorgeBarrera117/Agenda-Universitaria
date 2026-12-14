@@ -291,7 +291,7 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
               type="button"
               disabled={!newProfName.trim() || isSavingProf}
               onClick={handleQuickCreateProfessor}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-4 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:pointer-events-none disabled:opacity-50"
+              className="hit-44 inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-4 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:pointer-events-none disabled:opacity-50"
             >
               {isSavingProf ? 'Guardando…' : 'Crear y asignar'}
             </button>

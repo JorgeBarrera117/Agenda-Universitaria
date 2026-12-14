@@ -53,7 +53,7 @@ const BlockTitle: React.FC<{ id: string; icon: React.ReactNode; title: string; s
 );
 
 const secondaryButtonClass =
-  'inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--color-md-outline)] px-3.5 text-xs font-bold text-[var(--color-md-primary)] transition-[transform,background-color] duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-[0.98] disabled:opacity-50';
+  'hit-44 inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--color-md-outline)] px-3.5 text-xs font-bold text-[var(--color-md-primary)] transition-[transform,background-color] duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-[0.98] disabled:opacity-50';
 
 /**
  * Formulario del perfil estudiantil en tres bloques: foto con la vista previa del saludo de la barra
@@ -182,7 +182,7 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
                 <button
                   type="button"
                   onClick={() => setAvatarUrl(undefined)}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[var(--color-md-on-surface-variant)] transition-[transform,background-color] duration-150 ease-out hover:bg-[var(--color-md-surface-container-high)] active:scale-[0.98]"
+                  className="hit-44 inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[var(--color-md-on-surface-variant)] transition-[transform,background-color] duration-150 ease-out hover:bg-[var(--color-md-surface-container-high)] active:scale-[0.98]"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   Quitar foto

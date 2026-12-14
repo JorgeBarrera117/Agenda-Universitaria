@@ -70,7 +70,7 @@ export const SegmentedControl = <T extends string | number>({
             onClick={() => onChange(option.value)}
             onKeyDown={(e) => handleKeyDown(e, index)}
             style={isSelected && option.color ? { backgroundColor: option.color } : undefined}
-            className={`flex min-h-[40px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 soft:rounded-full text-xs font-bold transition-all duration-150 ease-out active:scale-[0.98] ${
+            className={`hit-44 flex min-h-[40px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 soft:rounded-full text-xs font-bold transition-all duration-150 ease-out active:scale-[0.98] ${
               isSelected
                 ? option.color
                   ? 'text-white shadow-xs'

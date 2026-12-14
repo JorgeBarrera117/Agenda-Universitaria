@@ -222,7 +222,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                 onClick={onAddSlot}
                 aria-label="Agregar clases de esta materia"
                 title="Agregar clases de esta materia"
-                className="-my-2 -mr-2 flex h-10 w-10 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/10"
+                className="hit-44 -my-2 -mr-2 flex h-10 w-10 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/10"
               >
                 <Plus className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -239,7 +239,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
               <button
                 type="button"
                 onClick={onAddSlot}
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--color-md-secondary-container)] px-4 text-sm font-medium text-[var(--color-md-on-secondary-container)] transition-colors hover:brightness-95"
+                className="hit-44 inline-flex h-10 items-center gap-2 rounded-full bg-[var(--color-md-secondary-container)] px-4 text-sm font-medium text-[var(--color-md-on-secondary-container)] transition-colors hover:brightness-95"
               >
                 <Plus className="h-[18px] w-[18px]" aria-hidden="true" />
                 Programar clases
@@ -356,7 +356,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
             <button
               type="button"
               onClick={onEdit}
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-medium text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/[0.08]"
+              className="hit-44 inline-flex h-10 items-center gap-2 rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-medium text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/[0.08]"
             >
               <UserPlus className="h-[18px] w-[18px]" aria-hidden="true" />
               Asignar docente

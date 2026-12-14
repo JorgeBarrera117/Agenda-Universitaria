@@ -153,7 +153,7 @@ export const RoomSidebar: React.FC<RoomSidebarProps> = ({ snapshot, invite, onLe
                 </button>
                 <button
                   type="button"
-                  className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--color-md-primary)] px-3 text-sm font-bold text-[var(--color-md-on-primary)] active:scale-95 [&>svg]:h-4 [&>svg]:w-4"
+                  className="hit-44 inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--color-md-primary)] px-3 text-sm font-bold text-[var(--color-md-on-primary)] active:scale-95 [&>svg]:h-4 [&>svg]:w-4"
                   onClick={() => roomModeration.approve(member.id)}
                   aria-label={`Aceptar a ${member.name}`}
                 >

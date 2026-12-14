@@ -56,7 +56,7 @@ const WIDE_QUERY = '(min-width: 768px)';
 
 /** Teléfono: botones de la fila del documento en la barra de abajo (40 px, para el pulgar). */
 const PHONE_BAR_BUTTON =
-  'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-surface-container-high)] active:scale-95 disabled:opacity-40';
+  'hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-surface-container-high)] active:scale-95 disabled:opacity-40';
 
 const isWideScreen = (): boolean => typeof window !== 'undefined' && window.matchMedia(WIDE_QUERY).matches;
 
@@ -844,7 +844,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
                 onClick={handleBack}
                 title="Volver"
                 aria-label="Volver"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-surface-container-high)] active:scale-95"
+                className="hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-surface-container-high)] active:scale-95"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               </button>

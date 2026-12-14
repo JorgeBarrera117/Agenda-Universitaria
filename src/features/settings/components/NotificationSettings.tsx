@@ -121,7 +121,7 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({
               <button
                 type="button"
                 onClick={onRequestPermission}
-                className="inline-flex h-10 items-center rounded-full bg-[var(--color-md-primary)] px-4 text-xs font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-hover)] active:scale-95"
+                className="hit-44 inline-flex h-10 items-center rounded-full bg-[var(--color-md-primary)] px-4 text-xs font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-hover)] active:scale-95"
               >
                 Conceder
               </button>
@@ -130,7 +130,7 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({
               type="button"
               onClick={onTestNotification}
               disabled={isTesting}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--color-md-outline)] bg-[var(--md-card-surface)] px-4 text-xs font-bold text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:opacity-50"
+              className="hit-44 inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--color-md-outline)] bg-[var(--md-card-surface)] px-4 text-xs font-bold text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:opacity-50"
             >
               {isTesting ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

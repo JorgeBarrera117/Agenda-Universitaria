@@ -196,7 +196,7 @@ export const SoundsSheet: React.FC<SoundsSheetProps> = ({ isOpen, onClose, setti
         <button
           type="button"
           onClick={close}
-          className="h-10 rounded-full bg-[var(--color-md-primary)] px-6 text-sm font-bold text-[var(--color-md-on-primary)] hover:bg-[var(--color-md-primary-hover)]"
+          className="hit-44 h-10 rounded-full bg-[var(--color-md-primary)] px-6 text-sm font-bold text-[var(--color-md-on-primary)] hover:bg-[var(--color-md-primary-hover)]"
         >
           Listo
         </button>

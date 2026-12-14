@@ -522,7 +522,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                 type="button"
                 onClick={handleOpenAdd}
                 style={{ backgroundColor: AREA_COLOR.documents }}
-                className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold text-white shadow-2xs transition-[filter,transform] duration-150 hover:brightness-110 active:scale-95"
+                className="hit-44 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold text-white shadow-2xs transition-[filter,transform] duration-150 hover:brightness-110 active:scale-95"
               >
                 <Plus className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
                 <span>Vincular mi primer archivo</span>

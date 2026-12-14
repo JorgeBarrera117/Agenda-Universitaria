@@ -285,7 +285,7 @@ const MessageRow: React.FC<MessageRowProps> = ({ message, mine, saved, transfer,
                   type="button"
                   onClick={onSave}
                   disabled={saved}
-                  className={`mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full text-sm font-bold transition-all active:scale-[0.98] [&>svg]:h-4 [&>svg]:w-4 ${
+                  className={`hit-44 mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full text-sm font-bold transition-all active:scale-[0.98] [&>svg]:h-4 [&>svg]:w-4 ${
                     saved
                       ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
                       : 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] hover:brightness-95'

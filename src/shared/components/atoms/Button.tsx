@@ -39,7 +39,10 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     // 1. Estilos base comunes a todos los botones
     const isHidden = className.includes('hidden');
-    const baseStyles = `${
+    // Zona táctil mínima de 44 px en todos los botones (los xs y sm miden 28–40 px), salvo los que se
+    // posicionan por su cuenta: hit-44 los volvería «relative» (bitácora de mejoras continuas)
+    const positioned = /(^|\s)(absolute|fixed|sticky)(\s|$)/.test(className);
+    const baseStyles = `${positioned ? '' : 'hit-44'} ${
       isHidden ? '' : 'inline-flex'
     } items-center justify-center font-bold transition-all duration-150 ease-out active:scale-[0.98] select-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-cove-sky/50 disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed`;
 

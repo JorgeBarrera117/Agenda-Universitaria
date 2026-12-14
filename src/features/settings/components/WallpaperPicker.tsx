@@ -200,7 +200,7 @@ export const WallpaperPicker: React.FC<WallpaperPickerProps> = ({
               <button
                 type="button"
                 onClick={onRequestUpload}
-                className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-4 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-transform duration-150 ease-out active:scale-[0.98]"
+                className="hit-44 inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-4 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-transform duration-150 ease-out active:scale-[0.98]"
               >
                 <ImageIcon className="h-4 w-4" aria-hidden="true" />
                 Cambiar foto
@@ -210,7 +210,7 @@ export const WallpaperPicker: React.FC<WallpaperPickerProps> = ({
                 onClick={onRemovePhoto}
                 aria-label="Quitar mi foto"
                 title="Quitar mi foto"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-on-surface)]/[0.08] hover:text-[var(--color-md-on-surface)]"
+                className="hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-on-surface)]/[0.08] hover:text-[var(--color-md-on-surface)]"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -220,7 +220,7 @@ export const WallpaperPicker: React.FC<WallpaperPickerProps> = ({
               type="button"
               onClick={onUsePhotoColors}
               disabled={photoColorsBusy}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-md-primary)] px-4 text-xs font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-[transform,opacity] duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
+              className="hit-44 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-md-primary)] px-4 text-xs font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-[transform,opacity] duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
             >
               {photoColorsBusy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Palette className="h-4 w-4" aria-hidden="true" />}
               Usar los colores de mi foto

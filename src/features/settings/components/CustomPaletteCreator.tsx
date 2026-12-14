@@ -170,7 +170,7 @@ const ColorRow: React.FC<{
         onClick={onReset}
         aria-label={`Volver ${label.toLowerCase()} a automático`}
         title="Volver a automático"
-        className="mr-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-on-surface)]/[0.08]"
+        className="hit-44 mr-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-on-surface)]/[0.08]"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>

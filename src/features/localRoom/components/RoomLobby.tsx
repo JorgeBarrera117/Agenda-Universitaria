@@ -249,7 +249,7 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
               {hasProfileName ? (photo ? 'Tu nombre y foto de Mi perfil' : 'Tu nombre de Mi perfil') : 'Ponle tu nombre en Mi perfil'}
             </span>
           </span>
-          <button type="button" className={`${ROOM_TONAL_BUTTON} min-h-10 px-3`} onClick={() => setEditing(true)}>
+          <button type="button" className={`hit-44 ${ROOM_TONAL_BUTTON} min-h-10 px-3`} onClick={() => setEditing(true)}>
             <Edit2 aria-hidden="true" />
             Editar
           </button>
@@ -494,7 +494,7 @@ const IdentityEditor: React.FC<IdentityEditorProps> = ({ profile, name, hasProfi
           <span className="block text-xs text-[var(--color-md-on-surface-variant)]">{hasProfileName ? 'De Ajustes, en Mi perfil' : 'Aún no pusiste tu nombre en Mi perfil'}</span>
         </span>
       </div>
-      <button type="button" className={`${ROOM_TONAL_BUTTON} mt-3 min-h-10 w-full justify-center px-3`} onClick={onOpenProfile}>
+      <button type="button" className={`hit-44 ${ROOM_TONAL_BUTTON} mt-3 min-h-10 w-full justify-center px-3`} onClick={onOpenProfile}>
         <UserRound aria-hidden="true" />
         Cambiar nombre y foto en Mi perfil
       </button>

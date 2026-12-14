@@ -469,7 +469,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
               type="button"
               onClick={focusPending}
               aria-label={`Ver ${pendingToday} ${pendingToday === 1 ? 'pendiente' : 'pendientes'} para hoy o vencidos`}
-              className="inline-flex h-8 items-center gap-1 rounded-full bg-[#FFDAD6] pl-2 pr-1.5 text-xs font-bold text-[#410002] shadow-2xs transition-[filter,transform] duration-150 ease-out hover:brightness-95 active:scale-95 dark:bg-[#93000A] dark:text-[#FFDAD6]"
+              className="hit-44 inline-flex h-8 items-center gap-1 rounded-full bg-[#FFDAD6] pl-2 pr-1.5 text-xs font-bold text-[#410002] shadow-2xs transition-[filter,transform] duration-150 ease-out hover:brightness-95 active:scale-95 dark:bg-[#93000A] dark:text-[#FFDAD6]"
             >
               <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               {pendingToday} para hoy o vencidas

@@ -550,7 +550,7 @@ export const VoiceNoteEmbed: React.FC<VoiceNoteEmbedProps> = ({ audioId, fallbac
             type="button"
             onClick={onRemoved}
             aria-label="Quitar del apunte"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[var(--color-md-surface-container-high)]"
+            className="hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[var(--color-md-surface-container-high)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -617,7 +617,7 @@ export const VoiceNotesSection: React.FC<VoiceNotesSectionProps> = ({
           type="button"
           onClick={onRecord}
           aria-label="Grabar otra nota de voz"
-          className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95"
+          className="hit-44 flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95"
         >
           <Mic className="h-4 w-4" aria-hidden="true" />
         </button>

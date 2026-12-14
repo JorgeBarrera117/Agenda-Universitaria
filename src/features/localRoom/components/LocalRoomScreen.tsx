@@ -171,7 +171,7 @@ export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, s
         className="shrink-0 px-4 sm:px-6"
         actions={
           active && !isWide ? (
-            <button type="button" className={`${ROOM_TONAL_BUTTON} relative min-h-10 px-3`} onClick={() => setMembersOpen(true)} aria-label={isHost ? 'Participantes y controles' : 'Participantes'}>
+            <button type="button" className={`hit-44 ${ROOM_TONAL_BUTTON} relative min-h-10 px-3`} onClick={() => setMembersOpen(true)} aria-label={isHost ? 'Participantes y controles' : 'Participantes'}>
               <UsersRound aria-hidden="true" />
               {activeMembers}
               {pendingCount + privateCount > 0 && (

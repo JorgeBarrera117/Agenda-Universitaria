@@ -1,0 +1,31 @@
+# Bitácora de mejoras continuas
+
+Bucle pedido por el dueño el 14 de diciembre de 2026: buscar errores de todo tipo, arreglarlos y anotarlos hasta llegar al 95 % del límite de uso de 5 horas.
+
+- **Rama:** `borrador/escritorio-simetria` (sin subir).
+- **Datos:** los de ejemplo del navegador de pruebas; nunca los reales.
+- **Comprobaciones de cada arreglo:**
+  - `npx tsc -b --noEmit`;
+  - lint con los mismos 16 avisos;
+  - `npm run build`;
+  - prueba en el navegador a 412 px (teléfono) y 1440 px (PC).
+
+Cada entrada dice **qué se encontró** (con la medida o el mensaje), **qué se hizo** y **el commit**.
+
+## Registro
+
+### 1 · Botones que costaba acertar con el dedo (toda la app)
+
+- **Qué se encontró:** a 412 px (teléfono), en 8 de las 11 subpantallas de Ajustes había botones con la zona para tocar por debajo de 44 px:
+  - los selectores de opciones («Claro / Oscuro / Auto», «Lun - Vie»…) medían 109 × 40;
+  - los interruptores, 52 × 32;
+  - «Probar aviso» y «Conceder», 40 de alto;
+  - «Elegir archivo .ics», 28 de alto.
+  - Al tocar a 21 px del centro, solo 2 de 4 toques llegaban al botón. La regla de accesibilidad pide 44 × 44 (WCAG 2.5.8 y la guía de Apple).
+- **Qué se hizo:** sin cambiar el tamaño que se ve, cada botón recibe una zona invisible que llega a 44 px (`hit-44`):
+  - el componente `Button` la lleva siempre, salvo cuando se coloca por su cuenta (`absolute`, `fixed`, `sticky`);
+  - también los selectores (`SegmentedControl`), los interruptores (`M3Switch`), 27 botones sueltos de 20 archivos y 5 estilos guardados en constantes (perfil, editor de apuntes, MCP, registro de estudio).
+  - Comprobado que las tarjetas que se tocan enteras siguen funcionando: usan botones normales, no `Button`.
+- **Resultado:** 4 de 4 toques en todas las subpantallas de Ajustes. El «Guardar» del perfil aparecía en la lista solo porque está desactivado mientras no hay cambios.
+- **Commit:** ver abajo (`fix(ui): zona táctil de 44 px…`).
+
