@@ -479,8 +479,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               subtitle="Todo se guarda en este dispositivo"
               onBack={onBack}
               backLabel="Volver"
-              // En PC, al ancho del contenido, como las cabeceras de los apartados
-              className="-mx-4 lg:mx-0"
             />
 
             {/* Tarjeta "Mi perfil": abre el perfil (foto, nombre, carrera, meta y estado) */}

@@ -14,6 +14,7 @@ import { Navbar, type TabType } from './shared/components/Navbar';
 import { BottomNav } from './shared/components/BottomNav';
 import { ContextualToast } from './shared/components/ContextualToast';
 import { AppWallpaper } from './shared/components/AppWallpaper';
+import { TopScrollShield } from './shared/components/TopScrollShield';
 import { SeasonalEffects } from './shared/seasons/SeasonalEffects';
 import { BackgroundSyncManager } from './shared/components/BackgroundSyncManager';
 import { ViewSkeleton } from './shared/components/ViewSkeleton';
@@ -748,6 +749,8 @@ export function App() {
       {/* Papel Tapiz Adaptativo al Tema (Fijo en GPU, z-0) */}
       <AppWallpaper />
       <SeasonalEffects />
+      {/* Tapa el contenido que, al desplazarse, se asomaría por encima y a los lados de la barra de arriba */}
+      <TopScrollShield />
 
       {/* Sincronización de notificaciones y widget Android, aislada del árbol visual */}
       <BackgroundSyncManager />
