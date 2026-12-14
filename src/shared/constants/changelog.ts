@@ -32,6 +32,22 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.27',
+    date: '2026-12-14',
+    title: 'Diseño más ordenado y formularios más seguros',
+    changes: [
+      { kind: 'mejora', text: 'Diseño más ordenado, al estilo de las apps de Apple: la barra de arriba cambia con una animación suave, los textos usan menos tamaños y las esquinas son iguales en toda la app.' },
+      { kind: 'mejora', text: 'En la computadora, las fichas y los formularios se ven en dos columnas y el contenido aprovecha mejor el ancho de la pantalla.' },
+      { kind: 'mejora', text: 'Los botones de la barra de arriba (volver, ⋮) resaltan y se reconocen mejor como botones.' },
+      { kind: 'mejora', text: 'Los botones pequeños son más fáciles de tocar con el dedo, sin cambiar cómo se ven.' },
+      { kind: 'mejora', text: 'Si sales de un formulario con algo escrito, la app pregunta «¿Salir sin guardar?» en lugar de perderlo.' },
+      { kind: 'correccion', text: 'Los enlaces web de Archivos se revisan antes de guardarse, y «drive.google.com/…» se completa solo con https://.' },
+      { kind: 'correccion', text: 'El correo de un docente y los créditos de una materia se revisan antes de guardar.' },
+      { kind: 'correccion', text: 'La ficha de una materia ya no muestra dos barras arriba al volver de otro apartado.' },
+      { kind: 'correccion', text: 'Los mensajes de error de los formularios ya no desaparecen solos antes de que alcances a leerlos.' },
+    ],
+  },
+  {
     version: '1.7.11.26',
     date: '2026-12-13',
     title: 'Arreglos de Android y formato de imagen',

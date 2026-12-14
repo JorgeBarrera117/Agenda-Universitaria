@@ -10,6 +10,20 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [1.7.11.27] - 2026-12-14
+
+**Diseño más ordenado y formularios más seguros**
+
+- **Mejora:** Diseño más ordenado, al estilo de las apps de Apple: la barra de arriba cambia con una animación suave, los textos usan menos tamaños y las esquinas son iguales en toda la app.
+- **Mejora:** En la computadora, las fichas y los formularios se ven en dos columnas y el contenido aprovecha mejor el ancho de la pantalla.
+- **Mejora:** Los botones de la barra de arriba (volver, ⋮) resaltan y se reconocen mejor como botones.
+- **Mejora:** Los botones pequeños son más fáciles de tocar con el dedo, sin cambiar cómo se ven.
+- **Mejora:** Si sales de un formulario con algo escrito, la app pregunta «¿Salir sin guardar?» en lugar de perderlo.
+- **Corrección:** Los enlaces web de Archivos se revisan antes de guardarse, y «drive.google.com/…» se completa solo con https://.
+- **Corrección:** El correo de un docente y los créditos de una materia se revisan antes de guardar.
+- **Corrección:** La ficha de una materia ya no muestra dos barras arriba al volver de otro apartado.
+- **Corrección:** Los mensajes de error de los formularios ya no desaparecen solos antes de que alcances a leerlos.
+
 ## [1.7.11.26] - 2026-12-13
 
 **Arreglos de Android y formato de imagen**
