@@ -32,6 +32,14 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.28',
+    date: '2026-12-14',
+    title: 'Controles del cronómetro a la vista',
+    changes: [
+      { kind: 'mejora', text: 'En Estudio, «Reiniciar ciclo» y «Terminar sesión» (o «Saltar descanso» en la pausa) están a la vista bajo el botón principal, y los sonidos tienen su propio botón junto a «Materia»; ya no hay que buscarlos en el menú ⋮.' },
+    ],
+  },
+  {
     version: '1.7.11.27',
     date: '2026-12-14',
     title: 'Diseño más ordenado y formularios más seguros',

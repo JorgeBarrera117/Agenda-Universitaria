@@ -10,6 +10,12 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [1.7.11.28] - 2026-12-14
+
+**Controles del cronómetro a la vista**
+
+- **Mejora:** En Estudio, «Reiniciar ciclo» y «Terminar sesión» (o «Saltar descanso» en la pausa) están a la vista bajo el botón principal, y los sonidos tienen su propio botón junto a «Materia»; ya no hay que buscarlos en el menú ⋮.
+
 ## [1.7.11.27] - 2026-12-14
 
 **Diseño más ordenado y formularios más seguros**
