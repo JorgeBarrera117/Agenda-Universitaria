@@ -283,7 +283,7 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
                 aria-describedby={KEYBOARD_HINT_ID}
                 aria-pressed={isSelected}
                 aria-current={isToday ? 'date' : undefined}
-                className={`flex min-w-0 flex-col items-center gap-1 rounded-[18px] border-[1.5px] pb-1.5 pt-2 transition-[background-color,transform] duration-150 active:scale-95 ${weekPillClass}`}
+                className={`flex min-w-0 flex-col items-center gap-1 rounded-2xl border-[1.5px] pb-1.5 pt-2 transition-[background-color,transform] duration-150 active:scale-95 ${weekPillClass}`}
               >
                 <span className="text-11px font-semibold leading-none opacity-80">{WEEKDAY_SHORT[index]}</span>
                 <span className="text-lg font-black leading-none tabular-nums">{cell.day}</span>

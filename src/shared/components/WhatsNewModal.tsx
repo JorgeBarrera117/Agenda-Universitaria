@@ -50,7 +50,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ entries, onClose, 
             <React.Fragment key={entry.version}>
               {index > 0 && <hr className="border-[var(--color-md-outline-variant)] soft:hidden" />}
               {/* Con Suave, cada versión en su bloque de papel en vez de separadas por una línea (ADR 021) */}
-              <div className="soft:rounded-[20px] soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-4">
+              <div className="soft:rounded-3xl soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-4">
                 <ChangelogEntryCard entry={entry} isCurrent={entry.version === APP_INFO.version} plain />
               </div>
             </React.Fragment>

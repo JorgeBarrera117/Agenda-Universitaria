@@ -69,7 +69,7 @@ const chipClass = (selected: boolean) =>
  * borde como el resto de Ajustes.
  */
 const ROW_VEIL =
-  'rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] soft:rounded-[20px] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]';
+  'rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] soft:rounded-3xl soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]';
 
 /**
  * Maqueta de la app con los colores calculados. Muestra cada color en el sitio donde se usa:
@@ -77,7 +77,7 @@ const ROW_VEIL =
  */
 const PalettePreview: React.FC<{ tokens: ThemeTokenSet }> = ({ tokens }) => (
   <div
-    className="relative overflow-hidden rounded-2xl soft:rounded-[20px]"
+    className="relative overflow-hidden rounded-2xl soft:rounded-3xl"
     style={{ backgroundColor: tokens.surface, border: `1px solid ${tokens.outlineVariant}` }}
     aria-hidden="true"
   >
@@ -144,7 +144,7 @@ const ColorRow: React.FC<{
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-14 min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-2.5 py-2 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/[0.05] soft:rounded-[20px]"
+      className="flex min-h-14 min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-2.5 py-2 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/[0.05] soft:rounded-3xl"
     >
       <span
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-1 ring-[var(--color-md-outline-variant)]"
@@ -359,7 +359,7 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
       </div>
 
       {/* Colores exactos */}
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] px-3 py-2.5 soft:rounded-[20px] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] px-3 py-2.5 soft:rounded-3xl soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
         <span className="min-w-0">
           <span className="block text-sm font-semibold text-[var(--color-md-on-surface)]">Usar mis colores exactos</span>
           <span className="block text-xs leading-snug text-[var(--color-md-on-surface-variant)]">

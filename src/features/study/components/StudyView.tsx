@@ -258,7 +258,7 @@ export const StudyView: React.FC = () => {
           <div className="flex flex-col items-center gap-3">
             {/* El contenedor del temporizador: carbón con subtono violeta (verdoso en el descanso). Con
                 Suave, el papel tapiz se asoma apenas por debajo (el papel tapiz es el sello de la app) */}
-            <div className="relative isolate flex w-full justify-center overflow-hidden rounded-[28px] py-2.5 text-[var(--study-on-timer)] sm:py-4">
+            <div className="relative isolate flex w-full justify-center overflow-hidden rounded-3xl py-2.5 text-[var(--study-on-timer)] sm:py-4">
               {dial.style && <span aria-hidden="true" className="absolute inset-0 -z-30" style={dial.style} />}
               <span
                 aria-hidden="true"
@@ -329,7 +329,7 @@ export const StudyView: React.FC = () => {
             </button>
             {/* Pausa: mensaje grande con lo que queda para volver */}
             {isBreak && (
-              <div className="flex w-full items-start gap-3 rounded-2xl soft:rounded-[20px] bg-[var(--study-rest-container)] px-3.5 py-2.5 text-[var(--study-on-rest-container)]" role="status">
+              <div className="flex w-full items-start gap-3 rounded-2xl soft:rounded-3xl bg-[var(--study-rest-container)] px-3.5 py-2.5 text-[var(--study-on-rest-container)]" role="status">
                 <Coffee className="mt-0.5 h-6 w-6 shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
                   <p className="text-base font-black">{isLongBreak ? '¡Descanso largo, te lo ganaste!' : '¡Hora de una pausa!'}</p>
@@ -347,7 +347,7 @@ export const StudyView: React.FC = () => {
               </div>
             )}
             {waitingNext && (
-              <div className="flex w-full items-start gap-3 rounded-2xl soft:rounded-[20px] bg-[var(--study-header)] px-3.5 py-2.5 text-[var(--study-on-header)]" role="status">
+              <div className="flex w-full items-start gap-3 rounded-2xl soft:rounded-3xl bg-[var(--study-header)] px-3.5 py-2.5 text-[var(--study-on-header)]" role="status">
                 <Timer className="mt-0.5 h-6 w-6 shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
                   <p className="text-base font-black">¡Pausa terminada!</p>
@@ -537,7 +537,7 @@ export const StudyView: React.FC = () => {
                 return (
                   <li
                     key={row.subjectId || 'none'}
-                    className="flex items-center gap-2.5 py-2.5 text-sm soft:rounded-[20px] soft:bg-[var(--color-md-on-surface)]/[0.05] soft:px-3"
+                    className="flex items-center gap-2.5 py-2.5 text-sm soft:rounded-3xl soft:bg-[var(--color-md-on-surface)]/[0.05] soft:px-3"
                   >
                     {rowSubject ? (
                       <SubjectBadge icon={rowSubject.icon} color={rowSubject.color} size="sm" />

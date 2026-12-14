@@ -30,7 +30,7 @@ export const PermissionsList: React.FC<PermissionsListProps> = ({ items, busy, o
       const Icon = PERMISSION_ICONS[item.id];
       const granted = item.status === 'granted';
       return (
-        <li key={item.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0 soft:rounded-[20px] soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-3!">
+        <li key={item.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0 soft:rounded-3xl soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-3!">
           <span
             aria-hidden="true"
             className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl soft:rounded-full ${

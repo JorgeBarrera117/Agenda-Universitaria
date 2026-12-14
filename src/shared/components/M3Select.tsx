@@ -324,7 +324,7 @@ export const M3Select = <T extends string | number = string>({
               role="listbox"
               aria-labelledby={label ? labelId : undefined}
               style={menuStyle}
-              className={`custom-scrollbar z-[70] overflow-y-auto rounded-[22px] border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] p-1.5 ${FLOATING_SURFACE_SHADOW} soft:border-transparent ${
+              className={`custom-scrollbar z-[70] overflow-y-auto rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] p-1.5 ${FLOATING_SURFACE_SHADOW} soft:border-transparent ${
                 isClosing ? 'm3-menu-exit' : 'm3-menu-enter'
               } ${openDirection === 'up' ? 'origin-bottom' : 'origin-top'}`}
             >
@@ -339,7 +339,7 @@ export const M3Select = <T extends string | number = string>({
             >
               <div
                 ref={popupRef}
-                className={`flex max-h-[75dvh] w-full flex-col rounded-t-[28px] bg-[var(--color-md-surface-container)] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] text-[var(--color-md-on-surface)] shadow-[0_-4px_24px_rgba(0,0,0,0.2)] ${
+                className={`flex max-h-[75dvh] w-full flex-col rounded-t-3xl bg-[var(--color-md-surface-container)] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] text-[var(--color-md-on-surface)] shadow-[0_-4px_24px_rgba(0,0,0,0.2)] ${
                   isClosing ? 'm3-bottom-sheet-exit' : 'm3-bottom-sheet-enter'
                 }`}
               >

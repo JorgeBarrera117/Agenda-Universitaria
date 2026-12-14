@@ -105,7 +105,7 @@ const AgendaClassRow: React.FC<{ subject?: Subject; time: string; classroom?: st
     type="button"
     disabled={!onOpen}
     onClick={onOpen}
-    className="flex w-full items-center gap-2.5 rounded-[18px] bg-[var(--color-md-surface-container)] p-2.5 text-left transition-transform duration-150 active:scale-[0.98] disabled:active:scale-100"
+    className="flex w-full items-center gap-2.5 rounded-2xl bg-[var(--color-md-surface-container)] p-2.5 text-left transition-transform duration-150 active:scale-[0.98] disabled:active:scale-100"
   >
     <SubjectBadge icon={subject?.icon} color={subject?.color ?? '#00639B'} size="md" />
     <span className="min-w-0 flex-1">
@@ -564,13 +564,13 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                 {/* Píldora con fecha, como en la tira y en la vista Semana del Horario */}
                 <span
                   aria-hidden="true"
-                  className={`flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-[16px] ${
+                  className={`flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-2xl ${
                     selectedDay === todayKey
                       ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
                       : 'bg-[var(--color-md-surface-container-high)] text-[var(--color-md-on-surface)]'
                   }`}
                 >
-                  <span className="text-[10px] font-bold uppercase tracking-wide opacity-75">
+                  <span className="text-11px font-bold uppercase tracking-wide opacity-75">
                     {WEEKDAYS_SHORT[fromDateKey(selectedDay).getDay()]}
                   </span>
                   <span className="text-lg font-black leading-tight tabular-nums">{fromDateKey(selectedDay).getDate()}</span>
@@ -660,7 +660,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
             {showToday && (
               <section id="agenda-group-today" className="scroll-mt-24 space-y-2.5" aria-label="Hoy">
                 {/* Cabecera del día, como la nativa: «Hoy, domingo 13 de diciembre» y el resumen */}
-                <div className="md-card flex items-center gap-2.5 rounded-[20px] bg-[var(--md-card-surface)] px-3 py-2 shadow-2xs soft:shadow-[var(--md-elevation-soft)]">
+                <div className="md-card flex items-center gap-2.5 rounded-3xl bg-[var(--md-card-surface)] px-3 py-2 shadow-2xs soft:shadow-[var(--md-elevation-soft)]">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]" aria-hidden="true">
                     <CalendarDays className="h-4 w-4" />
                   </span>

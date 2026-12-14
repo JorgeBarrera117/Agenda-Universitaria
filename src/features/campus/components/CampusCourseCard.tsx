@@ -33,7 +33,7 @@ export const CampusCourseCard: React.FC<CampusCourseCardProps> = ({ course, opti
       : undefined;
 
   return (
-    <li className="space-y-2 rounded-2xl border border-[var(--color-md-outline-variant)] p-3 soft:rounded-[20px] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
+    <li className="space-y-2 rounded-2xl border border-[var(--color-md-outline-variant)] p-3 soft:rounded-3xl soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
       <M3Select value={course.choice} onChange={onChoose} options={options} label="Materia" />
       {course.suggestion && course.choice === course.suggestion.subjectId && (
         <p className="text-xs text-[var(--color-md-on-surface-variant)]">Sugerida: {course.suggestion.reason.toLowerCase()}.</p>

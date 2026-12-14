@@ -13,7 +13,7 @@ export function ViewSkeleton() {
         {PLACEHOLDER_CARDS.map((key) => (
           <div
             key={key}
-            className="h-28 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] motion-safe:animate-pulse soft:rounded-[28px] soft:border-transparent soft:bg-[var(--folder-fill)] soft:shadow-[var(--md-elevation-soft)]"
+            className="h-28 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] motion-safe:animate-pulse soft:rounded-3xl soft:border-transparent soft:bg-[var(--folder-fill)] soft:shadow-[var(--md-elevation-soft)]"
           />
         ))}
       </div>

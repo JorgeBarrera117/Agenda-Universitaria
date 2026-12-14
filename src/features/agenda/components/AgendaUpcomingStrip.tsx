@@ -84,7 +84,7 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
             return (
               <li
                 key={event.id}
-                className="flex items-center gap-1 border-t border-[var(--color-md-outline-variant)]/60 first:border-t-0 soft:rounded-[20px] soft:border-t-0 soft:bg-[var(--color-md-on-surface)]/[0.05] soft:pl-1 soft:pr-1"
+                className="flex items-center gap-1 border-t border-[var(--color-md-outline-variant)]/60 first:border-t-0 soft:rounded-3xl soft:border-t-0 soft:bg-[var(--color-md-on-surface)]/[0.05] soft:pl-1 soft:pr-1"
               >
                 {/* Tareas: casilla táctil de 40 px para completarla sin abrir la Agenda */}
                 {isTask ? (

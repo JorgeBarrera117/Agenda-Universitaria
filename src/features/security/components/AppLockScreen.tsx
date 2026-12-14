@@ -116,7 +116,7 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({ onUnlock }) => {
       {isSoft && <AppWallpaper secondary />}
       <div
         className={`flex w-full max-w-sm flex-col items-center gap-6 ${
-          isSoft ? 'md-card rounded-[32px] bg-[var(--md-card-surface)] px-5 py-7' : ''
+          isSoft ? 'md-card rounded-3xl bg-[var(--md-card-surface)] px-5 py-7' : ''
         }`}
       >
         <div className="flex flex-col items-center gap-3 text-center">

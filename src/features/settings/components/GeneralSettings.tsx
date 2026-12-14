@@ -54,7 +54,7 @@ export const GeneralSettings: React.FC = () => {
                 role="radio"
                 aria-checked={selected}
                 onClick={() => updateSettings({ textScale: option.id })}
-                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-2xl border px-2 py-2 soft:rounded-[20px] transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] ${
+                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-2xl border px-2 py-2 soft:rounded-3xl transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] ${
                   selected
                     ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] soft:border-transparent soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)] soft:shadow-2xs'
                     : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-on-surface)]/[0.06] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05] soft:hover:bg-[var(--color-md-on-surface)]/[0.09]'
@@ -85,7 +85,7 @@ export const GeneralSettings: React.FC = () => {
                 role="radio"
                 aria-checked={selected}
                 onClick={() => updateSettings({ timeFormat: option.id })}
-                className={`rounded-2xl border px-3 py-2.5 text-left soft:rounded-[20px] transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] ${
+                className={`rounded-2xl border px-3 py-2.5 text-left soft:rounded-3xl transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] ${
                   selected
                     ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] soft:border-transparent soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)] soft:shadow-2xs'
                     : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-on-surface)]/[0.06] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05] soft:hover:bg-[var(--color-md-on-surface)]/[0.09]'

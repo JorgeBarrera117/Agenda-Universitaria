@@ -207,7 +207,7 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
           id={contentId}
           style={surface.style}
           className={`relative isolate mt-1 flex min-w-0 flex-col gap-3 overflow-hidden ${
-            echo ? 'rounded-[20px] p-4 sm:p-4.5' : 'rounded-xl p-3 sm:rounded-2xl sm:p-3.5'
+            echo ? 'rounded-3xl p-4 sm:p-4.5' : 'rounded-xl p-3 sm:rounded-2xl sm:p-3.5'
           } ${surface.className}`}
         >
           <WallpaperEchoLayer echo={echo} />

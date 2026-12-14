@@ -506,7 +506,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                 onClick={() => setSelectedDay(weekday)}
                 aria-pressed={isSelected}
                 aria-label={`${DAY_NAMES[weekday]} ${weekDates[weekday]}${isToday ? ', hoy' : ''}: ${countLabel}`}
-                className={`relative flex min-w-[48px] flex-1 cursor-pointer flex-col items-center gap-1 rounded-[20px] border px-1 py-2 text-center transition-[transform,background-color] duration-150 ease-out active:scale-95 sm:min-w-[68px] sm:py-2.5 ${
+                className={`relative flex min-w-[48px] flex-1 cursor-pointer flex-col items-center gap-1 rounded-3xl border px-1 py-2 text-center transition-[transform,background-color] duration-150 ease-out active:scale-95 sm:min-w-[68px] sm:py-2.5 ${
                   isSelected
                     ? 'border-transparent bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] shadow-xs'
                     : 'md-card border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container-high)]'
@@ -596,7 +596,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                       <div className="flex min-w-0 items-center gap-2">
                         <span
                           aria-hidden="true"
-                          className={`flex w-11 shrink-0 flex-col items-center gap-0.5 rounded-[14px] py-1.5 ${
+                          className={`flex w-11 shrink-0 flex-col items-center gap-0.5 rounded-2xl py-1.5 ${
                             isToday
                               ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
                               : 'bg-[var(--color-md-surface-container)] text-[var(--color-md-on-surface)]'
@@ -631,7 +631,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                         <button
                           type="button"
                           onClick={() => handleOpenCreate(day)}
-                          className="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-[var(--color-md-outline-variant)] px-2 py-8 text-xs font-medium text-[var(--color-md-on-surface-variant)] transition-colors duration-150 hover:bg-[var(--color-md-on-surface)]/[0.04] soft:rounded-[20px] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.04] soft:hover:bg-[var(--color-md-on-surface)]/[0.07]"
+                          className="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-[var(--color-md-outline-variant)] px-2 py-8 text-xs font-medium text-[var(--color-md-on-surface-variant)] transition-colors duration-150 hover:bg-[var(--color-md-on-surface)]/[0.04] soft:rounded-3xl soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.04] soft:hover:bg-[var(--color-md-on-surface)]/[0.07]"
                         >
                           Sin clases
                         </button>

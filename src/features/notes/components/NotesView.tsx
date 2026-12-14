@@ -620,7 +620,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
               </DetailActions>
             }
           />
-          <article className={`${readingNote.docFormat === 'apa' ? 'note-apa ' : ''}md-card w-full space-y-5 rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-5 text-[var(--color-md-on-surface)] shadow-xs soft:rounded-[28px] sm:p-8`}>
+          <article className={`${readingNote.docFormat === 'apa' ? 'note-apa ' : ''}md-card w-full space-y-5 rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-5 text-[var(--color-md-on-surface)] shadow-xs soft:rounded-3xl sm:p-8`}>
             <div
               onClick={(e) => {
                 const target = e.target as HTMLElement;
@@ -667,7 +667,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
             {/* Fotos del pizarrón: solo aparecen si existen; para añadir la primera, menú ⋮ */}
             {readingNoteImages.length > 0 && (
               <section
-                className="space-y-3 border-t border-[var(--color-md-outline-variant)] pt-5 soft:rounded-[20px] soft:border-t-0 soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-4"
+                className="space-y-3 border-t border-[var(--color-md-outline-variant)] pt-5 soft:rounded-3xl soft:border-t-0 soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-4"
                 aria-label="Fotos del pizarrón"
               >
                 <div className="flex items-center justify-between gap-2">
@@ -717,7 +717,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
               onRecord={() => setIsRecorderOpen(true)}
               onRename={renameReadingNoteAudio}
               onDelete={removeReadingNoteAudio}
-              className="border-t border-[var(--color-md-outline-variant)] pt-5 soft:rounded-[20px] soft:border-t-0 soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-4"
+              className="border-t border-[var(--color-md-outline-variant)] pt-5 soft:rounded-3xl soft:border-t-0 soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-4"
             />
           </article>
         </div>

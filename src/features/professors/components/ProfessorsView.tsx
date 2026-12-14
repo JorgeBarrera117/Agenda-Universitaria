@@ -588,14 +588,14 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
         </p>
         <ul className="mt-3 max-h-[60vh] space-y-1.5 overflow-y-auto pr-1">
           {professorsWithAdvisories.length === 0 ? (
-            <li className="rounded-[20px] bg-[var(--color-md-surface-container-high)] px-4 py-6 text-center text-xs text-[var(--color-md-on-surface-variant)] soft:bg-[var(--md-card-surface)]">
+            <li className="rounded-3xl bg-[var(--color-md-surface-container-high)] px-4 py-6 text-center text-xs text-[var(--color-md-on-surface-variant)] soft:bg-[var(--md-card-surface)]">
               No hay docentes con información de cubículo o asesorías registrada.
             </li>
           ) : (
             professorsWithAdvisories.map((p) => (
               <li
                 key={p.id}
-                className="flex items-start gap-3 rounded-[20px] bg-[var(--color-md-surface-container-high)] px-3 py-2.5 soft:bg-[var(--md-card-surface)]"
+                className="flex items-start gap-3 rounded-3xl bg-[var(--color-md-surface-container-high)] px-3 py-2.5 soft:bg-[var(--md-card-surface)]"
               >
                 <ProfessorAvatar name={p.name} icon={p.icon} color={p.color} size="sm" shape="circle" className="mt-0.5 shrink-0" />
                 <div className="min-w-0 flex-1">

@@ -453,7 +453,7 @@ const MEDIA_MENU_ITEMS: readonly { id: 'camera' | 'gallery' | 'voice'; label: st
 ];
 
 const TOOLBAR_MENU_CLASS =
-  'm3-menu-enter absolute bottom-[calc(100%+10px)] z-10 max-w-[calc(100vw-1rem)] origin-bottom rounded-[22px] border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] p-3 shadow-[0_8px_24px_rgba(0,0,0,0.18)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]';
+  'm3-menu-enter absolute bottom-[calc(100%+10px)] z-10 max-w-[calc(100vw-1rem)] origin-bottom rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] p-3 shadow-[0_8px_24px_rgba(0,0,0,0.18)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]';
 
 /** Una fecha en palabras («sábado, 28 de noviembre de 2026»); con mayúscula si abre un párrafo. */
 function dateText(date: Date, capitalize: boolean): string {
@@ -2514,7 +2514,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             ? 'relative border-b border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] px-4 pb-1 pt-1'
             : // Suave (ADR 021): cápsula flotante como la barra de navegación (con margen, porque
               // `bottom` va en línea para subir sobre el teclado)
-              `fixed bottom-0 left-0 right-0 z-30 ${toolbarMotionClass} border-t border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)]/95 pb-[max(0.4rem,env(safe-area-inset-bottom))] pt-1 backdrop-blur-xl sm:px-6 soft:mx-2 soft:mb-[max(0.5rem,env(safe-area-inset-bottom))] soft:rounded-[28px] soft:border-t-0 soft:bg-[var(--color-md-card-bg)]/95 soft:pb-1.5 soft:pt-1.5 soft:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_10px_30px_-8px_rgb(0_0_0/0.25)]`
+              `fixed bottom-0 left-0 right-0 z-30 ${toolbarMotionClass} border-t border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)]/95 pb-[max(0.4rem,env(safe-area-inset-bottom))] pt-1 backdrop-blur-xl sm:px-6 soft:mx-2 soft:mb-[max(0.5rem,env(safe-area-inset-bottom))] soft:rounded-3xl soft:border-t-0 soft:bg-[var(--color-md-card-bg)]/95 soft:pb-1.5 soft:pt-1.5 soft:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_10px_30px_-8px_rgb(0_0_0/0.25)]`
         }
       >
         {moving ? (
@@ -2545,7 +2545,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 ref={sizeMenuRef}
                 role="group"
                 aria-label="Tamaño de la imagen"
-                className={`m3-menu-enter absolute ${docked ? 'top-[calc(100%+10px)] origin-top' : 'bottom-[calc(100%+10px)] origin-bottom'} left-1/2 z-10 w-[min(20rem,calc(100vw-1rem))] -translate-x-1/2 rounded-[22px] border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] p-3 shadow-[0_8px_24px_rgba(0,0,0,0.18)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]`}
+                className={`m3-menu-enter absolute ${docked ? 'top-[calc(100%+10px)] origin-top' : 'bottom-[calc(100%+10px)] origin-bottom'} left-1/2 z-10 w-[min(20rem,calc(100vw-1rem))] -translate-x-1/2 rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] p-3 shadow-[0_8px_24px_rgba(0,0,0,0.18)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]`}
               >
                 <div className="mb-2 flex items-center justify-between px-1 text-xs font-bold text-[var(--color-md-on-surface-variant)]">
                   <span>Tamaño</span>

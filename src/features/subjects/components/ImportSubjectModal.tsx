@@ -90,7 +90,7 @@ export const ImportSubjectModal: React.FC<ImportSubjectModalProps> = ({ sharePac
     <Modal isOpen onClose={onClose} title="Materia compartida" maxWidth="md">
       <div className="space-y-4">
         {/* Encabezado: ícono y color de la materia */}
-        <section className="flex items-center gap-3 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] p-3 soft:rounded-[20px] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
+        <section className="flex items-center gap-3 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] p-3 soft:rounded-3xl soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
           <SubjectBadge icon={subject.icon} color={subject.color} size="lg" />
           <div className="min-w-0 flex-1">
             <h3 className="line-clamp-2 text-sm font-black text-[var(--color-md-on-surface)]">{subject.name}</h3>
@@ -164,7 +164,7 @@ export const ImportSubjectModal: React.FC<ImportSubjectModalProps> = ({ sharePac
         </section>
 
         {/* Qué hacer si ya la tiene */}
-        <section className="space-y-2 border-t border-[var(--color-md-outline-variant)] pt-3 soft:rounded-[20px] soft:border-t-0 soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-3">
+        <section className="space-y-2 border-t border-[var(--color-md-outline-variant)] pt-3 soft:rounded-3xl soft:border-t-0 soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-3">
           {match ? (
             <>
               <p className="text-xs font-bold text-[var(--color-md-on-surface)]">Ya tienes «{match.name}»</p>
@@ -178,7 +178,7 @@ export const ImportSubjectModal: React.FC<ImportSubjectModalProps> = ({ sharePac
         </section>
 
         {error && (
-          <p role="alert" className="rounded-xl soft:rounded-[20px] bg-red-50 px-3 py-2 text-xs font-semibold text-red-800 dark:bg-red-950/40 dark:text-red-200">
+          <p role="alert" className="rounded-xl soft:rounded-3xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-800 dark:bg-red-950/40 dark:text-red-200">
             {error}
           </p>
         )}

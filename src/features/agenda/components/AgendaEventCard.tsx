@@ -51,11 +51,11 @@ export const DatePill: React.FC<{ dateKey: string; todayKey: string; overdue: bo
   return (
     <span
       aria-hidden="true"
-      className={`flex w-full flex-col items-center self-start rounded-[16px] py-2 shadow-2xs soft:shadow-[var(--md-elevation-soft)] ${tone}`}
+      className={`flex w-full flex-col items-center self-start rounded-2xl py-2 shadow-2xs soft:shadow-[var(--md-elevation-soft)] ${tone}`}
     >
-      <span className="text-[10px] font-bold uppercase tracking-wide opacity-75">{isToday ? 'Hoy' : WEEKDAYS_SHORT[date.getDay()]}</span>
+      <span className="text-11px font-bold uppercase tracking-wide opacity-75">{isToday ? 'Hoy' : WEEKDAYS_SHORT[date.getDay()]}</span>
       <span className="text-lg font-black leading-tight tabular-nums">{date.getDate()}</span>
-      {showMonth && <span className="text-[10px] font-bold opacity-75">{MONTHS_SHORT[date.getMonth()]}</span>}
+      {showMonth && <span className="text-11px font-bold opacity-75">{MONTHS_SHORT[date.getMonth()]}</span>}
       {/* Ya pasó y no se marcó como hecha: una equis bajo la fecha */}
       {missed && (
         <span className="mt-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#FFDAD6] text-[#410002] dark:bg-[#93000A] dark:text-[#FFDAD6]">

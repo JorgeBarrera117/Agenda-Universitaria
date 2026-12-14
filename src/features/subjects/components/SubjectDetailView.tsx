@@ -267,17 +267,17 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                     onClick={() => onEditSlot?.(slot)}
                     disabled={!onEditSlot}
                     aria-label={`Editar la clase del ${DAY_NAMES[slot.dayOfWeek].toLowerCase()}, ${timeFormatter.range(slot.startTime, slot.endTime, ' a ')}`}
-                    className="flex min-w-0 flex-1 items-center gap-3 rounded-[20px] bg-[var(--color-md-surface-container)] p-2 pr-3 text-left transition-[filter] duration-150 hover:brightness-[0.97] disabled:pointer-events-none"
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-3xl bg-[var(--color-md-surface-container)] p-2 pr-3 text-left transition-[filter] duration-150 hover:brightness-[0.97] disabled:pointer-events-none"
                   >
                     <span
                       aria-hidden="true"
-                      className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-[16px] ${
+                      className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl ${
                         isToday
                           ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
                           : 'bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)] shadow-2xs'
                       }`}
                     >
-                      {isToday && <span className="text-[10px] font-bold uppercase leading-none tracking-wide opacity-80">Hoy</span>}
+                      {isToday && <span className="text-11px font-bold uppercase leading-none tracking-wide opacity-80">Hoy</span>}
                       <span className="text-sm font-black leading-tight">{SHORT_DAY_NAMES[slot.dayOfWeek]}</span>
                     </span>
                     <span className="min-w-0 flex-1 space-y-0.5">

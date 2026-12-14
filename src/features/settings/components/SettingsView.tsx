@@ -746,7 +746,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   />
 
                   {/* Decoración de temporada: Navidad (1–30 dic) y Año Nuevo (31 dic–31 ene), ver shared/seasons */}
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] px-3 py-2.5 soft:rounded-[20px] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] px-3 py-2.5 soft:rounded-3xl soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
                     <span className="flex min-w-0 items-center gap-2.5">
                       <Snowflake className="h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
                       <span className="min-w-0">
@@ -765,7 +765,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
                   {/* Controles de Opacidad, Tamaño y Desenfoque */}
                   {(settings.wallpaperStyle || 'campus') !== 'none' && (
-                    <div className="rounded-xl sm:rounded-2xl bg-[var(--color-md-surface-container)] border border-[var(--color-md-outline-variant)] soft:rounded-[20px] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
+                    <div className="rounded-xl sm:rounded-2xl bg-[var(--color-md-surface-container)] border border-[var(--color-md-outline-variant)] soft:rounded-3xl soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
                     <button
                       type="button"
                       onClick={() => setWallpaperTuneOpen((open) => !open)}

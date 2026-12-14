@@ -71,7 +71,7 @@ export const CampusPairing: React.FC<CampusPairingProps> = ({ courses, subjects,
       {courses.some((course) => course.activities.length > 0) &&
         (onIdentify ? (
           // Con «Identificar mis materias» casi nunca hace falta: queda plegado (divulgación progresiva)
-          <details className="group rounded-2xl border border-[var(--color-md-outline-variant)] soft:rounded-[20px] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
+          <details className="group rounded-2xl border border-[var(--color-md-outline-variant)] soft:rounded-3xl soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-semibold text-[var(--color-md-on-surface)] [&::-webkit-details-marker]:hidden">
               ¿No se identificó algún curso? Otras formas de emparejarlo
               <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
@@ -121,7 +121,7 @@ const MissingSubject: React.FC<{ subject: Subject; onSave: (code: string) => voi
   };
 
   return (
-    <li className="space-y-2 py-2.5 first:pt-0 last:pb-0 soft:rounded-[20px] soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-3!">
+    <li className="space-y-2 py-2.5 first:pt-0 last:pb-0 soft:rounded-3xl soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-3!">
       <div className="flex items-center gap-2">
         <SubjectBadge icon={subject.icon} color={subject.color} size="select" />
         <span className="min-w-0 flex-1 break-words text-sm font-medium text-[var(--color-md-on-surface)]">{subject.name}</span>

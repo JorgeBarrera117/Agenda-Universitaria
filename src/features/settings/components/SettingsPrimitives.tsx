@@ -74,7 +74,7 @@ export const SettingsSectionTitle: React.FC<{ children: React.ReactNode; classNa
 /** Zona dentro de un bloque (estado del permiso, una fila con interruptor): un velo, sin borde con Suave. */
 export const SettingsVeil: React.FC<{ className?: string; children: React.ReactNode }> = ({ className = '', children }) => (
   <div
-    className={`rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] p-3 soft:rounded-[20px] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05] ${className}`}
+    className={`rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] p-3 soft:rounded-3xl soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05] ${className}`}
   >
     {children}
   </div>
@@ -140,7 +140,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({ icon, title, subtitle,
   <button
     type="button"
     onClick={onClick}
-    className="group flex min-h-[56px] w-full items-center gap-3 px-3 py-2.5 text-left transition-colors duration-150 ease-out hover:bg-[var(--color-md-surface-container)] active:bg-[var(--color-md-surface-container-high)] sm:px-4 soft:rounded-[20px] soft:bg-[var(--color-md-surface-container)] soft:px-2.5 soft:hover:bg-[var(--color-md-surface-container-high)] sm:soft:px-3"
+    className="group flex min-h-[56px] w-full items-center gap-3 px-3 py-2.5 text-left transition-colors duration-150 ease-out hover:bg-[var(--color-md-surface-container)] active:bg-[var(--color-md-surface-container-high)] sm:px-4 soft:rounded-3xl soft:bg-[var(--color-md-surface-container)] soft:px-2.5 soft:hover:bg-[var(--color-md-surface-container-high)] sm:soft:px-3"
   >
     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-secondary-container)] text-[var(--color-md-primary)] transition-transform duration-150 ease-out group-hover:scale-105 soft:bg-[var(--md-card-surface)] [&>svg]:h-[18px] [&>svg]:w-[18px]">
       {icon}

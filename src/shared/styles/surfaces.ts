@@ -56,7 +56,7 @@ export const TONAL_CHIP_CLASS =
  * ABOVE_STRETCHED_CLASS para quedar por encima y seguir funcionando.
  */
 export const STRETCHED_CARD_BUTTON_CLASS =
-  "cursor-pointer text-left after:absolute after:inset-0 after:rounded-[24px] sm:after:rounded-[28px] after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-[var(--color-md-primary)]";
+  "cursor-pointer text-left after:absolute after:inset-0 after:rounded-[24px] sm:after:rounded-3xl after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-[var(--color-md-primary)]";
 
 /** Controles dentro de una tarjeta con STRETCHED_CARD_BUTTON_CLASS: por encima del botón estirado. */
 export const ABOVE_STRETCHED_CLASS = 'relative z-10';
@@ -68,7 +68,7 @@ export const ABOVE_STRETCHED_CLASS = 'relative z-10';
  *   las secciones se ven iguales y el texto se lee igual en cualquier color.
  */
 export const CARD_SURFACE_CLASS =
-  'md-card relative rounded-[24px] sm:rounded-[28px] border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)] shadow-[0_1px_3px_1px_rgba(0,0,0,0.05),0_1px_2px_0_rgba(0,0,0,0.08)] transition-[transform,box-shadow,border-color] duration-150 ease-out';
+  'md-card relative rounded-[24px] sm:rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)] shadow-[0_1px_3px_1px_rgba(0,0,0,0.05),0_1px_2px_0_rgba(0,0,0,0.08)] transition-[transform,box-shadow,border-color] duration-150 ease-out';
 
 /**
  * Ancho máximo del contenido de los apartados y de Ajustes, centrado: ocupa todo el ancho (menos el

@@ -792,7 +792,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
           isSheetView
             ? `note-sheet mx-auto flex shrink-0 flex-col ${whitePaper ? 'note-paper-light' : ''}`
             : // Suave: el texto en una hoja (tarjeta) con aire alrededor; el espacio de la barra pasa a margen
-              'mx-auto flex w-full max-w-3xl flex-1 flex-col pb-28 pt-4 sm:px-6 wide:pb-16 soft:mt-2 soft:mb-28 soft:w-[calc(100%-1rem)] soft:rounded-[28px] soft:bg-[var(--md-card-surface)] soft:pb-10 soft:pt-5 soft:shadow-[var(--md-elevation-soft)] soft:wide:mb-16 soft:wide:mt-4'
+              'mx-auto flex w-full max-w-3xl flex-1 flex-col pb-28 pt-4 sm:px-6 wide:pb-16 soft:mt-2 soft:mb-28 soft:w-[calc(100%-1rem)] soft:rounded-3xl soft:bg-[var(--md-card-surface)] soft:pb-10 soft:pt-5 soft:shadow-[var(--md-elevation-soft)] soft:wide:mb-16 soft:wide:mt-4'
         }
       >
         {/* Número de página en el pie de cada hoja (Insertar › Número de página) */}

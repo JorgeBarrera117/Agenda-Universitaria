@@ -152,7 +152,7 @@ export const DetailChip: React.FC<DetailChipProps> = ({ icon, children, tone = '
 /** Fila de acciones principales debajo de la identidad: botones grandes que se reparten el ancho. */
 export const DetailActions: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   // Como un menú: del color del menú inferior (automático o propio), ver .app-bottom-bar en index.css
-  <div className="app-bottom-bar mt-4 flex flex-wrap gap-2 rounded-[22px] p-1.5 shadow-xs soft:rounded-full">{children}</div>
+  <div className="app-bottom-bar mt-4 flex flex-wrap gap-2 rounded-3xl p-1.5 shadow-xs soft:rounded-full">{children}</div>
 );
 
 interface DetailActionProps {
@@ -260,7 +260,7 @@ export const DetailRow: React.FC<DetailRowProps> = ({ icon, leading, label, valu
       {interactive && !trailing && <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />}
     </>
   );
-  const rowClass = 'flex w-full items-center gap-3 rounded-[20px] bg-[var(--color-md-surface-container)] px-2.5 py-2 text-left';
+  const rowClass = 'flex w-full items-center gap-3 rounded-3xl bg-[var(--color-md-surface-container)] px-2.5 py-2 text-left';
   if (href) {
     return (
       <a href={href} className={`${rowClass} transition-[filter] duration-150 hover:brightness-[0.97]`}>

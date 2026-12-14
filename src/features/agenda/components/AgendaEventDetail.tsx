@@ -255,7 +255,7 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
                   role="checkbox"
                   aria-checked={item.done}
                   onClick={() => onToggleChecklistItem(item.id)}
-                  className="flex min-h-12 w-full items-center gap-3 rounded-2xl px-2 text-left transition-colors hover:bg-[var(--color-md-surface-container)] soft:rounded-[20px] soft:bg-[var(--color-md-on-surface)]/[0.05] soft:px-3"
+                  className="flex min-h-12 w-full items-center gap-3 rounded-2xl px-2 text-left transition-colors hover:bg-[var(--color-md-surface-container)] soft:rounded-3xl soft:bg-[var(--color-md-on-surface)]/[0.05] soft:px-3"
                 >
                   <span
                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${
@@ -320,7 +320,7 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
                     <button
                       type="button"
                       onClick={() => void openExternalUrl(item.url)}
-                      className="flex min-h-12 w-full items-center gap-3 rounded-[20px] bg-[var(--color-md-surface-container)] px-3 py-2 text-left transition-[filter] duration-150 hover:brightness-[0.97]"
+                      className="flex min-h-12 w-full items-center gap-3 rounded-3xl bg-[var(--color-md-surface-container)] px-3 py-2 text-left transition-[filter] duration-150 hover:brightness-[0.97]"
                     >
                       {item.kind === 'file' ? (
                         <Paperclip className="h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />

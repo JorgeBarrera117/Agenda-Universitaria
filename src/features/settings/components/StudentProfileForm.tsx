@@ -30,7 +30,7 @@ const STATUS_MODE_OPTIONS: SegmentedOption<StudentStatusMode>[] = [
 
 /** Cada bloque del perfil es una tarjeta; con Suave, de papel con su sombra y esquinas amplias (ADR 021). */
 const CARD_CLASS =
-  'md-card rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-4 shadow-2xs sm:p-5 soft:rounded-[28px]';
+  'md-card rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-4 shadow-2xs sm:p-5 soft:rounded-3xl';
 const LABEL_CLASS = 'text-xs font-bold text-[var(--color-md-on-surface)]';
 const HELP_CLASS = 'text-11px text-[var(--color-md-on-surface-variant)]';
 
@@ -130,12 +130,12 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
             type="button"
             onClick={() => fileInputRef.current?.click()}
             aria-label={avatarUrl ? 'Cambiar foto de perfil' : 'Elegir foto de perfil'}
-            className="group relative shrink-0 rounded-[28px] transition-transform duration-150 ease-out active:scale-95 soft:rounded-full"
+            className="group relative shrink-0 rounded-3xl transition-transform duration-150 ease-out active:scale-95 soft:rounded-full"
           >
             <StudentAvatar
               avatarUrl={avatarUrl}
               name={studentName}
-              className="h-24 w-24 rounded-[28px] text-3xl shadow-xs ring-1 ring-[var(--color-md-outline-variant)]/60 soft:rounded-full sm:h-28 sm:w-28"
+              className="h-24 w-24 rounded-3xl text-3xl shadow-xs ring-1 ring-[var(--color-md-outline-variant)]/60 soft:rounded-full sm:h-28 sm:w-28"
             />
             <span
               aria-hidden="true"
