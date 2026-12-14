@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { useFormDirty } from '../../../shared/hooks/useFormDirty';
 import { Award, MapPin, Plus, X, UserX } from 'lucide-react';
 import type { Subject, CreateSubjectDTO } from '../types';
 import { SubjectIcon, SUBJECT_ICONS, SUBJECT_PRESET_COLORS } from './SubjectIcon';
@@ -31,6 +32,9 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
   const [color, setColor] = useState(initialData?.color || SUBJECT_PRESET_COLORS[0]);
   const [icon, setIcon] = useState(initialData?.icon || 'book');
   const [credits, setCredits] = useState<number | undefined>(initialData?.credits);
+  // El formulario usa noValidate: min/max del campo no frenaban −5, 500 ni 2,7 (bitácora, entrada 7)
+  const [creditsError, setCreditsError] = useState<string | null>(null);
+  const creditsRef = useRef<HTMLInputElement>(null);
   const [classroomDefault, setClassroomDefault] = useState(initialData?.classroomDefault || '');
   const [professorId, setProfessorId] = useState<string>(initialData?.professorId || '');
 
@@ -94,10 +98,18 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
     }
   };
 
+  // ¿Salir sin guardar? solo si cambió algo desde que se abrió (bitácora, entrada 8)
+  const isDirty = useFormDirty({ name, code, color, icon, credits, classroomDefault, professorId });
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!name.trim()) {
       setError('El nombre de la materia es obligatorio.');
+      return;
+    }
+    if (credits !== undefined && (!Number.isInteger(credits) || credits < 0 || credits > 40)) {
+      setCreditsError('Escribe un número entero de 0 a 40.');
+      creditsRef.current?.focus();
       return;
     }
 
@@ -168,6 +180,8 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
 
   return (
     <FormSheet
+      dirty={isDirty}
+      discardMessage={`La materia «${name.trim() || 'nueva'}» no se guardará.`}
       preview={preview}
       title={initialData ? 'Editar materia' : 'Nueva materia'}
       subtitle={code.trim() ? `${code.trim()} · Plan curricular` : 'Plan de estudios del semestre'}
@@ -207,15 +221,22 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
               className={`${formInputClass} font-mono`}
             />
           </FormField>
-          <FormField htmlFor="subject-credits" label="Créditos">
+          <FormField htmlFor="subject-credits" label="Créditos" error={creditsError}>
             <input
+              ref={creditsRef}
               id="subject-credits"
               type="number"
               inputMode="numeric"
               min="0"
               max="40"
+              step="1"
               value={credits ?? ''}
-              onChange={(e) => setCredits(e.target.value ? Number(e.target.value) : undefined)}
+              aria-invalid={creditsError ? true : undefined}
+              aria-describedby={creditsError ? 'subject-credits-error' : undefined}
+              onChange={(e) => {
+                setCredits(e.target.value ? Number(e.target.value) : undefined);
+                if (creditsError) setCreditsError(null);
+              }}
               placeholder="ej. 6"
               className={formInputClass}
             />

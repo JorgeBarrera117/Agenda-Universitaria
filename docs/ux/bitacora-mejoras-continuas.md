@@ -97,3 +97,24 @@ Cada entrada dice **qué se encontró** (con la medida o el mensaje), **qué se 
 - **Tema oscuro:** sin texto de bajo contraste en los 5 apartados (3 alturas de desplazamiento en cada uno), revisado también a ojo en Horario y Estudio.
 - **Anchura:** en PC (1440 px), ninguna página se desborda a lo ancho.
 
+### 7 · Créditos de una materia: −5, 500 o 2,7 se guardaban
+
+- **Qué se encontró:** el campo «Créditos» tenía `min="0"` y `max="40"`, pero el formulario usa `noValidate`, así que nada frenaba los valores fuera de rango. La vista previa ya mostraba «-5 créditos».
+- **Qué se hizo:** al guardar se exige un número entero de 0 a 40. Si no lo es:
+  - el aviso «Escribe un número entero de 0 a 40.» sale debajo del campo;
+  - el campo queda marcado y el cursor vuelve a él.
+- **Comprobado** con «Materia (prueba)» y −5: no se guarda, sale el aviso y el cursor va a «Créditos».
+
+### 8 · Salir de un formulario perdía lo escrito sin avisar
+
+- **Qué se encontró:** en «Nueva materia», tras escribir nombre y créditos, la flecha de volver cerraba el formulario y se perdía todo, sin preguntar. Lo mismo en docentes, agenda y clases. Solo «Vincular archivo» preguntaba «¿Salir sin guardar?».
+- **Qué se hizo:**
+  - `FormSheet`, el formulario común, recibe `dirty` y, si hay cambios, pregunta «¿Salir sin guardar?» («Seguir editando» / «Salir sin guardar»). Vale para la flecha, Esc y el botón Atrás de Android.
+  - El hook nuevo `useFormDirty` compara los valores con los del momento de abrir.
+  - Aplicado a materia, docente, agenda y clase. Cada uno dice qué se pierde: «La materia «…» no se guardará».
+- **Comprobado** en el teléfono:
+  - con cambios, pregunta; «Seguir editando» conserva el texto; «Salir sin guardar» sale y no guarda nada;
+  - sin cambios, sale directo: nueva materia, nuevo evento de agenda, editar materia y editar clase.
+- **Detalle menor:** a 412 px, «Salir sin guardar» ocupa dos líneas en su botón. Se deja así porque se entiende.
+- **Commit:** `fix(formularios): …`
+

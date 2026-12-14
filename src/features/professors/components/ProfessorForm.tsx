@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { useFormDirty } from '../../../shared/hooks/useFormDirty';
 import { Check, MapPin } from 'lucide-react';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import type { Professor, CreateProfessorDTO } from '../types';
@@ -44,6 +45,9 @@ export const ProfessorForm: React.FC<ProfessorFormProps> = ({ initialData, onSub
       prev.includes(subjectId) ? prev.filter((id) => id !== subjectId) : [...prev, subjectId]
     );
   };
+
+  // ¿Salir sin guardar? solo si cambió algo desde que se abrió (bitácora, entrada 8)
+  const isDirty = useFormDirty({ name, email, phone, office, notes, selectedSubjectIds, icon, color });
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -115,6 +119,8 @@ export const ProfessorForm: React.FC<ProfessorFormProps> = ({ initialData, onSub
 
   return (
     <FormSheet
+      dirty={isDirty}
+      discardMessage={`Los datos de «${name.trim() || 'nuevo docente'}» no se guardarán.`}
       preview={preview}
       title={initialData ? 'Editar docente' : 'Nuevo docente'}
       subtitle="Directorio docente y asesorías"

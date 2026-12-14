@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useFormDirty } from '../../../shared/hooks/useFormDirty';
 import { Building2, Clock, Laptop, UserX, Timer, AlertCircle, Check, Trash2, CalendarPlus } from 'lucide-react';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { useProfessors } from '../../professors/hooks/useProfessors';
@@ -244,6 +245,9 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
     [professors]
   );
 
+  // ¿Salir sin guardar? solo si cambió algo desde que se abrió (bitácora, entrada 8)
+  const isDirty = useFormDirty({ subjectId, professorId, modality, selectedDays, sameTime, sharedTime, dayTimes, classroom, building, virtualPlatform, virtualLink });
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!subjectId) {
@@ -341,6 +345,8 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
 
   return (
     <FormSheet
+      dirty={isDirty}
+      discardMessage={`La clase no se guardará en tu horario.`}
       preview={subjects.length > 0 ? preview : undefined}
       title={isEditing ? 'Editar clase' : 'Nueva clase'}
       subtitle={`${describeDays(selectedDays)} · ${selectedSubject?.name || 'Selecciona una materia'}`}

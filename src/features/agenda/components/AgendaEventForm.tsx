@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { useFormDirty } from '../../../shared/hooks/useFormDirty';
 import { Bell, BellOff, CalendarDays, Check, Clock, ListChecks, Plus, Repeat, X } from 'lucide-react';
 import { FormField, FormSection, FormSheet, SegmentedControl, formInputClass } from '../../../shared/components/form';
 import { M3Select } from '../../../shared/components/M3Select';
@@ -119,6 +120,9 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
     if (!remindTouched) setRemind(AGENDA_DEFAULT_LEAD[next]);
   };
 
+  // ¿Salir sin guardar? solo si cambió algo desde que se abrió (bitácora, entrada 8)
+  const isDirty = useFormDirty({ type, title, date, endDate, time, subjectId, place, notes, remind, checklist, newStep, study, repeatEvery });
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!title.trim()) {
@@ -211,6 +215,8 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
 
   return (
     <FormSheet
+      dirty={isDirty}
+      discardMessage={`«${title.trim() || 'Sin título'}» no se guardará en la agenda.`}
       preview={preview}
       title={initialData ? 'Editar en la agenda' : 'Nuevo en la agenda'}
       subtitle={title.trim() || 'Tareas, exámenes, recordatorios y días libres'}
