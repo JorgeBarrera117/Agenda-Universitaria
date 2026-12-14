@@ -156,6 +156,7 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
+        triggerRef.current?.focus({ preventScroll: true });
         closeMenu();
       }
     };
@@ -186,6 +187,9 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
   const handleItemClick = (e: React.MouseEvent, item: KebabMenuItem) => {
     e.stopPropagation();
     if (item.disabled) return;
+    // El foco vuelve al ⋮ antes de la acción: así, si la acción abre un diálogo, al cerrarlo el foco
+    // regresa aquí y no se pierde en la página (WCAG 2.4.3; bitácora de mejoras continuas)
+    triggerRef.current?.focus({ preventScroll: true });
     closeMenu();
     item.onClick();
   };

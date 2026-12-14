@@ -41,3 +41,15 @@ Cada entrada dice **qué se encontró** (con la medida o el mensaje), **qué se 
   - en PC ninguna página se desborda a lo ancho.
 - **Commit:** `fix(ui): segunda pasada de zona táctil…`
 
+### 3 · El foco se perdía al cerrar un diálogo abierto desde ⋮
+
+- **Qué se encontró:** en la ficha de una tarea, ⋮ → «Eliminar» abre el diálogo de confirmación. Al cerrarlo con Esc o «Cancelar», el foco caía en `BODY`. Con teclado o lector de pantalla había que empezar desde arriba de la página (WCAG 2.4.3).
+  - La causa: `Modal` devuelve el foco al elemento que lo tenía al abrirse, pero ese era la opción del menú, que ya no existía.
+- **Qué se hizo:** `M3KebabMenu` devuelve el foco a su botón ⋮ antes de ejecutar la opción y al cerrarse con Esc. Así vale para todos los menús ⋮ de la app.
+- **Comprobado:**
+  - ⋮ → Eliminar → Esc deja el foco en «Más opciones»;
+  - la tarea «(prueba)» se creó, se abrió y se borró (solo queda el aviso «se eliminó»);
+  - la validación del título vacío marca el campo, muestra «Escribe un título.» y pone el cursor en él.
+- **Queda (menor):** después de borrar, la ficha desaparece y el foco cae en la página. Lo correcto sería llevarlo a la lista.
+- **Commit:** `fix(a11y): el foco vuelve al ⋮…`
+
