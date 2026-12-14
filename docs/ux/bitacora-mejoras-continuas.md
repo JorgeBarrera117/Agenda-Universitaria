@@ -74,3 +74,26 @@ Cada entrada dice **qué se encontró** (con la medida o el mensaje), **qué se 
   - el malo antiguo muestra el aviso al abrirlo, sin abrir ninguna ventana.
 - **Commit:** `fix(archivos): …`
 
+### 6 · El correo del docente aceptaba cualquier texto
+
+- **Qué se encontró:** «Nuevo docente» guardó «correo-sin-arroba» como correo. El botón «Correo» de la tarjeta abriría `mailto:correo-sin-arroba`, que no lleva a nadie.
+- **Qué se hizo:** si se escribe un correo (sigue siendo opcional), debe tener la forma `nombre@dominio.algo`. Si no la tiene:
+  - el campo queda marcado (`aria-invalid`);
+  - se muestra «Revisa el correo: debe ser como nombre@universidad.edu» debajo del campo (`role="alert"`, enlazado con `aria-describedby`);
+  - el cursor vuelve al campo.
+  - El aviso se borra al escribir.
+- **Comprobado** con «Docente (prueba)»: al editarlo y pulsar «Actualizar» sale el aviso y no se guarda. Después se borró.
+- **Commit:** `fix(docentes): …`
+
+### Revisado sin encontrar fallos
+
+- **Consola:** sin errores al recorrer los 5 apartados y Ajustes. Los dos que aparecían eran de una carga anterior a un arreglo.
+- **Agenda:**
+  - el calendario del mes: días de 51 × 48 px, 4 de 4 toques; las flechas del teclado cambian de día y solo hay un día por parada de Tab;
+  - el diálogo de borrar: el foco entra en «Cancelar», Esc lo cierra y es `aria-modal`.
+- **Selector «Ordenar apuntes por»:** abre con Enter, las flechas cambian de opción (`aria-activedescendant`) y Esc lo cierra dejando el foco en su botón.
+- **Hoja «Sonidos» de Estudio:** el foco entra al abrirla y vuelve a su botón al cerrarla con Esc.
+- **Foco visible:** al recorrer Horario con Tab, todos los controles muestran un contorno de 2–3 px.
+- **Tema oscuro:** sin texto de bajo contraste en los 5 apartados (3 alturas de desplazamiento en cada uno), revisado también a ojo en Horario y Estudio.
+- **Anchura:** en PC (1440 px), ninguna página se desborda a lo ancho.
+

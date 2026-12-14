@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Check, MapPin } from 'lucide-react';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import type { Professor, CreateProfessorDTO } from '../types';
@@ -27,6 +27,9 @@ export const ProfessorForm: React.FC<ProfessorFormProps> = ({ initialData, onSub
 
   const [name, setName] = useState(initialData?.name || '');
   const [email, setEmail] = useState(initialData?.email || '');
+  // El correo es opcional, pero si se escribe debe servir: «Correo» abre mailto: con él
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
   const [phone, setPhone] = useState(initialData?.phone || '');
   const [office, setOffice] = useState(initialData?.office || '');
   const [notes, setNotes] = useState(initialData?.notes || '');
@@ -46,6 +49,11 @@ export const ProfessorForm: React.FC<ProfessorFormProps> = ({ initialData, onSub
     e.preventDefault();
     if (!name.trim()) {
       setError('El nombre del docente es obligatorio.');
+      return;
+    }
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setEmailError('Revisa el correo: debe ser como nombre@universidad.edu');
+      emailRef.current?.focus();
       return;
     }
 
@@ -142,13 +150,20 @@ export const ProfessorForm: React.FC<ProfessorFormProps> = ({ initialData, onSub
 
       <FormSection title="Canales de contacto">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <FormField htmlFor="prof-email" label="Correo electrónico">
+          <FormField htmlFor="prof-email" label="Correo electrónico" error={emailError}>
             <input
+              ref={emailRef}
               id="prof-email"
               type="email"
               inputMode="email"
+              autoComplete="off"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              aria-invalid={emailError ? true : undefined}
+              aria-describedby={emailError ? 'prof-email-error' : undefined}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (emailError) setEmailError(null);
+              }}
               placeholder="docente@universidad.edu"
               className={formInputClass}
             />
