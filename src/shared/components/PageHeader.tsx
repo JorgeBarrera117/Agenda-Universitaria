@@ -39,6 +39,14 @@ export const PAGE_HEADER_ICON_BUTTON =
 export const PAGE_HEADER_PRIMARY_BUTTON =
   'hit-44 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-bold text-[var(--color-md-on-primary)] shadow-xs transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-hover)] active:scale-95 disabled:pointer-events-none disabled:opacity-50';
 
+/**
+ * Acción secundaria del encabezado (Editar en las fichas): píldora suave. Como en iPhone, «Editar» no es
+ * la acción principal de una ficha; la principal (Marcar como hecha, Contacto, Abrir…) va en la ficha y
+ * es la única llena de la pantalla (auditoría de diseño, hallazgo 04).
+ */
+export const PAGE_HEADER_SECONDARY_BUTTON =
+  'hit-44 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-4 text-sm font-bold text-[var(--color-md-on-secondary-container)] transition-all duration-150 ease-out hover:brightness-[0.97] active:scale-95 disabled:pointer-events-none disabled:opacity-50';
+
 /** Estas pantallas ocultan el Navbar: el encabezado se pega al borde superior. */
 const topEdge = () => 0;
 

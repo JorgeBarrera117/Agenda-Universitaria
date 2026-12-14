@@ -236,9 +236,11 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
                   <span className="text-xs font-semibold">
                     {currentClass.progressPercent}% · faltan {formatDuration(currentClass.minutesRemaining)}
                   </span>
+                  {/* Tonal: la única acción llena del Horario es «Nueva clase» (auditoría de diseño, hallazgo 04) */}
                   {onTakeNote && (
                     <Button
-                      variant={echo ? 'secondary' : 'primary'}
+                      // Sobre la tarjeta tonal, delineado (un tonal se perdería en ella)
+                      variant={echo ? 'secondary' : 'outline'}
                       size="sm"
                       onClick={() => onTakeNote(currentClass.slot.subjectId)}
                       icon={<FilePlus2 className="h-4 w-4" />}

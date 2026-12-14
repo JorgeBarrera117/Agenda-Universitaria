@@ -2,7 +2,7 @@ import React from 'react';
 import { Bell, BellOff, BookOpenCheck, CalendarDays, Check, Clock, Edit2, ExternalLink, GraduationCap, Info, Link2, ListChecks, MapPin, Paperclip, Repeat, Share2, StickyNote, Timer, Trash2, Undo2 } from 'lucide-react';
 import { studyTimer } from '../../study/state/studyTimerStore';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
-import { PAGE_HEADER_PRIMARY_BUTTON } from '../../../shared/components/PageHeader';
+import { PAGE_HEADER_SECONDARY_BUTTON } from '../../../shared/components/PageHeader';
 import {
   DetailAction,
   DetailActions,
@@ -101,7 +101,7 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
       backLabel="Volver a la agenda"
       actions={
         <>
-          <button type="button" onClick={onEdit} className={PAGE_HEADER_PRIMARY_BUTTON}>
+          <button type="button" onClick={onEdit} className={PAGE_HEADER_SECONDARY_BUTTON}>
             <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Editar</span>
           </button>
