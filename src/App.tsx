@@ -183,12 +183,18 @@ export function App() {
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [notesRequest, setNotesRequest] = useState<NotesRequest | null>(null);
-  const [activeEditorTab, setActiveEditorTab] = useState<TabType | null>(null);
+  // Apartados con una ficha, formulario o editor a pantalla completa. Es un conjunto (no un solo apartado):
+  // las pestañas se conservan montadas, así que una ficha de Materias sigue abierta si «Apuntes» o «Estudiar»
+  // llevan a otro apartado, y al volver debe seguir sin la barra de la app (antes salían las dos barras).
+  const [editorTabs, setEditorTabs] = useState<ReadonlySet<TabType>>(() => new Set<TabType>());
 
   const handleEditorActiveChange = useCallback((tab: TabType, isActive: boolean) => {
-    setActiveEditorTab((prev) => {
-      if (isActive) return tab;
-      return prev === tab ? null : prev;
+    setEditorTabs((prev) => {
+      if (prev.has(tab) === isActive) return prev;
+      const next = new Set(prev);
+      if (isActive) next.add(tab);
+      else next.delete(tab);
+      return next;
     });
   }, []);
 
@@ -219,7 +225,7 @@ export function App() {
     [handleEditorActiveChange]
   );
 
-  const isAnyEditorActive = activeEditorTab === activeTab;
+  const isAnyEditorActive = editorTabs.has(activeTab);
 
   // Pestañas ya visitadas: se montan la primera vez que se abren y luego se conservan
   // ocultas (patrón Keep-Alive) para no perder su estado al cambiar de pestaña.
@@ -483,7 +489,6 @@ export function App() {
       setTabDirection(nextIndex >= prevIndex ? 'right' : 'left');
       return tab;
     });
-    setActiveEditorTab(null);
     setIsSettingsOpen(false);
   }, [rememberSection]);
 
