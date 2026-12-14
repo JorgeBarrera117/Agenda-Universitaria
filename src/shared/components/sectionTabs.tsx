@@ -10,6 +10,8 @@ export interface SectionTabs {
   onChange: (section: SectionId) => void;
   options: SegmentedOption<SectionId>[];
   ariaLabel: string;
+  /** Nombre del apartado (el de la barra de arriba): título de la cabecera en PC. */
+  title: string;
 }
 
 export const SECTION_LABEL: Record<SectionId, string> = {
@@ -55,6 +57,7 @@ export const buildSectionTabs = (
   return {
     value: activeSection,
     ariaLabel: tab === 'courses' ? 'Ver materias o docentes' : 'Ver apuntes o archivos',
+    title: tab === 'courses' ? 'Materias' : 'Biblioteca',
     options: sections.map((section) => {
       const count = counts[section];
       return {

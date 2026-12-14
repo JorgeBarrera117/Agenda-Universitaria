@@ -34,6 +34,7 @@ import type { Professor, CreateProfessorDTO } from '../types';
 import {
   ABOVE_STRETCHED_CLASS,
   STRETCHED_CARD_BUTTON_CLASS,
+  CARD_GRID_CLASS,
 } from '../../../shared/styles/surfaces';
 import { useDetailSelection, type DetailRequest, type DetailReturn } from '../../../shared/navigation/detailNavigation';
 import { ProfessorDetailView } from './ProfessorDetailView';
@@ -419,7 +420,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
         />
       ) : (
         // pb-28 en el teléfono: el último «Correo» queda libre de los botones flotantes
-        <div className="grid grid-cols-1 gap-2.5 pb-28 sm:gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div className={`${CARD_GRID_CLASS} pb-28`}>
           {filteredProfessors.map((prof) => {
             // Acciones visibles: Correo (si hay correo) y Contacto (si hay teléfono: llamar,
             // WhatsApp, Telegram o guardarlo). La principal va rellena; la otra, tonal.

@@ -48,7 +48,7 @@ import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { Button, Card } from '../../../shared/components/atoms';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import type { Subject, CreateSubjectDTO } from '../types';
-import { ABOVE_STRETCHED_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
+import { ABOVE_STRETCHED_CLASS, CARD_GRID_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
 import { useDetailSelection, type DetailRequest, type DetailReturn } from '../../../shared/navigation/detailNavigation';
 import { SubjectDetailView } from './SubjectDetailView';
 import { ScheduleSlotForm } from '../../schedule/components/ScheduleSlotForm';
@@ -445,7 +445,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
         />
       ) : (
         // pb-28 en el teléfono: el último «Tomar apunte» queda libre de los botones flotantes
-        <div className="grid grid-cols-1 gap-2.5 pb-28 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">
+        <div className={`${CARD_GRID_CLASS} pb-28`}>
           {visibleSubjects.map((subject) => {
             const subjectSlots = slots.filter((s) => s.subjectId === subject.id);
             const noteCount = notes.filter((n) => n.subjectId === subject.id).length;

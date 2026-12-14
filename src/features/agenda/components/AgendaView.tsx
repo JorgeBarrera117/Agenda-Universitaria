@@ -22,7 +22,7 @@ import { ContextualToast, type ToastAction } from '../../../shared/components/Co
 import { ErrorBoundary } from '../../../shared/components/ErrorBoundary';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { SectionHeader } from '../../../shared/components/SectionHeader';
-import { filterChipClass } from '../../../shared/styles/surfaces';
+import { filterChipClass, SECTION_SPLIT_CLASS } from '../../../shared/styles/surfaces';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { NotchPiece } from '../../../shared/components/SectionTabPieces';
 import { formatTimeRange } from '../../../shared/utils/timeFormat';
@@ -492,10 +492,11 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
         }}
       />
 
-      {/* Teléfono: calendario y, debajo, el día elegido o la lista. PC: calendario | día o lista */}
-      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start">
-        {/* «Esta semana» encima del calendario: arriba en el teléfono y fija a la izquierda en la PC */}
-        <div className="space-y-3.5 lg:sticky lg:top-24">
+      {/* Teléfono: calendario y, debajo, el día elegido o la lista. PC: día o lista | calendario, con la
+          columna lateral a la derecha como en Horario y Estudio */}
+      <div className={`${SECTION_SPLIT_CLASS} lg:items-start`}>
+        {/* «Esta semana» encima del calendario: arriba en el teléfono y fija a la derecha en la PC */}
+        <div className="space-y-3.5 lg:sticky lg:top-24 lg:order-2">
           <AgendaWeekCard events={events} todayKey={todayKey} />
           <MonthCalendar
             year={visibleMonth.year}
@@ -511,7 +512,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
           />
         </div>
 
-        <div className="min-w-0 space-y-3.5">
+        <div className="min-w-0 space-y-3.5 lg:order-1">
           {/* Filtros por tipo: degradado a la derecha (hay más al deslizar) y pestañas inactivas
               con el acabado de tarjeta (Elevada, Cristal o Con borde) para leerse sobre una foto */}
           <div

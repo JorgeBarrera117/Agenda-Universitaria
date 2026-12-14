@@ -7,6 +7,7 @@ import { SoundsSheet } from '../../settings/components/SoundsSheet';
 import { M3Select } from '../../../shared/components/M3Select';
 import { DetailSection } from '../../../shared/components/detail/DetailKit';
 import { SectionHeader } from '../../../shared/components/SectionHeader';
+import { SECTION_SPLIT_CLASS } from '../../../shared/styles/surfaces';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { NotchPiece } from '../../../shared/components/SectionTabPieces';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
@@ -206,7 +207,7 @@ export const StudyView: React.FC = () => {
         }
       />
 
-      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start xl:grid-cols-[minmax(0,1fr)_420px]">
+      <div className={`${SECTION_SPLIT_CLASS} lg:items-start`}>
         {/* Temporizador */}
         <section
           className="md-card card-tinted space-y-3 rounded-3xl p-4 shadow-xs sm:p-6"

@@ -71,6 +71,8 @@ import {
   CARD_SURFACE_CLASS,
   LIST_HEADER_CLASS,
   STRETCHED_CARD_BUTTON_CLASS,
+  CARD_GRID_CLASS,
+  SECTION_SPLIT_CLASS,
 } from '../../../shared/styles/surfaces';
 import { AgendaUpcomingStrip } from '../../agenda/components/AgendaUpcomingStrip';
 
@@ -475,7 +477,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
 
       {/* 2. CAMPUS PULSE: clase en curso, próxima clase y resumen de la jornada en tiempo real.
           En PC (>= 1024 px) va junto a «Próximos en tu agenda», que en el teléfono queda al final */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] lg:items-start">
+      {/* Las dos tarjetas a la misma altura, con la columna lateral del mismo ancho que en Agenda y Estudio */}
+      <div className={`${SECTION_SPLIT_CLASS} lg:items-stretch`}>
         <CampusPulseBento
           pulse={pulse}
           onTakeNote={onNavigateToNotes ? (subjectId) => onNavigateToNotes(subjectId, 'compose') : undefined}
@@ -790,7 +793,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-2.5">
+          <div className={CARD_GRID_CLASS}>
             {daySlots.map((slot, index) => {
               // Tiempo libre desde la clase anterior: solo en el teléfono, donde la lista es una columna
               const previous = index > 0 ? daySlots[index - 1] : null;

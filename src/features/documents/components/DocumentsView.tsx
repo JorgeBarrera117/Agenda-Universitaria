@@ -29,7 +29,7 @@ import { ContextualToast } from '../../../shared/components/ContextualToast';
 import { DocumentLinkForm } from './DocumentLinkForm';
 import { DocumentDetailView } from './DocumentDetailView';
 import { DocumentReassignView } from './DocumentReassignView';
-import { CARD_INTERACTIVE_CLASS, CARD_SURFACE_CLASS, filterChipClass } from '../../../shared/styles/surfaces';
+import { CARD_GRID_CLASS, CARD_INTERACTIVE_CLASS, CARD_SURFACE_CLASS, filterChipClass } from '../../../shared/styles/surfaces';
 import { SectionHeader } from '../../../shared/components/SectionHeader';
 import { EmptyState } from '../../../shared/components/EmptyState';
 
@@ -532,7 +532,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
         />
       ) : (
         // pb-28 en el teléfono: la última tarjeta queda libre de los botones flotantes
-        <div className="grid grid-cols-1 gap-2.5 pb-28 sm:gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        <div className={`${CARD_GRID_CLASS} pb-28`}>
           {filteredAndSortedDocs.map((doc) => {
             const visuals = getFormatVisuals(doc.fileExtension, doc.isExternalLink);
             const subj = subjectsMap.get(doc.subjectId);

@@ -941,8 +941,9 @@ export const NotesView: React.FC<NotesViewProps> = ({
         />
       ) : galleryLayout === 'grid' ? (
         /* Cuadrícula Compacta Responsiva */
-        // Todas las tarjetas del mismo tamaño: título con dos líneas reservadas y vista previa 4:3, con o sin foto
-        <div className="grid grid-cols-2 items-stretch gap-2.5 pb-28 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+        // Todas las tarjetas del mismo tamaño: título con dos líneas reservadas y vista previa 4:3, con o sin foto.
+        // En el teléfono, dos por fila (tarjetas pequeñas); en PC, las mismas columnas que las demás secciones
+        <div className="grid grid-cols-2 items-stretch gap-2.5 pb-28 sm:grid-cols-3 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">
           {sortedNotes.map((note) => {
             const category = getNoteCategory(note, subjectMap);
             const imageCount = imageCounts?.[note.id] || 0;

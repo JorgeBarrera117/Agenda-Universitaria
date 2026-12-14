@@ -70,6 +70,19 @@ export const ABOVE_STRETCHED_CLASS = 'relative z-10';
 export const CARD_SURFACE_CLASS =
   'md-card relative rounded-[24px] sm:rounded-[28px] border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)] shadow-[0_1px_3px_1px_rgba(0,0,0,0.05),0_1px_2px_0_rgba(0,0,0,0.08)] transition-[transform,box-shadow,border-color] duration-150 ease-out';
 
+/**
+ * Reparto de los apartados con columna lateral (Horario, Agenda, Estudio): en PC el contenido principal
+ * a la izquierda y la columna lateral, del mismo ancho en todos, a la derecha. Cada uno añade cómo
+ * alinea sus filas (lg:items-start o lg:items-stretch).
+ */
+export const SECTION_SPLIT_CLASS = 'grid grid-cols-1 gap-3.5 lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_420px]';
+
+/**
+ * Rejilla de tarjetas de los apartados (Materias, Docentes, Archivos, clases del día): el mismo número de
+ * columnas y el mismo espacio en todos (1 · 2 · 3 · 4 según el ancho).
+ */
+export const CARD_GRID_CLASS = 'grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4';
+
 /** Respuesta al cursor y al toque de una tarjeta que se puede abrir. */
 export const CARD_INTERACTIVE_CLASS =
   'hover:-translate-y-0.5 hover:shadow-[0_4px_8px_3px_rgba(0,0,0,0.08),0_1px_3px_0_rgba(0,0,0,0.15)] active:scale-[0.98]';

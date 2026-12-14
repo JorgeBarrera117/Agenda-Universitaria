@@ -463,8 +463,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   return (
     <div className="glass-legible relative min-h-screen text-[var(--color-md-on-surface)] pb-16 m3-view-enter">
-      {/* En PC, columna de 768 px centrada (como fichas y formularios): las filas no se estiran */}
-      <div className="w-full max-w-3xl mx-auto pt-1 sm:pt-3 space-y-3">
+      {/* El menú de Ajustes ocupa en PC el mismo ancho que los apartados, con sus grupos en dos columnas.
+          Las subpáginas (formularios) siguen en la columna de 768 px centrada: las filas no se estiran */}
+      <div className={`w-full mx-auto pt-1 sm:pt-3 space-y-3 ${activeSubView === null ? 'max-w-3xl lg:max-w-none' : 'max-w-3xl'}`}>
 
         {/* =========================================================================
             VISTA 1: MENÚ PRINCIPAL COMPACTO DE AJUSTES (ESTILO TELEGRAM / WHATSAPP)
@@ -478,6 +479,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               subtitle="Todo se guarda en este dispositivo"
               onBack={onBack}
               backLabel="Volver"
+              // En PC, al ancho del contenido, como las cabeceras de los apartados
+              className="-mx-4 lg:mx-0"
             />
 
             {/* Tarjeta "Mi perfil": abre el perfil (foto, nombre, carrera, meta y estado) */}
@@ -488,97 +491,100 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             />
 
             {/* Grupos por lo que el estudiante quiere hacer (región común); lo más usado arriba en cada
-                uno (Pareto) y el resumen de cada fila dice su estado actual (reconocer, no recordar) */}
-            <SettingsGroup title="Tu semestre">
-              <SettingsRow
-                icon={<Calendar className="h-4 w-4" />}
-                title="Semestre y horario"
-                subtitle={settings.semesterName || 'Ponle nombre a tu periodo'}
-                value={visibleDaysLabel}
-                onClick={() => setActiveSubView('schedule')}
-              />
-              <SettingsRow
-                icon={<BellRing className="h-4 w-4" />}
-                title="Notificaciones y avisos"
-                subtitle="Recordatorios de tus clases"
-                value={settings.notificationsEnabled ? 'Activas' : 'Desactivadas'}
-                valueTone={settings.notificationsEnabled ? 'active' : 'neutral'}
-                onClick={() => setActiveSubView('notifications')}
-              />
-              <SettingsRow
-                icon={<GraduationCap className="h-4 w-4" />}
-                title="Campus virtual"
-                subtitle="Tareas y exámenes de Moodle"
-                onClick={() => setActiveSubView('campus')}
-              />
-            </SettingsGroup>
+                uno (Pareto) y el resumen de cada fila dice su estado actual (reconocer, no recordar).
+                En PC, dos columnas parejas */}
+            <div className="space-y-3 lg:grid lg:grid-cols-2 lg:items-stretch lg:gap-3 lg:space-y-0">
+              <SettingsGroup title="Tu semestre">
+                <SettingsRow
+                  icon={<Calendar className="h-4 w-4" />}
+                  title="Semestre y horario"
+                  subtitle={settings.semesterName || 'Ponle nombre a tu periodo'}
+                  value={visibleDaysLabel}
+                  onClick={() => setActiveSubView('schedule')}
+                />
+                <SettingsRow
+                  icon={<BellRing className="h-4 w-4" />}
+                  title="Notificaciones y avisos"
+                  subtitle="Recordatorios de tus clases"
+                  value={settings.notificationsEnabled ? 'Activas' : 'Desactivadas'}
+                  valueTone={settings.notificationsEnabled ? 'active' : 'neutral'}
+                  onClick={() => setActiveSubView('notifications')}
+                />
+                <SettingsRow
+                  icon={<GraduationCap className="h-4 w-4" />}
+                  title="Campus virtual"
+                  subtitle="Tareas y exámenes de Moodle"
+                  onClick={() => setActiveSubView('campus')}
+                />
+              </SettingsGroup>
 
-            <SettingsGroup title="Personalizar">
-              <SettingsRow
-                icon={settings.theme === 'dark' ? <Moon className="h-4 w-4" /> : settings.theme === 'light' ? <Sun className="h-4 w-4" /> : <Monitor className="h-4 w-4" />}
-                title="Apariencia y tema"
-                subtitle={`${themeLabel} · ${paletteDisplayName(settings.colorPalette || 'default')}`}
-                onClick={() => setActiveSubView('appearance')}
-              />
-              <SettingsRow
-                icon={<Clock className="h-4 w-4" />}
-                title="General"
-                subtitle={window.electronAPI?.getLaunchAtLogin ? 'Texto, hora e inicio con Windows' : 'Tamaño del texto y formato de hora'}
-                value={settings.timeFormat === '12h' ? '12 h' : '24 h'}
-                onClick={() => setActiveSubView('general')}
-              />
-              <SettingsRow
-                icon={<Camera className="h-4 w-4" />}
-                title="Fotografías y pizarras"
-                subtitle="Calidad de las capturas"
-                value={settings.imageQuality === 'balanced' ? '720p' : '1080p'}
-                onClick={() => setActiveSubView('media')}
-              />
-            </SettingsGroup>
+              <SettingsGroup title="Personalizar">
+                <SettingsRow
+                  icon={settings.theme === 'dark' ? <Moon className="h-4 w-4" /> : settings.theme === 'light' ? <Sun className="h-4 w-4" /> : <Monitor className="h-4 w-4" />}
+                  title="Apariencia y tema"
+                  subtitle={`${themeLabel} · ${paletteDisplayName(settings.colorPalette || 'default')}`}
+                  onClick={() => setActiveSubView('appearance')}
+                />
+                <SettingsRow
+                  icon={<Clock className="h-4 w-4" />}
+                  title="General"
+                  subtitle={window.electronAPI?.getLaunchAtLogin ? 'Texto, hora e inicio con Windows' : 'Tamaño del texto y formato de hora'}
+                  value={settings.timeFormat === '12h' ? '12 h' : '24 h'}
+                  onClick={() => setActiveSubView('general')}
+                />
+                <SettingsRow
+                  icon={<Camera className="h-4 w-4" />}
+                  title="Fotografías y pizarras"
+                  subtitle="Calidad de las capturas"
+                  value={settings.imageQuality === 'balanced' ? '720p' : '1080p'}
+                  onClick={() => setActiveSubView('media')}
+                />
+              </SettingsGroup>
 
-            <SettingsGroup title="Datos y seguridad">
-              <SettingsRow
-                icon={<Database className="h-4 w-4" />}
-                title="Datos y copias de seguridad"
-                subtitle="Respaldo y pasar a otro dispositivo"
-                value={typeof storageEstimate.usedMB === 'number' ? `${storageEstimate.usedMB.toFixed(1)} MB` : 'Local'}
-                onClick={() => setActiveSubView('backup')}
-              />
-              <SettingsRow
-                icon={<LockKeyhole className="h-4 w-4" />}
-                title="Bloqueo de la app"
-                subtitle="PIN o huella al abrir"
-                value={lockActive ? 'Activo' : 'Apagado'}
-                valueTone={lockActive ? 'active' : 'neutral'}
-                onClick={() => setActiveSubView('security')}
-              />
-              {/* Un permiso sin activar pide atención: se marca, no se deja como texto gris */}
-              <SettingsRow
-                icon={<ShieldCheck className="h-4 w-4" />}
-                title="Permisos"
-                subtitle="Cámara, micrófono y avisos"
-                value={!permissions.loaded ? '…' : permissions.pendingCount === 0 ? 'Todo activado' : `${permissions.pendingCount} sin activar`}
-                valueTone={!permissions.loaded ? 'neutral' : permissions.pendingCount === 0 ? 'active' : 'attention'}
-                onClick={() => setActiveSubView('permissions')}
-              />
-            </SettingsGroup>
+              <SettingsGroup title="Datos y seguridad">
+                <SettingsRow
+                  icon={<Database className="h-4 w-4" />}
+                  title="Datos y copias de seguridad"
+                  subtitle="Respaldo y pasar a otro dispositivo"
+                  value={typeof storageEstimate.usedMB === 'number' ? `${storageEstimate.usedMB.toFixed(1)} MB` : 'Local'}
+                  onClick={() => setActiveSubView('backup')}
+                />
+                <SettingsRow
+                  icon={<LockKeyhole className="h-4 w-4" />}
+                  title="Bloqueo de la app"
+                  subtitle="PIN o huella al abrir"
+                  value={lockActive ? 'Activo' : 'Apagado'}
+                  valueTone={lockActive ? 'active' : 'neutral'}
+                  onClick={() => setActiveSubView('security')}
+                />
+                {/* Un permiso sin activar pide atención: se marca, no se deja como texto gris */}
+                <SettingsRow
+                  icon={<ShieldCheck className="h-4 w-4" />}
+                  title="Permisos"
+                  subtitle="Cámara, micrófono y avisos"
+                  value={!permissions.loaded ? '…' : permissions.pendingCount === 0 ? 'Todo activado' : `${permissions.pendingCount} sin activar`}
+                  valueTone={!permissions.loaded ? 'neutral' : permissions.pendingCount === 0 ? 'active' : 'attention'}
+                  onClick={() => setActiveSubView('permissions')}
+                />
+              </SettingsGroup>
 
-            <SettingsGroup title="La agenda">
-              {/* Las actualizaciones viven dentro de "Acerca de": si hay una versión nueva (p. ej.
-                  porque se pospuso el aviso), la fila lo indica con la insignia */}
-              <SettingsRow
-                icon={updateResult?.status === 'available' ? <Sparkles className="h-4 w-4" /> : <Info className="h-4 w-4" />}
-                title="Acerca de la agenda"
-                subtitle={
-                  updateResult?.status === 'available'
-                    ? `Nueva versión ${updateResult.info.latestVersion} disponible`
-                    : 'Novedades y actualizaciones'
-                }
-                value={updateResult?.status === 'available' ? 'Nueva' : `v${APP_INFO.version}`}
-                valueTone={updateResult?.status === 'available' ? 'active' : 'neutral'}
-                onClick={() => setActiveSubView('about')}
-              />
-            </SettingsGroup>
+              <SettingsGroup title="La agenda">
+                {/* Las actualizaciones viven dentro de "Acerca de": si hay una versión nueva (p. ej.
+                    porque se pospuso el aviso), la fila lo indica con la insignia */}
+                <SettingsRow
+                  icon={updateResult?.status === 'available' ? <Sparkles className="h-4 w-4" /> : <Info className="h-4 w-4" />}
+                  title="Acerca de la agenda"
+                  subtitle={
+                    updateResult?.status === 'available'
+                      ? `Nueva versión ${updateResult.info.latestVersion} disponible`
+                      : 'Novedades y actualizaciones'
+                  }
+                  value={updateResult?.status === 'available' ? 'Nueva' : `v${APP_INFO.version}`}
+                  valueTone={updateResult?.status === 'available' ? 'active' : 'neutral'}
+                  onClick={() => setActiveSubView('about')}
+                />
+              </SettingsGroup>
+            </div>
           </div>
         ) : (
           /* =========================================================================
