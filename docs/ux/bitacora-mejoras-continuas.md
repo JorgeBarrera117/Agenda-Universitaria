@@ -12,6 +12,26 @@ Bucle pedido por el dueño el 14 de diciembre de 2026: buscar errores de todo ti
 
 Cada entrada dice **qué se encontró** (con la medida o el mensaje), **qué se hizo** y **el commit**.
 
+## Resumen de la sesión del 14 de diciembre de 2026
+
+Se paró al 83 % del límite de 5 horas, para dejar margen para cerrar y para el resumen. Fueron 9 arreglos en 8 commits, todos en la rama borrador y sin subir:
+
+| # | Qué se arregló | Dónde |
+|---|---|---|
+| 1–2 | Zona táctil de 44 px en ~150 botones, selectores e interruptores | Toda la app |
+| 3 | El foco vuelve al ⋮ al cerrar el diálogo que abrió | Menús ⋮ |
+| 4 | Archivos vacío sin buscador ni filtros; «archivo» en vez de «documento» | Biblioteca |
+| 5 | Los enlaces web se validan y se completan con https:// | Biblioteca |
+| 6 | El correo del docente se valida | Docentes |
+| 7 | Los créditos de una materia van de 0 a 40, enteros | Materias |
+| 8 | «¿Salir sin guardar?» en materia, docente, agenda y clase | Formularios |
+| 9 | Los errores de formulario se quedan y se anuncian como alerta | Formularios |
+
+**Pendiente para otra vuelta:**
+- tras borrar algo desde su ficha, el foco cae en la página (entrada 3);
+- revisar la versión nativa, que no tiene estos arreglos;
+- probar en un teléfono real, porque todo se probó en el navegador a 412 px y 1440 px.
+
 ## Registro
 
 ### 1 · Botones que costaba acertar con el dedo (toda la app)
