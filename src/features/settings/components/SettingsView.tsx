@@ -41,7 +41,7 @@ import {
   saveCustomWallpaperDataUrl,
 } from '../../../shared/components/AppWallpaper';
 import { WALLPAPER_PATTERNS, getPatternMask, isPatternWallpaper, patternMaskSize } from '../../../shared/wallpapers/wallpaperPatterns';
-import { CONTENT_MAX_WIDTH_CLASS, settingsChipClass } from '../../../shared/styles/surfaces';
+import { settingsChipClass } from '../../../shared/styles/surfaces';
 import { WallpaperPicker } from './WallpaperPicker';
 import { APP_INFO } from '../../../shared/constants/appInfo';
 import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
@@ -463,9 +463,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   return (
     <div className="glass-legible relative min-h-screen text-[var(--color-md-on-surface)] pb-16 m3-view-enter">
-      {/* El menú de Ajustes ocupa en PC el mismo ancho (centrado) que los apartados, con sus grupos en dos columnas.
+      {/* El menú de Ajustes ocupa en PC el mismo ancho (centrado) que los apartados (CONTENT_MAX_WIDTH_CLASS),
+          con sus grupos en dos columnas.
           Las subpáginas (formularios) siguen en la columna de 768 px centrada: las filas no se estiran */}
-      <div className={`w-full mx-auto pt-1 sm:pt-3 space-y-3 ${activeSubView === null ? `max-w-3xl lg:max-w-none ${CONTENT_MAX_WIDTH_CLASS}` : 'max-w-3xl'}`}>
+      <div className={`w-full mx-auto pt-1 sm:pt-3 lg:pt-0 space-y-3 ${activeSubView === null ? 'max-w-3xl lg:max-w-[1760px]' : 'max-w-3xl'}`}>
 
         {/* =========================================================================
             VISTA 1: MENÚ PRINCIPAL COMPACTO DE AJUSTES (ESTILO TELEGRAM / WHATSAPP)

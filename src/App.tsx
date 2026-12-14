@@ -910,7 +910,8 @@ export function App() {
           isAnyEditorActive && activeTab === 'notes'
             ? 'p-0'
             : isAnyEditorActive || isSettingsOpen
-              ? 'px-3 sm:px-6 lg:px-8 2xl:px-10 pt-1 sm:pt-3'
+              ? // En PC sin aire arriba: la barra de la pantalla (PageHeader) va pegada arriba, como el Navbar
+                'px-3 sm:px-6 lg:px-8 2xl:px-10 pt-1 sm:pt-3 lg:pt-0'
               : 'px-3 sm:px-6 lg:px-8 2xl:px-10 pt-3 sm:pt-5 pb-36 sm:pb-32 md:pb-8'
         }`}
       >

@@ -1,6 +1,7 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ArrowLeft, Edit2 } from 'lucide-react';
 import { useIsStuck } from '../hooks/useIsStuck';
+import { CONTENT_MAX_WIDTH_CLASS } from '../styles/surfaces';
 
 interface PageHeaderProps {
   title: string;
@@ -49,6 +50,31 @@ const topEdge = () => 0;
 const BAR_CLASS =
   'app-top-bar relative flex items-center gap-2.5 rounded-b-[24px] border-b border-[var(--color-md-outline-variant)]/35 bg-[var(--color-md-surface-container)]/95 px-3 py-2.5 backdrop-blur-md shadow-[0_1px_2px_rgb(0_0_0/0.05),0_6px_16px_-6px_rgb(0_0_0/0.18)] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-[var(--color-md-surface-container)]/95 sm:px-4';
 
+/**
+ * PC (≥1024 px): la barra es gemela de la de arriba de la app (Navbar): a todo el ancho de la ventana
+ * (aunque la pantalla vaya en una columna centrada), con su mismo alto y el contenido alineado al ancho
+ * de los apartados. --scrollbar-w descuenta la barra de desplazamiento de 100vw.
+ */
+const FULL_BLEED_CLASS =
+  'lg:mr-0 lg:px-0 lg:ml-[calc(50%_-_(100vw_-_var(--scrollbar-w,0px))/2)] lg:w-[calc(100vw_-_var(--scrollbar-w,0px))]';
+const NAVBAR_HEIGHT_CLASS = 'lg:min-h-[76px] lg:py-0 lg:px-4 xl:min-h-20';
+
+/** Ancho de la barra de desplazamiento de la ventana, en --scrollbar-w (para el ancho completo en PC). */
+function useScrollbarWidthVar() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const update = () => root.style.setProperty('--scrollbar-w', `${Math.max(0, window.innerWidth - root.clientWidth)}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(document.body);
+    window.addEventListener('resize', update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+}
+
 /** PC: barra de título plana (sin cápsula flotante), sobre la cinta del editor. */
 const DESKTOP_TITLE_BAR_CLASS =
   'wide:rounded-none wide:border-x-0 wide:border-t-0 wide:bg-[var(--color-md-surface-container)] wide:px-4 wide:py-2 wide:shadow-none wide:backdrop-blur-none';
@@ -74,15 +100,18 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const isStuck = useIsStuck(ref, topEdge);
+  useScrollbarWidthVar();
 
   return (
     <div
       ref={ref}
       style={style}
       data-stuck={isStuck || undefined}
-      className={`sticky top-0 z-40 pb-2 ${className}`}
+      className={`sticky top-0 z-40 pb-2 ${className} ${FULL_BLEED_CLASS}`}
     >
-      <div className={`${BAR_CLASS} ${desktopTitleBar ? DESKTOP_TITLE_BAR_CLASS : ''}`}>
+      <div className={`${BAR_CLASS} ${desktopTitleBar ? DESKTOP_TITLE_BAR_CLASS : NAVBAR_HEIGHT_CLASS}`}>
+        {/* En PC, el contenido de la barra se alinea con el de los apartados, como en la barra de arriba */}
+        <div className={`flex min-w-0 flex-1 items-center gap-2.5 lg:mx-auto ${desktopTitleBar ? '' : CONTENT_MAX_WIDTH_CLASS}`}>
         <button
           type="button"
           onClick={onBack}
@@ -123,6 +152,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         </div>
 
         {actions && <div className="flex shrink-0 items-center gap-0.5">{actions}</div>}
+        </div>
       </div>
     </div>
   );
