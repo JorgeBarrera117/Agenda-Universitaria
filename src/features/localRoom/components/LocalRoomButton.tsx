@@ -25,7 +25,7 @@ export const LocalRoomButton: React.FC = () => {
       onClick={() => setRoomScreenOpen(true)}
       title="Sala de Intercambio Local"
       aria-label={label}
-      className="relative flex h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--color-md-surface-container-high)] text-[var(--color-md-on-surface)] shadow-2xs transition-all duration-200 hover:bg-[var(--color-md-secondary-container)] active:scale-95 lg:h-11 lg:w-11 xl:h-12 xl:w-auto xl:px-5"
+      className="hit-44 flex h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--color-md-surface-container-high)] text-[var(--color-md-on-surface)] shadow-2xs transition-all duration-200 hover:bg-[var(--color-md-secondary-container)] active:scale-95 lg:h-11 lg:w-11 xl:h-12 xl:w-auto xl:px-5"
     >
       <Radio className="h-4 w-4 text-[var(--color-md-on-surface-variant)] lg:h-5 lg:w-5" aria-hidden="true" />
       <span className="hidden whitespace-nowrap text-sm font-bold xl:inline">Sala Local</span>

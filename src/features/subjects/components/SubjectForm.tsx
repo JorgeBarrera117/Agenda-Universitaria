@@ -245,7 +245,7 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
             type="button"
             onClick={() => (isCreatingProf ? resetQuickProfessor() : setIsCreatingProf(true))}
             aria-expanded={isCreatingProf}
-            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95"
+            className="hit-44 inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95"
           >
             {isCreatingProf ? <X className="h-3.5 w-3.5" aria-hidden="true" /> : <Plus className="h-3.5 w-3.5" aria-hidden="true" />}
             {isCreatingProf ? 'Cerrar' : 'Nuevo'}

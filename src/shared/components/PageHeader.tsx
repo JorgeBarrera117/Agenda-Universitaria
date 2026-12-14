@@ -33,11 +33,11 @@ interface PageHeaderProps {
 
 /** Botón de icono para las acciones del encabezado (deshacer, compartir…), 36px como el de volver. */
 export const PAGE_HEADER_ICON_BUTTON =
-  'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors duration-150 hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] active:scale-95 disabled:pointer-events-none disabled:opacity-40';
+  'hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors duration-150 hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] active:scale-95 disabled:pointer-events-none disabled:opacity-40';
 
 /** Acción principal del encabezado (Guardar). */
 export const PAGE_HEADER_PRIMARY_BUTTON =
-  'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-bold text-[var(--color-md-on-primary)] shadow-xs transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-hover)] active:scale-95 disabled:pointer-events-none disabled:opacity-50';
+  'hit-44 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-bold text-[var(--color-md-on-primary)] shadow-xs transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-hover)] active:scale-95 disabled:pointer-events-none disabled:opacity-50';
 
 /** Estas pantallas ocultan el Navbar: el encabezado se pega al borde superior. */
 const topEdge = () => 0;
@@ -123,7 +123,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           title={backLabel}
           aria-label={backLabel}
           // En PC, del tamaño del avatar de la barra de la app: el título queda a la misma altura y distancia
-          className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] text-[var(--color-md-on-surface)] shadow-2xs transition-all active:scale-95 ${desktopTitleBar ? '' : PC_BACK_BUTTON_CLASS}`}
+          className={`hit-44 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] text-[var(--color-md-on-surface)] shadow-2xs transition-all active:scale-95 ${desktopTitleBar ? '' : PC_BACK_BUTTON_CLASS}`}
         >
           <ArrowLeft className="h-4.5 w-4.5 text-[var(--color-md-primary)]" aria-hidden="true" />
         </button>

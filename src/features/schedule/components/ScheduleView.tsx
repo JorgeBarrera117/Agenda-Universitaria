@@ -618,7 +618,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                         onClick={() => handleOpenCreate(day)}
                         aria-label={`Agregar clase el ${DAY_NAMES[day]}`}
                         title={`Agregar clase el ${DAY_NAMES[day]}`}
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-colors duration-150 hover:bg-[var(--color-md-primary)]/10 active:bg-[var(--color-md-primary)]/15"
+                        className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-colors duration-150 hover:bg-[var(--color-md-primary)]/10 active:bg-[var(--color-md-primary)]/15"
                       >
                         <Plus className="h-[18px] w-[18px]" aria-hidden="true" />
                       </button>
@@ -964,7 +964,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                           aria-label={`Ver archivos de ${subject.name}`}
                           icon={<FolderOpen className="h-4 w-4" />}
                           style={areaVars('documents')}
-                          className={`${ABOVE_STRETCHED_CLASS} area-text min-h-10 shrink-0 whitespace-nowrap`}
+                          className={`${ABOVE_STRETCHED_CLASS} hit-44 area-text min-h-10 shrink-0 whitespace-nowrap`}
                         >
                           Archivos
                         </Button>
@@ -978,7 +978,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                           aria-label={`Tomar apunte de ${subject?.name || 'la clase'}`}
                           icon={<FilePlus2 className="h-4 w-4" />}
                           style={areaVars('notes')}
-                          className={`${ABOVE_STRETCHED_CLASS} area-tonal min-h-10 shrink-0 whitespace-nowrap`}
+                          className={`${ABOVE_STRETCHED_CLASS} hit-44 area-tonal min-h-10 shrink-0 whitespace-nowrap`}
                         >
                           Tomar apunte
                         </Button>

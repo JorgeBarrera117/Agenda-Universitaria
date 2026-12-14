@@ -41,7 +41,7 @@ import { useSubjectDocuments } from '../hooks/useSubjectDocuments';
 import { ProfessorAvatar } from '../../professors/components/ProfessorAvatar';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
-import { AREA_COLOR, areaVars } from '../../../shared/components/floatingStyles';
+import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
@@ -620,9 +620,10 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                       onClick={() => onNavigateToNotes(subject.id, 'compose')}
                       aria-label={`Tomar apunte de ${subject.name}`}
                       icon={<FilePlus2 className="h-4 w-4 stroke-[2.2]" />}
-                      // Lleva a Apuntes: con su tono del perfil de colores
-                      style={areaVars('notes')}
-                      className={`${ABOVE_STRETCHED_CLASS} area-filled ml-auto min-h-10 shrink-0 whitespace-nowrap`}
+                      // Píldora suave del color de la materia: visible pero sin competir con «Nueva materia»,
+                      // la única acción llena del apartado (auditoría de diseño, hallazgo 04)
+                      style={{ '--area': subject.color } as React.CSSProperties}
+                      className={`${ABOVE_STRETCHED_CLASS} hit-44 area-tonal ml-auto min-h-10 shrink-0 whitespace-nowrap`}
                     >
                       Tomar apunte
                     </Button>
@@ -632,8 +633,8 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                       size="xs"
                       onClick={() => setSelectedSubjectForDocs(subject)}
                       icon={<FolderOpen className="h-4 w-4 stroke-[2.2]" />}
-                      style={areaVars('documents')}
-                      className={`${ABOVE_STRETCHED_CLASS} area-filled ml-auto min-h-10 shrink-0 whitespace-nowrap`}
+                      style={{ '--area': subject.color } as React.CSSProperties}
+                      className={`${ABOVE_STRETCHED_CLASS} hit-44 area-tonal ml-auto min-h-10 shrink-0 whitespace-nowrap`}
                     >
                       Archivos
                     </Button>

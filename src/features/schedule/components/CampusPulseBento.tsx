@@ -173,7 +173,7 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
           aria-expanded={!isCollapsed}
           aria-controls={contentId}
           aria-label={isCollapsed ? 'Mostrar resumen de la jornada' : 'Ocultar resumen de la jornada'}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--color-md-on-surface)]/[0.06] active:scale-95"
+          className="hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--color-md-on-surface)]/[0.06] active:scale-95"
         >
           <ChevronDown className={`h-4 w-4 transition-transform duration-150 ${isCollapsed ? '' : 'rotate-180'}`} aria-hidden="true" />
         </button>
@@ -243,7 +243,7 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
                       onClick={() => onTakeNote(currentClass.slot.subjectId)}
                       icon={<FilePlus2 className="h-4 w-4" />}
                       aria-label={`Tomar apunte de ${currentClass.subject?.name || 'la clase en curso'}`}
-                      className="min-h-10"
+                      className="min-h-10 hit-44"
                     >
                       Tomar apunte
                     </Button>

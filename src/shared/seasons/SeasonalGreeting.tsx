@@ -31,7 +31,7 @@ export const SeasonalGreeting: React.FC<{ className?: string }> = ({ className =
         onClick={hideForToday}
         aria-label="Ocultar el saludo por hoy"
         title="Ocultar por hoy"
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[var(--color-md-on-primary-container)]/[0.08] soft:hover:bg-[var(--color-md-on-surface)]/[0.08]"
+        className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[var(--color-md-on-primary-container)]/[0.08] soft:hover:bg-[var(--color-md-on-surface)]/[0.08]"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>
@@ -65,7 +65,7 @@ export const SeasonalGreetingChip: React.FC<{ className?: string }> = ({ classNa
         onClick={hideForToday}
         aria-label="Ocultar el saludo por hoy"
         title="Ocultar por hoy"
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[var(--color-md-on-primary-container)]/[0.08] soft:hover:bg-[var(--color-md-on-surface)]/[0.08]"
+        className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[var(--color-md-on-primary-container)]/[0.08] soft:hover:bg-[var(--color-md-on-surface)]/[0.08]"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>

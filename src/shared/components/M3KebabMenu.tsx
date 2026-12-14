@@ -19,7 +19,7 @@ export interface M3KebabMenuProps {
   className?: string;
   /** Alineación horizontal del menú flotante respecto al disparador */
   align?: 'left' | 'right';
-  /** Tamaño del botón disparador: sm (32px visual con 44px tap target) o md (36px visual) */
+  /** Obsoleta: el disparador mide siempre 36 px con zona táctil de 44 px (auditoría de diseño). */
   size?: 'sm' | 'md';
   /**
    * Con texto, el disparador es un botón tonal M3 con ícono, etiqueta y flecha (▾). Así se
@@ -64,7 +64,6 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
   ariaLabel = 'Más opciones',
   className = '',
   align = 'right',
-  size = 'sm',
   label,
   icon,
   triggerClassName,
@@ -190,12 +189,10 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
     item.onClick();
   };
 
-  const triggerSizeClasses =
-    size === 'md'
-      ? 'w-10 h-10' // área táctil mínima de 40×40 px también en el teléfono
-      : 'w-7 h-7 sm:w-8 sm:h-8';
-
-  const iconSizeClasses = size === 'md' ? 'w-4 h-4' : 'w-3.5 h-3.5';
+  // Un solo tamaño en toda la app (auditoría de diseño, hallazgo 01): círculo de 36 px con zona táctil
+  // de 44 px (el mínimo de Apple) e ícono de 18 px. La prop `size` ya no cambia nada.
+  const triggerSizeClasses = 'w-9 h-9';
+  const iconSizeClasses = 'w-[18px] h-[18px]';
 
   return (
     <div
@@ -248,8 +245,8 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
             }`
           }`}
         >
-          {/* Pseudo-elemento táctil invisible de 44x44px para cumplir WCAG en pantallas móviles */}
-          <span className="absolute -inset-1.5 sm:inset-0 rounded-full" aria-hidden="true" />
+          {/* Zona táctil invisible de 44×44 px (36 + 4 por lado), también en PC */}
+          <span className="absolute -inset-1 rounded-full" aria-hidden="true" />
           <MoreVertical className={iconSizeClasses} />
         </button>
       )}

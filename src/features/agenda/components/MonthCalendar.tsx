@@ -43,7 +43,7 @@ const HOLIDAY_NUMBER_CLASS = 'bg-[#FFDAD6] text-[#410002] font-bold dark:bg-[#93
 
 /** Botón de icono circular tonal (40×40) para cambiar de mes. */
 const NAV_BUTTON_CLASS =
-  'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-on-surface)]/[0.06] text-[var(--color-md-on-surface)] transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-on-surface)]/[0.12] active:scale-95';
+  'hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-on-surface)]/[0.06] text-[var(--color-md-on-surface)] transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-on-surface)]/[0.12] active:scale-95';
 
 interface DayCell {
   key: string;

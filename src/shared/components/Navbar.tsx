@@ -158,7 +158,7 @@ const NavbarBase: React.FC<NavbarProps> = ({
               onClick={onOpenProfile ?? onOpenSettings}
               title="Mi perfil"
               aria-label={`Abrir mi perfil (${isOnline ? 'en línea' : 'sin conexión'})`}
-              className="relative shrink-0 rounded-2xl transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-md-primary)] focus-visible:ring-offset-2"
+              className="hit-44 shrink-0 rounded-2xl transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-md-primary)] focus-visible:ring-offset-2"
             >
               <StudentAvatar
                 avatarUrl={studentAvatarUrl}
@@ -282,7 +282,7 @@ const NavbarBase: React.FC<NavbarProps> = ({
               onClick={onOpenSettings}
               title="Ajustes y Personalización de la Agenda"
               aria-label="Abrir Ajustes"
-              className="flex items-center justify-center gap-2 w-10 h-10 lg:w-11 lg:h-11 xl:w-auto xl:px-5 xl:h-12 rounded-full bg-[var(--color-md-surface-container-high)] hover:bg-[var(--color-md-on-surface)]/20 text-[var(--color-md-on-surface)] transition-all duration-200 active:scale-95 cursor-pointer shadow-2xs group"
+              className="hit-44 flex items-center justify-center gap-2 w-10 h-10 lg:w-11 lg:h-11 xl:w-auto xl:px-5 xl:h-12 rounded-full bg-[var(--color-md-surface-container-high)] hover:bg-[var(--color-md-on-surface)]/20 text-[var(--color-md-on-surface)] transition-all duration-200 active:scale-95 cursor-pointer shadow-2xs group"
             >
               <div className="w-5 h-5 flex items-center justify-center text-[var(--color-md-on-surface-variant)] group-hover:rotate-90 transition-transform duration-300">
                 <Settings className="w-4 h-4 lg:w-5 lg:h-5" />

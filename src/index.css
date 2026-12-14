@@ -19,6 +19,19 @@
 /* Texto Grande o Muy grande (Ajustes → General): para reacomodar lo que no cabe en fila */
 @custom-variant text-large (&:where([data-text-scale='large'] *, [data-text-scale='xlarge'] *));
 
+/*
+ * Zona táctil mínima de 44 × 44 px sin cambiar el dibujo del botón (Apple; auditoría de diseño, hallazgo 06).
+ * Un ::before invisible crece lo que falte hasta 44 px, centrado sobre el botón; si ya mide más, no hace nada.
+ */
+@utility hit-44 {
+  position: relative;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc(50% - 22px)) min(0px, calc(50% - 22px));
+  }
+}
+
 @theme {
   --font-sans: 'Roboto', 'Google Sans', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-display: 'Google Sans', 'Plus Jakarta Sans', 'Roboto', system-ui, -apple-system, sans-serif;

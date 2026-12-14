@@ -65,7 +65,7 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
         <button
           type="button"
           onClick={onOpenAgenda}
-          className="group inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-[var(--color-md-secondary-container)] pl-3.5 pr-3 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform,box-shadow] duration-150 ease-out hover:shadow-2xs hover:brightness-[0.97] active:scale-95"
+          className="hit-44 group inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-[var(--color-md-secondary-container)] pl-3.5 pr-3 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform,box-shadow] duration-150 ease-out hover:shadow-2xs hover:brightness-[0.97] active:scale-95"
         >
           Ver agenda
           <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
