@@ -1,15 +1,15 @@
 {
-  "latestVersion": "1.7.11.25",
+  "latestVersion": "1.7.11.26",
   "releaseDate": "2026-12-13",
   "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
-  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.25/Agenda-Universitaria-v1.7.11.25.apk",
-  "apkSha256": "25448b1a4690d539e7cd803b2042ac866dabb79ce6c06b8d55cfebe52c68f38c",
-  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.25/Agenda-Universitaria-Setup-v1.7.11.25.exe",
-  "desktopSha256": "156856366b486636f700a07f6ec64fca0eac57b3bdfdb2d8cc2a9f27bd3fddee",
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.26/Agenda-Universitaria-v1.7.11.26.apk",
+  "apkSha256": "c633859ec401f958477b06f181281304278ce0e7f09c6081f8dcaf8f9ac90d17",
+  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.26/Agenda-Universitaria-Setup-v1.7.11.26.exe",
+  "desktopSha256": "3924f6de7fe39452c4649fa72ca5d029339b4d9cb9d075bc840b083fe415bb0f",
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
   "highlights": [
-    "Nuevo diseño, igual al de la nueva app",
-    "La Agenda empieza por «Hoy» con tus clases y pendientes",
-    "Próxima clase en cada materia y registro de Estudio"
+    "«Formato de imagen» en la barra del editor de apuntes",
+    "En Android, la franja de la hora toma el color de la app",
+    "En Android, al abrir se ve el logo de la agenda"
   ]
 }
