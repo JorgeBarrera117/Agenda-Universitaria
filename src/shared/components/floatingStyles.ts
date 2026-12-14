@@ -4,6 +4,15 @@ import type React from 'react';
 export const FLOATING_BUTTON_SHADOW = 'shadow-[0_6px_16px_rgba(0,0,0,0.32),0_2px_4px_rgba(0,0,0,0.24)]';
 
 /**
+ * Sombra de lo que flota sobre el contenido (menús ⋮ y desplegables), como los menús de Apple: un
+ * contorno muy suave alrededor más una sombra difusa. Antes solo había sombra hacia abajo y, sobre una
+ * tarjeta blanca, los bordes de arriba y de los lados se perdían (auditoría de diseño, hallazgo 03).
+ * Las tarjetas no llevan esta sombra: solo lo que flota.
+ */
+export const FLOATING_SURFACE_SHADOW =
+  'shadow-[0_0_0_1px_rgb(0_0_0/0.05),0_12px_32px_rgb(0_0_0/0.2)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.06),0_12px_32px_rgb(0_0_0/0.55)]';
+
+/**
  * Con el acabado Suave (ADR 021): la sombra amplia y difusa de la barra inferior flotante, para
  * que el botón de agregar, su cápsula y la barra se vean de la misma familia.
  */

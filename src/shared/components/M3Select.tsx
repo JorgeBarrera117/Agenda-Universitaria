@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { ChevronDown, Check } from 'lucide-react';
 import { useExitTransition, MOTION_EXIT_MS } from '../hooks/useExitTransition';
 import { useBackButton, BACK_PRIORITY } from '../hooks/useBackButton';
+import { FLOATING_SURFACE_SHADOW } from './floatingStyles';
 
 export interface M3SelectOption<T extends string | number = string> {
   value: T;
@@ -323,7 +324,7 @@ export const M3Select = <T extends string | number = string>({
               role="listbox"
               aria-labelledby={label ? labelId : undefined}
               style={menuStyle}
-              className={`custom-scrollbar z-[70] overflow-y-auto rounded-[22px] border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.18)] soft:border-transparent dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)] ${
+              className={`custom-scrollbar z-[70] overflow-y-auto rounded-[22px] border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] p-1.5 ${FLOATING_SURFACE_SHADOW} soft:border-transparent ${
                 isClosing ? 'm3-menu-exit' : 'm3-menu-enter'
               } ${openDirection === 'up' ? 'origin-bottom' : 'origin-top'}`}
             >

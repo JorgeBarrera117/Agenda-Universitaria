@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { ChevronDown, MoreVertical } from 'lucide-react';
 import { useBackButton, BACK_PRIORITY } from '../hooks/useBackButton';
 import { useExitTransition, MOTION_EXIT_MS } from '../hooks/useExitTransition';
+import { FLOATING_SURFACE_SHADOW } from './floatingStyles';
 
 export interface KebabMenuItem {
   id: string;
@@ -266,7 +267,7 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
               maxWidth: 'calc(100vw - 20px)',
               zIndex: 9999,
             }}
-            className={`bg-[var(--color-md-card-bg)] border border-[var(--color-md-outline-variant)] rounded-3xl shadow-2xl p-1.5 space-y-0.5 select-none soft:border-[color-mix(in_srgb,var(--color-md-card-bg),#000_12%)] dark:soft:border-[color-mix(in_srgb,var(--color-md-card-bg),#fff_10%)] ${isClosing ? 'm3-menu-exit' : 'm3-menu-enter'} ${
+            className={`bg-[var(--color-md-card-bg)] border border-[var(--color-md-outline-variant)] rounded-3xl ${FLOATING_SURFACE_SHADOW} p-1.5 space-y-0.5 select-none soft:border-[color-mix(in_srgb,var(--color-md-card-bg),#000_12%)] dark:soft:border-[color-mix(in_srgb,var(--color-md-card-bg),#fff_10%)] ${isClosing ? 'm3-menu-exit' : 'm3-menu-enter'} ${
               openDirection === 'up'
                 ? align === 'right' ? 'origin-bottom-right' : 'origin-bottom-left'
                 : align === 'right' ? 'origin-top-right' : 'origin-top-left'
