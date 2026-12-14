@@ -405,6 +405,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
       <input {...agschedulePicker.inputProps} />
       <SectionHeader
         areaColor={AREA_COLOR.schedule}
+        greeting
         title="Horario"
         badge={
           settings.cardSurfaceStyle === 'soft' ? (

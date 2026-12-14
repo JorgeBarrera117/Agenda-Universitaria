@@ -32,6 +32,19 @@
   }
 }
 
+/*
+ * En el teléfono, los campos de texto nunca bajan de 16 px: con menos, Safari de iPhone amplía la página
+ * al tocarlos (y Apple usa 17 px para el texto). Fuera de las capas para ganar a text-sm/text-xs de cada
+ * campo (auditoría de diseño, hallazgo 10).
+ */
+@media (max-width: 639px) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']),
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+}
+
 @theme {
   --font-sans: 'Roboto', 'Google Sans', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-display: 'Google Sans', 'Plus Jakarta Sans', 'Roboto', system-ui, -apple-system, sans-serif;

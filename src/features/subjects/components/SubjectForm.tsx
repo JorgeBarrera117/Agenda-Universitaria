@@ -180,8 +180,9 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
       onDismissError={() => setError(null)}
     >
       {/* El color y el ícono se eligen tocando la insignia de la vista previa */}
-      <FormSection title="Nombre" description="Toca el ícono de arriba para cambiar su color e ícono.">
-        <FormField htmlFor="subject-name" label="Nombre de la materia" required>
+      {/* Sin título de sección: la etiqueta del campo ya lo dice (auditoría de diseño, hallazgo 11) */}
+      <FormSection>
+        <FormField htmlFor="subject-name" label="Nombre de la materia" required hint="Toca el ícono de arriba para cambiar su color e ícono.">
           <input
             id="subject-name"
             type="text"

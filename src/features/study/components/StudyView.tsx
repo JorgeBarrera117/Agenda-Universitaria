@@ -232,13 +232,27 @@ export const StudyView: React.FC = () => {
                 })),
               ]}
             />
-            {/* Lo que no es la acción principal va en ⋮ (como la nativa): sonidos, saltar y reiniciar */}
-            <M3KebabMenu
-              ariaLabel="Opciones del temporizador"
-              className="mb-0.5 shrink-0"
-              triggerClassName={`h-11 w-11 ${STUDY_SECONDARY}`}
-              items={timerMenu}
-            />
+            {/* Lo que no es la acción principal va en ⋮ (como la nativa): sonidos, saltar y reiniciar. Sin
+                sesión en curso solo queda «Sonidos»: entonces es un botón directo, no un menú de una opción
+                (auditoría de diseño, hallazgo 02) */}
+            {timerMenu.length > 1 ? (
+              <M3KebabMenu
+                ariaLabel="Opciones del temporizador"
+                className="mb-0.5 shrink-0"
+                triggerClassName={`h-11 w-11 ${STUDY_SECONDARY}`}
+                items={timerMenu}
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setSoundsOpen(true)}
+                aria-label={soundOn ? 'Sonidos: activados' : 'Sonidos: en silencio'}
+                title="Sonidos"
+                className={`mb-0.5 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full ${STUDY_SECONDARY}`}
+              >
+                {soundOn ? <Volume2 className="h-[18px] w-[18px]" aria-hidden="true" /> : <VolumeX className="h-[18px] w-[18px]" aria-hidden="true" />}
+              </button>
+            )}
           </div>
 
           <div className="flex flex-col items-center gap-3">

@@ -119,12 +119,13 @@ export const ProfessorForm: React.FC<ProfessorFormProps> = ({ initialData, onSub
       onDismissError={() => setError(null)}
     >
       {/* El color y el ícono se eligen tocando el avatar de la vista previa */}
-      <FormSection title="Nombre" description="Toca el ícono de arriba para cambiar su color e ícono.">
+      {/* Sin título de sección: la etiqueta del campo ya lo dice (auditoría de diseño, hallazgo 11) */}
+      <FormSection>
         <FormField
           htmlFor="prof-name"
           label="Nombre completo"
           required
-          hint="Incluye el grado si quieres verlo en el directorio (Dra., Ing., Mtro.)."
+          hint="Incluye el grado si quieres verlo en el directorio (Dra., Ing., Mtro.). El color y el ícono se cambian tocando el de arriba."
         >
           <input
             id="prof-name"

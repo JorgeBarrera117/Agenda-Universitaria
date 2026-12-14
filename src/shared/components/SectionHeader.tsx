@@ -17,6 +17,11 @@ export interface SectionPrimaryAction {
 
 export interface SectionHeaderProps {
   title: string;
+  /**
+   * Muestra el saludo de temporada (en PC, junto al título). Solo en Horario, la pantalla de inicio:
+   * repetido en los cinco apartados era ruido (auditoría de diseño, hallazgo 12).
+   */
+  greeting?: boolean;
   /** Junto al título: semestre, pendientes de hoy… */
   badge?: React.ReactNode;
   subtitle: string;
@@ -136,7 +141,7 @@ const SectionActions: React.FC<
  * sueltas, separadas por un margen; abajo sigue a todo el ancho con la ayuda y las acciones. Donde
  * la parte alta se une al cuerpo, una esquina curva hacia dentro.
  */
-export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subtitle, notch: notchPiece, notchTabs, areaColor, fill: ownFill, ink, inkMuted, ...actions }) => {
+export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, greeting = false, badge, subtitle, notch: notchPiece, notchTabs, areaColor, fill: ownFill, ink, inkMuted, ...actions }) => {
   const tabs = useSectionTabs();
   const { settings } = useAppSettings();
   const isSoft = settings.cardSurfaceStyle === 'soft';
@@ -193,7 +198,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
           {/* En el teléfono el dato del título baja a la fila de las acciones (ver abajo) */}
           {badge && <span className="hidden sm:contents">{badge}</span>}
           {/* En PC, el saludo de temporada ocupa el hueco libre a la derecha del título */}
-          <SeasonalGreetingChip className="ml-auto hidden max-w-[22rem] lg:flex" />
+          {greeting && <SeasonalGreetingChip className="ml-auto hidden max-w-[22rem] lg:flex" />}
         </div>
         {/* Cuerpo a todo el ancho: la ayuda y las acciones (en el teléfono, una debajo de la otra) */}
         <div
@@ -276,7 +281,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, badge, subt
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-xl font-black tracking-tight text-[var(--section-ink,var(--color-md-on-surface))] sm:text-2xl">{title}</h2>
           {badge}
-          <SeasonalGreetingChip className="ml-1 hidden max-w-[22rem] lg:flex" />
+          {greeting && <SeasonalGreetingChip className="ml-1 hidden max-w-[22rem] lg:flex" />}
         </div>
         <p className="mt-0.5 text-xs text-[var(--color-md-on-surface-variant)] sm:text-13px">{subtitle}</p>
       </div>
