@@ -44,6 +44,8 @@ import { setRoomScreenOpen } from './features/localRoom/services/roomStore';
 import { useIncomingSharedFile } from './shared/hooks/useIncomingSharedFile';
 import { useWidgetOpen } from './shared/hooks/useWidgetOpen';
 import { DETAIL_TAB, type DetailRequest, type DetailReturn, type DetailTarget } from './shared/navigation/detailNavigation';
+import { AlertCenterView } from './features/alerts/components/AlertCenterView';
+import type { AlertTarget } from './features/alerts/utils/alertCenter';
 import {
   NAV_TAB_OF,
   SECTION_ORDER,
@@ -183,6 +185,9 @@ export function App() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  // Pantalla «Avisos» de la campana (teléfono, ADR 044): ocupa el lugar de los apartados, como Ajustes
+  const [isAlertsOpen, setIsAlertsOpen] = useState(false);
+  const isScreenOpen = isSettingsOpen || isAlertsOpen;
   const [notesRequest, setNotesRequest] = useState<NotesRequest | null>(null);
   // Apartados con una ficha, formulario o editor a pantalla completa. Es un conjunto (no un solo apartado):
   // las pestañas se conservan montadas, así que una ficha de Materias sigue abierta si «Apuntes» o «Estudiar»
@@ -340,7 +345,7 @@ export function App() {
       return true;
     }
     return false;
-  }, BACK_PRIORITY.TAB, activeTab !== 'schedule' && !isSettingsOpen);
+  }, BACK_PRIORITY.TAB, activeTab !== 'schedule' && !isScreenOpen);
 
   // Apunte, contacto, materia u horario compartido abierto desde WhatsApp u otra app (Android):
   // se ofrece importarlo con su modal
@@ -725,17 +730,31 @@ export function App() {
   }, [handleNavigateToNotesFromSchedule]);
 
   // Estables, para que la barra superior (memorizada) no se vuelva a dibujar con cada cambio de App
-  const openSettings = useCallback(() => setIsSettingsOpen(true), []);
+  const openSettings = useCallback(() => {
+    setIsAlertsOpen(false);
+    setIsSettingsOpen(true);
+  }, []);
   const openProfileSettings = useCallback(() => {
     setSettingsInitialView('profile');
     setIsSettingsOpen(true);
   }, []);
-  // Campana de avisos (ADR 044)
+  // Campana de avisos (ADR 044): pantalla «Avisos» en el teléfono y, al tocar un aviso, su ficha
   const openNotificationSettings = useCallback(() => {
+    setIsAlertsOpen(false);
     setSettingsInitialView('notifications');
     setIsSettingsOpen(true);
   }, []);
-  const openScheduleTab = useCallback(() => handleNavTabChange('schedule'), [handleNavTabChange]);
+  const openAlertsScreen = useCallback(() => setIsAlertsOpen(true), []);
+  const closeAlertsScreen = useCallback(() => setIsAlertsOpen(false), []);
+  const openAlertTarget = useCallback(
+    (target: AlertTarget) => {
+      setIsAlertsOpen(false);
+      if (target.kind === 'event') openAgendaEvent(target.id);
+      else if (target.kind === 'subject') openSubjectDetailFromSchedule(target.id);
+      else handleNavTabChange('schedule');
+    },
+    [openAgendaEvent, openSubjectDetailFromSchedule, handleNavTabChange]
+  );
 
   // La pestaña visible, para el botón flotante, el botón Atrás y el reloj de Estudio (decisión 58).
   // Antes de pintar: lo que depende de ella cambia en el mismo cuadro que la pestaña
@@ -748,7 +767,7 @@ export function App() {
     activeTab,
     tabOrder: TAB_ORDER,
     onTabChange: handleTabChange,
-    enabled: !isAnyEditorActive && !isSettingsOpen,
+    enabled: !isAnyEditorActive && !isScreenOpen,
   });
 
   return (
@@ -756,7 +775,7 @@ export function App() {
       className={`relative min-h-screen bg-[var(--color-md-surface)] text-[var(--color-md-on-surface)] flex flex-col selection:bg-[var(--color-md-primary-container)] selection:text-[var(--color-md-on-primary-container)] transition-colors duration-200 ${
         isAnyEditorActive && activeTab === 'notes'
           ? 'pb-0'
-          : isAnyEditorActive || isSettingsOpen
+          : isAnyEditorActive || isScreenOpen
             ? 'pb-4'
             : 'pb-22 md:pb-10'
       }`}
@@ -771,7 +790,7 @@ export function App() {
       <BackgroundSyncManager />
 
       {/* Barra de navegación superior de Campus (Oculta al crear apuntes, formularios o en Ajustes) */}
-      {!isAnyEditorActive && !isSettingsOpen && (
+      {!isAnyEditorActive && !isScreenOpen && (
         <Navbar
           activeTab={activeTab}
           onNavTabChange={handleNavTabChange}
@@ -783,9 +802,8 @@ export function App() {
           studentCustomStatus={settings.studentCustomStatus}
           agendaDueCount={agendaDueCount}
           studyActive={studyActive}
-          onOpenAgendaEvent={openAgendaEvent}
-          onOpenSubject={openSubjectDetailFromSchedule}
-          onOpenSchedule={openScheduleTab}
+          onOpenAlertsScreen={openAlertsScreen}
+          onOpenAlertTarget={openAlertTarget}
           onOpenNotificationSettings={openNotificationSettings}
         />
       )}
@@ -907,7 +925,7 @@ export function App() {
       {/* Notificación Toast Contextual Centrada y Translúcida */}
       <ContextualToast
         message={toastMessage}
-        bottomOffset={isAnyEditorActive || isSettingsOpen ? 'compact' : 'nav'}
+        bottomOffset={isAnyEditorActive || isScreenOpen ? 'compact' : 'nav'}
         onClose={() => setToastMessage(null)}
       />
 
@@ -927,7 +945,7 @@ export function App() {
         className={`relative z-10 flex-1 flex flex-col w-full mx-auto overflow-x-clip touch-pan-y ${
           isAnyEditorActive && activeTab === 'notes'
             ? 'p-0'
-            : isAnyEditorActive || isSettingsOpen
+            : isAnyEditorActive || isScreenOpen
               ? // En PC sin aire arriba: la barra de la pantalla (PageHeader) va pegada arriba, como el Navbar
                 'px-3 sm:px-6 lg:px-8 2xl:px-10 pt-1 sm:pt-3 lg:pt-0'
               : 'px-3 sm:px-6 lg:px-8 2xl:px-10 pt-3 sm:pt-5 pb-36 sm:pb-32 md:pb-8'
@@ -945,6 +963,10 @@ export function App() {
                 onShowToast={showToast}
               />
             </Suspense>
+          </div>
+        ) : isAlertsOpen ? (
+          <div className="m3-view-enter flex-1">
+            <AlertCenterView onBack={closeAlertsScreen} onOpenTarget={openAlertTarget} onOpenNotificationSettings={openNotificationSettings} />
           </div>
         ) : (
           // En monitores anchos el contenido se detiene en un ancho centrado (CONTENT_MAX_WIDTH_CLASS),
@@ -1038,7 +1060,7 @@ export function App() {
       </main>
 
       {/* Barra de navegación inferior ergonómica para teléfono (Oculta al crear apuntes, formularios o en Ajustes) */}
-      {!isAnyEditorActive && !isSettingsOpen && (
+      {!isAnyEditorActive && !isScreenOpen && (
         <BottomNav
           onNavIntent={preloadSecondaryViews}
           activeTab={activeTab}

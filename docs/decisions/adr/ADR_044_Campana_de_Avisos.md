@@ -36,21 +36,22 @@ Para que quepa en todos los teléfonos, la barra se adapta al ancho:
 - Con la letra grande de accesibilidad, el título se corta con «…» y nada se sale.
 - El texto del estado (`En línea`, estado personalizado) queda para lectores de pantalla (`sr-only`). El punto de la foto sigue mostrando la conexión.
 
-### Cómo se abre (cambio del dueño, mismo día)
-El dueño pidió que en la computadora se abra como el menú de notificaciones de Facebook, y en el teléfono como un apartado propio. Tocar un aviso debe llevar a la vista previa de lo que se tocó.
+### Cómo se abre (cambios del dueño, mismo día)
+El dueño pidió que en la computadora se abra como el menú de notificaciones de Facebook y en el teléfono como un apartado propio. Al tocar un aviso, debe llevar directo a la ficha de lo que se tocó. Una primera versión mostraba una «vista previa» propia dentro del panel; al dueño no le gustó («no te dije que me crees una ventana nueva») y se quitó.
 
-- **PC (desde 768 px):** un menú desplegable bajo la campana, de 400 px de ancho y hasta el 78 % del alto, que se desplaza por dentro.
+- **PC (desde 768 px):** menú desplegable bajo la campana, de 400 px de ancho y hasta el 78 % del alto.
+  - Arriba tiene el interruptor y el engranaje de Ajustes.
   - Se cierra con Escape, al tocar fuera o al volver a tocar la campana.
-  - Mientras está abierto, la campana se resalta.
-- **Teléfono:** una pantalla completa «Avisos», con flecha para volver y engranaje de Ajustes.
-  - Se dibuja en un portal a `document.body`: el desenfoque de fondo de la barra encerraría un `position: fixed`.
-  - Bloquea el desplazamiento de la página de atrás.
-- **Vista previa:** tocar un aviso la muestra en el mismo menú o pantalla. Atrás, Escape o la flecha regresan a la lista, y otro Atrás la cierra (`useBackButton`, prioridad MODAL).
-  - **Evento:** tipo, estado, cuándo, materia, lugar, avisos, subtareas y notas. Las tareas tienen «Marcar como hecha» (`useAgenda().updateEvent`). Todos tienen «Abrir en la Agenda», que lleva a la ficha completa.
-  - **Clase:** materia, cuándo, dónde y docente. Tiene «Ver materia», que lleva a la ficha de la materia, y «Entrar a la clase» si es virtual y tiene enlace; si no, «Ver horario».
-  - **Resumen del día:** las clases de ese día y «Ver horario».
-  - Si el evento o la clase se borró, lo dice.
-- **Barra en PC:** entre 1280 y 1535 px, Sala Local y Ajustes van como botones redondos, y el título usa 18 px. Así el título se ve completo; antes ya se recortaba («Agenda Universit…»). Desde 1536 px vuelven las etiquetas.
+  - Va en un portal a `document.body`, con `position: fixed` bajo la campana. Dentro de la barra superior heredaba sus colores (texto claro para el fondo oscuro) y la tarjeta blanca se veía deslavada.
+- **Teléfono:** pantalla «Avisos» que ocupa el lugar de los apartados, como Ajustes (`isAlertsOpen` en App, que oculta las barras igual que `isSettingsOpen`).
+  - Usa la misma estética: `PageHeader` (cabecera oscura, botón de volver y engranaje) y tarjetas `SettingsPaperBlock` sobre el papel tapiz: Notificaciones, Pendiente y Lo que viene. Cada día va en un `SettingsVeil`.
+  - El botón Atrás la cierra (`BACK_PRIORITY.SETTINGS`).
+- **Tocar un aviso** lleva directo a la ficha (`alertTarget`) y cierra el menú o la pantalla:
+  - un evento o algo pendiente abre la ficha del evento en la Agenda;
+  - un aviso de clase abre la ficha de la materia;
+  - el resumen del día abre el Horario.
+- **Filas:** sin la flecha «›» y con el título en hasta dos líneas. En 360 px la flecha y la columna de la hora le quitaban espacio al título.
+- **Barra en PC:** entre 1280 y 1535 px, Sala Local y Ajustes van como botones redondos y el título usa 18 px. Así el título se ve completo; antes ya se recortaba («Agenda Universit…»). Desde 1536 px vuelven las etiquetas.
 
 ### Qué muestra
 La lista (en el menú o en la pantalla) tiene:
@@ -74,7 +75,7 @@ La campana:
 - `useAlertCenter(open)`:
   - lee horario, materias y agenda por sus hooks y repositorios;
   - solo calcula «Lo que viene» con el panel abierto, y entonces actualiza la hora cada minuto.
-- `AlertCenterButton` contiene la campana, el menú (PC), la pantalla (teléfono) y la lista. `AlertPreview` contiene las vistas previas. Navbar recibe los callbacks estables de App: abrir evento, abrir Horario y abrir Ajustes en «notifications».
+- `AlertCenterButton` contiene la campana y el menú de PC. `AlertCenterView` es la pantalla del teléfono, y `AlertRows` tiene las filas compartidas. Navbar recibe los callbacks estables de App: abrir evento, abrir Horario y abrir Ajustes en «notifications».
 
 ### Lo que no hace
 - No muestra mensajes de la Sala Local, que ya tienen su botón.
@@ -92,17 +93,10 @@ La campana:
 - **Riesgo:** si el servicio de notificaciones cambia sus reglas sin usar las funciones compartidas, el panel podría mostrar otra cosa. Por eso los textos y los cálculos están en un solo lugar.
 
 ## Verificación
-- `npm run test:agenda`: 18 pruebas, 7 de ellas de la campana.
+- `npm run test:agenda`: 19 pruebas, 8 de ellas de la campana.
 - Medido en 320, 360, 375, 393, 412 y 430 px, y a 360 px con letra al 125 %: todo dentro de la pantalla.
 - En PC, a 800, 1024, 1280, 1440 y 1600 px, el título se ve completo.
 - Se probaron, todo bien:
-  - el menú: abre, vista previa, Volver, Escape y cerrar al tocar fuera;
-  - en el teléfono: pantalla completa, vista previa, Atrás dos veces y desplazamiento restaurado;
-  - los botones de la vista previa: «Marcar como hecha», «Abrir en la Agenda», «Ver materia» y el resumen del día.
-- Probado con datos «(prueba)», ya borrados:
-  - el punto de pendiente aparece y se apaga;
-  - tocar un elemento abre su ficha;
-  - el enlace lleva a Ajustes → Notificaciones;
-  - el interruptor apaga, enciende y guarda;
-  - se ve bien en claro y oscuro, en teléfono y en PC.
+  - el menú en PC: abre, cierra y tocar un aviso abre la ficha del evento;
+  - la pantalla del teléfono: tocar un examen abre su ficha, tocar una clase abre la ficha de la materia y Atrás la cierra.
 - Falta probar en el teléfono real que lo que muestra el panel coincide con lo que suena.

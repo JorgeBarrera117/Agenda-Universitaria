@@ -94,3 +94,9 @@ test('agrupar por día: Hoy, Mañana y la fecha larga', () => {
     ]
   );
 });
+
+test('a dónde lleva tocar un aviso', () => {
+  assert.deepEqual(center.alertTarget({ kind: 'agenda', eventId: 'e1' }), { kind: 'event', id: 'e1' });
+  assert.deepEqual(center.alertTarget({ kind: 'class', subject }), { kind: 'subject', id: 's1' });
+  assert.deepEqual(center.alertTarget({ kind: 'summary' }), { kind: 'schedule' });
+});

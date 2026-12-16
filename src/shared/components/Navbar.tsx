@@ -18,6 +18,7 @@ import { PartyHat } from '../seasons/PartyHat';
 import { NAV_TAB_OF, navTabAccessibleName, type NavTabId, type SectionId } from '../navigation/sections';
 import { LocalRoomButton } from '../../features/localRoom/components/LocalRoomButton';
 import { AlertCenterButton } from '../../features/alerts/components/AlertCenterButton';
+import type { AlertTarget } from '../../features/alerts/utils/alertCenter';
 import { NAVBAR_CONTENT_MAX_WIDTH_CLASS } from '../styles/surfaces';
 
 /** Si la barra ya se mostró una vez en esta sesión (para animar solo al volver, no al abrir la app). */
@@ -42,10 +43,9 @@ interface NavbarProps {
   studentAvatarUrl?: string;
   studentStatusMode?: StudentStatusMode;
   studentCustomStatus?: string;
-  /** Campana de avisos: abre un evento, el Horario o Ajustes → Notificaciones. */
-  onOpenAgendaEvent: (eventId: string) => void;
-  onOpenSubject: (subjectId: string) => void;
-  onOpenSchedule: () => void;
+  /** Campana de avisos: pantalla «Avisos» (teléfono), la ficha de un aviso o Ajustes → Notificaciones. */
+  onOpenAlertsScreen: () => void;
+  onOpenAlertTarget: (target: AlertTarget) => void;
   onOpenNotificationSettings: () => void;
 }
 
@@ -61,9 +61,8 @@ const NavbarBase: React.FC<NavbarProps> = ({
   studentAvatarUrl,
   studentStatusMode = 'network',
   studentCustomStatus,
-  onOpenAgendaEvent,
-  onOpenSubject,
-  onOpenSchedule,
+  onOpenAlertsScreen,
+  onOpenAlertTarget,
   onOpenNotificationSettings,
 }) => {
   const season = useSeason();
@@ -304,9 +303,8 @@ const NavbarBase: React.FC<NavbarProps> = ({
           <div className="flex items-center justify-end gap-1.5 min-[400px]:gap-2 shrink-0 xl:justify-self-end">
             <LocalRoomButton />
             <AlertCenterButton
-              onOpenEvent={onOpenAgendaEvent}
-              onOpenSubject={onOpenSubject}
-              onOpenSchedule={onOpenSchedule}
+              onOpenScreen={onOpenAlertsScreen}
+              onOpenTarget={onOpenAlertTarget}
               onOpenNotificationSettings={onOpenNotificationSettings}
             />
             <button
