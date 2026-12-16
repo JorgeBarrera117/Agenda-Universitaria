@@ -1,14 +1,15 @@
 {
-  "latestVersion": "1.7.11.28",
-  "releaseDate": "2026-12-14",
+  "latestVersion": "1.7.11.29",
+  "releaseDate": "2026-12-16",
   "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
-  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.28/Agenda-Universitaria-v1.7.11.28.apk",
-  "apkSha256": "bbb79c6116ad2e2ea7dcea5437a3ba5bfdd29007dcc9719c54a99f23a99536bb",
-  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.28/Agenda-Universitaria-Setup-v1.7.11.28.exe",
-  "desktopSha256": "dce074da79172acf812527d8dcc1d14d4a8782ce70819f21c9f9a720cf6aecd4",
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.29/Agenda-Universitaria-v1.7.11.29.apk",
+  "apkSha256": "6ef8d2904f6549522281f2f7bbb36ba14f2a57ed408ee8779a3c02db0940cc58",
+  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.29/Agenda-Universitaria-Setup-v1.7.11.29.exe",
+  "desktopSha256": "978b467f0b11378bd636df6f80677f00100d35d75d6b67a28b92ef54ccefdfff",
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
   "highlights": [
-    "Reiniciar y terminar la sesión de estudio, a la vista",
-    "Botón propio para los sonidos del cronómetro"
+    "Varios avisos por evento, aviso diario y repeticiones (cada día, semana o mes; cumpleaños cada año).",
+    "Campana de avisos en la barra de arriba: lo que va a sonar y lo pendiente, y al tocarlo se abre su ficha.",
+    "Transiciones suaves entre pantallas, volver a donde abriste cada ficha y flechas en las filas que se deslizan."
   ]
 }
