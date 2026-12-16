@@ -1,5 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, CalendarCheck, ChevronRight, Clock, Coffee, Play, RefreshCcw, Repeat, Square, Timer, Check } from 'lucide-react';
+import {
+  ArrowLeft,
+  CalendarCheck,
+  ChevronRight,
+  Clock,
+  Coffee,
+  Play,
+  RefreshCcw,
+  Repeat,
+  Square,
+  Timer,
+  Check,
+} from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { sectionTones } from '../../../shared/services/notificationService';
 import { notificationToneUrl, resolveNotificationTone } from '../notificationTones';

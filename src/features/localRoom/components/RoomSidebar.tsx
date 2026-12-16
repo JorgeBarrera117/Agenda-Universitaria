@@ -1,5 +1,20 @@
 import React, { Suspense, lazy, useState } from 'react';
-import { Ban, Bluetooth, Copy, Crown, Eye, LockKeyhole, LogOut, MessageCircle, MessageSquareOff, Power, SlidersHorizontal, UserRoundCheck, UserRoundX, UsersRound } from 'lucide-react';
+import {
+  Ban,
+  Bluetooth,
+  Copy,
+  Crown,
+  Eye,
+  LockKeyhole,
+  LogOut,
+  MessageCircle,
+  MessageSquareOff,
+  Power,
+  SlidersHorizontal,
+  UserRoundCheck,
+  UserRoundX,
+  UsersRound,
+} from 'lucide-react';
 import { CARD_SURFACE_CLASS } from '../../../shared/styles/surfaces';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { M3Switch } from '../../settings/components/SettingsPrimitives';

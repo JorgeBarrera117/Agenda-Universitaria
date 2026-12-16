@@ -2,7 +2,29 @@ import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react'
 import { TabBackButton, WhenTabVisible } from '../../../shared/navigation/ActiveTab';
 import { createPortal } from 'react-dom';
 import { IMAGE_ACCEPT } from '../../../shared/utils/imageFormats';
-import { Plus, Edit2, TextCursorInput, Trash2, FileText, BookOpen, Camera, Image as ImageIcon, Loader2, LayoutGrid, List as ListIcon, ArrowUpDown, Copy, Info, Share2, FileDown, Mic, FilePlus2, Check, Clock, X } from 'lucide-react';
+import {
+  Plus,
+  Edit2,
+  TextCursorInput,
+  Trash2,
+  FileText,
+  BookOpen,
+  Camera,
+  Image as ImageIcon,
+  Loader2,
+  LayoutGrid,
+  List as ListIcon,
+  ArrowUpDown,
+  Copy,
+  Info,
+  Share2,
+  FileDown,
+  Mic,
+  FilePlus2,
+  Check,
+  Clock,
+  X,
+} from 'lucide-react';
 import { useNotes } from '../hooks/useNotes';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { SubjectBadge, SubjectIcon } from '../../subjects/components/SubjectIcon';

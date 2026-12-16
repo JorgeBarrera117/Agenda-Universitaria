@@ -1,5 +1,23 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Check, Layers, Monitor, Moon, MousePointerClick, Palette, PanelBottom, Pipette, Plus, Sun, SunMoon, Wand2, X, Zap, CircleDot, Menu, RectangleHorizontal } from 'lucide-react';
+import {
+  Check,
+  Layers,
+  Monitor,
+  Moon,
+  MousePointerClick,
+  Palette,
+  PanelBottom,
+  Pipette,
+  Plus,
+  Sun,
+  SunMoon,
+  Wand2,
+  X,
+  Zap,
+  CircleDot,
+  Menu,
+  RectangleHorizontal,
+} from 'lucide-react';
 import { M3ColorPickerModal, SegmentedControl, type SegmentedOption } from '../../../shared/components/form';
 import {
   MATERIAL_COLOR_PALETTES,

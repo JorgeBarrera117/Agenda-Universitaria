@@ -1,6 +1,29 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
-import { FileText, Table, Presentation, File, Link as LinkIcon, Trash2, ArrowUpRight, FolderOpen, Plus, Info, ArrowUpDown, RefreshCw, FolderPlus, Share2, ArrowDownAZ, Clock, FileType, HardDrive, History, Layers, Link2, Sheet } from 'lucide-react';
+import {
+  FileText,
+  Table,
+  Presentation,
+  File,
+  Link as LinkIcon,
+  Trash2,
+  ArrowUpRight,
+  FolderOpen,
+  Plus,
+  Info,
+  ArrowUpDown,
+  RefreshCw,
+  FolderPlus,
+  Share2,
+  ArrowDownAZ,
+  Clock,
+  FileType,
+  HardDrive,
+  History,
+  Layers,
+  Link2,
+  Sheet,
+} from 'lucide-react';
 import { useSubjectDocuments, type SubjectDocumentItem } from '../../subjects/hooks/useSubjectDocuments';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';

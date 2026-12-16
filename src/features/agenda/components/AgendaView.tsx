@@ -1,6 +1,18 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
-import { AlertCircle, ArrowLeft, CalendarCheck, CalendarDays, ChevronDown, ChevronRight, ClipboardPlus, History, List, Plus, Sun } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  CalendarCheck,
+  CalendarDays,
+  ChevronDown,
+  ChevronRight,
+  ClipboardPlus,
+  History,
+  List,
+  Plus,
+  Sun,
+} from 'lucide-react';
 import { AgendaTypeIcon } from './AgendaTypeIcon';
 import { useCampusOpens } from '../../campus/hooks/useCampusOpens';
 import { useAgenda } from '../hooks/useAgenda';

@@ -1,5 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, CalendarDays, Check, ChevronDown, Copy, Database, File, FileText, FolderSync, HardDrive, Info, Link as LinkIcon, Presentation, Share2, Table, Tag, Trash2, FolderInput } from 'lucide-react';
+import {
+  ArrowUpRight,
+  CalendarDays,
+  Check,
+  ChevronDown,
+  Copy,
+  Database,
+  File,
+  FileText,
+  FolderSync,
+  HardDrive,
+  Info,
+  Link as LinkIcon,
+  Presentation,
+  Share2,
+  Table,
+  Tag,
+  Trash2,
+  FolderInput,
+} from 'lucide-react';
 import type { SubjectDocumentItem } from '../../subjects/hooks/useSubjectDocuments';
 import type { Subject } from '../../subjects/types';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';

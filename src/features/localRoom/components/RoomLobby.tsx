@@ -1,5 +1,20 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import { Check, ChevronRight, DoorOpen, KeyRound, LoaderCircle, LogIn, MonitorSmartphone, Edit2, ScanQrCode, SlidersHorizontal, UserRound, Wifi, Save, X } from 'lucide-react';
+import {
+  Check,
+  ChevronRight,
+  DoorOpen,
+  KeyRound,
+  LoaderCircle,
+  LogIn,
+  MonitorSmartphone,
+  Edit2,
+  ScanQrCode,
+  SlidersHorizontal,
+  UserRound,
+  Wifi,
+  Save,
+  X,
+} from 'lucide-react';
 import { CARD_SURFACE_CLASS } from '../../../shared/styles/surfaces';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { SegmentedControl } from '../../../shared/components/form';

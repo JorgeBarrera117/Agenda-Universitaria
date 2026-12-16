@@ -1,5 +1,17 @@
 import React, { useState } from 'react';
-import { Bell, BellRing, CheckCircle2, Clock, ExternalLink, Loader2, Send, ShieldAlert, Sunrise, Volume2, ShieldCheck } from 'lucide-react';
+import {
+  Bell,
+  BellRing,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  Loader2,
+  Send,
+  ShieldAlert,
+  Sunrise,
+  Volume2,
+  ShieldCheck,
+} from 'lucide-react';
 import { M3Switch, SettingsFieldLabel, SettingsPaperBlock, SettingsStack, SettingsVeil, ToggleChip } from './SettingsPrimitives';
 import { settingsChipClass } from '../../../shared/styles/surfaces';
 import { SoundsSheet } from './SoundsSheet';

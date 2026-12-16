@@ -1,5 +1,15 @@
 import React, { useState } from 'react';
-import { Calendar, CalendarRange, GraduationCap, Layers, MonitorSmartphone, Edit2, Save, Briefcase, CalendarDays } from 'lucide-react';
+import {
+  Calendar,
+  CalendarRange,
+  GraduationCap,
+  Layers,
+  MonitorSmartphone,
+  Edit2,
+  Save,
+  Briefcase,
+  CalendarDays,
+} from 'lucide-react';
 import { SegmentedControl, formInputClass, type SegmentedOption } from '../../../shared/components/form';
 import { SettingsFieldLabel, SettingsPaperBlock, SettingsStack } from './SettingsPrimitives';
 import type { AppSettings } from '../types';

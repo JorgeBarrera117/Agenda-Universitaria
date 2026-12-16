@@ -1,5 +1,18 @@
 import React, { useState } from 'react';
-import { Archive, CalendarCheck2, CalendarX2, Check, CheckCircle2, Download, GraduationCap, Loader2, ShieldCheck, Users, ArrowLeft, ArrowRight } from 'lucide-react';
+import {
+  Archive,
+  CalendarCheck2,
+  CalendarX2,
+  Check,
+  CheckCircle2,
+  Download,
+  GraduationCap,
+  Loader2,
+  ShieldCheck,
+  Users,
+  ArrowLeft,
+  ArrowRight,
+} from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/atoms';
 import { formInputClass } from '../../../shared/components/form';

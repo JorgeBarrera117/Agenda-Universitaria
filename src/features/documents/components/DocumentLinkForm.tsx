@@ -1,5 +1,19 @@
 import React, { useState, useRef } from 'react';
-import { HardDrive, Link as LinkIcon, UploadCloud, FileCheck, FileText, Table, Presentation, Image as ImageIcon, File, X, Globe, LogOut, Paperclip } from 'lucide-react';
+import {
+  HardDrive,
+  Link as LinkIcon,
+  UploadCloud,
+  FileCheck,
+  FileText,
+  Table,
+  Presentation,
+  Image as ImageIcon,
+  File,
+  X,
+  Globe,
+  LogOut,
+  Paperclip,
+} from 'lucide-react';
 import type { Subject } from '../../subjects/types';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { DetailChip, DetailHero, DetailIconTile } from '../../../shared/components/detail/DetailKit';

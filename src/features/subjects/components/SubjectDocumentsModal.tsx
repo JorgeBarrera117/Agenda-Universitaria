@@ -1,5 +1,19 @@
 import React, { useState, useRef } from 'react';
-import { FileText, FileDown, Presentation, Table, File, Plus, Trash2, X, Link as LinkIcon, HardDrive, FolderOpen, ArrowUpRight, Save } from 'lucide-react';
+import {
+  FileText,
+  FileDown,
+  Presentation,
+  Table,
+  File,
+  Plus,
+  Trash2,
+  X,
+  Link as LinkIcon,
+  HardDrive,
+  FolderOpen,
+  ArrowUpRight,
+  Save,
+} from 'lucide-react';
 import { Modal } from '../../../shared/components/Modal';
 import { ContextualToast } from '../../../shared/components/ContextualToast';
 import { SubjectBadge } from './SubjectIcon';
