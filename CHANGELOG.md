@@ -10,6 +10,20 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [1.7.11.29] - 2026-12-16
+
+**Avisos a tu medida y campana de avisos**
+
+- **Nuevo:** Un evento de la agenda puede tener varios avisos (por ejemplo, un día antes y una hora antes), un aviso en el día y la hora que elijas, o «Avisarme cada día» hasta que llegue.
+- **Nuevo:** Los eventos pueden repetirse cada día, cada semana, cada 2 semanas o cada mes, y los cumpleaños y recordatorios «cada año» pasan solos al año siguiente.
+- **Nuevo:** Campana de avisos en la barra de arriba: muestra lo que va a sonar en los próximos 7 días y lo pendiente (tareas vencidas, cumpleaños de hoy). Al tocar un aviso se abre su ficha.
+- **Mejora:** Al volver de una ficha llegas a donde la abriste: si la abriste desde una notificación o desde Avisos, vuelves a Avisos; si tomaste un apunte desde el Horario, vuelves al Horario.
+- **Mejora:** Las pantallas entran y salen con una transición suave en toda la app. Con Ultra Fluidez queda solo un fundido corto.
+- **Mejora:** Los botones, las opciones y los selectores llevan íconos, y los mensajes de abajo usan los colores del menú con un ícono según lo que hiciste.
+- **Mejora:** Las filas que se deslizan de lado (filtros, días, paletas, papel tapiz…) tienen flechas para moverte a la izquierda y a la derecha.
+- **Corrección:** Los botones de los diálogos de confirmación tienen el mismo tamaño, y los mensajes ya no ponen el nombre entre comillas.
+- **Corrección:** Los botones Apuntes, Archivos y Estudiar de la ficha de una materia quedan alineados.
+
 ## [1.7.11.28] - 2026-12-14
 
 **Controles del cronómetro a la vista**

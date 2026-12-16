@@ -3,7 +3,7 @@ title: "ADR 045: Transiciones entre pantallas y regreso al origen"
 date_created: 2026-12-16
 date_modified: 2026-12-16
 type: permanente
-status: propuesto
+status: aceptado
 tags: [programacion, adr, navegacion, animacion, view-transitions, ux]
 project: "Agenda Universitaria"
 madurez: 🌱 semilla
@@ -12,7 +12,7 @@ madurez: 🌱 semilla
 # ADR 045: Transiciones entre pantallas y regreso al origen
 
 ## Estado
-**Propuesto (2026-12-16)**, en la rama `borrador/agenda-avisos`. Es el gemelo en la PWA de lo que la versión nativa hizo en la 0.5.112 (`c38fbb7`).
+**Aceptado (2026-12-16)**, publicado en la v1.7.11.29. Es el gemelo en la PWA de lo que la versión nativa hizo en la 0.5.112 (`c38fbb7`).
 
 ## Contexto
 El dueño pidió dos cosas para toda la app:

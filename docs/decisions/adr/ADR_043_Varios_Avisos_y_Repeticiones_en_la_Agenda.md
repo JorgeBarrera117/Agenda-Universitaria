@@ -3,7 +3,7 @@ title: "ADR 043: Varios avisos y más repeticiones en la Agenda"
 date_created: 2026-12-16
 date_modified: 2026-12-16
 type: permanente
-status: propuesto
+status: aceptado
 tags: [programacion, adr, agenda, notificaciones, recordatorios, repeticion, compatibilidad, copias]
 project: "Agenda Universitaria"
 madurez: 🌱 semilla
@@ -12,7 +12,7 @@ madurez: 🌱 semilla
 # ADR 043: Varios avisos y más repeticiones en la Agenda
 
 ## Estado
-**Propuesto (2026-12-16)**, en la rama `borrador/agenda-avisos`. Solo la PWA (web, Android y Windows); la versión nativa todavía no lo tiene.
+**Aceptado (2026-12-16)**, publicado en la v1.7.11.29. Solo la PWA (web, Android y Windows); la versión nativa todavía no lo tiene.
 
 ## Contexto
 El dueño pidió poder configurar los recordatorios de los eventos: cuándo avisar, que avise cada día hasta la entrega y con qué frecuencia se repite un evento («tarea, recordatorio, cumpleaños, etc.»).

@@ -3,7 +3,7 @@ title: "ADR 044: Campana de avisos en la barra superior"
 date_created: 2026-12-16
 date_modified: 2026-12-16
 type: permanente
-status: propuesto
+status: aceptado
 tags: [programacion, adr, notificaciones, barra-superior, responsive, agenda, ux]
 project: "Agenda Universitaria"
 madurez: 🌱 semilla
@@ -12,7 +12,7 @@ madurez: 🌱 semilla
 # ADR 044: Campana de avisos en la barra superior
 
 ## Estado
-**Propuesto (2026-12-16)**, en la rama `borrador/agenda-avisos`, junto con el [ADR 043](ADR_043_Varios_Avisos_y_Repeticiones_en_la_Agenda.md). Solo la PWA (web, Android y Windows); la versión nativa todavía no lo tiene.
+**Aceptado (2026-12-16)**, publicado en la v1.7.11.29, junto con el [ADR 043](ADR_043_Varios_Avisos_y_Repeticiones_en_la_Agenda.md). Solo la PWA (web, Android y Windows); la versión nativa todavía no lo tiene.
 
 ## Contexto
 El dueño quería un botón de notificaciones, pero no sabía dónde ponerlo ni qué debía mostrar. Con el ADR 043 un evento puede tener varios avisos, un aviso diario y avisos en una fecha elegida. Ya no es fácil saber qué va a sonar ni cuándo.

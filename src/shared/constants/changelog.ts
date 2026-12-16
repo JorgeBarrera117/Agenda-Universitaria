@@ -32,6 +32,22 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.29',
+    date: '2026-12-16',
+    title: 'Avisos a tu medida y campana de avisos',
+    changes: [
+      { kind: 'nuevo', text: 'Un evento de la agenda puede tener varios avisos (por ejemplo, un día antes y una hora antes), un aviso en el día y la hora que elijas, o «Avisarme cada día» hasta que llegue.' },
+      { kind: 'nuevo', text: 'Los eventos pueden repetirse cada día, cada semana, cada 2 semanas o cada mes, y los cumpleaños y recordatorios «cada año» pasan solos al año siguiente.' },
+      { kind: 'nuevo', text: 'Campana de avisos en la barra de arriba: muestra lo que va a sonar en los próximos 7 días y lo pendiente (tareas vencidas, cumpleaños de hoy). Al tocar un aviso se abre su ficha.' },
+      { kind: 'mejora', text: 'Al volver de una ficha llegas a donde la abriste: si la abriste desde una notificación o desde Avisos, vuelves a Avisos; si tomaste un apunte desde el Horario, vuelves al Horario.' },
+      { kind: 'mejora', text: 'Las pantallas entran y salen con una transición suave en toda la app. Con Ultra Fluidez queda solo un fundido corto.' },
+      { kind: 'mejora', text: 'Los botones, las opciones y los selectores llevan íconos, y los mensajes de abajo usan los colores del menú con un ícono según lo que hiciste.' },
+      { kind: 'mejora', text: 'Las filas que se deslizan de lado (filtros, días, paletas, papel tapiz…) tienen flechas para moverte a la izquierda y a la derecha.' },
+      { kind: 'correccion', text: 'Los botones de los diálogos de confirmación tienen el mismo tamaño, y los mensajes ya no ponen el nombre entre comillas.' },
+      { kind: 'correccion', text: 'Los botones Apuntes, Archivos y Estudiar de la ficha de una materia quedan alineados.' },
+    ],
+  },
+  {
     version: '1.7.11.28',
     date: '2026-12-14',
     title: 'Controles del cronómetro a la vista',
