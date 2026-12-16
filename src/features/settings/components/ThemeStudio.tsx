@@ -39,6 +39,7 @@ import type {
   PresetPalette,
   ThemeMode,
 } from '../types';
+import { ScrollRow } from '../../../shared/components/ScrollRow';
 
 const THEME_OPTIONS: SegmentedOption<ThemeMode>[] = [
   { value: 'light', label: 'Claro', icon: <Sun className="h-4 w-4 shrink-0" aria-hidden="true" /> },
@@ -149,12 +150,13 @@ export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
           >
             {creatorOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
           </button>
-          <div
-            ref={paletteRowRef}
+          <ScrollRow
+            scrollRef={paletteRowRef}
+            wrapperClassName="flex-1"
             role="radiogroup"
             aria-label="Paletas de color del tema"
             data-no-swipe="true"
-            className="flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 py-1.5 pr-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pr-1 sm:[mask-image:none]"
+            className="flex min-w-0 gap-2 overflow-x-auto px-1 py-1.5 pr-8 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pr-1"
           >
             {paletteKeys.map((key, index) => {
               const palette =
@@ -195,7 +197,7 @@ export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
                 </button>
               );
             })}
-          </div>
+          </ScrollRow>
         </div>
 
         {activeSubtitle && (
@@ -407,11 +409,11 @@ export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({
         </span>
       }
     >
-      <div
+      <ScrollRow
         role="radiogroup"
         aria-label={ariaLabel}
         data-no-swipe="true"
-        className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1.5 pr-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pr-1 sm:[mask-image:none]"
+        className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1.5 pr-8 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pr-1"
       >
         {/* Automático: un tono hondo de la paleta que resalta sobre el fondo (index.css, --bar-auto-*) */}
         <button
@@ -474,7 +476,7 @@ export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({
         >
           <Pipette className="h-4 w-4" aria-hidden="true" />
         </button>
-      </div>
+      </ScrollRow>
 
       <M3ColorPickerModal
         isOpen={pickerOpen}

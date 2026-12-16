@@ -12,6 +12,7 @@ import {
   type PatternWallpaperId,
   type WallpaperCategory,
 } from '../../../shared/wallpapers/wallpaperPatterns';
+import { ScrollRow } from '../../../shared/components/ScrollRow';
 
 type CategoryId = WallpaperCategory | 'personal';
 
@@ -130,10 +131,10 @@ export const WallpaperPicker: React.FC<WallpaperPickerProps> = ({
         <div id="wallpaper-gallery" className="space-y-3">
         {/* Categorías: chips de filtro con desplazamiento horizontal en pantallas estrechas */}
         {/* Degradado en el borde derecho: indica que hay más categorías al deslizar */}
-        <div
+        <ScrollRow
           role="tablist"
           aria-label="Categorías de papel tapiz"
-          className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 pr-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none]"
+          className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 pr-8 [scrollbar-width:none]"
         >
           {WALLPAPER_CATEGORIES.map((cat) => {
             const selected = category === cat.id;
@@ -161,7 +162,7 @@ export const WallpaperPicker: React.FC<WallpaperPickerProps> = ({
               </button>
             );
           })}
-        </div>
+        </ScrollRow>
 
         <div role="radiogroup" aria-label="Papel tapiz" className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
           {items.map((id) => (
@@ -232,11 +233,11 @@ export const WallpaperPicker: React.FC<WallpaperPickerProps> = ({
         {category === 'personal' && value === 'none' && (
           <div className="space-y-2 rounded-2xl bg-[var(--color-md-on-surface)]/[0.05] p-3">
             <span className="block text-xs font-bold text-[var(--color-md-on-surface)]">Color del fondo</span>
-            <div
+            <ScrollRow
               role="radiogroup"
               aria-label="Color del fondo liso"
               data-no-swipe="true"
-              className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1.5 pr-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pr-1 sm:[mask-image:none]"
+              className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1.5 pr-8 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pr-1"
             >
               <button
                 type="button"
@@ -285,7 +286,7 @@ export const WallpaperPicker: React.FC<WallpaperPickerProps> = ({
                   </button>
                 );
               })()}
-            </div>
+            </ScrollRow>
             <p className="text-11px text-[var(--color-md-on-surface-variant)]">
               «Del tema» usa el fondo de tu paleta y cambia solo entre claro y oscuro.
             </p>

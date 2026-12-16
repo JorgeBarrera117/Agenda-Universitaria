@@ -183,6 +183,7 @@ import {
   readImageFromSystemClipboard,
   type ImageCopyResult,
 } from '../../../shared/utils/imageClipboard';
+import { ScrollArrow } from '../../../shared/components/ScrollRow';
 
 interface RichTextEditorProps {
   content: string;
@@ -1154,6 +1155,11 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       observer.disconnect();
     };
   }, [formatScroller]);
+  const scrollFormat = (direction: -1 | 1) => {
+    if (!formatScroller) return;
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    formatScroller.scrollBy({ left: direction * Math.max(formatScroller.clientWidth * 0.7, 120), behavior: reduceMotion ? 'auto' : 'smooth' });
+  };
 
   // Teclado en la barra (patrón «toolbar» de WAI-ARIA): una sola parada de Tab para todas las
   // herramientas y las flechas para moverse entre ellas. Los botones vienen de muchos sitios (grupos,
@@ -3199,6 +3205,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 aria-hidden="true"
               />
             )}
+            {/* Flechas para recorrer la barra con el ratón (como las filas que se deslizan de lado) */}
+            {formatOverflow.left && <ScrollArrow direction="left" onClick={() => scrollFormat(-1)} />}
+            {formatOverflow.right && <ScrollArrow direction="right" onClick={() => scrollFormat(1)} />}
           </div>
 
           {/* Fotos y voz: a la vista en un contenedor tonal M3. En Insertar no se repiten (ya están ahí,

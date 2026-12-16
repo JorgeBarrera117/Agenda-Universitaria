@@ -5,6 +5,7 @@ import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/atoms';
 import { SegmentedControl } from '../../../shared/components/form/SegmentedControl';
 import { FORMULA_TEMPLATE_GROUPS, latexError, renderLatex, type FormulaTemplate } from '../utils/mathRender';
+import { ScrollRow } from '../../../shared/components/ScrollRow';
 
 export type FormulaKind = 'inline' | 'block';
 
@@ -144,7 +145,7 @@ export const FormulaModal: React.FC<FormulaModalProps> = ({ initialLatex = '', i
 
         {/* Plantillas por grupo, dibujadas como se verán */}
         <div>
-          <div role="tablist" aria-label="Plantillas" className="mb-2 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <ScrollRow role="tablist" aria-label="Plantillas" className="mb-2 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {FORMULA_TEMPLATE_GROUPS.map((item) => (
               <button
                 key={item.label}
@@ -161,7 +162,7 @@ export const FormulaModal: React.FC<FormulaModalProps> = ({ initialLatex = '', i
                 {item.label}
               </button>
             ))}
-          </div>
+          </ScrollRow>
           <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6">
             {templates.map((template) => (
               <button

@@ -5,6 +5,7 @@ import { roomContactRepository } from '../repositories/roomContactRepository';
 import type { RoomContact } from '../types/room';
 import { RoomAvatar } from './RoomAvatar';
 import { ROOM_ICON_BUTTON, ROOM_SECTION_TITLE, ROOM_TEXT_BUTTON } from './roomStyles';
+import { ScrollRow } from '../../../shared/components/ScrollRow';
 
 interface SavedCompanionsRowProps {
   contacts: RoomContact[];
@@ -37,7 +38,7 @@ export const SavedCompanionsRow: React.FC<SavedCompanionsRowProps> = ({ contacts
           Administrar
         </button>
       </div>
-      <ul className="-mx-1 mt-1 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Compañeros guardados">
+      <ScrollRow as="ul" className="-mx-1 mt-1 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Compañeros guardados">
         {ordered.map((contact) => {
           const near = nearbyIds.has(contact.deviceId);
           return (
@@ -54,7 +55,7 @@ export const SavedCompanionsRow: React.FC<SavedCompanionsRowProps> = ({ contacts
             </li>
           );
         })}
-      </ul>
+      </ScrollRow>
 
       {managing && (
         <Modal isOpen onClose={() => setManaging(false)} title="Compañeros guardados" maxWidth="sm">

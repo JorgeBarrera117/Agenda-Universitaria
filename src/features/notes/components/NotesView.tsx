@@ -72,6 +72,7 @@ import { PERSONAL_CATEGORY, PERSONAL_CHOICE, getNoteCategory, subjectIdToChoice 
 import type { NotesRequest } from '../types/notesRequest';
 import type { DetailReturn } from '../../../shared/navigation/detailNavigation';
 import { useNavState } from '../../../shared/hooks/useNavState';
+import { ScrollRow } from '../../../shared/components/ScrollRow';
 
 interface NotesViewProps {
   /** Pedido de otra pestaña: escribir un apunte de una materia o ver sus apuntes. */
@@ -863,7 +864,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
       {/* 2. Barra de Búsqueda: se queda fija bajo el Navbar al hacer scroll */}
       {/* Búsqueda, orden y vista en una sola fila (como en Archivos): más apuntes a la vista */}
       <StickyToolbar className="lg:max-w-3xl">
-        <div className="flex items-center gap-2">
+        <ScrollRow className="flex items-center gap-2">
           <SearchField
             value={searchQuery}
             onChange={setSearchQuery}
@@ -896,7 +897,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
           >
             {galleryLayout === 'grid' ? <ListIcon className="h-5 w-5" aria-hidden="true" /> : <LayoutGrid className="h-5 w-5" aria-hidden="true" />}
           </button>
-        </div>
+        </ScrollRow>
       </StickyToolbar>
 
       {/* Píldoras de Materias Compactas */}

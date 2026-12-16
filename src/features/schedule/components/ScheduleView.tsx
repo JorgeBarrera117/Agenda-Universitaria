@@ -75,6 +75,7 @@ import {
   SECTION_SPLIT_CLASS,
 } from '../../../shared/styles/surfaces';
 import { AgendaUpcomingStrip } from '../../agenda/components/AgendaUpcomingStrip';
+import { ScrollRow } from '../../../shared/components/ScrollRow';
 
 type ScheduleViewMode = 'weekly' | 'daily';
 
@@ -491,7 +492,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
       <div className={viewMode === 'weekly' ? 'hidden' : 'block'}>
         {/* Cada día es su propia píldora sobre el papel tapiz (ADR 021): nombre, número del día y
             cuántas clases tiene; el elegido en el color principal */}
-        <div className="flex items-stretch gap-1.5 sm:gap-2 overflow-x-auto custom-scrollbar p-0.5" role="group" aria-label="Día del horario">
+        <ScrollRow className="flex items-stretch gap-1.5 sm:gap-2 overflow-x-auto custom-scrollbar p-0.5" role="group" aria-label="Día del horario">
           {displayedDays.map((day) => {
             const weekday = day as DayOfWeek;
             const isSelected = activeDay === day;
@@ -538,7 +539,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
               </button>
             );
           })}
-        </div>
+        </ScrollRow>
       </div>
 
       {/* 4. VISTA SEMANAL (Contenedor Compacto de Alta Densidad) */}

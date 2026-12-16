@@ -5,6 +5,7 @@ import type { GeneratedTokens } from '../../../shared/utils/paletteGenerator';
 import type { ThemeTokenSet } from '../../../shared/utils/theme';
 import type { BackgroundSource, BackgroundTint, CustomPaletteSettings, PaletteRecipe, PaletteStyle } from '../types';
 import { M3Switch } from './SettingsPrimitives';
+import { ScrollRow } from '../../../shared/components/ScrollRow';
 
 interface CustomPaletteCreatorProps {
   /** Receta con la que empieza (la de tu paleta guardada o una nueva desde la paleta activa). */
@@ -374,7 +375,7 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
       {/* Estilo */}
       <div className="space-y-1.5">
         <p className="text-xs font-bold text-[var(--color-md-on-surface)]">Estilo</p>
-        <div role="radiogroup" aria-label="Estilo de la paleta" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+        <ScrollRow role="radiogroup" aria-label="Estilo de la paleta" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
           {STYLE_OPTIONS.map((option) => (
             <button
               key={option.value}
@@ -388,7 +389,7 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
               {option.label}
             </button>
           ))}
-        </div>
+        </ScrollRow>
         <p className="text-xs text-[var(--color-md-on-surface-variant)]" aria-live="polite">
           {activeStyle.description}
         </p>

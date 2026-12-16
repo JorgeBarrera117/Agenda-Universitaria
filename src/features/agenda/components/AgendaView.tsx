@@ -44,6 +44,7 @@ import type { ScheduleSlot } from '../../schedule/types';
 import { WEEKDAYS_SHORT } from '../../../shared/utils/calendarDates';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { useNavState } from '../../../shared/hooks/useNavState';
+import { ScrollRow } from '../../../shared/components/ScrollRow';
 
 /** Pedido desde otra pestaña (p. ej. "Próximos" en Horario): abrir la agenda en un día. */
 export interface AgendaFocusRequest {
@@ -528,8 +529,8 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
         <div className="min-w-0 space-y-3.5 lg:order-1">
           {/* Filtros por tipo: degradado a la derecha (hay más al deslizar) y pestañas inactivas
               con el acabado de tarjeta (Elevada, Cristal o Con borde) para leerse sobre una foto */}
-          <div
-            className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5 pr-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none]"
+          <ScrollRow
+            className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5 pr-8 [scrollbar-width:none]"
             role="group"
             aria-label="Filtrar por tipo"
           >
@@ -555,7 +556,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                 </button>
               );
             })}
-          </div>
+          </ScrollRow>
 
           {selectedDay ? (
             /* Día elegido: un solo bloque con sus clases y lo que tiene en la agenda */

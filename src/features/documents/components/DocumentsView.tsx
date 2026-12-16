@@ -41,6 +41,7 @@ import { CARD_GRID_CLASS, CARD_INTERACTIVE_CLASS, CARD_SURFACE_CLASS, filterChip
 import { SectionHeader } from '../../../shared/components/SectionHeader';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { useNavState } from '../../../shared/hooks/useNavState';
+import { ScrollRow } from '../../../shared/components/ScrollRow';
 
 interface DocumentsViewProps {
   onEditorActiveChange?: (isActive: boolean) => void;
@@ -436,8 +437,8 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
       {/* Filtros por materia y por tipo con la píldora común de Agenda y Apuntes (similitud). Los
           tipos solo aparecen si hay archivos de más de un tipo (divulgación progresiva, Hick) */}
       <div className="space-y-2">
-        <div
-          className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-0.5 pr-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] select-none sm:flex-wrap sm:overflow-visible sm:pr-1 sm:[mask-image:none]"
+        <ScrollRow
+          className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-0.5 pr-8 [scrollbar-width:none] select-none sm:flex-wrap sm:overflow-visible sm:pr-1"
           role="group"
           aria-label="Filtrar por materia"
         >
@@ -470,11 +471,11 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
               </button>
             );
           })}
-        </div>
+        </ScrollRow>
 
         {formatOptions.length > 2 && (
-          <div
-            className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-0.5 pr-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] select-none sm:flex-wrap sm:overflow-visible sm:pr-1 sm:[mask-image:none]"
+          <ScrollRow
+            className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-0.5 pr-8 [scrollbar-width:none] select-none sm:flex-wrap sm:overflow-visible sm:pr-1"
             role="group"
             aria-label="Filtrar por tipo"
           >
@@ -490,7 +491,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                 {f.label}
               </button>
             ))}
-          </div>
+          </ScrollRow>
         )}
       </div>
       </>

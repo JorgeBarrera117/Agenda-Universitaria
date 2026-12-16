@@ -9,6 +9,7 @@ import type { Subject } from '../../subjects/types';
 import { useStudyLog } from '../hooks/useStudyLog';
 import { formatSessions, formatStudyMinutes } from '../hooks/useStudyStats';
 import type { StudySession } from '../types';
+import { ScrollRow } from '../../../shared/components/ScrollRow';
 
 /*
  * Registro de estudio (el mismo de la nativa, StudyLog.kt): cada sesión de concentración con su día, la
@@ -220,7 +221,7 @@ const StudyLogContent: React.FC<{
 
       {/* Filtro por materia, con los minutos de cada una en el periodo */}
       {(subjectTotals.length > 1 || subjectTotals.some(([id]) => id === NO_SUBJECT)) && (
-        <div className="custom-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Filtrar por materia">
+        <ScrollRow className="custom-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Filtrar por materia">
           <button
             type="button"
             aria-pressed={filter === ALL_SUBJECTS}
@@ -253,7 +254,7 @@ const StudyLogContent: React.FC<{
               </button>
             );
           })}
-        </div>
+        </ScrollRow>
       )}
 
       {shown.length === 0 && (
