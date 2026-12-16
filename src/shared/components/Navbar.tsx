@@ -17,6 +17,7 @@ import { HollyBadge } from '../seasons/HollyBadge';
 import { PartyHat } from '../seasons/PartyHat';
 import { NAV_TAB_OF, navTabAccessibleName, type NavTabId, type SectionId } from '../navigation/sections';
 import { LocalRoomButton } from '../../features/localRoom/components/LocalRoomButton';
+import { AlertCenterButton } from '../../features/alerts/components/AlertCenterButton';
 import { NAVBAR_CONTENT_MAX_WIDTH_CLASS } from '../styles/surfaces';
 
 /** Si la barra ya se mostró una vez en esta sesión (para animar solo al volver, no al abrir la app). */
@@ -41,6 +42,10 @@ interface NavbarProps {
   studentAvatarUrl?: string;
   studentStatusMode?: StudentStatusMode;
   studentCustomStatus?: string;
+  /** Campana de avisos: abre un evento, el Horario o Ajustes → Notificaciones. */
+  onOpenAgendaEvent: (eventId: string) => void;
+  onOpenSchedule: () => void;
+  onOpenNotificationSettings: () => void;
 }
 
 
@@ -55,6 +60,9 @@ const NavbarBase: React.FC<NavbarProps> = ({
   studentAvatarUrl,
   studentStatusMode = 'network',
   studentCustomStatus,
+  onOpenAgendaEvent,
+  onOpenSchedule,
+  onOpenNotificationSettings,
 }) => {
   const season = useSeason();
   const firstName = studentName?.trim().split(/\s+/)[0];
@@ -115,12 +123,15 @@ const NavbarBase: React.FC<NavbarProps> = ({
   }, []);
 
   // Fecha actual formateada en español
-  const formattedDate = new Date().toLocaleDateString('es-ES', {
+  const today = new Date();
+  const formattedDate = today.toLocaleDateString('es-ES', {
     weekday: 'long',
     day: 'numeric',
     month: 'short',
   });
   const capitalizedDate = formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
+  // Teléfonos de menos de 360 px: el día abreviado («Mié, 16 dic»)
+  const shortDate = today.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
 
   const navItems: { id: NavTabId; label: string; icon: typeof BookOpen }[] = [
     { id: 'schedule', label: 'Horario', icon: Clock },
@@ -148,9 +159,10 @@ const NavbarBase: React.FC<NavbarProps> = ({
       >
         <div className="flex items-center justify-between gap-2 xl:grid xl:grid-cols-[1fr_auto_1fr] xl:items-center h-14 sm:h-16 lg:h-[76px] xl:h-20 landscape:max-lg:h-14">
           {/* M3 Top App Bar Title & Campus Identity */}
+          {/* En el teléfono (sin pestañas arriba) se encoge para dejar sitio a los botones de la derecha */}
           {/* Hasta xl (sin la rejilla de tres columnas iguales) puede encogerse, pero ocupa lo que dejan
               las pestañas y los botones, que en tableta y PC chica van solo con ícono */}
-          <div className="flex items-center gap-2.5 sm:gap-3 lg:gap-3.5 min-w-0 shrink-0 md:max-xl:shrink">
+          <div className="flex items-center gap-2 min-[400px]:gap-2.5 sm:gap-3 lg:gap-3.5 min-w-0 max-md:shrink md:shrink-0 md:max-xl:shrink">
             {/* Avatar del estudiante: abre Mi perfil. El punto indica la conexión aunque el estado
                 muestre una frase personalizada. */}
             <button
@@ -183,14 +195,24 @@ const NavbarBase: React.FC<NavbarProps> = ({
             {/* overflow-hidden: en tamaños justos la fecha no se mete debajo de las pestañas */}
             <div className="min-w-0 overflow-hidden">
               <div className="flex items-center gap-2">
-                <h1 className="text-sm sm:text-15px lg:text-lg xl:text-xl font-extrabold tracking-tight text-[var(--color-md-on-surface)] leading-tight whitespace-nowrap truncate max-w-[200px] sm:max-w-none">
-                  {firstName ? `Hola, ${firstName}` : 'Agenda Universitaria'}
+                {/* Con la campana, en teléfonos angostos el título se acorta para que quepan los botones:
+                    menos de 360 px dice «Agenda» y hasta 400 px va un punto más chico (ADR 044) */}
+                <h1 className="max-[399px]:text-13px text-sm sm:text-15px lg:text-lg xl:text-xl font-extrabold tracking-tight text-[var(--color-md-on-surface)] leading-tight whitespace-nowrap truncate max-w-[200px] sm:max-w-none">
+                  {firstName ? (
+                    `Hola, ${firstName}`
+                  ) : (
+                    <>
+                      <span className="max-[359px]:hidden">Agenda Universitaria</span>
+                      <span className="min-[360px]:hidden">Agenda</span>
+                    </>
+                  )}
                 </h1>
                 {/* Sin la etiqueta «Campus Digital» de los monitores grandes: con la barra alineada al ancho
                     del contenido, recortaba el título */}
               </div>
               <div className="flex landscape:max-lg:hidden items-center gap-1.5 sm:gap-2 mt-0.5 text-11px sm:text-xs lg:text-13px text-[var(--color-md-on-surface-variant)] font-medium whitespace-nowrap">
-                <span className="capitalize">{capitalizedDate}</span>
+                <span className="capitalize max-[359px]:hidden">{capitalizedDate}</span>
+                <span className="capitalize min-[360px]:hidden">{shortDate}</span>
                 <span>•</span>
                 {customStatus && StatusIcon ? (
                   <span
@@ -198,17 +220,18 @@ const NavbarBase: React.FC<NavbarProps> = ({
                     title={customStatus}
                   >
                     <StatusIcon className="w-3 h-3 lg:w-3.5 lg:h-3.5 shrink-0" aria-hidden="true" />
-                    <span className="truncate">{customStatus}</span>
+                    <span className="truncate max-[399px]:sr-only">{customStatus}</span>
                   </span>
                 ) : isOnline ? (
                   <span className="inline-flex items-center gap-1 text-[var(--top-online)] text-11px lg:text-xs font-semibold shrink-0">
-                    <Wifi className="w-3 h-3 lg:w-3.5 lg:h-3.5" />
-                    En línea
+                    <Wifi className="w-3 h-3 lg:w-3.5 lg:h-3.5" aria-hidden="true" />
+                    {/* Menos de 400 px: solo el ícono (el punto de la foto también lo indica) */}
+                    <span className="max-[399px]:sr-only">En línea</span>
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 text-[var(--top-offline)] text-11px lg:text-xs font-semibold shrink-0">
-                    <WifiOff className="w-3 h-3 lg:w-3.5 lg:h-3.5" />
-                    Offline
+                    <WifiOff className="w-3 h-3 lg:w-3.5 lg:h-3.5" aria-hidden="true" />
+                    <span className="max-[399px]:sr-only">Offline</span>
                   </span>
                 )}
               </div>
@@ -275,9 +298,14 @@ const NavbarBase: React.FC<NavbarProps> = ({
             })}
           </nav>
 
-          {/* Sala Local + Ajustes (botones tonales) */}
-          <div className="flex items-center justify-end gap-2 shrink-0 xl:justify-self-end">
+          {/* Sala Local + Avisos + Ajustes (botones tonales). En teléfonos angostos, un poco más juntos */}
+          <div className="flex items-center justify-end gap-1.5 min-[400px]:gap-2 shrink-0 xl:justify-self-end">
             <LocalRoomButton />
+            <AlertCenterButton
+              onOpenEvent={onOpenAgendaEvent}
+              onOpenSchedule={onOpenSchedule}
+              onOpenNotificationSettings={onOpenNotificationSettings}
+            />
             <button
               onClick={onOpenSettings}
               title="Ajustes y Personalización de la Agenda"

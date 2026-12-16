@@ -730,6 +730,12 @@ export function App() {
     setSettingsInitialView('profile');
     setIsSettingsOpen(true);
   }, []);
+  // Campana de avisos (ADR 044)
+  const openNotificationSettings = useCallback(() => {
+    setSettingsInitialView('notifications');
+    setIsSettingsOpen(true);
+  }, []);
+  const openScheduleTab = useCallback(() => handleNavTabChange('schedule'), [handleNavTabChange]);
 
   // La pestaña visible, para el botón flotante, el botón Atrás y el reloj de Estudio (decisión 58).
   // Antes de pintar: lo que depende de ella cambia en el mismo cuadro que la pestaña
@@ -777,6 +783,9 @@ export function App() {
           studentCustomStatus={settings.studentCustomStatus}
           agendaDueCount={agendaDueCount}
           studyActive={studyActive}
+          onOpenAgendaEvent={openAgendaEvent}
+          onOpenSchedule={openScheduleTab}
+          onOpenNotificationSettings={openNotificationSettings}
         />
       )}
 
