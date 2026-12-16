@@ -44,6 +44,7 @@ interface NavbarProps {
   studentCustomStatus?: string;
   /** Campana de avisos: abre un evento, el Horario o Ajustes → Notificaciones. */
   onOpenAgendaEvent: (eventId: string) => void;
+  onOpenSubject: (subjectId: string) => void;
   onOpenSchedule: () => void;
   onOpenNotificationSettings: () => void;
 }
@@ -61,6 +62,7 @@ const NavbarBase: React.FC<NavbarProps> = ({
   studentStatusMode = 'network',
   studentCustomStatus,
   onOpenAgendaEvent,
+  onOpenSubject,
   onOpenSchedule,
   onOpenNotificationSettings,
 }) => {
@@ -197,7 +199,7 @@ const NavbarBase: React.FC<NavbarProps> = ({
               <div className="flex items-center gap-2">
                 {/* Con la campana, en teléfonos angostos el título se acorta para que quepan los botones:
                     menos de 360 px dice «Agenda» y hasta 400 px va un punto más chico (ADR 044) */}
-                <h1 className="max-[399px]:text-13px text-sm sm:text-15px lg:text-lg xl:text-xl font-extrabold tracking-tight text-[var(--color-md-on-surface)] leading-tight whitespace-nowrap truncate max-w-[200px] sm:max-w-none">
+                <h1 className="max-[399px]:text-13px text-sm sm:text-15px lg:text-lg 2xl:text-xl font-extrabold tracking-tight text-[var(--color-md-on-surface)] leading-tight whitespace-nowrap truncate max-w-[200px] sm:max-w-none">
                   {firstName ? (
                     `Hola, ${firstName}`
                   ) : (
@@ -303,6 +305,7 @@ const NavbarBase: React.FC<NavbarProps> = ({
             <LocalRoomButton />
             <AlertCenterButton
               onOpenEvent={onOpenAgendaEvent}
+              onOpenSubject={onOpenSubject}
               onOpenSchedule={onOpenSchedule}
               onOpenNotificationSettings={onOpenNotificationSettings}
             />
@@ -310,12 +313,13 @@ const NavbarBase: React.FC<NavbarProps> = ({
               onClick={onOpenSettings}
               title="Ajustes y Personalización de la Agenda"
               aria-label="Abrir Ajustes"
-              className="hit-44 flex items-center justify-center gap-2 w-10 h-10 lg:w-11 lg:h-11 xl:w-auto xl:px-5 xl:h-12 rounded-full bg-[var(--color-md-surface-container-high)] hover:bg-[var(--color-md-on-surface)]/20 text-[var(--color-md-on-surface)] transition-all duration-200 active:scale-95 cursor-pointer shadow-2xs group"
+              className="hit-44 flex items-center justify-center gap-2 w-10 h-10 lg:w-11 lg:h-11 xl:w-12 xl:h-12 2xl:w-auto 2xl:px-5 rounded-full bg-[var(--color-md-surface-container-high)] hover:bg-[var(--color-md-on-surface)]/20 text-[var(--color-md-on-surface)] transition-all duration-200 active:scale-95 cursor-pointer shadow-2xs group"
             >
               <div className="w-5 h-5 flex items-center justify-center text-[var(--color-md-on-surface-variant)] group-hover:rotate-90 transition-transform duration-300">
                 <Settings className="w-4 h-4 lg:w-5 lg:h-5" />
               </div>
-              <span className="text-sm font-bold hidden xl:inline">
+              {/* El texto, desde 2xl: con la campana, en 1280 px recortaba el título */}
+              <span className="text-sm font-bold hidden 2xl:inline">
                 Ajustes
               </span>
             </button>

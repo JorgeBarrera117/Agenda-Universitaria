@@ -26,6 +26,10 @@ export interface UpcomingAlert {
   body: string;
   /** Evento de la agenda que abre al tocarlo. */
   eventId?: string;
+  /** Clase del horario (avisos de clase). */
+  slotId?: string;
+  /** Día del aviso (clase o resumen), "YYYY-MM-DD". */
+  dateKey?: string;
   subject?: Subject;
 }
 
@@ -63,7 +67,7 @@ export function buildUpcomingAlerts(
     const summary = summaries.find((item) => item.weekday === weekday);
     if (summary) {
       const time = `${String(summary.hour).padStart(2, '0')}:${String(summary.minute).padStart(2, '0')}`;
-      alerts.push({ id: `summary:${dateKey}`, at: fromDateKey(dateKey, time), kind: 'summary', title: summary.title, body: summary.body });
+      alerts.push({ id: `summary:${dateKey}`, at: fromDateKey(dateKey, time), kind: 'summary', title: summary.title, body: summary.body, dateKey });
     }
     for (const slot of slots) {
       if (slot.dayOfWeek !== weekday) continue;
@@ -75,10 +79,12 @@ export function buildUpcomingAlerts(
           kind: 'class',
           ...before,
           subject,
+          slotId: slot.id,
+          dateKey,
         });
       }
       if (settings.notifyAtClassStart) {
-        alerts.push({ id: `class:${slot.id}:${dateKey}:start`, at: momentOn(dateKey, slot.startTime || '08:00'), kind: 'class', ...start, subject });
+        alerts.push({ id: `class:${slot.id}:${dateKey}:start`, at: momentOn(dateKey, slot.startTime || '08:00'), kind: 'class', ...start, subject, slotId: slot.id, dateKey });
       }
     }
   }

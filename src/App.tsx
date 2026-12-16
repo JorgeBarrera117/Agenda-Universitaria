@@ -784,6 +784,7 @@ export function App() {
           agendaDueCount={agendaDueCount}
           studyActive={studyActive}
           onOpenAgendaEvent={openAgendaEvent}
+          onOpenSubject={openSubjectDetailFromSchedule}
           onOpenSchedule={openScheduleTab}
           onOpenNotificationSettings={openNotificationSettings}
         />
