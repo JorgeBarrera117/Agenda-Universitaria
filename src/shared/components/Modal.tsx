@@ -208,7 +208,7 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, 
 interface ModalActionsProps {
   children: React.ReactNode;
   /** 'end': botones a la derecha · 'between': uno a cada lado · 'stack': apilados en el teléfono. */
-  layout?: 'end' | 'between' | 'stack';
+  layout?: 'end' | 'between' | 'stack' | 'equal';
   className?: string;
 }
 
@@ -234,6 +234,8 @@ const ACTIONS_LAYOUT: Record<NonNullable<ModalActionsProps['layout']>, string> =
   between:
     'flex flex-wrap items-center gap-3 [&>button]:flex-1 [&>button]:basis-32 sm:flex-nowrap sm:justify-between sm:[&>button]:flex-none sm:[&>button]:basis-auto',
   stack: 'flex flex-col-reverse gap-3 [&>button]:w-full sm:flex-row sm:items-center sm:justify-end sm:[&>button]:w-auto',
+  // Confirmaciones: dos botones del mismo ancho que llenan la fila (simétricos); si no caben, uno por fila
+  equal: 'flex flex-wrap items-center gap-3 [&>button]:flex-1 [&>button]:basis-32 [&>button]:whitespace-nowrap',
 };
 
 /**

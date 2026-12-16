@@ -56,7 +56,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={() => !busy && onCancel()} title={title} maxWidth="sm" centered>
+    <Modal isOpen={isOpen} onClose={() => !busy && onCancel()} title={title} maxWidth="md" centered>
       <div className="text-15px leading-[22px] text-[var(--color-md-on-surface-variant)] [&_strong]:text-[var(--color-md-on-surface)]">{children}</div>
       {secondaryAction && (
         <button type="button" className={SECONDARY_DANGER_BUTTON} disabled={busy} onClick={() => void run(secondaryAction.onClick)}>
@@ -64,7 +64,9 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           {secondaryAction.label}
         </button>
       )}
-      <ModalActions>
+      {/* Mismo ancho para los dos botones: antes, con etiquetas largas («Seguir editando» y «Salir sin
+          guardar»), no cabían en 384 px y se salían por la izquierda */}
+      <ModalActions layout="equal">
         <Button variant="ghost" size="sm" onClick={onCancel} disabled={busy} data-autofocus>
           {cancelLabel}
         </Button>
