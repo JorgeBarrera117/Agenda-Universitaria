@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Loader2, Monitor } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Loader2, Monitor, Check, Download, ScanLine, Send, X } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/atoms';
 import { restoreFromRawJson } from '../../../shared/utils/backup';
@@ -82,7 +82,7 @@ export const PhoneTransferModal: React.FC<PhoneTransferModalProps> = ({ onClose,
             {phase.hint ?? 'Apunta la cámara al código que muestra la PC o el otro teléfono.'}
           </p>
           <ModalActions>
-            <Button variant="ghost" size="sm" onClick={close}>
+            <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={close}>
               Cancelar
             </Button>
           </ModalActions>
@@ -110,15 +110,15 @@ export const PhoneTransferModal: React.FC<PhoneTransferModalProps> = ({ onClose,
             </p>
           )}
           <ModalActions>
-            <Button variant="ghost" size="sm" onClick={close}>
+            <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={close}>
               Cancelar
             </Button>
             {phase.invite.direction === 'to-pc' ? (
-              <Button variant="primary" size="sm" onClick={() => void run(phase.invite, phase.connection)}>
+              <Button icon={<Send className="h-4 w-4" aria-hidden="true" />} variant="primary" size="sm" onClick={() => void run(phase.invite, phase.connection)}>
                 Enviar
               </Button>
             ) : (
-              <Button variant="danger" size="sm" onClick={() => void run(phase.invite, phase.connection)}>
+              <Button icon={<Download className="h-4 w-4" aria-hidden="true" />} variant="danger" size="sm" onClick={() => void run(phase.invite, phase.connection)}>
                 Recibir y reemplazar
               </Button>
             )}
@@ -132,7 +132,7 @@ export const PhoneTransferModal: React.FC<PhoneTransferModalProps> = ({ onClose,
         <div className="space-y-4">
           <StatusLine icon={<CheckCircle2 className="h-5 w-5" />} text={phase.message} />
           <ModalActions>
-            <Button variant="primary" size="sm" onClick={close}>
+            <Button icon={<Check className="h-4 w-4" aria-hidden="true" />} variant="primary" size="sm" onClick={close}>
               Listo
             </Button>
           </ModalActions>
@@ -143,10 +143,10 @@ export const PhoneTransferModal: React.FC<PhoneTransferModalProps> = ({ onClose,
         <div className="space-y-4">
           <StatusLine icon={<AlertTriangle className="h-5 w-5" />} text={phase.message} />
           <ModalActions>
-            <Button variant="ghost" size="sm" onClick={close}>
+            <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={close}>
               Cerrar
             </Button>
-            <Button variant="primary" size="sm" onClick={() => setPhase({ kind: 'scanning', hint: null })}>
+            <Button icon={<ScanLine className="h-4 w-4" aria-hidden="true" />} variant="primary" size="sm" onClick={() => setPhase({ kind: 'scanning', hint: null })}>
               Volver a escanear
             </Button>
           </ModalActions>

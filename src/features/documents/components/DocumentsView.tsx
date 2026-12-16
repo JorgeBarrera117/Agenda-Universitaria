@@ -1,21 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
-import {
-  FileText,
-  Table,
-  Presentation,
-  File,
-  Link as LinkIcon,
-  Trash2,
-  ArrowUpRight,
-  FolderOpen,
-  Plus,
-  Info,
-  ArrowUpDown,
-  RefreshCw,
-  FolderPlus,
-  Share2,
-} from 'lucide-react';
+import { FileText, Table, Presentation, File, Link as LinkIcon, Trash2, ArrowUpRight, FolderOpen, Plus, Info, ArrowUpDown, RefreshCw, FolderPlus, Share2, ArrowDownAZ, Clock, FileType, HardDrive, History, Layers, Link2, Sheet } from 'lucide-react';
 import { useSubjectDocuments, type SubjectDocumentItem } from '../../subjects/hooks/useSubjectDocuments';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
@@ -39,13 +24,13 @@ interface DocumentsViewProps {
 
 type FormatFilterType = 'all' | 'pdf' | 'slides' | 'docs' | 'sheets' | 'links' | 'other';
 
-const FORMAT_FILTERS: readonly { id: FormatFilterType; label: string }[] = [
-  { id: 'all', label: 'Todos los tipos' },
-  { id: 'pdf', label: 'PDF' },
-  { id: 'slides', label: 'Presentaciones' },
-  { id: 'docs', label: 'Word' },
-  { id: 'sheets', label: 'Excel' },
-  { id: 'links', label: 'Enlaces' },
+const FORMAT_FILTERS: readonly { id: FormatFilterType; label: string; icon: React.ReactNode }[] = [
+  { icon: <Layers className="h-4 w-4 shrink-0" aria-hidden="true" />, id: 'all', label: 'Todos los tipos' },
+  { icon: <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />, id: 'pdf', label: 'PDF' },
+  { icon: <Presentation className="h-4 w-4 shrink-0" aria-hidden="true" />, id: 'slides', label: 'Presentaciones' },
+  { icon: <FileType className="h-4 w-4 shrink-0" aria-hidden="true" />, id: 'docs', label: 'Word' },
+  { icon: <Sheet className="h-4 w-4 shrink-0" aria-hidden="true" />, id: 'sheets', label: 'Excel' },
+  { icon: <Link2 className="h-4 w-4 shrink-0" aria-hidden="true" />, id: 'links', label: 'Enlaces' },
 ];
 type SortByType = 'newest' | 'oldest' | 'largest' | 'name';
 type DocumentsViewMode = 'list' | 'add' | 'details' | 'reassign';
@@ -415,10 +400,10 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
             leadingIcon={<ArrowUpDown aria-hidden="true" />}
             menuAlign="right"
             options={[
-              { value: 'newest', label: 'Más recientes' },
-              { value: 'oldest', label: 'Más antiguos' },
-              { value: 'largest', label: 'Mayor tamaño' },
-              { value: 'name', label: 'Nombre A-Z' },
+              { icon: <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'newest', label: 'Más recientes' },
+              { icon: <History className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'oldest', label: 'Más antiguos' },
+              { icon: <HardDrive className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'largest', label: 'Mayor tamaño' },
+              { icon: <ArrowDownAZ className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'name', label: 'Nombre A-Z' },
             ]}
           />
         </div>
@@ -477,6 +462,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                 aria-pressed={selectedFormatFilter === f.id}
                 className={filterChipClass(selectedFormatFilter === f.id)}
               >
+                {f.icon}
                 {f.label}
               </button>
             ))}

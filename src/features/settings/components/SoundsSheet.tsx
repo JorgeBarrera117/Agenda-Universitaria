@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, CalendarCheck, ChevronRight, Clock, Coffee, Play, RefreshCcw, Repeat, Square, Timer } from 'lucide-react';
+import { ArrowLeft, CalendarCheck, ChevronRight, Clock, Coffee, Play, RefreshCcw, Repeat, Square, Timer, Check } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { sectionTones } from '../../../shared/services/notificationService';
 import { notificationToneUrl, resolveNotificationTone } from '../notificationTones';
@@ -196,8 +196,8 @@ export const SoundsSheet: React.FC<SoundsSheetProps> = ({ isOpen, onClose, setti
         <button
           type="button"
           onClick={close}
-          className="hit-44 h-10 rounded-full bg-[var(--color-md-primary)] px-6 text-sm font-bold text-[var(--color-md-on-primary)] hover:bg-[var(--color-md-primary-hover)]"
-        >
+          className="inline-flex items-center justify-center gap-1.5 hit-44 h-10 rounded-full bg-[var(--color-md-primary)] px-6 text-sm font-bold text-[var(--color-md-on-primary)] hover:bg-[var(--color-md-primary-hover)]"
+        ><Check className="h-4 w-4 shrink-0" aria-hidden="true" />
           Listo
         </button>
       </ModalActions>

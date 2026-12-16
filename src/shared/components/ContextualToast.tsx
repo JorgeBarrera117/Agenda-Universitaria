@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
   Archive,
+  ArrowRight,
   ArchiveRestore,
   CheckCircle2,
   Copy,
@@ -15,6 +16,7 @@ import {
   Share2,
   SquareCheck,
   Trash2,
+  Undo2,
   type LucideIcon,
 } from 'lucide-react';
 import { SOFT_FLOATING_SHADOW } from './floatingStyles';
@@ -186,8 +188,9 @@ export const ContextualToast: React.FC<ContextualToastProps> = ({
               action.onClick();
               onClose?.();
             }}
-            className="-my-1 -mr-2 ml-1 min-h-9 shrink-0 rounded-full px-3 text-xs font-black uppercase tracking-wide text-[var(--nav-ink)] underline-offset-2 transition-colors hover:bg-[color-mix(in_srgb,var(--nav-ink)_12%,transparent)] sm:text-13px"
+            className="-my-1 -mr-2 ml-1 inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-black uppercase tracking-wide text-[var(--nav-ink)] underline-offset-2 transition-colors hover:bg-[color-mix(in_srgb,var(--nav-ink)_12%,transparent)] sm:text-13px"
           >
+            {/^deshacer$/i.test(action.label) ? <Undo2 aria-hidden="true" className="h-4 w-4" /> : <ArrowRight aria-hidden="true" className="h-4 w-4" />}
             {action.label}
           </button>
         )}

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Copy, Fingerprint, KeyRound, LockKeyhole, ShieldCheck, Timer } from 'lucide-react';
+import { Check, Copy, Fingerprint, KeyRound, LockKeyhole, ShieldCheck, Timer, LockOpen, X } from 'lucide-react';
 import { M3Switch, SettingsBlock, SettingsCard } from '../../settings/components/SettingsPrimitives';
 import { PinPad } from './PinPad';
 import { NewPinFlow } from './NewPinFlow';
@@ -116,8 +116,8 @@ export const SecuritySettings: React.FC<SecuritySettingsProps> = ({ onShowToast 
                 setView('main');
                 onShowToast('Bloqueo activado.');
               }}
-              className="hit-44 h-10 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-medium text-[var(--color-md-on-primary)]"
-            >
+              className="inline-flex items-center justify-center gap-1.5 hit-44 h-10 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-medium text-[var(--color-md-on-primary)]"
+            ><Check className="h-4 w-4 shrink-0" aria-hidden="true" />
               Ya lo anoté
             </button>
           </div>
@@ -159,8 +159,8 @@ export const SecuritySettings: React.FC<SecuritySettingsProps> = ({ onShowToast 
               setVerifyValue('');
               setView('main');
             }}
-            className="hit-44 h-10 rounded-full px-4 text-sm font-medium text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/[0.08]"
-          >
+            className="inline-flex items-center justify-center gap-1.5 hit-44 h-10 rounded-full px-4 text-sm font-medium text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/[0.08]"
+          ><X className="h-4 w-4 shrink-0" aria-hidden="true" />
             Cancelar
           </button>
         </div>
@@ -254,15 +254,15 @@ export const SecuritySettings: React.FC<SecuritySettingsProps> = ({ onShowToast 
             <button
               type="button"
               onClick={() => setView('verify-change')}
-              className="hit-44 h-10 rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-medium text-[var(--color-md-primary)]"
-            >
+              className="inline-flex items-center justify-center gap-1.5 hit-44 h-10 rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-medium text-[var(--color-md-primary)]"
+            ><KeyRound className="h-4 w-4 shrink-0" aria-hidden="true" />
               Cambiar PIN
             </button>
             <button
               type="button"
               onClick={() => setView('verify-disable')}
-              className="hit-44 h-10 rounded-full px-4 text-sm font-medium text-red-700 hover:bg-red-600/10 dark:text-red-300"
-            >
+              className="inline-flex items-center justify-center gap-1.5 hit-44 h-10 rounded-full px-4 text-sm font-medium text-red-700 hover:bg-red-600/10 dark:text-red-300"
+            ><LockOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
               Desactivar bloqueo
             </button>
           </div>

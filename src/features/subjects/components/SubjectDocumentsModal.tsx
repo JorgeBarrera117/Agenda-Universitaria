@@ -1,18 +1,5 @@
 import React, { useState, useRef } from 'react';
-import {
-  FileText,
-  FileDown,
-  Presentation,
-  Table,
-  File,
-  Plus,
-  Trash2,
-  X,
-  Link as LinkIcon,
-  HardDrive,
-  FolderOpen,
-  ArrowUpRight,
-} from 'lucide-react';
+import { FileText, FileDown, Presentation, Table, File, Plus, Trash2, X, Link as LinkIcon, HardDrive, FolderOpen, ArrowUpRight, Save } from 'lucide-react';
 import { Modal } from '../../../shared/components/Modal';
 import { ContextualToast } from '../../../shared/components/ContextualToast';
 import { SubjectBadge } from './SubjectIcon';
@@ -248,14 +235,14 @@ export const SubjectDocumentsModal: React.FC<SubjectDocumentsModalProps> = ({
               <button
                 type="button"
                 onClick={() => setIsAddingLink(false)}
-                className="px-3 py-1.5 text-xs font-semibold text-[#43474E] dark:text-[#C3C7D0] hover:bg-slate-200 dark:hover:bg-white/10 rounded-full"
-              >
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#43474E] dark:text-[#C3C7D0] hover:bg-slate-200 dark:hover:bg-white/10 rounded-full"
+              ><X className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="px-4 py-1.5 text-xs font-bold bg-[#00639B] dark:bg-[#92CCFF] text-white dark:text-[#003353] rounded-full shadow-2xs"
-              >
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs font-bold bg-[#00639B] dark:bg-[#92CCFF] text-white dark:text-[#003353] rounded-full shadow-2xs"
+              ><Save className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Guardar Enlace
               </button>
             </div>

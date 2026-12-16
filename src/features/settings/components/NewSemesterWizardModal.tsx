@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Archive, CalendarCheck2, CalendarX2, Check, CheckCircle2, Download, GraduationCap, Loader2, ShieldCheck, Users } from 'lucide-react';
+import { Archive, CalendarCheck2, CalendarX2, Check, CheckCircle2, Download, GraduationCap, Loader2, ShieldCheck, Users, ArrowLeft, ArrowRight } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/atoms';
 import { formInputClass } from '../../../shared/components/form';
@@ -269,7 +269,7 @@ export const NewSemesterWizardModal: React.FC<NewSemesterWizardModalProps> = ({ 
         )}
 
         <ModalActions layout="between">
-          <Button
+          <Button icon={<ArrowLeft className="h-4 w-4" aria-hidden="true" />}
             variant="ghost"
             size="sm"
             onClick={() => (step === 0 ? handleClose() : setStep((step - 1) as WizardStep))}
@@ -278,7 +278,7 @@ export const NewSemesterWizardModal: React.FC<NewSemesterWizardModalProps> = ({ 
             {step === 0 ? 'Cancelar' : 'Atrás'}
           </Button>
           {step < 2 ? (
-            <Button variant="primary" size="sm" onClick={() => setStep((step + 1) as WizardStep)} disabled={!canGoNext}>
+            <Button icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />} variant="primary" size="sm" onClick={() => setStep((step + 1) as WizardStep)} disabled={!canGoNext}>
               Siguiente
             </Button>
           ) : (

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Bot } from 'lucide-react';
+import { Bot, Ban, Check } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/atoms';
 import { ContextualToast } from '../../../shared/components/ContextualToast';
@@ -63,11 +63,11 @@ export const McpApprovalHost: React.FC = () => {
             </p>
           </div>
           <ModalActions>
-            <Button type="button" variant="outline" size="sm" onClick={() => rejectMcpChange(current.id)}>
+            <Button icon={<Ban className="h-4 w-4" aria-hidden="true" />} type="button" variant="outline" size="sm" onClick={() => rejectMcpChange(current.id)}>
               Rechazar
             </Button>
             {/* Borrar: el botón lo dice claro */}
-            <Button type="button" variant={current.proposal.destructive ? 'danger' : 'primary'} size="sm" onClick={() => approveMcpChange(current.id)}>
+            <Button icon={<Check className="h-4 w-4" aria-hidden="true" />} type="button" variant={current.proposal.destructive ? 'danger' : 'primary'} size="sm" onClick={() => approveMcpChange(current.id)}>
               {current.proposal.destructive ? 'Eliminar' : 'Aprobar'}
             </Button>
           </ModalActions>

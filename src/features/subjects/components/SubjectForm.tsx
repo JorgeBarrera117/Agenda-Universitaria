@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { useFormDirty } from '../../../shared/hooks/useFormDirty';
-import { Award, MapPin, Plus, X, UserX } from 'lucide-react';
+import { Award, MapPin, Plus, X, UserX, UserPlus } from 'lucide-react';
 import type { Subject, CreateSubjectDTO } from '../types';
 import { SubjectIcon, SUBJECT_ICONS, SUBJECT_PRESET_COLORS } from './SubjectIcon';
 import { useProfessors } from '../../professors/hooks/useProfessors';
@@ -313,7 +313,7 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
               disabled={!newProfName.trim() || isSavingProf}
               onClick={handleQuickCreateProfessor}
               className="hit-44 inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-4 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:pointer-events-none disabled:opacity-50"
-            >
+            ><UserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
               {isSavingProf ? 'Guardando…' : 'Crear y asignar'}
             </button>
           </div>

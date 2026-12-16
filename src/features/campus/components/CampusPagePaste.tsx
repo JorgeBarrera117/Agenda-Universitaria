@@ -1,5 +1,5 @@
 import React, { useId, useState } from 'react';
-import { ClipboardPaste } from 'lucide-react';
+import { ClipboardPaste, Link2, X } from 'lucide-react';
 import { Button } from '../../../shared/components/atoms';
 import { formInputClass } from '../../../shared/components/form/formStyles';
 import type { Subject } from '../../subjects/types';
@@ -88,10 +88,10 @@ export const CampusPagePaste: React.FC<CampusPagePasteProps> = ({ courses, subje
             className={formInputClass}
           />
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" size="sm" onClick={() => setIsOpen(false)}>
+            <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={() => setIsOpen(false)}>
               Cancelar
             </Button>
-            <Button variant="primary" size="sm" disabled={!text.trim()} onClick={match}>
+            <Button icon={<Link2 className="h-4 w-4" aria-hidden="true" />} variant="primary" size="sm" disabled={!text.trim()} onClick={match}>
               Emparejar
             </Button>
           </div>

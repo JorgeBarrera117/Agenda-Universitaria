@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertTriangle, BookOpen, Clock, Mail, MapPin, Phone, Plus, UserPlus } from 'lucide-react';
+import { AlertTriangle, BookOpen, Clock, Mail, MapPin, Phone, Plus, UserPlus, X } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/atoms';
 import { M3Select, type M3SelectOption } from '../../../shared/components/M3Select';
@@ -216,7 +216,7 @@ export const ImportProfessorModal: React.FC<ImportProfessorModalProps> = ({ shar
         )}
 
         <ModalActions>
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={isSaving}>
+          <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={onClose} disabled={isSaving}>
             Cancelar
           </Button>
           <Button

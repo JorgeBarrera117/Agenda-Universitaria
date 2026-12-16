@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, Crop, Loader2, Pencil, RotateCw, Type, Undo2, X } from 'lucide-react';
+import { Check, Crop, Loader2, Pencil, RotateCw, Type, Undo2, X, Trash2 } from 'lucide-react';
 import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
 import { blobToDataUrl } from '../../../shared/utils/dataUrl';
 import {
@@ -397,10 +397,10 @@ export const ImageEditModal: React.FC<ImageEditModalProps> = ({ src, onCancel, o
       {confirmDiscard && (
         <div className="mx-3 mb-2 flex flex-wrap items-center gap-2 rounded-2xl bg-white/10 px-3 py-2 text-sm" role="alert">
           <span className="mr-auto">¿Descartar los cambios de la foto?</span>
-          <button type="button" onClick={() => setConfirmDiscard(false)} className="rounded-full px-3 py-1.5 font-semibold hover:bg-white/15">
+          <button type="button" onClick={() => setConfirmDiscard(false)} className="inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 font-semibold hover:bg-white/15"><Pencil className="h-4 w-4 shrink-0" aria-hidden="true" />
             Seguir editando
           </button>
-          <button type="button" onClick={onCancel} className="rounded-full bg-white px-3 py-1.5 font-semibold text-black">
+          <button type="button" onClick={onCancel} className="inline-flex items-center justify-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-semibold text-black"><Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             Descartar
           </button>
         </div>

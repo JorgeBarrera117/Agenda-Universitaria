@@ -1,5 +1,5 @@
 import React from 'react';
-import { BellRing, Bluetooth, Camera, Check, Download, Lock, Mic, Settings2 } from 'lucide-react';
+import { BellRing, Bluetooth, Camera, Check, Download, Lock, Mic, Settings2, ShieldCheck } from 'lucide-react';
 import { Button } from '../../../shared/components/atoms';
 import type { AppPermissionId } from '../services/appPermissions';
 import type { AppPermissionItem } from '../hooks/useAppPermissions';
@@ -80,7 +80,7 @@ export const PermissionsList: React.FC<PermissionsListProps> = ({ items, busy, o
                 Abrir ajustes
               </Button>
             ) : item.status === 'prompt' ? (
-              <Button
+              <Button icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
                 variant="primary"
                 size="sm"
                 isLoading={busy === item.id}

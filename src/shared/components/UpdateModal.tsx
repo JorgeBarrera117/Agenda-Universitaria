@@ -1,6 +1,6 @@
 import React from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Check, Sparkles } from 'lucide-react';
+import { Check, Sparkles, Clock } from 'lucide-react';
 import { Modal, ModalActions } from './Modal';
 import { Button } from './atoms';
 import { UpdateInstallActions } from './UpdateInstallActions';
@@ -64,7 +64,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ info, onDownload, onLa
         <UpdateInstallActions info={info} onOpenPage={onDownload} />
 
         <ModalActions>
-          <Button variant="ghost" size="sm" onClick={onLater}>
+          <Button icon={<Clock className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={onLater}>
             Más tarde
           </Button>
         </ModalActions>

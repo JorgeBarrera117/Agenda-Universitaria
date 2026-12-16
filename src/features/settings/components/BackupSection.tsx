@@ -1,20 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {
-  Download,
-  Upload,
-  Share2,
-  Copy,
-  ClipboardPaste,
-  RefreshCw,
-  FolderDown,
-  ShieldCheck,
-  Check,
-  FileCode,
-  AlertTriangle,
-  ChevronRight,
-  Layers,
-  Database,
-} from 'lucide-react';
+import { Download, Upload, Share2, Copy, ClipboardPaste, RefreshCw, FolderDown, ShieldCheck, Check, FileCode, AlertTriangle, ChevronRight, Layers, Database, ArchiveRestore, X } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import {
   saveBackupToDownloads,
@@ -399,7 +384,7 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
           )}
 
           <ModalActions>
-            <Button
+            <Button icon={<X className="h-4 w-4" aria-hidden="true" />}
               variant="ghost"
               size="sm"
               onClick={() => {
@@ -409,7 +394,7 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
             >
               Cancelar
             </Button>
-            <Button variant="primary" size="sm" onClick={handleRestoreFromPaste} disabled={isImporting || !pastedJson.trim()}>
+            <Button icon={<ArchiveRestore className="h-4 w-4" aria-hidden="true" />} variant="primary" size="sm" onClick={handleRestoreFromPaste} disabled={isImporting || !pastedJson.trim()}>
               {isImporting ? 'Restaurando…' : 'Restaurar datos'}
             </Button>
           </ModalActions>

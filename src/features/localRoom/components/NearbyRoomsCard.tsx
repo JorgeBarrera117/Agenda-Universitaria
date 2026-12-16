@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bluetooth, BluetoothSearching, ChevronLeft, KeyRound, LoaderCircle, Radar } from 'lucide-react';
+import { Bluetooth, BluetoothSearching, ChevronLeft, KeyRound, LoaderCircle, Radar, Square } from 'lucide-react';
 import { startNearbyDiscovery, type NearbyRoom } from '../services/nearbyTransports';
 import { ROOM_FILLED_BUTTON, ROOM_INPUT_INLINE, ROOM_TEXT_BUTTON } from './roomStyles';
 
@@ -172,7 +172,7 @@ export const NearbyRoomsCard: React.FC<NearbyRoomsCardProps> = ({
               </span>
             </span>
             {searching ? (
-              <button type="button" className={`${ROOM_TEXT_BUTTON} min-h-9`} onClick={stop}>
+              <button type="button" className={`inline-flex items-center justify-center gap-1.5 ${ROOM_TEXT_BUTTON} min-h-9`} onClick={stop}><Square className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Detener
               </button>
             ) : (

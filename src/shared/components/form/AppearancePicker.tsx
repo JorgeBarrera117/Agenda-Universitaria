@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Palette } from 'lucide-react';
+import { Palette, Check } from 'lucide-react';
 import { Modal, ModalActions } from '../Modal';
 import { IdentityPicker, type IdentityIconOption } from './IdentityPicker';
 
@@ -72,8 +72,8 @@ export const AppearancePicker: React.FC<AppearancePickerProps> = ({
           <button
             type="button"
             onClick={() => setIsOpen(false)}
-            className="hit-44 h-10 rounded-full bg-[var(--color-md-primary)] px-6 text-sm font-bold text-[var(--color-md-on-primary)] transition-colors hover:bg-[var(--color-md-primary-hover)]"
-          >
+            className="inline-flex items-center justify-center gap-1.5 hit-44 h-10 rounded-full bg-[var(--color-md-primary)] px-6 text-sm font-bold text-[var(--color-md-on-primary)] transition-colors hover:bg-[var(--color-md-primary-hover)]"
+          ><Check className="h-4 w-4 shrink-0" aria-hidden="true" />
             Listo
           </button>
         </ModalActions>

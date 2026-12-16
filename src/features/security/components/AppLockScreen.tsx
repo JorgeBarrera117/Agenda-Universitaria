@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Fingerprint, KeyRound, Lock } from 'lucide-react';
+import { Fingerprint, KeyRound, Lock, ArrowLeft } from 'lucide-react';
 import { BACK_PRIORITY, useBackButton } from '../../../shared/hooks/useBackButton';
 import { formInputClass } from '../../../shared/components/form';
 import { AppWallpaper } from '../../../shared/components/AppWallpaper';
@@ -174,8 +174,8 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({ onUnlock }) => {
                 setMode('recovery');
                 setRecoveryError(null);
               }}
-              className="hit-44 h-10 rounded-full px-4 text-sm font-medium text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/[0.08]"
-            >
+              className="inline-flex items-center justify-center gap-1.5 hit-44 h-10 rounded-full px-4 text-sm font-medium text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/[0.08]"
+            ><KeyRound className="h-4 w-4 shrink-0" aria-hidden="true" />
               ¿Olvidaste tu PIN?
             </button>
           </>
@@ -212,8 +212,8 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({ onUnlock }) => {
               <button
                 type="button"
                 onClick={() => setMode('pin')}
-                className="hit-44 h-10 rounded-full px-4 text-sm font-medium text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/[0.08]"
-              >
+                className="inline-flex items-center justify-center gap-1.5 hit-44 h-10 rounded-full px-4 text-sm font-medium text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/[0.08]"
+              ><ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Volver
               </button>
               <button

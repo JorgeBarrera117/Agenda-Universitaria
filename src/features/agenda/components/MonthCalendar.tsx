@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, CalendarCheck } from 'lucide-react';
 import type { AgendaEvent } from '../types';
 import { MONTHS_LONG, addDaysToKey, eventCoversDay, fromDateKey, longDayLabel, monthGrid, scheduleWeekday, toDateKey } from '../utils/agendaDates';
 
@@ -204,8 +204,8 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
             <button
               type="button"
               onClick={onGoToday}
-              className="hit-44 h-9 shrink-0 rounded-full bg-[var(--color-md-secondary-container)] px-3.5 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-[0.97] active:scale-95"
-            >
+              className="inline-flex items-center justify-center gap-1.5 hit-44 h-9 shrink-0 rounded-full bg-[var(--color-md-secondary-container)] px-3.5 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-[0.97] active:scale-95"
+            ><CalendarCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
               Hoy
             </button>
             <button type="button" onClick={() => onChangeMonth(-1)} aria-label="Mes anterior" className={NAV_BUTTON_CLASS}>

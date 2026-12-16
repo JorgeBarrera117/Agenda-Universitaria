@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X } from 'lucide-react';
+import { X, Check } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/atoms';
 import { FormField } from '../../../shared/components/form/FormField';
@@ -138,10 +138,10 @@ const NoteDetailsForm: React.FC<Omit<NoteDetailsModalProps, 'isOpen'>> = ({ mode
       )}
 
       <ModalActions>
-        <Button type="button" variant="ghost" size="sm" onClick={onClose}>
+        <Button icon={<X className="h-4 w-4" aria-hidden="true" />} type="button" variant="ghost" size="sm" onClick={onClose}>
           Cancelar
         </Button>
-        <Button type="submit" variant="primary" size="sm">
+        <Button icon={<Check className="h-4 w-4" aria-hidden="true" />} type="submit" variant="primary" size="sm">
           {CONFIRM[mode]}
         </Button>
       </ModalActions>

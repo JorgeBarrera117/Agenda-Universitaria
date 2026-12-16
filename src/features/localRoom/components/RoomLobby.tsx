@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import { Check, ChevronRight, DoorOpen, KeyRound, LoaderCircle, LogIn, MonitorSmartphone, Edit2, ScanQrCode, SlidersHorizontal, UserRound, Wifi } from 'lucide-react';
+import { Check, ChevronRight, DoorOpen, KeyRound, LoaderCircle, LogIn, MonitorSmartphone, Edit2, ScanQrCode, SlidersHorizontal, UserRound, Wifi, Save, X } from 'lucide-react';
 import { CARD_SURFACE_CLASS } from '../../../shared/styles/surfaces';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { SegmentedControl } from '../../../shared/components/form';
@@ -366,8 +366,8 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
                     value={pinLength}
                     onChange={setPinLength}
                     options={[
-                      { value: 4, label: '4 cifras' },
-                      { value: 6, label: '6 cifras' },
+                      { icon: <KeyRound className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 4, label: '4 cifras' },
+                      { icon: <KeyRound className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 6, label: '6 cifras' },
                     ]}
                   />
                 </div>
@@ -517,10 +517,10 @@ const IdentityEditor: React.FC<IdentityEditorProps> = ({ profile, name, hasProfi
       </div>
       <p className="mt-3 text-xs text-[var(--color-md-on-surface-variant)]">El color vale solo para la Sala Local.</p>
       <ModalActions>
-        <button type="button" className={ROOM_TEXT_BUTTON} onClick={onClose}>
+        <button type="button" className={ROOM_TEXT_BUTTON} onClick={onClose}><X className="h-4 w-4 shrink-0" aria-hidden="true" />
           Cancelar
         </button>
-        <button type="button" className={ROOM_FILLED_BUTTON} onClick={() => onSave({ ...profile, name, color })}>
+        <button type="button" className={ROOM_FILLED_BUTTON} onClick={() => onSave({ ...profile, name, color })}><Save className="h-4 w-4 shrink-0" aria-hidden="true" />
           Guardar
         </button>
       </ModalActions>

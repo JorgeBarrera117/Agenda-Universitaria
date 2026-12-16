@@ -1,5 +1,5 @@
 import React from 'react';
-import { Camera } from 'lucide-react';
+import { Camera, Gauge, Sparkles } from 'lucide-react';
 import { SegmentedControl, type SegmentedOption } from '../../../shared/components/form';
 import { SettingsBlock, SettingsCard } from './SettingsPrimitives';
 import type { AppSettings } from '../types';
@@ -11,12 +11,14 @@ interface MediaSettingsProps {
 
 const QUALITY_OPTIONS: (SegmentedOption<AppSettings['imageQuality']> & { description: string })[] = [
   {
+    icon: <Gauge className="h-4 w-4 shrink-0" aria-hidden="true" />,
     value: 'balanced',
     label: '720p · Equilibrada',
     shortLabel: '720p',
     description: 'Recomendada: ahorra más del 70% de espacio y mantiene legibles fórmulas y texto.',
   },
   {
+    icon: <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />,
     value: 'high',
     label: '1080p · Alta nitidez',
     shortLabel: '1080p',

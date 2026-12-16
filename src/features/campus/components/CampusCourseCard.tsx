@@ -1,5 +1,5 @@
 import React, { useId, useState } from 'react';
-import { ChevronDown, ExternalLink } from 'lucide-react';
+import { ChevronDown, ExternalLink, Check } from 'lucide-react';
 import { Button } from '../../../shared/components/atoms';
 import { M3Select, type M3SelectOption } from '../../../shared/components/M3Select';
 import { mediumDateLabel } from '../../../shared/utils/calendarDates';
@@ -44,7 +44,7 @@ export const CampusCourseCard: React.FC<CampusCourseCardProps> = ({ course, opti
         </p>
       )}
       {alternative && (
-        <Button variant="secondary" size="sm" onClick={() => onChoose(alternative.value)}>
+        <Button icon={<Check className="h-4 w-4" aria-hidden="true" />} variant="secondary" size="sm" onClick={() => onChoose(alternative.value)}>
           Usar {alternative.label}
         </Button>
       )}

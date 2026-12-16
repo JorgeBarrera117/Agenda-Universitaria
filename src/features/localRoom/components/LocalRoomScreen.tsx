@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { roomContactRepository } from '../repositories/roomContactRepository';
-import { Hourglass, LoaderCircle, LogOut, Radio, UsersRound } from 'lucide-react';
+import { Hourglass, LoaderCircle, LogOut, Radio, UsersRound, Check } from 'lucide-react';
 import { Modal } from '../../../shared/components/Modal';
 import { PageHeader } from '../../../shared/components/PageHeader';
 import { AppWallpaper } from '../../../shared/components/AppWallpaper';
@@ -268,7 +268,7 @@ export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, s
             <p className="mt-1 text-sm text-[var(--color-md-on-surface-variant)]">{session.message}</p>
             <p className="mt-1 text-sm text-[var(--color-md-on-surface-variant)]">Lo que guardaste sigue en tu agenda.</p>
           </div>
-          <button type="button" className={ROOM_FILLED_BUTTON} onClick={dismissRoomEnd}>
+          <button type="button" className={ROOM_FILLED_BUTTON} onClick={dismissRoomEnd}><Check className="h-4 w-4 shrink-0" aria-hidden="true" />
             Entendido
           </button>
         </div>

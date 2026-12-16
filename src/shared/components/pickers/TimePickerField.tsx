@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Clock, Clock3, Keyboard } from 'lucide-react';
+import { Clock, Clock3, Keyboard, Check, Eraser, X } from 'lucide-react';
 import { Modal } from '../Modal';
 import { formInputClass } from '../form/formStyles';
 import { formatClockTime } from '../../utils/timeFormat';
@@ -314,8 +314,8 @@ const TimePickerDialog: React.FC<TimePickerDialogProps> = ({ initial, use12h, al
             <button
               type="button"
               onClick={() => onConfirm('')}
-              className="hit-44 h-10 rounded-full px-3 text-sm font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/10"
-            >
+              className="inline-flex items-center justify-center gap-1.5 hit-44 h-10 rounded-full px-3 text-sm font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/10"
+            ><Eraser className="h-4 w-4 shrink-0" aria-hidden="true" />
               Borrar
             </button>
           )}
@@ -323,15 +323,15 @@ const TimePickerDialog: React.FC<TimePickerDialogProps> = ({ initial, use12h, al
           <button
             type="button"
             onClick={onCancel}
-            className="hit-44 h-10 rounded-full px-4 text-sm font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/10"
-          >
+            className="inline-flex items-center justify-center gap-1.5 hit-44 h-10 rounded-full px-4 text-sm font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/10"
+          ><X className="h-4 w-4 shrink-0" aria-hidden="true" />
             Cancelar
           </button>
           <button
             type="button"
             onClick={() => onConfirm(value)}
-            className="hit-44 h-10 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-bold text-[var(--color-md-on-primary)]"
-          >
+            className="inline-flex items-center justify-center gap-1.5 hit-44 h-10 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-bold text-[var(--color-md-on-primary)]"
+          ><Check className="h-4 w-4 shrink-0" aria-hidden="true" />
             Aceptar
           </button>
         </div>

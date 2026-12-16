@@ -1,5 +1,5 @@
 import React from 'react';
-import { DatabaseBackup } from 'lucide-react';
+import { DatabaseBackup, Clock } from 'lucide-react';
 import { Modal, ModalActions } from './Modal';
 import { Button } from './atoms';
 
@@ -32,7 +32,7 @@ export const BackupReminderModal: React.FC<BackupReminderModalProps> = ({ daysWi
       </div>
     </div>
     <ModalActions>
-      <Button variant="ghost" size="sm" onClick={onLater}>
+      <Button icon={<Clock className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={onLater}>
         Más tarde
       </Button>
       <Button variant="primary" size="sm" icon={<DatabaseBackup className="h-4 w-4" aria-hidden="true" />} onClick={onBackupNow}>

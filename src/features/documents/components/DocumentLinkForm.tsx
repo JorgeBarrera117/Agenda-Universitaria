@@ -1,18 +1,5 @@
 import React, { useState, useRef } from 'react';
-import {
-  HardDrive,
-  Link as LinkIcon,
-  UploadCloud,
-  FileCheck,
-  FileText,
-  Table,
-  Presentation,
-  Image as ImageIcon,
-  File,
-  X,
-  Globe,
-  LogOut,
-} from 'lucide-react';
+import { HardDrive, Link as LinkIcon, UploadCloud, FileCheck, FileText, Table, Presentation, Image as ImageIcon, File, X, Globe, LogOut, Paperclip } from 'lucide-react';
 import type { Subject } from '../../subjects/types';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { DetailChip, DetailHero, DetailIconTile } from '../../../shared/components/detail/DetailKit';
@@ -289,8 +276,8 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="hit-44 -ml-2 mt-1 h-8 rounded-full px-2 text-xs font-bold underline-offset-2 transition-all duration-150 ease-out hover:bg-[var(--color-md-card-bg)] hover:underline active:scale-95"
-                  >
+                    className="inline-flex items-center justify-center gap-1.5 hit-44 -ml-2 mt-1 h-8 rounded-full px-2 text-xs font-bold underline-offset-2 transition-all duration-150 ease-out hover:bg-[var(--color-md-card-bg)] hover:underline active:scale-95"
+                  ><Paperclip className="h-4 w-4 shrink-0" aria-hidden="true" />
                     Cambiar archivo
                   </button>
                 </div>

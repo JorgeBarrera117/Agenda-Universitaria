@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CalendarRange, Download } from 'lucide-react';
+import { CalendarRange, Download, X, Merge, RefreshCw } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/atoms';
 import { SegmentedControl, type SegmentedOption } from '../../../shared/components/form/SegmentedControl';
@@ -18,8 +18,8 @@ import {
 import { ImportPlanSummary } from './ImportPlanSummary';
 
 const MODE_OPTIONS: SegmentedOption<ScheduleImportMode>[] = [
-  { value: 'merge', label: 'Fusionar' },
-  { value: 'replace', label: 'Reemplazar' },
+  { icon: <Merge className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'merge', label: 'Fusionar' },
+  { icon: <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'replace', label: 'Reemplazar' },
 ];
 
 const MODE_HELP: Record<ScheduleImportMode, string> = {
@@ -147,7 +147,7 @@ export const ImportScheduleModal: React.FC<ImportScheduleModalProps> = ({ shareP
         )}
 
         <ModalActions>
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={isSaving}>
+          <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={onClose} disabled={isSaving}>
             Cancelar
           </Button>
           <Button

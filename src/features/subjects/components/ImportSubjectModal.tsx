@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Clock, Download, GraduationCap, MapPin, Video } from 'lucide-react';
+import { Clock, Download, GraduationCap, MapPin, Video, X, Merge, Plus, RefreshCw } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/atoms';
 import { SegmentedControl, type SegmentedOption } from '../../../shared/components/form/SegmentedControl';
@@ -23,9 +23,9 @@ import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
 type ImportMode = 'merge' | 'update' | 'create';
 
 const MODE_OPTIONS: SegmentedOption<ImportMode>[] = [
-  { value: 'merge', label: 'Fusionar' },
-  { value: 'update', label: 'Actualizar' },
-  { value: 'create', label: 'Nueva' },
+  { icon: <Merge className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'merge', label: 'Fusionar' },
+  { icon: <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'update', label: 'Actualizar' },
+  { icon: <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'create', label: 'Nueva' },
 ];
 
 interface ImportSubjectModalProps {
@@ -184,7 +184,7 @@ export const ImportSubjectModal: React.FC<ImportSubjectModalProps> = ({ sharePac
         )}
 
         <ModalActions>
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={isSaving}>
+          <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={onClose} disabled={isSaving}>
             Cancelar
           </Button>
           <Button

@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Check, Layers, Monitor, Moon, MousePointerClick, Palette, PanelBottom, Pipette, Plus, Sun, SunMoon, Wand2, X, Zap } from 'lucide-react';
+import { Check, Layers, Monitor, Moon, MousePointerClick, Palette, PanelBottom, Pipette, Plus, Sun, SunMoon, Wand2, X, Zap, CircleDot, Menu, RectangleHorizontal } from 'lucide-react';
 import { M3ColorPickerModal, SegmentedControl, type SegmentedOption } from '../../../shared/components/form';
 import {
   MATERIAL_COLOR_PALETTES,
@@ -300,13 +300,13 @@ interface NavBarLayoutSectionProps {
 }
 
 const NAV_SHAPE_OPTIONS: SegmentedOption<NavBarShape>[] = [
-  { value: 'capsule', label: 'En cápsula' },
-  { value: 'docked', label: 'Acoplado abajo' },
+  { icon: <RectangleHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'capsule', label: 'En cápsula' },
+  { icon: <PanelBottom className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'docked', label: 'Acoplado abajo' },
 ];
 
 const NAV_ACTION_OPTIONS: SegmentedOption<'floating' | 'inBar'>[] = [
-  { value: 'floating', label: 'Flotante' },
-  { value: 'inBar', label: 'Dentro del menú' },
+  { icon: <CircleDot className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'floating', label: 'Flotante' },
+  { icon: <Menu className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'inBar', label: 'Dentro del menú' },
 ];
 
 /**

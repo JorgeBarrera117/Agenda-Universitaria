@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bluetooth, MapPinOff, ShieldCheck, Wifi } from 'lucide-react';
+import { Bluetooth, MapPinOff, ShieldCheck, Wifi, ArrowRight, Clock } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { ROOM_FILLED_BUTTON, ROOM_TONAL_BUTTON } from './roomStyles';
 
@@ -44,10 +44,10 @@ export const NearbyPermissionDialog: React.FC<NearbyPermissionDialogProps> = ({ 
       </p>
     )}
     <ModalActions>
-      <button type="button" className={ROOM_TONAL_BUTTON} onClick={onClose}>
+      <button type="button" className={ROOM_TONAL_BUTTON} onClick={onClose}><Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
         Ahora no
       </button>
-      <button type="button" className={ROOM_FILLED_BUTTON} onClick={onContinue}>
+      <button type="button" className={ROOM_FILLED_BUTTON} onClick={onContinue}><ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
         {denied ? 'Intentar de nuevo' : 'Continuar'}
       </button>
     </ModalActions>

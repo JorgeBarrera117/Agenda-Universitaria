@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { FileUp, GraduationCap, Link2, RefreshCw, Unlink } from 'lucide-react';
+import { FileUp, GraduationCap, Link2, RefreshCw, Unlink, ListPlus, MoveRight } from 'lucide-react';
 import { Button } from '../../../shared/components/atoms';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
@@ -185,7 +185,7 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
                 <p className="text-xs text-[var(--color-md-on-surface-variant)]">
                   Es personal: quien lo tenga puede ver tu calendario. No se incluye en tus copias de seguridad ni al compartir.
                 </p>
-                <Button variant="primary" size="sm" isLoading={isBusy} disabled={!link.trim()} onClick={connectLink}>
+                <Button icon={<Link2 className="h-4 w-4" aria-hidden="true" />} variant="primary" size="sm" isLoading={isBusy} disabled={!link.trim()} onClick={connectLink}>
                   Conectar
                 </Button>
               </div>
@@ -278,10 +278,10 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
           Las actividades de este curso que ya están en tu agenda pueden pasar a la materia nueva. Las que cambiaste a mano a otra materia no se tocan.
         </p>
         <ModalActions>
-          <Button variant="ghost" size="sm" onClick={() => resolveMove(false)}>
+          <Button icon={<ListPlus className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={() => resolveMove(false)}>
             Solo las nuevas
           </Button>
-          <Button variant="primary" size="sm" onClick={() => resolveMove(true)}>
+          <Button icon={<MoveRight className="h-4 w-4" aria-hidden="true" />} variant="primary" size="sm" onClick={() => resolveMove(true)}>
             Mover todas
           </Button>
         </ModalActions>

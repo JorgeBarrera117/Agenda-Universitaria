@@ -1,5 +1,5 @@
 import React from 'react';
-import { PartyPopper, ScrollText } from 'lucide-react';
+import { PartyPopper, ScrollText, Check } from 'lucide-react';
 import type { ChangelogEntry } from '../constants/changelog';
 import { APP_INFO } from '../constants/appInfo';
 import { markChangelogSeen } from '../services/whatsNewService';
@@ -66,7 +66,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ entries, onClose, 
           <Button variant="ghost" size="sm" icon={<ScrollText className="h-4 w-4" aria-hidden="true" />} onClick={openAll}>
             Ver todas
           </Button>
-          <Button variant="primary" size="sm" onClick={close}>
+          <Button icon={<Check className="h-4 w-4" aria-hidden="true" />} variant="primary" size="sm" onClick={close}>
             Entendido
           </Button>
         </ModalActions>

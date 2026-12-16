@@ -1,5 +1,5 @@
 import React, { useId, useState } from 'react';
-import { ChevronDown, Link2 } from 'lucide-react';
+import { ChevronDown, Link2, X } from 'lucide-react';
 import { Button } from '../../../shared/components/atoms';
 import type { M3SelectOption } from '../../../shared/components/M3Select';
 import { formInputClass } from '../../../shared/components/form/formStyles';
@@ -159,10 +159,10 @@ const MissingSubject: React.FC<{ subject: Subject; onSave: (code: string) => voi
             className={formInputClass}
           />
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" size="sm" onClick={() => setIsEditing(false)}>
+            <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={() => setIsEditing(false)}>
               Cancelar
             </Button>
-            <Button variant="primary" size="sm" disabled={!code.trim()} onClick={save}>
+            <Button icon={<Link2 className="h-4 w-4" aria-hidden="true" />} variant="primary" size="sm" disabled={!code.trim()} onClick={save}>
               Asociar
             </Button>
           </div>

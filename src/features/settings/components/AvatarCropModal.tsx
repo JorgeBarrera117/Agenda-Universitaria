@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ZoomIn, ZoomOut } from 'lucide-react';
+import { Check, ZoomIn, ZoomOut, X } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/atoms';
 import { SUPPORTED_IMAGE_FORMATS_LABEL, toBrowserReadableImage } from '../../../shared/utils/imageFormats';
@@ -300,7 +300,7 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({ file, onCancel
         )}
 
         <ModalActions>
-          <Button variant="ghost" size="sm" onClick={onCancel} disabled={isSaving}>
+          <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={onCancel} disabled={isSaving}>
             Cancelar
           </Button>
           <Button

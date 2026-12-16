@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck, Clock } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/atoms';
 import { useAppPermissions } from '../hooks/useAppPermissions';
@@ -48,11 +48,11 @@ export const PermissionsIntroModal: React.FC<PermissionsIntroModalProps> = ({ on
         </p>
         <PermissionsList items={items} busy={busy} onRequest={(id) => void request(id)} onOpenSettings={(id) => void openSettings(id)} />
         <ModalActions>
-          <Button variant="ghost" size="sm" onClick={onClose}>
+          <Button icon={<Clock className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={onClose}>
             {pendingCount === 0 ? 'Listo' : 'Ahora no'}
           </Button>
           {pendingRecommended.length > 0 && (
-            <Button variant="primary" size="sm" isLoading={activatingAll} disabled={busy !== null} onClick={() => void activateRecommended(pendingRecommended)}>
+            <Button icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />} variant="primary" size="sm" isLoading={activatingAll} disabled={busy !== null} onClick={() => void activateRecommended(pendingRecommended)}>
               Activar los recomendados
             </Button>
           )}

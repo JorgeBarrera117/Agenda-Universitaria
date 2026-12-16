@@ -1,20 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
-import {
-  Import,
-  MessageSquareText,
-  Plus,
-  Edit2,
-  Trash2,
-  Mail,
-  Phone,
-  MapPin,
-  Users,
-  UserPlus,
-  CalendarCheck,
-  Share2,
-  ArrowUpDown,
-} from 'lucide-react';
+import { Import, MessageSquareText, Plus, Edit2, Trash2, Mail, Phone, MapPin, Users, UserPlus, CalendarCheck, Share2, ArrowUpDown, X, ArrowDownAZ, BookOpen, Clock, MessageCircleQuestion } from 'lucide-react';
 import { M3Select } from '../../../shared/components/M3Select';
 import { useProfessors } from '../hooks/useProfessors';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
@@ -68,11 +54,11 @@ interface ProfessorsViewProps {
 /** Órdenes del directorio de docentes. */
 type ProfessorSort = 'name' | 'subject' | 'advisory' | 'recent';
 
-const PROFESSOR_SORT_OPTIONS: { value: ProfessorSort; label: string }[] = [
-  { value: 'name', label: 'Alfabético (A-Z)' },
-  { value: 'subject', label: 'Por materia' },
-  { value: 'advisory', label: 'Con asesoría primero' },
-  { value: 'recent', label: 'Recién agregados' },
+const PROFESSOR_SORT_OPTIONS: { value: ProfessorSort; label: string; icon: React.ReactNode }[] = [
+  { icon: <ArrowDownAZ className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'name', label: 'Alfabético (A-Z)' },
+  { icon: <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'subject', label: 'Por materia' },
+  { icon: <MessageCircleQuestion className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'advisory', label: 'Con asesoría primero' },
+  { icon: <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'recent', label: 'Recién agregados' },
 ];
 
 export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
@@ -624,7 +610,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
           )}
         </ul>
         <ModalActions>
-          <Button variant="ghost" size="sm" onClick={() => setIsAdvisoriesModalOpen(false)}>
+          <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={() => setIsAdvisoriesModalOpen(false)}>
             Cerrar
           </Button>
         </ModalActions>

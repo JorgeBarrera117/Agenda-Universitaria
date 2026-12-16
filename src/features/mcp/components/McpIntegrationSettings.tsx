@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Bot, Check, ChevronDown, Copy, Eye, EyeOff, RefreshCw } from 'lucide-react';
+import { Bot, Check, ChevronDown, Copy, Eye, EyeOff, RefreshCw, Save, X } from 'lucide-react';
 import { M3Switch, SettingsPaperBlock } from '../../settings/components/SettingsPrimitives';
 import { formInputClass } from '../../../shared/components/form/formStyles';
 import { M3Select } from '../../../shared/components/M3Select';
@@ -181,7 +181,7 @@ export const McpIntegrationSettings: React.FC = () => {
                 aria-describedby={portError ? 'mcp-port-error' : undefined}
                 className={`${formInputClass} w-28 font-mono`}
               />
-              <button type="button" onClick={() => void savePort()} disabled={portDraft === String(status.port)} className={tonalButton}>
+              <button type="button" onClick={() => void savePort()} disabled={portDraft === String(status.port)} className={tonalButton}><Save className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Guardar
               </button>
             </div>
@@ -209,10 +209,10 @@ export const McpIntegrationSettings: React.FC = () => {
             {confirmRegenerate ? (
               <div className="flex flex-wrap items-center gap-2 rounded-xl bg-[var(--color-md-surface)] p-2">
                 <p className="min-w-0 flex-1 text-xs text-[var(--color-md-on-surface)]">Las apps conectadas dejarán de funcionar hasta que copies la configuración nueva.</p>
-                <button type="button" onClick={() => setConfirmRegenerate(false)} className={`${buttonClass} text-[var(--color-md-primary)]`}>
+                <button type="button" onClick={() => setConfirmRegenerate(false)} className={`inline-flex items-center justify-center gap-1.5 ${buttonClass} text-[var(--color-md-primary)]`}><X className="h-4 w-4 shrink-0" aria-hidden="true" />
                   Cancelar
                 </button>
-                <button type="button" onClick={() => void regenerate()} className={primaryButton}>
+                <button type="button" onClick={() => void regenerate()} className={primaryButton}><RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
                   Regenerar
                 </button>
               </div>

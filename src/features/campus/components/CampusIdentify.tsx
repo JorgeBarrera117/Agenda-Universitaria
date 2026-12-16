@@ -1,5 +1,5 @@
 import React, { useId, useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, ArrowRightLeft, Check } from 'lucide-react';
 import { Button } from '../../../shared/components/atoms';
 import { formInputClass } from '../../../shared/components/form/formStyles';
 import type { CampusConflict, CampusIdentifyResult } from '../hooks/useCampus';
@@ -118,10 +118,10 @@ export const CampusIdentify: React.FC<CampusIdentifyProps> = ({ link, onIdentify
           </ul>
           <p className="text-xs text-[var(--color-md-on-surface-variant)]">Al corregirlo, sus actividades pasan a la materia correcta.</p>
           <div className="flex flex-wrap justify-end gap-2">
-            <Button variant="ghost" size="sm" onClick={() => setConflicts([])}>
+            <Button icon={<Check className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={() => setConflicts([])}>
               Dejarlo así
             </Button>
-            <Button
+            <Button icon={<ArrowRightLeft className="h-4 w-4" aria-hidden="true" />}
               variant="primary"
               size="sm"
               onClick={() => {

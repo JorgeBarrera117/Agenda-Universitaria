@@ -77,98 +77,7 @@ import { toHexColor } from '../utils/colorHex';
 import { hasMultiCellSelection, shadeTableCells, type ShadeTarget } from '../utils/tableShading';
 import { findNodePos, insertBlockNodeInView, moveBlockNodeInView } from '../utils/editorInsert';
 import { ImageEditModal } from './ImageEditModal';
-import {
-  ArrowDown,
-  ArrowUp,
-  Check,
-  Eraser,
-  Highlighter,
-  ClipboardPaste,
-  Copy,
-  Scissors,
-  Trash2,
-  X,
-  ChevronUp,
-  UnfoldVertical,
-  AArrowUp,
-  AArrowDown,
-  Hash,
-  Columns2,
-  Paintbrush,
-  ListTree,
-  FileX2,
-  TextSelect,
-  Search,
-  PanelLeft,
-  Replace,
-  ReplaceAll,
-  ZoomIn,
-  Bold,
-  Italic,
-  Underline,
-  Strikethrough,
-  List,
-  ListOrdered,
-  ListChecks,
-  Quote,
-  Camera,
-  Plus,
-  Image as ImageIcon,
-  Mic,
-  Loader2,
-  Heading1,
-  Heading2,
-  Heading3,
-  Pilcrow,
-  SquareCode,
-  ChevronDown,
-  Code,
-  Link as LinkIcon,
-  Palette,
-  Table as TableIcon,
-  BetweenHorizontalEnd,
-  BetweenVerticalEnd,
-  TableRowsSplit,
-  TableColumnsSplit,
-  Grid2x2X,
-  PaintBucket,
-  PanelTop,
-  Type,
-  ALargeSmall,
-  AlignLeft,
-  AlignCenter,
-  AlignRight,
-  AlignJustify,
-  IndentIncrease,
-  IndentDecrease,
-  Subscript,
-  Superscript,
-  RemoveFormatting,
-  Omega,
-  SeparatorHorizontal,
-  TableCellsMerge,
-  TableCellsSplit,
-  BetweenHorizontalStart,
-  CaseSensitive,
-  Radical,
-  ScissorsLineDashed,
-  ImagePlus,
-  CalendarPlus,
-  GraduationCap,
-  FilePlus2,
-  Library,
-  BookPlus,
-  WrapText,
-  ArrowDownAZ,
-  Move,
-  Scaling,
-  Edit2,
-  ArrowDownToLine,
-  AlignHorizontalJustifyStart,
-  AlignHorizontalJustifyCenter,
-  AlignHorizontalJustifyEnd,
-  MoreVertical,
-} from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, Eraser, Highlighter, ClipboardPaste, Copy, Scissors, Trash2, X, ChevronUp, UnfoldVertical, AArrowUp, AArrowDown, Hash, Columns2, Paintbrush, ListTree, FileX2, TextSelect, Search, PanelLeft, Replace, ReplaceAll, ZoomIn, Bold, Italic, Underline, Strikethrough, List, ListOrdered, ListChecks, Quote, Camera, Plus, Image as ImageIcon, Mic, Loader2, Heading1, Heading2, Heading3, Pilcrow, SquareCode, ChevronDown, Code, Link as LinkIcon, Palette, Table as TableIcon, BetweenHorizontalEnd, BetweenVerticalEnd, TableRowsSplit, TableColumnsSplit, Grid2x2X, PaintBucket, PanelTop, Type, ALargeSmall, AlignLeft, AlignCenter, AlignRight, AlignJustify, IndentIncrease, IndentDecrease, Subscript, Superscript, RemoveFormatting, Omega, SeparatorHorizontal, TableCellsMerge, TableCellsSplit, BetweenHorizontalStart, CaseSensitive, Radical, ScissorsLineDashed, ImagePlus, CalendarPlus, GraduationCap, FilePlus2, Library, BookPlus, WrapText, ArrowDownAZ, Move, Scaling, Edit2, ArrowDownToLine, AlignHorizontalJustifyStart, AlignHorizontalJustifyCenter, AlignHorizontalJustifyEnd, MoreVertical, Unlink } from 'lucide-react';
 import { compressImage } from '../utils/imageCompression';
 import { IMAGE_ACCEPT, isImageFile } from '../../../shared/utils/imageFormats';
 import { ImageZoomModal } from '../../../shared/components/ImageZoomModal';
@@ -3485,7 +3394,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             )}
             <ModalActions>
               {editor.isActive('link') && (
-                <Button
+                <Button icon={<Unlink className="h-4 w-4" aria-hidden="true" />}
                   type="button"
                   variant="ghost"
                   size="sm"
@@ -3497,10 +3406,10 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                   Quitar enlace
                 </Button>
               )}
-              <Button type="button" variant="outline" size="sm" onClick={() => setLinkDraft(null)}>
+              <Button icon={<X className="h-4 w-4" aria-hidden="true" />} type="button" variant="outline" size="sm" onClick={() => setLinkDraft(null)}>
                 Cancelar
               </Button>
-              <Button type="submit" variant="primary" size="sm">
+              <Button icon={<Check className="h-4 w-4" aria-hidden="true" />} type="submit" variant="primary" size="sm">
                 Listo
               </Button>
             </ModalActions>

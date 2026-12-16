@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Quote, X } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/atoms';
 import { SegmentedControl } from '../../../shared/components/form/SegmentedControl';
@@ -133,10 +134,10 @@ export const ReferenceGeneratorModal: React.FC<ReferenceGeneratorModalProps> = (
         </label>
 
         <ModalActions>
-          <Button type="button" variant="outline" size="sm" onClick={onClose}>
+          <Button icon={<X className="h-4 w-4" aria-hidden="true" />} type="button" variant="outline" size="sm" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" variant="primary" size="sm" disabled={!canInsert}>
+          <Button icon={<Quote className="h-4 w-4" aria-hidden="true" />} type="submit" variant="primary" size="sm" disabled={!canInsert}>
             Insertar referencia
           </Button>
         </ModalActions>

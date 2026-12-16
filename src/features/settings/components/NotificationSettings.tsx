@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bell, BellRing, CheckCircle2, Clock, ExternalLink, Loader2, Send, ShieldAlert, Sunrise, Volume2 } from 'lucide-react';
+import { Bell, BellRing, CheckCircle2, Clock, ExternalLink, Loader2, Send, ShieldAlert, Sunrise, Volume2, ShieldCheck } from 'lucide-react';
 import { M3Switch, SettingsFieldLabel, SettingsPaperBlock, SettingsStack, SettingsVeil, ToggleChip } from './SettingsPrimitives';
 import { settingsChipClass } from '../../../shared/styles/surfaces';
 import { SoundsSheet } from './SoundsSheet';
@@ -121,8 +121,8 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({
               <button
                 type="button"
                 onClick={onRequestPermission}
-                className="hit-44 inline-flex h-10 items-center rounded-full bg-[var(--color-md-primary)] px-4 text-xs font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-hover)] active:scale-95"
-              >
+                className="gap-1.5 hit-44 inline-flex h-10 items-center rounded-full bg-[var(--color-md-primary)] px-4 text-xs font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-hover)] active:scale-95"
+              ><ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Conceder
               </button>
             )}

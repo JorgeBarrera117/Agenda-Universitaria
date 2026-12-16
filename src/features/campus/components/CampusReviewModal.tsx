@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Import, X } from 'lucide-react';
 import { Button } from '../../../shared/components/atoms';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import type { Subject } from '../../subjects/types';
@@ -57,10 +58,10 @@ export const CampusReviewModal: React.FC<CampusReviewModalProps> = ({ preview, c
         />
       </div>
       <ModalActions>
-        <Button variant="ghost" size="sm" onClick={onCancel} disabled={isSaving}>
+        <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={onCancel} disabled={isSaving}>
           Cancelar
         </Button>
-        <Button variant="primary" size="sm" isLoading={isSaving} onClick={() => onConfirm(choices)}>
+        <Button icon={<Import className="h-4 w-4" aria-hidden="true" />} variant="primary" size="sm" isLoading={isSaving} onClick={() => onConfirm(choices)}>
           Importar
         </Button>
       </ModalActions>

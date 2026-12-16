@@ -76,7 +76,7 @@ export const UpdateInstallActions: React.FC<UpdateInstallActionsProps> = ({ info
             La actualización ya se descargó y verificó. Android necesita tu permiso (solo esta vez): activa
             «Permitir de esta fuente» y vuelve a la app.
           </p>
-          <button type="button" onClick={() => void grantPermission()} className={primaryButton}>
+          <button type="button" onClick={() => void grantPermission()} className={primaryButton}><ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
             Dar permiso para instalar
           </button>
         </div>

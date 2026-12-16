@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CopyPlus, FileText, LoaderCircle, Save, TriangleAlert } from 'lucide-react';
+import { CopyPlus, FileText, LoaderCircle, Save, TriangleAlert, Check, X } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { findDuplicateDocument, formatRoomBytes, saveRoomDocument, suggestDocumentSubject } from '../services/roomItems';
@@ -95,13 +95,13 @@ export const RoomDocumentSaveModal: React.FC<RoomDocumentSaveModalProps> = ({ it
               <CopyPlus aria-hidden="true" />
               Guardar como copia
             </button>
-            <button type="button" className={ROOM_FILLED_BUTTON} onClick={() => selected && onSaved({ subjectName: selected.name, alreadyHad: true })}>
+            <button type="button" className={ROOM_FILLED_BUTTON} onClick={() => selected && onSaved({ subjectName: selected.name, alreadyHad: true })}><Check className="h-4 w-4 shrink-0" aria-hidden="true" />
               Ya lo tengo
             </button>
           </>
         ) : (
           <>
-            <button type="button" className={ROOM_TONAL_BUTTON} onClick={onClose}>
+            <button type="button" className={ROOM_TONAL_BUTTON} onClick={onClose}><X className="h-4 w-4 shrink-0" aria-hidden="true" />
               Cancelar
             </button>
             <button type="button" className={ROOM_FILLED_BUTTON} disabled={!selected || saving} onClick={() => void save()}>

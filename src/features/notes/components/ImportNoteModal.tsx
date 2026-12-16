@@ -229,7 +229,7 @@ export const ImportNoteModal: React.FC<ImportNoteModalProps> = ({ sharePackage, 
         )}
 
         <ModalActions>
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={isSaving}>
+          <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={onClose} disabled={isSaving}>
             Cancelar
           </Button>
           <Button

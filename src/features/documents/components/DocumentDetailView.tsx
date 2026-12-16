@@ -1,23 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  ArrowUpRight,
-  CalendarDays,
-  Check,
-  ChevronDown,
-  Copy,
-  Database,
-  File,
-  FileText,
-  FolderSync,
-  HardDrive,
-  Info,
-  Link as LinkIcon,
-  Presentation,
-  Share2,
-  Table,
-  Tag,
-  Trash2,
-} from 'lucide-react';
+import { ArrowUpRight, CalendarDays, Check, ChevronDown, Copy, Database, File, FileText, FolderSync, HardDrive, Info, Link as LinkIcon, Presentation, Share2, Table, Tag, Trash2, FolderInput } from 'lucide-react';
 import type { SubjectDocumentItem } from '../../subjects/hooks/useSubjectDocuments';
 import type { Subject } from '../../subjects/types';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
@@ -222,8 +204,8 @@ export const DocumentDetailView: React.FC<DocumentDetailViewProps> = ({
               <button
                 type="button"
                 onClick={() => onRequestReassign(doc)}
-                className="hit-44 h-9 shrink-0 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/10"
-              >
+                className="inline-flex items-center justify-center gap-1.5 hit-44 h-9 shrink-0 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/10"
+              ><FolderInput className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Cambiar
               </button>
             }

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Loader2, Smartphone, Wifi } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Loader2, Smartphone, Wifi, Check, RefreshCw, X } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/atoms';
 import { restoreFromRawJson } from '../../../shared/utils/backup';
@@ -205,7 +205,7 @@ export const HostTransferModal: React.FC<HostTransferModalProps> = ({ direction,
           </p>
 
           <ModalActions>
-            <Button variant="ghost" size="sm" onClick={close}>
+            <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={close}>
               Cancelar
             </Button>
           </ModalActions>
@@ -230,10 +230,10 @@ export const HostTransferModal: React.FC<HostTransferModalProps> = ({ direction,
             puede deshacer.
           </p>
           <ModalActions>
-            <Button variant="ghost" size="sm" onClick={close}>
+            <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={close}>
               Cancelar
             </Button>
-            <Button variant="danger" size="sm" onClick={() => void replaceData(phase.jsonText)}>
+            <Button icon={<RefreshCw className="h-4 w-4" aria-hidden="true" />} variant="danger" size="sm" onClick={() => void replaceData(phase.jsonText)}>
               Reemplazar datos
             </Button>
           </ModalActions>
@@ -246,7 +246,7 @@ export const HostTransferModal: React.FC<HostTransferModalProps> = ({ direction,
         <div className="space-y-4">
           <StatusLine icon={<CheckCircle2 className="h-5 w-5" />} text={phase.message} />
           <ModalActions>
-            <Button variant="primary" size="sm" onClick={close}>
+            <Button icon={<Check className="h-4 w-4" aria-hidden="true" />} variant="primary" size="sm" onClick={close}>
               Listo
             </Button>
           </ModalActions>
@@ -257,10 +257,10 @@ export const HostTransferModal: React.FC<HostTransferModalProps> = ({ direction,
         <div className="space-y-4">
           <StatusLine icon={<AlertTriangle className="h-5 w-5" />} text={phase.message} />
           <ModalActions>
-            <Button variant="ghost" size="sm" onClick={close}>
+            <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={close}>
               Cerrar
             </Button>
-            <Button variant="primary" size="sm" onClick={retry}>
+            <Button icon={<RefreshCw className="h-4 w-4" aria-hidden="true" />} variant="primary" size="sm" onClick={retry}>
               Generar otro código
             </Button>
           </ModalActions>

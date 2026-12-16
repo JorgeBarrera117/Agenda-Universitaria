@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Check, CornerDownLeft, Download, Mic, MicOff, Pause, Edit2, Play, Share2, Square, Trash2, X } from 'lucide-react';
+import { Check, CornerDownLeft, Download, Mic, MicOff, Pause, Edit2, Play, Share2, Square, Trash2, X, Save } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { M3KebabMenu, type KebabMenuItem } from '../../../shared/components/M3KebabMenu';
@@ -89,7 +89,7 @@ const RecorderBody: React.FC<Omit<VoiceRecorderModalProps, 'isOpen' | 'saveLabel
           {isLive ? 'La grabación sigue en curso.' : 'Todavía no guardaste esta grabación.'} Si sales ahora, se perderá.
         </p>
         <ModalActions layout="stack">
-          <Button
+          <Button icon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
             variant="ghost"
             size="sm"
             onClick={() => {
@@ -100,7 +100,7 @@ const RecorderBody: React.FC<Omit<VoiceRecorderModalProps, 'isOpen' | 'saveLabel
           >
             Descartar
           </Button>
-          <Button variant="primary" size="sm" onClick={() => onConfirmDiscard(false)}>
+          <Button icon={<Mic className="h-4 w-4" aria-hidden="true" />} variant="primary" size="sm" onClick={() => onConfirmDiscard(false)}>
             Seguir grabando
           </Button>
         </ModalActions>
@@ -199,7 +199,7 @@ const RecorderBody: React.FC<Omit<VoiceRecorderModalProps, 'isOpen' | 'saveLabel
           </>
         ) : isLive ? (
           <>
-            <Button variant="ghost" size="sm" onClick={() => onConfirmDiscard(true)}>
+            <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={() => onConfirmDiscard(true)}>
               Cancelar
             </Button>
             <Button variant="primary" size="sm" icon={<Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />} onClick={stop}>
@@ -207,7 +207,7 @@ const RecorderBody: React.FC<Omit<VoiceRecorderModalProps, 'isOpen' | 'saveLabel
             </Button>
           </>
         ) : (
-          <Button variant="ghost" size="sm" onClick={onClose}>
+          <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={onClose}>
             Cerrar
           </Button>
         )}
@@ -473,10 +473,10 @@ const RenameVoiceNoteDialog: React.FC<RenameVoiceNoteDialogProps> = ({ audio, on
         <input id={inputId} value={value} maxLength={80} autoFocus onChange={(e) => setValue(e.target.value)} className={formInputClass} />
         {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
         <ModalActions>
-          <Button type="button" variant="ghost" size="sm" onClick={onClose}>
+          <Button icon={<X className="h-4 w-4" aria-hidden="true" />} type="button" variant="ghost" size="sm" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" variant="primary" size="sm">
+          <Button icon={<Save className="h-4 w-4" aria-hidden="true" />} type="submit" variant="primary" size="sm">
             Guardar
           </Button>
         </ModalActions>

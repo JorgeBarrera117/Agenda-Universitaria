@@ -1,5 +1,5 @@
 import React, { useId, useRef, useState } from 'react';
-import { AlertTriangle, Check } from 'lucide-react';
+import { AlertTriangle, Check, Palette, X } from 'lucide-react';
 import { Modal, ModalActions } from '../Modal';
 import { Button } from '../atoms';
 import { formInputClass } from './formStyles';
@@ -287,10 +287,10 @@ export const M3ColorPickerModal: React.FC<M3ColorPickerModalProps> = ({
         </div>
 
         <ModalActions>
-          <Button variant="ghost" size="sm" onClick={onClose}>
+          <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={onClose}>
             Cancelar
           </Button>
-          <Button
+          <Button icon={<Palette className="h-4 w-4" aria-hidden="true" />}
             variant="primary"
             size="sm"
             disabled={!isHexValid}

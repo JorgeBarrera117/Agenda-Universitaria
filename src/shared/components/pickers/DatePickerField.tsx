@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Check, Eraser, X } from 'lucide-react';
 import { Modal } from '../Modal';
 import { formInputClass } from '../form/formStyles';
 import {
@@ -178,8 +178,8 @@ export const DatePickerDialog: React.FC<DatePickerDialogProps> = ({ initial, min
             <button
               type="button"
               onClick={() => onConfirm('')}
-              className="hit-44 h-10 rounded-full px-3 text-sm font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/10"
-            >
+              className="inline-flex items-center justify-center gap-1.5 hit-44 h-10 rounded-full px-3 text-sm font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/10"
+            ><Eraser className="h-4 w-4 shrink-0" aria-hidden="true" />
               Borrar
             </button>
           )}
@@ -187,15 +187,15 @@ export const DatePickerDialog: React.FC<DatePickerDialogProps> = ({ initial, min
           <button
             type="button"
             onClick={onCancel}
-            className="hit-44 h-10 rounded-full px-4 text-sm font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/10"
-          >
+            className="inline-flex items-center justify-center gap-1.5 hit-44 h-10 rounded-full px-4 text-sm font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/10"
+          ><X className="h-4 w-4 shrink-0" aria-hidden="true" />
             Cancelar
           </button>
           <button
             type="button"
             onClick={() => onConfirm(draft)}
-            className="hit-44 h-10 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-bold text-[var(--color-md-on-primary)]"
-          >
+            className="inline-flex items-center justify-center gap-1.5 hit-44 h-10 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-bold text-[var(--color-md-on-primary)]"
+          ><Check className="h-4 w-4 shrink-0" aria-hidden="true" />
             {confirmLabel}
           </button>
         </div>

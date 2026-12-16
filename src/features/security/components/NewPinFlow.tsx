@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { PinPad } from './PinPad';
 
 interface NewPinFlowProps {
@@ -74,8 +75,8 @@ export const NewPinFlow: React.FC<NewPinFlowProps> = ({ onDone, onCancel }) => {
               onCancel?.();
             }
           }}
-          className="hit-44 h-10 rounded-full px-4 text-sm font-medium text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/[0.08]"
-        >
+          className="inline-flex items-center justify-center gap-1.5 hit-44 h-10 rounded-full px-4 text-sm font-medium text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary)]/[0.08]"
+        ><ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
           {step === 'confirm' ? 'Atrás' : 'Cancelar'}
         </button>
         {step === 'enter' && (
@@ -83,8 +84,8 @@ export const NewPinFlow: React.FC<NewPinFlowProps> = ({ onDone, onCancel }) => {
             type="button"
             disabled={first.length < MIN_LENGTH}
             onClick={() => setStep('confirm')}
-            className="hit-44 h-10 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-medium text-[var(--color-md-on-primary)] disabled:opacity-40"
-          >
+            className="inline-flex items-center justify-center gap-1.5 hit-44 h-10 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-medium text-[var(--color-md-on-primary)] disabled:opacity-40"
+          ><ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             Continuar
           </button>
         )}

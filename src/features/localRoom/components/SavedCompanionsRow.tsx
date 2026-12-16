@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Trash2, UsersRound } from 'lucide-react';
+import { Trash2, UsersRound, Settings2 } from 'lucide-react';
 import { Modal } from '../../../shared/components/Modal';
 import { roomContactRepository } from '../repositories/roomContactRepository';
 import type { RoomContact } from '../types/room';
@@ -33,7 +33,7 @@ export const SavedCompanionsRow: React.FC<SavedCompanionsRowProps> = ({ contacts
           <UsersRound className="h-3.5 w-3.5" aria-hidden="true" />
           Compañeros guardados
         </h3>
-        <button type="button" className={`${ROOM_TEXT_BUTTON} min-h-8 px-2 text-xs`} onClick={() => setManaging(true)}>
+        <button type="button" className={`inline-flex items-center justify-center gap-1.5 ${ROOM_TEXT_BUTTON} min-h-8 px-2 text-xs`} onClick={() => setManaging(true)}><Settings2 className="h-4 w-4 shrink-0" aria-hidden="true" />
           Administrar
         </button>
       </div>

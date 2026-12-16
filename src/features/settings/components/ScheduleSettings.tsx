@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Calendar, CalendarRange, GraduationCap, Layers, MonitorSmartphone, Edit2, Save } from 'lucide-react';
+import { Calendar, CalendarRange, GraduationCap, Layers, MonitorSmartphone, Edit2, Save, Briefcase, CalendarDays } from 'lucide-react';
 import { SegmentedControl, formInputClass, type SegmentedOption } from '../../../shared/components/form';
 import { SettingsFieldLabel, SettingsPaperBlock, SettingsStack } from './SettingsPrimitives';
 import type { AppSettings } from '../types';
@@ -22,9 +22,9 @@ const VIEW_OPTIONS: SegmentedOption<AppSettings['defaultScheduleView']>[] = [
 ];
 
 const DAY_RANGE_OPTIONS: SegmentedOption<AppSettings['visibleDays']>[] = [
-  { value: 'mon-fri', label: 'Lun - Vie' },
-  { value: 'mon-sat', label: 'Lun - Sáb' },
-  { value: 'all', label: 'Toda la semana', shortLabel: 'Todos' },
+  { icon: <Briefcase className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'mon-fri', label: 'Lun - Vie' },
+  { icon: <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'mon-sat', label: 'Lun - Sáb' },
+  { icon: <CalendarRange className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'all', label: 'Toda la semana', shortLabel: 'Todos' },
 ];
 
 export const ScheduleSettings: React.FC<ScheduleSettingsProps> = ({
