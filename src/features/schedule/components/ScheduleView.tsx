@@ -237,7 +237,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
     try {
       const { exportScheduleToAgschedule } = await import('../services/scheduleShareService');
       const result = await exportScheduleToAgschedule(settings.semesterName, subjects, slots, professors);
-      if (result.method === 'download') showToast(`Se descargó «${result.fileName}».`);
+      if (result.method === 'download') showToast(`Se descargó ${result.fileName}.`);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'No se pudo compartir el horario.');
     }

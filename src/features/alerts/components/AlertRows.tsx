@@ -1,10 +1,26 @@
 import React from 'react';
-import { AlertTriangle, CalendarClock, Clock, Gift, Sun } from 'lucide-react';
+import { AlertTriangle, CalendarClock, School, ShieldCheck, Sunrise } from 'lucide-react';
 import { formatClockTime } from '../../../shared/utils/timeFormat';
 import type { TimeFormat } from '../../settings/types';
+import { AGENDA_TYPE_LABEL } from '../../agenda/types';
+import { AgendaTypeIcon } from '../../agenda/components/AgendaTypeIcon';
 import type { PendingItem, UpcomingAlert } from '../utils/alertCenter';
 
-const KIND_ICON = { class: Clock, summary: Sun, agenda: CalendarClock } as const;
+/** Etiqueta corta de origen y tipo, sobre el título: «Horario · Clase», «Agenda · Foro». */
+function alertLabel(alert: UpcomingAlert): string {
+  if (alert.kind === 'class') return 'Horario · Clase';
+  if (alert.kind === 'summary') return 'Horario · Resumen';
+  return `Agenda · ${alert.eventType ? AGENDA_TYPE_LABEL[alert.eventType] : 'Evento'}`;
+}
+
+/** Etiqueta, título y detalle de una fila. */
+const AlertText: React.FC<{ label: string; title: string; detail: string }> = ({ label, title, detail }) => (
+  <span className="min-w-0 flex-1">
+    <span className="mb-0.5 block text-xs font-semibold text-[var(--color-md-on-surface-variant)]">{label}</span>
+    <span className="line-clamp-2 text-sm font-semibold leading-snug text-[var(--color-md-on-surface)]">{title}</span>
+    <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">{detail}</span>
+  </span>
+);
 
 /** Fila tocable de un aviso (menú de PC y pantalla del teléfono). */
 // Sin flecha «›» al final: en el teléfono le quitaba espacio al título (toda la fila se puede tocar)
@@ -13,7 +29,10 @@ const ALERT_ROW_CLASS =
 
 /** Un aviso de «Lo que viene»: hora, ícono con el color de la materia, título y detalle. */
 export const AlertRow: React.FC<{ alert: UpcomingAlert; timeFormat: TimeFormat | undefined; onOpen: () => void }> = ({ alert, timeFormat, onOpen }) => {
-  const Icon = KIND_ICON[alert.kind];
+  const label = alertLabel(alert);
+  // El tipo ya se lee en la etiqueta. Los títulos especiales, como «Repasa para», se conservan.
+  const typeLabel = alert.eventType ? AGENDA_TYPE_LABEL[alert.eventType] : '';
+  const title = alert.eventTitle && alert.title === `${typeLabel}: ${alert.eventTitle}` ? alert.eventTitle : alert.title;
   const time = `${String(alert.at.getHours()).padStart(2, '0')}:${String(alert.at.getMinutes()).padStart(2, '0')}`;
   return (
     <button type="button" onClick={onOpen} className={ALERT_ROW_CLASS}>
@@ -23,12 +42,17 @@ export const AlertRow: React.FC<{ alert: UpcomingAlert; timeFormat: TimeFormat |
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)]"
         style={alert.subject?.color ? { backgroundColor: `${alert.subject.color}26`, color: alert.subject.color } : undefined}
       >
-        <Icon className="h-4 w-4" />
+        {alert.kind === 'class' ? (
+          <School className="h-4 w-4" />
+        ) : alert.kind === 'summary' ? (
+          <Sunrise className="h-4 w-4" />
+        ) : alert.eventType ? (
+          <AgendaTypeIcon type={alert.eventType} className="h-4 w-4" />
+        ) : (
+          <CalendarClock className="h-4 w-4" />
+        )}
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="line-clamp-2 text-sm font-semibold leading-snug text-[var(--color-md-on-surface)]">{alert.title}</span>
-        <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">{alert.body}</span>
-      </span>
+      <AlertText label={label} title={title} detail={alert.body} />
     </button>
   );
 };
@@ -36,7 +60,6 @@ export const AlertRow: React.FC<{ alert: UpcomingAlert; timeFormat: TimeFormat |
 /** Algo de «Pendiente»: una tarea vencida o un cumpleaños de hoy. */
 export const PendingRow: React.FC<{ item: PendingItem; onOpen: () => void }> = ({ item, onOpen }) => {
   const birthday = item.kind === 'birthday';
-  const Icon = birthday ? Gift : AlertTriangle;
   return (
     <button type="button" onClick={onOpen} className={ALERT_ROW_CLASS}>
       <span
@@ -47,12 +70,9 @@ export const PendingRow: React.FC<{ item: PendingItem; onOpen: () => void }> = (
             : 'bg-[#FFDAD6] text-[#410002] dark:bg-[#93000A] dark:text-[#FFDAD6]'
         }`}
       >
-        <Icon className="h-4 w-4" />
+        <AgendaTypeIcon type={birthday ? 'birthday' : 'task'} className="h-4 w-4" />
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="line-clamp-2 text-sm font-semibold leading-snug text-[var(--color-md-on-surface)]">{item.title}</span>
-        <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">{birthday ? 'Cumpleaños: es hoy' : item.detail}</span>
-      </span>
+      <AlertText label={`Agenda · ${AGENDA_TYPE_LABEL[birthday ? 'birthday' : 'task']}`} title={item.title} detail={birthday ? 'Es hoy' : item.detail} />
     </button>
   );
 };
@@ -63,7 +83,8 @@ export const PermissionWarning: React.FC<{ onRequest: () => void }> = ({ onReque
     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
     <div className="min-w-0 flex-1">
       <p>Este equipo no dio permiso para mostrar notificaciones, así que no te llegarán.</p>
-      <button type="button" onClick={onRequest} className="mt-1.5 cursor-pointer font-semibold underline underline-offset-2">
+      <button type="button" onClick={onRequest} className="mt-1.5 inline-flex cursor-pointer items-center gap-1 font-semibold underline underline-offset-2">
+        <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
         Pedir permiso
       </button>
     </div>

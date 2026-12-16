@@ -297,7 +297,7 @@ export const DocumentDetailView: React.FC<DocumentDetailViewProps> = ({
         }}
         onCancel={() => setConfirmDelete(false)}
       >
-        Se eliminará «{doc.name}» de la app. No se puede deshacer.
+        Se eliminará {doc.name} de la app. No se puede deshacer.
       </ConfirmDialog>
     </DetailScreen>
   );

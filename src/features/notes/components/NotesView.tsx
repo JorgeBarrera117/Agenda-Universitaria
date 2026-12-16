@@ -816,7 +816,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
           onClose={() => setImportPackage(null)}
           onImported={({ title, subjectName }) => {
             setImportPackage(null);
-            showReaderToast(`«${title}» se guardó en ${subjectName}.`);
+            showReaderToast(`${title} se guardó en ${subjectName}.`);
           }}
         />
       )}

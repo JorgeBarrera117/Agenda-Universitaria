@@ -61,7 +61,7 @@ export const PhoneTransferModal: React.FC<PhoneTransferModalProps> = ({ onClose,
         setPhase({ kind: 'working', label: 'Guardando los datos…' });
         await restoreFromRawJson(jsonText);
         setPhase({ kind: 'done', message: `Listo: este teléfono ya tiene los datos de «${connection.pcName}».` });
-        onShowToast(`Datos de «${connection.pcName}» guardados en este teléfono.`);
+        onShowToast(`Datos de ${connection.pcName} guardados en este teléfono.`);
       }
     } catch (error: unknown) {
       setPhase({ kind: 'error', message: errorMessage(error, 'La transferencia falló. Vuelve a intentarlo.') });

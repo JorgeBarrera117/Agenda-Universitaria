@@ -315,7 +315,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
     (event: AgendaEvent) => {
       void setDone(event.id, !event.done).then(() => {
         // Un toque equivocado no la pierde: la tarea sale de la lista, pero se puede deshacer
-        if (!event.done) showToast(`«${event.title}» marcada como hecha.`, { label: 'Deshacer', onClick: () => void setDone(event.id, false) });
+        if (!event.done) showToast(`${event.title} marcada como hecha.`, { label: 'Deshacer', onClick: () => void setDone(event.id, false) });
       });
     },
     [setDone, showToast]
@@ -335,8 +335,8 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
       editing
         ? 'Cambios guardados.'
         : created > 1
-          ? `«${data.title}» se guardó en ${created} fechas.`
-          : `«${data.title}» se guardó en la agenda.`
+          ? `${data.title} se guardó en ${created} fechas.`
+          : `${data.title} se guardó en la agenda.`
     );
   };
 
@@ -347,11 +347,11 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
     if (!toDelete) return;
     if (wholeSeries && toDelete.seriesId) {
       const removed = await removeSeries(toDelete.seriesId);
-      showToast(`Se eliminaron ${removed} fechas de «${toDelete.title}».`);
+      showToast(`Se eliminaron ${removed} fechas de ${toDelete.title}.`);
       if (detailId && events.some((e) => e.id === detailId && e.seriesId === toDelete.seriesId)) setDetailId(null);
     } else {
       await removeEvent(toDelete.id);
-      showToast(`«${toDelete.title}» se eliminó.`);
+      showToast(`${toDelete.title} se eliminó.`);
       if (detailId === toDelete.id) setDetailId(null);
     }
     setToDelete(null);
@@ -410,8 +410,8 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
       secondaryAction={toDeleteSeriesCount > 1 ? { label: `Eliminar las ${toDeleteSeriesCount} fechas`, onClick: () => confirmDelete(true) } : undefined}
     >
       {toDeleteSeriesCount > 1
-        ? `«${toDelete?.title}» se repite en ${toDeleteSeriesCount} fechas. Puedes eliminar solo esta o todas. No se puede deshacer.`
-        : `Se eliminará «${toDelete?.title}» y su aviso. No se puede deshacer.`}
+        ? `${toDelete?.title} se repite en ${toDeleteSeriesCount} fechas. Puedes eliminar solo esta o todas. No se puede deshacer.`
+        : `Se eliminará ${toDelete?.title} y su aviso. No se puede deshacer.`}
     </ConfirmDialog>
   );
 

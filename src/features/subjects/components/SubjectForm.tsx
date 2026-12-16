@@ -181,7 +181,7 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
   return (
     <FormSheet
       dirty={isDirty}
-      discardMessage={`La materia «${name.trim() || 'nueva'}» no se guardará.`}
+      discardMessage={`La materia ${name.trim() || 'nueva'} no se guardará.`}
       preview={preview}
       title={initialData ? 'Editar materia' : 'Nueva materia'}
       subtitle={code.trim() ? `${code.trim()} · Plan curricular` : 'Plan de estudios del semestre'}

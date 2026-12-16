@@ -285,6 +285,7 @@ export const RoomSidebar: React.FC<RoomSidebarProps> = ({ snapshot, invite, onLe
           isOpen
           title={isHost ? '¿Cerrar la sala para todos?' : '¿Salir de la sala?'}
           confirmLabel={isHost ? 'Cerrar sala' : 'Salir'}
+          confirmIcon={isHost ? <Power className="h-4 w-4" aria-hidden="true" /> : <LogOut className="h-4 w-4" aria-hidden="true" />}
           onConfirm={() => {
             setConfirmLeave(false);
             onLeave();

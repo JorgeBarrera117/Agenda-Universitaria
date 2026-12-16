@@ -26,6 +26,9 @@ export interface UpcomingAlert {
   body: string;
   /** Evento de la agenda que abre al tocarlo. */
   eventId?: string;
+  /** Tipo y título del evento, para la etiqueta «Agenda · Tipo» y su ícono. */
+  eventType?: AgendaEvent['type'];
+  eventTitle?: string;
   /** Clase del horario (avisos de clase). */
   slotId?: string;
   /** Día del aviso (clase o resumen), "YYYY-MM-DD". */
@@ -90,6 +93,7 @@ export function buildUpcomingAlerts(
   }
 
   for (const spec of buildAgendaReminders(events, subjects, now)) {
+    const event = events.find((item) => item.id === spec.eventId);
     alerts.push({
       id: `agenda:${spec.id}`,
       at: spec.at,
@@ -97,6 +101,8 @@ export function buildUpcomingAlerts(
       title: spec.title,
       body: spec.body,
       eventId: spec.eventId,
+      eventType: event?.type,
+      eventTitle: event?.title,
       subject: spec.subject,
     });
   }

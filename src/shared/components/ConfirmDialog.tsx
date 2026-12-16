@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AlertTriangle, Trash2, X } from 'lucide-react';
 import { Modal, ModalActions } from './Modal';
 import { Button } from './atoms';
 
@@ -20,6 +21,7 @@ export interface ConfirmDialogProps {
   cancelLabel?: string;
   /** danger: borra o quita algo (rojo); primary: una acción normal (color del tema). */
   tone?: 'danger' | 'primary';
+  /** Ícono de la acción; por defecto la papelera. También va junto al título si la acción no es de peligro. */
   confirmIcon?: React.ReactNode;
   /** Una segunda salida, delineada en rojo y a todo el ancho, encima de los botones. */
   secondaryAction?: { label: string; onClick: () => void | Promise<void>; icon?: React.ReactNode };
@@ -55,22 +57,32 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     }
   };
 
+  // Como la nativa: cada botón lleva su ícono (X para cancelar, el de la acción para confirmar) y el
+  // título lleva el triángulo de advertencia si la acción borra o quita algo
+  const actionIcon = confirmIcon ?? <Trash2 />;
   return (
-    <Modal isOpen={isOpen} onClose={() => !busy && onCancel()} title={title} maxWidth="md" centered>
+    <Modal
+      isOpen={isOpen}
+      onClose={() => !busy && onCancel()}
+      title={title}
+      maxWidth="md"
+      centered
+      titleIcon={tone === 'danger' ? <AlertTriangle /> : actionIcon}
+    >
       <div className="text-15px leading-[22px] text-[var(--color-md-on-surface-variant)] [&_strong]:text-[var(--color-md-on-surface)]">{children}</div>
       {secondaryAction && (
         <button type="button" className={SECONDARY_DANGER_BUTTON} disabled={busy} onClick={() => void run(secondaryAction.onClick)}>
-          {secondaryAction.icon}
+          {secondaryAction.icon ?? actionIcon}
           {secondaryAction.label}
         </button>
       )}
       {/* Mismo ancho para los dos botones: antes, con etiquetas largas («Seguir editando» y «Salir sin
           guardar»), no cabían en 384 px y se salían por la izquierda */}
       <ModalActions layout="equal">
-        <Button variant="ghost" size="sm" onClick={onCancel} disabled={busy} data-autofocus>
+        <Button variant="ghost" size="sm" icon={<X />} onClick={onCancel} disabled={busy} data-autofocus>
           {cancelLabel}
         </Button>
-        <Button variant={tone === 'danger' ? 'danger' : 'primary'} size="sm" icon={confirmIcon} isLoading={busy} onClick={() => void run(onConfirm)}>
+        <Button variant={tone === 'danger' ? 'danger' : 'primary'} size="sm" icon={actionIcon} isLoading={busy} onClick={() => void run(onConfirm)}>
           {confirmLabel}
         </Button>
       </ModalActions>

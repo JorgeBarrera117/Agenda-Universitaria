@@ -12,7 +12,7 @@ function skippedNote(summary: AcademicImportSummary): string {
 
 export function subjectImportedMessage(subjectName: string, summary: AcademicImportSummary): string {
   const classes = summary.addedSlots === 0 ? 'sin clases nuevas' : `con ${plural(summary.addedSlots, 'clase nueva', 'clases nuevas')}`;
-  return `«${subjectName}» se importó ${classes}${skippedNote(summary)}.`;
+  return `${subjectName} se importó ${classes}${skippedNote(summary)}.`;
 }
 
 export function scheduleImportedMessage(summary: AcademicImportSummary, mode: 'merge' | 'replace'): string {

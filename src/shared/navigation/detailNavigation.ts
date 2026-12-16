@@ -17,6 +17,8 @@ export interface DetailTarget {
 export interface DetailReturn {
   tab: TabType;
   request?: DetailRequest;
+  /** Se abrió desde la pantalla Avisos: al cerrar la ficha se vuelve a ella. */
+  alerts?: boolean;
 }
 
 export interface DetailRequest extends DetailTarget {

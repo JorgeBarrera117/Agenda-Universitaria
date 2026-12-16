@@ -25,6 +25,8 @@ interface ModalProps {
    * `AppAlertDialog` de la versión nativa, en vez de subir como hoja desde abajo.
    */
   centered?: boolean;
+  /** Ícono al lado del título (confirmaciones), con el color del tema, como `titleIcon` de la nativa. */
+  titleIcon?: React.ReactNode;
 }
 
 type RenderState = 'open' | 'closing' | 'closed';
@@ -59,7 +61,7 @@ function prefersReducedMotion(): boolean {
  * mantiene pegado abajo. El foco entra al abrir, no se escapa con Tab y vuelve al botón que lo
  * abrió al cerrar. Sigue montado ~150 ms tras `isOpen = false` para animar la salida.
  */
-export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, maxWidth = 'md', dismissOnBackdrop = false, bottomInset = 0, centered = false }) => {
+export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, maxWidth = 'md', dismissOnBackdrop = false, bottomInset = 0, centered = false, titleIcon }) => {
   const titleId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const backdropPressRef = useRef(false);
@@ -184,8 +186,13 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, 
       >
         {/* Suave (ADR 021): sin líneas; el título y las acciones se separan por aire, no por divisores */}
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--color-md-outline-variant)] py-3.5 pl-6 pr-4 soft:border-transparent soft:pb-1 sm:py-4 sm:soft:pb-1">
-          <h3 id={titleId} className="min-w-0 text-lg font-bold tracking-tight sm:text-xl">
-            {title}
+          <h3 id={titleId} className="flex min-w-0 items-center gap-3 text-lg font-bold tracking-tight sm:text-xl">
+            {titleIcon && (
+              <span aria-hidden="true" className="shrink-0 text-[var(--color-md-primary)] [&>svg]:h-6 [&>svg]:w-6">
+                {titleIcon}
+              </span>
+            )}
+            <span className="min-w-0">{title}</span>
           </h3>
           <button
             type="button"

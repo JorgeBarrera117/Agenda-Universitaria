@@ -502,7 +502,7 @@ const DeleteVoiceNoteDialog: React.FC<DeleteVoiceNoteDialogProps> = ({ audio, on
     }}
     onCancel={onClose}
   >
-    Se borrará «{audio?.name}» de este apunte. No se puede deshacer.
+    Se borrará {audio?.name} de este apunte. No se puede deshacer.
   </ConfirmDialog>
 );
 

@@ -235,7 +235,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
       .filter((name): name is string => Boolean(name));
     try {
       const result = await exportProfessorToAgcontact(prof, subjectNames);
-      if (result.method === 'download') showToast(`Se descargó «${result.fileName}».`);
+      if (result.method === 'download') showToast(`Se descargó ${result.fileName}.`);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'No se pudo compartir el contacto.');
     }

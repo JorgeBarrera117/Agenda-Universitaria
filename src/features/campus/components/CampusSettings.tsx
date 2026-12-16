@@ -263,6 +263,7 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
         isOpen={confirmUnlink}
         title="¿Quitar el enlace?"
         confirmLabel="Quitar"
+        confirmIcon={<Unlink className="h-4 w-4" aria-hidden="true" />}
         onConfirm={() => {
           setConfirmUnlink(false);
           void run(() => campus.removeLink());

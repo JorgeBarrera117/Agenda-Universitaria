@@ -278,7 +278,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
   return (
     <FormSheet
       dirty={isDirty}
-      discardMessage={`«${title.trim() || 'Sin título'}» no se guardará en la agenda.`}
+      discardMessage={`${title.trim() || 'Sin título'} no se guardará en la agenda.`}
       preview={preview}
       title={initialData ? 'Editar en la agenda' : 'Nuevo en la agenda'}
       subtitle={title.trim() || 'Tareas, exámenes, recordatorios y días libres'}

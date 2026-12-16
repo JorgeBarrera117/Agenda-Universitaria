@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Undo2, Redo2, X, Loader2, Share2, FileText, FileDown, FileCode2, Printer, Maximize2, Minimize2, AlignLeft, ZoomIn, ZoomOut, ArrowLeft, StickyNote, Ruler, File as FileIcon, MoveHorizontal, Edit2 } from 'lucide-react';
+import { Undo2, Redo2, RotateCcw, X, Loader2, Share2, FileText, FileDown, FileCode2, Printer, Maximize2, Minimize2, AlignLeft, ZoomIn, ZoomOut, ArrowLeft, StickyNote, Ruler, File as FileIcon, MoveHorizontal, Edit2 } from 'lucide-react';
 import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { WIDE_EDITOR_QUERY } from '../utils/editorLayout';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
@@ -1124,6 +1124,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
         cancelLabel="Seguir editando"
         tone="primary"
         confirmLabel="Reintentar"
+        confirmIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
         onConfirm={() => {
           setShowSaveFailedModal(false);
           void saveAndLeave();

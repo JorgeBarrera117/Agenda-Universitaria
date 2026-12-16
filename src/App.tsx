@@ -576,8 +576,12 @@ export function App() {
   );
   const returnFromDetail = useCallback(
     (to: DetailReturn) => {
-      // Si se venía de otra ficha, se reabre (con su propio "volver"); si no, solo la pestaña
-      if (to.request) openDetail({ kind: to.request.kind, id: to.request.id }, to.request.returnTo);
+      // Si se venía de otra ficha, se reabre (con su propio "volver"); si no, solo la pestaña.
+      // Desde la pantalla Avisos se vuelve a ella, como en la versión nativa
+      if (to.alerts) {
+        handleTabChange(to.tab);
+        setIsAlertsOpen(true);
+      } else if (to.request) openDetail({ kind: to.request.kind, id: to.request.id }, to.request.returnTo);
       else handleTabChange(to.tab);
     },
     [openDetail, handleTabChange]
@@ -605,15 +609,23 @@ export function App() {
     [handleTabChange]
   );
   const openAgenda = useCallback(() => handleTabChange('agenda'), [handleTabChange]);
-  // Tocar un evento de «Próximos en tu agenda»: su ficha completa, y Atrás regresa al Horario
+  // Tocar un evento de «Próximos en tu agenda»: su ficha completa, y Atrás regresa al Horario.
+  // Si se abrió desde la pantalla Avisos, Atrás regresa a Avisos
+  const agendaBackRef = useRef<'schedule' | 'alerts'>('schedule');
   const openAgendaEventFromSchedule = useCallback(
     (eventId: string) => {
+      agendaBackRef.current = 'schedule';
       setAgendaFocus((prev) => ({ eventId, backToSchedule: true, nonce: (prev?.nonce ?? 0) + 1 }));
       handleTabChange('agenda');
     },
     [handleTabChange]
   );
-  const backToSchedule = useCallback(() => handleTabChange('schedule'), [handleTabChange]);
+  const backToSchedule = useCallback(() => {
+    if (agendaBackRef.current === 'alerts') {
+      agendaBackRef.current = 'schedule';
+      setIsAlertsOpen(true);
+    } else handleTabChange('schedule');
+  }, [handleTabChange]);
   // Tocar el aviso de un evento (Android o Windows): su ficha en la Agenda
   const openAgendaEvent = useCallback(
     (eventId: string) => {
@@ -755,6 +767,19 @@ export function App() {
     },
     [openAgendaEvent, openSubjectDetailFromSchedule, handleNavTabChange]
   );
+  // Desde la pantalla Avisos (teléfono): la ficha se abre encima y su «volver» regresa a Avisos
+  const openAlertTargetFromScreen = useCallback(
+    (target: AlertTarget) => {
+      setIsAlertsOpen(false);
+      if (target.kind === 'event') {
+        agendaBackRef.current = 'alerts';
+        setAgendaFocus((prev) => ({ eventId: target.id, backToSchedule: true, nonce: (prev?.nonce ?? 0) + 1 }));
+        handleTabChange('agenda');
+      } else if (target.kind === 'subject') openDetail({ kind: 'subject', id: target.id }, { tab: 'schedule', alerts: true });
+      else handleNavTabChange('schedule');
+    },
+    [openDetail, handleTabChange, handleNavTabChange]
+  );
 
   // La pestaña visible, para el botón flotante, el botón Atrás y el reloj de Estudio (decisión 58).
   // Antes de pintar: lo que depende de ella cambia en el mismo cuadro que la pestaña
@@ -850,7 +875,7 @@ export function App() {
             onImported={({ title, subjectName }) => {
               clearIncoming();
               handleTabChange('notes');
-              showToast(`«${title}» se guardó en ${subjectName}.`);
+              showToast(`${title} se guardó en ${subjectName}.`);
             }}
           />
         </Suspense>
@@ -966,7 +991,7 @@ export function App() {
           </div>
         ) : isAlertsOpen ? (
           <div className="m3-view-enter flex-1">
-            <AlertCenterView onBack={closeAlertsScreen} onOpenTarget={openAlertTarget} onOpenNotificationSettings={openNotificationSettings} />
+            <AlertCenterView onBack={closeAlertsScreen} onOpenTarget={openAlertTargetFromScreen} onOpenNotificationSettings={openNotificationSettings} />
           </div>
         ) : (
           // En monitores anchos el contenido se detiene en un ancho centrado (CONTENT_MAX_WIDTH_CLASS),

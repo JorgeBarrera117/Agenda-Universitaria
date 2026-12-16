@@ -165,7 +165,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
   // Deshacer un archivado: la materia vuelve a "en curso" (conserva el semestre en que se cursó)
   const handleUnarchive = async (subject: Subject) => {
     await updateSubject(subject.id, { isArchived: false });
-    showToast(`«${subject.name}» volvió a tus materias en curso.`);
+    showToast(`${subject.name} volvió a tus materias en curso.`);
   };
 
   // Avisos breves (descarga del .agclass, errores, importación terminada)
@@ -181,7 +181,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
   const handleShareAgclass = async (subject: Subject) => {
     try {
       const result = await exportSubjectToAgclass(subject, slots, professors);
-      if (result.method === 'download') showToast(`Se descargó «${result.fileName}».`);
+      if (result.method === 'download') showToast(`Se descargó ${result.fileName}.`);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'No se pudo compartir la materia.');
     }
@@ -196,7 +196,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
     try {
       const { exportScheduleToAgschedule } = await import('../../schedule/services/scheduleShareService');
       const result = await exportScheduleToAgschedule(settings.semesterName, subjects, slots, professors);
-      if (result.method === 'download') showToast(`Se descargó «${result.fileName}».`);
+      if (result.method === 'download') showToast(`Se descargó ${result.fileName}.`);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'No se pudo compartir el plan.');
     }

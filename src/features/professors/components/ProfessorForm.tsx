@@ -120,7 +120,7 @@ export const ProfessorForm: React.FC<ProfessorFormProps> = ({ initialData, onSub
   return (
     <FormSheet
       dirty={isDirty}
-      discardMessage={`Los datos de «${name.trim() || 'nuevo docente'}» no se guardarán.`}
+      discardMessage={`Los datos de ${name.trim() || 'nuevo docente'} no se guardarán.`}
       preview={preview}
       title={initialData ? 'Editar docente' : 'Nuevo docente'}
       subtitle="Directorio docente y asesorías"

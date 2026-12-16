@@ -1,6 +1,22 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { CheckCircle2, AlertTriangle, Info, LogOut } from 'lucide-react';
+import {
+  AlertTriangle,
+  Archive,
+  ArchiveRestore,
+  CheckCircle2,
+  Copy,
+  Download,
+  Info,
+  LogOut,
+  Pencil,
+  Plus,
+  Save,
+  Share2,
+  SquareCheck,
+  Trash2,
+  type LucideIcon,
+} from 'lucide-react';
 import { SOFT_FLOATING_SHADOW } from './floatingStyles';
 
 export type ToastVariant = 'info' | 'success' | 'warning' | 'error' | 'exit';
@@ -18,6 +34,8 @@ export interface ContextualToastProps {
   durationMs?: number;
   /** Acción opcional junto al texto (p. ej. «Deshacer»). Con acción, el aviso dura al menos 6 s. */
   action?: ToastAction;
+  /** Ícono de la operación. Si falta, se deduce del texto (`toastIcon`). */
+  icon?: LucideIcon;
 }
 
 export interface ToastAction {
@@ -80,53 +98,26 @@ export function inferToastVariant(message: string): ToastVariant {
   return 'info';
 }
 
-const VARIANT_STYLES: Record<
-  ToastVariant,
-  {
-    border: string;
-    iconBg: string;
-    iconColor: string;
-    /** Con Suave: chip del icono teñido sobre el papel, en vez del vidrio oscuro (ADR 021). */
-    softIcon: string;
-    IconComponent: React.FC<{ className?: string }>;
-  }
-> = {
-  exit: {
-    border: 'border-amber-400/35 dark:border-amber-400/30',
-    iconBg: 'bg-amber-500/20 border border-amber-400/35',
-    iconColor: 'text-amber-300',
-    softIcon: 'soft:border-0 soft:bg-amber-500/15 soft:text-amber-700 soft:dark:text-amber-300',
-    IconComponent: LogOut,
-  },
-  warning: {
-    border: 'border-amber-400/35 dark:border-amber-400/30',
-    iconBg: 'bg-amber-500/20 border border-amber-400/35',
-    iconColor: 'text-amber-300',
-    softIcon: 'soft:border-0 soft:bg-amber-500/15 soft:text-amber-700 soft:dark:text-amber-300',
-    IconComponent: AlertTriangle,
-  },
-  error: {
-    border: 'border-rose-400/40 dark:border-rose-400/35',
-    iconBg: 'bg-rose-500/25 border border-rose-400/40',
-    iconColor: 'text-rose-300',
-    softIcon: 'soft:border-0 soft:bg-rose-500/15 soft:text-rose-700 soft:dark:text-rose-300',
-    IconComponent: AlertTriangle,
-  },
-  success: {
-    border: 'border-emerald-400/35 dark:border-emerald-400/30',
-    iconBg: 'bg-emerald-500/20 border border-emerald-400/35',
-    iconColor: 'text-emerald-300',
-    softIcon: 'soft:border-0 soft:bg-emerald-500/15 soft:text-emerald-700 soft:dark:text-emerald-300',
-    IconComponent: CheckCircle2,
-  },
-  info: {
-    border: 'border-sky-400/35 dark:border-sky-400/30',
-    iconBg: 'bg-sky-500/20 border border-sky-400/35',
-    iconColor: 'text-sky-300',
-    softIcon: 'soft:border-0 soft:bg-sky-500/15 soft:text-sky-700 soft:dark:text-sky-300',
-    IconComponent: Info,
-  },
-};
+/**
+ * Ícono de la operación que anuncia el aviso, como en la versión nativa (cada aviso lleva el símbolo
+ * de lo que pasó: guardar, eliminar, copiar…). Se deduce del texto para no tocar cada llamada.
+ */
+function toastIcon(message: string, variant: ToastVariant): LucideIcon {
+  const lower = message.toLowerCase();
+  if (variant === 'exit') return LogOut;
+  if (variant === 'error' || variant === 'warning') return AlertTriangle;
+  if (/eliminad|se eliminó|se eliminaron|se borró|borrad|quitad|se quitó/.test(lower)) return Trash2;
+  if (/marcada como hecha|hecha\.|completad/.test(lower)) return SquareCheck;
+  if (/copiad|portapapeles/.test(lower)) return Copy;
+  if (/descarg/.test(lower)) return Download;
+  if (/volvió a tus|restaurad|desarchiv/.test(lower)) return ArchiveRestore;
+  if (/archivad/.test(lower)) return Archive;
+  if (/compartid|se compartió|enviad/.test(lower)) return Share2;
+  if (/se agregaron|agregad|añadid|se importó|importad|nuev/.test(lower)) return Plus;
+  if (/actualizad|editad|cambiad/.test(lower)) return Pencil;
+  if (/guardad|se guardó/.test(lower)) return Save;
+  return variant === 'success' ? CheckCircle2 : Info;
+}
 
 /**
  * Componente Canónico de Aviso Contextual Flotante (Snackbar / Toast M3 Translúcido).
@@ -140,6 +131,7 @@ export const ContextualToast: React.FC<ContextualToastProps> = ({
   onClose,
   durationMs,
   action,
+  icon,
 }) => {
   // onClose suele ser una función en línea (cambia en cada render): se lee desde una ref para que
   // el temporizador no se reinicie con cada render del componente que muestra el aviso
@@ -162,8 +154,10 @@ export const ContextualToast: React.FC<ContextualToastProps> = ({
 
   if (!message) return null;
 
-  const style = VARIANT_STYLES[resolvedVariant];
-  const Icon = style.IconComponent;
+  const iconNode = React.createElement(icon ?? toastIcon(message, resolvedVariant), {
+    'aria-hidden': true,
+    className: 'h-[18px] w-[18px] shrink-0',
+  });
 
   const toastNode = (
     <div
@@ -178,17 +172,12 @@ export const ContextualToast: React.FC<ContextualToastProps> = ({
     >
       <div
         onClick={onClose}
-        // Con Suave: cápsula de papel con la sombra de los botones flotantes, sin vidrio oscuro
-        className={`pointer-events-auto max-w-[92vw] sm:max-w-md bg-[#141923]/78 dark:bg-[#161C26]/80 backdrop-blur-xl text-[#F8FAFC] px-4 py-2.5 sm:px-5 sm:py-3 rounded-full shadow-[0_10px_32px_rgba(0,0,0,0.35)] border ${style.border} soft:border-transparent soft:bg-[var(--color-md-card-bg)] soft:text-[var(--color-md-on-surface)] soft:backdrop-blur-none ${SOFT_FLOATING_SHADOW} flex items-center justify-center gap-2.5 animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-200 cursor-pointer select-none`}
+        // Como la nativa: el aviso toma el fondo, la tinta y el borde del menú inferior (también su color
+        // propio), y su ícono dice la operación
+        className={`pointer-events-auto max-w-[92vw] sm:max-w-md bg-[var(--nav-fill)] text-[var(--nav-ink)] px-4 py-2.5 sm:px-5 sm:py-3 rounded-full border border-[color-mix(in_srgb,var(--nav-ink)_16%,transparent)] shadow-[0_10px_32px_rgba(0,0,0,0.3)] ${SOFT_FLOATING_SHADOW} flex items-center justify-center gap-2.5 animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-200 cursor-pointer select-none`}
       >
-        <span
-          className={`w-6 h-6 rounded-full ${style.iconBg} ${style.softIcon} flex items-center justify-center shrink-0`}
-        >
-          <Icon className={`w-3.5 h-3.5 ${style.iconColor} soft:text-current stroke-[2.4]`} />
-        </span>
-        <span className="text-xs sm:text-sm font-semibold tracking-tight leading-snug text-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] soft:drop-shadow-none">
-          {message}
-        </span>
+        {iconNode}
+        <span className="text-xs sm:text-sm font-semibold tracking-tight leading-snug text-center">{message}</span>
         {action && (
           <button
             type="button"
@@ -197,7 +186,7 @@ export const ContextualToast: React.FC<ContextualToastProps> = ({
               action.onClick();
               onClose?.();
             }}
-            className="-my-1 -mr-2 ml-1 min-h-9 shrink-0 rounded-full px-3 text-xs font-black uppercase tracking-wide text-sky-300 transition-colors hover:bg-white/10 soft:text-[var(--color-md-primary)] soft:hover:bg-[var(--color-md-primary)]/[0.08] sm:text-13px"
+            className="-my-1 -mr-2 ml-1 min-h-9 shrink-0 rounded-full px-3 text-xs font-black uppercase tracking-wide text-[var(--nav-ink)] underline-offset-2 transition-colors hover:bg-[color-mix(in_srgb,var(--nav-ink)_12%,transparent)] sm:text-13px"
           >
             {action.label}
           </button>
