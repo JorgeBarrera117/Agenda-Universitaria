@@ -4,7 +4,8 @@ import { Card } from '../../../shared/components/atoms';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { ABOVE_STRETCHED_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
 import type { Subject } from '../../subjects/types';
-import { AGENDA_LEAD_LABEL, type AgendaEvent } from '../types';
+import { AGENDA_ALERT_LABEL, type AgendaEvent } from '../types';
+import { alertSummary } from '../utils/agendaAlerts';
 import { fromDateKey, longDayLabel } from '../utils/agendaDates';
 import { MONTHS_SHORT, WEEKDAYS_SHORT } from '../../../shared/utils/calendarDates';
 import type { CampusOpening } from '../../campus/hooks/useCampusOpens';
@@ -95,7 +96,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
   // La fecha dice qué es («Entrega: hoy, 23:59») y cuándo llegó: la columna de la izquierda sola no lo decía
   const when = agendaWhenLabel(event, todayKey);
   const posted = agendaPostedLabel(event, todayKey, opening);
-  const showReminder = event.remind !== 'none' && !event.done && event.type !== 'holiday' && event.date >= todayKey;
+  const reminderText = !event.done && event.type !== 'holiday' && event.date >= todayKey ? alertSummary(event, AGENDA_ALERT_LABEL) : null;
 
   const card = (
     <Card padding="compact" interactive className={`flex items-start gap-3 ${event.done && !inDone ? 'opacity-70' : ''}`}>
@@ -148,7 +149,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
             )}
           </span>
         )}
-        {(when || showReminder) && (
+        {(when || reminderText) && (
           <p
             className={`flex items-start gap-1 text-xs ${
               overdue && !dateColumn && !inDay ? 'font-bold text-[#BA1A1A] dark:text-[#FFB4AB]' : 'font-medium text-[var(--color-md-on-surface-variant)]'
@@ -157,10 +158,10 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
             <Clock className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>
             {when}
-            {showReminder && (
+            {reminderText && (
               <span className="text-[var(--color-md-on-surface-variant)]">
                 {when ? ' · ' : ''}
-                {when ? 'aviso' : 'Aviso'} {AGENDA_LEAD_LABEL[event.remind].toLowerCase()}
+                {when ? 'aviso' : 'Aviso'} {reminderText}
               </span>
             )}
             </span>

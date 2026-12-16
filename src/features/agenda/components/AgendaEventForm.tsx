@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { useFormDirty } from '../../../shared/hooks/useFormDirty';
-import { Bell, BellOff, CalendarDays, Check, Clock, ListChecks, Plus, Repeat, X } from 'lucide-react';
-import { FormField, FormSection, FormSheet, SegmentedControl, formInputClass } from '../../../shared/components/form';
+import { Bell, CalendarDays, Check, Clock, ListChecks, Plus, Repeat, X } from 'lucide-react';
+import { FormField, FormSection, FormSheet, formInputClass } from '../../../shared/components/form';
 import { M3Select } from '../../../shared/components/M3Select';
 import { DatePickerField } from '../../../shared/components/pickers/DatePickerField';
 import { TimePickerField } from '../../../shared/components/pickers/TimePickerField';
@@ -11,23 +11,27 @@ import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
 import { mediumDateLabel } from '../../../shared/utils/calendarDates';
 import type { Subject } from '../../subjects/types';
 import {
+  AGENDA_ALERT_LABEL,
   AGENDA_DEFAULT_LEAD,
   AGENDA_EVENT_TYPES,
-  AGENDA_LEAD_LABEL,
   AGENDA_TYPE_LABEL,
-  AGENDA_REMINDER_LEADS,
   AGENDA_REPEAT_MAX,
   AGENDA_STUDY_LABEL,
   AGENDA_STUDY_LEADS,
+  AGENDA_YEARLY_TYPES,
+  type AgendaAlertLead,
   type AgendaChecklistItem,
+  type AgendaDailyReminder,
   type AgendaRepeat,
   type AgendaStudyLead,
   type AgendaEvent,
   type AgendaEventType,
-  type AgendaReminderLead,
   type CreateAgendaEventDTO,
 } from '../types';
-import { addDaysToKey, isDateKey, isTimeValue, repeatDates } from '../utils/agendaDates';
+import { addDaysToKey, addMonthsToKey, isDateKey, isTimeValue, longDayLabel, repeatDates } from '../utils/agendaDates';
+import { alertFields, alertSummary, cleanDailyReminder, cleanRemindAt, eventAlertLeads } from '../utils/agendaAlerts';
+import { AgendaReminderFields } from './AgendaReminderFields';
+import { AGENDA_CHIP_CLASS, agendaChipTone } from './agendaChips';
 import { AgendaTypeIcon } from './AgendaTypeIcon';
 import { agendaEventColor } from './agendaVisuals';
 
@@ -60,6 +64,33 @@ const TITLE_HINT: Record<AgendaEventType, string> = {
 };
 
 
+type RepeatChoice = 'none' | 'day' | 'week' | '2week' | 'month' | 'year';
+const REPEAT_CHOICES: readonly RepeatChoice[] = ['none', 'day', 'week', '2week', 'month', 'year'];
+const REPEAT_LABEL: Record<RepeatChoice, string> = {
+  none: 'No se repite',
+  day: 'Cada día',
+  week: 'Cada semana',
+  '2week': 'Cada 2 semanas',
+  month: 'Cada mes',
+  year: 'Cada año',
+};
+const REPEAT_SERIES: Record<Exclude<RepeatChoice, 'none' | 'year'>, Pick<AgendaRepeat, 'unit' | 'every'>> = {
+  day: { unit: 'day', every: 1 },
+  week: { unit: 'week', every: 1 },
+  '2week': { unit: 'week', every: 2 },
+  month: { unit: 'month', every: 1 },
+};
+
+/** «Hasta» inicial de cada repetición: 2 semanas si es diaria, 8 semanas si es semanal y 6 meses si es mensual. */
+const defaultUntil = (choice: RepeatChoice, date: string): string =>
+  choice === 'day' ? addDaysToKey(date, 13) : choice === 'month' ? addMonthsToKey(date, 5) : addDaysToKey(date, 7 * 8);
+
+/** Avisos con que empieza un evento nuevo de ese tipo. */
+const defaultLeads = (type: AgendaEventType): AgendaAlertLead[] => {
+  const lead = AGENDA_DEFAULT_LEAD[type];
+  return lead === 'none' ? [] : [lead];
+};
+
 /**
  * Formulario de la agenda (mismo FormSheet que los demás formularios): tipo, título, fecha y hora,
  * materia, aviso y notas. Un día libre puede abarcar varios días (vacaciones) y no lleva hora ni aviso.
@@ -80,14 +111,20 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
   const [subjectId, setSubjectId] = useState(initialData?.subjectId ?? '');
   const [place, setPlace] = useState(initialData?.place ?? '');
   const [notes, setNotes] = useState(initialData?.notes ?? '');
-  const [remind, setRemind] = useState<AgendaReminderLead>(initialData?.remind ?? AGENDA_DEFAULT_LEAD.task);
+  const [leads, setLeads] = useState<AgendaAlertLead[]>(() =>
+    initialData ? eventAlertLeads(initialData) : defaultLeads('task')
+  );
   const [remindTouched, setRemindTouched] = useState(Boolean(initialData));
+  const [remindAt, setRemindAt] = useState<string[]>(() => cleanRemindAt(initialData?.remindAt ?? []));
+  const [daily, setDaily] = useState<AgendaDailyReminder | null>(() => cleanDailyReminder(initialData?.dailyReminder) ?? null);
   const [checklist, setChecklist] = useState<AgendaChecklistItem[]>(initialData?.checklist ?? []);
   const [newStep, setNewStep] = useState('');
   // Repaso escalonado propuesto para los exámenes nuevos: 3 días y 1 día antes
   const [study, setStudy] = useState<AgendaStudyLead[]>(initialData ? initialData.study ?? [] : ['3d', '1d']);
-  const [repeatEvery, setRepeatEvery] = useState<'none' | '1' | '2'>('none');
+  const [repeatChoice, setRepeatChoice] = useState<RepeatChoice>(initialData?.yearly ? 'year' : 'none');
+  const [repeatTouched, setRepeatTouched] = useState(Boolean(initialData));
   const [repeatUntil, setRepeatUntil] = useState(() => addDaysToKey(initialData?.date ?? defaultDate, 7 * 8));
+  const [untilTouched, setUntilTouched] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Error del título: junto al campo, anunciado y con el foco en él (no en el aviso flotante)
@@ -95,11 +132,18 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
   const titleRef = useRef<HTMLInputElement>(null);
 
   const isHoliday = type === 'holiday';
-  // Un cumpleaños es una sola fecha: repetirlo cada semana no tiene sentido
-  const canRepeat = !initialData && !isHoliday && type !== 'birthday';
+  // Cada año: solo cumpleaños y recordatorios, y se puede cambiar al editar. Las demás repeticiones
+  // crean una fecha por vez, así que solo se eligen al crear (un cumpleaños no se repite cada semana)
+  const canYearly = AGENDA_YEARLY_TYPES.includes(type);
+  const canSeries = !initialData && !isHoliday && type !== 'birthday';
+  const repeatOptions = REPEAT_CHOICES.filter((choice) =>
+    choice === 'none' ? true : choice === 'year' ? canYearly : canSeries
+  );
+  const repeatValue: RepeatChoice = repeatOptions.includes(repeatChoice) ? repeatChoice : 'none';
+  const seriesRepeat = repeatValue !== 'none' && repeatValue !== 'year' ? REPEAT_SERIES[repeatValue] : null;
   const repeatCount =
-    canRepeat && repeatEvery !== 'none' && isDateKey(date) && isDateKey(repeatUntil)
-      ? repeatDates(date, Number(repeatEvery), repeatUntil, AGENDA_REPEAT_MAX).length
+    seriesRepeat && isDateKey(date) && isDateKey(repeatUntil)
+      ? repeatDates(date, seriesRepeat, repeatUntil, AGENDA_REPEAT_MAX).length
       : 0;
 
   const addStep = () => {
@@ -117,11 +161,13 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
   const changeType = (next: AgendaEventType) => {
     setType(next);
     // Mientras el estudiante no elija un aviso, se ajusta al tipo
-    if (!remindTouched) setRemind(AGENDA_DEFAULT_LEAD[next]);
+    if (!remindTouched) setLeads(defaultLeads(next));
+    // Un cumpleaños nuevo se repite cada año, salvo que el estudiante ya eligiera otra cosa
+    if (!repeatTouched) setRepeatChoice(next === 'birthday' ? 'year' : 'none');
   };
 
   // ¿Salir sin guardar? solo si cambió algo desde que se abrió (bitácora, entrada 8)
-  const isDirty = useFormDirty({ type, title, date, endDate, time, subjectId, place, notes, remind, checklist, newStep, study, repeatEvery });
+  const isDirty = useFormDirty({ type, title, date, endDate, time, subjectId, place, notes, leads, remindAt, daily, checklist, newStep, study, repeatChoice });
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -142,8 +188,8 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
       setError('La hora no es válida.');
       return;
     }
-    if (canRepeat && repeatEvery !== 'none' && repeatCount < 2) {
-      setError('Para repetirlo, la fecha «Hasta» debe ser al menos una semana después.');
+    if (seriesRepeat && repeatCount < 2) {
+      setError('Para repetirlo, elige una fecha «Hasta» que deje al menos dos fechas.');
       return;
     }
     try {
@@ -158,12 +204,15 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
         subjectId: !isHoliday && subjectId ? subjectId : undefined,
         place: type === 'exam' && place.trim() ? place.trim() : undefined,
         notes: notes.trim() || undefined,
-        remind: isHoliday ? 'none' : remind,
+        ...(isHoliday ? { remind: 'none' as const, reminders: undefined } : alertFields(leads)),
+        remindAt: !isHoliday && !seriesRepeat && remindAt.length ? cleanRemindAt(remindAt) : undefined,
+        dailyReminder: !isHoliday && daily ? daily : undefined,
+        yearly: repeatValue === 'year' ? true : undefined,
         done: type === 'task' ? Boolean(initialData?.done) : undefined,
         checklist: type === 'task' && checklist.length ? checklist : undefined,
         study: type === 'exam' && study.length ? study : undefined,
         seriesId: initialData?.seriesId,
-      }, canRepeat && repeatEvery !== 'none' ? { everyWeeks: repeatEvery === '2' ? 2 : 1, until: repeatUntil } : undefined);
+      }, seriesRepeat ? { ...seriesRepeat, until: repeatUntil } : undefined);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'No se pudo guardar.');
       setIsSubmitting(false);
@@ -171,6 +220,14 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
   };
 
   // Vista previa: la misma tarjeta de identidad que tendrá su ficha, al día con lo que se escribe
+  const previewAlertsText = isHoliday
+    ? null
+    : alertSummary(
+        { ...alertFields(leads), remindAt, dailyReminder: daily ?? undefined } as AgendaEvent,
+        AGENDA_ALERT_LABEL
+      );
+  // En la vista previa, con mayúscula inicial («1 día antes +1», «Cada día»)
+  const previewAlerts = previewAlertsText ? previewAlertsText.charAt(0).toUpperCase() + previewAlertsText.slice(1) : null;
   const previewSubject = !isHoliday && subjectId ? subjects.find((s) => s.id === subjectId) : undefined;
   const previewColor = agendaEventColor({ type, subjectId: isHoliday ? undefined : subjectId || undefined }, subjects);
   const previewDate = isDateKey(date)
@@ -195,8 +252,13 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
           {!isHoliday && time && isTimeValue(time) && (
             <DetailChip icon={<Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}>{timeFormatter.time(time)}</DetailChip>
           )}
-          {!isHoliday && remind !== 'none' && (
-            <DetailChip icon={<Bell className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}>{AGENDA_LEAD_LABEL[remind]}</DetailChip>
+          {previewAlerts && (
+            <DetailChip icon={<Bell className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}>{previewAlerts}</DetailChip>
+          )}
+          {repeatValue === 'year' && (
+            <DetailChip tone="tonal" icon={<Repeat className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}>
+              Cada año
+            </DetailChip>
           )}
           {type === 'task' && checklist.length > 0 && (
             <DetailChip icon={<ListChecks className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}>
@@ -365,41 +427,22 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
       )}
 
       {!isHoliday && (
-        <FormSection title="Avisarme">
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Cuándo avisar">
-            {AGENDA_REMINDER_LEADS.map((lead) => {
-              const selected = remind === lead;
-              return (
-                <button
-                  key={lead}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => {
-                    setRemind(lead);
-                    setRemindTouched(true);
-                  }}
-                  className={`hit-44 min-h-10 rounded-xl px-3.5 text-xs font-bold transition-colors ${
-                    selected
-                      ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
-                      : 'border border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)]'
-                  }`}
-                >
-                  {AGENDA_LEAD_LABEL[lead]}
-                </button>
-              );
-            })}
-          </div>
-          {!time && remind !== 'none' && (
-            <p className="text-xs text-[var(--color-md-on-surface-variant)]">Sin hora, el aviso se calcula desde las 08:00 de ese día.</p>
-          )}
-          {!notificationsEnabled && remind !== 'none' && (
-            <p className="flex items-center gap-1.5 text-xs font-semibold text-[#8C5000] dark:text-[#FFB86A]">
-              <BellOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              Las notificaciones están apagadas en Ajustes: no llegará el aviso.
-            </p>
-          )}
-        </FormSection>
+        <AgendaReminderFields
+          leads={leads}
+          onLeadsChange={(next) => {
+            setLeads(next);
+            setRemindTouched(true);
+          }}
+          remindAt={remindAt}
+          onRemindAtChange={setRemindAt}
+          daily={daily}
+          onDailyChange={setDaily}
+          eventDate={isDateKey(date) ? date : defaultDate}
+          hasTime={Boolean(time)}
+          repeating={Boolean(seriesRepeat)}
+          notificationsEnabled={notificationsEnabled}
+          isTask={type === 'task'}
+        />
       )}
 
       {type === 'exam' && (
@@ -428,22 +471,47 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
         </FormSection>
       )}
 
-      {canRepeat && (
-        <FormSection title="Se repite" description="Para entregas o quices de cada semana: se crea en cada fecha.">
-          <SegmentedControl
-            value={repeatEvery}
-            onChange={setRepeatEvery}
-            ariaLabel="Se repite"
-            options={[
-              { value: 'none', label: 'No se repite', shortLabel: 'No' },
-              { value: '1', label: 'Cada semana', shortLabel: 'Semanal' },
-              { value: '2', label: 'Cada 2 semanas', shortLabel: 'Quincenal' },
-            ]}
-          />
-          {repeatEvery !== 'none' && (
+      {repeatOptions.length > 1 && (
+        <FormSection
+          title="Se repite"
+          description={
+            canSeries
+              ? 'Para entregas o quices que se repiten: se crea en cada fecha.'
+              : 'Cada año pasa sola a la fecha del año siguiente.'
+          }
+        >
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Se repite">
+            {repeatOptions.map((choice) => (
+              <button
+                key={choice}
+                type="button"
+                role="radio"
+                aria-checked={repeatValue === choice}
+                onClick={() => {
+                  setRepeatChoice(choice);
+                  setRepeatTouched(true);
+                  // «Hasta» se ajusta a la repetición mientras el estudiante no lo elija
+                  if (!untilTouched && isDateKey(date)) setRepeatUntil(defaultUntil(choice, date));
+                }}
+                className={`${AGENDA_CHIP_CLASS} ${agendaChipTone(repeatValue === choice)}`}
+              >
+                {REPEAT_LABEL[choice]}
+              </button>
+            ))}
+          </div>
+          {seriesRepeat && (
             <>
               <FormField htmlFor="agenda-repeat-until" label="Hasta">
-                <DatePickerField id="agenda-repeat-until" value={repeatUntil} min={date} onChange={setRepeatUntil} dialogTitle="Última fecha" />
+                <DatePickerField
+                  id="agenda-repeat-until"
+                  value={repeatUntil}
+                  min={date}
+                  onChange={(value) => {
+                    setRepeatUntil(value);
+                    setUntilTouched(true);
+                  }}
+                  dialogTitle="Última fecha"
+                />
               </FormField>
               <p className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-md-on-surface-variant)]">
                 <Repeat className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
@@ -452,6 +520,12 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
                   : 'Elige una fecha «Hasta» posterior.'}
               </p>
             </>
+          )}
+          {repeatValue === 'year' && isDateKey(date) && (
+            <p className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-md-on-surface-variant)]">
+              <Repeat className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
+              Cada {longDayLabel(date).replace(/^\S+ /, '')}.
+            </p>
           )}
         </FormSection>
       )}

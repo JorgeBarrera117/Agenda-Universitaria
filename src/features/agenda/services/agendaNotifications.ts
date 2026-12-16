@@ -1,14 +1,7 @@
 import type { Subject } from '../../subjects/types';
-import { AGENDA_STUDY_DAYS, AGENDA_STUDY_LABEL, AGENDA_TYPE_LABEL, type AgendaEvent } from '../types';
-import {
-  addDaysToKey,
-  fromDateKey,
-  holidayKeysBetween,
-  relativeDayLabel,
-  reminderMoment,
-  scheduleWeekday,
-  toDateKey,
-} from '../utils/agendaDates';
+import { AGENDA_STUDY_DAYS, AGENDA_STUDY_LABEL, AGENDA_TYPE_LABEL, type AgendaEvent } from '../types/index.ts';
+import { addDaysToKey, fromDateKey, holidayKeysBetween, relativeDayLabel, scheduleWeekday, toDateKey } from '../utils/agendaDates.ts';
+import { alertMoments, effectiveDate } from '../utils/agendaAlerts.ts';
 
 /**
  * Avisos de la agenda y días libres para el servicio de notificaciones (Android y escritorio).
@@ -17,8 +10,8 @@ import {
 
 /** Días hacia adelante en que se buscan días libres para no avisar de clases. */
 export const HOLIDAY_HORIZON_DAYS = 56;
-/** Máximo de avisos de la agenda programados a la vez (los más cercanos). */
-const MAX_AGENDA_REMINDERS = 100;
+/** Máximo de avisos de la agenda programados a la vez (los más cercanos; Android admite unos 500 en total). */
+const MAX_AGENDA_REMINDERS = 150;
 
 /** Hash de 32 bits estable para derivar ids numéricos de notificación. */
 export function hash32(text: string): number {
@@ -43,31 +36,36 @@ export interface AgendaReminderSpec {
 /** Avisos de tareas, exámenes y recordatorios que aún no pasaron, del más cercano al más lejano. */
 export function buildAgendaReminders(events: readonly AgendaEvent[], subjects: readonly Subject[], now: Date): AgendaReminderSpec[] {
   const specs: AgendaReminderSpec[] = [];
+  const todayKey = toDateKey(now);
   for (const event of events) {
-    if (event.type === 'holiday') continue;
-    const at = reminderMoment(event);
-    if (!at || at.getTime() <= now.getTime()) continue;
+    const moments = alertMoments(event, now);
+    if (moments.length === 0) continue;
     const subject = event.subjectId ? subjects.find((s) => s.id === event.subjectId) : undefined;
-    // "hoy", "mañana" o la fecha, vistos desde el momento del aviso
-    const day = relativeDayLabel(event.date, toDateKey(at)).toLowerCase();
+    const date = effectiveDate(event, todayKey);
     const time = event.time ? ` a las ${event.time}` : '';
     const subjectPart = subject ? ` · ${subject.name}` : '';
-    let title: string;
-    let body: string;
-    if (event.type === 'task') {
-      title = `Tarea: ${event.title}`;
-      body = `Vence ${day}${time}${subjectPart}`;
-    } else if (event.type === 'exam') {
-      title = `Examen: ${event.title}`;
-      body = `Es ${day}${time}${subjectPart}${event.place ? ` · ${event.place}` : ''}`;
-    } else if (event.type === 'lesson' || event.type === 'forum' || event.type === 'birthday') {
-      title = `${AGENDA_TYPE_LABEL[event.type]}: ${event.title}`;
-      body = `Es ${day}${time}${subjectPart}`;
-    } else {
-      title = event.title;
-      body = `Recordatorio para ${day}${time}${subjectPart}`;
-    }
-    specs.push({ id: 4_000_000 + (hash32(event.id) % 10_000_000), eventId: event.id, at, title, body, subject });
+    moments.forEach((moment, index) => {
+      // "hoy", "mañana" o la fecha, vistos desde el momento del aviso
+      const day = relativeDayLabel(date, toDateKey(moment.at)).toLowerCase();
+      let title: string;
+      let body: string;
+      if (event.type === 'task') {
+        title = `Tarea: ${event.title}`;
+        body = `Vence ${day}${time}${subjectPart}`;
+      } else if (event.type === 'exam') {
+        title = `Examen: ${event.title}`;
+        body = `Es ${day}${time}${subjectPart}${event.place ? ` · ${event.place}` : ''}`;
+      } else if (event.type === 'lesson' || event.type === 'forum' || event.type === 'birthday') {
+        title = `${AGENDA_TYPE_LABEL[event.type]}: ${event.title}`;
+        body = `Es ${day}${time}${subjectPart}`;
+      } else {
+        title = event.title;
+        body = `Recordatorio para ${day}${time}${subjectPart}`;
+      }
+      // El primer aviso conserva el id de siempre; los demás, uno propio por evento y momento
+      const seed = index === 0 ? event.id : `${event.id}:${moment.kind}:${moment.key}`;
+      specs.push({ id: 4_000_000 + (hash32(seed) % 10_000_000), eventId: event.id, at: moment.at, title, body, subject });
+    });
   }
   // Avisos de repaso de los exámenes: N días antes, a las 18:00
   for (const event of events) {

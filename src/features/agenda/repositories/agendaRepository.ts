@@ -1,6 +1,15 @@
 import { db } from '../../../shared/db/AppDatabase';
-import { AGENDA_REPEAT_MAX, type AgendaChecklistItem, type AgendaEvent, type AgendaRepeat, type CreateAgendaEventDTO, type UpdateAgendaEventDTO } from '../types';
-import { repeatDates } from '../utils/agendaDates';
+import {
+  AGENDA_REPEAT_MAX,
+  AGENDA_YEARLY_TYPES,
+  type AgendaChecklistItem,
+  type AgendaEvent,
+  type AgendaRepeat,
+  type CreateAgendaEventDTO,
+  type UpdateAgendaEventDTO,
+} from '../types';
+import { nextYearlyKey, repeatDates, toDateKey } from '../utils/agendaDates';
+import { cleanAlertLeads, cleanDailyReminder, cleanRemindAt } from '../utils/agendaAlerts';
 
 export interface IAgendaRepository {
   getAll(): Promise<AgendaEvent[]>;
@@ -15,6 +24,8 @@ export interface IAgendaRepository {
   delete(id: string): Promise<void>;
   /** Vuelve a guardar un evento borrado tal como estaba, con su id (Deshacer). */
   restore(event: AgendaEvent): Promise<void>;
+  /** Pasa al año siguiente los eventos de cada año cuya fecha ya pasó; devuelve cuántos movió. */
+  rollYearly(todayKey: string): Promise<number>;
 }
 
 /** Quita lo que no aplica al tipo (hora y aviso en días libres, "hecha" fuera de tareas). */
@@ -23,6 +34,10 @@ function normalize<T extends UpdateAgendaEventDTO>(data: T): T {
   if (result.type === 'holiday') {
     result.time = undefined;
     result.remind = 'none';
+    result.reminders = undefined;
+    result.remindAt = undefined;
+    result.dailyReminder = undefined;
+    result.yearly = undefined;
     result.subjectId = undefined;
     result.done = undefined;
   } else if (result.type) {
@@ -32,7 +47,21 @@ function normalize<T extends UpdateAgendaEventDTO>(data: T): T {
       result.checklist = undefined;
     }
     if (result.type !== 'exam') result.study = undefined;
+    if (!AGENDA_YEARLY_TYPES.includes(result.type)) result.yearly = undefined;
   }
+  // Avisos (ADR 043): sin valores desconocidos ni listas vacías
+  if (result.reminders) {
+    result.reminders = cleanAlertLeads(result.reminders);
+    if (result.reminders.length === 0) result.reminders = undefined;
+  }
+  if (result.remindAt) {
+    result.remindAt = cleanRemindAt(result.remindAt);
+    if (result.remindAt.length === 0) result.remindAt = undefined;
+  }
+  if (result.dailyReminder) result.dailyReminder = cleanDailyReminder(result.dailyReminder);
+  if (result.yearly === false) result.yearly = undefined;
+  // Un evento de cada año con fecha pasada (p. ej. el día en que nació) se guarda en su próxima fecha
+  if (result.yearly && typeof result.date === 'string') result.date = nextYearlyKey(result.date, toDateKey(new Date()));
   if (result.checklist) {
     result.checklist = result.checklist
       .map((item) => ({ ...item, text: item.text.trim().slice(0, 140) }))
@@ -61,10 +90,13 @@ export class DexieAgendaRepository implements IAgendaRepository {
     const now = new Date().toISOString();
     const seriesId = crypto.randomUUID();
     const base = normalize(data);
-    const events: AgendaEvent[] = repeatDates(base.date, repeat.everyWeeks, repeat.until, AGENDA_REPEAT_MAX).map((date) => ({
+    const events: AgendaEvent[] = repeatDates(base.date, repeat, repeat.until, AGENDA_REPEAT_MAX).map((date) => ({
       ...base,
       date,
       seriesId,
+      // Un día y hora concretos no se copian a cada fecha; una serie tampoco se repite cada año
+      remindAt: undefined,
+      yearly: undefined,
       // Cada fecha con sus propias subtareas sin marcar
       checklist: base.checklist?.map((item) => ({ ...item, id: crypto.randomUUID(), done: false })),
       done: base.type === 'task' ? false : undefined,
@@ -98,6 +130,16 @@ export class DexieAgendaRepository implements IAgendaRepository {
 
   async restore(event: AgendaEvent): Promise<void> {
     await db.agendaEvents.put(event);
+  }
+
+  async rollYearly(todayKey: string): Promise<number> {
+    // La fecha guardada avanza: así la ven igual la agenda, los widgets, las copias y la versión nativa
+    return db.agendaEvents
+      .filter((event) => Boolean(event.yearly) && event.date < todayKey)
+      .modify((event) => {
+        event.date = nextYearlyKey(event.date, todayKey);
+        event.updatedAt = new Date().toISOString();
+      });
   }
 }
 

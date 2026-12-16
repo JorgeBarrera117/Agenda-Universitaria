@@ -21,7 +21,8 @@ import type { Subject } from '../../subjects/types';
 import { useCampusActivity } from '../../campus/hooks/useCampusActivity';
 import { isCampusLoginSupported } from '../../campus/services/campusLogin';
 import type { TimeFormat } from '../../settings/types';
-import { AGENDA_LEAD_LABEL, AGENDA_STUDY_LABEL, AGENDA_TYPE_LABEL, type AgendaEvent } from '../types';
+import { AGENDA_ALERT_LABEL, AGENDA_STUDY_LABEL, AGENDA_TYPE_LABEL, type AgendaEvent } from '../types';
+import { cleanDailyReminder, cleanRemindAt, eventAlertLeads } from '../utils/agendaAlerts';
 import { fromDateKey, longDayLabel, relativeDayLabel } from '../utils/agendaDates';
 import { AGENDA_STATUS_CLASS, agendaStatus } from '../utils/agendaStatus';
 import { agendaEventColor } from './agendaVisuals';
@@ -86,6 +87,22 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
   const isTask = event.type === 'task';
   const isHoliday = event.type === 'holiday';
   const multiDay = isHoliday && event.endDate && event.endDate > event.date;
+  // Todos los avisos en una línea: «1 día antes · el jueves 18 de diciembre, 10:00 · cada día desde 3 días antes, 19:00»
+  const leadsText = eventAlertLeads(event).map((lead) => AGENDA_ALERT_LABEL[lead]);
+  const dailyReminder = cleanDailyReminder(event.dailyReminder);
+  const alertParts = isHoliday
+    ? []
+    : [
+        ...(leadsText.length ? [`${leadsText.join(', ')}${event.time ? '' : ' (desde las 08:00)'}`] : []),
+        ...cleanRemindAt(event.remindAt ?? []).map(
+          (value) => `el ${longDayLabel(value.slice(0, 10)).toLowerCase()}, ${formatClockTime(value.slice(11), timeFormat)}`
+        ),
+        ...(dailyReminder
+          ? [
+              `cada día desde ${dailyReminder.days === 7 ? '1 semana' : dailyReminder.days === 14 ? '2 semanas' : `${dailyReminder.days} días`} antes, ${formatClockTime(dailyReminder.time, timeFormat)}`,
+            ]
+          : []),
+      ];
   const steps = event.checklist ?? [];
   const stepsDone = steps.filter((item) => item.done).length;
 
@@ -194,14 +211,23 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
           {event.place && <DetailRow icon={<MapPin className={ROW_ICON} />} label="Lugar" value={event.place} />}
           {!isHoliday && (
             <DetailRow
-              icon={event.remind === 'none' ? <BellOff className={ROW_ICON} /> : <Bell className={ROW_ICON} />}
-              label="Aviso"
+              icon={alertParts.length === 0 ? <BellOff className={ROW_ICON} /> : <Bell className={ROW_ICON} />}
+              label={alertParts.length > 1 ? 'Avisos' : 'Aviso'}
+              multiline
               value={
-                event.remind === 'none'
-                  ? 'Sin aviso'
-                  : `${AGENDA_LEAD_LABEL[event.remind]}${event.time ? '' : ' (desde las 08:00)'}${
-                      notificationsEnabled ? '' : ' · las notificaciones están apagadas en Ajustes'
-                    }`
+                alertParts.length === 0 ? (
+                  'Sin aviso'
+                ) : (
+                  <>
+                    {/* Uno por línea: con varios avisos, un solo párrafo cuesta leerlo */}
+                    {alertParts.map((part) => (
+                      <span key={part} className="block">
+                        {part.charAt(0).toUpperCase() + part.slice(1)}
+                      </span>
+                    ))}
+                    {!notificationsEnabled && <span className="block">Las notificaciones están apagadas en Ajustes.</span>}
+                  </>
+                )
               }
             />
           )}
@@ -212,6 +238,9 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
               label="Avisos de repaso"
               value={`${event.study.map((lead) => AGENDA_STUDY_LABEL[lead]).join(', ')} · a las 18:00`}
             />
+          )}
+          {event.yearly && (
+            <DetailRow icon={<Repeat className={ROW_ICON} />} label="Se repite" value={`Cada año, el ${longDayLabel(event.date).replace(/^\S+ /, '')}`} />
           )}
           {series && series.total > 1 && (
             <DetailRow

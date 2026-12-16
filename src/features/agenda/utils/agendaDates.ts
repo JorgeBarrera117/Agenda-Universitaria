@@ -1,4 +1,4 @@
-import type { AgendaEvent, AgendaReminderLead } from '../types';
+import type { AgendaEvent, AgendaRepeat } from '../types';
 import {
   MONTHS_LONG,
   MONTHS_SHORT,
@@ -8,7 +8,7 @@ import {
   monthGrid,
   toDateKey,
   type MonthCell,
-} from '../../../shared/utils/calendarDates';
+} from '../../../shared/utils/calendarDates.ts';
 
 /**
  * Fechas de la agenda como texto "YYYY-MM-DD" en hora local: se comparan y ordenan como texto y no
@@ -60,20 +60,46 @@ export function holidayKeysBetween(events: readonly AgendaEvent[], fromKey: stri
   return keys;
 }
 
-const LEAD_MINUTES: Record<Exclude<AgendaReminderLead, 'none'>, number> = { at: 0, '1h': 60, '1d': 24 * 60, '2d': 48 * 60 };
+/** Días que tiene un mes (month: 0 = enero). */
+function daysInMonth(year: number, month: number): number {
+  return new Date(year, month + 1, 0).getDate();
+}
 
-/** Fechas de una repetición: desde `start`, cada `everyWeeks` semanas, hasta `until` (como mucho `max`). */
-export function repeatDates(start: string, everyWeeks: number, until: string, max: number): string[] {
+/** Misma fecha `months` meses después; si ese mes es más corto, su último día (31 ene → 28 feb). */
+export function addMonthsToKey(key: string, months: number): string {
+  const [year, month, day] = key.split('-').map(Number);
+  const total = month - 1 + months;
+  const y = year + Math.floor(total / 12);
+  const m = ((total % 12) + 12) % 12;
+  return toDateKey(new Date(y, m, Math.min(day, daysInMonth(y, m))));
+}
+
+/** Fechas de una repetición: desde `start` hasta `until`, como mucho `max`. */
+export function repeatDates(start: string, repeat: Pick<AgendaRepeat, 'unit' | 'every'>, until: string, max: number): string[] {
   const dates: string[] = [];
-  for (let key = start; key <= until && dates.length < max; key = addDaysToKey(key, everyWeeks * 7)) dates.push(key);
+  for (let i = 0; dates.length < max; i += 1) {
+    const key =
+      repeat.unit === 'month'
+        ? addMonthsToKey(start, i * repeat.every)
+        : addDaysToKey(start, i * repeat.every * (repeat.unit === 'week' ? 7 : 1));
+    if (key > until) break;
+    dates.push(key);
+  }
   return dates;
 }
 
-/** Momento del aviso de un evento (sin hora, cuenta desde las 08:00 de su día); null si no avisa. */
-export function reminderMoment(event: AgendaEvent): Date | null {
-  if (event.remind === 'none' || event.done) return null;
-  const base = fromDateKey(event.date, event.time || '08:00');
-  return new Date(base.getTime() - LEAD_MINUTES[event.remind] * 60_000);
+/** Próxima vez que cae un evento anual desde hoy (hoy cuenta); un 29 de febrero pasa al 28 si el año no es bisiesto. */
+export function nextYearlyKey(dateKey: string, todayKey: string): string {
+  if (dateKey >= todayKey) return dateKey;
+  const [, month, day] = dateKey.split('-').map(Number);
+  let year = Number(todayKey.slice(0, 4));
+  const onYear = (y: number) => toDateKey(new Date(y, month - 1, Math.min(day, daysInMonth(y, month - 1))));
+  let key = onYear(year);
+  if (key < todayKey) {
+    year += 1;
+    key = onYear(year);
+  }
+  return key;
 }
 
 

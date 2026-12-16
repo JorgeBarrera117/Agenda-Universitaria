@@ -8,6 +8,7 @@ import {
   AGENDA_EVENT_TYPES,
   AGENDA_REMINDER_LEADS,
   AGENDA_STUDY_LEADS,
+  AGENDA_YEARLY_TYPES,
   type AgendaChecklistItem,
   type AgendaEvent,
   type AgendaStudyLead,
@@ -17,6 +18,7 @@ import {
 import type { StudySession } from '../../features/study/types';
 import type { CampusAttachment, CampusCourse, CampusEvent, CampusItemKind } from '../../features/campus/types';
 import { isDateKey, isTimeValue } from '../../features/agenda/utils/agendaDates';
+import { cleanAlertLeads, cleanDailyReminder, cleanRemindAt } from '../../features/agenda/utils/agendaAlerts';
 import { WidgetBridge } from '../plugins/widgetBridge';
 import { sanitizeNoteHtml } from './sanitizeHtml';
 import { SAFE_AUDIO_DATA_URL, SAFE_IMAGE_DATA_URL, blobToDataUrl, dataUrlToBlob } from './dataUrl';
@@ -583,6 +585,17 @@ function parseCampusEvents(data: UnknownRecord): CampusEvent[] {
   );
 }
 
+/** Avisos extra de un evento del respaldo (ADR 043). */
+function parseAlerts(raw: UnknownRecord): Pick<AgendaEvent, 'reminders' | 'remindAt' | 'dailyReminder'> {
+  const reminders = Array.isArray(raw.reminders) ? cleanAlertLeads(raw.reminders) : [];
+  const remindAt = Array.isArray(raw.remindAt) ? cleanRemindAt(raw.remindAt) : [];
+  return {
+    reminders: reminders.length ? reminders : undefined,
+    remindAt: remindAt.length ? remindAt : undefined,
+    dailyReminder: cleanDailyReminder(raw.dailyReminder),
+  };
+}
+
 /** Eventos de la agenda de un respaldo (puede venir de otra persona): se valida cada campo. */
 function parseAgendaEvents(data: UnknownRecord): AgendaEvent[] | null {
   if (data.agendaEvents === undefined) return null;
@@ -604,6 +617,9 @@ function parseAgendaEvents(data: UnknownRecord): AgendaEvent[] | null {
       place: text(raw.place, 80),
       notes: text(raw.notes, 1000),
       remind: type === 'holiday' ? 'none' : remind,
+      // Avisos de ADR 043: solo valores conocidos; una lista vacía no se guarda
+      ...(type === 'holiday' ? {} : parseAlerts(raw)),
+      yearly: AGENDA_YEARLY_TYPES.includes(type) && raw.yearly === true ? true : undefined,
       done: type === 'task' ? raw.done === true : undefined,
       checklist: type === 'task' ? parseChecklist(raw.checklist) : undefined,
       study: type === 'exam' ? parseStudy(raw.study) : undefined,

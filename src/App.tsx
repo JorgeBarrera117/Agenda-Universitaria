@@ -31,6 +31,7 @@ import { useSwipeNavigation } from './shared/hooks/useSwipeNavigation';
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { syncCampusNow, useCampusAutoSync } from './features/campus/hooks/useCampusAutoSync';
+import { useYearlyRollover } from './features/agenda/hooks/useYearlyRollover';
 import { campusEventIdOfUid } from './features/campus/services/campusBackgroundWatch';
 import { CampusSync } from './shared/plugins/campusSync';
 import { startSystemBarColorSync } from './shared/plugins/systemBarColors';
@@ -634,6 +635,8 @@ export function App() {
     };
   }, [openAgendaEvent]);
   useCampusAutoSync({ onToast: showToast });
+  // Cumpleaños y recordatorios de cada año: pasan solos al año siguiente (ADR 043)
+  useYearlyRollover();
   // Android: se tocó el aviso de una actividad nueva del campus (la app pudo estar cerrada). Se
   // importa primero y luego se abre su ficha; si no se encuentra, la Agenda
   useEffect(() => {
