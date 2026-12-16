@@ -151,8 +151,10 @@ export const DetailChip: React.FC<DetailChipProps> = ({ icon, children, tone = '
 
 /** Fila de acciones principales debajo de la identidad: botones grandes que se reparten el ancho. */
 export const DetailActions: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  // Como un menú: del color del menú inferior (automático o propio), ver .app-bottom-bar en index.css
-  <div className="app-bottom-bar mt-4 flex flex-wrap gap-2 rounded-3xl p-1.5 shadow-xs soft:rounded-full">{children}</div>
+  // Como un menú: del color del menú inferior (automático o propio), ver .app-bottom-bar en index.css.
+  // Esquinas concéntricas con los botones (radio del botón + el relleno): con «rounded-full», al
+  // pasar los botones a dos filas el contenedor quedaba como una píldora y se veía desajustado
+  <div className="app-bottom-bar mt-4 flex flex-wrap gap-1.5 rounded-[22px] p-1.5 shadow-xs soft:rounded-[30px]">{children}</div>
 );
 
 interface DetailActionProps {

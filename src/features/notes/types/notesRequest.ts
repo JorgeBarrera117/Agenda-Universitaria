@@ -1,3 +1,5 @@
+import type { DetailReturn } from '../../../shared/navigation/detailNavigation';
+
 /**
  * Pedido de otra pestaña a Apuntes. «compose»: abrir el editor de un apunte nuevo con la materia ya
  * elegida (botones «Tomar apunte»). «browse»: mostrar la lista filtrada por esa materia («Ver apuntes»).
@@ -11,4 +13,6 @@ export interface NotesRequest {
   intent: NotesIntent;
   noteId?: string;
   nonce: number;
+  /** De dónde se pidió: al cerrar el editor de un apunte nuevo se vuelve ahí (p. ej. el Horario). */
+  returnTo?: DetailReturn;
 }

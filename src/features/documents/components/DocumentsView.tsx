@@ -40,6 +40,7 @@ import { DocumentReassignView } from './DocumentReassignView';
 import { CARD_GRID_CLASS, CARD_INTERACTIVE_CLASS, CARD_SURFACE_CLASS, filterChipClass } from '../../../shared/styles/surfaces';
 import { SectionHeader } from '../../../shared/components/SectionHeader';
 import { EmptyState } from '../../../shared/components/EmptyState';
+import { useNavState } from '../../../shared/hooks/useNavState';
 
 interface DocumentsViewProps {
   onEditorActiveChange?: (isActive: boolean) => void;
@@ -69,7 +70,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
   const [viewMode, setViewMode] = useState<DocumentsViewMode>('list');
   // Desde dónde se abrió «Cambiar de materia»: al terminar o cancelar se vuelve ahí
   const [reassignReturn, setReassignReturn] = useState<'list' | 'details'>('list');
-  const [selectedDoc, setSelectedDoc] = useState<SubjectDocumentItem | null>(null);
+  const [selectedDoc, setSelectedDoc] = useNavState<SubjectDocumentItem | null>(null);
 
   // Estados de Búsqueda, Filtros y Ordenamiento
   const [searchQuery, setSearchQuery] = useState('');

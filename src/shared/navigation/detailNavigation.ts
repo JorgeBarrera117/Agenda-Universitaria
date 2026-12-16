@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { navTransition } from '../utils/navTransition';
 import type { TabType } from '../components/Navbar';
 
 /**
@@ -50,10 +51,11 @@ export function useDetailSelection(
   }
 
   /** Abrir una ficha desde la propia lista (al cerrarla se vuelve a la lista). */
-  const open = (id: string) => {
-    setSelectedId(id);
-    setOpenedVia(null);
-  };
+  const open = (id: string) =>
+    navTransition(() => {
+      setSelectedId(id);
+      setOpenedVia(null);
+    });
 
   /** Cerrar sin volver a ningún sitio (al saltar a otra pestaña o tras eliminar). */
   const dismiss = () => {
@@ -64,8 +66,10 @@ export function useDetailSelection(
   /** Cerrar con "volver": regresa a la pestaña/ficha de origen si se llegó desde otra. */
   const close = () => {
     const via = openedVia;
-    dismiss();
-    if (via?.returnTo) onReturn?.(via.returnTo);
+    navTransition(() => {
+      dismiss();
+      if (via?.returnTo) onReturn?.(via.returnTo);
+    });
   };
 
   /** Para abrir otra ficha desde esta: cómo reabrir la actual al volver. */

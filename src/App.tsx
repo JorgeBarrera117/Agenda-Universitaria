@@ -95,6 +95,7 @@ import { readOpenNote } from './features/notes/utils/openNoteMemory';
 import { startMcpBridge } from './features/mcp/services/mcpBridgeService';
 import { registerMcpUi, type McpSection } from './features/mcp/state/mcpUiBridge';
 import { McpApprovalHost } from './features/mcp/components/McpApprovalHost';
+import { useNavState } from './shared/hooks/useNavState';
 
 /** Una sola revisión por arranque del apunte que quedó abierto (ver el efecto en App). */
 let openNoteResumeChecked = false;
@@ -180,15 +181,15 @@ function preloadSecondaryViewsWhenIdle(): () => void {
 }
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<TabType>('schedule');
+  const [activeTab, setActiveTab] = useNavState<TabType>('schedule');
   const [tabDirection, setTabDirection] = useState<'right' | 'left'>('right');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useNavState(false);
   // Pantalla «Avisos» de la campana (teléfono, ADR 044): ocupa el lugar de los apartados, como Ajustes
-  const [isAlertsOpen, setIsAlertsOpen] = useState(false);
+  const [isAlertsOpen, setIsAlertsOpen] = useNavState(false);
   const isScreenOpen = isSettingsOpen || isAlertsOpen;
-  const [notesRequest, setNotesRequest] = useState<NotesRequest | null>(null);
+  const [notesRequest, setNotesRequest] = useNavState<NotesRequest | null>(null);
   // Apartados con una ficha, formulario o editor a pantalla completa. Es un conjunto (no un solo apartado):
   // las pestañas se conservan montadas, así que una ficha de Materias sigue abierta si «Apuntes» o «Estudiar»
   // llevan a otro apartado, y al volver debe seguir sin la barra de la app (antes salían las dos barras).
@@ -393,7 +394,7 @@ export function App() {
     setWhatsNew([]);
     setSettingsInitialView('changelog');
     setIsSettingsOpen(true);
-  }, []);
+  }, [setIsSettingsOpen]);
 
   // Aviso de nueva versión: 3 s después de abrir (sin competir con el arranque), solo con
   // conexión y si el usuario no lo pospuso hoy para esa misma versión. El servicio se carga
@@ -450,7 +451,7 @@ export function App() {
     closeBackupReminder();
     setSettingsInitialView('backup');
     setIsSettingsOpen(true);
-  }, [closeBackupReminder]);
+  }, [setIsSettingsOpen, closeBackupReminder]);
 
   const closeUpdateForToday = useCallback(() => {
     if (pendingUpdate) {
@@ -496,7 +497,7 @@ export function App() {
       return tab;
     });
     setIsSettingsOpen(false);
-  }, [rememberSection]);
+  }, [setIsSettingsOpen, setActiveTab, rememberSection]);
 
   // Las dos secciones del apartado, para que su cabecera las encaje (Suave, tableta y PC; ADR 021).
   // Como el selector, no se ofrecen en fichas, formularios ni editores.
@@ -551,7 +552,7 @@ export function App() {
           return { apartado: current.isSettingsOpen ? 'ajustes' : TAB_MCP_SECTION[current.activeTab], editorAbierto: current.isAnyEditorActive };
         },
       }),
-    []
+    [setIsSettingsOpen]
   );
 
   const handleNavTabChange = useCallback(
@@ -564,7 +565,7 @@ export function App() {
 
   // Fichas de detalle entre pestañas (Horario → materia → catedrático → …). La petición lleva
   // a dónde volver; la pestaña destino la atiende y, al cerrar la ficha, llama a returnFromDetail
-  const [detailRequest, setDetailRequest] = useState<DetailRequest | null>(null);
+  const [detailRequest, setDetailRequest] = useNavState<DetailRequest | null>(null);
   const detailNonceRef = useRef(0);
   const openDetail = useCallback(
     (target: DetailTarget, returnTo?: DetailReturn) => {
@@ -572,7 +573,7 @@ export function App() {
       setDetailRequest({ ...target, nonce: detailNonceRef.current, returnTo });
       handleTabChange(DETAIL_TAB[target.kind]);
     },
-    [handleTabChange]
+    [setDetailRequest, handleTabChange]
   );
   const returnFromDetail = useCallback(
     (to: DetailReturn) => {
@@ -584,7 +585,7 @@ export function App() {
       } else if (to.request) openDetail({ kind: to.request.kind, id: to.request.id }, to.request.returnTo);
       else handleTabChange(to.tab);
     },
-    [openDetail, handleTabChange]
+    [setIsAlertsOpen, openDetail, handleTabChange]
   );
   const openSubjectDetail = useCallback(
     (subjectId: string, from?: DetailReturn) => openDetail({ kind: 'subject', id: subjectId }, from),
@@ -600,13 +601,13 @@ export function App() {
   );
 
   // "Próximos en tu agenda" (Horario): abre la Agenda en ese día
-  const [agendaFocus, setAgendaFocus] = useState<AgendaFocusRequest | null>(null);
+  const [agendaFocus, setAgendaFocus] = useNavState<AgendaFocusRequest | null>(null);
   const openAgendaDay = useCallback(
     (day: string) => {
       setAgendaFocus((prev) => ({ day, nonce: (prev?.nonce ?? 0) + 1 }));
       handleTabChange('agenda');
     },
-    [handleTabChange]
+    [setAgendaFocus, handleTabChange]
   );
   const openAgenda = useCallback(() => handleTabChange('agenda'), [handleTabChange]);
   // Tocar un evento de «Próximos en tu agenda»: su ficha completa, y Atrás regresa al Horario.
@@ -618,14 +619,14 @@ export function App() {
       setAgendaFocus((prev) => ({ eventId, backToSchedule: true, nonce: (prev?.nonce ?? 0) + 1 }));
       handleTabChange('agenda');
     },
-    [handleTabChange]
+    [setAgendaFocus, handleTabChange]
   );
   const backToSchedule = useCallback(() => {
     if (agendaBackRef.current === 'alerts') {
       agendaBackRef.current = 'schedule';
       setIsAlertsOpen(true);
     } else handleTabChange('schedule');
-  }, [handleTabChange]);
+  }, [setIsAlertsOpen, handleTabChange]);
   // Tocar el aviso de un evento (Android o Windows): su ficha en la Agenda
   const openAgendaEvent = useCallback(
     (eventId: string) => {
@@ -633,15 +634,26 @@ export function App() {
       setAgendaFocus((prev) => ({ eventId, nonce: (prev?.nonce ?? 0) + 1 }));
       handleTabChange('agenda');
     },
-    [handleTabChange]
+    [setAgendaFocus, setIsSettingsOpen, handleTabChange]
+  );
+  // Tocar la notificación de un evento: su ficha, con Avisos debajo (Atrás vuelve a Avisos), como la nativa
+  const openAgendaEventFromNotification = useCallback(
+    (eventId: string) => {
+      setIsSettingsOpen(false);
+      setIsAlertsOpen(false);
+      agendaBackRef.current = 'alerts';
+      setAgendaFocus((prev) => ({ eventId, backToSchedule: true, nonce: (prev?.nonce ?? 0) + 1 }));
+      handleTabChange('agenda');
+    },
+    [setAgendaFocus, setIsSettingsOpen, setIsAlertsOpen, handleTabChange]
   );
   useEffect(() => {
-    const desktop = window.electronAPI?.onOpenAgendaEvent?.(openAgendaEvent);
+    const desktop = window.electronAPI?.onOpenAgendaEvent?.(openAgendaEventFromNotification);
     let removeNative: (() => void) | undefined;
     if (Capacitor.isNativePlatform()) {
       void LocalNotifications.addListener('localNotificationActionPerformed', (action) => {
         const eventId: unknown = action.notification.extra?.eventId;
-        if (typeof eventId === 'string' && eventId) openAgendaEvent(eventId);
+        if (typeof eventId === 'string' && eventId) openAgendaEventFromNotification(eventId);
       }).then((handle) => {
         removeNative = () => void handle.remove();
       });
@@ -650,7 +662,7 @@ export function App() {
       desktop?.();
       removeNative?.();
     };
-  }, [openAgendaEvent]);
+  }, [openAgendaEventFromNotification]);
   useCampusAutoSync({ onToast: showToast });
   // Cumpleaños y recordatorios de cada año: pasan solos al año siguiente (ADR 043)
   useYearlyRollover();
@@ -693,9 +705,9 @@ export function App() {
 
   // «Tomar apunte» (abre el editor con la materia elegida), «Ver apuntes» (lista filtrada) o
   // reabrir un apunte (noteId) que quedó abierto
-  const handleNavigateToNotesFromSchedule = useCallback((subjectId?: string, intent: NotesIntent = 'browse', noteId?: string) => {
+  const handleNavigateToNotesFromSchedule = useCallback((subjectId?: string, intent: NotesIntent = 'browse', noteId?: string, returnTo?: DetailReturn) => {
     rememberSection('notes');
-    setNotesRequest((prev) => ({ subjectId, intent, noteId, nonce: (prev?.nonce ?? 0) + 1 }));
+    setNotesRequest((prev) => ({ subjectId, intent, noteId, returnTo, nonce: (prev?.nonce ?? 0) + 1 }));
     setActiveTab((prevTab) => {
       const prevIndex = TAB_ORDER.indexOf(prevTab);
       const nextIndex = TAB_ORDER.indexOf('notes');
@@ -703,7 +715,14 @@ export function App() {
       return 'notes';
     });
     setIsSettingsOpen(false);
-  }, [rememberSection]);
+  }, [setNotesRequest, setIsSettingsOpen, setActiveTab, rememberSection]);
+
+  // «Tomar apunte» desde el Horario: al cerrar el editor se vuelve al Horario
+  const notesFromSchedule = useCallback(
+    (subjectId?: string, intent: NotesIntent = 'browse', noteId?: string) =>
+      handleNavigateToNotesFromSchedule(subjectId, intent, noteId, intent === 'compose' ? { tab: 'schedule' } : undefined),
+    [handleNavigateToNotesFromSchedule]
+  );
 
   // Android: se tocó un widget. Una fila de la Agenda abre la ficha de ese evento; una de Apuntes,
   // ese apunte; lo demás, su pestaña
@@ -742,22 +761,26 @@ export function App() {
   }, [handleNavigateToNotesFromSchedule]);
 
   // Estables, para que la barra superior (memorizada) no se vuelva a dibujar con cada cambio de App
+  // Desde la rueda de Avisos: al salir de Ajustes se vuelve a Avisos
+  const settingsBackToAlertsRef = useRef(false);
   const openSettings = useCallback(() => {
+    settingsBackToAlertsRef.current = false;
     setIsAlertsOpen(false);
     setIsSettingsOpen(true);
-  }, []);
+  }, [setIsAlertsOpen, setIsSettingsOpen]);
   const openProfileSettings = useCallback(() => {
     setSettingsInitialView('profile');
     setIsSettingsOpen(true);
-  }, []);
+  }, [setIsSettingsOpen]);
   // Campana de avisos (ADR 044): pantalla «Avisos» en el teléfono y, al tocar un aviso, su ficha
   const openNotificationSettings = useCallback(() => {
+    settingsBackToAlertsRef.current = true;
     setIsAlertsOpen(false);
     setSettingsInitialView('notifications');
     setIsSettingsOpen(true);
-  }, []);
-  const openAlertsScreen = useCallback(() => setIsAlertsOpen(true), []);
-  const closeAlertsScreen = useCallback(() => setIsAlertsOpen(false), []);
+  }, [setIsAlertsOpen, setIsSettingsOpen]);
+  const openAlertsScreen = useCallback(() => setIsAlertsOpen(true), [setIsAlertsOpen]);
+  const closeAlertsScreen = useCallback(() => setIsAlertsOpen(false), [setIsAlertsOpen]);
   const openAlertTarget = useCallback(
     (target: AlertTarget) => {
       setIsAlertsOpen(false);
@@ -765,7 +788,7 @@ export function App() {
       else if (target.kind === 'subject') openSubjectDetailFromSchedule(target.id);
       else handleNavTabChange('schedule');
     },
-    [openAgendaEvent, openSubjectDetailFromSchedule, handleNavTabChange]
+    [setIsAlertsOpen, openAgendaEvent, openSubjectDetailFromSchedule, handleNavTabChange]
   );
   // Desde la pantalla Avisos (teléfono): la ficha se abre encima y su «volver» regresa a Avisos
   const openAlertTargetFromScreen = useCallback(
@@ -778,7 +801,7 @@ export function App() {
       } else if (target.kind === 'subject') openDetail({ kind: 'subject', id: target.id }, { tab: 'schedule', alerts: true });
       else handleNavTabChange('schedule');
     },
-    [openDetail, handleTabChange, handleNavTabChange]
+    [setAgendaFocus, setIsAlertsOpen, openDetail, handleTabChange, handleNavTabChange]
   );
 
   // La pestaña visible, para el botón flotante, el botón Atrás y el reloj de Estudio (decisión 58).
@@ -967,7 +990,7 @@ export function App() {
         }
         // overflow-x-clip (no hidden): recorta el desborde horizontal sin crear un contenedor de
         // scroll, que anularía el position: sticky de las barras de búsqueda (StickyToolbar)
-        className={`relative z-10 flex-1 flex flex-col w-full mx-auto overflow-x-clip touch-pan-y ${
+        className={`app-main relative z-10 flex-1 flex flex-col w-full mx-auto overflow-x-clip touch-pan-y ${
           isAnyEditorActive && activeTab === 'notes'
             ? 'p-0'
             : isAnyEditorActive || isScreenOpen
@@ -984,6 +1007,10 @@ export function App() {
                 onBack={() => {
                   setIsSettingsOpen(false);
                   setSettingsInitialView(undefined);
+                  if (settingsBackToAlertsRef.current) {
+                    settingsBackToAlertsRef.current = false;
+                    setIsAlertsOpen(true);
+                  }
                 }}
                 onShowToast={showToast}
               />
@@ -1007,7 +1034,7 @@ export function App() {
             )}
             <div className={activeTab === 'schedule' ? tabEnterClass : 'tab-hidden'}>
               <ScheduleView
-                onNavigateToNotes={handleNavigateToNotesFromSchedule}
+                onNavigateToNotes={notesFromSchedule}
                 onOpenSubjectDetail={openSubjectDetailFromSchedule}
                 onEditorActiveChange={handleScheduleEditorChange}
                 onOpenAgendaDay={openAgendaDay}
@@ -1059,6 +1086,7 @@ export function App() {
                   <NotesView
                     request={notesRequest}
                     onEditorActiveChange={handleNotesEditorChange}
+                    onReturn={returnFromDetail}
                   />
                 </Suspense>
               )}

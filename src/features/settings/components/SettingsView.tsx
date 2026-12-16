@@ -65,6 +65,7 @@ import { withColorProfile, type ColorProfile } from '../colorProfiles';
 import { PALETTE_AREA_TONES, areaTonesName, type AreaToneSet } from '../../../shared/utils/areaTones';
 import { StudentProfileForm, type ProfileFields } from './StudentProfileForm';
 import type { AppSettings, CardSurfaceStyle, CustomPaletteSettings, MaterialColorTheme } from '../types';
+import { useNavState } from '../../../shared/hooks/useNavState';
 
 export type SettingsCategory =
   | 'appearance'
@@ -131,7 +132,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const { subjects } = useSubjects();
   const { slots } = useSchedule();
 
-  const [activeSubView, setActiveSubView] = useState<SettingsCategory | null>(initialSubView ?? null);
+  const [activeSubView, setActiveSubView, setActiveSubViewNow] = useNavState<SettingsCategory | null>(initialSubView ?? null);
   // Último resultado de la comprobación de versiones (la del arranque o la manual de la subvista)
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(() => getLastUpdateCheck());
   useEffect(() => {
@@ -229,7 +230,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [activeSubView]);
-  const closeSubView = () => subViewExit.runExit(() => setActiveSubView(null));
+  const closeSubView = () => subViewExit.runExit(() => setActiveSubViewNow(null));
   // Mi perfil: cambios sin guardar y el aviso antes de salir
   const [profileDirty, setProfileDirty] = useState(false);
   const [confirmLeaveProfile, setConfirmLeaveProfile] = useState(false);

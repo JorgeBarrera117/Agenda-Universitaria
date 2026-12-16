@@ -2038,6 +2038,52 @@ p.apa-ref {
   animation: m3-shared-axis-y-up 240ms var(--m3-easing-emphasized-decelerate) backwards;
 }
 
+/*
+ * Cambio de pantalla con salida y entrada suaves (navTransition.ts, View Transitions): solo el
+ * contenido (<main class="app-main">) se funde; las barras de arriba y de abajo no se mueven. La
+ * pantalla que se va sube un poco y se desvanece rápido (salida acelerada); la que llega aparece con
+ * un fundido (su propia entrada, m3-view-enter o m3-tab-enter, pone el desplazamiento).
+ * Con Ultra Fluidez queda solo un fundido breve; con «reducir movimiento» no hay transición.
+ */
+.app-main {
+  view-transition-name: app-main;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(app-main) {
+  animation: none;
+}
+::view-transition-old(app-main) {
+  animation: nav-screen-out 150ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
+}
+::view-transition-new(app-main) {
+  animation: nav-screen-in 220ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
+}
+@keyframes nav-screen-out {
+  to {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+}
+@keyframes nav-screen-in {
+  from {
+    opacity: 0;
+  }
+}
+:root[data-performance-mode='true']::view-transition-old(app-main) {
+  animation: nav-screen-fade 90ms linear both;
+}
+:root[data-performance-mode='true']::view-transition-new(app-main) {
+  animation: nav-screen-fade 90ms linear reverse both;
+}
+@keyframes nav-screen-fade {
+  to {
+    opacity: 0;
+  }
+}
+
 /* Soporte nativo para clases utilitarias `animate-in` en menús, modales y subvistas */
 .animate-in {
   animation-duration: 210ms;

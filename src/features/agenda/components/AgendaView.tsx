@@ -43,6 +43,7 @@ import type { Subject } from '../../subjects/types';
 import type { ScheduleSlot } from '../../schedule/types';
 import { WEEKDAYS_SHORT } from '../../../shared/utils/calendarDates';
 import { EmptyState } from '../../../shared/components/EmptyState';
+import { useNavState } from '../../../shared/hooks/useNavState';
 
 /** Pedido desde otra pestaña (p. ej. "Próximos" en Horario): abrir la agenda en un día. */
 export interface AgendaFocusRequest {
@@ -146,9 +147,9 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [showDone, setShowDone] = useState(false);
-  const [formState, setFormState] = useState<{ event?: AgendaEvent; defaultDate: string } | null>(null);
+  const [formState, setFormState, setFormStateNow] = useNavState<{ event?: AgendaEvent; defaultDate: string } | null>(null);
   // Ficha abierta (id): se lee de la lista en vivo para que refleje "hecha" y los cambios al editar
-  const [detailId, setDetailId] = useState<string | null>(null);
+  const [detailId, setDetailId, setDetailIdNow] = useNavState<string | null>(null);
   const campusOpens = useCampusOpens();
   const [toDelete, setToDelete] = useState<AgendaEvent | null>(null);
   const [toast, setToast] = useState<{ id: number; text: string; action?: ToastAction } | null>(null);
@@ -171,8 +172,8 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
     }
     // Desde un aviso: la ficha del evento (si ya no existe, se queda en la lista)
     if (focusRequest.eventId) {
-      setFormState(null);
-      setDetailId(focusRequest.eventId);
+      setFormStateNow(null);
+      setDetailIdNow(focusRequest.eventId);
     }
   }
 
@@ -320,9 +321,9 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
 
   const openCreate = useCallback(
     (date?: string) => setFormState({ defaultDate: date ?? selectedDay ?? todayKey }),
-    [selectedDay, todayKey]
+    [setFormState, selectedDay, todayKey]
   );
-  const openEdit = useCallback((event: AgendaEvent) => setFormState({ event, defaultDate: event.date }), []);
+  const openEdit = useCallback((event: AgendaEvent) => setFormState({ event, defaultDate: event.date }), [setFormState]);
   const toggleDone = useCallback(
     (event: AgendaEvent) => {
       void setDone(event.id, !event.done).then(() => {

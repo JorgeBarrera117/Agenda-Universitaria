@@ -70,11 +70,15 @@ import { forgetOpenNote } from '../utils/openNoteMemory';
 import { isWebUrl, openExternalUrl } from '../../../shared/utils/openExternalUrl';
 import { PERSONAL_CATEGORY, PERSONAL_CHOICE, getNoteCategory, subjectIdToChoice } from '../utils/personalNotes';
 import type { NotesRequest } from '../types/notesRequest';
+import type { DetailReturn } from '../../../shared/navigation/detailNavigation';
+import { useNavState } from '../../../shared/hooks/useNavState';
 
 interface NotesViewProps {
   /** Pedido de otra pestaña: escribir un apunte de una materia o ver sus apuntes. */
   request?: NotesRequest | null;
   onEditorActiveChange?: (isActive: boolean) => void;
+  /** Vuelve a la pestaña o ficha desde la que se pidió escribir el apunte. */
+  onReturn?: (to: DetailReturn) => void;
 }
 
 /** Fecha legible: "Hoy, 10:42", "Ayer, 18:05", "lun 3 nov, 09:15" o "3 nov 2025". */
@@ -94,6 +98,7 @@ function formatNoteDate(iso: string, today: Date): string {
 export const NotesView: React.FC<NotesViewProps> = ({
   request,
   onEditorActiveChange,
+  onReturn,
 }) => {
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>(
     request?.subjectId ? subjectIdToChoice(request.subjectId) : 'all'
@@ -134,7 +139,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
   const audioCounts = useNoteAudioCounts();
 
   // Vistas a pantalla completa: 'list' (galería), 'editor' (crear/editar), 'reader' (lectura)
-  const [viewMode, setViewMode] = useState<'list' | 'editor' | 'reader'>('list');
+  const [viewMode, setViewMode, setViewModeNow] = useNavState<'list' | 'editor' | 'reader'>('list');
   const [editingNote, setEditingNote] = useState<Note | undefined>(undefined);
 
   // Pedido de otra pestaña: se atiende durante el render al cambiar el nonce (sin efectos en cascada).
@@ -143,11 +148,21 @@ export const NotesView: React.FC<NotesViewProps> = ({
   const [composePending, setComposePending] = useState(false);
   // «resume»: reabrir el apunte que quedó abierto cuando el sistema cerró la app
   const [resumeNoteId, setResumeNoteId] = useState<string | null>(null);
+  // A dónde volver al cerrar el editor abierto desde otra pestaña (como la versión nativa)
+  const [returnTo, setReturnTo] = useState<DetailReturn | null>(null);
+  const leaveEditor = () => {
+    if (!returnTo) return false;
+    const to = returnTo;
+    setReturnTo(null);
+    onReturn?.(to);
+    return true;
+  };
   if (request && request.nonce !== seenRequestNonce) {
     setSeenRequestNonce(request.nonce);
     setSelectedSubjectId(request.subjectId ? subjectIdToChoice(request.subjectId) : 'all');
-    setViewMode('list');
+    setViewModeNow('list');
     setComposePending(request.intent === 'compose');
+    setReturnTo(request.intent === 'compose' ? (request.returnTo ?? null) : null);
     setResumeNoteId(request.intent === 'resume' ? (request.noteId ?? null) : null);
   }
 
@@ -162,7 +177,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
       setViewMode('editor');
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [composePending]);
+  }, [setViewMode, composePending]);
 
   // Reabre el apunte que se estaba editando (ya guardado por el autoguardado), igual que
   // «Tomar apunte»: un cuadro después de montada la pestaña
@@ -182,7 +197,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [resumeNoteId, getNote]);
+  }, [setViewMode, resumeNoteId, getNote]);
   const [readingNote, setReadingNote] = useState<Note | null>(null);
   const [noteToDelete, setNoteToDelete] = useState<Note | null>(null);
   // «Cambiar nombre» desde el menú ⋮, sin abrir el apunte
@@ -287,7 +302,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
   const readerExit = useExitTransition(MOTION_EXIT_MS.sheet);
   const closeReader = () =>
     readerExit.runExit(() => {
-      setViewMode('list');
+      setViewModeNow('list');
       setReadingNote(null);
       setEditingNote(undefined);
     });
@@ -301,6 +316,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
       } else {
         setViewMode('list');
         setEditingNote(undefined);
+        leaveEditor();
       }
       return true;
     }
@@ -340,7 +356,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
       setViewMode('list');
       setEditingNote(undefined);
       setReadingNote(null);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!leaveEditor()) window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
