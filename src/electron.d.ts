@@ -86,8 +86,10 @@ export interface ElectronQuickShareSessionInfo {
 
 export type ElectronQuickShareEvent =
   | { type: 'connected' }
+  | { type: 'upload-init'; meta: ElectronQuickShareMeta }
   | { type: 'progress'; index: number; chunks: number }
   | { type: 'sent' }
+  | { type: 'received' }
   | { type: 'expired' }
   | { type: 'blocked' }
   | { type: 'error'; message: string };
@@ -172,11 +174,14 @@ export interface ElectronAPI {
   onTransferEvent: (callback: (event: ElectronTransferEvent) => void) => () => void;
   /** Intercambio rápido por QR y bloques cifrados (agenda-share://v1, ADR 046). */
   startQuickShare?: (options: { meta: ElectronQuickShareMeta }) => Promise<ElectronQuickShareSessionInfo>;
+  startQuickShareReceive?: () => Promise<ElectronQuickShareSessionInfo>;
   stopQuickShare?: () => Promise<void>;
   replyQuickShareChunk?: (payload: { requestId: string; data?: string; error?: string }) => Promise<void>;
+  ackQuickShareUploadChunk?: (payload: { requestId: string; error?: string }) => Promise<void>;
   quickShareHttp?: (options: { url: string; method?: 'GET' | 'POST'; token: string; timeoutMs?: number }) => Promise<{ status: number; data: string }>;
   onQuickShareEvent?: (callback: (event: ElectronQuickShareEvent) => void) => () => void;
   onQuickShareChunkRequest?: (callback: (request: { requestId: string; index: number }) => void) => () => void;
+  onQuickShareUploadChunk?: (callback: (request: { requestId: string; index: number; data: string }) => void) => () => void;
   /** Devuelve la función para dejar de escuchar. */
   /** Avisa que salió un recordatorio, con el tono de su sección para reproducirlo. */
   onReminderFired: (callback: (tone?: string) => void) => () => void;

@@ -21,7 +21,7 @@ import {
   professorSubjectNames,
 } from '../../localRoom/services/roomItems';
 import type { RoomItemDraft } from '../../localRoom/types/room';
-import { canHostTransfer, canScanTransfer } from '../../transfer/services/transferAvailability';
+import { canHostTransfer, canScanTransfer, hostKind } from '../../transfer/services/transferAvailability';
 import { parseSharedFileContent } from '../../../shared/hooks/useIncomingSharedFile';
 import { deliverSharedFile, shareFileBaseName } from '../../../shared/utils/sharePackage';
 import { shareText } from '../../../shared/utils/shareText';
@@ -36,13 +36,19 @@ import {
   formatEventAsText,
   isSafeHttpUrl,
 } from '../services/eventAndLinkFormat';
-import type { QuickSharePayload } from '../services/quickShareService';
+import { canReceiveQuickShareOnPc, type QuickSharePayload, type QuickShareReceiveResult } from '../services/quickShareService';
 import { shareHub, useShareHub, type ShareTarget } from '../state/shareHubStore';
 import { ScheduleShareSheet } from './ScheduleShareSheet';
 import { ItemShareSheet } from './ItemShareSheet';
 
 const QuickShareSendModal = lazy(() =>
   import('./QuickShareSendModal').then((m) => ({ default: m.QuickShareSendModal }))
+);
+const QuickShareReceiveModal = lazy(() =>
+  import('./QuickShareReceiveModal').then((m) => ({ default: m.QuickShareReceiveModal }))
+);
+const QuickShareItemPickerModal = lazy(() =>
+  import('./QuickShareItemPickerModal').then((m) => ({ default: m.QuickShareItemPickerModal }))
 );
 const UniversalQrScannerModal = lazy(() =>
   import('./UniversalQrScannerModal').then((m) => ({ default: m.UniversalQrScannerModal }))
@@ -294,6 +300,25 @@ export const ShareHubHost: React.FC<ShareHubHostProps> = ({
     }
   };
 
+  const handleQuickShareReceived = (result: QuickShareReceiveResult) => {
+    if (result.kind === 'package') {
+      shareHub.setPendingImport(result.parsed);
+    } else {
+      shareHub.setPendingDocumentSave({
+        meta: {
+          id: crypto.randomUUID(),
+          kind: 'document',
+          title: result.fileName,
+          fileName: result.fileName,
+          mimeType: result.mimeType,
+          subjectName: result.subjectName,
+          sizeBytes: result.sizeBytes,
+        },
+        blob: result.blob,
+      });
+    }
+  };
+
   const target = hub.itemTarget;
   const targetSubjectName =
     target?.kind === 'event'
@@ -320,10 +345,8 @@ export const ShareHubHost: React.FC<ShareHubHostProps> = ({
 
       {hub.scheduleSheetOpen && (
         <ScheduleShareSheet
-          canScan={
-            canScanTransfer() ||
-            (typeof navigator !== 'undefined' && Boolean(navigator.mediaDevices?.getUserMedia))
-          }
+          canScan={canScanTransfer()}
+          isPc={hostKind() === 'pc'}
           canFullTransfer={canHostTransfer()}
           onScanQr={() => {
             shareHub.closeScheduleMenu();
@@ -360,10 +383,22 @@ export const ShareHubHost: React.FC<ShareHubHostProps> = ({
             shareHub.closeScheduleMenu();
             setRoomScreenOpen(true);
           }}
-          onOpenFullTransfer={() => {
+          onSendFullTransfer={() => {
             shareHub.closeScheduleMenu();
-            shareHub.openFullTransfer('choose');
+            shareHub.openFullTransfer('to-phone');
           }}
+          onReceiveFullTransfer={() => {
+            shareHub.closeScheduleMenu();
+            shareHub.openFullTransfer('to-pc');
+          }}
+          onReceiveItemFromPhone={
+            canReceiveQuickShareOnPc()
+              ? () => {
+                  shareHub.closeScheduleMenu();
+                  shareHub.openQuickShareReceive();
+                }
+              : undefined
+          }
           onImportBackup={() => {
             shareHub.closeScheduleMenu();
             onOpenBackupImport();
@@ -386,6 +421,15 @@ export const ShareHubHost: React.FC<ShareHubHostProps> = ({
                 if (payload) shareHub.openQuickShareSend(payload);
               })
               .catch((err: unknown) => onShowToast(err instanceof Error ? err.message : 'No se pudo generar el QR.'));
+          }}
+          canScanToPc={canScanTransfer()}
+          onSendToPcQr={() => {
+            shareHub.closeItemSheet();
+            void buildTargetPayload(target)
+              .then((payload) => {
+                if (payload) shareHub.openScannerForUpload(payload);
+              })
+              .catch((err: unknown) => onShowToast(err instanceof Error ? err.message : 'No se pudo preparar el envío.'));
           }}
           onSendToRoom={() => {
             shareHub.closeItemSheet();
@@ -463,28 +507,34 @@ export const ShareHubHost: React.FC<ShareHubHostProps> = ({
         </Suspense>
       )}
 
+      {hub.quickShareReceiveOpen && (
+        <Suspense fallback={null}>
+          <QuickShareReceiveModal
+            onClose={shareHub.closeQuickShareReceive}
+            onReceived={(result) => {
+              shareHub.closeQuickShareReceive();
+              handleQuickShareReceived(result);
+            }}
+          />
+        </Suspense>
+      )}
+
       {hub.universalScannerOpen && (
         <Suspense fallback={null}>
           <UniversalQrScannerModal
+            uploadPayload={hub.scannerUploadPayload}
             onClose={shareHub.closeScanner}
             onReceived={(result) => {
               shareHub.closeScanner();
-              if (result.kind === 'package') {
-                shareHub.setPendingImport(result.parsed);
-              } else {
-                shareHub.setPendingDocumentSave({
-                  meta: {
-                    id: crypto.randomUUID(),
-                    kind: 'document',
-                    title: result.fileName,
-                    fileName: result.fileName,
-                    mimeType: result.mimeType,
-                    subjectName: result.subjectName,
-                    sizeBytes: result.sizeBytes,
-                  },
-                  blob: result.blob,
-                });
-              }
+              handleQuickShareReceived(result);
+            }}
+            onUploaded={(title) => {
+              shareHub.closeScanner();
+              onShowToast(`«${title}» enviado a tu computadora.`);
+            }}
+            onOpenUploadInvite={(invite) => {
+              shareHub.closeScanner();
+              shareHub.setPendingUploadInvite(invite);
             }}
             onOpenRoomInvite={(invite) => {
               shareHub.closeScanner();
@@ -494,6 +544,21 @@ export const ShareHubHost: React.FC<ShareHubHostProps> = ({
             onOpenTransferInvite={(invite) => {
               shareHub.closeScanner();
               shareHub.openFullTransfer('scan', invite);
+            }}
+          />
+        </Suspense>
+      )}
+
+      {hub.pendingUploadInvite && (
+        <Suspense fallback={null}>
+          <QuickShareItemPickerModal
+            invite={hub.pendingUploadInvite}
+            buildSchedulePayload={buildSchedulePayload}
+            buildTargetPayload={buildTargetPayload}
+            onClose={() => shareHub.setPendingUploadInvite(null)}
+            onUploaded={(title) => {
+              shareHub.setPendingUploadInvite(null);
+              onShowToast(`«${title}» enviado a tu computadora.`);
             }}
           />
         </Suspense>

@@ -55,8 +55,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
   // Intercambio rápido por QR y bloques cifrados (ver electron/quickShareServer.cjs)
   startQuickShare: (options) => ipcRenderer.invoke('quick-share-start', options),
+  startQuickShareReceive: () => ipcRenderer.invoke('quick-share-start-receive'),
   stopQuickShare: () => ipcRenderer.invoke('quick-share-stop'),
   replyQuickShareChunk: (payload) => ipcRenderer.invoke('quick-share-chunk-reply', payload),
+  ackQuickShareUploadChunk: (payload) => ipcRenderer.invoke('quick-share-upload-chunk-ack', payload),
   quickShareHttp: (options) => ipcRenderer.invoke('quick-share-http', options),
   onQuickShareEvent: (callback) => {
     const listener = (_event, qsEvent) => callback(qsEvent);
@@ -67,6 +69,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
     const listener = (_event, req) => callback(req);
     ipcRenderer.on('quick-share-chunk-request', listener);
     return () => ipcRenderer.removeListener('quick-share-chunk-request', listener);
+  },
+  onQuickShareUploadChunk: (callback) => {
+    const listener = (_event, req) => callback(req);
+    ipcRenderer.on('quick-share-upload-chunk', listener);
+    return () => ipcRenderer.removeListener('quick-share-upload-chunk', listener);
   },
   // Sala de Intercambio Local (ver electron/roomServer.cjs)
   roomHostStart: () => ipcRenderer.invoke('room-host-start'),

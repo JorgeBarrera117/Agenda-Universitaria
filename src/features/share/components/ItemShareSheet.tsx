@@ -10,6 +10,7 @@ import {
   Paperclip,
   QrCode,
   Radio,
+  ScanQrCode,
   Share2,
   UserRound,
 } from 'lucide-react';
@@ -28,6 +29,8 @@ interface ItemShareSheetProps {
   slotCount?: number;
   professorSubjects?: string[];
   onShareQr: () => void;
+  canScanToPc?: boolean;
+  onSendToPcQr?: () => void;
   onSendToRoom: () => void;
   onShareExternal: () => void;
   onShareAsText?: () => void;
@@ -145,6 +148,8 @@ export const ItemShareSheet: React.FC<ItemShareSheetProps> = ({
   slotCount = 0,
   professorSubjects = [],
   onShareQr,
+  canScanToPc = false,
+  onSendToPcQr,
   onSendToRoom,
   onShareExternal,
   onShareAsText,
@@ -175,6 +180,14 @@ export const ItemShareSheet: React.FC<ItemShareSheetProps> = ({
             subtitle="A alguien a tu lado; se agrega a su agenda sin borrar sus datos."
             onClick={onShareQr}
           />
+          {canScanToPc && onSendToPcQr && (
+            <ActionRow
+              icon={<ScanQrCode />}
+              title="Enviar a mi PC (escanear QR)"
+              subtitle="Escanea el QR que muestra tu computadora para enviar este elemento."
+              onClick={onSendToPcQr}
+            />
+          )}
           {!isExternalLink && (
             <ActionRow
               icon={<Radio />}

@@ -15,7 +15,42 @@ const SESSION_TTL_MS = 5 * 60_000;
 const CHUNK_TIMEOUT_MS = 30_000;
 const MAX_BAD_REQUESTS = 20;
 const MAX_HTTP_RESPONSE_BYTES = 2 * 1024 * 1024;
+const MAX_UPLOAD_INIT_BYTES = 16 * 1024;
+const MAX_UPLOAD_CHUNK_BYTES = 2 * 1024 * 1024;
+const QUICK_SHARE_MAX_BYTES = 300 * 1024 * 1024;
+const QUICK_SHARE_CHUNK_BYTES = 524_288;
 const ALLOWED_KINDS = new Set(['schedule', 'agenda_event', 'subject', 'contact', 'note', 'document', 'link']);
+
+function readRequestBody(req, maxBytes) {
+  return new Promise((resolve, reject) => {
+    const parts = [];
+    let total = 0;
+    let settled = false;
+    req.on('data', (chunk) => {
+      if (settled) return;
+      total += chunk.length;
+      if (total > maxBytes) {
+        settled = true;
+        const err = new Error('payload-too-large');
+        err.code = 'PAYLOAD_TOO_LARGE';
+        reject(err);
+        req.destroy();
+        return;
+      }
+      parts.push(chunk);
+    });
+    req.on('end', () => {
+      if (settled) return;
+      settled = true;
+      resolve(Buffer.concat(parts).toString('utf8'));
+    });
+    req.on('error', (err) => {
+      if (settled) return;
+      settled = true;
+      reject(err);
+    });
+  });
+}
 
 function tokensMatch(expected, received) {
   if (typeof received !== 'string') return false;
@@ -184,6 +219,176 @@ function createQuickShareSession({ meta, requestChunk, onEvent }) {
 }
 
 /**
+ * Abre una sesión efímera para RECIBIR un elemento desde el teléfono por bloques cifrados (`d=up`).
+ * @param {{ onInit: (meta: object) => void, onChunk: (index: number, data: string) => Promise<void>, onEvent: (event: object) => void }} options
+ */
+function createQuickShareReceiveSession({ onInit, onChunk, onEvent }) {
+  const hosts = lanAddresses();
+  if (hosts.length === 0) {
+    const err = new Error('Esta computadora no está conectada a una red local (wifi o cable).');
+    err.code = 'NO_LAN';
+    throw err;
+  }
+
+  const token = crypto.randomBytes(18).toString('hex');
+  const deviceName = os.hostname();
+  let finished = false;
+  let badRequests = 0;
+  let expiryTimer = null;
+  let meta = null;
+  const receivedIndices = new Set();
+
+  const server = http.createServer(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (finished) {
+      sendJson(res, 410, { error: 'closed' });
+      return;
+    }
+
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(req.url || '/', 'http://127.0.0.1');
+    } catch {
+      sendJson(res, 400, { error: 'bad-request' });
+      return;
+    }
+    const pathname = parsedUrl.pathname;
+    if (!pathname.startsWith(BASE_PATH + '/')) {
+      sendJson(res, 404, { error: 'not-found' });
+      return;
+    }
+    if (!tokensMatch(token, req.headers['x-agenda-token'])) {
+      badRequests += 1;
+      sendJson(res, 403, { error: 'forbidden' });
+      if (badRequests >= MAX_BAD_REQUESTS) finish({ type: 'blocked' });
+      return;
+    }
+
+    const route = pathname.slice(BASE_PATH.length);
+
+    if (route === '/hello' && req.method === 'GET') {
+      sendJson(res, 200, {
+        app: 'agenda-universitaria',
+        v: 1,
+        mode: 'upload',
+        deviceName,
+        maxBytes: QUICK_SHARE_MAX_BYTES,
+        chunkSize: QUICK_SHARE_CHUNK_BYTES,
+      });
+      onEvent({ type: 'connected' });
+      return;
+    }
+
+    if (route === '/upload-init' && req.method === 'POST') {
+      if (meta) {
+        sendJson(res, 409, { error: 'already-initialized' });
+        return;
+      }
+      let rawBody;
+      try {
+        rawBody = await readRequestBody(req, MAX_UPLOAD_INIT_BYTES);
+      } catch (err) {
+        if (!res.headersSent) {
+          sendJson(res, err && err.code === 'PAYLOAD_TOO_LARGE' ? 413 : 400, { error: 'bad-body' });
+        }
+        return;
+      }
+      let parsed;
+      try {
+        parsed = JSON.parse(rawBody);
+        meta = sanitizeMeta(parsed);
+      } catch {
+        sendJson(res, 400, { error: 'invalid-meta' });
+        return;
+      }
+      onInit(meta);
+      sendJson(res, 200, { ok: true });
+      return;
+    }
+
+    if (route === '/upload-chunk' && req.method === 'POST') {
+      if (!meta) {
+        sendJson(res, 409, { error: 'not-initialized' });
+        return;
+      }
+      const indexParam = parsedUrl.searchParams.get('i');
+      const index = indexParam === null ? NaN : Number(indexParam);
+      if (!Number.isInteger(index) || index < 0 || index >= meta.chunks || receivedIndices.has(index)) {
+        sendJson(res, 400, { error: 'invalid-chunk' });
+        return;
+      }
+      let chunkText;
+      try {
+        chunkText = await readRequestBody(req, MAX_UPLOAD_CHUNK_BYTES);
+      } catch (err) {
+        if (!res.headersSent) {
+          sendJson(res, err && err.code === 'PAYLOAD_TOO_LARGE' ? 413 : 400, { error: 'bad-chunk' });
+        }
+        return;
+      }
+      if (!chunkText || chunkText.trim().length === 0) {
+        sendJson(res, 400, { error: 'empty-chunk' });
+        return;
+      }
+      try {
+        await Promise.race([
+          onChunk(index, chunkText),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('chunk-timeout')), CHUNK_TIMEOUT_MS)),
+        ]);
+        if (finished) {
+          sendJson(res, 410, { error: 'closed' });
+          return;
+        }
+        receivedIndices.add(index);
+        onEvent({ type: 'progress', index, chunks: meta.chunks });
+        sendJson(res, 200, { ok: true });
+      } catch {
+        if (!res.headersSent) sendJson(res, 500, { error: 'chunk-rejected' });
+      }
+      return;
+    }
+
+    if (route === '/upload-done' && req.method === 'POST') {
+      if (!meta || receivedIndices.size !== meta.chunks) {
+        sendJson(res, 400, { error: 'incomplete-upload' });
+        return;
+      }
+      sendJson(res, 200, { ok: true });
+      finish({ type: 'received' });
+      return;
+    }
+
+    sendJson(res, 404, { error: 'not-found' });
+  });
+
+  function finish(event) {
+    if (finished) return;
+    finished = true;
+    if (expiryTimer) clearTimeout(expiryTimer);
+    server.close();
+    setTimeout(() => server.closeAllConnections?.(), 1000).unref?.();
+    if (event) onEvent(event);
+  }
+
+  return new Promise((resolve, reject) => {
+    server.once('error', (err) => {
+      if (!finished) reject(err);
+    });
+    server.listen(0, '0.0.0.0', () => {
+      const address = server.address();
+      const port = typeof address === 'object' && address ? address.port : 0;
+      const expiresAt = Date.now() + SESSION_TTL_MS;
+      expiryTimer = setTimeout(() => finish({ type: 'expired' }), SESSION_TTL_MS);
+      server.on('error', (err) => finish({ type: 'error', message: String(err && err.message) }));
+      resolve({
+        info: { port, hosts, token, deviceName, expiresAt },
+        stop: () => finish(null),
+      });
+    });
+  });
+}
+
+/**
  * Cliente HTTP restringido exclusivamente a IPv4 privadas y rutas `/agenda-share/v1/...`
  * para que la interfaz de Electron pueda recibir bloques sin saltarse CSP ni abrir SSRF.
  */
@@ -258,4 +463,4 @@ function quickShareHttpRequest({ url, method = 'GET', token, timeoutMs = 15_000 
   });
 }
 
-module.exports = { createQuickShareSession, quickShareHttpRequest, BASE_PATH };
+module.exports = { createQuickShareSession, createQuickShareReceiveSession, quickShareHttpRequest, BASE_PATH };

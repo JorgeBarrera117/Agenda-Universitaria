@@ -77,6 +77,39 @@ test('clasificador del escáner QR universal distingue share, room, transfer y a
   assert.equal(proto.classifyUniversalQr('agenda-share://v1?m=lan&k=note&h=8.8.8.8').type, 'unknown');
 });
 
+test('lan-upload URI (d=up) ida y vuelta, clasificador y validaciones estrictas', () => {
+  const key = cryptoMod.createQuickShareKey();
+  const token = 'f1e2d3c4b5a69788796a5b4c3d2e1f0a1b2c';
+  const uri = proto.buildQuickShareUploadUri({
+    mode: 'lan-upload',
+    hosts: ['192.168.1.50'],
+    port: 52100,
+    token,
+    key,
+    deviceName: 'PC Escritorio',
+  });
+  assert.ok(uri.includes('m=lan'));
+  assert.ok(uri.includes('d=up'));
+  assert.ok(!uri.includes('&k='));
+
+  const parsed = proto.parseQuickShareUri(uri);
+  assert.deepEqual(parsed, {
+    mode: 'lan-upload',
+    hosts: ['192.168.1.50'],
+    port: 52100,
+    token,
+    key,
+    deviceName: 'PC Escritorio',
+  });
+  assert.equal(proto.classifyUniversalQr(uri).type, 'quick-share');
+
+  // IP pública, puerto inválido, token corto y clave mala rechazados
+  assert.equal(proto.parseQuickShareUri(`agenda-share://v1?m=lan&d=up&h=8.8.8.8&p=52100&t=${token}&key=${key}`), null);
+  assert.equal(proto.parseQuickShareUri(`agenda-share://v1?m=lan&d=up&h=192.168.1.50&p=443&t=${token}&key=${key}`), null);
+  assert.equal(proto.parseQuickShareUri(`agenda-share://v1?m=lan&d=up&h=192.168.1.50&p=52100&t=short&key=${key}`), null);
+  assert.equal(proto.parseQuickShareUri(`agenda-share://v1?m=lan&d=up&h=192.168.1.50&p=52100&t=${token}&key=bad`), null);
+});
+
 test('anti zip-bomb aborta payloads inline que descomprimen más de 128 KiB', async () => {
   const bomb = new TextEncoder().encode('A'.repeat(proto.QUICK_SHARE_INLINE_MAX_DECOMPRESSED + 4096));
   const compressed = await cryptoMod.compressGzip(bomb);

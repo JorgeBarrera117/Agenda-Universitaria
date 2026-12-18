@@ -51,7 +51,16 @@ export interface QuickShareLanInvite {
   title?: string;
 }
 
-export type QuickShareInvite = QuickShareInlineInvite | QuickShareLanInvite;
+export interface QuickShareUploadInvite {
+  mode: 'lan-upload';
+  hosts: string[];
+  port: number;
+  token: string;
+  key: string;
+  deviceName?: string;
+}
+
+export type QuickShareInvite = QuickShareInlineInvite | QuickShareLanInvite | QuickShareUploadInvite;
 
 export interface QuickShareHello {
   app: 'agenda-universitaria';
@@ -126,11 +135,47 @@ export function buildQuickShareLanUri(invite: QuickShareLanInvite): string {
   return SHARE_INVITE_PREFIX + params.toString();
 }
 
+export function buildQuickShareUploadUri(invite: QuickShareUploadInvite): string {
+  if (invite.hosts.length === 0 || invite.hosts.length > MAX_HOSTS || !invite.hosts.every(isPrivateIPv4)) {
+    throw new Error('Las direcciones IP de la invitación deben ser IPv4 privadas.');
+  }
+  if (!Number.isInteger(invite.port) || invite.port < 1024 || invite.port > 65535) {
+    throw new Error('El puerto de la invitación no es válido.');
+  }
+  if (!TOKEN_PATTERN.test(invite.token) || !KEY_PATTERN.test(invite.key)) {
+    throw new Error('El token o la clave de cifrado no son válidos.');
+  }
+  const params = new URLSearchParams({
+    m: 'lan',
+    d: 'up',
+    h: invite.hosts.join(','),
+    p: String(invite.port),
+    t: invite.token,
+    key: invite.key,
+  });
+  const deviceName = cleanTitle(invite.deviceName ?? null);
+  if (deviceName) params.set('n', deviceName);
+  return SHARE_INVITE_PREFIX + params.toString();
+}
+
 export function parseQuickShareUri(text: string): QuickShareInvite | null {
   const trimmed = text.trim();
   if (!trimmed.startsWith(SHARE_INVITE_PREFIX)) return null;
   const params = new URLSearchParams(trimmed.slice(SHARE_INVITE_PREFIX.length));
   const mode = params.get('m');
+
+  if (mode === 'lan' && params.get('d') === 'up') {
+    const hosts = (params.get('h') ?? '').split(',').filter(Boolean);
+    const port = Number(params.get('p'));
+    const token = params.get('t') ?? '';
+    const key = params.get('key') ?? '';
+    if (hosts.length === 0 || hosts.length > MAX_HOSTS || !hosts.every(isPrivateIPv4)) return null;
+    if (!Number.isInteger(port) || port < 1024 || port > 65535) return null;
+    if (!TOKEN_PATTERN.test(token) || !KEY_PATTERN.test(key)) return null;
+    const deviceName = cleanTitle(params.get('n'));
+    return { mode: 'lan-upload', hosts, port, token, key, ...(deviceName ? { deviceName } : {}) };
+  }
+
   const kind = params.get('k');
   if (!isQuickShareKind(kind)) return null;
 

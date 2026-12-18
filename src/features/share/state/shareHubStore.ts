@@ -8,6 +8,7 @@ import type { TransferAction } from '../../transfer/components/TransferLauncher'
 import type { TransferInvite } from '../../transfer/services/transferProtocol';
 import type { IncomingSharedFile } from '../../../shared/hooks/useIncomingSharedFile';
 import type { RoomReceivedItem } from '../../localRoom/types/room';
+import type { QuickShareUploadInvite } from '../services/quickShareProtocol';
 import type { QuickSharePayload } from '../services/quickShareService';
 
 /**
@@ -31,7 +32,10 @@ export interface ShareHubState {
   scheduleSheetOpen: boolean;
   itemTarget: ShareTarget | null;
   quickShareSend: QuickSharePayload | null;
+  quickShareReceiveOpen: boolean;
   universalScannerOpen: boolean;
+  scannerUploadPayload: QuickSharePayload | null;
+  pendingUploadInvite: QuickShareUploadInvite | null;
   fullTransferOpen: { action: TransferAction; initialInvite?: TransferInvite } | null;
   pendingImport: IncomingSharedFile | null;
   pendingDocumentSave: RoomReceivedItem | null;
@@ -41,7 +45,10 @@ const INITIAL: ShareHubState = {
   scheduleSheetOpen: false,
   itemTarget: null,
   quickShareSend: null,
+  quickShareReceiveOpen: false,
   universalScannerOpen: false,
+  scannerUploadPayload: null,
+  pendingUploadInvite: null,
   fullTransferOpen: null,
   pendingImport: null,
   pendingDocumentSave: null,
@@ -83,8 +90,15 @@ export const shareHub = {
   openQuickShareSend: (payload: QuickSharePayload) => emit({ quickShareSend: payload }),
   closeQuickShareSend: () => emit({ quickShareSend: null }),
 
-  openScanner: () => emit({ universalScannerOpen: true }),
-  closeScanner: () => emit({ universalScannerOpen: false }),
+  openQuickShareReceive: () => emit({ quickShareReceiveOpen: true }),
+  closeQuickShareReceive: () => emit({ quickShareReceiveOpen: false }),
+
+  openScanner: () => emit({ universalScannerOpen: true, scannerUploadPayload: null }),
+  openScannerForUpload: (payload: QuickSharePayload) =>
+    emit({ universalScannerOpen: true, scannerUploadPayload: payload }),
+  closeScanner: () => emit({ universalScannerOpen: false, scannerUploadPayload: null }),
+
+  setPendingUploadInvite: (invite: QuickShareUploadInvite | null) => emit({ pendingUploadInvite: invite }),
 
   openFullTransfer: (action: TransferAction = 'choose', initialInvite?: TransferInvite) =>
     emit({ fullTransferOpen: { action, ...(initialInvite ? { initialInvite } : {}) } }),

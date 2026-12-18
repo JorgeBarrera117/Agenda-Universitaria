@@ -29,29 +29,38 @@ madurez: 🌿 en crecimiento
 ### 1. Dos hojas inferiores unificadas y mapa de íconos (Lucide)
 
 #### A. Hoja inferior principal: «Compartir y pasar datos»
-Se abre desde el botón **Compartir** de la cabecera de Horario (y en la PWA móvil también desde `FloatingMenuButton`). Muestra una acción destacada arriba del todo y tres bloques claramente rotulados:
+Se abre desde el botón **Compartir** de la cabecera de Horario (y en la PWA móvil también desde `FloatingMenuButton`). Adapta la zona superior al rol del dispositivo (la **PC nunca abre cámara** porque la mayoría de computadoras no tiene buena webcam; siempre muestra un código QR y el teléfono lo escanea):
 
-- **Acción destacada arriba del todo:**
-  - `ScanQrCode` — **Escanear un código QR**
-    *Recibe un elemento, un horario, entra a una Sala Local o recibe tu copia.*
+- **En teléfono (Nativa Android y PWA Android):**
+  - **Acción destacada arriba del todo:**
+    - `ScanQrCode` — **Escanear un código QR**
+      *Recibe un elemento, un horario, entra a una Sala Local o envía/recibe tu copia con la PC.*
+  - **Bloque 3 · Entre tus dispositivos (toda tu agenda):** botones directos en 1 toque (sin sub-hoja intermedia):
+    - `Send` — **Enviar toda mi agenda (mostrar QR)**
+      *Muestra un código QR para pasar tu copia a otro teléfono.*
+    - `Download` — **Recibir toda mi agenda (mostrar QR)**
+      *Muestra un código QR para traer datos de otro teléfono (avisa antes de reemplazar).*
+    - `FolderInput` — **Importar copia de respaldo**
+      *Restaura una copia guardada `.json`.*
+
+- **En PC (Windows Electron):**
+  - **Sin botón «Escanear un código QR».**
+  - **Acción destacada arriba del todo (`Entre esta PC y tu teléfono · mostrar QR`):** dos botones directos en paralelo:
+    - `Send` — **Enviar al teléfono** *(Muestra QR con toda tu agenda).*
+    - `Download` — **Recibir del teléfono** *(Muestra QR para traer datos; pide confirmar antes de reemplazar).*
+  - **Bloque `Copia de respaldo`:** `FolderInput` — **Importar copia de respaldo** (`.json`).
 
 - **Bloque 1 · Este horario** *(agrega sin borrar el resto de tu agenda)*:
   - `QrCode` — **Pasar horario por QR**
-    *Muestra un código para que un compañero agregue tus clases.*
+    *Muestra un código para que un compañero (o teléfono, desde la PC) agregue tus clases.*
   - `Share2` — **Enviar archivo de horario**
     *WhatsApp, Telegram, Drive o correo · `.agschedule`.*
-  - `FileDown` — **Importar horario**
-    *Abre un archivo `.agschedule` que te compartieron.*
+  - `FileDown` — **Importar horario o elemento**
+    *Abre un archivo `.agschedule`, `.agevent`, `.agclass`, `.agcontact` o `.agnote`.*
 
 - **Bloque 2 · Cerca de ti (sin internet)**:
   - `Radio` — **Sala Local**
-    *Chatea y comparte varias cosas a la vez en el mismo Wi-Fi.*
-
-- **Bloque 3 · Entre tus dispositivos (toda tu agenda)**:
-  - `MonitorSmartphone` — **Pasar toda mi agenda por QR**
-    *Abre el sub-flujo Enviar / Recibir una copia completa (avisa explícitamente antes de reemplazar los datos del destino).*
-  - `FolderInput` — **Importar copia de respaldo**
-    *Restaura una copia guardada `.json`.*
+    *En PC: muestra un QR para enviar o recibir archivos, apuntes y eventos con tu teléfono en el mismo Wi-Fi. En teléfono: chatea y comparte varias cosas a la vez en el mismo Wi-Fi.*
 
 *(Nota para Ajustes → Datos y copias de seguridad: la tarjeta de transferencia conserva sus accesos directos a Enviar, Recibir, Escanear y Sala Local usando el mismo flujo subyacente.)*
 
@@ -155,6 +164,21 @@ Obligatorio para `document` (archivos binarios de Biblioteca hasta **300 MB**) y
   - Permite mostrar progreso real por bloque (`index + 1 / chunks`) y cancelar la transferencia limpiamente en cualquier momento.
   - Garantiza interoperabilidad binaria directa entre **Nativa (Android)**, **PWA (Capacitor Android)** y **PWA Escritorio (Electron Windows)**.
 - **Subtítulo UI bajo el QR:** *«Conéctense al mismo Wi-Fi o a la zona Wi-Fi de un teléfono»*.
+
+#### C. Modo `lan` con subida inversa (`d=up`, teléfono → PC)
+Permite que la **PC (Windows Electron)** muestre un código QR y **reciba un único elemento** (archivo hasta **300 MB**, apunte, evento, materia, docente, enlace o horario) desde el teléfono (Nativa Android o PWA Android) **sin usar cámara en la PC y sin abrir Sala Local**:
+- **Formato URI:**
+  `agenda-share://v1?m=lan&d=up&h=<ip1,ip2,...>&p=<puerto>&t=<token>&key=<aes256>[&n=<deviceName>]`
+  - No lleva `k` porque el tipo de elemento lo declara el teléfono al iniciar la subida.
+  - Aplica las mismas validaciones estrictas de IPv4 privadas, puerto `1024..65535`, token `X-Agenda-Token`, clave AES-256 solo en el QR, TTL 5 min y máx. 20 peticiones inválidas.
+- **Rutas HTTP en la PC receptora bajo `/agenda-share/v1`:**
+  1. `GET /hello` → `200 { app: "agenda-universitaria", v: 1, mode: "upload", deviceName, maxBytes, chunkSize }`.
+  2. `POST /upload-init` (`<= 16 KiB`, JSON de metadatos) → valida tipo, tamaño y número de bloques (`409` si ya se inicializó).
+  3. `POST /upload-chunk?i=<index>` (`<= 2 MiB`, `text/plain` Base64) → bloque cifrado con AES-256-GCM y el mismo AAD `agenda-share-v1:<kind>:<index>:<chunks>`. El proceso principal solo aplica *backpressure* hacia el renderer; nunca ve la clave ni el contenido en claro.
+  4. `POST /upload-done` → exige haber recibido todos los bloques (`0..chunks-1`), cierra el servidor efímero y abre los mismos modales de vista previa e importación con detección de duplicados.
+- **Dos entradas en el teléfono:**
+  - *Desde el elemento:* `⋮ → Compartir → Enviar a mi PC (escanear QR)`.
+  - *Desde el escáner universal:* `Compartir → Escanear un código QR` abre un selector rápido (*Horario, Agenda, Materias, Docentes, Apuntes, Biblioteca*).
 
 ---
 

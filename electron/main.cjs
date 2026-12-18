@@ -339,9 +339,10 @@ ipcMain.handle('transfer-stop', () => stopTransferSession());
 /* ----------------------------------------------------------------------------------------------
  * Intercambio rápido por bloques cifrados (agenda-share://v1, ADR 046). Ver quickShareServer.cjs.
  * ---------------------------------------------------------------------------------------------- */
-const { createQuickShareSession, quickShareHttpRequest } = require('./quickShareServer.cjs');
+const { createQuickShareSession, createQuickShareReceiveSession, quickShareHttpRequest } = require('./quickShareServer.cjs');
 let quickShareSession = null;
 const pendingQuickShareChunks = new Map();
+const pendingQuickShareUploadAcks = new Map();
 let quickShareSeq = 0;
 
 function stopQuickShareSession() {
@@ -349,11 +350,56 @@ function stopQuickShareSession() {
     waiter.reject(new Error('session-closed'));
   }
   pendingQuickShareChunks.clear();
+  for (const [, waiter] of pendingQuickShareUploadAcks) {
+    waiter.reject(new Error('session-closed'));
+  }
+  pendingQuickShareUploadAcks.clear();
   if (quickShareSession) {
     quickShareSession.stop();
     quickShareSession = null;
   }
 }
+
+ipcMain.handle('quick-share-start-receive', async (event) => {
+  stopQuickShareSession();
+  const sender = event.sender;
+  let session = null;
+  session = await createQuickShareReceiveSession({
+    onInit: (meta) => {
+      if (!sender.isDestroyed()) sender.send('quick-share-event', { type: 'upload-init', meta });
+    },
+    onChunk: (index, data) =>
+      new Promise((resolve, reject) => {
+        if (sender.isDestroyed()) {
+          reject(new Error('window-destroyed'));
+          return;
+        }
+        const requestId = `qs-up-${++quickShareSeq}`;
+        pendingQuickShareUploadAcks.set(requestId, { resolve, reject });
+        sender.send('quick-share-upload-chunk', { requestId, index, data });
+      }),
+    onEvent: (qsEvent) => {
+      if (!sender.isDestroyed()) sender.send('quick-share-event', qsEvent);
+      if (qsEvent.type !== 'connected' && qsEvent.type !== 'progress' && quickShareSession === session) {
+        stopQuickShareSession();
+      }
+    },
+  });
+  quickShareSession = session;
+  return session.info;
+});
+
+ipcMain.handle('quick-share-upload-chunk-ack', (_event, payload) => {
+  const requestId = payload && typeof payload.requestId === 'string' ? payload.requestId : '';
+  const waiter = pendingQuickShareUploadAcks.get(requestId);
+  if (!waiter) return;
+  pendingQuickShareUploadAcks.delete(requestId);
+  if (payload && payload.error) {
+    waiter.reject(new Error(String(payload.error)));
+  } else {
+    waiter.resolve();
+  }
+});
 
 ipcMain.handle('quick-share-start', async (event, options) => {
   stopQuickShareSession();
