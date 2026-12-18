@@ -1,15 +1,15 @@
 {
-  "latestVersion": "1.7.11.30",
+  "latestVersion": "1.7.11.31",
   "releaseDate": "2026-12-18",
   "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
-  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.30/Agenda-Universitaria-v1.7.11.30.apk",
-  "apkSha256": "1b50a9080b7d2be752ae7a0a0b2fd051b4c8fcd5c9a6ca7c65cbcd92975410cf",
-  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.30/Agenda-Universitaria-Setup-v1.7.11.30.exe",
-  "desktopSha256": "f07c0658009178174c026e4a8c1003651ab66e7f0d6f7555a8ec62e6d40fccfa",
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.31/Agenda-Universitaria-v1.7.11.31.apk",
+  "apkSha256": "716142c4bc6fd593048c348fb5318449fcbff9d72da50c7de9319be245310c71",
+  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.31/Agenda-Universitaria-Setup-v1.7.11.31.exe",
+  "desktopSha256": "f0a85052637c111d21b69c59d28fc6a6316fd783aa46823836d7da54b21548bf",
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
   "highlights": [
-    "Compartir unificado con hoja inferior y escáner QR universal (sin Wi-Fi para datos ligeros o cifrado por bloques para archivos).",
-    "Transición circular desde el punto que tocas al abrir fichas, formularios, Avisos o Ajustes (fundido breve en Ultra Fluidez).",
-    "Tarjetas unificadas, nueva sección «Pendiente en la agenda» en materias y mayor contraste en el chat de la Sala Local."
+    "En Windows ahora puedes mostrar un QR para recibir un archivo, apunte, evento, materia, docente, enlace o horario desde tu celular sin abrir Sala Local.",
+    "En el teléfono tienes «Enviar a mi PC (escanear QR)» en cada elemento y un selector rápido si escaneas el QR desde el escáner universal.",
+    "Botones Enviar y Recibir toda tu agenda directamente visibles en un toque; en Windows se quita el escáner con cámara."
   ]
 }
