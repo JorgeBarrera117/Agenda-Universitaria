@@ -10,6 +10,16 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [1.7.11.30] - 2026-12-18
+
+**Compartir unificado, QR universal y transición circular**
+
+- **Nuevo:** Hoja inferior unificada «Compartir y pasar datos» desde Horario: escáner QR universal destacado arriba, compartir horario por QR o archivo, Sala Local y transferencia completa entre dispositivos.
+- **Nuevo:** En eventos, materias, docentes, apuntes, archivos y enlaces: toca «Compartir» para pasarlos por código QR (al instante sin Wi-Fi si son ligeros, o por red local cifrada por bloques para archivos y apuntes con fotos/audios), enviarlos a la Sala Local o compartirlos por otra app (incluye el formato `.agevent`).
+- **Mejora:** Al abrir fichas, formularios, Avisos o Ajustes, la pantalla se expande en círculo desde donde tocaste y se contrae hacia ese mismo punto al volver (con fundido breve en Ultra Fluidez).
+- **Mejora:** Tarjetas unificadas en Próximos en tu agenda, Agenda del día, Avisos y la nueva sección «Pendiente en la agenda» dentro de cada materia, con insignia de tipo, casilla táctil más cómoda, alerta visual en vencidas y contador de pasos.
+- **Mejora:** Mayor contraste en los botones, barra de escritura y avisos del chat de la Sala Local, además de soporte para compartir eventos de agenda dentro de la sala.
+
 ## [1.7.11.29] - 2026-12-16
 
 **Avisos a tu medida y campana de avisos**

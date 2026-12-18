@@ -27,7 +27,7 @@ const NOTES_LIMIT = 4_000;
 const CHECKLIST_LIMIT = 40;
 const CHECK_TEXT_LIMIT = 160;
 const URL_MAX_LENGTH = 2_000;
-const DEFAULT_APP_VERSION = '1.7.11.29';
+const DEFAULT_APP_VERSION = '1.7.11.30';
 
 const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_KEY_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/;

@@ -32,6 +32,18 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.30',
+    date: '2026-12-18',
+    title: 'Compartir unificado, QR universal y transición circular',
+    changes: [
+      { kind: 'nuevo', text: 'Hoja inferior unificada «Compartir y pasar datos» desde Horario: escáner QR universal destacado arriba, compartir horario por QR o archivo, Sala Local y transferencia completa entre dispositivos.' },
+      { kind: 'nuevo', text: 'En eventos, materias, docentes, apuntes, archivos y enlaces: toca «Compartir» para pasarlos por código QR (al instante sin Wi-Fi si son ligeros, o por red local cifrada por bloques para archivos y apuntes con fotos/audios), enviarlos a la Sala Local o compartirlos por otra app (incluye el formato .agevent).' },
+      { kind: 'mejora', text: 'Al abrir fichas, formularios, Avisos o Ajustes, la pantalla se expande en círculo desde donde tocaste y se contrae hacia ese mismo punto al volver (con fundido breve en Ultra Fluidez).' },
+      { kind: 'mejora', text: 'Tarjetas unificadas en Próximos en tu agenda, Agenda del día, Avisos y la nueva sección «Pendiente en la agenda» dentro de cada materia, con insignia de tipo, casilla táctil más cómoda, alerta visual en vencidas y contador de pasos.' },
+      { kind: 'mejora', text: 'Mayor contraste en los botones, barra de escritura y avisos del chat de la Sala Local, además de soporte para compartir eventos de agenda dentro de la sala.' },
+    ],
+  },
+  {
     version: '1.7.11.29',
     date: '2026-12-16',
     title: 'Avisos a tu medida y campana de avisos',
