@@ -1,0 +1,149 @@
+import React, { useCallback, useRef, useState } from 'react';
+import { Loader2, ScanLine, TriangleAlert, X } from 'lucide-react';
+import { Modal, ModalActions } from '../../../shared/components/Modal';
+import { QrScanner } from '../../transfer/components/QrScanner';
+import type { RoomInvite } from '../../localRoom/types/room';
+import type { TransferInvite } from '../../transfer/services/transferProtocol';
+import { classifyUniversalQr } from '../services/quickShareProtocol';
+import { receiveQuickShare, type QuickShareReceiveResult } from '../services/quickShareService';
+
+interface UniversalQrScannerModalProps {
+  onClose: () => void;
+  onReceived: (result: QuickShareReceiveResult) => void;
+  onOpenRoomInvite: (invite: RoomInvite) => void;
+  onOpenTransferInvite: (invite: TransferInvite) => void;
+}
+
+type ScanState =
+  | { phase: 'scanning'; hint: string | null }
+  | { phase: 'receiving'; done: number; total: number; title?: string }
+  | { phase: 'error'; message: string };
+
+/**
+ * Escáner QR Universal (ADR 046 §2): clasifica el código antes de iniciar tráfico de red
+ * y despacha a `agenda-share://v1`, `agenda-room://v1` o `agenda-transfer://v1`.
+ */
+export const UniversalQrScannerModal: React.FC<UniversalQrScannerModalProps> = ({
+  onClose,
+  onReceived,
+  onOpenRoomInvite,
+  onOpenTransferInvite,
+}) => {
+  const [state, setState] = useState<ScanState>({ phase: 'scanning', hint: null });
+  const abortRef = useRef<AbortController | null>(null);
+
+  const handleClose = () => {
+    abortRef.current?.abort();
+    onClose();
+  };
+
+  const handleDetected = useCallback(
+    (text: string): boolean => {
+      const classified = classifyUniversalQr(text);
+      if (classified.type === 'unknown') {
+        setState({ phase: 'scanning', hint: 'Ese código QR no pertenece a Agenda Universitaria.' });
+        return false;
+      }
+      if (classified.type === 'room') {
+        onOpenRoomInvite(classified.invite);
+        return true;
+      }
+      if (classified.type === 'transfer') {
+        onOpenTransferInvite(classified.invite);
+        return true;
+      }
+
+      const invite = classified.invite;
+      const controller = new AbortController();
+      abortRef.current = controller;
+      setState({
+        phase: 'receiving',
+        done: 0,
+        total: 0,
+        title: invite.mode === 'lan' ? invite.title : undefined,
+      });
+
+      void receiveQuickShare(
+        invite,
+        (done, total) => setState({ phase: 'receiving', done, total, title: invite.mode === 'lan' ? invite.title : undefined }),
+        controller.signal
+      )
+        .then((result) => {
+          if (!controller.signal.aborted) onReceived(result);
+        })
+        .catch((err: unknown) => {
+          if (!controller.signal.aborted) {
+            setState({ phase: 'error', message: err instanceof Error ? err.message : 'No se pudo recibir el elemento.' });
+          }
+        });
+
+      return true;
+    },
+    [onOpenRoomInvite, onOpenTransferInvite, onReceived]
+  );
+
+  return (
+    <Modal isOpen onClose={handleClose} title="Escanear código QR" maxWidth="md">
+      <div className="space-y-4">
+        {state.phase === 'scanning' && (
+          <>
+            <QrScanner onDetected={handleDetected} />
+            <p role="status" className="min-h-[2.5rem] text-center text-sm text-[var(--color-md-on-surface-variant)]">
+              {state.hint ?? 'Apunta al QR de un elemento, horario, Sala Local o copia completa.'}
+            </p>
+          </>
+        )}
+
+        {state.phase === 'receiving' && (
+          <div className="flex flex-col items-center gap-3 py-8 text-center">
+            <Loader2 className="h-8 w-8 animate-spin text-[var(--color-md-primary)]" aria-hidden="true" />
+            <p className="text-sm font-bold text-[var(--color-md-on-surface)]">
+              {state.title ? `Recibiendo «${state.title}»…` : 'Recibiendo datos…'}
+            </p>
+            {state.total > 0 && (
+              <>
+                <p className="text-xs text-[var(--color-md-on-surface-variant)]">
+                  Bloque {state.done} de {state.total}
+                </p>
+                <div className="h-2 w-full max-w-[240px] overflow-hidden rounded-full bg-[var(--color-md-surface-container-high)]">
+                  <div
+                    className="h-full rounded-full bg-[var(--color-md-primary)] transition-[width] duration-150"
+                    style={{ width: `${Math.round((state.done / state.total) * 100)}%` }}
+                  />
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {state.phase === 'error' && (
+          <div role="alert" className="flex items-start gap-2.5 rounded-2xl bg-red-500/12 p-3.5 text-sm text-red-700 dark:text-red-300">
+            <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+            <p>{state.message}</p>
+          </div>
+        )}
+
+        <ModalActions>
+          <button
+            type="button"
+            onClick={handleClose}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container)]"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+            {state.phase === 'receiving' ? 'Cancelar' : 'Cerrar'}
+          </button>
+          {state.phase === 'error' && (
+            <button
+              type="button"
+              onClick={() => setState({ phase: 'scanning', hint: null })}
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-bold text-[var(--color-md-on-primary)]"
+            >
+              <ScanLine className="h-4 w-4" aria-hidden="true" />
+              Volver a escanear
+            </button>
+          )}
+        </ModalActions>
+      </div>
+    </Modal>
+  );
+};

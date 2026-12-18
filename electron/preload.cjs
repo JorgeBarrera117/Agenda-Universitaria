@@ -53,6 +53,21 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('transfer-event', listener);
     return () => ipcRenderer.removeListener('transfer-event', listener);
   },
+  // Intercambio rápido por QR y bloques cifrados (ver electron/quickShareServer.cjs)
+  startQuickShare: (options) => ipcRenderer.invoke('quick-share-start', options),
+  stopQuickShare: () => ipcRenderer.invoke('quick-share-stop'),
+  replyQuickShareChunk: (payload) => ipcRenderer.invoke('quick-share-chunk-reply', payload),
+  quickShareHttp: (options) => ipcRenderer.invoke('quick-share-http', options),
+  onQuickShareEvent: (callback) => {
+    const listener = (_event, qsEvent) => callback(qsEvent);
+    ipcRenderer.on('quick-share-event', listener);
+    return () => ipcRenderer.removeListener('quick-share-event', listener);
+  },
+  onQuickShareChunkRequest: (callback) => {
+    const listener = (_event, req) => callback(req);
+    ipcRenderer.on('quick-share-chunk-request', listener);
+    return () => ipcRenderer.removeListener('quick-share-chunk-request', listener);
+  },
   // Sala de Intercambio Local (ver electron/roomServer.cjs)
   roomHostStart: () => ipcRenderer.invoke('room-host-start'),
   roomHostStop: () => ipcRenderer.invoke('room-host-stop'),

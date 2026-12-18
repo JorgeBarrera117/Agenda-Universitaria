@@ -1,3 +1,6 @@
+import type { AgendaEvent } from '../../agenda/types';
+import type { TimeFormat } from '../../settings/types';
+import { buildAgevent } from '../../share/services/eventAndLinkFormat';
 import type { Note } from '../../notes/types';
 import type { Professor } from '../../professors/types';
 import type { ScheduleSlot } from '../../schedule/types';
@@ -18,6 +21,7 @@ import { ROOM_ITEM_MAX_BYTES, type RoomItemDraft, type RoomItemKind, type RoomRe
 
 export const ROOM_ITEM_LABEL: Record<RoomItemKind, string> = {
   schedule: 'Horario',
+  agenda_event: 'Evento',
   subject: 'Materia',
   contact: 'Contacto docente',
   note: 'Apunte',
@@ -109,6 +113,23 @@ export async function buildDocumentRoomItem(document: SubjectDocumentItem, subje
     mimeType: document.mimeType || blob.type || 'application/octet-stream',
     subjectName,
     blob,
+  };
+}
+
+export function buildEventRoomItem(event: AgendaEvent, subjectName: string | undefined, timeFormat?: TimeFormat): RoomItemDraft {
+  const json = buildAgevent(event, subjectName);
+  const timeText =
+    event.time && timeFormat === '12h'
+      ? (() => {
+          const [h, m] = event.time.split(':').map(Number);
+          return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'p. m.' : 'a. m.'}`;
+        })()
+      : event.time;
+  return {
+    kind: 'agenda_event',
+    title: event.title,
+    subtitle: [event.date, timeText, subjectName].filter(Boolean).join(' · '),
+    blob: new Blob([json], { type: 'application/json' }),
   };
 }
 

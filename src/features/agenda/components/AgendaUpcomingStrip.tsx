@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, CalendarCheck, Check, ChevronRight } from 'lucide-react';
+import { ArrowRight, CalendarCheck, Check, ChevronRight, ListChecks } from 'lucide-react';
 import { useAgenda } from '../hooks/useAgenda';
 import { useTodayKey } from '../hooks/useTodayKey';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { agendaPostedLabel, agendaWhenLabel } from '../utils/agendaCardLabels';
 import { AgendaKicker } from './AgendaKicker';
+import { AgendaTypeIcon } from './AgendaTypeIcon';
 import { useCampusOpens } from '../../campus/hooks/useCampusOpens';
 import { agendaEventColor } from './agendaVisuals';
 
@@ -110,18 +111,27 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
                     </span>
                   </button>
                 ) : (
-                  <span className="flex h-10 w-7 shrink-0 items-center justify-center" aria-hidden="true">
-                    <span className="h-3 w-3 rounded-full" style={{ backgroundColor: agendaEventColor(event, subjects) }} />
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center" aria-hidden="true">
+                    <span
+                      className="flex h-9 w-9 items-center justify-center rounded-xl text-white"
+                      style={{ backgroundColor: agendaEventColor(event, subjects) }}
+                    >
+                      <AgendaTypeIcon type={event.type} className="h-[18px] w-[18px]" />
+                    </span>
                   </span>
                 )}
                 <button
                   type="button"
                   onClick={() => (onOpenEvent ? onOpenEvent(event.id) : onOpenDay(event.date < todayKey ? todayKey : event.date))}
-                  className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2 rounded-xl px-1 py-2 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/5 active:bg-[var(--color-md-on-surface)]/[0.08]"
+                  className="flex min-h-[56px] min-w-0 flex-1 items-center gap-2 rounded-xl px-1 py-2 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/5 active:bg-[var(--color-md-on-surface)]/[0.08]"
                 >
                   {/* Lo mismo que su tarjeta en la Agenda: tipo y materia con íconos, fecha con rótulo y cuándo llegó */}
                   <span className="min-w-0 flex-1 space-y-0.5">
-                    <AgendaKicker event={event} subject={subjects.find((s) => s.id === event.subjectId)} />
+                    <AgendaKicker
+                      event={event}
+                      subject={subjects.find((s) => s.id === event.subjectId)}
+                      typeIconClassName={isTask ? 'shrink-0' : 'hidden'}
+                    />
                     <span
                       className={`block truncate text-sm font-bold text-[var(--color-md-on-surface)] ${
                         isCompleting ? 'line-through opacity-60' : ''
@@ -129,13 +139,19 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
                     >
                       {event.title}
                     </span>
-                    <span className="flex min-w-0 items-center gap-1.5 text-xs">
+                    <span className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs">
                       {/* Estado vencido: etiqueta en rojo de error, además del borde rojo de la casilla */}
                       {overdue && (
                         <span
                           className={`inline-flex shrink-0 items-center gap-1 rounded bg-[#BA1A1A]/10 px-1 py-px text-11px font-bold uppercase tracking-wide dark:bg-[#FFB4AB]/15 soft:rounded-full soft:px-2 ${ERROR_TEXT}`}
                         >
                           Vencida
+                        </span>
+                      )}
+                      {event.checklist && event.checklist.length > 0 && (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-md-surface-container-high)] px-2 py-0.5 text-11px font-bold text-[var(--color-md-on-surface-variant)]">
+                          <ListChecks className="h-3 w-3" aria-hidden="true" />
+                          {event.checklist.filter((item) => item.done).length}/{event.checklist.length}
                         </span>
                       )}
                       <span className={`truncate font-medium ${overdue ? ERROR_TEXT : 'text-[var(--color-md-on-surface-variant)]'}`}>

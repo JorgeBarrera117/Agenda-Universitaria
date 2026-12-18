@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
 import {
   Import,
-  MessageSquareText,
   Plus,
   Edit2,
   Trash2,
@@ -48,10 +47,10 @@ import { ProfessorContactSheet } from './ProfessorContactSheet';
 import { ContextualToast } from '../../../shared/components/ContextualToast';
 import { StickyToolbar } from '../../../shared/components/StickyToolbar';
 import { SearchField } from '../../../shared/components/SearchField';
+import { shareHub } from '../../share/state/shareHubStore';
 import {
   AGCONTACT_EXTENSION,
   AGCONTACT_MIME_TYPE,
-  exportProfessorToAgcontact,
   parseAgcontactContent,
   shareProfessorContact,
   type ProfessorSharePackage,
@@ -233,17 +232,9 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
     />
   );
 
-  // Compartir como archivo .agcontact: quien lo recibe lo abre directo en su agenda
-  const handleShareAgcontact = async (prof: Professor) => {
-    const subjectNames = (prof.subjectIds || [])
-      .map((sid) => subjectMap.get(sid)?.name)
-      .filter((name): name is string => Boolean(name));
-    try {
-      const result = await exportProfessorToAgcontact(prof, subjectNames);
-      if (result.method === 'download') showToast(`Se descargó ${result.fileName}.`);
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'No se pudo compartir el contacto.');
-    }
+  // Compartir docente: abre la hoja inferior unificada (QR, Sala Local, .agcontact, .vcf y texto)
+  const handleShareAgcontact = (prof: Professor) => {
+    shareHub.openProfessor(prof);
   };
 
   // Importar un .agcontact elegido desde el almacenamiento del dispositivo
@@ -492,15 +483,9 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                   items={[
                     {
                       id: 'share-agcontact',
-                      label: 'Compartir contacto',
+                      label: 'Compartir',
                       icon: <Share2 className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
-                      onClick: () => void handleShareAgcontact(prof),
-                    },
-                    {
-                      id: 'share',
-                      label: 'Compartir como texto',
-                      icon: <MessageSquareText className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
-                      onClick: () => void handleShareProfessor(prof),
+                      onClick: () => handleShareAgcontact(prof),
                     },
                     {
                       id: 'edit',

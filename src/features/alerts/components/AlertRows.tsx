@@ -4,19 +4,26 @@ import { formatClockTime } from '../../../shared/utils/timeFormat';
 import type { TimeFormat } from '../../settings/types';
 import { AGENDA_TYPE_LABEL } from '../../agenda/types';
 import { AgendaTypeIcon } from '../../agenda/components/AgendaTypeIcon';
+import { SubjectIcon } from '../../subjects/components/SubjectIcon';
 import type { PendingItem, UpcomingAlert } from '../utils/alertCenter';
 
-/** Etiqueta corta de origen y tipo, sobre el título: «Horario · Clase», «Agenda · Foro». */
+/** Etiqueta corta de origen y tipo, sobre el título: «HORARIO · CLASE», «AGENDA · FORO». */
 function alertLabel(alert: UpcomingAlert): string {
-  if (alert.kind === 'class') return 'Horario · Clase';
-  if (alert.kind === 'summary') return 'Horario · Resumen';
-  return `Agenda · ${alert.eventType ? AGENDA_TYPE_LABEL[alert.eventType] : 'Evento'}`;
+  if (alert.kind === 'class') return 'HORARIO · CLASE';
+  if (alert.kind === 'summary') return 'HORARIO · RESUMEN';
+  return `AGENDA · ${(alert.eventType ? AGENDA_TYPE_LABEL[alert.eventType] : 'Evento').toUpperCase()}`;
 }
 
 /** Etiqueta, título y detalle de una fila. */
-const AlertText: React.FC<{ label: string; title: string; detail: string }> = ({ label, title, detail }) => (
+const AlertText: React.FC<{ label: string; title: string; detail: string; danger?: boolean }> = ({ label, title, detail, danger }) => (
   <span className="min-w-0 flex-1">
-    <span className="mb-0.5 block text-xs font-semibold text-[var(--color-md-on-surface-variant)]">{label}</span>
+    <span
+      className={`mb-0.5 block text-11px font-bold uppercase tracking-wide ${
+        danger ? 'text-[#BA1A1A] dark:text-[#FFB4AB]' : 'text-[var(--color-md-on-surface-variant)]'
+      }`}
+    >
+      {label}
+    </span>
     <span className="line-clamp-2 text-sm font-semibold leading-snug text-[var(--color-md-on-surface)]">{title}</span>
     <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">{detail}</span>
   </span>
@@ -25,31 +32,36 @@ const AlertText: React.FC<{ label: string; title: string; detail: string }> = ({
 /** Fila tocable de un aviso (menú de PC y pantalla del teléfono). */
 // Sin flecha «›» al final: en el teléfono le quitaba espacio al título (toda la fila se puede tocar)
 const ALERT_ROW_CLASS =
-  'flex w-full min-h-[52px] items-center gap-2.5 rounded-2xl px-2.5 py-2 text-left transition-colors duration-150 hover:bg-[var(--color-md-on-surface)]/[0.06] active:bg-[var(--color-md-on-surface)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-md-primary)] cursor-pointer';
+  'flex w-full min-h-[60px] items-center gap-2.5 rounded-2xl px-2.5 py-2 text-left transition-colors duration-150 hover:bg-[var(--color-md-on-surface)]/[0.06] active:bg-[var(--color-md-on-surface)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-md-primary)] cursor-pointer';
 
-/** Un aviso de «Lo que viene»: hora, ícono con el color de la materia, título y detalle. */
+/** Un aviso de «Lo que viene»: hora, insignia canónica con el color de la materia/evento, título y detalle. */
 export const AlertRow: React.FC<{ alert: UpcomingAlert; timeFormat: TimeFormat | undefined; onOpen: () => void }> = ({ alert, timeFormat, onOpen }) => {
   const label = alertLabel(alert);
   // El tipo ya se lee en la etiqueta. Los títulos especiales, como «Repasa para», se conservan.
   const typeLabel = alert.eventType ? AGENDA_TYPE_LABEL[alert.eventType] : '';
   const title = alert.eventTitle && alert.title === `${typeLabel}: ${alert.eventTitle}` ? alert.eventTitle : alert.title;
   const time = `${String(alert.at.getHours()).padStart(2, '0')}:${String(alert.at.getMinutes()).padStart(2, '0')}`;
+  const badgeBg = alert.subject?.color || (alert.kind === 'class' || alert.kind === 'summary' ? 'var(--area-schedule, var(--color-md-primary))' : 'var(--color-md-primary)');
   return (
     <button type="button" onClick={onOpen} className={ALERT_ROW_CLASS}>
       <span className="w-10 shrink-0 text-right text-xs font-semibold tabular-nums text-[var(--color-md-on-surface-variant)]">{formatClockTime(time, timeFormat)}</span>
       <span
         aria-hidden="true"
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)]"
-        style={alert.subject?.color ? { backgroundColor: `${alert.subject.color}26`, color: alert.subject.color } : undefined}
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
+        style={{ backgroundColor: badgeBg }}
       >
         {alert.kind === 'class' ? (
-          <School className="h-4 w-4" />
+          alert.subject?.icon ? (
+            <SubjectIcon icon={alert.subject.icon} className="h-[18px] w-[18px]" />
+          ) : (
+            <School className="h-[18px] w-[18px]" />
+          )
         ) : alert.kind === 'summary' ? (
-          <Sunrise className="h-4 w-4" />
+          <Sunrise className="h-[18px] w-[18px]" />
         ) : alert.eventType ? (
-          <AgendaTypeIcon type={alert.eventType} className="h-4 w-4" />
+          <AgendaTypeIcon type={alert.eventType} className="h-[18px] w-[18px]" />
         ) : (
-          <CalendarClock className="h-4 w-4" />
+          <CalendarClock className="h-[18px] w-[18px]" />
         )}
       </span>
       <AlertText label={label} title={title} detail={alert.body} />
@@ -57,22 +69,25 @@ export const AlertRow: React.FC<{ alert: UpcomingAlert; timeFormat: TimeFormat |
   );
 };
 
-/** Algo de «Pendiente»: una tarea vencida o un cumpleaños de hoy. */
+/** Algo de «Pendiente»: una tarea vencida (aislada en rojo) o un cumpleaños de hoy. */
 export const PendingRow: React.FC<{ item: PendingItem; onOpen: () => void }> = ({ item, onOpen }) => {
   const birthday = item.kind === 'birthday';
   return (
     <button type="button" onClick={onOpen} className={ALERT_ROW_CLASS}>
       <span
         aria-hidden="true"
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-          birthday
-            ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
-            : 'bg-[#FFDAD6] text-[#410002] dark:bg-[#93000A] dark:text-[#FFDAD6]'
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white ${
+          birthday ? 'bg-[var(--color-md-primary)]' : 'bg-[#BA1A1A]'
         }`}
       >
-        <AgendaTypeIcon type={birthday ? 'birthday' : 'task'} className="h-4 w-4" />
+        <AgendaTypeIcon type={birthday ? 'birthday' : 'task'} className="h-[18px] w-[18px]" />
       </span>
-      <AlertText label={`Agenda · ${AGENDA_TYPE_LABEL[birthday ? 'birthday' : 'task']}`} title={item.title} detail={birthday ? 'Es hoy' : item.detail} />
+      <AlertText
+        label={birthday ? 'AGENDA · CUMPLEAÑOS' : `VENCIDA · ${AGENDA_TYPE_LABEL.task.toUpperCase()}`}
+        title={item.title}
+        detail={birthday ? 'Es hoy' : item.detail}
+        danger={!birthday}
+      />
     </button>
   );
 };

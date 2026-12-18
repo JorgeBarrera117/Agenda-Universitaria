@@ -2,11 +2,14 @@ import React from 'react';
 import {
   Archive,
   Award,
+  CalendarClock,
   CalendarDays,
+  Check,
   Edit2,
   FolderOpen,
   GraduationCap,
   Laptop,
+  ListChecks,
   MapPin,
   FilePlus2,
   Plus,
@@ -15,6 +18,22 @@ import {
   Trash2,
   UserPlus,
 } from 'lucide-react';
+import { useAgenda } from '../../agenda/hooks/useAgenda';
+import { AGENDA_TYPE_LABEL } from '../../agenda/types';
+import { AgendaTypeIcon } from '../../agenda/components/AgendaTypeIcon';
+import { agendaEventColor } from '../../agenda/components/agendaVisuals';
+import { longDayLabel } from '../../agenda/utils/agendaDates';
+
+function readableInkOn(hex: string): string {
+  const clean = hex.replace('#', '');
+  if (!/^[0-9a-f]{6}$/i.test(clean)) return '#FFFFFF';
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  return lum > 0.42 ? '#191C20' : '#FFFFFF';
+}
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { PAGE_HEADER_SECONDARY_BUTTON } from '../../../shared/components/PageHeader';
 import {
@@ -98,7 +117,17 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
   onDeleteSlot,
 }) => {
   const timeFormatter = useTimeFormatter();
-  const todayWeekday = scheduleWeekday(useTodayKey());
+  const todayKey = useTodayKey();
+  const todayWeekday = scheduleWeekday(todayKey);
+  const { events, setDone } = useAgenda();
+  const pendingEvents = events
+    .filter((ev) => {
+      if (ev.subjectId !== subject.id) return false;
+      if (ev.type === 'task') return !ev.done;
+      const endKey = ev.endDate && ev.endDate > ev.date ? ev.endDate : ev.date;
+      return endKey >= todayKey;
+    })
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '').localeCompare(b.time ?? ''));
   const sortedSlots = [...slots].sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.startTime.localeCompare(b.startTime));
   const weeklyMinutes = sortedSlots.reduce((sum, slot) => sum + Math.max(0, minutesOf(slot.endTime) - minutesOf(slot.startTime)), 0);
   const hasCredits = subject.credits !== undefined && subject.credits > 0;
@@ -332,6 +361,93 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
           </div>
         )}
       </DetailSection>
+
+      {/* Pendiente en la agenda (paridad UX Nativa 0.5.120: Fitts, Hick, Jakob, Zeigarnik, Von Restorff) */}
+      {pendingEvents.length > 0 && (
+        <DetailSection
+          icon={<CalendarClock className="h-4 w-4" />}
+          title="Pendiente en la agenda"
+          trailing={
+            <span className="text-11px font-semibold text-[var(--color-md-on-surface-variant)]">
+              {pendingEvents.length} {pendingEvents.length === 1 ? 'pendiente' : 'pendientes'}
+            </span>
+          }
+        >
+          <ul className="space-y-2">
+            {pendingEvents.map((ev) => {
+              const isTask = ev.type === 'task';
+              const overdue = isTask && !ev.done && ev.date < todayKey;
+              const badgeColor = overdue ? '#DC2626' : agendaEventColor(ev, [subject]);
+              const badgeInk = readableInkOn(badgeColor);
+              const steps = ev.checklist ?? [];
+              const stepsDone = steps.filter((step) => step.done).length;
+              return (
+                <li
+                  key={ev.id}
+                  className="flex min-h-[60px] items-center gap-3 rounded-2xl bg-[var(--color-md-surface-container)] px-3 py-2"
+                >
+                  {isTask ? (
+                    <button
+                      type="button"
+                      onClick={() => void setDone(ev.id, !ev.done)}
+                      aria-label={`Marcar «${ev.title}» como hecha`}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-[var(--color-md-on-surface)]/8 active:scale-95"
+                    >
+                      <span
+                        className={`flex h-6 w-6 items-center justify-center rounded-lg border-2 ${
+                          ev.done
+                            ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
+                            : overdue
+                            ? 'border-red-600 bg-red-500/12 text-red-600 dark:border-red-400 dark:text-red-400'
+                            : 'border-[var(--color-md-outline)] bg-transparent'
+                        }`}
+                      >
+                        {ev.done && <Check className="h-3.5 w-3.5 stroke-[3]" aria-hidden="true" />}
+                      </span>
+                    </button>
+                  ) : (
+                    <span
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                      style={{ backgroundColor: badgeColor, color: badgeInk }}
+                      aria-hidden="true"
+                    >
+                      <AgendaTypeIcon type={ev.type} className="h-[18px] w-[18px]" />
+                    </span>
+                  )}
+
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`text-11px font-bold uppercase tracking-wide ${
+                          overdue ? 'text-red-600 dark:text-red-400' : 'text-[var(--color-md-on-surface-variant)]'
+                        }`}
+                      >
+                        {AGENDA_TYPE_LABEL[ev.type]}
+                      </span>
+                      {overdue && (
+                        <span className="rounded-full bg-red-500/15 px-1.5 py-0.5 text-10px font-bold uppercase tracking-wide text-red-700 dark:text-red-300">
+                          Vencida
+                        </span>
+                      )}
+                      {steps.length > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-md-surface-container-high)] px-1.5 py-0.5 text-10px font-bold text-[var(--color-md-on-surface-variant)]">
+                          <ListChecks className="h-3 w-3" aria-hidden="true" />
+                          {stepsDone}/{steps.length}
+                        </span>
+                      )}
+                    </div>
+                    <p className="truncate text-sm font-bold text-[var(--color-md-on-surface)]">{ev.title}</p>
+                    <p className="truncate text-xs text-[var(--color-md-on-surface-variant)]">
+                      {longDayLabel(ev.date)}
+                      {ev.time ? ` · ${timeFormatter.time(ev.time)}` : ''}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </DetailSection>
+      )}
 
       {/* Catedrático titular */}
       <DetailSection icon={<GraduationCap className="h-4 w-4" />} title="Docente">

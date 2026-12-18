@@ -52,10 +52,13 @@ export function useDetailSelection(
 
   /** Abrir una ficha desde la propia lista (al cerrarla se vuelve a la lista). */
   const open = (id: string) =>
-    navTransition(() => {
-      setSelectedId(id);
-      setOpenedVia(null);
-    });
+    navTransition(
+      () => {
+        setSelectedId(id);
+        setOpenedVia(null);
+      },
+      { style: 'reveal', direction: 'forward' }
+    );
 
   /** Cerrar sin volver a ningún sitio (al saltar a otra pestaña o tras eliminar). */
   const dismiss = () => {
@@ -66,10 +69,13 @@ export function useDetailSelection(
   /** Cerrar con "volver": regresa a la pestaña/ficha de origen si se llegó desde otra. */
   const close = () => {
     const via = openedVia;
-    navTransition(() => {
-      dismiss();
-      if (via?.returnTo) onReturn?.(via.returnTo);
-    });
+    navTransition(
+      () => {
+        dismiss();
+        if (via?.returnTo) onReturn?.(via.returnTo);
+      },
+      { style: 'reveal', direction: 'back' }
+    );
   };
 
   /** Para abrir otra ficha desde esta: cómo reabrir la actual al volver. */

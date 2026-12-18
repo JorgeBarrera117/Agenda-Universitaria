@@ -143,6 +143,15 @@ const ImportSubjectModal = lazy(() =>
 const ImportScheduleModal = lazy(() =>
   import('./features/schedule/components/ImportScheduleModal').then((m) => ({ default: m.ImportScheduleModal }))
 );
+const ImportAgendaEventModal = lazy(() =>
+  import('./features/share/components/ImportAgendaEventModal').then((m) => ({ default: m.ImportAgendaEventModal }))
+);
+const ImportLinkModal = lazy(() =>
+  import('./features/share/components/ImportLinkModal').then((m) => ({ default: m.ImportLinkModal }))
+);
+const ShareHubHost = lazy(() =>
+  import('./features/share/components/ShareHubHost').then((m) => ({ default: m.ShareHubHost }))
+);
 const LocalRoomScreen = lazy(() =>
   import('./features/localRoom/components/LocalRoomScreen').then((m) => ({ default: m.LocalRoomScreen }))
 );
@@ -181,7 +190,7 @@ function preloadSecondaryViewsWhenIdle(): () => void {
 }
 
 export function App() {
-  const [activeTab, setActiveTab] = useNavState<TabType>('schedule');
+  const [activeTab, setActiveTab] = useNavState<TabType>('schedule', { style: 'fade' });
   const [tabDirection, setTabDirection] = useState<'right' | 'left'>('right');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -948,6 +957,47 @@ export function App() {
           />
         </Suspense>
       )}
+
+      {incoming?.kind === 'agenda_event' && (
+        <Suspense fallback={null}>
+          <ImportAgendaEventModal
+            key={`${incoming.sharePackage.exportedAt}-${incoming.sharePackage.payload.title}`}
+            sharePackage={incoming.sharePackage}
+            onClose={clearIncoming}
+            onImported={({ title }) => {
+              clearIncoming();
+              handleTabChange('agenda');
+              showToast(`«${title}» se agregó a tu agenda.`);
+            }}
+          />
+        </Suspense>
+      )}
+
+      {incoming?.kind === 'link' && (
+        <Suspense fallback={null}>
+          <ImportLinkModal
+            key={`${incoming.sharePackage.exportedAt}-${incoming.sharePackage.url}`}
+            sharePackage={incoming.sharePackage}
+            onClose={clearIncoming}
+            onImported={({ name, subjectName }) => {
+              clearIncoming();
+              handleTabChange('documents');
+              showToast(`«${name}» se guardó en ${subjectName}.`);
+            }}
+          />
+        </Suspense>
+      )}
+
+      <Suspense fallback={null}>
+        <ShareHubHost
+          onShowToast={showToast}
+          onNavigateTab={handleTabChange}
+          onOpenBackupImport={() => {
+            setSettingsInitialView('backup');
+            setIsSettingsOpen(true);
+          }}
+        />
+      </Suspense>
 
       {localRoom.screenOpen && (
         <Suspense fallback={null}>

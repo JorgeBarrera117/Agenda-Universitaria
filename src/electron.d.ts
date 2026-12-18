@@ -62,6 +62,36 @@ export type ElectronTransferEvent =
   | { type: 'blocked' }
   | { type: 'error'; message: string };
 
+/** Metadatos enviados en `/agenda-share/v1/hello`. */
+export interface ElectronQuickShareMeta {
+  kind: 'schedule' | 'agenda_event' | 'subject' | 'contact' | 'note' | 'document' | 'link';
+  title: string;
+  subtitle?: string;
+  fileName?: string;
+  mimeType?: string;
+  subjectName?: string;
+  size: number;
+  compressed: boolean;
+  chunkSize: number;
+  chunks: number;
+}
+
+export interface ElectronQuickShareSessionInfo {
+  port: number;
+  hosts: string[];
+  token: string;
+  deviceName: string;
+  expiresAt: number;
+}
+
+export type ElectronQuickShareEvent =
+  | { type: 'connected' }
+  | { type: 'progress'; index: number; chunks: number }
+  | { type: 'sent' }
+  | { type: 'expired' }
+  | { type: 'blocked' }
+  | { type: 'error'; message: string };
+
 /** Sala de Intercambio Local: eventos del servidor (anfitrión). Ver electron/roomServer.cjs. */
 export type ElectronRoomHostEvent =
   | { type: 'request'; id: string; body: string; remote: string }
@@ -140,6 +170,13 @@ export interface ElectronAPI {
   stopTransfer: () => Promise<void>;
   /** Devuelve la función para dejar de escuchar. */
   onTransferEvent: (callback: (event: ElectronTransferEvent) => void) => () => void;
+  /** Intercambio rápido por QR y bloques cifrados (agenda-share://v1, ADR 046). */
+  startQuickShare?: (options: { meta: ElectronQuickShareMeta }) => Promise<ElectronQuickShareSessionInfo>;
+  stopQuickShare?: () => Promise<void>;
+  replyQuickShareChunk?: (payload: { requestId: string; data?: string; error?: string }) => Promise<void>;
+  quickShareHttp?: (options: { url: string; method?: 'GET' | 'POST'; token: string; timeoutMs?: number }) => Promise<{ status: number; data: string }>;
+  onQuickShareEvent?: (callback: (event: ElectronQuickShareEvent) => void) => () => void;
+  onQuickShareChunkRequest?: (callback: (request: { requestId: string; index: number }) => void) => () => void;
   /** Devuelve la función para dejar de escuchar. */
   /** Avisa que salió un recordatorio, con el tono de su sección para reproducirlo. */
   onReminderFired: (callback: (tone?: string) => void) => () => void;

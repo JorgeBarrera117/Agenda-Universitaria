@@ -731,6 +731,121 @@ public class WidgetBridgePlugin extends Plugin {
     }
 
     // ---------------------------------------------------------------------------------------
+    // Intercambio rápido por bloques cifrados (agenda-share://v1, ADR 046). Ver QuickShareServer.java.
+    // ---------------------------------------------------------------------------------------
+
+    private QuickShareServer quickShareServer;
+    private final java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CompletableFuture<String>> pendingQuickShareChunks =
+        new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.concurrent.atomic.AtomicInteger quickShareSeq = new java.util.concurrent.atomic.AtomicInteger(0);
+
+    private synchronized void stopQuickShareServerInternal() {
+        for (java.util.concurrent.CompletableFuture<String> waiter : pendingQuickShareChunks.values()) {
+            waiter.completeExceptionally(new IllegalStateException("session-closed"));
+        }
+        pendingQuickShareChunks.clear();
+        if (quickShareServer != null) {
+            quickShareServer.stop();
+            quickShareServer = null;
+        }
+    }
+
+    @PluginMethod
+    public void startQuickShareServer(PluginCall call) {
+        JSObject meta = call.getObject("meta");
+        if (meta == null) {
+            call.reject("Metadatos de envío no válidos.");
+            return;
+        }
+        int chunks = meta.getInteger("chunks", 0);
+        if (chunks < 1 || chunks > 2000) {
+            call.reject("Cantidad de bloques no válida.");
+            return;
+        }
+        stopQuickShareServerInternal();
+        try {
+            JSObject hello = new JSObject(meta.toString());
+            hello.put("app", "agenda-universitaria");
+            hello.put("v", 1);
+            hello.put("deviceName", transferDeviceName());
+
+            final QuickShareServer[] holder = new QuickShareServer[1];
+            QuickShareServer server = new QuickShareServer(
+                hello.toString(),
+                chunks,
+                (index) -> {
+                    String requestId = "qs-" + quickShareSeq.incrementAndGet();
+                    java.util.concurrent.CompletableFuture<String> future = new java.util.concurrent.CompletableFuture<>();
+                    pendingQuickShareChunks.put(requestId, future);
+                    JSObject req = new JSObject();
+                    req.put("requestId", requestId);
+                    req.put("index", index);
+                    notifyListeners("quickShareChunkRequest", req);
+                    return future;
+                },
+                (type, index, totalChunks) -> {
+                    JSObject event = new JSObject();
+                    event.put("type", type);
+                    if (index >= 0) {
+                        event.put("index", index);
+                        event.put("chunks", totalChunks);
+                    }
+                    notifyListeners("quickShareEvent", event);
+                    if (!"connected".equals(type) && !"progress".equals(type)) {
+                        synchronized (WidgetBridgePlugin.this) {
+                            if (quickShareServer == holder[0]) stopQuickShareServerInternal();
+                        }
+                    }
+                }
+            );
+            holder[0] = server;
+            QuickShareServer.Info info = server.start();
+            synchronized (this) {
+                quickShareServer = server;
+            }
+            JSObject result = new JSObject();
+            result.put("port", info.port);
+            result.put("hosts", new JSArray(info.hosts));
+            result.put("token", info.token);
+            result.put("deviceName", transferDeviceName());
+            result.put("expiresAt", info.expiresAt);
+            call.resolve(result);
+        } catch (Exception e) {
+            if ("NO_LAN".equals(e.getMessage())) {
+                call.reject("Este teléfono no está conectado a una red wifi ni tiene el punto de acceso activado.", "NO_LAN");
+            } else {
+                call.reject("No se pudo iniciar el intercambio rápido: " + e.getMessage());
+            }
+        }
+    }
+
+    @PluginMethod
+    public void respondQuickShareChunk(PluginCall call) {
+        String requestId = call.getString("requestId", "");
+        String data = call.getString("data");
+        String error = call.getString("error");
+        java.util.concurrent.CompletableFuture<String> future = pendingQuickShareChunks.remove(requestId);
+        if (future != null) {
+            if (data != null && !data.isEmpty()) future.complete(data);
+            else future.completeExceptionally(new IllegalStateException(error == null ? "chunk-error" : error));
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void stopQuickShareServer(PluginCall call) {
+        stopQuickShareServerInternal();
+        call.resolve();
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        stopTransferServerInternal();
+        stopQuickShareServerInternal();
+        super.handleOnDestroy();
+    }
+
+    // ---------------------------------------------------------------------------------------
     // Bloqueo de la agenda: huella, rostro o el bloqueo de pantalla del teléfono (BiometricPrompt)
     // ---------------------------------------------------------------------------------------
 

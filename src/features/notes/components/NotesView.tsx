@@ -48,10 +48,10 @@ import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { ImageZoomModal } from '../../../shared/components/ImageZoomModal';
 import { ContextualToast } from '../../../shared/components/ContextualToast';
 import { ImportNoteModal } from './ImportNoteModal';
+import { shareHub } from '../../share/state/shareHubStore';
 import {
   AGNOTE_EXTENSION,
   AGNOTE_MIME_TYPE,
-  exportNoteToAgnote,
   parseAgnoteContent,
   type NoteSharePackage,
 } from '../services/noteShareService';
@@ -269,15 +269,8 @@ export const NotesView: React.FC<NotesViewProps> = ({
   const [importPackage, setImportPackage] = useState<NoteSharePackage | null>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
 
-  const handleShareNote = async (note: Note) => {
-    try {
-      // Un apunte personal se comparte sin materia (el paquete .agnote lo admite)
-      const result = await exportNoteToAgnote(note, subjectMap.get(note.subjectId));
-      // En Android abre la hoja de compartir del sistema; en la web descarga el archivo
-      if (result.method === 'download') showReaderToast(`Apunte descargado: ${result.fileName}`);
-    } catch (err) {
-      showReaderToast(err instanceof Error ? err.message : 'No se pudo compartir el apunte.');
-    }
+  const handleShareNote = (note: Note) => {
+    shareHub.openNote({ note });
   };
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {

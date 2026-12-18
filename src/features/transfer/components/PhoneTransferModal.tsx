@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Loader2, Monitor, Check, Download, ScanLine, Send, X } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/atoms';
@@ -8,6 +8,8 @@ import { connectToPc, receiveBackupFromPc, sendBackupToPc, type PcConnection } f
 import { parseInviteText, type TransferInvite } from '../services/transferProtocol';
 
 interface PhoneTransferModalProps {
+  /** Invitación ya escaneada desde el Escáner QR Universal (salta la cámara y conecta directo). */
+  initialInvite?: TransferInvite;
   onClose: () => void;
   onShowToast: (message: string) => void;
 }
@@ -28,8 +30,25 @@ function errorMessage(error: unknown, fallback: string): string {
  * App de Android: escanea el QR de la PC o de otro teléfono, se conecta y, tras confirmar, envía o
  * recibe los datos. La dirección (enviar o recibir) la elige quien muestra el QR y va dentro de él.
  */
-export const PhoneTransferModal: React.FC<PhoneTransferModalProps> = ({ onClose, onShowToast }) => {
-  const [phase, setPhase] = useState<Phase>({ kind: 'scanning', hint: null });
+export const PhoneTransferModal: React.FC<PhoneTransferModalProps> = ({ initialInvite, onClose, onShowToast }) => {
+  const [phase, setPhase] = useState<Phase>(() =>
+    initialInvite ? { kind: 'connecting' } : { kind: 'scanning', hint: null }
+  );
+
+  useEffect(() => {
+    if (!initialInvite) return;
+    let active = true;
+    void connectToPc(initialInvite)
+      .then((connection) => {
+        if (active) setPhase({ kind: 'confirm', invite: initialInvite, connection });
+      })
+      .catch((error: unknown) => {
+        if (active) setPhase({ kind: 'error', message: errorMessage(error, 'No se pudo conectar con el otro dispositivo.') });
+      });
+    return () => {
+      active = false;
+    };
+  }, [initialInvite]);
 
   const handleDetected = useCallback((text: string): boolean => {
     const invite = parseInviteText(text);

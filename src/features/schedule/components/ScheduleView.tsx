@@ -16,8 +16,6 @@ import {
   Laptop,
   ChevronLeft,
   ChevronRight,
-  ArrowLeftRight,
-  Import,
   Share2,
   UserRound,
   Video,
@@ -35,7 +33,6 @@ import { useCampusPulse } from '../hooks/useCampusPulse';
 import { CampusPulseBento } from './CampusPulseBento';
 import { ClassProgressBar } from './ClassProgressBar';
 import { SeasonalGreeting } from '../../../shared/seasons/SeasonalGreeting';
-import { transferShortcutLabel } from '../../transfer/services/transferAvailability';
 import { isSlotVirtual, meetingPlatform } from '../utils/slotModality';
 import { fromDateKey } from '../../../shared/utils/calendarDates';
 import { isWebUrl, openExternalUrl } from '../../../shared/utils/openExternalUrl';
@@ -49,8 +46,9 @@ import { ScheduleSlotForm } from './ScheduleSlotForm';
 import { DeleteSlotDialog } from './DeleteSlotDialog';
 import { ErrorBoundary } from '../../../shared/components/ErrorBoundary';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
-import { FloatingMenuButton, type FloatingMenuItem } from '../../../shared/components/FloatingMenuButton';
-import { AREA_COLOR, areaVars } from '../../../shared/components/floatingStyles';
+import { FabCapsule } from '../../../shared/components/FabCapsule';
+import { AREA_COLOR, areaStyle, areaVars, capsuleButtonClass, CAPSULE_ICON_CLASS } from '../../../shared/components/floatingStyles';
+import { shareHub } from '../../share/state/shareHubStore';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { SectionHeader, SECTION_INFO_CHIP, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
 import { SectionTabPieces } from '../../../shared/components/SectionTabPieces';
@@ -166,7 +164,6 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   const currentDayOfWeek = pulse.todayDayOfWeek;
   const nowTimeString = pulse.nowTimeString;
   const [subjectForFiles, setSubjectForFiles] = useState<Subject | null>(null);
-  const [transferLabel] = useState(transferShortcutLabel);
   const [transferOpen, setTransferOpen] = useState(false);
 
   const [selectedDay, setSelectedDay] = useState<DayOfWeek>(currentDayOfWeek);
@@ -227,22 +224,6 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
     return () => window.clearTimeout(timer);
   }, [toast]);
   const showToast = (text: string) => setToast((prev) => ({ id: (prev?.id ?? 0) + 1, text }));
-
-  // Compartir el horario completo (.agschedule). El servicio se carga solo al usarlo: esta es la
-  // vista de arranque y no debe pesar más por un botón que se toca de vez en cuando.
-  const handleShareSchedule = async () => {
-    if (subjects.length === 0) {
-      showToast('Aún no tienes materias para compartir.');
-      return;
-    }
-    try {
-      const { exportScheduleToAgschedule } = await import('../services/scheduleShareService');
-      const result = await exportScheduleToAgschedule(settings.semesterName, subjects, slots, professors);
-      if (result.method === 'download') showToast(`Se descargó ${result.fileName}.`);
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'No se pudo compartir el horario.');
-    }
-  };
 
   // Importar un .agschedule elegido desde el almacenamiento del dispositivo
   const [importPackage, setImportPackage] = useState<ScheduleSharePackage | null>(null);
@@ -369,36 +350,6 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   }
 
 
-  // Opciones de Compartir: las usa el menú de arriba (PC y tableta) y el flotante (teléfono)
-  const shareItems: FloatingMenuItem[] = [
-    {
-      id: 'share-agschedule',
-      label: 'Compartir horario',
-      description: 'Envía tu horario completo por WhatsApp, correo…',
-      icon: <Share2 className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
-      onClick: () => void handleShareSchedule(),
-    },
-    {
-      id: 'import-agschedule',
-      label: 'Importar horario',
-      description: 'Abre un horario que te compartieron.',
-      icon: <Import className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
-      onClick: agschedulePicker.open,
-    },
-    // Abre directo el selector de transferencia por QR, sin pasar por la Sala Local (solo apps)
-    ...(transferLabel
-      ? [
-          {
-            id: 'device-transfer',
-            label: transferLabel,
-            description: 'Envía o recibe todos tus datos con otro dispositivo escaneando un código QR.',
-            icon: <ArrowLeftRight className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
-            onClick: () => setTransferOpen(true),
-          },
-        ]
-      : []),
-  ];
-
   return (
     <div className="glass-legible flex flex-col gap-3 sm:gap-3.5">
       {/* 1. CABECERA COMÚN (ADR 020): Semana | Día siempre a la vista; «Compartir» delineado y
@@ -447,14 +398,16 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
           />
         }
         secondary={
-          // Compartir o importar el horario completo (.agschedule). En el teléfono va en la cápsula flotante
-          <M3KebabMenu
-            ariaLabel="Compartir, importar o pasar datos"
-            label="Compartir"
-            icon={<Share2 />}
-            items={shareItems}
-            triggerClassName={SECTION_SECONDARY_BUTTON}
-          />
+          // Abre la hoja inferior unificada «Compartir y pasar datos» (ADR 046)
+          <button
+            type="button"
+            onClick={shareHub.openScheduleMenu}
+            aria-label="Compartir, importar o pasar datos"
+            className={SECTION_SECONDARY_BUTTON}
+          >
+            <Share2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Compartir</span>
+          </button>
         }
         primary={{
           label: 'Nueva clase',
@@ -464,13 +417,24 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
         }}
       />
       <WhenTabVisible tab="schedule">
-      <FloatingMenuButton
-        label="Compartir"
-        sheetTitle="Compartir o importar"
-        icon={<Share2 />}
-        color={AREA_COLOR.schedule}
-        items={shareItems}
-      />
+      <FabCapsule items={1}>
+        {(onRight) => (
+          <div className="relative h-12 w-12">
+            <button
+              type="button"
+              onClick={shareHub.openScheduleMenu}
+              aria-label="Compartir y pasar datos"
+              aria-haspopup="dialog"
+              style={areaStyle(AREA_COLOR.schedule)}
+              className={capsuleButtonClass(onRight, false)}
+            >
+              <span className={CAPSULE_ICON_CLASS}>
+                <Share2 />
+              </span>
+            </button>
+          </div>
+        )}
+      </FabCapsule>
       </WhenTabVisible>
 
       {/* Saludo de temporada (Navidad y Año Nuevo): una píldora fina bajo la cabecera, visible sin estorbar.

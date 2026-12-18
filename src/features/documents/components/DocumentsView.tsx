@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
+import { shareHub } from '../../share/state/shareHubStore';
 import {
   FileText,
   Table,
@@ -63,7 +64,7 @@ type DocumentsViewMode = 'list' | 'add' | 'details' | 'reassign';
 export const DocumentsView: React.FC<DocumentsViewProps> = ({
   onEditorActiveChange,
 }) => {
-  const { documents, addLocalDocument, addExternalLink, openDocument, shareDocument, deleteDocument, reassignSubject } =
+  const { documents, addLocalDocument, addExternalLink, openDocument, deleteDocument, reassignSubject } =
     useSubjectDocuments();
   const { subjects } = useSubjects();
 
@@ -254,16 +255,10 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
     return FORMAT_FILTERS.filter((f) => f.id === 'all' || present.has(f.id) || f.id === selectedFormatFilter);
   }, [documents, selectedFormatFilter]);
 
-  // Compartir documento: archivo real (Android) o enlace; avisa solo cuando no se ve la hoja del sistema
+  // Compartir documento o enlace: abre la hoja inferior unificada (ADR 046)
   const handleShareDoc = async (doc: SubjectDocumentItem) => {
-    try {
-      setActionError(null);
-      const outcome = await shareDocument(doc);
-      if (outcome === 'copied') showDocToast('Enlace copiado al portapapeles');
-      if (outcome === 'downloaded') showDocToast('Archivo descargado para que lo adjuntes');
-    } catch (err: unknown) {
-      setActionError(err instanceof Error ? err.message : 'No se pudo compartir el archivo.');
-    }
+    setActionError(null);
+    shareHub.openDocument(doc);
   };
 
   // Abrir documento con manejo de estados

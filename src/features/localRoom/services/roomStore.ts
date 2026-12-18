@@ -53,6 +53,10 @@ export interface RoomStoreState {
   saved: ReadonlySet<string>;
   /** Subidas y descargas en curso o con error, por id de transferencia. */
   transfers: Readonly<Record<string, RoomTransfer>>;
+  /** Borrador pendiente enviado desde «Compartir → Enviar a Sala Local» cuando aún no hay sala abierta. */
+  pendingShareDraft: RoomItemDraft | null;
+  /** Invitación pre-escaneada desde el Escáner QR Universal. */
+  pendingInvite: RoomInvite | null;
 }
 
 const PROFILE_KEY = 'agenda_room_profile_v1';
@@ -71,6 +75,8 @@ const INITIAL: RoomStoreState = {
   activeChat: null,
   saved: new Set(),
   transfers: {},
+  pendingShareDraft: null,
+  pendingInvite: null,
 };
 
 let state: RoomStoreState = INITIAL;
@@ -503,6 +509,14 @@ export function markRoomItemSaved(itemId: string): void {
   const saved = new Set(state.saved);
   saved.add(itemId);
   emit({ saved });
+}
+
+export function setPendingShareDraft(draft: RoomItemDraft | null): void {
+  emit({ pendingShareDraft: draft });
+}
+
+export function setPendingRoomInvite(invite: RoomInvite | null): void {
+  emit({ pendingInvite: invite });
 }
 
 /* ------------------------------------------------------------------ Pantalla y chats */

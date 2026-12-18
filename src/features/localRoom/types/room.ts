@@ -6,10 +6,10 @@
  * la sala es efímera. Solo lo que cada estudiante decide «Guardar en mi agenda» pasa a su base local.
  */
 
-/** Los cinco tipos de contenido académico que se pueden compartir. */
-export type RoomItemKind = 'schedule' | 'subject' | 'contact' | 'note' | 'document';
+/** Los seis tipos de contenido académico que se pueden compartir. */
+export type RoomItemKind = 'schedule' | 'subject' | 'contact' | 'note' | 'document' | 'agenda_event';
 
-export const ROOM_ITEM_KINDS: readonly RoomItemKind[] = ['schedule', 'subject', 'contact', 'note', 'document'];
+export const ROOM_ITEM_KINDS: readonly RoomItemKind[] = ['schedule', 'agenda_event', 'subject', 'contact', 'note', 'document'];
 
 /** Reglas que el anfitrión puede cambiar en cualquier momento. */
 export interface RoomRules {

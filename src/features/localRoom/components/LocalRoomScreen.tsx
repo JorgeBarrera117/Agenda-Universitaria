@@ -20,10 +20,13 @@ import {
   loadRoomProfile,
   markRoomItemSaved,
   setActiveChat,
+  setPendingRoomInvite,
+  setPendingShareDraft,
   setRoomScreenOpen,
+  shareItem,
   totalPrivateUnread,
 } from '../services/roomStore';
-import { parseRoomPackage } from '../services/roomItems';
+import { ROOM_ITEM_LABEL, parseRoomPackage } from '../services/roomItems';
 import type { RoomMessage, RoomReceivedItem } from '../types/room';
 import { PrivateChat } from './PrivateChat';
 import { RoomLobby } from './RoomLobby';
@@ -37,6 +40,8 @@ const ImportNoteModal = lazy(() => import('../../notes/components/ImportNoteModa
 const ImportProfessorModal = lazy(() => import('../../professors/components/ImportProfessorModal').then((m) => ({ default: m.ImportProfessorModal })));
 const ImportSubjectModal = lazy(() => import('../../subjects/components/ImportSubjectModal').then((m) => ({ default: m.ImportSubjectModal })));
 const ImportScheduleModal = lazy(() => import('../../schedule/components/ImportScheduleModal').then((m) => ({ default: m.ImportScheduleModal })));
+const ImportAgendaEventModal = lazy(() => import('../../share/components/ImportAgendaEventModal').then((m) => ({ default: m.ImportAgendaEventModal })));
+const ImportLinkModal = lazy(() => import('../../share/components/ImportLinkModal').then((m) => ({ default: m.ImportLinkModal })));
 
 interface LocalRoomScreenProps {
   studentName?: string;
@@ -55,7 +60,7 @@ type SaveTarget = { itemId: string } & ({ kind: 'package'; parsed: IncomingShare
  * - Teléfono: cabecera compacta e hilo a pantalla completa; los participantes en una hoja.
  */
 export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, studentPhoto, onShowToast, onOpenProfile }) => {
-  const { session, saved, transfers, activeChat, privateUnread, unread } = useLocalRoom();
+  const { session, saved, transfers, activeChat, privateUnread, unread, pendingShareDraft, pendingInvite } = useLocalRoom();
   const isWide = useMediaQuery('(min-width: 1024px)');
   const [membersOpen, setMembersOpen] = useState(false);
   const [attachOpen, setAttachOpen] = useState(false);
@@ -190,7 +195,16 @@ export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, s
       {/* Contenido */}
       {(session.phase === 'idle' || session.phase === 'starting') && (
         <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom,0px)]">
-          <RoomLobby initialProfile={profile} studentName={studentName ?? ''} studentPhoto={studentPhoto} busy={session.phase === 'starting' ? session.role : null} onShowToast={onShowToast} onOpenProfile={onOpenProfile} />
+          <RoomLobby
+            initialProfile={profile}
+            studentName={studentName ?? ''}
+            studentPhoto={studentPhoto}
+            busy={session.phase === 'starting' ? session.role : null}
+            onShowToast={onShowToast}
+            onOpenProfile={onOpenProfile}
+            pendingInvite={pendingInvite}
+            onConsumeInvite={() => setPendingRoomInvite(null)}
+          />
         </div>
       )}
 
@@ -207,6 +221,42 @@ export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, s
             <LogOut aria-hidden="true" />
             Cancelar
           </button>
+        </div>
+      )}
+
+      {active && snapshot && pendingShareDraft && (
+        <div className="mx-3 mt-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--color-md-outline-variant)]/60 bg-[var(--color-md-primary-container)] px-3.5 py-2.5 text-[var(--color-md-on-primary-container)] sm:mx-5">
+          <div className="min-w-0 flex-1">
+            <p className="text-11px font-bold uppercase tracking-wide opacity-80">
+              Listo para enviar · {ROOM_ITEM_LABEL[pendingShareDraft.kind]}
+            </p>
+            <p className="truncate text-sm font-bold">{pendingShareDraft.title}</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPendingShareDraft(null)}
+              className="inline-flex min-h-9 items-center rounded-full px-3 text-xs font-semibold hover:bg-black/10"
+            >
+              Descartar
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const draft = pendingShareDraft;
+                setPendingShareDraft(null);
+                try {
+                  shareItem(draft, { to: activeChat ?? undefined });
+                  onShowToast(`«${draft.title}» enviado a la sala.`);
+                } catch (err) {
+                  onShowToast(err instanceof Error ? err.message : 'No se pudo enviar a la sala.');
+                }
+              }}
+              className="inline-flex min-h-9 items-center rounded-full bg-[var(--color-md-primary)] px-4 text-xs font-bold text-[var(--color-md-on-primary)] transition-transform active:scale-95"
+            >
+              Enviar ahora
+            </button>
+          </div>
         </div>
       )}
 
@@ -333,6 +383,20 @@ export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, s
               sharePackage={saveTarget.parsed.sharePackage}
               onClose={() => setSaveTarget(null)}
               onImported={({ summary, mode }) => finishSave(scheduleImportedMessage(summary, mode))}
+            />
+          )}
+          {saveTarget.kind === 'package' && saveTarget.parsed.kind === 'agenda_event' && (
+            <ImportAgendaEventModal
+              sharePackage={saveTarget.parsed.sharePackage}
+              onClose={() => setSaveTarget(null)}
+              onImported={({ title: evTitle }) => finishSave(`«${evTitle}» se agregó a tu agenda.`)}
+            />
+          )}
+          {saveTarget.kind === 'package' && saveTarget.parsed.kind === 'link' && (
+            <ImportLinkModal
+              sharePackage={saveTarget.parsed.sharePackage}
+              onClose={() => setSaveTarget(null)}
+              onImported={({ name, subjectName }) => finishSave(`«${name}» se guardó en ${subjectName}.`)}
             />
           )}
         </Suspense>

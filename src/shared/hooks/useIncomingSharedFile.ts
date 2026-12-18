@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { WidgetBridge } from '../plugins/widgetBridge';
+import type { AgendaEventSharePackage, LinkSharePackage } from '../../features/share/services/eventAndLinkFormat';
 import type { NoteSharePackage } from '../../features/notes/services/noteShareService';
 import type { ProfessorSharePackage } from '../../features/professors/services/professorShareService';
 import type { ScheduleSharePackage } from '../../features/schedule/services/scheduleShareService';
@@ -11,9 +12,11 @@ export type IncomingSharedFile =
   | { kind: 'note'; sharePackage: NoteSharePackage }
   | { kind: 'contact'; sharePackage: ProfessorSharePackage }
   | { kind: 'subject'; sharePackage: SubjectSharePackage }
-  | { kind: 'schedule'; sharePackage: ScheduleSharePackage };
+  | { kind: 'schedule'; sharePackage: ScheduleSharePackage }
+  | { kind: 'agenda_event'; sharePackage: AgendaEventSharePackage }
+  | { kind: 'link'; sharePackage: LinkSharePackage };
 
-const UNKNOWN_FILE_MESSAGE = 'Este archivo no es un apunte, contacto, materia ni horario de Agenda Universitaria.';
+const UNKNOWN_FILE_MESSAGE = 'Este archivo no es un evento, enlace, apunte, contacto, materia ni horario de Agenda Universitaria.';
 
 /**
  * Tipo declarado en el archivo ("note", "single_professor", "single_subject" o "full_schedule"). Todos
@@ -57,6 +60,14 @@ export async function parseSharedFileContent(content: string): Promise<IncomingS
     case 'full_schedule': {
       const { parseAgscheduleContent } = await import('../../features/schedule/services/scheduleShareService');
       return { kind: 'schedule', sharePackage: parseAgscheduleContent(content) };
+    }
+    case 'agenda_event': {
+      const { parseAgeventContent } = await import('../../features/share/services/eventAndLinkFormat');
+      return { kind: 'agenda_event', sharePackage: parseAgeventContent(content) };
+    }
+    case 'agenda_link': {
+      const { parseAglinkContent } = await import('../../features/share/services/eventAndLinkFormat');
+      return { kind: 'link', sharePackage: parseAglinkContent(content) };
     }
     default:
       throw new Error(UNKNOWN_FILE_MESSAGE);

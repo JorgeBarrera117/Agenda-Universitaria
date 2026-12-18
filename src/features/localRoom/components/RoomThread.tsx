@@ -144,9 +144,9 @@ export const RoomThread: React.FC<RoomThreadProps> = ({
         )}
       </div>
 
-      <div className="border-t border-[var(--color-md-outline-variant)]/50 bg-[var(--color-md-surface-container)] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] pt-2 sm:px-5">
+      <div className="border-t border-[var(--color-md-outline-variant)]/60 bg-[var(--color-md-surface-container)] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] pt-2 shadow-[0_-2px_10px_rgba(0,0,0,0.06)] sm:px-5">
         {!canPost ? (
-          <p className="flex items-center justify-center gap-2 py-2 text-sm text-[var(--color-md-on-surface-variant)]">
+          <p className="flex items-center justify-center gap-2 py-2 text-sm font-medium text-[var(--color-md-on-surface)]">
             <Eye className="h-4 w-4" aria-hidden="true" />
             {blockedNote}
           </p>
@@ -242,8 +242,8 @@ interface MessageRowProps {
 const MessageRow: React.FC<MessageRowProps> = ({ message, mine, saved, transfer, onSave, onOpenChat, photo, companion }) => {
   if (message.system) {
     return (
-      <li className="text-center text-xs font-medium text-[var(--color-md-on-surface-variant)]">
-        <span className="inline-block rounded-full bg-[var(--color-md-surface-container-high)]/85 px-3 py-1 backdrop-blur-sm">{message.text}</span>
+      <li className="text-center text-xs font-semibold text-[var(--color-md-on-surface)]">
+        <span className="inline-block rounded-full border border-[var(--color-md-outline-variant)]/45 bg-[var(--color-md-card-bg)]/95 px-3 py-1 shadow-xs">{message.text}</span>
       </li>
     );
   }
@@ -308,7 +308,7 @@ const MessageRow: React.FC<MessageRowProps> = ({ message, mine, saved, transfer,
             {message.text}
           </p>
         )}
-        <span className="px-2 text-11px text-[var(--color-md-on-surface-variant)]">{time}</span>
+        <span className="rounded-full bg-[var(--color-md-card-bg)]/80 px-2 py-0.5 text-11px font-medium text-[var(--color-md-on-surface-variant)]">{time}</span>
       </div>
     </li>
   );

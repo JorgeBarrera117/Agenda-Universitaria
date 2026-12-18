@@ -52,6 +52,7 @@
                 <data android:mimeType="application/vnd.agenda-universitaria.contact+json" />
                 <data android:mimeType="application/vnd.agenda-universitaria.class+json" />
                 <data android:mimeType="application/vnd.agenda-universitaria.schedule+json" />
+                <data android:mimeType="application/vnd.agenda-universitaria.event+json" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -80,6 +81,9 @@
                 <data android:pathPattern=".*\\.agschedule" />
                 <data android:pathPattern=".*\\..*\\.agschedule" />
                 <data android:pathPattern=".*\\..*\\..*\\.agschedule" />
+                <data android:pathPattern=".*\\.agevent" />
+                <data android:pathPattern=".*\\..*\\.agevent" />
+                <data android:pathPattern=".*\\..*\\..*\\.agevent" />
             </intent-filter>
 
         </activity>

@@ -45,7 +45,7 @@ import type { Editor } from '@tiptap/react';
 import type { Note, CreateNoteDTO, NoteAudio, NotePageSetup } from '../types';
 import { insertBlockNodeInView } from '../utils/editorInsert';
 import { getEmbeddedAudioIds } from '../utils/voiceNoteEmbeds';
-import { exportNoteToAgnote } from '../services/noteShareService';
+import { shareHub } from '../../share/state/shareHubStore';
 import { forgetOpenNote, rememberOpenNote } from '../utils/openNoteMemory';
 import { NoteNotFoundError } from '../repositories/noteRepository';
 import {
@@ -558,32 +558,27 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
 
   // Compartir lo que se ve en pantalla (aunque no esté guardado) como archivo .agnote
   const [shareNotice, setShareNotice] = useState<string | null>(null);
-  const [isSharing, setIsSharing] = useState(false);
+  const [isSharing] = useState(false);
   const handleShare = async () => {
     if (!title.trim() && !content.trim()) {
       setError('Escribe algo en el apunte antes de compartirlo.');
       return;
     }
-    setIsSharing(true);
-    try {
-      const now = currentDate().toISOString();
-      const draft: Note = {
-        // Con el id real se incluyen también las fotos adjuntas del apunte guardado
-        id: activeNote?.id ?? 'borrador',
-        subjectId: choiceToSubjectId(subjectChoice),
-        title: title.trim() || 'Apunte',
-        content,
-        tags: commitTags(tagDraft),
-        createdAt: activeNote?.createdAt ?? now,
-        updatedAt: now,
-      };
-      const result = await exportNoteToAgnote(draft, subjects.find((s) => s.id === subjectChoice));
-      if (result.method === 'download') setShareNotice(`Apunte descargado: ${result.fileName}`);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'No se pudo compartir el apunte.');
-    } finally {
-      setIsSharing(false);
-    }
+    const now = currentDate().toISOString();
+    const draft: Note = {
+      id: activeNote?.id ?? 'borrador',
+      subjectId: choiceToSubjectId(subjectChoice),
+      title: title.trim() || 'Apunte',
+      content,
+      tags: commitTags(tagDraft),
+      createdAt: activeNote?.createdAt ?? now,
+      updatedAt: now,
+    };
+    shareHub.openNote({
+      note: draft,
+      overrideHtml: content,
+      onExportDocument: () => void handleExport('docx'),
+    });
   };
 
   const noteTitleForFiles = () => title.trim() || fallbackTitle(editorInstance?.getText() ?? '');

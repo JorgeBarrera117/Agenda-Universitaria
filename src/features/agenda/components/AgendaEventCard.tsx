@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
-import { Check, Clock, Edit2, ListChecks, MapPin, Repeat, Trash2, X } from 'lucide-react';
+import { Check, Clock, Edit2, ListChecks, MapPin, Repeat, Share2, Trash2, X } from 'lucide-react';
+import { shareHub } from '../../share/state/shareHubStore';
 import { Card } from '../../../shared/components/atoms';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { ABOVE_STRETCHED_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
@@ -99,22 +100,26 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
   const reminderText = !event.done && event.type !== 'holiday' && event.date >= todayKey ? alertSummary(event, AGENDA_ALERT_LABEL) : null;
 
   const card = (
-    <Card padding="compact" interactive className={`flex items-start gap-3 ${event.done && !inDone ? 'opacity-70' : ''}`}>
-      {/* Con la fecha o la hora a la izquierda, en el teléfono el ícono cede su sitio al título:
-          el tipo lo dice el renglón de arriba, con su ícono pequeño */}
+    <Card padding="compact" interactive className={`flex min-h-[60px] items-start gap-3 ${event.done && !inDone ? 'opacity-65' : ''}`}>
+      {/* En vista de día (sin columna de fecha) y si no es tarea, la insignia canónica se muestra también en móvil */}
       <div
         className={`h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-2xs ${
-          dateColumn || inDay ? 'hidden sm:flex' : 'flex'
+          inDay && !dateColumn && !isTask ? 'flex' : dateColumn || inDay ? 'hidden sm:flex' : 'flex'
         }`}
         style={{ backgroundColor: color }}
         aria-hidden="true"
       >
-        <AgendaTypeIcon type={event.type} />
+        <AgendaTypeIcon type={event.type} className="h-[18px] w-[18px]" />
       </div>
 
       <div className="min-w-0 flex-1 space-y-1">
-        {/* Cuando el ícono grande cede su sitio, el tipo se reconoce por su ícono pequeño */}
-        <AgendaKicker event={event} subject={subject} chipColor={color} typeIconClassName={dateColumn || inDay ? 'shrink-0 sm:hidden' : 'hidden'} />
+        {/* Cuando la insignia grande está visible, se oculta el ícono pequeño del kicker para no duplicarlo */}
+        <AgendaKicker
+          event={event}
+          subject={subject}
+          chipColor={color}
+          typeIconClassName={inDay && !dateColumn && !isTask ? 'hidden' : dateColumn || inDay ? 'shrink-0 sm:hidden' : 'hidden'}
+        />
         <h3
           className={`text-sm font-bold leading-snug sm:text-15px ${
             event.done ? 'text-[var(--color-md-on-surface-variant)] line-through' : 'text-[var(--color-md-on-surface)]'
@@ -183,13 +188,15 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
             onClick={() => onToggleDone(event)}
             aria-pressed={Boolean(event.done)}
             aria-label={event.done ? `Marcar «${event.title}» como pendiente` : `Marcar «${event.title}» como hecha`}
-            className="hit-44 flex h-10 w-10 items-center justify-center rounded-full transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-on-surface)]/5 active:scale-95"
+            className="hit-44 flex h-11 w-11 items-center justify-center rounded-full transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-on-surface)]/5 active:scale-95"
           >
             <span
               className={`flex h-5 w-5 items-center justify-center rounded-md border-2 transition-colors ${
                 event.done
                   ? 'border-[var(--area-agenda)] bg-[var(--area-agenda)] text-[#F6F2EA]'
-                  : 'border-[var(--color-md-on-surface-variant)] text-transparent'
+                  : overdue
+                    ? 'border-[#BA1A1A] bg-[#BA1A1A]/10 text-transparent dark:border-[#FFB4AB] dark:bg-[#FFB4AB]/15'
+                    : 'border-[var(--color-md-on-surface-variant)] text-transparent'
               }`}
             >
               <Check className="h-3.5 w-3.5 stroke-[3]" aria-hidden="true" />
@@ -208,6 +215,12 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
               label: 'Editar',
               icon: <Edit2 className="h-3.5 w-3.5 text-[var(--color-md-primary)]" />,
               onClick: () => onEdit(event),
+            },
+            {
+              id: 'share',
+              label: 'Compartir',
+              icon: <Share2 className="h-3.5 w-3.5 text-[var(--color-md-primary)]" />,
+              onClick: () => shareHub.openEvent(event),
             },
             {
               id: 'delete',

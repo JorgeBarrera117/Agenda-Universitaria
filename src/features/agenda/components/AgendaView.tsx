@@ -20,14 +20,14 @@ import { useTodayKey } from '../hooks/useTodayKey';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { useSchedule } from '../../schedule/hooks/useSchedule';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
-import { AGENDA_TYPE_LABEL, type AgendaEvent, type AgendaEventType, type AgendaRepeat, type CreateAgendaEventDTO } from '../types';
+import { type AgendaEvent, type AgendaEventType, type AgendaRepeat, type CreateAgendaEventDTO } from '../types';
 import { addDaysToKey, eventCoversDay, fromDateKey, holidayOn, longDayLabel, scheduleWeekday } from '../utils/agendaDates';
 import { MonthCalendar } from './MonthCalendar';
 import { AgendaEventCard, DatePill } from './AgendaEventCard';
 import { AgendaWeekCard } from './AgendaWeekCard';
 import { AgendaEventForm } from './AgendaEventForm';
 import { AgendaEventDetail } from './AgendaEventDetail';
-import { shareText } from '../../../shared/utils/shareText';
+import { shareHub } from '../../share/state/shareHubStore';
 import { formatClockTime } from '../../../shared/utils/timeFormat';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
@@ -376,25 +376,8 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
     void setChecklist(event.id, checklist);
   };
 
-  const shareEvent = async (event: AgendaEvent) => {
-    const subject = event.subjectId ? subjects.find((s) => s.id === event.subjectId) : undefined;
-    const lines = [
-      `${AGENDA_TYPE_LABEL[event.type]}: ${event.title}`,
-      `📅 ${longDayLabel(event.date)}${event.endDate && event.endDate > event.date ? ` al ${longDayLabel(event.endDate).toLowerCase()}` : ''}${
-        event.time ? ` · ${formatClockTime(event.time, settings.timeFormat)}` : ''
-      }`,
-      subject ? `📚 ${subject.name}` : '',
-      event.place ? `📍 ${event.place}` : '',
-      event.notes ? `📝 ${event.notes}` : '',
-      '',
-      '_Compartido desde Agenda Universitaria_',
-    ].filter((line, index, all) => line !== '' || index === all.length - 2);
-    try {
-      const outcome = await shareText({ title: event.title, text: lines.join('\n') });
-      if (outcome === 'copied') showToast('Copiado al portapapeles.');
-    } catch {
-      showToast('No se pudo compartir.');
-    }
+  const shareEvent = (event: AgendaEvent) => {
+    shareHub.openEvent(event);
   };
 
   if (formState) {

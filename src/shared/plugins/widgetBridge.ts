@@ -90,6 +90,31 @@ export interface WidgetBridgePlugin {
     payload?: string;
   }): Promise<{ port: number; hosts: string[]; token: string; pcName: string; expiresAt: number }>;
   stopTransferServer(): Promise<void>;
+  /** Intercambio rápido por bloques cifrados (agenda-share://v1, ADR 046). */
+  startQuickShareServer(options: {
+    meta: {
+      kind: 'schedule' | 'agenda_event' | 'subject' | 'contact' | 'note' | 'document' | 'link';
+      title: string;
+      subtitle?: string;
+      fileName?: string;
+      mimeType?: string;
+      subjectName?: string;
+      size: number;
+      compressed: boolean;
+      chunkSize: number;
+      chunks: number;
+    };
+  }): Promise<{ port: number; hosts: string[]; token: string; deviceName: string; expiresAt: number }>;
+  respondQuickShareChunk(options: { requestId: string; data?: string; error?: string }): Promise<void>;
+  stopQuickShareServer(): Promise<void>;
+  addListener(
+    eventName: 'quickShareEvent',
+    listener: (event: { type: string; index?: number; chunks?: number }) => void
+  ): Promise<PluginListenerHandle>;
+  addListener(
+    eventName: 'quickShareChunkRequest',
+    listener: (event: { requestId: string; index: number }) => void
+  ): Promise<PluginListenerHandle>;
   /** Eventos del servidor de transferencia: connected, received (con payload), sent, expired, blocked, error. */
   addListener(
     eventName: 'transferEvent',

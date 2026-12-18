@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, LoaderCircle, Search, SendHorizontal } from 'lucide-react';
 import { Modal } from '../../../shared/components/Modal';
+import { useAgenda } from '../../agenda/hooks/useAgenda';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { useSchedule } from '../../schedule/hooks/useSchedule';
 import { useProfessors } from '../../professors/hooks/useProfessors';
@@ -13,6 +14,7 @@ import {
   assertRoomItemSize,
   buildContactRoomItem,
   buildDocumentRoomItem,
+  buildEventRoomItem,
   buildNoteRoomItem,
   buildScheduleRoomItem,
   buildSubjectRoomItem,
@@ -32,6 +34,7 @@ interface RoomAttachSheetProps {
 
 const KIND_DESCRIPTION: Record<RoomItemKind, string> = {
   schedule: 'Todas tus materias con sus clases y docentes',
+  agenda_event: 'Una tarea, examen, lección o recordatorio de tu agenda',
   subject: 'Una materia con sus clases y su docente',
   contact: 'Correo, teléfono y oficina de un docente',
   note: 'Un apunte con sus fotos y audios',
@@ -54,6 +57,7 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
 
+  const { events } = useAgenda();
   const { subjects } = useSubjects();
   const { slots } = useSchedule();
   const { professors } = useProfessors();
@@ -68,6 +72,15 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
 
   const options: PickOption[] = useMemo(() => {
     switch (kind) {
+      case 'agenda_event':
+        return [...events]
+          .sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '').localeCompare(b.time ?? ''))
+          .map((ev) => ({
+            id: ev.id,
+            title: ev.title,
+            subtitle: [ev.date, ev.time, ev.subjectId ? subjectName(ev.subjectId) : undefined].filter(Boolean).join(' · '),
+            build: async () => buildEventRoomItem(ev, ev.subjectId ? subjectName(ev.subjectId) : undefined, settings.timeFormat),
+          }));
       case 'subject':
         return subjects
           .filter((s) => !s.isArchived)
@@ -97,7 +110,7 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
       default:
         return [];
     }
-  }, [kind, subjects, slots, professors, notes, documents, subjectName]);
+  }, [kind, events, subjects, slots, professors, notes, documents, subjectName, settings.timeFormat]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

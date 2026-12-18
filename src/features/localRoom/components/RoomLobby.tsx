@@ -51,6 +51,9 @@ interface RoomLobbyProps {
   onShowToast: (message: string) => void;
   /** Abre Ajustes → Mi perfil (para cambiar el nombre y la foto). */
   onOpenProfile: () => void;
+  /** Invitación pre-escaneada desde el Escáner QR Universal. */
+  pendingInvite?: RoomInvite | null;
+  onConsumeInvite?: () => void;
 }
 
 type LobbyTab = 'join' | 'create';
@@ -59,7 +62,16 @@ type LobbyTab = 'join' | 'create';
  * Recepción compacta (cabe en una pantalla de teléfono): identidad en una fila, compañeros
  * guardados y dos pestañas, «Unirse a sala» (por defecto) y «Crear sala». En la PC, dos columnas.
  */
-export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentName, studentPhoto, busy, onShowToast, onOpenProfile }) => {
+export const RoomLobby: React.FC<RoomLobbyProps> = ({
+  initialProfile,
+  studentName,
+  studentPhoto,
+  busy,
+  onShowToast,
+  onOpenProfile,
+  pendingInvite,
+  onConsumeInvite,
+}) => {
   const [profile, setProfile] = useState<RoomProfile>(initialProfile);
   const [photo, setPhoto] = useState<string | undefined>(undefined);
   const [editing, setEditing] = useState(false);
@@ -163,6 +175,16 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({ initialProfile, studentNam
       setError(err instanceof Error ? err.message : 'No se pudo entrar a la sala.');
     }
   };
+
+  useEffect(() => {
+    if (!pendingInvite || busy !== null) return;
+    onConsumeInvite?.();
+    void joinRoom(pendingInvite, fullProfile).catch((err: unknown) => {
+      onShowToast(err instanceof Error ? err.message : 'No se pudo entrar a la sala.');
+    });
+    // Solo cuando llega una invitación pre-escaneada
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingInvite]);
 
   /** Volver a una sala en la que ya estuviste (sin el PIN): entras directo o esperas a que te acepte. */
   const rejoinLan = async (entry: RejoinEntry, room: LanRoom) => {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, CalendarCheck, Edit2, Mail, MapPin, MessageSquareText, Phone, Share2, Trash2, UserRound } from 'lucide-react';
+import { BookOpen, CalendarCheck, Edit2, Mail, MapPin, Phone, Share2, Trash2, UserRound } from 'lucide-react';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { PAGE_HEADER_SECONDARY_BUTTON } from '../../../shared/components/PageHeader';
 import {
@@ -52,7 +52,6 @@ export const ProfessorDetailView: React.FC<ProfessorDetailViewProps> = ({
   onEdit,
   onDelete,
   onShareAgcontact,
-  onShareText,
   onOpenContact,
   onSelectSubject,
 }) => {
@@ -86,20 +85,10 @@ export const ProfessorDetailView: React.FC<ProfessorDetailViewProps> = ({
             items={[
               {
                 id: 'share',
-                label: 'Compartir contacto',
+                label: 'Compartir docente',
                 icon: <Share2 className="h-3.5 w-3.5 text-[var(--color-md-primary)]" />,
                 onClick: onShareAgcontact,
               },
-              ...(onShareText
-                ? [
-                    {
-                      id: 'share-text',
-                      label: 'Compartir como texto',
-                      icon: <MessageSquareText className="h-3.5 w-3.5 text-[var(--color-md-primary)]" />,
-                      onClick: onShareText,
-                    },
-                  ]
-                : []),
               {
                 id: 'delete',
                 label: 'Eliminar docente',

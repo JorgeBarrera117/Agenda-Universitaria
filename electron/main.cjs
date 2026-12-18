@@ -337,6 +337,76 @@ ipcMain.handle('transfer-start', async (event, options) => {
 ipcMain.handle('transfer-stop', () => stopTransferSession());
 
 /* ----------------------------------------------------------------------------------------------
+ * Intercambio rápido por bloques cifrados (agenda-share://v1, ADR 046). Ver quickShareServer.cjs.
+ * ---------------------------------------------------------------------------------------------- */
+const { createQuickShareSession, quickShareHttpRequest } = require('./quickShareServer.cjs');
+let quickShareSession = null;
+const pendingQuickShareChunks = new Map();
+let quickShareSeq = 0;
+
+function stopQuickShareSession() {
+  for (const [, waiter] of pendingQuickShareChunks) {
+    waiter.reject(new Error('session-closed'));
+  }
+  pendingQuickShareChunks.clear();
+  if (quickShareSession) {
+    quickShareSession.stop();
+    quickShareSession = null;
+  }
+}
+
+ipcMain.handle('quick-share-start', async (event, options) => {
+  stopQuickShareSession();
+  const sender = event.sender;
+  let session = null;
+  session = await createQuickShareSession({
+    meta: options && options.meta,
+    requestChunk: (index) =>
+      new Promise((resolve, reject) => {
+        if (sender.isDestroyed()) {
+          reject(new Error('window-destroyed'));
+          return;
+        }
+        const requestId = `qs-${++quickShareSeq}`;
+        pendingQuickShareChunks.set(requestId, { resolve, reject });
+        sender.send('quick-share-chunk-request', { requestId, index });
+      }),
+    onEvent: (qsEvent) => {
+      if (!sender.isDestroyed()) sender.send('quick-share-event', qsEvent);
+      if (qsEvent.type !== 'connected' && qsEvent.type !== 'progress' && quickShareSession === session) {
+        stopQuickShareSession();
+      }
+    },
+  });
+  quickShareSession = session;
+  return session.info;
+});
+
+ipcMain.handle('quick-share-stop', () => stopQuickShareSession());
+
+ipcMain.handle('quick-share-chunk-reply', (_event, payload) => {
+  const requestId = payload && typeof payload.requestId === 'string' ? payload.requestId : '';
+  const waiter = pendingQuickShareChunks.get(requestId);
+  if (!waiter) return;
+  pendingQuickShareChunks.delete(requestId);
+  if (payload && typeof payload.data === 'string' && payload.data.length > 0 && payload.data.length <= 2 * 1024 * 1024) {
+    waiter.resolve(payload.data);
+  } else {
+    waiter.reject(new Error((payload && payload.error) || 'chunk-error'));
+  }
+});
+
+ipcMain.handle('quick-share-http', async (_event, options) => {
+  if (!options || typeof options !== 'object') throw new Error('Solicitud no válida.');
+  return quickShareHttpRequest({
+    url: options.url,
+    method: options.method,
+    token: options.token,
+    timeoutMs: options.timeoutMs,
+  });
+});
+
+/* ----------------------------------------------------------------------------------------------
  * Sala de Intercambio Local. Ver roomServer.cjs: este proceso solo reenvía; la sala vive en la interfaz.
  * ---------------------------------------------------------------------------------------------- */
 const { createRoomHost, createRoomClient, clientRequest: roomClientRequest } = require('./roomServer.cjs');
@@ -1274,6 +1344,7 @@ app.on('window-all-closed', () => {
 app.on('before-quit', () => {
   isQuitting = true;
   stopTransferSession();
+  stopQuickShareSession();
   stopMcpEndpoint();
   stopLanBeacon();
   stopLanDiscovery();

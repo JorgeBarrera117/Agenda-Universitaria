@@ -21,10 +21,10 @@ import { SegmentedControl } from '../../../shared/components/form';
 import { ContextualToast } from '../../../shared/components/ContextualToast';
 import { useSharedFilePicker } from '../../../shared/hooks/useSharedFilePicker';
 import { subjectImportedMessage } from '../../schedule/utils/importMessages';
+import { shareHub } from '../../share/state/shareHubStore';
 import {
   AGCLASS_EXTENSION,
   AGCLASS_MIME_TYPE,
-  exportSubjectToAgclass,
   parseAgclassContent,
   type SubjectSharePackage,
 } from '../services/subjectShareService';
@@ -177,14 +177,9 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
   }, [toast]);
   const showToast = (text: string) => setToast((prev) => ({ id: (prev?.id ?? 0) + 1, text }));
 
-  // Compartir la materia con sus clases y su docente como archivo .agclass
-  const handleShareAgclass = async (subject: Subject) => {
-    try {
-      const result = await exportSubjectToAgclass(subject, slots, professors);
-      if (result.method === 'download') showToast(`Se descargó ${result.fileName}.`);
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'No se pudo compartir la materia.');
-    }
+  // Compartir la materia: abre la hoja inferior unificada (QR, Sala Local, archivo .agclass)
+  const handleShareAgclass = (subject: Subject) => {
+    shareHub.openSubject(subject);
   };
 
   // Compartir el plan completo (materias, clases y docentes) como .agschedule, igual que el Horario

@@ -3,7 +3,7 @@ import { Download, ScanQrCode, Send } from 'lucide-react';
 import { Modal } from '../../../shared/components/Modal';
 import { TransferTile } from './TransferTile';
 import { canScanTransfer, hostKind } from '../services/transferAvailability';
-import type { TransferDirection } from '../services/transferProtocol';
+import type { TransferDirection, TransferInvite } from '../services/transferProtocol';
 
 const HostTransferModal = lazy(() => import('./HostTransferModal').then((m) => ({ default: m.HostTransferModal })));
 const PhoneTransferModal = lazy(() => import('./PhoneTransferModal').then((m) => ({ default: m.PhoneTransferModal })));
@@ -13,6 +13,7 @@ export type TransferAction = 'choose' | 'scan' | TransferDirection;
 
 interface TransferLauncherProps {
   initialAction?: TransferAction;
+  initialInvite?: TransferInvite;
   onClose: () => void;
   onShowToast: (message: string) => void;
 }
@@ -23,15 +24,20 @@ interface TransferLauncherProps {
  * - Teléfono: escanear el QR de otro dispositivo, o mostrar uno para enviar o recibir de otro
  *   teléfono.
  */
-export const TransferLauncher: React.FC<TransferLauncherProps> = ({ initialAction = 'choose', onClose, onShowToast }) => {
+export const TransferLauncher: React.FC<TransferLauncherProps> = ({
+  initialAction = 'choose',
+  initialInvite,
+  onClose,
+  onShowToast,
+}) => {
   const [action, setAction] = useState<TransferAction>(initialAction);
   const kind = hostKind();
   const isPhone = kind === 'phone';
 
-  if (action === 'scan' && canScanTransfer()) {
+  if (action === 'scan' && (canScanTransfer() || initialInvite)) {
     return (
       <Suspense fallback={null}>
-        <PhoneTransferModal onClose={onClose} onShowToast={onShowToast} />
+        <PhoneTransferModal initialInvite={initialInvite} onClose={onClose} onShowToast={onShowToast} />
       </Suspense>
     );
   }

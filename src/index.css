@@ -2083,6 +2083,23 @@ p.apa-ref {
     opacity: 0;
   }
 }
+:root[data-nav-reveal]::view-transition-old(app-main),
+:root[data-nav-reveal]::view-transition-new(app-main) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-nav-reveal='forward']::view-transition-old(app-main) {
+  z-index: 1;
+}
+:root[data-nav-reveal='forward']::view-transition-new(app-main) {
+  z-index: 2;
+}
+:root[data-nav-reveal='back']::view-transition-new(app-main) {
+  z-index: 1;
+}
+:root[data-nav-reveal='back']::view-transition-old(app-main) {
+  z-index: 2;
+}
 
 /* Soporte nativo para clases utilitarias `animate-in` en menús, modales y subvistas */
 .animate-in {
