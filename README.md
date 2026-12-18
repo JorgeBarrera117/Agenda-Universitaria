@@ -11,11 +11,11 @@
 
   <br />
 
-  [![Versión](https://img.shields.io/badge/Versión-v1.7.11.11-00639B?style=for-the-badge&logo=tag&logoColor=white)](VERSIONING.md)
+  [![Versión](https://img.shields.io/badge/Versión-v1.7.11.30-00639B?style=for-the-badge&logo=tag&logoColor=white)](VERSIONING.md)
   [![Licencia](https://img.shields.io/badge/Licencia-MIT-emerald?style=for-the-badge&logo=open-source-initiative&logoColor=white)](LICENSE)
   [![Offline First](https://img.shields.io/badge/Arquitectura-Offline--First-violet?style=for-the-badge&logo=pwa&logoColor=white)](docs/architecture/overview.md)
   [![React](https://img.shields.io/badge/React-19.x-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-  [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+  [![TypeScript](https://img.shields.io/badge/TypeScript-6.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
   [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
   [![Capacitor](https://img.shields.io/badge/Capacitor-Android-119EFF?style=for-the-badge&logo=capacitor&logoColor=white)](https://capacitorjs.com/)
   [![Electron](https://img.shields.io/badge/Electron-Windows-47848F?style=for-the-badge&logo=electron&logoColor=white)](https://www.electronjs.org/)
@@ -56,9 +56,9 @@ El mismo núcleo de código frontend está optimizado para tres entornos de dist
 
 | Plataforma | Formato de Entrega | Características Nativas | Estado |
 | :--- | :--- | :--- | :--- |
-| **Navegador Web (PWA)** | Despliegue en **GitHub Pages** | Cacheo con Workbox, instalable como app en Chrome/Safari/Edge, soporte para teclado y ratón. | ✅ Estable (`v1.7.11.11`) |
-| **Teléfono Móvil (Android)** | **`.apk`** en [GitHub Releases](https://github.com/JorgeBarrera117/Agenda-Universitaria/releases) | Avisos de clases y agenda, widgets de inicio, respaldos (SAF), Sala Local (wifi y Bluetooth), botón "Atrás" y actualización desde la app. | ✅ Estable (`v1.7.11.11`) |
-| **Computadora (Windows PC)** | Instalador **`.exe`** (NSIS) y versión portable | Bandeja del sistema y recordatorios, apertura de PDFs/Office con el visor del sistema, actualización desde la app y conexión con asistentes de IA (MCP, prototipo). | ✅ Estable (`v1.7.11.11`) |
+| **Navegador Web (PWA)** | Despliegue en **GitHub Pages** | Cacheo con Workbox, instalable como app en Chrome/Safari/Edge, soporte para teclado y ratón. | ✅ Estable (`v1.7.11.30`) |
+| **Teléfono Móvil (Android)** | **`.apk`** en [GitHub Releases](https://github.com/JorgeBarrera117/Agenda-Universitaria/releases) | Avisos de clases y agenda, widgets de inicio, respaldos (SAF), Sala Local (wifi y Bluetooth), compartir por QR universal, botón "Atrás" y actualización desde la app. | ✅ Estable (`v1.7.11.30`) |
+| **Computadora (Windows PC)** | Instalador **`.exe`** (NSIS) y versión portable | Bandeja del sistema y recordatorios, apertura de PDFs/Office con el visor del sistema, compartir por QR cifrado, actualización desde la app y conexión con asistentes de IA (MCP, prototipo). | ✅ Estable (`v1.7.11.30`) |
 | **Google Play** | Variante `play` (AAB) | Preparada, sin el actualizador propio. | ⏳ Sin publicar |
 
 ---
@@ -75,15 +75,22 @@ El mismo núcleo de código frontend está optimizado para tres entornos de dist
    + Sala Local (compartir en clase) · Pasar datos por QR · Ajustes · Asistentes de IA (MCP)
 ```
 
-### Agenda (`agenda`)
-- Tareas, exámenes, recordatorios y días libres con avisos; calendario mensual (en el teléfono, plegado a la semana actual), series que se repiten y subtareas.
+### Agenda (`agenda`) y Campana de avisos (`alerts`)
+- Tareas, exámenes, lecciones, foros, cumpleaños, recordatorios y días libres con múltiples avisos, aviso diario, series repetitivas y subtareas.
+- Campana de avisos en la barra superior con próximos avisos (7 días) y pendientes (tareas vencidas, cumpleaños de hoy); al tocar cualquiera se abre su ficha.
+- Tarjetas unificadas en Próximos en tu agenda, Agenda del día, Avisos y «Pendiente en la agenda» dentro de cada materia.
+
+### Campus virtual (`campus`)
+- Integración con Moodle por calendario iCal (enlace o archivo) e inicio de sesión opcional para emparejar cursos y actividades sin duplicar.
 
 ### Modo Estudio (`study`)
-- Temporizador Pomodoro con estadísticas por materia; en Android sigue corriendo con una notificación persistente.
+- Temporizador Pomodoro con estadísticas por materia y controles directos en pantalla; en Android sigue corriendo con una notificación persistente.
 
-### Sala de Intercambio Local (`localRoom`) y Pasar datos (`transfer`)
-- Compartir horarios, materias, contactos, apuntes y archivos con compañeros en clase, sin internet (wifi o Bluetooth, cifrado con PIN).
-- Pasar todos los datos entre el teléfono y la PC con un código QR.
+### Compartir unificado (`share`), Sala Local (`localRoom`) y Pasar datos (`transfer`)
+- **Hoja inferior «Compartir y pasar datos»** en Horario con escáner QR universal (`agenda-share://v1`, `agenda-room://v1` y `agenda-transfer://v1`).
+- **Hoja «Compartir [tipo]»** en eventos (`.agevent`), materias (`.agclass`), docentes (`.agcontact` y `.vcf`), apuntes (`.agnote`) y archivos/enlaces: QR directo sin Wi-Fi si es ligero, o red local cifrada por bloques de 512 KiB (AES-256-GCM con AAD) para archivos y apuntes con fotos/audios.
+- **Sala de Intercambio Local:** compartir horarios, eventos, materias, contactos, apuntes y archivos con compañeros en clase, sin internet (wifi o Bluetooth, cifrado con PIN).
+- **Transición circular desde el toque:** al abrir fichas, formularios, Avisos o Ajustes, la pantalla se expande desde el punto tocado y se contrae hacia él al volver (fundido breve en Ultra Fluidez).
 
 ### 1. 📅 Horario Académico Inteligente (`schedule`)
 - **Detección de Cátedra en Vivo (Hero Card):** Identifica automáticamente si te encuentras en horario de clase en este momento y calcula el tiempo restante para el siguiente bloque lectivo.

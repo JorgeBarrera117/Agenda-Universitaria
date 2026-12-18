@@ -1,7 +1,7 @@
 # Mapa del proyecto
 
-Referencia de **dónde está cada cosa** y **cómo se conectan las piezas**. Estado al 3 dic 2026,
-versión 1.7.11.15. Para el *porqué* de cada decisión, ver [`docs/decisions/`](../decisions/README.md).
+Referencia de **dónde está cada cosa** y **cómo se conectan las piezas**. Estado al 18 dic 2026,
+versión 1.7.11.30. Para el *porqué* de cada decisión, ver [`docs/decisions/`](../decisions/README.md).
 
 ---
 
@@ -88,7 +88,9 @@ feature/
 | Módulo | Qué hace | Archivos clave |
 |---|---|---|
 | `schedule` | Horario semanal/diario, clase en curso, importar/compartir horario (`.agschedule`) | `ScheduleView.tsx`, `useSchedule.ts`, `scheduleRepository.ts`, `agscheduleFormat.ts`, `academicBundle.ts` |
-| `agenda` | Tareas, exámenes, recordatorios y días libres; calendario mensual; series y subtareas | `AgendaView.tsx`, `MonthCalendar.tsx`, `AgendaEventForm.tsx`, `agendaRepository.ts`, `agendaDates.ts`, `agendaNotifications.ts` |
+| `agenda` | Tareas, exámenes, lecciones, foros, cumpleaños, recordatorios y días libres; calendario mensual; avisos múltiples/diarios, series y subtareas (ADR 043) | `AgendaView.tsx`, `MonthCalendar.tsx`, `AgendaEventForm.tsx`, `agendaRepository.ts`, `agendaDates.ts`, `agendaAlerts.ts`, `agendaNotifications.ts` |
+| `alerts` | Campana de avisos: próximos 7 días, pendientes (tareas vencidas, cumpleaños de hoy) y apertura directa de cada ficha (ADR 044) | `AlertCenterScreen.tsx`, `AlertRows.tsx`, `alertItems.ts` |
+| `share` | Compartir unificado y QR universal (`agenda-share://v1` `inline` y `lan` cifrado por bloques de 512 KiB, `.agevent`, `agenda_link`) (ADR 046) | `shareHubStore.ts`, `ShareHubHost.tsx`, `ScheduleShareSheet.tsx`, `ItemShareSheet.tsx`, `QuickShareSendModal.tsx`, `UniversalQrScannerModal.tsx`, `quickShareProtocol.ts`, `quickShareCrypto.ts`, `quickShareService.ts`, `eventAndLinkFormat.ts` |
 | `campus` | Campus virtual (Moodle) por calendario iCal: enlace o archivo, cursos ↔ materias e importación a la agenda sin duplicar (ADR 019) | `CampusSettings.tsx`, `CampusPairing.tsx`, `useCampus.ts`, `campusRepository.ts`, `campusDownload.ts`, `utils/icsParser.ts`, `utils/campusActivities.ts`, `utils/courseMatching.ts`, `utils/campusPageText.ts`, `services/campusLogin.ts`, `utils/enrolledCourses.ts`, `utils/campusHistory.ts` |
 | `subjects` | Materias (color, ícono, créditos), documentos por materia, fin de semestre | `SubjectsView.tsx`, `subjectRepository.ts`, `documentStorage.ts` (AgendaDocsCacheDB), `academicCycleService.ts` |
 | `professors` | Directorio de docentes, asesorías, contacto | `ProfessorsView.tsx`, `professorRepository.ts`, `professorContactService.ts` |
@@ -166,7 +168,8 @@ Todas las fechas de agenda son claves locales `AAAA-MM-DD` (`toDateKey`/`fromDat
 |---|---|
 | `main.cjs` | Ventana única (instancia única), bandeja del sistema, recordatorios (cada 15 s), permisos de notificación, respaldos en Documentos, actualizaciones (descarga + SHA-256 + instalador), apertura segura de documentos, y los servidores de abajo |
 | `preload.cjs` | `contextBridge` → `window.electronAPI` (contrato tipado en `src/electron.d.ts`) |
-| `transferServer.cjs` | Servidor temporal del QR (ADR 009) |
+| `transferServer.cjs` | Servidor temporal del QR de transferencia completa (ADR 009) |
+| `quickShareServer.cjs` | Servidor efímero por bloques de 512 KiB y cliente HTTP local para `agenda-share://v1` (ADR 046) |
 | `roomServer.cjs` | Servidor de la Sala Local en la red (ADR 013) |
 | `roomBeacon.cjs` | «Salas en esta red»: anuncio y escucha por UDP de difusión, puerto 47811 (ADR 013) |
 | `campusLogin.cjs` / `campusPageScripts.cjs` | «Identificar mis materias»: ventana del campus con sesión en memoria (Windows) y funciones que corren dentro de la página, compartidas con Android (ADR 019 §3.1) |
@@ -174,7 +177,7 @@ Todas las fechas de agenda son claves locales `AAAA-MM-DD` (`toDateKey`/`fromDat
 | `installer.nsh` | Macros NSIS (cerrar la app antes de instalar) |
 
 Canales IPC (`ipcMain.handle`): `sync-reminders`, `show-notification`, `open-notification-settings`,
-`save-backup-file`, `transfer-start/stop`, `room-host-*`, `room-client-*`, `room-lan-beacon`, `room-lan-discovery`, `room-notify`,
+`save-backup-file`, `transfer-start/stop`, `quick-share-start/stop/chunk-reply/http`, `room-host-*`, `room-client-*`, `room-lan-beacon`, `room-lan-discovery`, `room-notify`,
 `mcp-get-status`, `mcp-set-enabled`, `mcp-set-write-enabled`, `mcp-set-auto-apply`, `mcp-set-area`, `mcp-set-port`, `mcp-regenerate-token`, `mcp-respond`, `get/set-launch-at-login`, `download-update`,
 `install-update`, `open-document`. Al añadir uno: `main.cjs` + `preload.cjs` + `src/electron.d.ts`.
 
@@ -193,7 +196,8 @@ extensiones permitidas (`OPENABLE_DOCUMENT_EXTENSIONS`).
 | `campus/CampusSyncPlugin` / `CampusSyncWorker` / `CampusIcs` | Campus virtual: revisión cada 30 min con la app cerrada (WorkManager) y aviso de actividades nuevas (ADR 019, fase 4) |
 | `CampusBrowserPlugin` / `CampusBrowserActivity` | Campus virtual: pantalla con la página del campus para iniciar sesión y leer cursos, calendario y enunciados (ADR 019 §3.1) |
 | `room/LocalRoomPlugin`, `LocalRoomServer`, `LocalRoomForegroundService`, `NearbyRoomTransport`, `LanBeacon` | Sala Local (servidor, servicio en primer plano, Nearby Connections, anuncio y escucha UDP en la red wifi) |
-| `LocalTransferServer.java` | Servidor del QR teléfono ↔ PC |
+| `LocalTransferServer.java` | Servidor del QR teléfono ↔ PC (transferencia completa) |
+| `QuickShareServer.java` | Servidor efímero por bloques de 512 KiB para `agenda-share://v1` (ADR 046) |
 
 Variantes (`android/app/build.gradle`): `github` (actualizador propio, permiso de instalar paquetes) y
 `play` (sin actualizador). Mismo `applicationId`.
