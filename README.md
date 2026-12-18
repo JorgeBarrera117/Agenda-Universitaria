@@ -11,7 +11,7 @@
 
   <br />
 
-  [![Versión](https://img.shields.io/badge/Versión-v1.7.11.30-00639B?style=for-the-badge&logo=tag&logoColor=white)](VERSIONING.md)
+  [![Versión](https://img.shields.io/badge/Versión-v1.7.11.31-00639B?style=for-the-badge&logo=tag&logoColor=white)](VERSIONING.md)
   [![Licencia](https://img.shields.io/badge/Licencia-MIT-emerald?style=for-the-badge&logo=open-source-initiative&logoColor=white)](LICENSE)
   [![Offline First](https://img.shields.io/badge/Arquitectura-Offline--First-violet?style=for-the-badge&logo=pwa&logoColor=white)](docs/architecture/overview.md)
   [![React](https://img.shields.io/badge/React-19.x-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
@@ -56,9 +56,9 @@ El mismo núcleo de código frontend está optimizado para tres entornos de dist
 
 | Plataforma | Formato de Entrega | Características Nativas | Estado |
 | :--- | :--- | :--- | :--- |
-| **Navegador Web (PWA)** | Despliegue en **GitHub Pages** | Cacheo con Workbox, instalable como app en Chrome/Safari/Edge, soporte para teclado y ratón. | ✅ Estable (`v1.7.11.30`) |
-| **Teléfono Móvil (Android)** | **`.apk`** en [GitHub Releases](https://github.com/JorgeBarrera117/Agenda-Universitaria/releases) | Avisos de clases y agenda, widgets de inicio, respaldos (SAF), Sala Local (wifi y Bluetooth), compartir por QR universal, botón "Atrás" y actualización desde la app. | ✅ Estable (`v1.7.11.30`) |
-| **Computadora (Windows PC)** | Instalador **`.exe`** (NSIS) y versión portable | Bandeja del sistema y recordatorios, apertura de PDFs/Office con el visor del sistema, compartir por QR cifrado, actualización desde la app y conexión con asistentes de IA (MCP, prototipo). | ✅ Estable (`v1.7.11.30`) |
+| **Navegador Web (PWA)** | Despliegue en **GitHub Pages** | Cacheo con Workbox, instalable como app en Chrome/Safari/Edge, soporte para teclado y ratón. | ✅ Estable (`v1.7.11.31`) |
+| **Teléfono Móvil (Android)** | **`.apk`** en [GitHub Releases](https://github.com/JorgeBarrera117/Agenda-Universitaria/releases) | Avisos de clases y agenda, widgets de inicio, respaldos (SAF), Sala Local (wifi y Bluetooth), compartir por QR universal, botón "Atrás" y actualización desde la app. | ✅ Estable (`v1.7.11.31`) |
+| **Computadora (Windows PC)** | Instalador **`.exe`** (NSIS) y versión portable | Bandeja del sistema y recordatorios, apertura de PDFs/Office con el visor del sistema, compartir por QR cifrado, actualización desde la app y conexión con asistentes de IA (MCP, prototipo). | ✅ Estable (`v1.7.11.31`) |
 | **Google Play** | Variante `play` (AAB) | Preparada, sin el actualizador propio. | ⏳ Sin publicar |
 
 ---

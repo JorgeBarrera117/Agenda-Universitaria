@@ -10,6 +10,14 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [1.7.11.31] - 2026-12-18
+
+**Enviar y recibir por QR directo entre PC y teléfono**
+
+- **Nuevo:** En Windows ahora puedes tocar «Recibir un elemento del teléfono (mostrar QR)» para recibir un archivo, apunte, evento, materia, docente, enlace o horario desde tu celular sin abrir Sala Local.
+- **Nuevo:** En el teléfono ahora tienes «Enviar a mi PC (escanear QR)» al compartir cualquier elemento, y si escaneas el QR de recepción desde «Escanear un código QR» puedes elegir al instante qué enviar.
+- **Mejora:** En «Compartir y pasar datos» las opciones Enviar y Recibir toda tu agenda aparecen directamente en un toque, y en Windows se quita el escáner con cámara para mostrar siempre códigos QR.
+
 ## [1.7.11.30] - 2026-12-18
 
 **Compartir unificado, QR universal y transición circular**

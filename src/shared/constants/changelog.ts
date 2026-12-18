@@ -32,6 +32,16 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.31',
+    date: '2026-12-18',
+    title: 'Enviar y recibir por QR directo entre PC y teléfono',
+    changes: [
+      { kind: 'nuevo', text: 'En Windows ahora puedes tocar «Recibir un elemento del teléfono (mostrar QR)» para recibir un archivo, apunte, evento, materia, docente, enlace o horario desde tu celular sin abrir Sala Local.' },
+      { kind: 'nuevo', text: 'En el teléfono ahora tienes «Enviar a mi PC (escanear QR)» al compartir cualquier elemento, y si escaneas el QR de recepción desde «Escanear un código QR» puedes elegir al instante qué enviar.' },
+      { kind: 'mejora', text: 'En «Compartir y pasar datos» las opciones Enviar y Recibir toda tu agenda aparecen directamente en un toque, y en Windows se quita el escáner con cámara para mostrar siempre códigos QR.' },
+    ],
+  },
+  {
     version: '1.7.11.30',
     date: '2026-12-18',
     title: 'Compartir unificado, QR universal y transición circular',
