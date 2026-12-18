@@ -1,15 +1,15 @@
 {
-  "latestVersion": "1.7.11.29",
-  "releaseDate": "2026-12-16",
+  "latestVersion": "1.7.11.30",
+  "releaseDate": "2026-12-18",
   "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
-  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.29/Agenda-Universitaria-v1.7.11.29.apk",
-  "apkSha256": "6ef8d2904f6549522281f2f7bbb36ba14f2a57ed408ee8779a3c02db0940cc58",
-  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.29/Agenda-Universitaria-Setup-v1.7.11.29.exe",
-  "desktopSha256": "978b467f0b11378bd636df6f80677f00100d35d75d6b67a28b92ef54ccefdfff",
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.30/Agenda-Universitaria-v1.7.11.30.apk",
+  "apkSha256": "1b50a9080b7d2be752ae7a0a0b2fd051b4c8fcd5c9a6ca7c65cbcd92975410cf",
+  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.30/Agenda-Universitaria-Setup-v1.7.11.30.exe",
+  "desktopSha256": "f07c0658009178174c026e4a8c1003651ab66e7f0d6f7555a8ec62e6d40fccfa",
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
   "highlights": [
-    "Varios avisos por evento, aviso diario y repeticiones (cada día, semana o mes; cumpleaños cada año).",
-    "Campana de avisos en la barra de arriba: lo que va a sonar y lo pendiente, y al tocarlo se abre su ficha.",
-    "Transiciones suaves entre pantallas, volver a donde abriste cada ficha y flechas en las filas que se deslizan."
+    "Compartir unificado con hoja inferior y escáner QR universal (sin Wi-Fi para datos ligeros o cifrado por bloques para archivos).",
+    "Transición circular desde el punto que tocas al abrir fichas, formularios, Avisos o Ajustes (fundido breve en Ultra Fluidez).",
+    "Tarjetas unificadas, nueva sección «Pendiente en la agenda» en materias y mayor contraste en el chat de la Sala Local."
   ]
 }
