@@ -11,6 +11,8 @@ import { MediaToolbar } from './editor/MediaToolbar';
 import { NavigationPane } from './editor/NavigationPane';
 import { PageMenus } from './editor/PageMenus';
 import { ParagraphFields } from './editor/ParagraphFields';
+import { PhoneSectionPicker } from './editor/PhoneSectionPicker';
+import { RibbonTabs } from './editor/RibbonTabs';
 import { SearchPanel } from './editor/SearchPanel';
 import { TextContextMenu } from './editor/TextContextMenu';
 import { TextMenus } from './editor/TextMenus';
@@ -153,7 +155,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   // PC: la cinta va acoplada arriba (ver toolbarHost)
   const docked = toolbarHost !== null;
   const search = useEditorSearch(editor, docked);
-  const { searchMode, openSearch, closeSearch } = search;
+  const { searchMode, openSearch } = search;
   const { navOpen, chromeBottom, toggleNav } = useNavigationPane(docked, toolbarHost);
   const { painterMarks, togglePainter } = useFormatPainter(editor);
   // PC: mostrar las marcas de párrafo (¶), solo a la vista
@@ -179,7 +181,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const { setFormatScroller, formatOverflow, scrollFormat, resetScroll } = useToolbarScroll();
   const { formatToolbarRef, handleToolbarKeyDown, handleToolbarFocus } = useRovingToolbar(menuRef);
 
-  const { visibleSections, activeSection, activeSectionLabel, mediaSelected, chooseSection, handleTabKeyDown } = useToolbarSections({
+  const sections = useToolbarSections({
     editor,
     docked,
     media,
@@ -193,6 +195,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     closeMenus: () => setOpenMenu(null),
     resetScroll,
   });
+  const { visibleSections, activeSection } = sections;
 
   if (!editor) return null;
 
@@ -283,25 +286,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         {label}
       </span>
     ) : null;
-  // PC: «Buscar» al final de la fila de pestañas
-  const searchButton = docked ? (
-      <button
-        type="button"
-        onMouseDown={(e) => e.preventDefault()}
-        onClick={() => (searchMode ? closeSearch() : openSearch('find'))}
-        aria-expanded={searchMode !== null}
-        title="Buscar y reemplazar (Ctrl+F / Ctrl+H)"
-        aria-label="Buscar y reemplazar"
-        className={`hit-44 inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2 text-xs font-bold transition-colors min-[1100px]:px-3 ${
-          searchMode
-            ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
-            : 'text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)]'
-        }`}
-      >
-        <Search className="h-3.5 w-3.5" aria-hidden="true" />
-        <span className="hidden min-[1100px]:inline">Buscar</span>
-      </button>
-  ) : null;
   // PC: galería de Estilos (grupo de Inicio, entre Párrafo y Edición)
   const stylesGallery = (
     <>
@@ -378,102 +362,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   );
 
   // Pestañas de la cinta (PC) y selector de apartado (teléfono): se usan en la barra normal y en la de la foto
-  const dockedTabsRow = docked ? (
-          <div className="flex items-center gap-2 pb-1">
-            {ribbonLeading}
-            <div role="tablist" aria-label="Apartados de herramientas" className="flex shrink-0 items-center gap-0.5">
-              {visibleSections.map((item, index) => {
-                const selected = activeSection === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    tabIndex={selected ? 0 : -1}
-                    onKeyDown={(event) => handleTabKeyDown(event, index)}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => chooseSection(item.id)}
-                    className={`hit-44 h-7 shrink-0 rounded-full px-3 text-xs font-bold transition-colors duration-150 ${
-                      selected
-                        ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
-                        : item.id === 'formato'
-                          ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] ring-1 ring-[var(--color-md-primary)]/40 hover:brightness-95'
-                          : item.id === 'tabla'
-                          ? 'text-[var(--color-md-primary)] hover:bg-[var(--color-md-surface-container-high)]'
-                          : 'text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)]'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="min-w-0 flex-1 px-3">{ribbonCenter}</div>
-            {ribbonTrailing}
-            {searchButton}
-          </div>
-  ) : null;
-  const phoneSectionPicker = (
-    <>
-          {/* Teléfono: el apartado (Inicio, Insertar, APA, Tabla) en un selector en vez de una fila de pestañas */}
-          {!docked && (
-            <button
-              type="button"
-              data-menu-trigger="true"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => toggleMenu('section')}
-              aria-haspopup="menu"
-              aria-expanded={openMenu === 'section'}
-              aria-label={`Apartado: ${activeSectionLabel}. Cambiar de apartado`}
-              title="Cambiar de apartado"
-              className="flex h-[38px] shrink-0 items-center gap-0.5 rounded-full bg-[var(--color-md-primary)] pl-3 pr-2 text-xs font-bold text-[var(--color-md-on-primary)] transition-transform duration-150 active:scale-95"
-            >
-              {activeSectionLabel}
-              <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 ${openMenu === 'section' ? 'rotate-180' : ''}`} aria-hidden="true" />
-            </button>
-          )}
-          {/* Teléfono: con una foto seleccionada, un atajo resaltado a «Formato de imagen» (no se abre solo) */}
-          {!docked && mediaSelected && activeSection !== 'formato' && (
-            <button
-              type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => chooseSection('formato')}
-              className="flex h-[38px] shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-md-primary-container)] px-3 text-xs font-bold text-[var(--color-md-on-primary-container)] ring-1 ring-[var(--color-md-primary)]/40 transition-transform duration-150 active:scale-95"
-            >
-              {mediaKind === 'voiceNote' ? <Mic className="h-3.5 w-3.5" aria-hidden="true" /> : <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />}
-              {mediaKind === 'voiceNote' ? 'Nota de voz' : 'Imagen'}
-            </button>
-          )}
-          {openMenu === 'section' && (
-            <div ref={menuRef} role="menu" aria-label="Apartados de herramientas" className={`${menuClass} left-0 w-52 p-1.5`}>
-              {visibleSections.map((item) => {
-                const selected = activeSection === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={selected}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => chooseSection(item.id)}
-                    className={`flex min-h-[44px] w-full items-center justify-between gap-3 rounded-2xl px-3 text-left text-sm transition-colors ${
-                      selected
-                        ? 'bg-[var(--color-md-secondary-container)] font-bold text-[var(--color-md-on-secondary-container)]'
-                        : item.id === 'formato'
-                          ? 'bg-[var(--color-md-primary-container)] font-bold text-[var(--color-md-on-primary-container)]'
-                          : 'text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container)]'
-                    }`}
-                  >
-                    {item.label}
-                    {selected && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-    </>
-  );
+  const dockedTabsRow = docked ? <RibbonTabs sections={sections} search={search} leading={ribbonLeading} center={ribbonCenter} trailing={ribbonTrailing} /> : null;
+  const phoneSectionPicker = <PhoneSectionPicker docked={docked} sections={sections} menus={menus} mediaKind={mediaKind} />;
 
   return (
     <div className="relative flex w-full flex-1 flex-col">

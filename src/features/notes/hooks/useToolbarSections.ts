@@ -75,3 +75,5 @@ export function useToolbarSections({ editor, docked, media, available, onOpenBac
 
   return { visibleSections, activeSection, activeSectionLabel, mediaSelected, chooseSection, handleTabKeyDown };
 }
+
+export type ToolbarSections = ReturnType<typeof useToolbarSections>;
