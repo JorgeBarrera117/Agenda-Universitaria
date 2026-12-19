@@ -85,13 +85,13 @@ export const ImportLinkModal: React.FC<ImportLinkModalProps> = ({ sharePackage, 
         )}
 
         {!urlValid && (
-          <p role="alert" className="text-xs font-semibold text-red-600 dark:text-red-400">
+          <p role="alert" className="text-xs font-semibold text-[var(--color-md-error)]">
             El enlace no usa un protocolo web seguro (`http://` o `https://`).
           </p>
         )}
 
         {error && (
-          <p role="alert" className="text-xs font-semibold text-red-600 dark:text-red-400">
+          <p role="alert" className="text-xs font-semibold text-[var(--color-md-error)]">
             {error}
           </p>
         )}

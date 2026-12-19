@@ -137,6 +137,29 @@ body {
 }
 
 /*
+ * Error, aviso y éxito: iguales en todas las paletas, para que signifiquen siempre lo mismo. Los de
+ * «-container» llevan su propia tinta; `error` y `success` se leen sobre las tarjetas y superficies de
+ * cualquier paleta incluida (lo comprueba `npm run test:colores`).
+ */
+:root {
+  --color-md-error: #AB1414;
+  --color-md-error-container: #FFDAD6;
+  --color-md-on-error-container: #410002;
+  --color-md-warning-container: #FFDDB3;
+  --color-md-on-warning-container: #291800;
+  --color-md-success: #11642A;
+}
+
+.dark {
+  --color-md-error: #FFB4AB;
+  --color-md-error-container: #93000A;
+  --color-md-on-error-container: #FFDAD6;
+  --color-md-warning-container: #633F00;
+  --color-md-on-warning-container: #FFDDB3;
+  --color-md-success: #6DD58C;
+}
+
+/*
  * Acabado de tarjetas (Ajustes → Apariencia). applyCardSurface() fija data-card-surface en :root.
  * El fondo va en una variable porque Card lo compone en un estilo inline con el color de la materia,
  * y una regla CSS normal no podría sobrescribirlo.

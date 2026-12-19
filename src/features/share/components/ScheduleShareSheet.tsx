@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ChevronRight,
   Download,
   FileDown,
+  Files,
   FolderInput,
   QrCode,
   Radio,
@@ -10,6 +11,7 @@ import {
   Send,
   Share2,
 } from 'lucide-react';
+import { Disclosure } from '../../../shared/components/Disclosure';
 import { Modal } from '../../../shared/components/Modal';
 
 interface ScheduleShareSheetProps {
@@ -80,15 +82,12 @@ const SectionLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => 
 );
 
 /**
- * Hoja inferior principal «Compartir y pasar datos» (ADR 046 §1A).
- * - Teléfono: escáner QR arriba y acciones directas para enviar/recibir toda la agenda.
- * - PC: sin cámara; siempre muestra QR con botones directos «Enviar al teléfono» y «Recibir del teléfono».
+ * Cuerpo de la hoja en la PC: dos columnas para que quepa sin desplazarse en una pantalla de 1366×768.
+ * A la izquierda, lo que va y viene del teléfono; a la derecha, el horario y la Sala Local. Lo que usa
+ * archivos es lo menos frecuente y queda plegado.
  */
-export const ScheduleShareSheet: React.FC<ScheduleShareSheetProps> = ({
-  canScan,
-  isPc,
+const DesktopShareBody: React.FC<Omit<ScheduleShareSheetProps, 'canScan' | 'isPc' | 'onScanQr' | 'onDismiss'>> = ({
   canFullTransfer,
-  onScanQr,
   onShareScheduleQr,
   onShareScheduleFile,
   onImportSchedule,
@@ -97,9 +96,135 @@ export const ScheduleShareSheet: React.FC<ScheduleShareSheetProps> = ({
   onReceiveFullTransfer,
   onReceiveItemFromPhone,
   onImportBackup,
+}) => {
+  const [filesOpen, setFilesOpen] = useState(false);
+  return (
+    <>
+      <div className={canFullTransfer ? 'grid gap-x-5 gap-y-2.5 sm:grid-cols-2' : ''}>
+        {canFullTransfer && (
+          <div className="space-y-2">
+            <SectionLabel>Entre esta PC y tu teléfono</SectionLabel>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={onSendFullTransfer}
+                className="flex min-h-[92px] flex-col items-start justify-between gap-2 rounded-2xl bg-[var(--color-md-primary)] p-3.5 text-left text-[var(--color-md-on-primary)] shadow-xs transition-all hover:brightness-110 active:scale-[0.99]"
+              >
+                <span
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/20 text-[var(--color-md-on-primary)] [&>svg]:h-4.5 [&>svg]:w-4.5"
+                  aria-hidden="true"
+                >
+                  <Send />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold leading-snug">Enviar al teléfono</span>
+                  <span className="block text-xs leading-snug text-[var(--color-md-on-primary)]/85">
+                    Muestra QR con toda tu agenda
+                  </span>
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={onReceiveFullTransfer}
+                className="flex min-h-[92px] flex-col items-start justify-between gap-2 rounded-2xl bg-[var(--color-md-primary-container)] p-3.5 text-left text-[var(--color-md-on-primary-container)] shadow-xs transition-all hover:brightness-95 active:scale-[0.99]"
+              >
+                <span
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-primary)]/15 text-[var(--color-md-on-primary-container)] [&>svg]:h-4.5 [&>svg]:w-4.5"
+                  aria-hidden="true"
+                >
+                  <Download />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold leading-snug">Recibir del teléfono</span>
+                  <span className="block text-xs leading-snug text-[var(--color-md-on-primary-container)]/85">
+                    Muestra QR para traer datos
+                  </span>
+                </span>
+              </button>
+            </div>
+            {onReceiveItemFromPhone && (
+              <SheetRow
+                icon={<QrCode />}
+                title="Recibir un elemento por QR"
+                subtitle="1 solo elemento o archivo · sin chat"
+                onClick={onReceiveItemFromPhone}
+              />
+            )}
+            <p className="px-1 text-xs text-[var(--color-md-on-surface-variant)]">
+              La PC muestra el código y tu teléfono lo escanea. Antes de reemplazar tu agenda te pedirá confirmar.
+            </p>
+          </div>
+        )}
+        <div className="space-y-2">
+          <SectionLabel>Este horario</SectionLabel>
+          <SheetRow
+            icon={<QrCode />}
+            title="Pasar horario por QR"
+            subtitle="Un teléfono agrega tus clases"
+            onClick={onShareScheduleQr}
+          />
+          <SectionLabel>Cerca de ti (sin internet)</SectionLabel>
+          <SheetRow
+            icon={<Radio />}
+            title="Sala Local"
+            subtitle="Varios archivos y chat grupal"
+            onClick={onOpenRoom}
+          />
+        </div>
+      </div>
+
+      <Disclosure
+        title="Más opciones con archivos"
+        summary="Enviar o importar un horario, un elemento o una copia"
+        icon={<Files />}
+        open={filesOpen}
+        onToggle={() => setFilesOpen((open) => !open)}
+      >
+        <div className={canFullTransfer ? 'grid gap-2 sm:grid-cols-2' : 'space-y-2'}>
+          <SheetRow
+            icon={<Share2 />}
+            title="Enviar archivo de horario"
+            subtitle="Por correo, Drive o chat"
+            onClick={onShareScheduleFile}
+          />
+          <SheetRow
+            icon={<FileDown />}
+            title="Importar horario o elemento"
+            subtitle="Abre un archivo que te compartieron"
+            onClick={onImportSchedule}
+          />
+          <SheetRow
+            icon={<FolderInput />}
+            title="Importar copia de respaldo"
+            subtitle="Restaura una copia guardada"
+            onClick={onImportBackup}
+          />
+        </div>
+      </Disclosure>
+    </>
+  );
+};
+
+/**
+ * Hoja inferior principal «Compartir y pasar datos» (ADR 046 §1A).
+ * - Teléfono: escáner QR arriba y acciones directas para enviar/recibir toda la agenda.
+ * - PC: sin cámara; siempre muestra QR. Dos columnas y lo de archivos plegado (`DesktopShareBody`).
+ */
+export const ScheduleShareSheet: React.FC<ScheduleShareSheetProps> = ({
+  canScan,
+  isPc,
+  canFullTransfer,
+  onScanQr,
   onDismiss,
+  ...actions
 }) => (
-  <Modal isOpen onClose={onDismiss} title="Compartir y pasar datos" maxWidth="md" dismissOnBackdrop>
+  <Modal
+    isOpen
+    onClose={onDismiss}
+    title="Compartir y pasar datos"
+    maxWidth={isPc && canFullTransfer ? '3xl' : 'md'}
+    dismissOnBackdrop
+  >
     <div className="space-y-2.5">
       {canScan && (
         <SheetRow
@@ -111,132 +236,75 @@ export const ScheduleShareSheet: React.FC<ScheduleShareSheetProps> = ({
         />
       )}
 
-      {isPc && canFullTransfer && (
-        <div className="space-y-2">
-          <SectionLabel>Entre esta PC y tu teléfono (mostrar QR)</SectionLabel>
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={onSendFullTransfer}
-              className="flex min-h-[92px] flex-col items-start justify-between gap-2 rounded-2xl bg-[var(--color-md-primary)] p-3.5 text-left text-[var(--color-md-on-primary)] shadow-xs transition-all hover:brightness-110 active:scale-[0.99]"
-            >
-              <span
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/20 text-[var(--color-md-on-primary)] [&>svg]:h-4.5 [&>svg]:w-4.5"
-                aria-hidden="true"
-              >
-                <Send />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-bold leading-snug">Enviar al teléfono</span>
-                <span className="block text-xs leading-snug text-[var(--color-md-on-primary)]/85">
-                  Muestra QR con toda tu agenda
-                </span>
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={onReceiveFullTransfer}
-              className="flex min-h-[92px] flex-col items-start justify-between gap-2 rounded-2xl bg-[var(--color-md-primary-container)] p-3.5 text-left text-[var(--color-md-on-primary-container)] shadow-xs transition-all hover:brightness-95 active:scale-[0.99]"
-            >
-              <span
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-primary)]/15 text-[var(--color-md-on-primary-container)] [&>svg]:h-4.5 [&>svg]:w-4.5"
-                aria-hidden="true"
-              >
-                <Download />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-bold leading-snug">Recibir del teléfono</span>
-                <span className="block text-xs leading-snug text-[var(--color-md-on-primary-container)]/85">
-                  Muestra QR para traer datos
-                </span>
-              </span>
-            </button>
-          </div>
-          {onReceiveItemFromPhone && (
-            <SheetRow
-              icon={<QrCode />}
-              title="Recibir un elemento del teléfono (mostrar QR)"
-              subtitle="Muestra un QR para recibir un archivo, apunte, evento, materia, docente o horario sin borrar tu agenda."
-              onClick={onReceiveItemFromPhone}
-            />
-          )}
-          <p className="px-1 text-xs text-[var(--color-md-on-surface-variant)]">
-            Esta PC siempre muestra el código QR y tu teléfono lo escanea. Al recibir toda la agenda, te pedirá confirmar antes de reemplazar.
-          </p>
-        </div>
-      )}
-
-      <SectionLabel>Este horario</SectionLabel>
-      <div className="space-y-2">
-        <SheetRow
-          icon={<QrCode />}
-          title="Pasar horario por QR"
-          subtitle={
-            isPc
-              ? 'Muestra un código en esta PC para que un teléfono agregue tus clases.'
-              : 'Muestra un código para que un compañero agregue tus clases.'
-          }
-          onClick={onShareScheduleQr}
-        />
-        <SheetRow
-          icon={<Share2 />}
-          title="Enviar archivo de horario"
-          subtitle="WhatsApp, Telegram, Drive o correo · .agschedule."
-          onClick={onShareScheduleFile}
-        />
-        <SheetRow
-          icon={<FileDown />}
-          title="Importar horario o elemento"
-          subtitle="Abre un archivo .agschedule, .agevent, .agclass, .agcontact o .agnote."
-          onClick={onImportSchedule}
-        />
-      </div>
-
-      <SectionLabel>Cerca de ti (sin internet)</SectionLabel>
-      <SheetRow
-        icon={<Radio />}
-        title="Sala Local"
-        subtitle={
-          isPc
-            ? 'Muestra un QR en esta PC para enviar o recibir archivos, apuntes y eventos con tu teléfono en el mismo Wi-Fi.'
-            : 'Chatea y comparte varias cosas a la vez en el mismo Wi-Fi.'
-        }
-        onClick={onOpenRoom}
-      />
-
-      {!isPc && canFullTransfer ? (
-        <>
-          <SectionLabel>Entre tus dispositivos (toda tu agenda)</SectionLabel>
-          <div className="space-y-2">
-            <SheetRow
-              icon={<Send />}
-              title="Enviar toda mi agenda (mostrar QR)"
-              subtitle="Muestra un código QR para pasar tu copia a otro teléfono."
-              onClick={onSendFullTransfer}
-            />
-            <SheetRow
-              icon={<Download />}
-              title="Recibir toda mi agenda (mostrar QR)"
-              subtitle="Muestra un código QR para traer datos de otro teléfono (avisa antes de reemplazar)."
-              onClick={onReceiveFullTransfer}
-            />
-            <SheetRow
-              icon={<FolderInput />}
-              title="Importar copia de respaldo"
-              subtitle="Restaura una copia guardada .json."
-              onClick={onImportBackup}
-            />
-          </div>
-        </>
+      {isPc ? (
+        <DesktopShareBody {...actions} canFullTransfer={canFullTransfer} />
       ) : (
         <>
-          <SectionLabel>Copia de respaldo</SectionLabel>
+          <SectionLabel>Este horario</SectionLabel>
+          <div className="space-y-2">
+            <SheetRow
+              icon={<QrCode />}
+              title="Pasar horario por QR"
+              subtitle="Muestra un código para que un compañero agregue tus clases."
+              onClick={actions.onShareScheduleQr}
+            />
+            <SheetRow
+              icon={<Share2 />}
+              title="Enviar archivo de horario"
+              subtitle="WhatsApp, Telegram, Drive o correo · .agschedule."
+              onClick={actions.onShareScheduleFile}
+            />
+            <SheetRow
+              icon={<FileDown />}
+              title="Importar horario o elemento"
+              subtitle="Abre un archivo .agschedule, .agevent, .agclass, .agcontact o .agnote."
+              onClick={actions.onImportSchedule}
+            />
+          </div>
+
+          <SectionLabel>Cerca de ti (sin internet)</SectionLabel>
           <SheetRow
-            icon={<FolderInput />}
-            title="Importar copia de respaldo"
-            subtitle="Restaura una copia guardada .json."
-            onClick={onImportBackup}
+            icon={<Radio />}
+            title="Sala Local"
+            subtitle="Chatea y comparte varias cosas a la vez en el mismo Wi-Fi."
+            onClick={actions.onOpenRoom}
           />
+
+          {canFullTransfer ? (
+            <>
+              <SectionLabel>Entre tus dispositivos (toda tu agenda)</SectionLabel>
+              <div className="space-y-2">
+                <SheetRow
+                  icon={<Send />}
+                  title="Enviar toda mi agenda (mostrar QR)"
+                  subtitle="Muestra un código QR para pasar tu copia a otro teléfono."
+                  onClick={actions.onSendFullTransfer}
+                />
+                <SheetRow
+                  icon={<Download />}
+                  title="Recibir toda mi agenda (mostrar QR)"
+                  subtitle="Muestra un código QR para traer datos de otro teléfono (avisa antes de reemplazar)."
+                  onClick={actions.onReceiveFullTransfer}
+                />
+                <SheetRow
+                  icon={<FolderInput />}
+                  title="Importar copia de respaldo"
+                  subtitle="Restaura una copia guardada .json."
+                  onClick={actions.onImportBackup}
+                />
+              </div>
+            </>
+          ) : (
+            <>
+              <SectionLabel>Copia de respaldo</SectionLabel>
+              <SheetRow
+                icon={<FolderInput />}
+                title="Importar copia de respaldo"
+                subtitle="Restaura una copia guardada .json."
+                onClick={actions.onImportBackup}
+              />
+            </>
+          )}
         </>
       )}
     </div>

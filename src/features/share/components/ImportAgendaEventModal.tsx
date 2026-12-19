@@ -135,7 +135,7 @@ export const ImportAgendaEventModal: React.FC<ImportAgendaEventModalProps> = ({
         {duplicate && (
           <p
             role="status"
-            className="flex items-start gap-2 rounded-xl border border-amber-500/35 bg-amber-500/12 p-3 text-xs text-amber-900 dark:text-amber-200"
+            className="flex items-start gap-2 rounded-xl bg-[var(--color-md-warning-container)] p-3 text-xs text-[var(--color-md-on-warning-container)]"
           >
             <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Ya tienes un evento parecido ese día («{duplicate.title}»). Si lo agregas se creará una copia nueva sin borrar el actual.</span>
@@ -143,7 +143,7 @@ export const ImportAgendaEventModal: React.FC<ImportAgendaEventModalProps> = ({
         )}
 
         {error && (
-          <p role="alert" className="text-xs font-semibold text-red-600 dark:text-red-400">
+          <p role="alert" className="text-xs font-semibold text-[var(--color-md-error)]">
             {error}
           </p>
         )}

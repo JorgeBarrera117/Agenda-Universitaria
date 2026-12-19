@@ -138,7 +138,7 @@ export const QuickShareSendModal: React.FC<QuickShareSendModalProps> = ({ payloa
 
         {state.phase === 'sent' && (
           <div className="flex flex-col items-center gap-2 py-6 text-center">
-            <CheckCircle2 className="h-12 w-12 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+            <CheckCircle2 className="h-12 w-12 text-[var(--color-md-success)]" aria-hidden="true" />
             <p className="text-base font-bold text-[var(--color-md-on-surface)]">Enviado</p>
             <p className="text-xs text-[var(--color-md-on-surface-variant)]">
               El otro dispositivo ya recibió «{payload.title}».
@@ -147,7 +147,7 @@ export const QuickShareSendModal: React.FC<QuickShareSendModalProps> = ({ payloa
         )}
 
         {state.phase === 'error' && (
-          <div role="alert" className="flex items-start gap-2.5 rounded-2xl bg-red-500/12 p-3.5 text-sm text-red-700 dark:text-red-300">
+          <div role="alert" className="flex items-start gap-2.5 rounded-2xl bg-[var(--color-md-error-container)] p-3.5 text-sm text-[var(--color-md-on-error-container)]">
             <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
             <p>{state.message}</p>
           </div>

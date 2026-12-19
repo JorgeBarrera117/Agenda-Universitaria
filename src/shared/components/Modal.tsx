@@ -9,7 +9,7 @@ interface ModalProps {
   onClose: () => void;
   title: string;
   children: React.ReactNode;
-  maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+  maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
   /**
    * Tocar el fondo oscuro cierra el diálogo. Solo para avisos sin datos que perder (novedades,
    * información); en formularios queda desactivado para no perder lo escrito por un toque perdido.
@@ -37,6 +37,7 @@ const MAX_WIDTH_CLASS: Record<NonNullable<ModalProps['maxWidth']>, string> = {
   lg: 'sm:max-w-lg',
   xl: 'sm:max-w-xl',
   '2xl': 'sm:max-w-2xl',
+  '3xl': 'sm:max-w-3xl',
 };
 
 const FOCUSABLE =

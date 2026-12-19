@@ -174,7 +174,7 @@ export const QuickShareReceiveModal: React.FC<QuickShareReceiveModalProps> = ({ 
         {phase.kind === 'error' && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-2xl bg-red-500/12 p-3.5 text-sm text-red-700 dark:text-red-300"
+            className="flex items-start gap-2.5 rounded-2xl bg-[var(--color-md-error-container)] p-3.5 text-sm text-[var(--color-md-on-error-container)]"
           >
             <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
             <p>{phase.message}</p>
