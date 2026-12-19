@@ -39,13 +39,7 @@ import { CASE_MODES, applyCaseToSelection } from '../utils/textCase';
 import { ensureReferencesSection, focusReferences, insertCoverPage, insertReference, sortReferences, type CoverInfo } from '../utils/apaDocument';
 import { ReferenceGeneratorModal } from './ReferenceGeneratorModal';
 import { TableKit } from '@tiptap/extension-table';
-import {
-  DEFAULT_HIGHLIGHT,
-  HIGHLIGHT_COLORS,
-  NoteHighlight,
-  isHighlightColor,
-  type HighlightColor,
-} from '../extensions/NoteHighlight';
+import { HIGHLIGHT_COLORS, NoteHighlight, isHighlightColor, type HighlightColor } from '../extensions/NoteHighlight';
 import { NodeSelection, Selection, type EditorState } from '@tiptap/pm/state';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import type { EditorView } from '@tiptap/pm/view';
@@ -89,9 +83,22 @@ import {
 } from '../extensions/NoteImage';
 import { VoiceNoteNode } from '../extensions/VoiceNoteNode';
 import { NoteTableCell, NoteTableHeader } from '../extensions/NoteTableCell';
+import { revealCaretInBand } from '../utils/editorCaret';
+import {
+  MEDIA_LABEL,
+  copyNoticeText,
+  imageFilesFrom,
+  insertImageInView,
+  mediaKindOf,
+  pasteLooksLikeImage,
+  type ImageClip,
+  type MediaKind,
+} from '../utils/editorMedia';
+import { readLastHighlight, readNavOpen, saveLastHighlight, saveNavOpen } from '../utils/editorPreferences';
+import { dateText, normalizeLinkUrl } from '../utils/editorText';
 import { toHexColor } from '../utils/colorHex';
 import { hasMultiCellSelection, shadeTableCells, type ShadeTarget } from '../utils/tableShading';
-import { findNodePos, insertBlockNodeInView, moveBlockNodeInView } from '../utils/editorInsert';
+import { findNodePos, moveBlockNodeInView } from '../utils/editorInsert';
 import { ImageEditModal } from './ImageEditModal';
 import {
   ArrowDown,
@@ -182,18 +189,13 @@ import {
   Unlink,
 } from 'lucide-react';
 import { compressImage } from '../utils/imageCompression';
-import { IMAGE_ACCEPT, isImageFile } from '../../../shared/utils/imageFormats';
+import { IMAGE_ACCEPT } from '../../../shared/utils/imageFormats';
 import { ImageZoomModal } from '../../../shared/components/ImageZoomModal';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/atoms';
 import { DatePickerDialog } from '../../../shared/components/pickers/DatePickerField';
 import { Capacitor } from '@capacitor/core';
-import {
-  blobToDataUrl,
-  copyImageToSystemClipboard,
-  readImageFromSystemClipboard,
-  type ImageCopyResult,
-} from '../../../shared/utils/imageClipboard';
+import { blobToDataUrl, copyImageToSystemClipboard, readImageFromSystemClipboard } from '../../../shared/utils/imageClipboard';
 import { ScrollArrow } from '../../../shared/components/ScrollRow';
 
 export type { EditorCommand } from '../types/editorToolbar';
@@ -237,56 +239,6 @@ interface RichTextEditorProps {
   onPageLayoutChange?: (change: NotePageSetup) => void;
   /** Normas APA del apunte: si existe, la barra muestra el apartado «APA». */
   apa?: { enabled: boolean; onToggle: () => void; cover: CoverInfo };
-}
-
-interface ImageClip {
-  src: string;
-  alt?: string;
-}
-
-/** Archivos de imagen de un pegado o arrastre (algunos WebView solo los exponen en items). */
-function imageFilesFrom(data: DataTransfer | null): File[] {
-  if (!data) return [];
-  // Los archivos vacíos (0 bytes) se descartan: no hay imagen que insertar
-  const files = Array.from(data.files).filter((file) => isImageFile(file) && file.size > 0);
-  if (files.length > 0) return files;
-  return Array.from(data.items)
-    .filter((item) => item.kind === 'file' && item.type.startsWith('image/'))
-    .map((item) => item.getAsFile())
-    .filter((file): file is File => file !== null && file.size > 0);
-}
-
-/**
- * ¿El pegado trae una imagen del portapapeles de Android? Puede llegar como archivo, como lista
- * de URI o como el texto "content://…" del FileProvider, según la versión del WebView.
- */
-function pasteLooksLikeImage(data: DataTransfer | null): boolean {
-  if (!data) return false;
-  if (Array.from(data.items).some((item) => item.type.startsWith('image/'))) return true;
-  if (data.types.includes('text/uri-list')) return true;
-  return /^content:\/\/\S+$/i.test(data.getData('text/plain').trim());
-}
-
-/** Inserta una foto en la selección (o en `pos`, al soltar un arrastre) con el cursor debajo. */
-function insertImageInView(view: EditorView, src: string, alt: string, pos?: number): void {
-  const imageType = view.state.schema.nodes.image;
-  if (imageType) insertBlockNodeInView(view, imageType.create({ src, alt }), pos);
-}
-
-/** Bloques que se seleccionan enteros y tienen su propia barra de acciones. */
-type MediaKind = 'image' | 'voiceNote';
-
-function mediaKindOf(node: PMNode): MediaKind | null {
-  return node.type.name === 'image' || node.type.name === 'voiceNote' ? node.type.name : null;
-}
-
-const MEDIA_LABEL: Record<MediaKind, string> = { image: 'Imagen', voiceNote: 'Nota de voz' };
-
-/** Aviso tras copiar/cortar: dice dónde quedó la foto y, si falló, por qué. */
-function copyNoticeText(verb: string, result: ImageCopyResult): string {
-  return result.ok
-    ? `Imagen ${verb}. Ya puedes pegarla en WhatsApp u otra app.`
-    : `Imagen ${verb} solo en el apunte (${result.error ?? "error desconocido"}). Usa «Pegar imagen».`;
 }
 
 type ToolbarButtonProps = Omit<ToolbarAction, 'id' | 'run'> & {
@@ -343,76 +295,6 @@ const ToolbarButton: React.FC<ToolbarButtonProps> = ({ label, shortLabel, labele
     </button>
   );
 };
-
-/** Una fecha en palabras («sábado, 28 de noviembre de 2026»); con mayúscula si abre un párrafo. */
-function dateText(date: Date, capitalize: boolean): string {
-  const text = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(date);
-  return capitalize ? text.charAt(0).toUpperCase() + text.slice(1) : text;
-}
-
-/** Completa lo escrito como enlace: sin esquema se asume https; un correo pasa a mailto. */
-function normalizeLinkUrl(raw: string): string | null {
-  const text = raw.trim();
-  if (!text) return null;
-  if (/^(https?:|mailto:|tel:)/i.test(text)) return text;
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) return `mailto:${text}`;
-  return `https://${text}`;
-}
-
-/**
- * Márgenes que el cursor debe guardar al desplazarse: arriba la cabecera fija del editor (~80 px)
- * y abajo la barra de formato con su pie (~100 px) más un respiro para leer lo que se escribe.
- */
-const CARET_SCROLL_MARGIN = { top: 96, bottom: 185, left: 0, right: 0 };
-/** PC: alto de la barra de estado inferior más aire, para que el cursor no quede debajo. */
-const DESKTOP_STATUS_BAR_SPACE = 64;
-
-/**
- * Lleva el cursor a la franja visible: debajo del encabezado fijo y encima de la barra de formato
- * (que puede estar sobre el teclado). Usa coordenadas de pantalla, así sirve también con la hoja a
- * escala (zoom CSS), donde el desplazamiento de ProseMirror y el del sistema se pasaban de largo.
- */
-function revealCaretInBand(view: EditorView, toolbar: HTMLElement | null): void {
-  let caret: { top: number; bottom: number };
-  try {
-    caret = view.coordsAtPos(view.state.selection.head);
-  } catch {
-    return;
-  }
-  const viewport = window.visualViewport;
-  const visibleTop = viewport ? viewport.offsetTop : 0;
-  const visibleBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
-  const toolbarRect = toolbar?.getBoundingClientRect();
-  // PC: la cinta está arriba (acoplada bajo la barra de título) y abajo queda la barra de estado
-  const toolbarOnTop = Boolean(toolbarRect && toolbarRect.bottom < (visibleTop + visibleBottom) / 2);
-  const bandTop = toolbarOnTop && toolbarRect ? toolbarRect.bottom + 16 : visibleTop + CARET_SCROLL_MARGIN.top;
-  const toolbarTop = toolbarRect ? toolbarRect.top : visibleBottom - CARET_SCROLL_MARGIN.bottom;
-  const bandBottom = toolbarOnTop ? visibleBottom - DESKTOP_STATUS_BAR_SPACE : Math.min(visibleBottom, toolbarTop) - 24;
-  // Pantalla demasiado baja para una franja útil: no se pelea con el sistema
-  if (bandBottom - bandTop < 40) return;
-  if (caret.bottom > bandBottom) window.scrollBy({ top: caret.bottom - bandBottom });
-  else if (caret.top < bandTop) window.scrollBy({ top: caret.top - bandTop });
-}
-
-/** PC: el panel de navegación abierto o cerrado se recuerda en el dispositivo. */
-const NAV_OPEN_KEY = 'agenda_note_nav_open';
-function readNavOpen(): boolean {
-  try {
-    return localStorage.getItem(NAV_OPEN_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-const LAST_HIGHLIGHT_KEY = 'agenda_last_highlight';
-function readLastHighlight(): HighlightColor {
-  try {
-    const saved = localStorage.getItem(LAST_HIGHLIGHT_KEY);
-    return isHighlightColor(saved) ? saved : DEFAULT_HIGHLIGHT;
-  } catch {
-    return DEFAULT_HIGHLIGHT;
-  }
-}
 
 export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   content,
@@ -1346,11 +1228,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const applyHighlight = (color: HighlightColor) => {
     chain().setHighlight(color).run();
     setLastHighlight(color);
-    try {
-      localStorage.setItem(LAST_HIGHLIGHT_KEY, color);
-    } catch {
-      // Sin almacenamiento: solo no se recuerda el color para la próxima vez
-    }
+    saveLastHighlight(color);
     setOpenMenu(null);
   };
 
@@ -1554,11 +1432,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   function toggleNav() {
     setNavOpen((open) => {
       const next = !open;
-      try {
-        localStorage.setItem(NAV_OPEN_KEY, next ? '1' : '0');
-      } catch {
-        // Sin almacenamiento: dura lo que dure la sesión
-      }
+      saveNavOpen(next);
       return next;
     });
   }
