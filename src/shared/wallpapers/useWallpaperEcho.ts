@@ -1,31 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAppSettings } from '../../features/settings/hooks/useAppSettings';
 import { useSeason } from '../seasons/useSeason';
+import { CUSTOM_WALLPAPER_EVENT, getCustomWallpaperDataUrl } from './customWallpaper';
 import { getPatternMask, getSeasonalMask, isPatternWallpaper, patternMaskSize } from './wallpaperPatterns';
-
-/** Clave y evento de la foto propia de fondo (la guarda saveCustomWallpaperDataUrl en AppWallpaper). */
-const CUSTOM_WALLPAPER_STORAGE_KEY = 'agenda_custom_wallpaper_v1';
-const CUSTOM_WALLPAPER_EVENT = 'agenda_wallpaper_image_updated';
-
-function readCustomWallpaper(): string | null {
-  try {
-    return localStorage.getItem(CUSTOM_WALLPAPER_STORAGE_KEY);
-  } catch {
-    return null;
-  }
-}
 
 /**
  * Foto propia del papel tapiz (DataURL) o null. Se actualiza al cambiarla en Ajustes o en otra
  * pestaña, sin volver a montar a quien la usa.
  */
 export function useCustomWallpaperImage(): string | null {
-  const [image, setImage] = useState<string | null>(readCustomWallpaper);
+  const [image, setImage] = useState<string | null>(getCustomWallpaperDataUrl);
 
   useEffect(() => {
     const handleUpdate = (event: Event) => {
       const detail = (event as CustomEvent<string | null>).detail;
-      setImage(detail !== undefined ? detail : readCustomWallpaper());
+      setImage(detail !== undefined ? detail : getCustomWallpaperDataUrl());
     };
     window.addEventListener(CUSTOM_WALLPAPER_EVENT, handleUpdate);
     window.addEventListener('storage', handleUpdate);

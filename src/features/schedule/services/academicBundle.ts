@@ -11,7 +11,7 @@ import {
 import { cleanProfessorShareData, toProfessorShareData, type ProfessorShareData } from '../../professors/services/professorShareService';
 import { professorRepository } from '../../professors/repositories/professorRepository';
 import type { Professor } from '../../professors/types';
-import { SUBJECT_ICONS, SUBJECT_PRESET_COLORS } from '../../subjects/components/SubjectIcon';
+import { SUBJECT_ICONS, SUBJECT_PRESET_COLORS } from '../../subjects/components/subjectIcons';
 import { subjectRepository } from '../../subjects/repositories/subjectRepository';
 import type { Subject, UpdateSubjectDTO } from '../../subjects/types';
 import { scheduleRepository } from '../repositories/scheduleRepository';

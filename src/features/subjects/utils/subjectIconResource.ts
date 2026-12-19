@@ -1,4 +1,4 @@
-import { SUBJECT_ICONS, SUBJECT_PRESET_COLORS } from '../components/SubjectIcon';
+import { SUBJECT_ICONS, SUBJECT_PRESET_COLORS } from '../components/subjectIcons';
 
 /** Íconos que existen como recurso de Android (ver scripts/generate-android-subject-icons.mjs). */
 const ANDROID_ICON_IDS = new Set<string>([...SUBJECT_ICONS.map((option) => option.id), 'personal']);

@@ -1,21 +1,6 @@
 import React from 'react';
 import { professorIconComponent } from './professorIcons';
 
-export const PROFESSOR_PRESET_COLORS = [
-  '#081d33', // Navy Universitario (Por defecto)
-  '#006BBB', // Cove Blue
-  '#004d88', // Cove Deep
-  '#30A0E0', // Cove Sky
-  '#0d9488', // Teal
-  '#10b981', // Esmeralda
-  '#f59e0b', // Ámbar
-  '#ea580c', // Naranja
-  '#ef4444', // Rojo
-  '#8b5cf6', // Púrpura
-  '#ec4899', // Rosa
-  '#475569', // Pizarra
-];
-
 export interface ProfessorAvatarProps {
   name: string;
   icon?: string;
@@ -25,7 +10,7 @@ export interface ProfessorAvatarProps {
   className?: string;
 }
 
-export const renderProfessorGlyph = (
+const renderProfessorGlyph = (
   iconId: string | undefined,
   name: string,
   iconClassName: string = 'w-5 h-5'

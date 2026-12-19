@@ -24,10 +24,6 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import { ContextualToast } from '../../../shared/components/ContextualToast';
-import { useSharedFilePicker } from '../../../shared/hooks/useSharedFilePicker';
-import { AGSCHEDULE_EXTENSION, AGSCHEDULE_MIME_TYPE } from '../services/agscheduleFormat';
-import type { ScheduleSharePackage } from '../services/scheduleShareService';
-import { scheduleImportedMessage } from '../utils/importMessages';
 import { useSchedule } from '../hooks/useSchedule';
 import { useCampusPulse } from '../hooks/useCampusPulse';
 import { CampusPulseBento } from './CampusPulseBento';
@@ -119,14 +115,6 @@ const SubjectDocumentsModal = lazy(() =>
     default: m.SubjectDocumentsModal,
   }))
 );
-// Igual con la importación de un horario compartido (.agschedule)
-const ImportScheduleModal = lazy(() =>
-  import('./ImportScheduleModal').then((m) => ({ default: m.ImportScheduleModal }))
-);
-// Y con el selector de «Pasar datos por QR» (enviar, recibir o escanear)
-const TransferLauncher = lazy(() =>
-  import('../../transfer/components/TransferLauncher').then((m) => ({ default: m.TransferLauncher }))
-);
 
 /** Minutos desde la medianoche de una hora «HH:MM». */
 function minutesOf(time: string): number {
@@ -164,7 +152,6 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   const currentDayOfWeek = pulse.todayDayOfWeek;
   const nowTimeString = pulse.nowTimeString;
   const [subjectForFiles, setSubjectForFiles] = useState<Subject | null>(null);
-  const [transferOpen, setTransferOpen] = useState(false);
 
   const [selectedDay, setSelectedDay] = useState<DayOfWeek>(currentDayOfWeek);
   // Vista al abrir: la que el estudiante eligió en esta sesión; si no, la de Ajustes
@@ -224,18 +211,6 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
     return () => window.clearTimeout(timer);
   }, [toast]);
   const showToast = (text: string) => setToast((prev) => ({ id: (prev?.id ?? 0) + 1, text }));
-
-  // Importar un .agschedule elegido desde el almacenamiento del dispositivo
-  const [importPackage, setImportPackage] = useState<ScheduleSharePackage | null>(null);
-  const agschedulePicker = useSharedFilePicker({
-    extension: AGSCHEDULE_EXTENSION,
-    mimeType: AGSCHEDULE_MIME_TYPE,
-    onContent: async (content) => {
-      const { parseAgscheduleContent } = await import('../services/scheduleShareService');
-      setImportPackage(parseAgscheduleContent(content));
-    },
-    onError: showToast,
-  });
 
   // Días a mostrar: el rango de Ajustes más los días con clases (ver utils/visibleDays.ts)
   const displayedDays = useMemo(
@@ -354,7 +329,6 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
     <div className="glass-legible flex flex-col gap-3 sm:gap-3.5">
       {/* 1. CABECERA COMÚN (ADR 020): Semana | Día siempre a la vista; «Compartir» delineado y
           «Nueva clase», la única acción rellena, en el color de Horario (el mismo de su botón flotante) */}
-      <input {...agschedulePicker.inputProps} />
       <SectionHeader
         areaColor={AREA_COLOR.schedule}
         greeting
@@ -973,27 +947,6 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             isOpen
             onClose={() => setSubjectForFiles(null)}
           />
-        </Suspense>
-      )}
-
-      {/* Vista previa de un .agschedule importado a mano */}
-      {importPackage && (
-        <Suspense fallback={null}>
-          <ImportScheduleModal
-            key={importPackage.exportedAt}
-            sharePackage={importPackage}
-            onClose={() => setImportPackage(null)}
-            onImported={({ summary, mode }) => {
-              setImportPackage(null);
-              showToast(scheduleImportedMessage(summary, mode));
-            }}
-          />
-        </Suspense>
-      )}
-
-      {transferOpen && (
-        <Suspense fallback={null}>
-          <TransferLauncher onClose={() => setTransferOpen(false)} onShowToast={showToast} />
         </Suspense>
       )}
 

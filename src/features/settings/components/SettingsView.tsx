@@ -39,7 +39,7 @@ import { applyTheme, isValidCustomPalette, paletteDisplayName } from '../../../s
 import {
   getCustomWallpaperDataUrl,
   saveCustomWallpaperDataUrl,
-} from '../../../shared/components/AppWallpaper';
+} from '../../../shared/wallpapers/customWallpaper';
 import { WALLPAPER_PATTERNS, getPatternMask, isPatternWallpaper, patternMaskSize } from '../../../shared/wallpapers/wallpaperPatterns';
 import { settingsChipClass } from '../../../shared/styles/surfaces';
 import { WallpaperPicker } from './WallpaperPicker';

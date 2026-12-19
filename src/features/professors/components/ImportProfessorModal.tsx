@@ -4,7 +4,7 @@ import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/atoms';
 import { M3Select, type M3SelectOption } from '../../../shared/components/M3Select';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
-import { SUBJECT_PRESET_COLORS } from '../../subjects/components/SubjectIcon';
+import { SUBJECT_PRESET_COLORS } from '../../subjects/components/subjectIcons';
 import { useProfessors } from '../hooks/useProfessors';
 import { ProfessorAvatar } from './ProfessorAvatar';
 import {

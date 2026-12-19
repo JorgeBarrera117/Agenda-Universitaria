@@ -5,7 +5,8 @@ import { Button } from '../../../shared/components/atoms';
 import { M3Select, type M3SelectOption } from '../../../shared/components/M3Select';
 import { formInputClass } from '../../../shared/components/form';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
-import { SUBJECT_PRESET_COLORS, SubjectBadge } from '../../subjects/components/SubjectIcon';
+import { SubjectBadge } from '../../subjects/components/SubjectIcon';
+import { SUBJECT_PRESET_COLORS } from '../../subjects/components/subjectIcons';
 import { PERSONAL_CHOICE, PERSONAL_COLOR, PERSONAL_ICON, PERSONAL_LABEL } from '../utils/personalNotes';
 import { parseNotePreview } from '../utils/notePreview';
 import {

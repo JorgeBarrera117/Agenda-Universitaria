@@ -2,9 +2,11 @@ import React, { useMemo, useRef, useState } from 'react';
 import { useFormDirty } from '../../../shared/hooks/useFormDirty';
 import { Award, MapPin, Plus, X, UserX, UserPlus } from 'lucide-react';
 import type { Subject, CreateSubjectDTO } from '../types';
-import { SubjectIcon, SUBJECT_ICONS, SUBJECT_PRESET_COLORS } from './SubjectIcon';
+import { SubjectIcon } from './SubjectIcon';
+import { SUBJECT_ICONS, SUBJECT_PRESET_COLORS } from './subjectIcons';
 import { useProfessors } from '../../professors/hooks/useProfessors';
-import { ProfessorAvatar, PROFESSOR_PRESET_COLORS } from '../../professors/components/ProfessorAvatar';
+import { ProfessorAvatar } from '../../professors/components/ProfessorAvatar';
+import { PROFESSOR_PRESET_COLORS } from '../../professors/components/professorIcons';
 import { M3Select } from '../../../shared/components/M3Select';
 import { DetailChip, DetailHero, DetailIconTile } from '../../../shared/components/detail/DetailKit';
 import {

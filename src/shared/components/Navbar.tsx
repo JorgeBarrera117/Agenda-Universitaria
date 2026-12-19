@@ -12,6 +12,8 @@ import {
 import { StudentAvatar } from '../../features/settings/components/StudentAvatar';
 import { CUSTOM_STATUS_ICON, findStatusPreset } from '../../features/settings/studentIdentity';
 import type { StudentStatusMode } from '../../features/settings/types';
+import { useTodayKey } from '../../features/agenda/hooks/useTodayKey';
+import { fromDateKey } from '../../features/agenda/utils/agendaDates';
 import { useSeason } from '../seasons/useSeason';
 import { HollyBadge } from '../seasons/HollyBadge';
 import { PartyHat } from '../seasons/PartyHat';
@@ -66,6 +68,7 @@ const NavbarBase: React.FC<NavbarProps> = ({
   onOpenNotificationSettings,
 }) => {
   const season = useSeason();
+  const todayKey = useTodayKey();
   const firstName = studentName?.trim().split(/\s+/)[0];
   const customStatus = studentStatusMode === 'custom' ? studentCustomStatus?.trim() : undefined;
   const StatusIcon = customStatus ? (findStatusPreset(customStatus)?.icon ?? CUSTOM_STATUS_ICON) : null;
@@ -123,8 +126,8 @@ const NavbarBase: React.FC<NavbarProps> = ({
     };
   }, []);
 
-  // Fecha actual formateada en español
-  const today = new Date();
+  // Fecha actual formateada en español (cambia sola al pasar la medianoche)
+  const today = fromDateKey(todayKey);
   const formattedDate = today.toLocaleDateString('es-ES', {
     weekday: 'long',
     day: 'numeric',

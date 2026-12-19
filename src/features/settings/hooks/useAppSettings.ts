@@ -59,6 +59,30 @@ export function writeStoredSettings(next: AppSettings): void {
   window.dispatchEvent(new CustomEvent('agenda_settings_updated', { detail: next }));
 }
 
+interface StorageEstimateInfo {
+  usedMB: number;
+  quotaMB: number;
+  percent: number;
+}
+
+/** Espacio usado y disponible según el navegador, o null si no lo dice. */
+async function readStorageEstimate(): Promise<StorageEstimateInfo | null> {
+  if (typeof navigator === 'undefined' || !navigator.storage?.estimate) return null;
+  try {
+    const estimate = await navigator.storage.estimate();
+    const used = (estimate.usage || 0) / (1024 * 1024);
+    const quota = (estimate.quota || 0) / (1024 * 1024);
+    return {
+      usedMB: Number(used.toFixed(2)),
+      quotaMB: Number(quota.toFixed(0)),
+      percent: quota > 0 ? Math.min(100, Math.round((used / quota) * 100)) : 0,
+    };
+  } catch (e) {
+    console.warn('Could not estimate storage:', e);
+    return null;
+  }
+}
+
 export function useAppSettings() {
   const [settings, setSettings] = useState<AppSettings>(() => {
     try {
@@ -72,11 +96,7 @@ export function useAppSettings() {
     return initialSettings();
   });
 
-  const [storageEstimate, setStorageEstimate] = useState<{
-    usedMB: number;
-    quotaMB: number;
-    percent: number;
-  }>({ usedMB: 0, quotaMB: 0, percent: 0 });
+  const [storageEstimate, setStorageEstimate] = useState<StorageEstimateInfo>({ usedMB: 0, quotaMB: 0, percent: 0 });
 
   // Guardar en localStorage ante cambios y notificar a todas las instancias.
   // Se guarda de inmediato, fuera de setSettings: si el componente que llama se desmonta en ese
@@ -127,28 +147,21 @@ export function useAppSettings() {
     };
   }, []);
 
-  // Calcular uso real del almacenamiento IndexedDB
+  // Uso real del almacenamiento (IndexedDB)
   const refreshStorageEstimate = useCallback(async () => {
-    if (typeof navigator !== 'undefined' && navigator.storage && navigator.storage.estimate) {
-      try {
-        const estimate = await navigator.storage.estimate();
-        const used = (estimate.usage || 0) / (1024 * 1024);
-        const quota = (estimate.quota || 0) / (1024 * 1024);
-        const percent = quota > 0 ? Math.min(100, Math.round((used / quota) * 100)) : 0;
-        setStorageEstimate({
-          usedMB: Number(used.toFixed(2)),
-          quotaMB: Number(quota.toFixed(0)),
-          percent,
-        });
-      } catch (e) {
-        console.warn('Could not estimate storage:', e);
-      }
-    }
+    const estimate = await readStorageEstimate();
+    if (estimate) setStorageEstimate(estimate);
   }, []);
 
   useEffect(() => {
-    void refreshStorageEstimate();
-  }, [refreshStorageEstimate]);
+    let active = true;
+    void readStorageEstimate().then((estimate) => {
+      if (active && estimate) setStorageEstimate(estimate);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return {
     settings,

@@ -1,17 +1,15 @@
-import { isValidElement } from 'react';
+import { createElement } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { renderSubjectGlyph } from '../components/SubjectIcon';
+import { SubjectIcon } from '../components/SubjectIcon';
 
 const cache = new Map<string, Promise<string | null>>();
 
 /** Trazos del ícono (contenido del <svg> de lucide) renderizados fuera de pantalla. */
 function glyphMarkup(iconId: string | undefined): string {
-  const glyph = renderSubjectGlyph(iconId, '');
-  if (!isValidElement(glyph)) return '';
   const host = document.createElement('div');
   const root = createRoot(host);
-  flushSync(() => root.render(glyph));
+  flushSync(() => root.render(createElement(SubjectIcon, { icon: iconId, className: '' })));
   const markup = host.querySelector('svg')?.innerHTML ?? '';
   root.unmount();
   return markup;

@@ -180,6 +180,7 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
     [viewport.width, viewport.height, bottomReserve]
   );
 
+  /** Dónde está el botón mientras se arrastra (para soltarlo en el borde más cercano). */
   const livePosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
   // Mientras se arrastra, la cápsula que lo une con lo de debajo (FabCapsule) se aparta
@@ -225,11 +226,9 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
     };
   }, []);
 
-  // Coordenadas en reposo sincronizadas con el viewport actual
+  // Posición en reposo. Mientras se arrastra, el botón se mueve escribiendo en el DOM (handlePointerMove):
+  // este valor no cambia y React no toca el transform
   const dockedCoords = getDockedPosition(dock);
-  if (!isDragging) {
-    livePosRef.current = dockedCoords;
-  }
 
   const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     // Aceptar solo clic principal o touch
@@ -408,9 +407,7 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
         aria-label={label}
         title={label}
         style={{
-          transform: `translate3d(${Math.round(livePosRef.current.x)}px, ${Math.round(
-            livePosRef.current.y
-          )}px, 0) ${isActivating ? 'scale(0.9)' : 'scale(1)'}`,
+          transform: `translate3d(${Math.round(dockedCoords.x)}px, ${Math.round(dockedCoords.y)}px, 0) ${isActivating ? 'scale(0.9)' : 'scale(1)'}`,
           transition: isDragging
             ? 'none'
             : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease',

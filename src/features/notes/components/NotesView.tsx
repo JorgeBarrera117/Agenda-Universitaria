@@ -46,6 +46,7 @@ import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { ImageZoomModal } from '../../../shared/components/ImageZoomModal';
+import { useObjectUrl } from '../../../shared/hooks/useObjectUrl';
 import { ContextualToast } from '../../../shared/components/ContextualToast';
 import { ImportNoteModal } from './ImportNoteModal';
 import { shareHub } from '../../share/state/shareHubStore';
@@ -1269,15 +1270,7 @@ interface LightboxModalProps {
 }
 
 const LightboxModal: React.FC<LightboxModalProps> = ({ image, onClose }) => {
-  const [objectUrl, setObjectUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    const url = URL.createObjectURL(image.blob);
-    setObjectUrl(url);
-    return () => {
-      URL.revokeObjectURL(url);
-    };
-  }, [image.blob]);
+  const objectUrl = useObjectUrl(image.blob);
 
   if (!objectUrl) return null;
 
@@ -1298,15 +1291,7 @@ interface ThumbnailCardProps {
 }
 
 const ThumbnailCard: React.FC<ThumbnailCardProps> = ({ image, onZoom, onDelete }) => {
-  const [objectUrl, setObjectUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    const url = URL.createObjectURL(image.blob);
-    setObjectUrl(url);
-    return () => {
-      URL.revokeObjectURL(url);
-    };
-  }, [image.blob]);
+  const objectUrl = useObjectUrl(image.blob);
 
   if (!objectUrl) return null;
 

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { WidgetBridge } from '../../../shared/plugins/widgetBridge';
 import { isShareCanceled, shareText, type ShareOutcome } from '../../../shared/utils/shareText';
@@ -89,30 +89,24 @@ export function normalizeWebUrl(input: string): string | null {
   }
 }
 
+function readDocuments(): SubjectDocumentItem[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as SubjectDocumentItem[]) : [];
+  } catch {
+    return [];
+  }
+}
+
 export function useSubjectDocuments(subjectId?: string) {
-  const [documents, setDocuments] = useState<SubjectDocumentItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [allDocuments, setAllDocuments] = useState(readDocuments);
+  const documents = useMemo(
+    () => (subjectId ? allDocuments.filter((d) => d.subjectId === subjectId) : allDocuments),
+    [allDocuments, subjectId]
+  );
 
-  // Cargar metadatos desde almacenamiento
-  const loadDocuments = useCallback(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      const allDocs: SubjectDocumentItem[] = raw ? JSON.parse(raw) : [];
-      if (subjectId) {
-        setDocuments(allDocs.filter((d) => d.subjectId === subjectId));
-      } else {
-        setDocuments(allDocs);
-      }
-    } catch {
-      setDocuments([]);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [subjectId]);
-
-  useEffect(() => {
-    loadDocuments();
-  }, [loadDocuments]);
+  // Vuelve a leer los metadatos del almacenamiento
+  const loadDocuments = useCallback(() => setAllDocuments(readDocuments()), []);
 
   // Cambios hechos fuera de esta pantalla (otra instancia del hook o un asistente de IA por MCP)
   useEffect(() => {
@@ -328,7 +322,6 @@ export function useSubjectDocuments(subjectId?: string) {
 
   return {
     documents,
-    isLoading,
     addLocalDocument,
     addExternalLink,
     openDocument,

@@ -58,7 +58,7 @@ const DEFAULT_DURATION_MS: Record<ToastVariant, number> = {
  * Clasifica automáticamente el tipo de aviso contextual según su contenido semántico
  * cuando no se especifica explícitamente la variante.
  */
-export function inferToastVariant(message: string): ToastVariant {
+function inferToastVariant(message: string): ToastVariant {
   const lower = message.toLowerCase();
 
   if (lower.includes('salir de la aplicación') || lower.includes('presiona de nuevo')) {

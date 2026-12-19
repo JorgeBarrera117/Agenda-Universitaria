@@ -4,7 +4,7 @@ import { MATERIAL_COLOR_PALETTES, type ThemeTokenSet } from '../../../shared/uti
 import { GENERATED_PALETTES } from '../../../shared/utils/generatedPalettes';
 import { WALLPAPER_PATTERNS } from '../../../shared/wallpapers/wallpaperPatterns';
 import { SAFE_IMAGE_DATA_URL } from '../../../shared/utils/dataUrl';
-import { getCustomWallpaperDataUrl, saveCustomWallpaperDataUrl } from '../../../shared/components/AppWallpaper';
+import { getCustomWallpaperDataUrl, saveCustomWallpaperDataUrl } from '../../../shared/wallpapers/customWallpaper';
 import { readStoredSettings, writeStoredSettings } from '../hooks/useAppSettings';
 import { AREA_TONE_IDS } from '../../../shared/utils/areaTones';
 

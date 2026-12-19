@@ -190,7 +190,9 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
               <DetailAction
                 variant={event.done ? 'outlined' : event.type === 'exam' ? 'tonal' : 'primary'}
                 icon={event.done ? <Undo2 className="h-4 w-4" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
-                label={completionActionLabel(event.type, event.done)}
+                // En un examen pendiente comparte la fila con «Estudiar»: la frase entera no cabe en el teléfono
+                label={event.type === 'exam' && !event.done ? 'Rendido' : completionActionLabel(event.type, event.done)}
+                ariaLabel={completionActionLabel(event.type, event.done)}
                 onClick={onToggleDone}
               />
             )}
