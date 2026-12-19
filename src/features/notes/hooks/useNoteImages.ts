@@ -1,13 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../../../shared/db/AppDatabase';
 import { noteImageRepository } from '../repositories/noteImageRepository';
 
 export function useNoteImages(noteId?: string) {
   const images = useLiveQuery(
-    async () => {
-      if (!noteId) return [];
-      return db.noteImages.where('noteId').equals(noteId).toArray();
-    },
+    async () => (noteId ? noteImageRepository.getByNoteId(noteId) : []),
     [noteId]
   );
 
@@ -26,4 +22,16 @@ export function useNoteImages(noteId?: string) {
     addImage,
     removeImage,
   };
+}
+
+/** Cuántas fotos adjuntas tiene cada apunte (por su id), para el indicador de las tarjetas. */
+export function useNoteImageCounts(): Record<string, number> | undefined {
+  return useLiveQuery(async () => {
+    try {
+      return await noteImageRepository.countByNote();
+    } catch (err) {
+      console.warn('Error al consultar conteo de imágenes:', err);
+      return {};
+    }
+  }, []);
 }

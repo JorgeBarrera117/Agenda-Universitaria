@@ -5,6 +5,8 @@ import type { NoteImage } from '../types';
 export interface INoteImageRepository {
   getByNoteId(noteId: string): Promise<NoteImage[]>;
   getById(id: string): Promise<NoteImage | undefined>;
+  /** Cuántas fotos adjuntas tiene cada apunte, por su id. Solo lee el índice: no carga las fotos. */
+  countByNote(): Promise<Record<string, number>>;
   addFromFile(noteId: string, file: File): Promise<NoteImage>;
   addBlob(noteId: string, name: string, blob: Blob, mimeType: string): Promise<NoteImage>;
   delete(id: string): Promise<void>;
@@ -19,6 +21,13 @@ export class DexieNoteImageRepository implements INoteImageRepository {
 
   async getById(id: string): Promise<NoteImage | undefined> {
     return db.noteImages.get(id);
+  }
+
+  async countByNote(): Promise<Record<string, number>> {
+    const noteIds = (await db.noteImages.orderBy('noteId').keys()) as string[];
+    const counts: Record<string, number> = {};
+    for (const id of noteIds) counts[id] = (counts[id] || 0) + 1;
+    return counts;
   }
 
   async addFromFile(noteId: string, file: File): Promise<NoteImage> {

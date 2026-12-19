@@ -56,8 +56,7 @@ import {
   parseAgnoteContent,
   type NoteSharePackage,
 } from '../services/noteShareService';
-import { db } from '../../../shared/db/AppDatabase';
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useNoteImageCounts } from '../hooks/useNoteImages';
 import { Button } from '../../../shared/components/atoms';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
@@ -123,20 +122,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
   // Mapa de materias memoizado para búsqueda O(1) de asignaturas
   const subjectMap = useMemo(() => new Map(subjects.map((s) => [s.id, s])), [subjects]);
 
-  // Optimización de Memoria: Conteo de fotos por apunte mediante claves de índice Dexie
-  const imageCounts = useLiveQuery(async () => {
-    try {
-      const noteIds = (await db.noteImages.orderBy('noteId').keys()) as string[];
-      const counts: Record<string, number> = {};
-      for (const id of noteIds) {
-        counts[id] = (counts[id] || 0) + 1;
-      }
-      return counts;
-    } catch (err) {
-      console.warn('Error al consultar conteo de imágenes:', err);
-      return {};
-    }
-  }, []);
+  const imageCounts = useNoteImageCounts();
 
   const audioCounts = useNoteAudioCounts();
 
