@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Fingerprint, KeyRound, Lock, ArrowLeft } from 'lucide-react';
 import { BACK_PRIORITY, useBackButton } from '../../../shared/hooks/useBackButton';
@@ -23,6 +23,32 @@ interface AppLockScreenProps {
 type Mode = 'pin' | 'recovery' | 'new-pin';
 
 /**
+ * Deja inactivo (`inert`) todo lo que hay detrás del bloqueo, también lo que se abra mientras dura. Está
+ * tapado a la vista, pero sin esto la tecla Tab y los lectores de pantalla llegarían a la agenda.
+ */
+function useInertBackground(ref: React.RefObject<HTMLElement | null>): void {
+  useLayoutEffect(() => {
+    const covered = new Set<HTMLElement>();
+    const cover = () => {
+      for (const el of document.body.children) {
+        if (!(el instanceof HTMLElement) || el === ref.current || el.inert) continue;
+        el.inert = true;
+        covered.add(el);
+      }
+    };
+    cover();
+    const observer = new MutationObserver(cover);
+    observer.observe(document.body, { childList: true });
+    return () => {
+      observer.disconnect();
+      covered.forEach((el) => {
+        el.inert = false;
+      });
+    };
+  }, [ref]);
+}
+
+/**
  * Pantalla de bloqueo: tapa toda la app hasta escribir el PIN, usar la huella (Android) o el código
  * de recuperación (que permite elegir un PIN nuevo). El botón Atrás no la salta.
  */
@@ -37,6 +63,8 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({ onUnlock }) => {
   const [recoveryCode, setRecoveryCode] = useState('');
   const [recoveryError, setRecoveryError] = useState<string | null>(null);
   const autoPrompted = useRef(false);
+  const screenRef = useRef<HTMLDivElement>(null);
+  useInertBackground(screenRef);
   // Con el acabado Suave el contenido va en una tarjeta sobre el papel tapiz (ADR 021)
   const { settings } = useAppSettings();
   const isSoft = settings.cardSurfaceStyle === 'soft';
@@ -104,6 +132,7 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({ onUnlock }) => {
 
   const content = (
     <div
+      ref={screenRef}
       role="dialog"
       aria-modal="true"
       aria-label="Agenda bloqueada"
