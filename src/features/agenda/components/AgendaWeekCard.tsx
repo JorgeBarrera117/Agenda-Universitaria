@@ -24,7 +24,7 @@ export const AgendaWeekCard: React.FC<AgendaWeekCardProps> = ({ events, todayKey
     const inWeek = (e: AgendaEvent) => e.date >= monday && e.date <= sunday;
     const tasks = events.filter((e) => e.type === 'task' && inWeek(e));
     const exams = events
-      .filter((e) => e.type === 'exam' && inWeek(e) && e.date >= todayKey)
+      .filter((e) => e.type === 'exam' && !e.done && inWeek(e) && e.date >= todayKey)
       .sort((a, b) => `${a.date}${a.time ?? ''}`.localeCompare(`${b.date}${b.time ?? ''}`));
     return {
       total: tasks.length,

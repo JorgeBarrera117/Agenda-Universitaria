@@ -134,7 +134,8 @@ function buildAgendaItems(events: AgendaEvent[], subjectMap: Map<string, Subject
 
   return events
     .filter((event) => {
-      if (event.type === 'task') return !event.done && event.date >= fromKey && event.date <= untilKey;
+      if (event.done) return false;
+      if (event.type === 'task') return event.date >= fromKey && event.date <= untilKey;
       if (event.type === 'holiday') return (event.endDate ?? event.date) >= todayKey && event.date <= untilKey;
       return event.date >= todayKey && event.date <= untilKey;
     })

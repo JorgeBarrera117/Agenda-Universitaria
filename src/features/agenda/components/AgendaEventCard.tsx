@@ -7,6 +7,7 @@ import { ABOVE_STRETCHED_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../sha
 import type { Subject } from '../../subjects/types';
 import { AGENDA_ALERT_LABEL, type AgendaEvent } from '../types';
 import { alertSummary } from '../utils/agendaAlerts';
+import { completionActionLabel, isCompletable } from '../utils/agendaCompletion';
 import { fromDateKey, longDayLabel } from '../utils/agendaDates';
 import { MONTHS_SHORT, WEEKDAYS_SHORT } from '../../../shared/utils/calendarDates';
 import type { CampusOpening } from '../../campus/hooks/useCampusOpens';
@@ -35,7 +36,7 @@ interface AgendaEventCardProps {
   inDay?: boolean;
   /** Apertura del campus de este evento: «Publicada» (o «Abre»); sin ella, «Añadida» con su createdAt. */
   opening?: CampusOpening;
-  /** Dentro de «Hechas y pasadas»: con el color de su materia y una equis si no se marcó como hecha. */
+  /** Dentro de «Hechas y pasadas»: con el color de su materia y una equis si no se marcó como hecho. */
   inDone?: boolean;
 }
 
@@ -58,7 +59,7 @@ export const DatePill: React.FC<{ dateKey: string; todayKey: string; overdue: bo
       <span className="text-11px font-bold uppercase tracking-wide opacity-75">{isToday ? 'Hoy' : WEEKDAYS_SHORT[date.getDay()]}</span>
       <span className="text-lg font-black leading-tight tabular-nums">{date.getDate()}</span>
       {showMonth && <span className="text-11px font-bold opacity-75">{MONTHS_SHORT[date.getMonth()]}</span>}
-      {/* Ya pasó y no se marcó como hecha: una equis bajo la fecha */}
+      {/* Ya pasó y no se marcó como hecho: una equis bajo la fecha */}
       {missed && (
         <span className="mt-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#FFDAD6] text-[#410002] dark:bg-[#93000A] dark:text-[#FFDAD6]">
           <X className="h-3 w-3 stroke-[3]" />
@@ -71,7 +72,7 @@ export const DatePill: React.FC<{ dateKey: string; todayKey: string; overdue: bo
 /**
  * Tarjeta de un evento (ADR 039): la superficie de las tarjetas, como Materias; el color de su materia
  * en la píldora del tipo (y en el ícono, donde cabe), cuándo con su reloj y, en las tareas, la casilla
- * para marcarla como hecha. Tocarla abre su ficha.
+ * para completarlo (tareas, exámenes, recordatorios…). Tocarla abre su ficha.
  */
 const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
   event,
@@ -89,6 +90,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
   const subject = event.subjectId ? subjects.find((s) => s.id === event.subjectId) : undefined;
   const color = agendaEventColor(event, subjects);
   const isTask = event.type === 'task';
+  const completable = isCompletable(event.type);
   const overdue = isTask && !event.done && event.date < todayKey;
   const status = agendaStatus(event, todayKey);
   // El estado se marca solo cuando no es obvio por el grupo: hecha, vencida o ya pasó
@@ -182,12 +184,12 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
       </div>
 
       <div className={`-mr-1 -mt-0.5 flex shrink-0 items-center gap-0.5 ${ABOVE_STRETCHED_CLASS}`}>
-        {isTask && (
+        {completable && (
           <button
             type="button"
             onClick={() => onToggleDone(event)}
             aria-pressed={Boolean(event.done)}
-            aria-label={event.done ? `Marcar «${event.title}» como pendiente` : `Marcar «${event.title}» como hecha`}
+            aria-label={`${completionActionLabel(event.type, event.done)}: ${event.title}`}
             className="hit-44 flex h-11 w-11 items-center justify-center rounded-full transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-on-surface)]/5 active:scale-95"
           >
             <span

@@ -44,8 +44,8 @@ const EVENT_FIELDS = {
   fecha: DATE,
   hora: str('HH:mm en 24 h. En actualizar_evento, "" la quita.'),
   materia: str('Nombre o código de una materia en curso. En actualizar_evento, "" la quita.'),
-  lugar: str('Solo exámenes (aula o lugar).'),
-  notas: str('Máx. 2000 caracteres.'),
+  lugar: str('Solo exámenes (aula o lugar). Máx. 200 caracteres.'),
+  notas: str('Máx. 4000 caracteres.'),
 };
 const NOTE_CONTENT = {
   contentHtml: str('Contenido en HTML sencillo (p, h2, h3, ul, ol, li, strong, em, a, table…). Se limpia antes de guardar.'),
@@ -83,7 +83,7 @@ const TOOL_DEFS = [
   { kind: 'read', name: 'agenda_pendiente', title: 'Agenda pendiente', description: 'Tareas vencidas sin hacer y lo que viene en los próximos días, más los días libres.', inputSchema: obj({ dias: { type: 'integer', minimum: 1, maximum: 60, description: 'Días hacia adelante. Por defecto 7.' } }), annotations: READ },
   { kind: 'write', area: 'horario', name: 'crear_evento', title: 'Crear evento', description: 'Crea una tarea, un examen, una lección, un foro, un cumpleaños o un recordatorio.', inputSchema: obj({ tipo: { type: 'string', enum: ['tarea', 'examen', 'lección', 'foro', 'cumpleaños', 'recordatorio'] }, ...EVENT_FIELDS, aviso: { type: 'string', enum: ['ninguno', 'a la hora', '1 hora antes', '1 día antes', '2 días antes'] } }, ['tipo', 'titulo', 'fecha']), annotations: CREATE },
   { kind: 'write', area: 'horario', name: 'actualizar_evento', title: 'Actualizar evento', description: 'Cambia título, fecha, hora, materia, lugar o notas de un evento (por id). Solo se envían los campos que cambian.', inputSchema: obj({ id: str('id del evento.'), ...EVENT_FIELDS }, ['id']), annotations: EDIT },
-  { kind: 'write', area: 'horario', name: 'marcar_tarea_hecha', title: 'Marcar tarea', description: 'Marca una tarea como hecha (o pendiente con hecha=false).', inputSchema: obj({ id: str('id de la tarea.'), hecha: { type: 'boolean' } }, ['id']), annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
+  { kind: 'write', area: 'horario', name: 'marcar_tarea_hecha', title: 'Marcar como hecho', description: 'Marca como hecha una tarea, un examen rendido, una lección, un foro o un recordatorio (o pendiente con hecha=false).', inputSchema: obj({ id: str('id del evento.'), hecha: { type: 'boolean' } }, ['id']), annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
   { kind: 'delete', area: 'horario', name: 'eliminar_evento', title: 'Eliminar evento', description: 'Elimina un evento de la agenda (por id). Siempre pide aprobación.', inputSchema: obj({ id: str('id del evento.') }, ['id']), annotations: DELETE },
 
   // ── Biblioteca ──

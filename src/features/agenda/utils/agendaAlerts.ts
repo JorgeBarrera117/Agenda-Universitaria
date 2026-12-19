@@ -106,7 +106,7 @@ export interface AgendaAlertMoment {
 
 /**
  * Momentos en que avisa un evento después de `now`, sin repetir el mismo minuto. Un día libre no avisa
- * y una tarea hecha tampoco. Sin hora, el evento cuenta como a las 08:00.
+ * y lo ya completado tampoco. Sin hora, el evento cuenta como a las 08:00.
  */
 export function alertMoments(event: AgendaEvent, now: Date): AgendaAlertMoment[] {
   if (event.type === 'holiday' || event.done) return [];

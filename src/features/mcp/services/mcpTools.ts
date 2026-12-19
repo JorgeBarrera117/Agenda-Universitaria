@@ -1,5 +1,6 @@
 import { agendaRepository } from '../../agenda/repositories/agendaRepository';
 import { AGENDA_TYPE_LABEL, type AgendaEvent } from '../../agenda/types';
+import { isCompletable } from '../../agenda/utils/agendaCompletion';
 import { addDaysToKey, holidayOn, longDayLabel, relativeDayLabel, scheduleWeekday, toDateKey } from '../../agenda/utils/agendaDates';
 import { fold, optionalBoolean, optionalInteger, optionalString, rejectUnknownKeys, requiredString, resolveDay, type ToolArgs } from './mcpArgs';
 import { noteRepository } from '../../notes/repositories/noteRepository';
@@ -199,7 +200,7 @@ function agendaItem(event: AgendaEvent, todayKey: string, subjectsById: Map<stri
     lugar: event.place || undefined,
     notas: event.notes || undefined,
     subtareas: checklist.length ? `${checklist.filter((item) => item.done).length}/${checklist.length}` : undefined,
-    hecha: event.type === 'task' ? Boolean(event.done) : undefined,
+    hecha: isCompletable(event.type) ? Boolean(event.done) : undefined,
   };
 }
 

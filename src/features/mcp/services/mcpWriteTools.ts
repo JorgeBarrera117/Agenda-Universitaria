@@ -7,7 +7,9 @@ import {
   type AgendaReminderLead,
   type CreateAgendaEventDTO,
   type UpdateAgendaEventDTO,
+  AGENDA_LIMITS,
 } from '../../agenda/types';
+import { completionWords } from '../../agenda/utils/agendaCompletion';
 import { addDaysToKey, longDayLabel, toDateKey } from '../../agenda/utils/agendaDates';
 import { noteRepository } from '../../notes/repositories/noteRepository';
 import { noteAudioRepository } from '../../notes/repositories/noteAudioRepository';
@@ -48,8 +50,6 @@ import { MCP_WRITE_TOOL_NAMES, type McpChangeDetail, type McpChangeProposal, typ
  * devuelve cómo deshacerlo. Lo borrado se restaura con su mismo id.
  */
 
-const TITLE_MAX = 140;
-const NOTES_MAX = 2_000;
 const NOTE_TITLE_MAX = 200;
 const NOTE_CONTENT_MAX = 200_000;
 const SUBJECT_NAME_MAX = 80;
@@ -267,13 +267,13 @@ async function crearEvento(args: ToolArgs): Promise<McpChangeProposal> {
   const typeWord = requiredString(args, 'tipo').toLowerCase();
   const type = TYPE_BY_WORD[typeWord];
   if (!type) throw new Error('«tipo» debe ser tarea, examen, lección, foro, cumpleaños o recordatorio.');
-  const title = requiredString(args, 'titulo', TITLE_MAX);
+  const title = requiredString(args, 'titulo', AGENDA_LIMITS.title);
   const date = resolveDay(requiredString(args, 'fecha'), toDateKey(new Date()));
   const timeInput = optionalString(args, 'hora');
   const time = timeInput ? parseTime(timeInput) : undefined;
-  const place = optionalString(args, 'lugar', 200);
+  const place = optionalString(args, 'lugar', AGENDA_LIMITS.place);
   if (place && type !== 'exam') throw new Error('«lugar» solo se usa en exámenes.');
-  const notes = optionalString(args, 'notas', NOTES_MAX);
+  const notes = optionalString(args, 'notas', AGENDA_LIMITS.notes);
   const leadInput = optionalString(args, 'aviso');
   const remind = leadInput ? LEAD_BY_WORD[leadInput.toLowerCase()] : AGENDA_DEFAULT_LEAD[type];
   if (!remind) throw new Error('«aviso» debe ser: ninguno, a la hora, 1 hora antes, 1 día antes o 2 días antes.');
@@ -323,7 +323,7 @@ async function actualizarEvento(args: ToolArgs): Promise<McpChangeProposal> {
 
   const changes: UpdateAgendaEventDTO = {};
   const detalles: McpChangeDetail[] = [];
-  const titleInput = optionalString(args, 'titulo', TITLE_MAX);
+  const titleInput = optionalString(args, 'titulo', AGENDA_LIMITS.title);
   if (titleInput !== undefined) {
     if (!titleInput) throw new Error('El título no puede quedar vacío.');
     if (titleInput !== event.title) {
@@ -355,7 +355,7 @@ async function actualizarEvento(args: ToolArgs): Promise<McpChangeProposal> {
       detalles.push({ etiqueta: 'Materia', antes: subjectName(event.subjectId), valor: subjectName(subjectId) });
     }
   }
-  const placeInput = optionalString(args, 'lugar', 200);
+  const placeInput = optionalString(args, 'lugar', AGENDA_LIMITS.place);
   if (placeInput !== undefined) {
     if (placeInput && event.type !== 'exam') throw new Error('«lugar» solo se usa en exámenes.');
     const place = placeInput || undefined;
@@ -364,7 +364,7 @@ async function actualizarEvento(args: ToolArgs): Promise<McpChangeProposal> {
       detalles.push({ etiqueta: 'Lugar', antes: event.place ?? '—', valor: place ?? '—' });
     }
   }
-  const notesInput = optionalString(args, 'notas', NOTES_MAX);
+  const notesInput = optionalString(args, 'notas', AGENDA_LIMITS.notes);
   if (notesInput !== undefined) {
     const notes = notesInput || undefined;
     if (notes !== event.notes) {
@@ -398,21 +398,22 @@ async function actualizarEvento(args: ToolArgs): Promise<McpChangeProposal> {
 async function marcarTareaHecha(args: ToolArgs): Promise<McpChangeProposal> {
   rejectUnknownKeys(args, ['id', 'hecha']);
   const event = await findEvent(requiredString(args, 'id'));
-  if (event.type !== 'task') throw new Error('Solo las tareas se marcan como hechas.');
+  const words = completionWords(event.type);
+  if (!words) throw new Error('Los cumpleaños y los días libres no se marcan como hechos.');
   const done = optionalBoolean(args, 'hecha') ?? true;
-  if (Boolean(event.done) === done) throw new Error(`La tarea ya está ${done ? 'hecha' : 'pendiente'}.`);
+  if (Boolean(event.done) === done) throw new Error(`${quote(event.title)} ya está ${done ? words.as : 'pendiente'}.`);
   return {
     tool: 'marcar_tarea_hecha',
-    titulo: done ? 'Marcar tarea como hecha' : 'Volver a dejar la tarea pendiente',
+    titulo: done ? `Marcar ${typeLabel(event.type)} como ${words.as}` : `Volver a dejar pendiente: ${typeLabel(event.type)}`,
     detalles: [
-      { etiqueta: 'Tarea', valor: event.title },
+      { etiqueta: AGENDA_TYPE_LABEL[event.type], valor: event.title },
       { etiqueta: 'Fecha', valor: dayLabel(event.date) },
     ],
     apply: async () => {
       await agendaRepository.setDone(event.id, done);
       return {
-        result: { hecho: true, accion: done ? 'marcada como hecha' : 'marcada como pendiente', id: event.id, resumen: `${quote(event.title)} quedó ${done ? 'hecha' : 'pendiente'}.` },
-        aviso: `${quote(event.title)} quedó ${done ? 'hecha' : 'pendiente'}.`,
+        result: { hecho: true, accion: done ? words.marked : 'marcada como pendiente', id: event.id, resumen: `${quote(event.title)} quedó ${done ? words.as : 'pendiente'}.` },
+        aviso: `${quote(event.title)} quedó ${done ? words.as : 'pendiente'}.`,
         undo: () => agendaRepository.setDone(event.id, !done),
       };
     },

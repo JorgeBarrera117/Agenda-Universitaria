@@ -109,3 +109,32 @@ test('el servicio de avisos: un aviso por momento, el primero con el id de siemp
   const single = buildAgendaReminders([{ ...base }], [], at('2026-12-16'));
   assert.equal(single[0].id, specs[0].id);
 });
+
+/* ── Completar y límites (ADR 047) ── */
+
+const completion = await import('../src/features/agenda/utils/agendaCompletion.ts');
+const { AGENDA_LIMITS } = await import('../src/features/agenda/types/index.ts');
+
+test('un examen rendido deja de avisar, también sus repasos', () => {
+  const exam = { ...base, type: 'exam', study: ['3d', '1d'] };
+  assert.equal(buildAgendaReminders([exam], [], at('2026-12-10')).length, 3);
+  assert.deepEqual(buildAgendaReminders([{ ...exam, done: true }], [], at('2026-12-10')), []);
+});
+
+test('qué se completa y qué se guarda en `done`', () => {
+  assert.deepEqual(['task', 'exam', 'lesson', 'forum', 'reminder', 'birthday', 'holiday'].filter(completion.isCompletable), ['task', 'exam', 'lesson', 'forum', 'reminder']);
+  assert.equal(completion.storedDone('task', undefined), false);
+  assert.equal(completion.storedDone('exam', false), undefined);
+  assert.equal(completion.storedDone('reminder', true), true);
+  assert.equal(completion.storedDone('birthday', true), undefined);
+  assert.equal(completion.completionActionLabel('exam', false), 'Marcar como rendido');
+});
+
+test('el MCP anuncia los mismos límites que usa la app', async () => {
+  const { TOOLS } = (await import('../electron/mcpProtocol.cjs')).default;
+  for (const name of ['crear_evento', 'actualizar_evento']) {
+    const fields = TOOLS.find((tool) => tool.name === name).inputSchema.properties;
+    for (const [field, key] of [['titulo', 'title'], ['lugar', 'place'], ['notas', 'notes']])
+      assert.match(fields[field].description, new RegExp(`Máx\\. ${AGENDA_LIMITS[key]} caracteres`));
+  }
+});

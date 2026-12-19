@@ -23,6 +23,7 @@ import { isCampusLoginSupported } from '../../campus/services/campusLogin';
 import type { TimeFormat } from '../../settings/types';
 import { AGENDA_ALERT_LABEL, AGENDA_STUDY_LABEL, AGENDA_TYPE_LABEL, type AgendaEvent } from '../types';
 import { cleanDailyReminder, cleanRemindAt, eventAlertLeads } from '../utils/agendaAlerts';
+import { completionActionLabel, isCompletable } from '../utils/agendaCompletion';
 import { fromDateKey, longDayLabel, relativeDayLabel } from '../utils/agendaDates';
 import { AGENDA_STATUS_CLASS, agendaStatus } from '../utils/agendaStatus';
 import { agendaEventColor } from './agendaVisuals';
@@ -60,7 +61,7 @@ const ROW_ICON = 'h-[18px] w-[18px]';
 
 /**
  * Ficha de un evento de la agenda (mismo patrón que materia, catedrático y archivo): identidad con
- * el color de su materia y su estado; en las tareas, «Marcar como hecha» es la acción principal.
+ * el color de su materia y su estado; «Marcar como hecha», «rendido» o «listo» es la acción principal (en un examen, «Estudiar»).
  */
 export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
   event,
@@ -84,7 +85,7 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
   const subject = event.subjectId ? subjects.find((s) => s.id === event.subjectId) : undefined;
   const color = agendaEventColor(event, subjects);
   const status = agendaStatus(event, todayKey);
-  const isTask = event.type === 'task';
+  const completable = isCompletable(event.type);
   const isHoliday = event.type === 'holiday';
   const multiDay = isHoliday && event.endDate && event.endDate > event.date;
   // Todos los avisos en una línea: «1 día antes · el jueves 18 de diciembre, 10:00 · cada día desde 3 días antes, 19:00»
@@ -175,17 +176,8 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
         }
         actions={
           <DetailActions>
-            {isTask && (
-              <DetailAction
-                variant={event.done ? 'outlined' : 'primary'}
-                icon={event.done ? <Undo2 className="h-4 w-4" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
-                label={event.done ? 'Marcar como pendiente' : 'Marcar como hecha'}
-                onClick={onToggleDone}
-              />
-            )}
-            {/* En las tareas, «Marcar como hecha» va sola a todo el ancho; Compartir queda en ⋮ */}
-            {/* Para un examen, lo principal es prepararse: estudiar con el modo estudio */}
-            {event.type === 'exam' && (
+            {/* Para un examen pendiente, lo principal es prepararse: estudiar con el modo estudio */}
+            {event.type === 'exam' && !event.done && (
               <DetailAction
                 variant="primary"
                 icon={<Timer className="h-4 w-4" aria-hidden="true" />}
@@ -193,7 +185,16 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
                 onClick={() => studyTimer.open(event.subjectId)}
               />
             )}
-            {!isTask && <DetailAction icon={<Share2 className="h-4 w-4" aria-hidden="true" />} label="Compartir" onClick={onShare} />}
+            {/* Completar va primero o sola a todo el ancho; en lo que se completa, Compartir queda en ⋮ */}
+            {completable && (
+              <DetailAction
+                variant={event.done ? 'outlined' : event.type === 'exam' ? 'tonal' : 'primary'}
+                icon={event.done ? <Undo2 className="h-4 w-4" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
+                label={completionActionLabel(event.type, event.done)}
+                onClick={onToggleDone}
+              />
+            )}
+            {!completable && <DetailAction icon={<Share2 className="h-4 w-4" aria-hidden="true" />} label="Compartir" onClick={onShare} />}
           </DetailActions>
         }
       />

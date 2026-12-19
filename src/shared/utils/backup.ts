@@ -6,6 +6,7 @@ import type { Professor } from '../../features/professors/types';
 import type { ScheduleSlot } from '../../features/schedule/types';
 import {
   AGENDA_EVENT_TYPES,
+  AGENDA_LIMITS,
   AGENDA_REMINDER_LEADS,
   AGENDA_STUDY_LEADS,
   AGENDA_YEARLY_TYPES,
@@ -17,6 +18,7 @@ import {
 } from '../../features/agenda/types';
 import type { StudySession } from '../../features/study/types';
 import type { CampusAttachment, CampusCourse, CampusEvent, CampusItemKind } from '../../features/campus/types';
+import { storedDone } from '../../features/agenda/utils/agendaCompletion';
 import { isDateKey, isTimeValue } from '../../features/agenda/utils/agendaDates';
 import { cleanAlertLeads, cleanDailyReminder, cleanRemindAt } from '../../features/agenda/utils/agendaAlerts';
 import { WidgetBridge } from '../plugins/widgetBridge';
@@ -523,13 +525,13 @@ function parseStudySessions(data: UnknownRecord): StudySession[] | null {
   return sessions;
 }
 
-/** Subtareas de una tarea del respaldo (como mucho 30, con texto). */
+/** Subtareas de una tarea del respaldo (con texto, hasta el máximo del contrato). */
 function parseChecklist(value: unknown): AgendaChecklistItem[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const items: AgendaChecklistItem[] = [];
-  for (const raw of value.slice(0, 30)) {
+  for (const raw of value.slice(0, AGENDA_LIMITS.steps)) {
     if (!isRecord(raw) || !isString(raw.text) || !raw.text.trim()) continue;
-    items.push({ id: isString(raw.id) ? raw.id.slice(0, 80) : crypto.randomUUID(), text: raw.text.trim().slice(0, 140), done: raw.done === true });
+    items.push({ id: isString(raw.id) ? raw.id.slice(0, 80) : crypto.randomUUID(), text: raw.text.trim().slice(0, AGENDA_LIMITS.step), done: raw.done === true });
   }
   return items.length ? items : undefined;
 }
@@ -609,18 +611,18 @@ function parseAgendaEvents(data: UnknownRecord): AgendaEvent[] | null {
     events.push({
       id: raw.id as string,
       type,
-      title: (raw.title as string).slice(0, 140),
+      title: (raw.title as string).slice(0, AGENDA_LIMITS.title),
       date: raw.date,
       endDate: type === 'holiday' && isDateKey(raw.endDate) && raw.endDate > raw.date ? raw.endDate : undefined,
       time: type !== 'holiday' && isTimeValue(raw.time) ? raw.time : undefined,
       subjectId: type !== 'holiday' ? text(raw.subjectId, 80) : undefined,
-      place: text(raw.place, 80),
-      notes: text(raw.notes, 1000),
+      place: text(raw.place, AGENDA_LIMITS.place),
+      notes: text(raw.notes, AGENDA_LIMITS.notes),
       remind: type === 'holiday' ? 'none' : remind,
       // Avisos de ADR 043: solo valores conocidos; una lista vacía no se guarda
       ...(type === 'holiday' ? {} : parseAlerts(raw)),
       yearly: AGENDA_YEARLY_TYPES.includes(type) && raw.yearly === true ? true : undefined,
-      done: type === 'task' ? raw.done === true : undefined,
+      done: storedDone(type, raw.done === true),
       checklist: type === 'task' ? parseChecklist(raw.checklist) : undefined,
       study: type === 'exam' ? parseStudy(raw.study) : undefined,
       seriesId: text(raw.seriesId, 80),

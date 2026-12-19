@@ -21,6 +21,7 @@ import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { useSchedule } from '../../schedule/hooks/useSchedule';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { type AgendaEvent, type AgendaEventType, type AgendaRepeat, type CreateAgendaEventDTO } from '../types';
+import { completionWords } from '../utils/agendaCompletion';
 import { addDaysToKey, eventCoversDay, fromDateKey, holidayOn, longDayLabel, scheduleWeekday } from '../utils/agendaDates';
 import { MonthCalendar } from './MonthCalendar';
 import { AgendaEventCard, DatePill } from './AgendaEventCard';
@@ -219,7 +220,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
   const filtered = useMemo(() => (filter === 'all' ? events : events.filter((e) => e.type === filter)), [events, filter]);
 
   const { groups, doneCount, doneEvents } = useMemo(() => {
-    // Hechas y pasadas: tareas hechas y lo que ya pasó (un examen o recordatorio de días atrás).
+    // Hechas y pasadas: lo completado y lo que ya pasó (un examen o recordatorio de días atrás).
     // No desaparecen: se ven con "Mostrar hechas y pasadas" y al tocar su día en el calendario
     const doneList = filtered
       .filter((e) => e.done || (e.type !== 'task' && (e.endDate ?? e.date) < todayKey))
@@ -328,8 +329,8 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
   const toggleDone = useCallback(
     (event: AgendaEvent) => {
       void setDone(event.id, !event.done).then(() => {
-        // Un toque equivocado no la pierde: la tarea sale de la lista, pero se puede deshacer
-        if (!event.done) showToast(`${event.title} marcada como hecha.`, { label: 'Deshacer', onClick: () => void setDone(event.id, false) });
+        // Un toque equivocado no lo pierde: sale de la lista, pero se puede deshacer
+        if (!event.done) showToast(`${event.title} ${completionWords(event.type)?.marked ?? 'marcada como hecha'}.`, { label: 'Deshacer', onClick: () => void setDone(event.id, false) });
       });
     },
     [setDone, showToast]

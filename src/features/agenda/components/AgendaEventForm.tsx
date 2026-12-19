@@ -27,7 +27,9 @@ import {
   type AgendaEvent,
   type AgendaEventType,
   type CreateAgendaEventDTO,
+  AGENDA_LIMITS,
 } from '../types';
+import { storedDone } from '../utils/agendaCompletion';
 import { addDaysToKey, addMonthsToKey, isDateKey, isTimeValue, longDayLabel, repeatDates } from '../utils/agendaDates';
 import { alertFields, alertSummary, cleanDailyReminder, cleanRemindAt, eventAlertLeads } from '../utils/agendaAlerts';
 import { AgendaReminderFields } from './AgendaReminderFields';
@@ -148,8 +150,8 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
 
   const addStep = () => {
     const text = newStep.trim();
-    if (!text || checklist.length >= 30) return;
-    setChecklist((prev) => [...prev, { id: crypto.randomUUID(), text: text.slice(0, 140), done: false }]);
+    if (!text || checklist.length >= AGENDA_LIMITS.steps) return;
+    setChecklist((prev) => [...prev, { id: crypto.randomUUID(), text: text.slice(0, AGENDA_LIMITS.step), done: false }]);
     setNewStep('');
   };
 
@@ -208,7 +210,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
         remindAt: !isHoliday && !seriesRepeat && remindAt.length ? cleanRemindAt(remindAt) : undefined,
         dailyReminder: !isHoliday && daily ? daily : undefined,
         yearly: repeatValue === 'year' ? true : undefined,
-        done: type === 'task' ? Boolean(initialData?.done) : undefined,
+        done: storedDone(type, initialData?.done),
         checklist: type === 'task' && checklist.length ? checklist : undefined,
         study: type === 'exam' && study.length ? study : undefined,
         seriesId: initialData?.seriesId,
@@ -314,7 +316,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
             aria-invalid={titleError ? true : undefined}
             aria-describedby={titleError ? 'agenda-title-error' : undefined}
             placeholder={TITLE_HINT[type]}
-            maxLength={140}
+            maxLength={AGENDA_LIMITS.title}
             className={`${formInputClass} aria-invalid:border-[#BA1A1A] dark:aria-invalid:border-[#FFB4AB]`}
             autoComplete="off"
           />
@@ -351,7 +353,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
               value={place}
               onChange={(e) => setPlace(e.target.value)}
               placeholder="Ej.: Aula 204"
-              maxLength={80}
+              maxLength={AGENDA_LIMITS.place}
               className={formInputClass}
             />
           </FormField>
@@ -409,7 +411,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
                 addStep();
               }}
               placeholder="Ej.: Buscar bibliografía"
-              maxLength={140}
+              maxLength={AGENDA_LIMITS.step}
               aria-label="Nuevo paso"
               className={`${formInputClass} min-w-0 flex-1`}
             />
@@ -537,7 +539,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
-            maxLength={1000}
+            maxLength={AGENDA_LIMITS.notes}
             className={`${formInputClass} resize-y`}
             placeholder="Temas, materiales, qué entregar…"
           />

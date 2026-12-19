@@ -1,4 +1,5 @@
 import type { AgendaEvent } from '../types';
+import { completionWords } from './agendaCompletion';
 import { eventCoversDay } from './agendaDates';
 
 export type AgendaStatusTone = 'done' | 'danger' | 'today' | 'past' | 'upcoming';
@@ -9,13 +10,14 @@ export interface AgendaStatus {
 }
 
 /**
- * Estado de un evento respecto a hoy: Hecha / Vencida / Pendiente (tareas) o Hoy / Ya pasó /
- * Próximo (lo demás). Así un recordatorio de ayer no parece "pendiente" al verlo en el calendario.
+ * Estado de un evento respecto a hoy: completado (Hecha, Rendido, Listo…), Vencida / Pendiente (tareas)
+ * o Hoy / Ya pasó / Próximo (lo demás). Así un recordatorio de ayer no parece "pendiente" al verlo en el calendario.
  */
 export function agendaStatus(event: AgendaEvent, todayKey: string): AgendaStatus {
   const lastDay = event.endDate && event.endDate > event.date ? event.endDate : event.date;
+  const words = completionWords(event.type);
+  if (event.done && words) return { label: words.status, tone: 'done' };
   if (event.type === 'task') {
-    if (event.done) return { label: 'Hecha', tone: 'done' };
     if (event.date < todayKey) return { label: 'Vencida', tone: 'danger' };
     if (event.date === todayKey) return { label: 'Para hoy', tone: 'today' };
     return { label: 'Pendiente', tone: 'upcoming' };

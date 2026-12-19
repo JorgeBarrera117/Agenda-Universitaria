@@ -109,7 +109,7 @@ function toastIcon(message: string, variant: ToastVariant): LucideIcon {
   if (variant === 'exit') return LogOut;
   if (variant === 'error' || variant === 'warning') return AlertTriangle;
   if (/eliminad|se eliminó|se eliminaron|se borró|borrad|quitad|se quitó/.test(lower)) return Trash2;
-  if (/marcada como hecha|hecha\.|completad/.test(lower)) return SquareCheck;
+  if (/marcad[ao] como (hech[ao]|rendido|listo)|hecha\.|completad/.test(lower)) return SquareCheck;
   if (/copiad|portapapeles/.test(lower)) return Copy;
   if (/descarg/.test(lower)) return Download;
   if (/volvió a tus|restaurad|desarchiv/.test(lower)) return ArchiveRestore;

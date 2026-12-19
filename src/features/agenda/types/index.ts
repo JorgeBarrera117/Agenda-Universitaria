@@ -67,11 +67,11 @@ export interface AgendaEvent {
   reminders?: AgendaAlertLead[];
   /** Avisos en un día y hora concretos, "YYYY-MM-DDTHH:mm" (hora local). */
   remindAt?: string[];
-  /** Aviso diario hasta el evento (una tarea hecha deja de avisar). */
+  /** Aviso diario hasta el evento (lo completado deja de avisar). */
   dailyReminder?: AgendaDailyReminder;
   /** Cumpleaños y recordatorios: se repite cada año (la fecha pasa sola al año siguiente). */
   yearly?: boolean;
-  /** Solo tareas: marcada como hecha. */
+  /** Completado: tarea hecha, examen rendido, recordatorio listo… (ADR 047; no en cumpleaños ni días libres). */
   done?: boolean;
   /** Solo tareas: subtareas. */
   checklist?: AgendaChecklistItem[];
@@ -113,6 +113,12 @@ export const AGENDA_ALERT_LABEL: Record<AgendaAlertLead, string> = {
   '3d': '3 días antes',
   '1w': '1 semana antes',
 };
+/**
+ * Cuánto cabe en un evento. Es el mismo contrato para el formulario, el repositorio, la restauración de
+ * copias y el MCP: si cada uno tuviera el suyo, al restaurar se recortaría lo que otro dejó guardar.
+ * `electron/mcpProtocol.cjs` no puede importar de src: lo comprueba `npm run test:agenda`.
+ */
+export const AGENDA_LIMITS = { title: 140, place: 200, notes: 4_000, steps: 40, step: 160 } as const;
 /** Límites de los avisos de un evento. */
 export const AGENDA_MAX_ALERTS = 5;
 export const AGENDA_MAX_REMIND_AT = 3;

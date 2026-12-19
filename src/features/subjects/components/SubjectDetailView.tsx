@@ -22,6 +22,7 @@ import { useAgenda } from '../../agenda/hooks/useAgenda';
 import { AGENDA_TYPE_LABEL } from '../../agenda/types';
 import { AgendaTypeIcon } from '../../agenda/components/AgendaTypeIcon';
 import { agendaEventColor } from '../../agenda/components/agendaVisuals';
+import { completionActionLabel, isCompletable } from '../../agenda/utils/agendaCompletion';
 import { longDayLabel } from '../../agenda/utils/agendaDates';
 
 function readableInkOn(hex: string): string {
@@ -123,7 +124,8 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
   const pendingEvents = events
     .filter((ev) => {
       if (ev.subjectId !== subject.id) return false;
-      if (ev.type === 'task') return !ev.done;
+      if (ev.done) return false;
+      if (ev.type === 'task') return true;
       const endKey = ev.endDate && ev.endDate > ev.date ? ev.endDate : ev.date;
       return endKey >= todayKey;
     })
@@ -386,11 +388,11 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                   key={ev.id}
                   className="flex min-h-[60px] items-center gap-3 rounded-2xl bg-[var(--color-md-surface-container)] px-3 py-2"
                 >
-                  {isTask ? (
+                  {isCompletable(ev.type) ? (
                     <button
                       type="button"
                       onClick={() => void setDone(ev.id, !ev.done)}
-                      aria-label={`Marcar «${ev.title}» como hecha`}
+                      aria-label={`${completionActionLabel(ev.type, false)}: ${ev.title}`}
                       className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-[var(--color-md-on-surface)]/8 active:scale-95"
                     >
                       <span

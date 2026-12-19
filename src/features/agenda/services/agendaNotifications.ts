@@ -69,7 +69,7 @@ export function buildAgendaReminders(events: readonly AgendaEvent[], subjects: r
   }
   // Avisos de repaso de los exámenes: N días antes, a las 18:00
   for (const event of events) {
-    if (event.type !== 'exam' || !event.study?.length) continue;
+    if (event.type !== 'exam' || event.done || !event.study?.length) continue;
     const subject = event.subjectId ? subjects.find((s) => s.id === event.subjectId) : undefined;
     for (const lead of event.study) {
       const days = AGENDA_STUDY_DAYS[lead];

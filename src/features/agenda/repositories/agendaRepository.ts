@@ -1,5 +1,6 @@
 import { db } from '../../../shared/db/AppDatabase';
 import {
+  AGENDA_LIMITS,
   AGENDA_REPEAT_MAX,
   AGENDA_YEARLY_TYPES,
   type AgendaChecklistItem,
@@ -9,6 +10,7 @@ import {
   type UpdateAgendaEventDTO,
 } from '../types';
 import { nextYearlyKey, repeatDates, toDateKey } from '../utils/agendaDates';
+import { isCompletable } from '../utils/agendaCompletion';
 import { cleanAlertLeads, cleanDailyReminder, cleanRemindAt } from '../utils/agendaAlerts';
 
 export interface IAgendaRepository {
@@ -28,7 +30,7 @@ export interface IAgendaRepository {
   rollYearly(todayKey: string): Promise<number>;
 }
 
-/** Quita lo que no aplica al tipo (hora y aviso en días libres, "hecha" fuera de tareas). */
+/** Quita lo que no aplica al tipo (hora y aviso en días libres, «hecho» en lo que no se completa). */
 function normalize<T extends UpdateAgendaEventDTO>(data: T): T {
   const result = { ...data };
   if (result.type === 'holiday') {
@@ -42,10 +44,8 @@ function normalize<T extends UpdateAgendaEventDTO>(data: T): T {
     result.done = undefined;
   } else if (result.type) {
     result.endDate = undefined;
-    if (result.type !== 'task') {
-      result.done = undefined;
-      result.checklist = undefined;
-    }
+    if (!isCompletable(result.type)) result.done = undefined;
+    if (result.type !== 'task') result.checklist = undefined;
     if (result.type !== 'exam') result.study = undefined;
     if (!AGENDA_YEARLY_TYPES.includes(result.type)) result.yearly = undefined;
   }
@@ -64,13 +64,15 @@ function normalize<T extends UpdateAgendaEventDTO>(data: T): T {
   if (result.yearly && typeof result.date === 'string') result.date = nextYearlyKey(result.date, toDateKey(new Date()));
   if (result.checklist) {
     result.checklist = result.checklist
-      .map((item) => ({ ...item, text: item.text.trim().slice(0, 140) }))
+      .map((item) => ({ ...item, text: item.text.trim().slice(0, AGENDA_LIMITS.step) }))
       .filter((item) => item.text)
-      .slice(0, 30);
+      .slice(0, AGENDA_LIMITS.steps);
     if (result.checklist.length === 0) result.checklist = undefined;
   }
   if (result.study && result.study.length === 0) result.study = undefined;
-  if (typeof result.title === 'string') result.title = result.title.trim().slice(0, 140);
+  if (typeof result.title === 'string') result.title = result.title.trim().slice(0, AGENDA_LIMITS.title);
+  if (result.place) result.place = result.place.slice(0, AGENDA_LIMITS.place);
+  if (result.notes) result.notes = result.notes.slice(0, AGENDA_LIMITS.notes);
   return result;
 }
 
@@ -138,6 +140,8 @@ export class DexieAgendaRepository implements IAgendaRepository {
       .filter((event) => Boolean(event.yearly) && event.date < todayKey)
       .modify((event) => {
         event.date = nextYearlyKey(event.date, todayKey);
+        // Lo completado fue el de este año: el siguiente vuelve a estar pendiente y a avisar
+        event.done = undefined;
         event.updatedAt = new Date().toISOString();
       });
   }

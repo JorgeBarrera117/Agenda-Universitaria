@@ -3,6 +3,7 @@ import { ArrowRight, CalendarCheck, Check, ChevronRight, ListChecks } from 'luci
 import { useAgenda } from '../hooks/useAgenda';
 import { useTodayKey } from '../hooks/useTodayKey';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
+import { completionActionLabel, isCompletable } from '../utils/agendaCompletion';
 import { agendaPostedLabel, agendaWhenLabel } from '../utils/agendaCardLabels';
 import { AgendaKicker } from './AgendaKicker';
 import { AgendaTypeIcon } from './AgendaTypeIcon';
@@ -42,7 +43,7 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
     return [...overdue, ...coming].slice(0, MAX_ITEMS);
   }, [events, todayKey]);
 
-  // Marca la tarea como hecha: primero se ve el check y enseguida se guarda (sale de la lista)
+  // Lo da por completado: primero se ve el check y enseguida se guarda (sale de la lista)
   const complete = (id: string) => {
     if (completing.has(id)) return;
     setCompleting((prev) => new Set(prev).add(id));
@@ -80,20 +81,20 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
         <ul className="mt-1 soft:mt-2 soft:space-y-1.5 soft:pb-1.5">
           {items.map((event) => {
             const overdue = event.type === 'task' && event.date < todayKey;
-            const isTask = event.type === 'task';
+            const completable = isCompletable(event.type);
             const isCompleting = completing.has(event.id);
             return (
               <li
                 key={event.id}
                 className="flex items-center gap-1 border-t border-[var(--color-md-outline-variant)]/60 first:border-t-0 soft:rounded-3xl soft:border-t-0 soft:bg-[var(--color-md-on-surface)]/[0.05] soft:pl-1 soft:pr-1"
               >
-                {/* Tareas: casilla táctil de 40 px para completarla sin abrir la Agenda */}
-                {isTask ? (
+                {/* Tareas, exámenes, recordatorios…: casilla táctil de 40 px para completarla sin abrir la Agenda */}
+                {completable ? (
                   <button
                     type="button"
                     role="checkbox"
                     aria-checked={isCompleting}
-                    aria-label={`Marcar «${event.title}» como completada`}
+                    aria-label={`${completionActionLabel(event.type, false)}: ${event.title}`}
                     onClick={() => complete(event.id)}
                     className="hit-44 -ml-1.5 flex h-10 w-10 shrink-0 soft:ml-0 items-center justify-center rounded-full transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--color-md-on-surface)]/[0.06] active:scale-95"
                   >
@@ -130,7 +131,7 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
                     <AgendaKicker
                       event={event}
                       subject={subjects.find((s) => s.id === event.subjectId)}
-                      typeIconClassName={isTask ? 'shrink-0' : 'hidden'}
+                      typeIconClassName={completable ? 'shrink-0' : 'hidden'}
                     />
                     <span
                       className={`block truncate text-sm font-bold text-[var(--color-md-on-surface)] ${
