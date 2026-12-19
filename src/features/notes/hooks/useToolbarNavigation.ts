@@ -83,3 +83,6 @@ export function useRovingToolbar(menuRef: RefObject<HTMLDivElement | null>) {
 
   return { formatToolbarRef, handleToolbarKeyDown, handleToolbarFocus };
 }
+
+export type ToolbarScroll = ReturnType<typeof useToolbarScroll>;
+export type RovingToolbar = ReturnType<typeof useRovingToolbar>;

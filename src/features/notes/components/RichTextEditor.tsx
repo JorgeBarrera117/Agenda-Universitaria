@@ -1,22 +1,17 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { EditorContent, Editor } from '@tiptap/react';
-import type { BlockType, EditorApa, EditorCommand, EditorPageLayout, FormulaEdit, PageLayoutChange } from '../types/editorToolbar';
-import { BLOCK_TYPES, STYLE_PREVIEW_CLASS } from '../utils/editorToolbarOptions';
-import { ColorMenus } from './editor/ColorMenus';
+import type { EditorApa, EditorCommand, EditorPageLayout, FormulaEdit, PageLayoutChange } from '../types/editorToolbar';
 import { EditorDialogs } from './editor/EditorDialogs';
-import { InsertMenus } from './editor/InsertMenus';
+import { FormatToolbar } from './editor/FormatToolbar';
+import type { ToolbarContext } from '../types/toolbarContext';
 import { LinkDialog } from './editor/LinkDialog';
 import { MediaToolbar } from './editor/MediaToolbar';
 import { NavigationPane } from './editor/NavigationPane';
-import { PageMenus } from './editor/PageMenus';
-import { ParagraphFields } from './editor/ParagraphFields';
 import { PhoneSectionPicker } from './editor/PhoneSectionPicker';
 import { RibbonTabs } from './editor/RibbonTabs';
 import { SearchPanel } from './editor/SearchPanel';
 import { TextContextMenu } from './editor/TextContextMenu';
-import { TextMenus } from './editor/TextMenus';
-import { ToolbarButton } from './editor/ToolbarButton';
 import { type HighlightColor } from '../extensions/NoteHighlight';
 
 import { type NoteImageAttrs } from '../extensions/NoteImage';
@@ -36,26 +31,13 @@ import { useSelectedMedia } from '../hooks/useSelectedMedia';
 import { useToolbarMenus } from '../hooks/useToolbarMenus';
 import { useToolbarSections } from '../hooks/useToolbarSections';
 import { useRovingToolbar, useToolbarScroll } from '../hooks/useToolbarNavigation';
-import { buildToolbarGroups } from '../utils/toolbarGroups';
-import { readTextFormat, setBlockType } from '../utils/textFormat';
+import { readTextFormat } from '../utils/textFormat';
 import { type ShadeTarget } from '../utils/tableShading';
 import { ImageEditModal } from './ImageEditModal';
-import {
-  Check,
-  Search,
-  Camera,
-  Plus,
-  Image as ImageIcon,
-  Mic,
-  Loader2,
-  ChevronDown,
-  Move,
-  MoreVertical,
-} from 'lucide-react';
+import { Check, Search, Loader2, Move, MoreVertical } from 'lucide-react';
 import { IMAGE_ACCEPT } from '../../../shared/utils/imageFormats';
 import { ImageZoomModal } from '../../../shared/components/ImageZoomModal';
 import { Capacitor } from '@capacitor/core';
-import { ScrollArrow } from '../../../shared/components/ScrollRow';
 
 export type { EditorCommand } from '../types/editorToolbar';
 
@@ -167,7 +149,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
   // Menús sobre la barra (tipo de bloque, resaltador, color de texto): uno abierto a la vez.
   const menus = useToolbarMenus(docked);
-  const { openMenu, setOpenMenu, toggleMenu, openAnchoredMenu, menuRef, menuClass, setComboAnchor } = menus;
+  const { openMenu, setOpenMenu, toggleMenu, menuRef, menuClass } = menus;
   // Del resaltador se recuerda el último color usado entre apuntes
   const [lastHighlight, setLastHighlight] = useState<HighlightColor>(readLastHighlight);
   // Sombreado de tabla: a qué se aplica (celda, fila o columna)
@@ -178,8 +160,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   // Enlace en edición: null = cuadro cerrado
   const [linkDraft, setLinkDraft] = useState<LinkDraft | null>(null);
-  const { setFormatScroller, formatOverflow, scrollFormat, resetScroll } = useToolbarScroll();
-  const { formatToolbarRef, handleToolbarKeyDown, handleToolbarFocus } = useRovingToolbar(menuRef);
+  const scroll = useToolbarScroll();
+  const roving = useRovingToolbar(menuRef);
 
   const sections = useToolbarSections({
     editor,
@@ -193,19 +175,13 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     },
     onOpenBackstage,
     closeMenus: () => setOpenMenu(null),
-    resetScroll,
+    resetScroll: scroll.resetScroll,
   });
-  const { visibleSections, activeSection } = sections;
+  const { activeSection } = sections;
 
   if (!editor) return null;
 
   const format = readTextFormat(editor);
-  const { currentBlock, currentBlockInfo, activeFont, activeSize } = format;
-
-  const chooseBlock = (block: BlockType) => {
-    setOpenMenu(null);
-    setBlockType(editor, currentBlock, block);
-  };
 
   /** Abre el cuadro del enlace con lo que ya hay (si el cursor está en un enlace, para editarlo). */
   const openLinkDialog = () => {
@@ -213,7 +189,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     setLinkDraft(readLinkDraft(editor));
   };
 
-  const toolbarGroups = buildToolbarGroups(activeSection, {
+  const toolbarContext: ToolbarContext = {
     editor,
     docked,
     format,
@@ -244,101 +220,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     fileCommands,
     navOpen,
     toggleNav,
-  });
-  const labeledSection = activeSection === 'vista' || activeSection === 'archivo' || activeSection === 'apa' || (!docked && activeSection === 'disposicion');
-  /** PC: la fuente y el tamaño se ven como cuadros desplegables con el valor actual. */
-  const renderCombo = (id: 'font' | 'size', run: () => void) => {
-    const open = openMenu === id;
-    return (
-      <button
-        key={id}
-        type="button"
-        data-menu-trigger="true"
-        onMouseDown={(e) => e.preventDefault()}
-        onClick={(event) => {
-          const toolbar = formatToolbarRef.current?.getBoundingClientRect();
-          setComboAnchor(toolbar ? event.currentTarget.getBoundingClientRect().left - toolbar.left : null);
-          run();
-        }}
-        aria-label={id === 'font' ? `Fuente: ${activeFont.label}` : `Tamaño de letra: ${activeSize.label} (${activeSize.px})`}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        title={id === 'font' ? 'Fuente' : 'Tamaño de letra'}
-        className={`hit-44 flex h-7 shrink-0 items-center justify-between gap-1 rounded-md border px-2 text-xs transition-colors duration-150 ${
-          id === 'font' ? 'w-24 min-[1100px]:w-36' : 'w-14'
-        } ${
-          open
-            ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
-            : 'border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface)] text-[var(--color-md-on-surface)] hover:border-[var(--color-md-outline)]'
-        }`}
-      >
-        <span className="truncate" style={id === 'font' ? { fontFamily: activeFont.value ?? undefined } : undefined}>
-          {id === 'font' ? activeFont.label : activeSize.px}
-        </span>
-        <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
-      </button>
-    );
   };
-  /** PC: nombre del grupo bajo sus botones, como en la cinta de Word. */
-  const groupCaption = (label: string) =>
-    docked ? (
-      <span className="mt-0.5 whitespace-nowrap text-11px leading-none text-[var(--color-md-on-surface-variant)]" aria-hidden="true">
-        {label}
-      </span>
-    ) : null;
-  // PC: galería de Estilos (grupo de Inicio, entre Párrafo y Edición)
-  const stylesGallery = (
-    <>
-    {/* Tableta vertical: el estilo actual y su menú */}
-    <button
-      type="button"
-      data-menu-trigger="true"
-      onMouseDown={(e) => e.preventDefault()}
-      onClick={() => openAnchoredMenu('block', 'Tipo de bloque')}
-      aria-label={`Tipo de bloque: ${currentBlockInfo.label}`}
-      aria-haspopup="menu"
-      aria-expanded={openMenu === 'block'}
-      className={`flex h-[58px] w-20 flex-col items-center justify-center gap-0.5 rounded-md border px-1 min-[1100px]:hidden ${
-        openMenu === 'block'
-          ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
-          : 'border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface)] text-[var(--color-md-on-surface)] hover:border-[var(--color-md-outline)]'
-      }`}
-    >
-      <span className={`leading-none ${STYLE_PREVIEW_CLASS[currentBlock]}`} aria-hidden="true">
-        Aa
-      </span>
-      <span className="flex items-center gap-0.5 text-11px leading-none">
-        {currentBlockInfo.short}
-        <ChevronDown className="h-3 w-3" aria-hidden="true" />
-      </span>
-    </button>
-    <div className="hidden items-stretch gap-1 min-[1100px]:flex">
-      {BLOCK_TYPES.map((block) => {
-        const isCurrent = block.id === currentBlock;
-        return (
-          <button
-            key={block.id}
-            type="button"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => chooseBlock(block.id)}
-            aria-pressed={isCurrent}
-            title={block.label}
-            className={`flex h-[58px] w-14 flex-col items-center justify-center gap-0.5 rounded-md border px-1 transition-colors duration-150 ${
-              isCurrent
-                ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
-                : 'border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface)] text-[var(--color-md-on-surface)] hover:border-[var(--color-md-outline)]'
-            }`}
-          >
-            <span className={`leading-none ${STYLE_PREVIEW_CLASS[block.id]}`} aria-hidden="true">
-              Aa
-            </span>
-            <span className="w-full truncate text-center text-11px leading-none">{block.short}</span>
-          </button>
-        );
-      })}
-    </div>
-    </>
-  );
   const liveNotices = (
     <>
       {notice && (
@@ -438,124 +320,16 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         {/* Apartados, como las pestañas de Word en el teléfono */}
         {searchMode && <SearchPanel editor={editor} docked={docked} search={search} />}
         {dockedTabsRow}
-        <div
-          ref={formatToolbarRef}
-          role="toolbar"
-          aria-orientation="horizontal"
-          onKeyDown={handleToolbarKeyDown}
-          onFocus={handleToolbarFocus}
-          aria-label={`Herramientas: ${visibleSections.find((item) => item.id === activeSection)?.label ?? ''}`} className={docked ? 'relative flex items-center gap-2 py-0.5' : 'relative mx-auto flex max-w-3xl items-center gap-2 py-0.5 lg:max-w-[1280px]'}>
-          <TextMenus editor={editor} menus={menus} format={format} chooseBlock={chooseBlock} />
-          <InsertMenus editor={editor} menus={menus} isProcessingImage={isProcessingImage} openCamera={openCamera} openGallery={openGallery} onRecordVoice={onRecordVoice} />
-          <PageMenus editor={editor} menus={menus} pageLayout={pageLayout} onPageLayoutChange={onPageLayoutChange} />
-          <ColorMenus editor={editor} menus={menus} format={format} lastHighlight={lastHighlight} setLastHighlight={setLastHighlight} shadeTarget={shadeTarget} setShadeTarget={setShadeTarget} />
-          {phoneSectionPicker}
-          {/* Formato: se desplaza de lado si no cabe; los degradados avisan que hay más botones */}
-          <div className="relative min-w-0 flex-1">
-            <div
-              ref={setFormatScroller}
-              className={`flex items-center overflow-x-auto ${docked ? 'gap-0.5 min-[1100px]:gap-1' : 'gap-1.5'} [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
-            >
-              {/* Tipo de bloque (solo en Inicio): muestra el actual (Texto, Título 1…) y abre el menú */}
-              {!docked && activeSection === 'inicio' && (
-              <>
-              <div className={docked ? 'flex shrink-0 flex-col items-center' : 'contents'}>
-              <button
-                type="button"
-                data-menu-trigger="true"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => toggleMenu('block')}
-                aria-label={`Tipo de bloque: ${currentBlockInfo.label}`}
-                aria-haspopup="menu"
-                aria-expanded={openMenu === 'block'}
-                title="Tipo de bloque"
-                className={`flex h-[38px] shrink-0 items-center gap-1 rounded-xl pl-2 pr-1.5 text-xs font-bold transition-all duration-150 ease-out active:scale-95 ${
-                  openMenu === 'block'
-                    ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
-                    : 'text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container-high)]'
-                }`}
-              >
-                <currentBlockInfo.icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-                <span className="whitespace-nowrap">{currentBlockInfo.short}</span>
-                <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 ${openMenu === 'block' ? 'rotate-180' : ''}`} aria-hidden="true" />
-              </button>
-              {groupCaption('Estilos')}
-              </div>
-              <span className={`mx-0.5 w-px shrink-0 bg-[var(--color-md-outline-variant)] ${docked ? 'h-10' : 'h-6'}`} aria-hidden="true" />
-              </>
-              )}
-              {toolbarGroups.map((group, index) => (
-                <React.Fragment key={group.label}>
-                  {index > 0 && <span className={`mx-0.5 w-px shrink-0 bg-[var(--color-md-outline-variant)] ${docked ? (group.rows || group.gallery || group.paragraphFields ? 'h-[72px]' : 'h-10') : 'h-6'}`} aria-hidden="true" />}
-                  <div role="group" aria-label={group.label} className={docked ? 'flex shrink-0 flex-col items-center' : 'flex shrink-0 items-center gap-1.5'}>
-                    {group.gallery ? (
-                      stylesGallery
-                    ) : group.paragraphFields ? (
-                      <ParagraphFields editor={editor} />
-                    ) : group.rows ? (
-                      <div className="flex flex-col gap-0.5">
-                        {group.rows.map((row, rowIndex) => (
-                          <div key={rowIndex} className="flex items-center gap-0.5">
-                            {row.map(({ id, run, ...action }) =>
-                              id === 'font' || id === 'size' ? renderCombo(id, run) : <ToolbarButton key={id} {...action} onClick={run} compact />
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                    <div className={docked ? 'flex items-center gap-0.5' : 'contents'}>
-                      {group.actions.map(({ id, run, ...action }) =>
-                        docked && (id === 'font' || id === 'size') ? (
-                          renderCombo(id, run)
-                        ) : (
-                          <ToolbarButton key={id} {...action} onClick={run} showLabel={labeledSection} />
-                        )
-                      )}
-                    </div>
-                    )}
-                    {(docked || !labeledSection) && groupCaption(group.label)}
-                  </div>
-                </React.Fragment>
-              ))}
-            </div>
-            {formatOverflow.left && (
-              <span
-                className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-[var(--color-md-surface-container)] to-transparent"
-                aria-hidden="true"
-              />
-            )}
-            {formatOverflow.right && (
-              <span
-                className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[var(--color-md-surface-container)] to-transparent"
-                aria-hidden="true"
-              />
-            )}
-            {/* Flechas para recorrer la barra con el ratón (como las filas que se deslizan de lado) */}
-            {formatOverflow.left && <ScrollArrow direction="left" onClick={() => scrollFormat(-1)} />}
-            {formatOverflow.right && <ScrollArrow direction="right" onClick={() => scrollFormat(1)} />}
-          </div>
-
-          {/* Fotos y voz: a la vista en un contenedor tonal M3. En Insertar no se repiten (ya están ahí,
-              con los mismos nombres). En el teléfono solo en Inicio y como un único botón «+», para que
-              la fila de formato tenga sitio (los tres botones ocupaban un tercio del ancho) */}
-          {activeSection !== 'insertar' && !docked && (
-            <>
-              {activeSection === 'inicio' && (
-                <div className="shrink-0 rounded-2xl bg-[var(--color-md-secondary-container)] p-0.5 sm:hidden">
-                  <ToolbarButton tonal menuTrigger isActive={openMenu === 'media'} label="Añadir foto o nota de voz" icon={Plus} onClick={() => toggleMenu('media')} />
-                </div>
-              )}
-              <div className={docked ? 'flex shrink-0 flex-col items-center' : 'contents'}>
-              <div role="group" aria-label="Fotos y voz" className="hidden shrink-0 items-center gap-0.5 rounded-2xl bg-[var(--color-md-secondary-container)] p-0.5 sm:flex">
-                <ToolbarButton tonal label="Foto con la cámara" icon={Camera} onClick={openCamera} disabled={isProcessingImage} />
-                <ToolbarButton tonal label="Imagen de la galería" icon={ImageIcon} onClick={openGallery} disabled={isProcessingImage} />
-                {onRecordVoice && <ToolbarButton tonal label="Nota de voz" icon={Mic} onClick={onRecordVoice} />}
-              </div>
-              {groupCaption('Fotos y voz')}
-              </div>
-            </>
-          )}
-        </div>
+        <FormatToolbar
+          context={toolbarContext}
+          sections={sections}
+          scroll={scroll}
+          roving={roving}
+          sectionPicker={phoneSectionPicker}
+          setLastHighlight={setLastHighlight}
+          shadeTarget={shadeTarget}
+          setShadeTarget={setShadeTarget}
+        />
         </>
         )}
 
