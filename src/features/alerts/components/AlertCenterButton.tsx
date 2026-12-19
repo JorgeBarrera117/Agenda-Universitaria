@@ -77,7 +77,7 @@ export const AlertCenterButton: React.FC<AlertCenterButtonProps> = ({ onOpenScre
         {showDot && (
           <span
             aria-hidden="true"
-            className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--color-md-surface-container-high)] bg-[#BA1A1A] dark:bg-[#FFB4AB]"
+            className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--color-md-surface-container-high)] bg-[var(--color-md-badge)]"
           />
         )}
       </button>

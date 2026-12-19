@@ -42,7 +42,7 @@ export const RoomAvatar: React.FC<RoomAvatarProps> = ({ name, color, photo, size
     )}
     {online !== undefined && (
       <span
-        className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[var(--color-md-surface-container)] ${online ? 'bg-emerald-500' : 'bg-[var(--color-md-outline)]'}`}
+        className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[var(--color-md-surface-container)] ${online ? 'bg-[var(--color-md-success)]' : 'bg-[var(--color-md-outline)]'}`}
         aria-hidden="true"
       />
     )}

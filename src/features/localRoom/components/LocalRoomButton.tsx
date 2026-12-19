@@ -37,8 +37,8 @@ export const LocalRoomButton: React.FC = () => {
       ) : (
         inRoom && (
           <span className="absolute right-0.5 top-0.5 flex h-2.5 w-2.5" aria-hidden="true">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60 motion-reduce:animate-none" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--color-md-success)] opacity-60 motion-reduce:animate-none" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[var(--color-md-success)]" />
           </span>
         )
       )}

@@ -162,7 +162,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({ icon, title, subtitle,
         }`}
       >
         {/* Punto rojo: el mismo aviso de «pendiente» que las insignias de la barra superior */}
-        {valueTone === 'attention' && <span className="h-2 w-2 shrink-0 rounded-full bg-red-600" aria-hidden="true" />}
+        {valueTone === 'attention' && <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--color-md-badge)]" aria-hidden="true" />}
         {value}
       </span>
     )}

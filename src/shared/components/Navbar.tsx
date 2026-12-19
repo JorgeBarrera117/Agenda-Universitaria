@@ -191,7 +191,7 @@ const NavbarBase: React.FC<NavbarProps> = ({
               <span
                 aria-hidden="true"
                 className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 lg:w-4 lg:h-4 rounded-full border-2 border-[var(--color-md-surface-container)] md:soft:border-[var(--color-md-card-bg)] transition-colors duration-200 ${
-                  isOnline ? 'bg-emerald-500' : 'bg-amber-500'
+                  isOnline ? 'bg-[var(--color-md-success)]' : 'bg-[var(--color-md-warning)]'
                 }`}
               />
             </button>

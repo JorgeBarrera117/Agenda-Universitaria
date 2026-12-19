@@ -1,5 +1,6 @@
 import React from 'react';
-import { AlertTriangle, CalendarClock, GraduationCap, School, ShieldCheck, Sunrise } from 'lucide-react';
+import { CalendarClock, GraduationCap, School, ShieldCheck, Sunrise } from 'lucide-react';
+import { AlertBanner } from '../../../shared/components/atoms';
 import { formatClockTime } from '../../../shared/utils/timeFormat';
 import type { TimeFormat } from '../../settings/types';
 import { AGENDA_TYPE_LABEL } from '../../agenda/types';
@@ -19,7 +20,7 @@ const AlertText: React.FC<{ label: string; title: string; detail: string; danger
   <span className="min-w-0 flex-1">
     <span
       className={`mb-0.5 block text-11px font-bold uppercase tracking-wide ${
-        danger ? 'text-[#BA1A1A] dark:text-[#FFB4AB]' : 'text-[var(--color-md-on-surface-variant)]'
+        danger ? 'text-[var(--color-md-error)]' : 'text-[var(--color-md-on-surface-variant)]'
       }`}
     >
       {label}
@@ -76,8 +77,8 @@ export const PendingRow: React.FC<{ item: PendingItem; onOpen: () => void }> = (
     <button type="button" onClick={onOpen} className={ALERT_ROW_CLASS}>
       <span
         aria-hidden="true"
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white ${
-          birthday ? 'bg-[var(--color-md-primary)]' : 'bg-[#BA1A1A]'
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+          birthday ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]' : 'bg-[var(--color-md-error)] text-[var(--color-md-on-error)]'
         }`}
       >
         <AgendaTypeIcon type={birthday ? 'birthday' : 'task'} className="h-[18px] w-[18px]" />
@@ -104,14 +105,16 @@ export const CampusNewsRow: React.FC<{ count: number; onOpen: () => void }> = ({
 
 /** Aviso de que el equipo no dio permiso, con el botón para pedirlo. */
 export const PermissionWarning: React.FC<{ onRequest: () => void }> = ({ onRequest }) => (
-  <div className="flex items-start gap-2 rounded-xl bg-[#FFDAD6] p-2.5 text-xs text-[#410002] dark:bg-[#93000A] dark:text-[#FFDAD6]">
-    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-    <div className="min-w-0 flex-1">
-      <p>Este equipo no dio permiso para mostrar notificaciones, así que no te llegarán.</p>
-      <button type="button" onClick={onRequest} className="mt-1.5 inline-flex cursor-pointer items-center gap-1 font-semibold underline underline-offset-2">
+  <AlertBanner
+    tone="error"
+    className="font-normal"
+    actions={
+      <button type="button" onClick={onRequest} className="ml-6 mt-1.5 inline-flex cursor-pointer items-center gap-1 font-semibold underline underline-offset-2">
         <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
         Pedir permiso
       </button>
-    </div>
-  </div>
+    }
+  >
+    <p>Este equipo no dio permiso para mostrar notificaciones, así que no te llegarán.</p>
+  </AlertBanner>
 );

@@ -10,7 +10,6 @@ import {
   ShieldCheck,
   Check,
   FileCode,
-  AlertTriangle,
   ChevronRight,
   Layers,
   Database,
@@ -29,7 +28,7 @@ import {
 } from '../../../shared/utils/backup';
 import { markBackupDone } from '../../../shared/services/backupScheduleService';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
-import { Button } from '../../../shared/components/atoms';
+import { AlertBanner, Button } from '../../../shared/components/atoms';
 import { formInputClass } from '../../../shared/components/form';
 import { useAppSettings } from '../hooks/useAppSettings';
 import { Disclosure } from '../../../shared/components/Disclosure';
@@ -391,13 +390,9 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
           />
 
           {pasteError && (
-            <p
-              role="alert"
-              className="flex items-start gap-2 rounded-xl border border-[var(--color-md-outline)] bg-[var(--color-md-surface-container)] p-3 text-xs font-medium text-[var(--color-md-on-surface)]"
-            >
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
+            <AlertBanner tone="error" className="font-medium">
               {pasteError}
-            </p>
+            </AlertBanner>
           )}
 
           <ModalActions>
