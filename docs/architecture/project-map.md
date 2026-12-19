@@ -55,7 +55,8 @@ Agenda Universitaria/
 ├── electron/               Proceso principal de Windows (ver §6)
 ├── public/                 Íconos, manifest PWA y version.json (manifiesto de actualizaciones)
 ├── src/
-│   ├── App.tsx             Raíz: pestañas «keep-alive», modales globales, servicios de fondo
+│   ├── App.tsx             Raíz: pestañas «keep-alive», enrutamiento y layout (con `src/app/` para efectos de tema, avisos de arranque y modales globales)
+│   ├── app/                Hooks de ciclo de vida (`useAppStartupPrompts.ts`, `useAppThemeEffects.ts`) y `AppGlobalModals.tsx`
 │   ├── main.tsx            Entrada (ErrorBoundary global, Service Worker)
 │   ├── electron.d.ts       Tipos de window.electronAPI (contrato con preload.cjs)
 │   ├── features/           Un módulo por dominio (ver §3)
@@ -92,9 +93,9 @@ feature/
 | `alerts` | Campana de avisos: próximos 7 días, pendientes (tareas vencidas, cumpleaños de hoy) y apertura directa de cada ficha (ADR 044) | `AlertCenterScreen.tsx`, `AlertRows.tsx`, `alertItems.ts` |
 | `share` | Compartir unificado y QR universal (`agenda-share://v1` `inline` y `lan` cifrado por bloques de 512 KiB, `.agevent`, `agenda_link`) (ADR 046) | `shareHubStore.ts`, `ShareHubHost.tsx`, `ScheduleShareSheet.tsx`, `ItemShareSheet.tsx`, `QuickShareSendModal.tsx`, `UniversalQrScannerModal.tsx`, `quickShareProtocol.ts`, `quickShareCrypto.ts`, `quickShareService.ts`, `eventAndLinkFormat.ts` |
 | `campus` | Campus virtual (Moodle) por calendario iCal: enlace o archivo, cursos ↔ materias e importación a la agenda sin duplicar (ADR 019); bandeja de novedades `Agenda \| Campus` (ADR 048) | `CampusView.tsx`, `CampusNewsCard.tsx`, `useCampusNews.ts`, `useCampusInbox.ts`, `utils/campusNews.ts`, `CampusSettings.tsx`, `CampusPairing.tsx`, `useCampus.ts`, `campusRepository.ts`, `campusDownload.ts`, `utils/icsParser.ts`, `utils/campusActivities.ts`, `utils/courseMatching.ts`, `utils/campusPageText.ts`, `services/campusLogin.ts`, `utils/enrolledCourses.ts`, `utils/campusHistory.ts` |
-| `subjects` | Materias (color, ícono, créditos), documentos por materia, fin de semestre | `SubjectsView.tsx`, `subjectRepository.ts`, `documentStorage.ts` (AgendaDocsCacheDB), `academicCycleService.ts` |
+| `subjects` | Materias (color, ícono, créditos), documentos por materia (metadatos en Dexie v10 `subjectDocuments`, ADR 049), fin de semestre | `SubjectsView.tsx`, `subjectRepository.ts`, `documentRepository.ts`, `types/document.ts`, `documentStorage.ts` (AgendaDocsCacheDB), `academicCycleService.ts` |
 | `professors` | Directorio de docentes, asesorías, contacto | `ProfessorsView.tsx`, `professorRepository.ts`, `professorContactService.ts` |
-| `notes` | Apuntes: editor Tiptap con cinta tipo Word (abajo en el teléfono; en la PC, acoplada arriba con barra de estado, zoom, buscar y reemplazar, panel de navegación, interlineado y «Archivo» a pantalla completa — ADR 016), vista Hoja A4 paginada, APA 7, fórmulas (KaTeX/MathLive), fotos, notas de voz (compartir o guardar como archivo), exportar Word/Markdown/PDF | `NoteEditor.tsx`, `RichTextEditor.tsx` (392 líneas), `components/editor/` (18 piezas de barra, menús, diálogos y paneles), `hooks/` (`useNoteTiptapEditor.ts`, `useToolbarSections.ts`, `useEditorSearch.ts`, `useSelectedMedia.ts`…), `utils/` (`noteEditorExtensions.ts`, `toolbar*Groups.ts`, `textFormat.ts`, `pageSetup.ts`, `editorLayout.ts`…), `NoteBackstage.tsx`, `NoteDetailsModal.tsx`, `extensions/Pagination.ts`, `extensions/SearchReplace.ts`, `extensions/LineHeight.ts`, `extensions/ParagraphFormat.ts`, `noteRepository.ts`, `noteExportService.ts`, `notePrintService.ts`, `noteAudioShareService.ts` |
+| `notes` | Apuntes: galería modular (`NotesView`, `NoteCard`, `NotesFilterBar`, `NoteReaderView`), editor Tiptap con cinta tipo Word (abajo en el teléfono; en la PC, acoplada arriba con barra de estado, zoom, buscar y reemplazar, panel de navegación, interlineado y «Archivo» a pantalla completa — ADR 016), vista Hoja A4 paginada, APA 7, fórmulas (KaTeX/MathLive), fotos, notas de voz (compartir o guardar como archivo), exportar Word/Markdown/PDF | `NotesView.tsx`, `NoteCard.tsx`, `NotesFilterBar.tsx`, `NoteReaderView.tsx`, `NoteEditor.tsx`, `RichTextEditor.tsx` (392 líneas), `components/editor/` (18 piezas de barra, menús, diálogos y paneles), `hooks/` (`useNoteTiptapEditor.ts`, `useToolbarSections.ts`, `useEditorSearch.ts`, `useSelectedMedia.ts`…), `utils/` (`noteListHelpers.ts`, `noteEditorExtensions.ts`, `toolbar*Groups.ts`, `textFormat.ts`, `pageSetup.ts`, `editorLayout.ts`…), `NoteBackstage.tsx`, `NoteDetailsModal.tsx`, `extensions/Pagination.ts`, `extensions/SearchReplace.ts`, `extensions/LineHeight.ts`, `extensions/ParagraphFormat.ts`, `noteRepository.ts`, `noteExportService.ts`, `notePrintService.ts`, `noteAudioShareService.ts` |
 | `documents` | Biblioteca de archivos (PDF, Office) y enlaces, vinculados a materias | `DocumentsView.tsx`, `DocumentDetailView.tsx` |
 | `study` | Modo estudio (Pomodoro), estadísticas por materia; temporizador nativo en Android | `StudyView.tsx`, `studyTimerStore.ts`, `studyNativeTimer.ts` |
 | `localRoom` | Sala de Intercambio Local: compartir elementos en clase por wifi/Bluetooth, cifrado con PIN; «Salas en esta red» y volver a entrar | `roomHostEngine.ts` (reglas), `roomProtocol.ts`, `roomCrypto.ts`, `roomTransports.ts`, `roomLan.ts` (anuncio UDP), `roomRejoin.ts` (salas recordadas), `LocalRoomScreen.tsx`, `LanRoomsCard.tsx` |
@@ -119,7 +120,7 @@ configuración vive en `src/shared/navigation/sections.ts`. Las pestañas no se 
 | `hooks/` | `useBackButton` (pila LIFO del botón Atrás), `useInAppUpdate`, `useSwipeNavigation`, `useMediaQuery`… |
 | `services/` | `updateService.ts` (lee version.json), `notificationService.ts`, `widgetSyncService.ts`, `backupScheduleService.ts`, `whatsNewService.ts` |
 | `plugins/` | Envoltorios TypeScript de los plugins nativos de Android (`widgetBridge.ts`, `localRoom.ts`) |
-| `utils/` | `backup.ts` (formato de respaldo v2 y su validación), `sanitizeHtml.ts` (DOMPurify), `theme.ts` y `paletteGenerator.ts` (Material You), `calendarDates.ts`, `version.ts` |
+| `utils/` | `backup.ts` y `backupSchema.ts` (formato de respaldo v2 y su validación pura, probado con `npm run test:backup`), `uiPreferences.ts` (acceso seguro a preferencias visuales en `localStorage`), `keyboardNav.ts` (navegación roving tabindex con flechas/Home/End), `sanitizeHtml.ts` (DOMPurify), `theme.ts` y `paletteGenerator.ts` (Material You), `calendarDates.ts`, `version.ts` |
 | `styles/`, `theme/` | Clases de superficie comunes y tokens |
 | `seasons/`, `wallpapers/` | Efectos de temporada y patrones del papel tapiz |
 
@@ -144,6 +145,7 @@ configuración vive en `src/shared/navigation/sections.ts`. Las pestañas no se 
 | `campusCourses` | `code, subjectId` | `CampusCourse` | v8 |
 | `campusConnection` | `id` | `CampusConnection` (enlace con token: **nunca** en copias ni transferencias) | v8 |
 | `campusNews` | `id, at, eventId, course` | `CampusNews` (qué cambió en cada lectura; solo de este equipo, se borra a los 60 días) | v9 |
+| `subjectDocuments` | `id, subjectId, createdAt` | `SubjectDocumentRecord` (metadatos de Biblioteca; binarios siguen en `AgendaDocsCacheDB`, ADR 049) | v10 |
 
 **Regla de migraciones:** nunca modificar ni borrar un `this.version(n)` existente. Un cambio de esquema
 es siempre un `this.version(n+1)` nuevo que solo añade (tablas o índices). Los datos de los estudiantes
@@ -152,7 +154,7 @@ existen solo en sus dispositivos: una migración rota los destruye.
 ### 5.2 Otros almacenes
 - **`AgendaDocsCacheDB`** (IndexedDB nativo, `features/subjects/services/documentStorage.ts`): binarios de los documentos de la Biblioteca, separados para no frenar las consultas del horario.
 - **`localStorage`**: preferencias y estado de UI (claves con sufijo `_v1`, `_v2`…). Ajustes: `SETTINGS_STORAGE_KEY` en `features/settings`.
-- **Respaldos:** JSON con `version: 2` (`shared/utils/backup.ts`), validado al importar. Mantener la compatibilidad con respaldos anteriores.
+- **Respaldos:** JSON con `version: 2` (`shared/utils/backup.ts` + `backupSchema.ts`), validado al importar y verificado con `docs/architecture/shared-contract.json` (`npm run test:backup`). Mantener la compatibilidad con respaldos anteriores.
 - **Windows:** `desktop-permissions.json` y, si el MCP está activo, `mcp-endpoint.json` en `%APPDATA%\agenda-universitaria`.
 
 ### 5.3 Fechas
