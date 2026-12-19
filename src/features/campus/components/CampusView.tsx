@@ -64,6 +64,8 @@ export const CampusView: React.FC<CampusViewProps> = ({ onOpenEvent, onOpenSetti
 
   const sync = async () => {
     setError(null);
+    // Un «no hay novedades» anterior no puede quedar junto a las que lleguen ahora
+    setToast(null);
     setIsSyncing(true);
     try {
       const result = await syncCampusNow(true);
