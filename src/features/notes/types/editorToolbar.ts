@@ -1,0 +1,42 @@
+import type React from 'react';
+import type { HighlightColor } from '../extensions/NoteHighlight';
+
+/** Un botón de la barra: también lo usa NoteEditor para los apartados Vista y Archivo. */
+export interface EditorCommand {
+  id: string;
+  label: string;
+  /** PC: texto del botón rotulado (el `label` sigue siendo el nombre accesible y la ayuda). */
+  shortLabel?: string;
+  /** PC: grupo de la cinta en el que va (Vista: «Vistas», «Mostrar» o «Zoom»). */
+  group?: string;
+  icon: React.ComponentType<{ className?: string }>;
+  run: () => void;
+  isActive?: boolean;
+  disabled?: boolean;
+}
+
+export interface ToolbarAction {
+  id: string;
+  label: string;
+  /** PC: texto del botón cuando va rotulado (`labeled`). */
+  shortLabel?: string;
+  /** PC: botón con ícono y texto, como los de Insertar en Word. */
+  labeled?: boolean;
+  icon: React.ComponentType<{ className?: string }>;
+  run: () => void;
+  isActive?: boolean;
+  disabled?: boolean;
+  /** Franja de color bajo el ícono (el resaltador muestra el color que aplicará). */
+  indicatorColor?: HighlightColor;
+  /** Franja de color libre (el color de texto activo). */
+  indicatorHex?: string;
+  /** Abre un menú de la barra: tocar fuera de él no lo cierra si se toca este botón. */
+  menuTrigger?: boolean;
+}
+
+export type BlockType = 'paragraph' | 'h1' | 'h2' | 'h3' | 'quote' | 'code';
+
+/** Apartados de la barra, como las pestañas de Word en el teléfono. «Tabla» solo dentro de una tabla. */
+export type ToolbarSection = 'inicio' | 'insertar' | 'disposicion' | 'tabla' | 'apa' | 'vista' | 'archivo' | 'formato';
+/** Menús que salen sobre la barra (uno a la vez). */
+export type ToolbarMenuId = 'block' | 'highlight' | 'color' | 'shade' | 'font' | 'size' | 'symbol' | 'case' | 'media' | 'spacing' | 'tablegrid' | 'margins' | 'pagesize' | 'section' | 'more' | 'paragraph';

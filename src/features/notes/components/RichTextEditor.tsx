@@ -17,6 +17,22 @@ import { ParagraphFormat, type ParagraphFormatValues } from '../extensions/Parag
 import { MARGIN_PRESETS, PAPER_SIZES } from '../utils/pageSetup';
 import type { NoteMargins, NotePageSetup, NotePaperSize } from '../types';
 import { BlockMath, InlineMath } from '@tiptap/extension-mathematics';
+import type { BlockType, EditorCommand, ToolbarAction, ToolbarMenuId, ToolbarSection } from '../types/editorToolbar';
+import {
+  BLOCK_TYPES,
+  DOCKED_SECTION_ORDER,
+  FONT_FAMILIES,
+  FONT_SIZES,
+  HIGHLIGHT_BUTTON_LABEL,
+  IMAGE_SIZE_PRESETS,
+  MEDIA_MENU_ITEMS,
+  STYLE_PREVIEW_CLASS,
+  SYMBOLS,
+  TEXT_COLORS,
+  TOOLBAR_MENU_CLASS,
+  TOOLBAR_SECTIONS,
+  VIEW_GROUPS,
+} from '../utils/editorToolbarOptions';
 import { FormulaModal, type FormulaKind } from './FormulaModal';
 import { HangingIndent } from '../extensions/HangingIndent';
 import { CASE_MODES, applyCaseToSelection } from '../utils/textCase';
@@ -110,17 +126,12 @@ import {
   List,
   ListOrdered,
   ListChecks,
-  Quote,
   Camera,
   Plus,
   Image as ImageIcon,
   Mic,
   Loader2,
-  Heading1,
-  Heading2,
-  Heading3,
   Pilcrow,
-  SquareCode,
   ChevronDown,
   Code,
   Link as LinkIcon,
@@ -185,6 +196,8 @@ import {
 } from '../../../shared/utils/imageClipboard';
 import { ScrollArrow } from '../../../shared/components/ScrollRow';
 
+export type { EditorCommand } from '../types/editorToolbar';
+
 interface RichTextEditorProps {
   content: string;
   onChange: (html: string) => void;
@@ -224,39 +237,6 @@ interface RichTextEditorProps {
   onPageLayoutChange?: (change: NotePageSetup) => void;
   /** Normas APA del apunte: si existe, la barra muestra el apartado «APA». */
   apa?: { enabled: boolean; onToggle: () => void; cover: CoverInfo };
-}
-
-/** Un botón de la barra: también lo usa NoteEditor para los apartados Vista y Archivo. */
-export interface EditorCommand {
-  id: string;
-  label: string;
-  /** PC: texto del botón rotulado (el `label` sigue siendo el nombre accesible y la ayuda). */
-  shortLabel?: string;
-  /** PC: grupo de la cinta en el que va (Vista: «Vistas», «Mostrar» o «Zoom»). */
-  group?: string;
-  icon: React.ComponentType<{ className?: string }>;
-  run: () => void;
-  isActive?: boolean;
-  disabled?: boolean;
-}
-
-interface ToolbarAction {
-  id: string;
-  label: string;
-  /** PC: texto del botón cuando va rotulado (`labeled`). */
-  shortLabel?: string;
-  /** PC: botón con ícono y texto, como los de Insertar en Word. */
-  labeled?: boolean;
-  icon: React.ComponentType<{ className?: string }>;
-  run: () => void;
-  isActive?: boolean;
-  disabled?: boolean;
-  /** Franja de color bajo el ícono (el resaltador muestra el color que aplicará). */
-  indicatorColor?: HighlightColor;
-  /** Franja de color libre (el color de texto activo). */
-  indicatorHex?: string;
-  /** Abre un menú de la barra: tocar fuera de él no lo cierra si se toca este botón. */
-  menuTrigger?: boolean;
 }
 
 interface ImageClip {
@@ -301,14 +281,6 @@ function mediaKindOf(node: PMNode): MediaKind | null {
 }
 
 const MEDIA_LABEL: Record<MediaKind, string> = { image: 'Imagen', voiceNote: 'Nota de voz' };
-
-/** Tamaños rápidos del menú de tamaño (en % del ancho del apunte). */
-const IMAGE_SIZE_PRESETS = [
-  { label: 'S', width: 33, name: 'Pequeña' },
-  { label: 'M', width: 50, name: 'Mediana' },
-  { label: 'L', width: 75, name: 'Grande' },
-  { label: 'XL', width: 100, name: 'Ancho completo' },
-] as const;
 
 /** Aviso tras copiar/cortar: dice dónde quedó la foto y, si falló, por qué. */
 function copyNoticeText(verb: string, result: ImageCopyResult): string {
@@ -372,91 +344,6 @@ const ToolbarButton: React.FC<ToolbarButtonProps> = ({ label, shortLabel, labele
   );
 };
 
-/** Colores de texto: tonos medios que se leen sobre fondo claro y oscuro. */
-const TEXT_COLORS = [
-  { id: 'red', label: 'Rojo', value: '#DC2626' },
-  { id: 'orange', label: 'Naranja', value: '#EA580C' },
-  { id: 'amber', label: 'Ámbar', value: '#CA8A04' },
-  { id: 'green', label: 'Verde', value: '#16A34A' },
-  { id: 'blue', label: 'Azul', value: '#2563EB' },
-  { id: 'purple', label: 'Morado', value: '#9333EA' },
-  { id: 'pink', label: 'Rosa', value: '#DB2777' },
-  { id: 'gray', label: 'Gris', value: '#6B7280' },
-] as const;
-
-type BlockType = 'paragraph' | 'h1' | 'h2' | 'h3' | 'quote' | 'code';
-
-/** Tipos de bloque del menú «Texto ▾» (reemplaza los botones sueltos de H1, H2 y cita). */
-const BLOCK_TYPES: { id: BlockType; label: string; short: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'paragraph', label: 'Texto normal', short: 'Texto', icon: Pilcrow },
-  { id: 'h1', label: 'Título 1', short: 'Título 1', icon: Heading1 },
-  { id: 'h2', label: 'Título 2', short: 'Título 2', icon: Heading2 },
-  { id: 'h3', label: 'Título 3', short: 'Título 3', icon: Heading3 },
-  { id: 'quote', label: 'Cita destacada', short: 'Cita', icon: Quote },
-  { id: 'code', label: 'Bloque de código', short: 'Código', icon: SquareCode },
-];
-
-/** PC: vista previa de cada estilo en la galería («Aa» con el aspecto del bloque). */
-const STYLE_PREVIEW_CLASS: Record<BlockType, string> = {
-  paragraph: 'text-sm',
-  h1: 'text-lg font-black',
-  h2: 'text-base font-bold',
-  h3: 'text-sm font-bold',
-  quote: 'border-l-2 border-current pl-1 text-sm italic',
-  code: 'font-mono text-xs',
-};
-
-/** Fuentes del menú «Fuente» (null = la de la app). */
-const FONT_FAMILIES = [
-  { id: 'default', label: 'Predeterminada', value: null },
-  { id: 'serif', label: 'Con serifa', value: 'Georgia, serif' },
-  { id: 'mono', label: 'Monoespaciada', value: 'ui-monospace, Consolas, monospace' },
-] as const;
-
-/** Tamaños del menú «Tamaño» (null = el normal del apunte). */
-const FONT_SIZES = [
-  { id: 'small', label: 'Pequeño', value: '13px', px: 13 },
-  { id: 'normal', label: 'Normal', value: null, px: 16 },
-  { id: 'large', label: 'Grande', value: '19px', px: 19 },
-  { id: 'xlarge', label: 'Muy grande', value: '24px', px: 24 },
-  { id: 'huge', label: 'Enorme', value: '30px', px: 30 },
-] as const;
-
-/** Símbolos frecuentes en apuntes universitarios (matemática, física, griego, flechas). */
-const SYMBOLS = ['±', '×', '÷', '≈', '≠', '≤', '≥', '∞', '√', '∑', '∫', '∂', 'π', 'α', 'β', 'γ', 'δ', 'θ', 'λ', 'μ', 'σ', 'Ω', 'Δ', '∇', '→', '←', '↔', '⇒', '⇔', '∈', '∉', '⊂', '∪', '∩', '∀', '∃', '°', '²', '³', '½'];
-
-/** Apartados de la barra, como las pestañas de Word en el teléfono. «Tabla» solo dentro de una tabla. */
-type ToolbarSection = 'inicio' | 'insertar' | 'disposicion' | 'tabla' | 'apa' | 'vista' | 'archivo' | 'formato';
-/** PC: el orden de Word (Archivo primero; «APA» se llama Referencias). */
-const DOCKED_SECTION_ORDER: ToolbarSection[] = ['archivo', 'inicio', 'insertar', 'disposicion', 'apa', 'vista', 'tabla', 'formato'];
-/** PC: grupos de la pestaña Vista, como en Word. */
-const VIEW_GROUPS = ['Vistas', 'Mostrar', 'Zoom'];
-
-const TOOLBAR_SECTIONS: { id: ToolbarSection; label: string }[] = [
-  { id: 'inicio', label: 'Inicio' },
-  { id: 'insertar', label: 'Insertar' },
-  { id: 'disposicion', label: 'Disposición' },
-  { id: 'tabla', label: 'Tabla' },
-  { id: 'vista', label: 'Vista' },
-  { id: 'apa', label: 'APA' },
-  { id: 'archivo', label: 'Archivo' },
-  // Pestaña contextual, como «Formato de imagen» de Word: solo con una foto o nota de voz seleccionada
-  { id: 'formato', label: 'Formato de imagen' },
-];
-
-/** Menús que salen sobre la barra (uno a la vez). */
-type ToolbarMenuId = 'block' | 'highlight' | 'color' | 'shade' | 'font' | 'size' | 'symbol' | 'case' | 'media' | 'spacing' | 'tablegrid' | 'margins' | 'pagesize' | 'section' | 'more' | 'paragraph';
-
-/** Opciones del botón «+» de fotos y voz (teléfono): mismos nombres que en Insertar. */
-const MEDIA_MENU_ITEMS: readonly { id: 'camera' | 'gallery' | 'voice'; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'camera', label: 'Foto con la cámara', icon: Camera },
-  { id: 'gallery', label: 'Imagen de la galería', icon: ImageIcon },
-  { id: 'voice', label: 'Nota de voz', icon: Mic },
-];
-
-const TOOLBAR_MENU_CLASS =
-  'm3-menu-enter absolute bottom-[calc(100%+10px)] z-10 max-w-[calc(100vw-1rem)] origin-bottom rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] p-3 shadow-[0_8px_24px_rgba(0,0,0,0.18)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]';
-
 /** Una fecha en palabras («sábado, 28 de noviembre de 2026»); con mayúscula si abre un párrafo. */
 function dateText(date: Date, capitalize: boolean): string {
   const text = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(date);
@@ -518,9 +405,6 @@ function readNavOpen(): boolean {
 }
 
 const LAST_HIGHLIGHT_KEY = 'agenda_last_highlight';
-/** Etiqueta del botón del resaltador (también sirve para reconocerlo al cerrar la paleta). */
-const HIGHLIGHT_BUTTON_LABEL = 'Resaltar (elige el color)';
-
 function readLastHighlight(): HighlightColor {
   try {
     const saved = localStorage.getItem(LAST_HIGHLIGHT_KEY);
