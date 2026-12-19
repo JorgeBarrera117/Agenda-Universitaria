@@ -1,4 +1,5 @@
 import type React from 'react';
+import type { FormulaKind } from '../components/FormulaModal';
 import type { HighlightColor } from '../extensions/NoteHighlight';
 
 /** Un botón de la barra: también lo usa NoteEditor para los apartados Vista y Archivo. */
@@ -40,3 +41,10 @@ export type BlockType = 'paragraph' | 'h1' | 'h2' | 'h3' | 'quote' | 'code';
 export type ToolbarSection = 'inicio' | 'insertar' | 'disposicion' | 'tabla' | 'apa' | 'vista' | 'archivo' | 'formato';
 /** Menús que salen sobre la barra (uno a la vez). */
 export type ToolbarMenuId = 'block' | 'highlight' | 'color' | 'shade' | 'font' | 'size' | 'symbol' | 'case' | 'media' | 'spacing' | 'tablegrid' | 'margins' | 'pagesize' | 'section' | 'more' | 'paragraph';
+
+/** Fórmula abierta en su editor: nueva (sin `pos`) o la que se tocó en el texto (con su posición). */
+export interface FormulaEdit {
+  latex: string;
+  kind: FormulaKind;
+  pos?: number;
+}

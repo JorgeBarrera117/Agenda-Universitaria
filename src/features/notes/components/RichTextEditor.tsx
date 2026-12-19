@@ -1,23 +1,13 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { useEditor, EditorContent, Editor } from '@tiptap/react';
-import StarterKit from '@tiptap/starter-kit';
-import Placeholder from '@tiptap/extension-placeholder';
-import { TaskItem, TaskList } from '@tiptap/extension-list';
-import { Color, FontFamily, FontSize, TextStyle } from '@tiptap/extension-text-style';
-import { TextAlign } from '@tiptap/extension-text-align';
-import { Subscript as SubscriptMark } from '@tiptap/extension-subscript';
-import { Superscript as SuperscriptMark } from '@tiptap/extension-superscript';
-import { PageBreak } from '../extensions/PageBreak';
-import { Pagination } from '../extensions/Pagination';
+import { EditorContent, Editor } from '@tiptap/react';
 import type { Mark as ProseMirrorMark } from '@tiptap/pm/model';
-import { SearchReplace, getSearchState } from '../extensions/SearchReplace';
-import { LineHeight, LINE_HEIGHTS } from '../extensions/LineHeight';
-import { ParagraphFormat, type ParagraphFormatValues } from '../extensions/ParagraphFormat';
+import { getSearchState } from '../extensions/SearchReplace';
+import { LINE_HEIGHTS } from '../extensions/LineHeight';
+import { type ParagraphFormatValues } from '../extensions/ParagraphFormat';
 import { MARGIN_PRESETS, PAPER_SIZES } from '../utils/pageSetup';
 import type { NoteMargins, NotePageSetup, NotePaperSize } from '../types';
-import { BlockMath, InlineMath } from '@tiptap/extension-mathematics';
-import type { BlockType, EditorCommand, ToolbarAction, ToolbarMenuId, ToolbarSection } from '../types/editorToolbar';
+import type { BlockType, EditorCommand, FormulaEdit, ToolbarAction, ToolbarMenuId, ToolbarSection } from '../types/editorToolbar';
 import {
   BLOCK_TYPES,
   DOCKED_SECTION_ORDER,
@@ -33,17 +23,14 @@ import {
   TOOLBAR_SECTIONS,
   VIEW_GROUPS,
 } from '../utils/editorToolbarOptions';
-import { FormulaModal, type FormulaKind } from './FormulaModal';
-import { HangingIndent } from '../extensions/HangingIndent';
+import { FormulaModal } from './FormulaModal';
 import { CASE_MODES, applyCaseToSelection } from '../utils/textCase';
 import { ensureReferencesSection, focusReferences, insertCoverPage, insertReference, sortReferences, type CoverInfo } from '../utils/apaDocument';
 import { ToolbarButton } from './editor/ToolbarButton';
 import { ReferenceGeneratorModal } from './ReferenceGeneratorModal';
-import { TableKit } from '@tiptap/extension-table';
-import { HIGHLIGHT_COLORS, NoteHighlight, isHighlightColor, type HighlightColor } from '../extensions/NoteHighlight';
+import { HIGHLIGHT_COLORS, isHighlightColor, type HighlightColor } from '../extensions/NoteHighlight';
 import { NodeSelection, Selection, type EditorState } from '@tiptap/pm/state';
 import type { Node as PMNode } from '@tiptap/pm/model';
-import type { EditorView } from '@tiptap/pm/view';
 import { wordAtPosition, type WordRange } from '../utils/wordAtPosition';
 import { addWordToDictionary, hasSpellingContextMenu, onTextContextMenu, requestSpellingContextMenu } from '../services/spellingService';
 
@@ -76,22 +63,20 @@ interface ContextMenuItem {
 import {
   MAX_IMAGE_WIDTH,
   MIN_IMAGE_WIDTH,
-  NoteImage,
   SIDE_IMAGE_DEFAULT_WIDTH,
   clampImageWidth,
   type ImageAlign,
   type NoteImageAttrs,
 } from '../extensions/NoteImage';
-import { VoiceNoteNode } from '../extensions/VoiceNoteNode';
-import { NoteTableCell, NoteTableHeader } from '../extensions/NoteTableCell';
+import { useEditorNotice } from '../hooks/useEditorNotice';
+import { useNoteImageInsertion } from '../hooks/useNoteImageInsertion';
+import { useNoteTiptapEditor } from '../hooks/useNoteTiptapEditor';
 import { revealCaretInBand } from '../utils/editorCaret';
 import {
   MEDIA_LABEL,
   copyNoticeText,
-  imageFilesFrom,
   insertImageInView,
   mediaKindOf,
-  pasteLooksLikeImage,
   type ImageClip,
   type MediaKind,
 } from '../utils/editorMedia';
@@ -99,7 +84,7 @@ import { readLastHighlight, readNavOpen, saveLastHighlight, saveNavOpen } from '
 import { dateText, normalizeLinkUrl } from '../utils/editorText';
 import { toHexColor } from '../utils/colorHex';
 import { hasMultiCellSelection, shadeTableCells, type ShadeTarget } from '../utils/tableShading';
-import { findNodePos, moveBlockNodeInView } from '../utils/editorInsert';
+import { findNodePos } from '../utils/editorInsert';
 import { ImageEditModal } from './ImageEditModal';
 import {
   ArrowDown,
@@ -189,14 +174,13 @@ import {
   MoreVertical,
   Unlink,
 } from 'lucide-react';
-import { compressImage } from '../utils/imageCompression';
 import { IMAGE_ACCEPT } from '../../../shared/utils/imageFormats';
 import { ImageZoomModal } from '../../../shared/components/ImageZoomModal';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/atoms';
 import { DatePickerDialog } from '../../../shared/components/pickers/DatePickerField';
 import { Capacitor } from '@capacitor/core';
-import { blobToDataUrl, copyImageToSystemClipboard, readImageFromSystemClipboard } from '../../../shared/utils/imageClipboard';
+import { copyImageToSystemClipboard, readImageFromSystemClipboard } from '../../../shared/utils/imageClipboard';
 import { ScrollArrow } from '../../../shared/components/ScrollRow';
 
 export type { EditorCommand } from '../types/editorToolbar';
@@ -263,7 +247,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   onPageLayoutChange,
   apa,
 }) => {
-  const [isProcessingImage, setIsProcessingImage] = useState(false);
+  const { isProcessingImage, insertImageFiles, cameraInputRef, galleryInputRef, openCamera, openGallery } = useNoteImageInsertion(onImageError);
   const [zoomedImage, setZoomedImage] = useState<{ src: string; alt?: string } | null>(null);
   const [imageClip, setImageClip] = useState<ImageClip | null>(null);
   // Modo «Mover»: el bloque elegido espera a que se toque su sitio nuevo en el texto
@@ -277,182 +261,30 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const [editingImage, setEditingImage] = useState<PMNode | null>(null);
   const [isSizeMenuOpen, setIsSizeMenuOpen] = useState(false);
   const sizeMenuRef = useRef<HTMLDivElement>(null);
-  // Aviso breve en el pie de la barra; id distinto en cada aviso para reiniciar el temporizador
-  const [notice, setNotice] = useState<{ id: number; text: string } | null>(null);
-  const cameraInputRef = useRef<HTMLInputElement>(null);
-  const galleryInputRef = useRef<HTMLInputElement>(null);
-
-  /**
-   * Comprime e inserta fotos que llegan como archivo (pegar, arrastrar o el botón "Pegar imagen").
-   * TipTap solo sabe pegar imágenes que vienen como HTML; las del portapapeles de Android llegan
-   * como archivo y antes se ignoraban.
-   */
-  const insertImageFiles = async (view: EditorView, files: File[], pos?: number) => {
-    setIsProcessingImage(true);
-    try {
-      for (const [index, file] of files.entries()) {
-        try {
-          const { blob } = await compressImage(file);
-          insertImageInView(view, await blobToDataUrl(blob), file.name || 'Imagen pegada', index === 0 ? pos : undefined);
-        } catch (err: unknown) {
-          // El tipo y el tamaño de lo recibido permiten diagnosticar el fallo desde una captura
-          const reason = err instanceof Error ? err.message : String(err);
-          const kb = Math.max(1, Math.round(file.size / 1024));
-          onImageError?.(`No se pudo insertar la imagen: ${reason} (${file.type || 'sin tipo'}, ${kb} KB).`);
-        }
-      }
-    } finally {
-      setIsProcessingImage(false);
-    }
-  };
+  const { notice, showNotice } = useEditorNotice();
 
   // La barra de formato (la usa el desplazamiento del cursor para saber dónde empieza)
   const toolbarRef = useRef<HTMLDivElement>(null);
   // Editor de fórmulas: nueva (sin pos) o la que se tocó en el texto (con su posición). Va antes de
   // useEditor porque la extensión de fórmulas abre este editor al tocar una fórmula
-  const [formulaEdit, setFormulaEdit] = useState<{ latex: string; kind: FormulaKind; pos?: number } | null>(null);
+  const [formulaEdit, setFormulaEdit] = useState<FormulaEdit | null>(null);
 
-  const editor = useEditor({
-    // Re-render en cada transacción para que los estados activos de la barra sigan al cursor
-    shouldRerenderOnTransaction: true,
-    extensions: [
-      StarterKit.configure({
-        heading: { levels: [1, 2, 3] },
-        // Enlaces: se editan con el botón de la barra (tocar uno no lo abre mientras se escribe)
-        link: { openOnClick: false, autolink: true, defaultProtocol: 'https', HTMLAttributes: { target: '_blank', rel: 'noopener noreferrer' } },
-      }),
-      // Color, fuente y tamaño de texto (span con style), desde la barra
-      TextStyle,
-      Color,
-      FontFamily,
-      FontSize,
-      // Alineación de párrafos y títulos (style="text-align")
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
-      SubscriptMark,
-      SuperscriptMark,
-      PageBreak,
-      // Fórmulas en notación matemática (LaTeX dibujado con KaTeX), en la línea o centradas aparte
-      // (la centrada va en modo «display»: límites de integrales y sumatorias arriba y abajo, más grande)
-      InlineMath.configure({
-        katexOptions: { throwOnError: false, strict: 'ignore' },
-        onClick: (node, pos) => setFormulaEdit({ latex: String(node.attrs.latex ?? ''), pos, kind: 'inline' }),
-      }),
-      BlockMath.configure({
-        katexOptions: { throwOnError: false, strict: 'ignore', displayMode: true },
-        onClick: (node, pos) => setFormulaEdit({ latex: String(node.attrs.latex ?? ''), pos, kind: 'block' }),
-      }),
-      // Sangría francesa de las referencias APA (clase «apa-ref» en el párrafo)
-      HangingIndent,
-      // Paginación A4 real en la vista de hoja (no hace nada fuera de ella)
-      Pagination,
-      // Buscar y reemplazar (Ctrl+F / Ctrl+H en la PC)
-      SearchReplace,
-      // Interlineado de párrafos y títulos
-      LineHeight,
-      // Sangría y espaciado del párrafo (Disposición en la PC)
-      ParagraphFormat,
-      // Tablas con fila de encabezado; en el teléfono se desplazan de lado si no caben
-      // Las celdas son las propias (NoteTableCell/Header): suman el sombreado por nombre de tono
-      TableKit.configure({ table: { resizable: false }, tableCell: false, tableHeader: false }),
-      NoteTableCell,
-      NoteTableHeader,
-      NoteImage.configure({
-        inline: false,
-        allowBase64: true,
-        // TipTap 3 ya declara la imagen como arrastrable (draggable: true en el nodo)
-        HTMLAttributes: {
-          class: 'rounded-2xl max-w-full my-3 block mx-auto cursor-pointer select-none transition-shadow duration-150',
-        },
-      }),
-      VoiceNoteNode,
-      Placeholder.configure({ placeholder }),
-      NoteHighlight,
-      // Lista de tareas: cada casilla es un elemento; nested permite subtareas y varias líneas por tarea
-      TaskList,
-      TaskItem.configure({
-        nested: true,
-        a11y: {
-          checkboxLabel: (node, checked) => `${checked ? 'Hecha' : 'Pendiente'}: ${node.textContent.trim() || 'tarea sin texto'}`,
-        },
-      }),
-    ],
+  const editor = useNoteTiptapEditor({
     content,
-    onUpdate: ({ editor }) => {
-      onChange(editor.getHTML());
-    },
-    editorProps: {
-      attributes: {
-        // pb-44: espacio al final para que la última línea pueda subir por encima de la barra fija
-        class:
-          'min-h-full flex-1 w-full py-2 px-0.5 sm:px-1 focus:outline-none text-[var(--color-md-on-surface)] text-15px sm:text-base leading-relaxed max-w-none pb-44',
-        'aria-label': 'Contenido del apunte',
-      },
-      // El cursor se considera "a la vista" solo si no queda bajo la cabecera fija (arriba) ni
-      // bajo la barra de formato (abajo); al escribir, el editor desplaza para respetarlo
-      // El cursor se mantiene entre el encabezado y la barra de formato con medidas de pantalla:
-      // el cálculo propio de ProseMirror se pasaba de largo con la hoja a escala (zoom)
-      handleScrollToSelection: (view) => {
-        revealCaretInBand(view, toolbarRef.current);
-        return true;
-      },
-      // Sin handleDOMEvents.click: tocar una foto la selecciona para editarla; el zoom es un botón.
-      // En modo «Mover», el toque elige el sitio nuevo de la foto o la nota de voz.
-      handleClick: (view, pos) => {
-        const moving = movingRef.current;
-        if (!moving) return false;
-        const result = moveBlockNodeInView(view, moving.node, pos);
-        // Tocar el propio elemento no lo mueve: se sigue esperando el sitio nuevo
-        if (result === 'inside') return true;
-        setMoving(null);
-        if (result === 'missing') setNotice((prev) => ({ id: (prev?.id ?? 0) + 1, text: 'No se encontró el elemento a mover.' }));
-        return true;
-      },
-      handlePaste: (view, event) => {
-        const files = imageFilesFrom(event.clipboardData);
-        // En Android el archivo que arma el WebView puede llegar vacío o dañado: se lee la imagen
-        // real del portapapeles con el puente nativo y el del evento queda como respaldo
-        if (Capacitor.isNativePlatform() && pasteLooksLikeImage(event.clipboardData)) {
-          event.preventDefault();
-          void (async () => {
-            let native: File | null = null;
-            try {
-              native = await readImageFromSystemClipboard();
-            } catch (err) {
-              console.warn('Lectura nativa del portapapeles:', err);
-            }
-            if (native) await insertImageFiles(view, [native]);
-            else if (files.length > 0) await insertImageFiles(view, files);
-            else onImageError?.('No hay ninguna imagen en el portapapeles.');
-          })();
-          return true;
-        }
-        if (files.length === 0) return false;
-        event.preventDefault();
-        void insertImageFiles(view, files);
-        return true;
-      },
-      handleDrop: (view, event, _slice, moved) => {
-        // Mover una foto dentro del apunte lo resuelve ProseMirror; aquí solo archivos externos
-        if (moved) return false;
-        const files = imageFilesFrom(event.dataTransfer);
-        if (files.length === 0) return false;
-        event.preventDefault();
-        const pos = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos;
-        void insertImageFiles(view, files, pos);
-        return true;
-      },
-    },
+    onChange,
+    placeholder,
+    onImageError,
+    insertImageFiles,
+    toolbarRef,
+    movingRef,
+    onMoveFinished: () => setMoving(null),
+    showNotice,
+    onEditFormula: setFormulaEdit,
   });
 
   useEffect(() => {
     if (editor && onEditorReady) onEditorReady(editor);
   }, [editor, onEditorReady]);
-
-  useEffect(() => {
-    if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(null), 4000);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
 
   /**
    * Pulsación prolongada (420 ms) sobre una foto: la selecciona y la copia al portapapeles del
@@ -489,9 +321,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       }
 
       setImageClip({ src: img.src, alt: img.alt || undefined });
-      setNotice({ id: Date.now(), text: 'Copiando imagen…' });
+      showNotice('Copiando imagen…');
       const result = await copyImageToSystemClipboard(img.src);
-      setNotice({ id: Date.now(), text: copyNoticeText('copiada', result) });
+      showNotice(copyNoticeText('copiada', result));
     };
 
     const onTouchStart = (e: TouchEvent) => {
@@ -554,10 +386,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       dom.removeEventListener('touchcancel', cancelTimer);
       dom.removeEventListener('contextmenu', onContextMenu);
     };
-  }, [editor]);
-
-  const openCamera = useCallback(() => cameraInputRef.current?.click(), []);
-  const openGallery = useCallback(() => galleryInputRef.current?.click(), []);
+  }, [editor, showNotice]);
 
   // Teclado en el navegador del teléfono (Chrome en Android): la página NO se achica, solo la zona
   // visible (visualViewport), y la barra fija quedaba detrás del teclado. Se mide cuánto tapa el
@@ -963,8 +792,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   };
 
   const chain = () => editor.chain().focus();
-
-  const showNotice = (text: string) => setNotice((prev) => ({ id: (prev?.id ?? 0) + 1, text }));
 
   // Foto o nota de voz seleccionada (NodeSelection) y si tiene bloques vecinos para moverla
   const { selection } = editor.state;

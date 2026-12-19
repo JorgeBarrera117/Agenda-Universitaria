@@ -1,0 +1,112 @@
+import type { RefObject } from 'react';
+import { useEditor } from '@tiptap/react';
+import type { Node as PMNode } from '@tiptap/pm/model';
+import type { EditorView } from '@tiptap/pm/view';
+import { Capacitor } from '@capacitor/core';
+import { readImageFromSystemClipboard } from '../../../shared/utils/imageClipboard';
+import type { FormulaEdit } from '../types/editorToolbar';
+import { revealCaretInBand } from '../utils/editorCaret';
+import { moveBlockNodeInView } from '../utils/editorInsert';
+import { imageFilesFrom, pasteLooksLikeImage, type MediaKind } from '../utils/editorMedia';
+import { noteEditorExtensions } from '../utils/noteEditorExtensions';
+
+interface NoteTiptapEditorOptions {
+  content: string;
+  onChange: (html: string) => void;
+  placeholder: string;
+  onImageError?: (message: string) => void;
+  insertImageFiles: (view: EditorView, files: File[], pos?: number) => Promise<void>;
+  /** La barra de formato: el cursor se mantiene por encima (o por debajo, en la PC). */
+  toolbarRef: RefObject<HTMLDivElement | null>;
+  /** Modo «Mover»: la foto o la nota de voz que espera su sitio nuevo. */
+  movingRef: RefObject<{ node: PMNode; kind: MediaKind } | null>;
+  onMoveFinished: () => void;
+  showNotice: (text: string) => void;
+  onEditFormula: (formula: FormulaEdit) => void;
+}
+
+/** Crea el editor TipTap del apunte: extensiones, pegar y arrastrar fotos, y el toque del modo «Mover». */
+export function useNoteTiptapEditor({
+  content,
+  onChange,
+  placeholder,
+  onImageError,
+  insertImageFiles,
+  toolbarRef,
+  movingRef,
+  onMoveFinished,
+  showNotice,
+  onEditFormula,
+}: NoteTiptapEditorOptions) {
+  return useEditor({
+    // Re-render en cada transacción para que los estados activos de la barra sigan al cursor
+    shouldRerenderOnTransaction: true,
+    extensions: noteEditorExtensions({ placeholder, onEditFormula }),
+    content,
+    onUpdate: ({ editor }) => {
+      onChange(editor.getHTML());
+    },
+    editorProps: {
+      attributes: {
+        // pb-44: espacio al final para que la última línea pueda subir por encima de la barra fija
+        class:
+          'min-h-full flex-1 w-full py-2 px-0.5 sm:px-1 focus:outline-none text-[var(--color-md-on-surface)] text-15px sm:text-base leading-relaxed max-w-none pb-44',
+        'aria-label': 'Contenido del apunte',
+      },
+      // El cursor se considera "a la vista" solo si no queda bajo la cabecera fija (arriba) ni
+      // bajo la barra de formato (abajo); al escribir, el editor desplaza para respetarlo
+      // El cursor se mantiene entre el encabezado y la barra de formato con medidas de pantalla:
+      // el cálculo propio de ProseMirror se pasaba de largo con la hoja a escala (zoom)
+      handleScrollToSelection: (view) => {
+        revealCaretInBand(view, toolbarRef.current);
+        return true;
+      },
+      // Sin handleDOMEvents.click: tocar una foto la selecciona para editarla; el zoom es un botón.
+      // En modo «Mover», el toque elige el sitio nuevo de la foto o la nota de voz.
+      handleClick: (view, pos) => {
+        const moving = movingRef.current;
+        if (!moving) return false;
+        const result = moveBlockNodeInView(view, moving.node, pos);
+        // Tocar el propio elemento no lo mueve: se sigue esperando el sitio nuevo
+        if (result === 'inside') return true;
+        onMoveFinished();
+        if (result === 'missing') showNotice('No se encontró el elemento a mover.');
+        return true;
+      },
+      handlePaste: (view, event) => {
+        const files = imageFilesFrom(event.clipboardData);
+        // En Android el archivo que arma el WebView puede llegar vacío o dañado: se lee la imagen
+        // real del portapapeles con el puente nativo y el del evento queda como respaldo
+        if (Capacitor.isNativePlatform() && pasteLooksLikeImage(event.clipboardData)) {
+          event.preventDefault();
+          void (async () => {
+            let native: File | null = null;
+            try {
+              native = await readImageFromSystemClipboard();
+            } catch (err) {
+              console.warn('Lectura nativa del portapapeles:', err);
+            }
+            if (native) await insertImageFiles(view, [native]);
+            else if (files.length > 0) await insertImageFiles(view, files);
+            else onImageError?.('No hay ninguna imagen en el portapapeles.');
+          })();
+          return true;
+        }
+        if (files.length === 0) return false;
+        event.preventDefault();
+        void insertImageFiles(view, files);
+        return true;
+      },
+      handleDrop: (view, event, _slice, moved) => {
+        // Mover una foto dentro del apunte lo resuelve ProseMirror; aquí solo archivos externos
+        if (moved) return false;
+        const files = imageFilesFrom(event.dataTransfer);
+        if (files.length === 0) return false;
+        event.preventDefault();
+        const pos = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos;
+        void insertImageFiles(view, files, pos);
+        return true;
+      },
+    },
+  });
+}
