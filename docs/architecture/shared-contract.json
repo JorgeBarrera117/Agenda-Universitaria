@@ -1,0 +1,36 @@
+{
+  "backupVersion": 2,
+  "qrPrefixes": [
+    "agenda-share://v1?",
+    "agenda-room://v1?",
+    "agenda-transfer://v1?"
+  ],
+  "agendaLimits": {
+    "title": 140,
+    "place": 200,
+    "notes": 4000,
+    "steps": 40,
+    "step": 160
+  },
+  "agendaEventTypes": [
+    "task",
+    "exam",
+    "lesson",
+    "forum",
+    "birthday",
+    "reminder",
+    "holiday"
+  ],
+  "agendaReminderLeads": [
+    "none",
+    "at",
+    "1h",
+    "1d",
+    "2d"
+  ],
+  "agendaStudyLeads": [
+    "7d",
+    "3d",
+    "1d"
+  ]
+}

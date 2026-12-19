@@ -1,5 +1,6 @@
 import type { SubjectDocumentItem } from '../hooks/useSubjectDocuments';
 import { blobToDataUrl, dataUrlToBlob } from '../../../shared/utils/dataUrl';
+import { validateDocumentsPayload } from '../../../shared/utils/backupSchema';
 
 /**
  * Repositorio de la sección Archivos (documentos de cada materia).
@@ -131,9 +132,6 @@ export async function exportDocuments(): Promise<SerializedDocument[]> {
   return result;
 }
 
-const isString = (value: unknown): value is string => typeof value === 'string';
-const SAFE_EXTERNAL_URL = /^https?:\/\//i;
-
 export interface PreparedDocuments {
   metadata: SubjectDocumentItem[];
   blobs: { id: string; blob: Blob }[];
@@ -144,36 +142,7 @@ export interface PreparedDocuments {
  * lanza el error antes de borrar los datos de este dispositivo.
  */
 export function prepareDocuments(raw: unknown): PreparedDocuments {
-  if (!Array.isArray(raw)) throw new Error('La lista de archivos recibida no es válida.');
-  const metadata: SubjectDocumentItem[] = [];
-  const blobs: { id: string; blob: Blob }[] = [];
-  for (const item of raw) {
-    if (typeof item !== 'object' || item === null) throw new Error('Un archivo recibido no es válido.');
-    const doc = item as Record<string, unknown>;
-    if (!isString(doc.id) || !isString(doc.subjectId) || !isString(doc.name) || !isString(doc.createdAt)) {
-      throw new Error('Un archivo recibido no tiene sus datos completos.');
-    }
-    const isLink = doc.isExternalLink === true;
-    if (isLink && !(isString(doc.externalUrl) && SAFE_EXTERNAL_URL.test(doc.externalUrl))) {
-      throw new Error(`El enlace «${doc.name}» no es válido.`);
-    }
-    if (!isLink && !(isString(doc.dataUrl) && doc.dataUrl.startsWith('data:'))) {
-      throw new Error(`El archivo «${doc.name}» llegó sin contenido.`);
-    }
-    metadata.push({
-      id: doc.id,
-      subjectId: doc.subjectId,
-      name: doc.name,
-      fileExtension: isString(doc.fileExtension) ? doc.fileExtension : 'bin',
-      mimeType: isString(doc.mimeType) ? doc.mimeType : 'application/octet-stream',
-      sizeBytes: typeof doc.sizeBytes === 'number' ? doc.sizeBytes : undefined,
-      createdAt: doc.createdAt,
-      isExternalLink: isLink || undefined,
-      externalUrl: isLink ? (doc.externalUrl as string) : undefined,
-    });
-    if (!isLink) blobs.push({ id: doc.id, blob: dataUrlToBlob(doc.dataUrl as string) });
-  }
-  return { metadata, blobs };
+  return validateDocumentsPayload(raw, { toBlob: dataUrlToBlob });
 }
 
 /** Sustituye todos los documentos de este dispositivo por los recibidos (ya validados). */

@@ -22,10 +22,10 @@ jobs:
       - name: Clonar código fuente
         uses: actions/checkout@v4
 
-      - name: Configurar Node.js (v22)
+      - name: Configurar Node.js (v24)
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: 'npm'
 
       - name: Instalar dependencias limpias
@@ -33,6 +33,14 @@ jobs:
 
       - name: Ejecutar linter de código (Oxlint)
         run: npm run lint
+
+      - name: Ejecutar pruebas unitarias
+        run: |
+          npm run test:agenda
+          npm run test:share
+          npm run test:campus
+          npm run test:colores
+          npm run test:backup
 
       - name: Verificar tipado estricto (TypeScript) y compilar Vite
         run: npm run build
