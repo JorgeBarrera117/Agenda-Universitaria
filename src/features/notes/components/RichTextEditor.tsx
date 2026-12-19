@@ -25,6 +25,7 @@ import {
 import { FormulaModal } from './FormulaModal';
 import { CASE_MODES, applyCaseToSelection } from '../utils/textCase';
 import { ensureReferencesSection, focusReferences, insertCoverPage, insertReference, sortReferences, type CoverInfo } from '../utils/apaDocument';
+import { NavigationPane } from './editor/NavigationPane';
 import { SearchPanel } from './editor/SearchPanel';
 import { TextContextMenu } from './editor/TextContextMenu';
 import { ToolbarButton } from './editor/ToolbarButton';
@@ -48,6 +49,7 @@ import { useNoteImageInsertion } from '../hooks/useNoteImageInsertion';
 import { useTextContextMenu } from '../hooks/useTextContextMenu';
 import { useNoteTiptapEditor } from '../hooks/useNoteTiptapEditor';
 import { clipboardCommand, pastePlainText } from '../utils/editorClipboard';
+import { useNavigationPane } from '../hooks/useNavigationPane';
 import { revealCaretInBand } from '../utils/editorCaret';
 import {
   MEDIA_LABEL,
@@ -57,7 +59,7 @@ import {
   type ImageClip,
   type MediaKind,
 } from '../utils/editorMedia';
-import { readLastHighlight, readNavOpen, saveLastHighlight, saveNavOpen } from '../utils/editorPreferences';
+import { readLastHighlight, saveLastHighlight } from '../utils/editorPreferences';
 import { dateText, normalizeLinkUrl } from '../utils/editorText';
 import { toHexColor } from '../utils/colorHex';
 import { hasMultiCellSelection, shadeTableCells, type ShadeTarget } from '../utils/tableShading';
@@ -270,9 +272,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const docked = toolbarHost !== null;
   const search = useEditorSearch(editor, docked);
   const { searchMode, openSearch, closeSearch } = search;
-  // PC: panel de navegación (títulos del apunte), recordado en el dispositivo
-  const [navOpen, setNavOpen] = useState(readNavOpen);
-  const [chromeBottom, setChromeBottom] = useState(0);
+  const { navOpen, chromeBottom, toggleNav } = useNavigationPane(docked, toolbarHost);
   // PC: «Copiar formato» (la brocha de Word): marcas copiadas hasta que se elige el texto de destino
   const [painterMarks, setPainterMarks] = useState<readonly ProseMirrorMark[] | null>(null);
   // PC: mostrar las marcas de párrafo (¶), solo a la vista
@@ -281,16 +281,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const [tableGridHover, setTableGridHover] = useState({ rows: 0, cols: 0 });
   const { contextMenu, contextMenuRef, openContextMenu, closeContextMenu } = useTextContextMenu(editor);
   const [keyboardInset, setKeyboardInset] = useState(0);
-
-  // PC: el panel de navegación ocupa 16rem a la izquierda y el lienzo se corre (NoteEditor)
-  useEffect(() => {
-    const root = document.documentElement;
-    if (docked && navOpen) root.style.setProperty('--note-nav-w', '16rem');
-    else root.style.removeProperty('--note-nav-w');
-    return () => {
-      root.style.removeProperty('--note-nav-w');
-    };
-  }, [docked, navOpen]);
 
   // PC: «Copiar formato» se aplica al soltar el ratón sobre el texto elegido (y se desactiva)
   useEffect(() => {
@@ -314,20 +304,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     return () => dom.removeEventListener('mouseup', apply);
   }, [editor, painterMarks]);
 
-  // PC: el panel empieza bajo la barra de título y la cinta
-  useEffect(() => {
-    const host = toolbarHost;
-    if (!host) return;
-    const measure = () => setChromeBottom(Math.round(host.getBoundingClientRect().bottom));
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(host);
-    window.addEventListener('resize', measure);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', measure);
-    };
-  }, [toolbarHost]);
   useEffect(() => {
     const viewport = window.visualViewport;
     if (!viewport) return;
@@ -919,30 +895,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     setComboAnchor(toolbar && button ? button.getBoundingClientRect().left - toolbar.getBoundingClientRect().left : null);
     toggleMenu(menu);
   };
-  // ── PC: panel de navegación ─────────────────────────────────────────────
-  function toggleNav() {
-    setNavOpen((open) => {
-      const next = !open;
-      saveNavOpen(next);
-      return next;
-    });
-  }
-  const headings: { pos: number; level: number; text: string }[] = [];
-  if (docked && navOpen) {
-    editor.state.doc.descendants((node, pos) => {
-      if (node.type.name === 'heading') {
-        headings.push({ pos, level: Number(node.attrs.level) || 1, text: node.textContent.trim() });
-        return false;
-      }
-      return node.isBlock && !node.isTextblock;
-    });
-  }
-  const selectionPos = editor.state.selection.from;
-  const activeHeadingPos = headings.reduce<number | null>((found, heading) => (heading.pos <= selectionPos ? heading.pos : found), null);
-  const goToHeading = (pos: number) => {
-    editor.chain().focus().setTextSelection(pos + 1).scrollIntoView().run();
-  };
-
   const align = (value: 'left' | 'center' | 'right' | 'justify', label: string, icon: React.ComponentType<{ className?: string }>): ToolbarAction => ({
     id: `align-${value}`,
     label,
@@ -2430,46 +2382,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       </div>,
       toolbarHost ?? document.body
       )}
-      {docked &&
-        navOpen &&
-        createPortal(
-          <nav
-            aria-label="Panel de navegación: títulos del apunte"
-            className="fixed bottom-9 left-0 z-20 flex w-64 flex-col border-r border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)]"
-            style={{ top: chromeBottom }}
-          >
-            <div className="flex items-center justify-between px-4 pb-1 pt-3">
-              <p className="text-xs font-bold text-[var(--color-md-on-surface)]">Navegación</p>
-              <ToolbarButton label="Cerrar el panel de navegación" icon={X} onClick={toggleNav} />
-            </div>
-            {headings.length === 0 ? (
-              <p className="px-4 py-2 text-xs leading-relaxed text-[var(--color-md-on-surface-variant)]">
-                Los títulos del apunte (Título 1, 2 y 3) aparecen aquí para saltar entre secciones.
-              </p>
-            ) : (
-              <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
-                {headings.map((heading) => (
-                  <li key={heading.pos}>
-                    <button
-                      type="button"
-                      onClick={() => goToHeading(heading.pos)}
-                      aria-current={heading.pos === activeHeadingPos ? 'location' : undefined}
-                      style={{ paddingLeft: `${0.5 + (heading.level - 1) * 0.875}rem` }}
-                      className={`block w-full truncate rounded-lg py-1.5 pr-2 text-left text-xs transition-colors ${
-                        heading.pos === activeHeadingPos
-                          ? 'bg-[var(--color-md-secondary-container)] font-bold text-[var(--color-md-on-secondary-container)]'
-                          : `text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container-high)] ${heading.level === 1 ? 'font-bold' : ''}`
-                      }`}
-                    >
-                      {heading.text || 'Título sin texto'}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </nav>,
-          document.body
-        )}
+      {docked && navOpen && <NavigationPane editor={editor} top={chromeBottom} onClose={toggleNav} />}
       {docked && contextMenu && (
         <TextContextMenu editor={editor} menu={contextMenu} menuRef={contextMenuRef} onClose={closeContextMenu} onSearch={() => openSearch('find')} showNotice={showNotice} />
       )}
