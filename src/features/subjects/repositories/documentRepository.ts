@@ -39,16 +39,20 @@ function toRecord(doc: SubjectDocumentRecord): SubjectDocumentRecord {
 }
 
 let migrationPromise: Promise<void> | null = null;
+let migrationDone = false;
 
 /**
  * Copia una sola vez los metadatos heredados de `localStorage` a Dexie v10 (`subjectDocuments`).
  * Es idempotente: no sobrescribe registros ya existentes en Dexie y nunca borra los binarios.
  */
 export function ensureDocumentsMigrated(): Promise<void> {
+  if (migrationDone) return Promise.resolve();
   if (migrationPromise) return migrationPromise;
+  if (getStringPref(DOCUMENTS_MIGRATED_FLAG_KEY) === '1') {
+    migrationDone = true;
+    return Promise.resolve();
+  }
   migrationPromise = (async () => {
-    if (getStringPref(DOCUMENTS_MIGRATED_FLAG_KEY) === '1') return;
-
     const raw = getStringPref(DOCUMENTS_STORAGE_KEY);
     if (raw) {
       try {
@@ -71,6 +75,7 @@ export function ensureDocumentsMigrated(): Promise<void> {
     }
 
     setStringPref(DOCUMENTS_MIGRATED_FLAG_KEY, '1');
+    migrationDone = true;
   })().catch((err) => {
     migrationPromise = null;
     throw err;
@@ -83,6 +88,24 @@ export function ensureDocumentsMigrated(): Promise<void> {
  * Los binarios (`Blob`) siguen viviendo aparte en `AgendaDocsCacheDB` (documentStorage.ts).
  */
 export const documentRepository = {
+  /** Consulta directa para `useLiveQuery`: no usa `await` previo para que Dexie observe la tabla. */
+  queryAll(): Promise<SubjectDocumentRecord[]> {
+    if (!migrationDone) void ensureDocumentsMigrated();
+    return db.subjectDocuments.toArray();
+  },
+
+  /** Conteo directo para `useLiveQuery`: no usa `await` previo para que Dexie observe la tabla. */
+  queryCount(): Promise<number> {
+    if (!migrationDone) void ensureDocumentsMigrated();
+    return db.subjectDocuments.count();
+  },
+
+  /** Consulta directa por materia para `useLiveQuery`. */
+  queryBySubject(subjectId: string): Promise<SubjectDocumentRecord[]> {
+    if (!migrationDone) void ensureDocumentsMigrated();
+    return db.subjectDocuments.where('subjectId').equals(subjectId).toArray();
+  },
+
   async getAll(): Promise<SubjectDocumentRecord[]> {
     await ensureDocumentsMigrated();
     return db.subjectDocuments.toArray();

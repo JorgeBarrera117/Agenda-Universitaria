@@ -23,7 +23,7 @@ export function useTabCounts(): TabCounts {
   const subjectCount = useLiveQuery(() => db.subjects.filter((subject) => !subject.isArchived).count(), [], 0);
   const professorsCount = useLiveQuery(() => db.professors.count(), [], 0);
   const notesCount = useLiveQuery(() => db.notes.count(), [], 0);
-  const documentsCount = useLiveQuery(() => documentRepository.count(), [], 0);
+  const documentsCount = useLiveQuery(() => documentRepository.queryCount(), [], 0);
   const todayKey = useTodayKey();
   const agendaDueCount = useLiveQuery(
     () =>

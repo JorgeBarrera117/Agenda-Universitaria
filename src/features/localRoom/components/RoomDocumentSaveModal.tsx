@@ -4,7 +4,8 @@ import { CopyPlus, FileText, LoaderCircle, Save, Check, X } from 'lucide-react';
 import { AlertBanner } from '../../../shared/components/atoms';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
-import { findDuplicateDocument, formatRoomBytes, saveRoomDocument, suggestDocumentSubject } from '../services/roomItems';
+import { documentRepository } from '../../subjects/repositories/documentRepository';
+import { formatRoomBytes, saveRoomDocument, suggestDocumentSubject } from '../services/roomItems';
 import type { RoomReceivedItem } from '../types/room';
 import { ROOM_FILLED_BUTTON, ROOM_INPUT, ROOM_TONAL_BUTTON } from './roomStyles';
 
@@ -32,7 +33,13 @@ export const RoomDocumentSaveModal: React.FC<RoomDocumentSaveModalProps> = ({ it
   const sizeBytes = item.blob.size;
   const fileName = payload.fileName || payload.title;
   const duplicate = useLiveQuery(
-    () => (selectedId ? findDuplicateDocument(selectedId, fileName, sizeBytes) : undefined),
+    () =>
+      selectedId
+        ? documentRepository.queryBySubject(selectedId).then((docs) => {
+            const wanted = fileName.trim().toLowerCase();
+            return docs.find((d) => !d.isExternalLink && d.name.trim().toLowerCase() === wanted && d.sizeBytes === sizeBytes);
+          })
+        : undefined,
     [selectedId, fileName, sizeBytes],
     undefined
   );

@@ -62,7 +62,7 @@ export function normalizeWebUrl(input: string): string | null {
 }
 
 export function useSubjectDocuments(subjectId?: string) {
-  const allDocuments = useLiveQuery(() => documentRepository.getAll(), [], []);
+  const allDocuments = useLiveQuery(() => documentRepository.queryAll(), [], []);
   const documents = useMemo(
     () => (subjectId ? allDocuments.filter((d) => d.subjectId === subjectId) : allDocuments),
     [allDocuments, subjectId]
