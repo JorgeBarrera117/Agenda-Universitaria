@@ -1,10 +1,8 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { EditorContent, Editor } from '@tiptap/react';
-import { MARGIN_PRESETS, PAPER_SIZES } from '../utils/pageSetup';
-import type { BlockType, EditorApa, EditorCommand, EditorPageLayout, FormulaEdit, PageLayoutChange, ToolbarAction, ToolbarSection } from '../types/editorToolbar';
-import { BLOCK_TYPES, FONT_SIZES, HIGHLIGHT_BUTTON_LABEL, STYLE_PREVIEW_CLASS, VIEW_GROUPS } from '../utils/editorToolbarOptions';
-import { ensureReferencesSection, focusReferences, insertCoverPage, sortReferences } from '../utils/apaDocument';
+import type { BlockType, EditorApa, EditorCommand, EditorPageLayout, FormulaEdit, PageLayoutChange } from '../types/editorToolbar';
+import { BLOCK_TYPES, STYLE_PREVIEW_CLASS } from '../utils/editorToolbarOptions';
 import { ColorMenus } from './editor/ColorMenus';
 import { EditorDialogs } from './editor/EditorDialogs';
 import { InsertMenus } from './editor/InsertMenus';
@@ -26,7 +24,6 @@ import { useImageLongPress } from '../hooks/useImageLongPress';
 import { useNoteImageInsertion } from '../hooks/useNoteImageInsertion';
 import { useTextContextMenu } from '../hooks/useTextContextMenu';
 import { useNoteTiptapEditor } from '../hooks/useNoteTiptapEditor';
-import { clipboardCommand, pastePlainText } from '../utils/editorClipboard';
 import { useMoveMode } from '../hooks/useMoveMode';
 import { useNavigationPane } from '../hooks/useNavigationPane';
 import { useCaretReveal, useKeyboardInset } from '../hooks/useEditorViewport';
@@ -37,81 +34,20 @@ import { useSelectedMedia } from '../hooks/useSelectedMedia';
 import { useToolbarMenus } from '../hooks/useToolbarMenus';
 import { useToolbarSections } from '../hooks/useToolbarSections';
 import { useRovingToolbar, useToolbarScroll } from '../hooks/useToolbarNavigation';
+import { buildToolbarGroups } from '../utils/toolbarGroups';
 import { readTextFormat, setBlockType } from '../utils/textFormat';
 import { type ShadeTarget } from '../utils/tableShading';
 import { ImageEditModal } from './ImageEditModal';
 import {
   Check,
-  Highlighter,
-  ClipboardPaste,
-  Copy,
-  Scissors,
-  UnfoldVertical,
-  AArrowUp,
-  AArrowDown,
-  Hash,
-  Columns2,
-  Paintbrush,
-  ListTree,
-  FileX2,
-  TextSelect,
   Search,
-  PanelLeft,
-  Replace,
-  Bold,
-  Italic,
-  Underline,
-  Strikethrough,
-  List,
-  ListOrdered,
-  ListChecks,
   Camera,
   Plus,
   Image as ImageIcon,
   Mic,
   Loader2,
-  Pilcrow,
   ChevronDown,
-  Code,
-  Link as LinkIcon,
-  Palette,
-  Table as TableIcon,
-  BetweenHorizontalEnd,
-  BetweenVerticalEnd,
-  TableRowsSplit,
-  TableColumnsSplit,
-  Grid2x2X,
-  PaintBucket,
-  PanelTop,
-  Type,
-  ALargeSmall,
-  AlignLeft,
-  AlignCenter,
-  AlignRight,
-  AlignJustify,
-  IndentIncrease,
-  IndentDecrease,
-  Subscript,
-  Superscript,
-  RemoveFormatting,
-  Omega,
-  SeparatorHorizontal,
-  TableCellsMerge,
-  TableCellsSplit,
-  BetweenHorizontalStart,
-  CaseSensitive,
-  Radical,
-  ScissorsLineDashed,
-  ImagePlus,
-  CalendarPlus,
-  GraduationCap,
-  FilePlus2,
-  Library,
-  BookPlus,
-  WrapText,
-  ArrowDownAZ,
   Move,
-  Scaling,
   MoreVertical,
 } from 'lucide-react';
 import { IMAGE_ACCEPT } from '../../../shared/utils/imageFormats';
@@ -260,10 +196,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
   if (!editor) return null;
 
-  const chain = () => editor.chain().focus();
-
   const format = readTextFormat(editor);
-  const { activeHighlight, activeTextColor, currentBlock, currentBlockInfo, inTable, activeShade, listItemType, activeFont, activeSize, activeLineHeight } = format;
+  const { currentBlock, currentBlockInfo, activeFont, activeSize } = format;
 
   const chooseBlock = (block: BlockType) => {
     setOpenMenu(null);
@@ -276,485 +210,38 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     setLinkDraft(readLinkDraft(editor));
   };
 
-  const align = (value: 'left' | 'center' | 'right' | 'justify', label: string, icon: React.ComponentType<{ className?: string }>): ToolbarAction => ({
-    id: `align-${value}`,
-    label,
-    icon,
-    run: () => chain().setTextAlign(value).run(),
-    isActive: value === 'left' ? !editor.isActive({ textAlign: 'center' }) && !editor.isActive({ textAlign: 'right' }) && !editor.isActive({ textAlign: 'justify' }) : editor.isActive({ textAlign: value }),
+  const toolbarGroups = buildToolbarGroups(activeSection, {
+    editor,
+    docked,
+    format,
+    menus,
+    showNotice,
+    lastHighlight,
+    painterActive: painterMarks !== null,
+    togglePainter,
+    showMarks,
+    toggleMarks: () => setShowMarks((on) => !on),
+    openSearch,
+    isProcessingImage,
+    openCamera,
+    openGallery,
+    onRecordVoice,
+    // En Android siempre visible: lee el portapapeles del teléfono (fotos copiadas aquí o en
+    // otra app); en la web, solo cuando hay una foto copiada dentro del editor
+    canPasteImage: Boolean(imageClip) || Capacitor.isNativePlatform(),
+    pasteImage,
+    openLinkDialog,
+    openDatePicker: () => setIsDatePickerOpen(true),
+    openFormula: () => setFormulaEdit({ latex: '', kind: 'inline' }),
+    openReference: () => setIsReferenceOpen(true),
+    apa,
+    pageLayout,
+    onPageLayoutChange,
+    viewCommands,
+    fileCommands,
+    navOpen,
+    toggleNav,
   });
-
-  // Cada apartado con sus grupos (separados por una línea fina), de lo más usado a lo menos usado al
-  // ── PC: acciones nuevas de la cinta tipo Word ────────────────────────────
-  const sizeIndex = FONT_SIZES.findIndex((option) => option.id === activeSize.id);
-  const applySizeAt = (index: number) => {
-    const option = FONT_SIZES[Math.min(Math.max(index, 0), FONT_SIZES.length - 1)];
-    if (option.value) chain().setFontSize(option.value).run();
-    else chain().unsetFontSize().run();
-  };
-  const noSelection = editor.state.selection.empty;
-  const actPaste: ToolbarAction = { id: 'paste', label: 'Pegar como texto (Ctrl+V pega con formato)', icon: ClipboardPaste, run: () => void pastePlainText(editor, showNotice) };
-  const actCut: ToolbarAction = { id: 'cut', label: 'Cortar (Ctrl+X)', icon: Scissors, run: () => clipboardCommand(editor, 'cut', showNotice), disabled: noSelection };
-  const actCopy: ToolbarAction = { id: 'copy', label: 'Copiar (Ctrl+C)', icon: Copy, run: () => clipboardCommand(editor, 'copy', showNotice), disabled: noSelection };
-  const actPainter: ToolbarAction = {
-    id: 'painter',
-    label: painterMarks ? 'Copiar formato: selecciona el texto al que quieres darle este formato' : 'Copiar formato',
-    icon: Paintbrush,
-    run: togglePainter,
-    isActive: painterMarks !== null,
-  };
-  const actGrow: ToolbarAction = { id: 'grow', label: 'Agrandar fuente', icon: AArrowUp, run: () => applySizeAt(sizeIndex + 1), disabled: sizeIndex >= FONT_SIZES.length - 1 };
-  const actShrink: ToolbarAction = { id: 'shrink', label: 'Achicar fuente', icon: AArrowDown, run: () => applySizeAt(sizeIndex - 1), disabled: sizeIndex <= 0 };
-  const actMarks: ToolbarAction = { id: 'marks', label: 'Mostrar marcas de párrafo (¶)', icon: Pilcrow, run: () => setShowMarks((on) => !on), isActive: showMarks };
-  const actFind: ToolbarAction = { id: 'find', label: 'Buscar (Ctrl+F)', icon: Search, run: () => openSearch('find') };
-  const actReplace: ToolbarAction = { id: 'replace', label: 'Reemplazar (Ctrl+H)', icon: Replace, run: () => openSearch('replace') };
-  const actSelectAll: ToolbarAction = { id: 'select-all', label: 'Seleccionar todo (Ctrl+A)', icon: TextSelect, run: () => chain().selectAll().run() };
-  /** Tabla de contenido con los títulos del apunte (lista anidada por nivel), donde está el cursor. */
-  const insertTableOfContents = () => {
-    const found: { level: number; text: string }[] = [];
-    editor.state.doc.descendants((node) => {
-      if (node.type.name === 'heading') {
-        const text = node.textContent.trim();
-        if (text) found.push({ level: Number(node.attrs.level) || 1, text });
-        return false;
-      }
-      return node.isBlock && !node.isTextblock;
-    });
-    if (found.length === 0) {
-      showNotice('Agrega títulos (Título 1, 2 o 3) para crear la tabla de contenido.');
-      return;
-    }
-    type TocItem = { text: string; children: TocItem[] };
-    const rootItems: TocItem[] = [];
-    const stack: { level: number; list: TocItem[] }[] = [{ level: 0, list: rootItems }];
-    found.forEach(({ level, text }) => {
-      while (stack.length > 1 && stack[stack.length - 1].level >= level) stack.pop();
-      const item: TocItem = { text, children: [] };
-      stack[stack.length - 1].list.push(item);
-      stack.push({ level, list: item.children });
-    });
-    const toList = (items: TocItem[]): Record<string, unknown> => ({
-      type: 'bulletList',
-      content: items.map((item) => ({
-        type: 'listItem',
-        content: [{ type: 'paragraph', content: [{ type: 'text', text: item.text }] }, ...(item.children.length > 0 ? [toList(item.children)] : [])],
-      })),
-    });
-    chain()
-      .insertContent([{ type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Contenido' }] }, toList(rootItems)])
-      .run();
-    showNotice('Tabla de contenido creada con los títulos actuales.');
-  };
-
-  // Acciones de Inicio: las mismas en el teléfono (una fila) y en la PC (dos filas, como Word)
-  const actBold: ToolbarAction = { id: 'bold', label: 'Negrita (Ctrl+B)', icon: Bold, run: () => chain().toggleBold().run(), isActive: editor.isActive('bold') };
-  const actItalic: ToolbarAction = { id: 'italic', label: 'Cursiva (Ctrl+I)', icon: Italic, run: () => chain().toggleItalic().run(), isActive: editor.isActive('italic') };
-  const actUnderline: ToolbarAction = { id: 'underline', label: 'Subrayado (Ctrl+U)', icon: Underline, run: () => chain().toggleUnderline().run(), isActive: editor.isActive('underline') };
-  const actHighlight: ToolbarAction = {
-              id: 'highlight',
-              label: HIGHLIGHT_BUTTON_LABEL,
-              icon: Highlighter,
-              run: () => toggleMenu('highlight'),
-              isActive: editor.isActive('highlight') || openMenu === 'highlight',
-              indicatorColor: activeHighlight ?? lastHighlight,
-              menuTrigger: true,
-            };
-  const actColor: ToolbarAction = {
-              id: 'color',
-              label: 'Color del texto',
-              icon: Palette,
-              run: () => toggleMenu('color'),
-              isActive: openMenu === 'color',
-              indicatorHex: activeTextColor ?? undefined,
-              menuTrigger: true,
-            };
-  const actBullet: ToolbarAction = { id: 'bullet', label: 'Lista con viñetas', icon: List, run: () => chain().toggleBulletList().run(), isActive: editor.isActive('bulletList') };
-  const actOrdered: ToolbarAction = { id: 'ordered', label: 'Lista numerada', icon: ListOrdered, run: () => chain().toggleOrderedList().run(), isActive: editor.isActive('orderedList') };
-  const actTasks: ToolbarAction = { id: 'tasks', label: 'Lista de tareas', icon: ListChecks, run: () => chain().toggleTaskList().run(), isActive: editor.isActive('taskList') };
-  const actOutdent: ToolbarAction = { id: 'outdent', label: 'Disminuir sangría', icon: IndentDecrease, run: () => chain().liftListItem(listItemType).run(), disabled: !editor.can().liftListItem(listItemType) };
-  const actIndent: ToolbarAction = { id: 'indent', label: 'Aumentar sangría', icon: IndentIncrease, run: () => chain().sinkListItem(listItemType).run(), disabled: !editor.can().sinkListItem(listItemType) };
-  const actStrike: ToolbarAction = { id: 'strike', label: 'Tachado', icon: Strikethrough, run: () => chain().toggleStrike().run(), isActive: editor.isActive('strike') };
-  const actSubscript: ToolbarAction = { id: 'subscript', label: 'Subíndice (H₂O)', icon: Subscript, run: () => chain().toggleSubscript().run(), isActive: editor.isActive('subscript') };
-  const actSuperscript: ToolbarAction = { id: 'superscript', label: 'Superíndice (x²)', icon: Superscript, run: () => chain().toggleSuperscript().run(), isActive: editor.isActive('superscript') };
-  const actCaseAct: ToolbarAction = { id: 'case', label: 'Mayúsculas y minúsculas (Aa)', icon: CaseSensitive, run: () => toggleMenu('case'), isActive: openMenu === 'case', menuTrigger: true };
-  const actCode: ToolbarAction = { id: 'code', label: 'Código en línea', icon: Code, run: () => chain().toggleCode().run(), isActive: editor.isActive('code') };
-  const actFont: ToolbarAction = { id: 'font', label: `Fuente: ${activeFont.label}`, icon: Type, run: () => toggleMenu('font'), isActive: openMenu === 'font' || activeFont.value !== null, menuTrigger: true };
-  const actSize: ToolbarAction = { id: 'size', label: `Tamaño: ${activeSize.label}`, icon: ALargeSmall, run: () => toggleMenu('size'), isActive: openMenu === 'size' || activeSize.value !== null, menuTrigger: true };
-  const actClear: ToolbarAction = { id: 'clear', label: 'Borrar formato', icon: RemoveFormatting, run: () => chain().unsetAllMarks().clearNodes().run() };
-  const alignLeft = align('left', 'Alinear a la izquierda', AlignLeft);
-  const alignCenter = align('center', 'Centrar', AlignCenter);
-  const alignRight = align('right', 'Alinear a la derecha', AlignRight);
-  const alignJustify = align('justify', 'Justificar', AlignJustify);
-  const actSpacing: ToolbarAction = {
-    id: 'spacing',
-    label: `Interlineado: ${activeLineHeight.label}`,
-    icon: UnfoldVertical,
-    run: () => openAnchoredMenu('spacing', 'Interlineado'),
-    isActive: openMenu === 'spacing' || activeLineHeight.value !== null,
-    menuTrigger: true,
-  };
-
-  // tomar apuntes: lo frecuente queda a la vista sin desplazar la barra
-  const sectionGroups: Record<ToolbarSection, { label: string; actions: ToolbarAction[]; rows?: ToolbarAction[][]; gallery?: boolean; paragraphFields?: boolean }[]> = {
-    inicio: docked
-      ? [
-          // PC: como la cinta de Word: Portapapeles, Fuente, Párrafo, Estilos y Edición
-          { label: 'Portapapeles', actions: [], rows: [[actPaste, actCut], [actCopy, actPainter]] },
-          {
-            label: 'Fuente',
-            actions: [],
-            rows: [
-              [actFont, actSize, actGrow, actShrink, actClear],
-              [actBold, actItalic, actUnderline, actStrike, actSubscript, actSuperscript, actCaseAct, actCode, actHighlight, actColor],
-            ],
-          },
-          {
-            label: 'Párrafo',
-            actions: [],
-            rows: [
-              [actBullet, actOrdered, actTasks, actOutdent, actIndent, actMarks],
-              [alignLeft, alignCenter, alignRight, alignJustify, actSpacing],
-            ],
-          },
-          { label: 'Estilos', actions: [], gallery: true },
-          { label: 'Edición', actions: [], rows: [[actFind, actReplace], [actSelectAll]] },
-        ]
-      : [
-          { label: 'Estilo de texto', actions: [actBold, actItalic, actUnderline, actHighlight, actColor] },
-          { label: 'Listas', actions: [actBullet, actOrdered, actTasks, actOutdent, actIndent] },
-          { label: 'Alineación', actions: [alignLeft, alignCenter, alignRight, alignJustify, actSpacing] },
-          { label: 'Más formato', actions: [actStrike, actSubscript, actSuperscript, actCaseAct, actCode] },
-          { label: 'Fuente', actions: [actFont, actSize, actClear] },
-        ],
-    insertar: docked
-      ? [
-          {
-            label: 'Páginas',
-            actions: [],
-            rows: [
-              [
-                ...(apa ? [{ id: 'cover', label: 'Portada', icon: FilePlus2, labeled: true, run: () => insertCoverPage(editor, apa.cover) }] : []),
-                {
-                  id: 'blank-page',
-                  label: 'Página en blanco',
-                  icon: FileX2,
-                  labeled: true,
-                  run: () => chain().insertContent([{ type: 'pageBreak' }, { type: 'paragraph' }, { type: 'pageBreak' }]).run(),
-                },
-              ],
-              [{ id: 'page-break', label: 'Salto de página (Ctrl+Enter)', shortLabel: 'Salto de página', icon: ScissorsLineDashed, labeled: true, run: () => chain().setPageBreak().run() }],
-            ],
-          },
-          {
-            label: 'Tablas',
-            actions: [],
-            rows: [
-              [
-                {
-                  id: 'table-grid',
-                  label: 'Insertar tabla',
-                  shortLabel: 'Tabla',
-                  icon: TableIcon,
-                  labeled: true,
-                  run: () => openAnchoredMenu('tablegrid', 'Insertar tabla'),
-                  isActive: openMenu === 'tablegrid',
-                  menuTrigger: true,
-                  disabled: inTable,
-                },
-              ],
-            ],
-          },
-          {
-            label: 'Ilustraciones',
-            actions: [],
-            rows: [
-              [
-                { id: 'ins-gallery', label: 'Imagen de la galería', shortLabel: 'Imagen', icon: ImagePlus, labeled: true, run: openGallery, disabled: isProcessingImage },
-                { id: 'ins-camera', label: 'Foto con la cámara', shortLabel: 'Foto', icon: Camera, labeled: true, run: openCamera, disabled: isProcessingImage },
-              ],
-              [
-                ...(onRecordVoice ? [{ id: 'ins-voice', label: 'Nota de voz', icon: Mic, labeled: true, run: onRecordVoice }] : []),
-                ...(imageClip || Capacitor.isNativePlatform()
-                  ? [{ id: 'paste-image', label: 'Pegar imagen', icon: ClipboardPaste, labeled: true, run: () => void pasteImage(), disabled: isProcessingImage }]
-                  : []),
-              ],
-            ],
-          },
-          {
-            label: 'Vínculos',
-            actions: [],
-            rows: [[{ id: 'link', label: editor.isActive('link') ? 'Editar vínculo' : 'Vínculo', icon: LinkIcon, labeled: true, run: openLinkDialog, isActive: editor.isActive('link') }]],
-          },
-          {
-            label: 'Texto',
-            actions: [],
-            rows: [
-              [{ id: 'date', label: 'Fecha (calendario)', shortLabel: 'Fecha', icon: CalendarPlus, labeled: true, run: () => setIsDatePickerOpen(true) }],
-              [{ id: 'divider', label: 'Línea divisoria', shortLabel: 'Línea', icon: SeparatorHorizontal, labeled: true, run: () => chain().setHorizontalRule().run() }],
-            ],
-          },
-          ...(pageLayout && onPageLayoutChange
-            ? [
-                {
-                  label: 'Encabezado y pie',
-                  actions: [],
-                  rows: [
-                    [
-                      {
-                        id: 'page-numbers',
-                        label: pageLayout.pageNumbers ? 'Número de página (activado)' : 'Número de página',
-                        shortLabel: 'Número de página',
-                        icon: Hash,
-                        labeled: true,
-                        run: () => onPageLayoutChange({ pageNumbers: !pageLayout.pageNumbers }),
-                        isActive: pageLayout.pageNumbers,
-                      },
-                    ],
-                  ],
-                },
-              ]
-            : []),
-          {
-            label: 'Símbolos',
-            actions: [],
-            rows: [
-              [{ id: 'formula', label: 'Ecuación (fórmula matemática)', shortLabel: 'Ecuación', icon: Radical, labeled: true, run: () => setFormulaEdit({ latex: '', kind: 'inline' }) }],
-              [{ id: 'symbol', label: 'Símbolo (π, ±, √…)', shortLabel: 'Símbolo', icon: Omega, labeled: true, run: () => toggleMenu('symbol'), isActive: openMenu === 'symbol', menuTrigger: true }],
-            ],
-          },
-        ]
-      : [
-      {
-        label: 'Fotos y voz',
-        actions: [
-          { id: 'ins-camera', label: 'Foto con la cámara', icon: Camera, run: openCamera, disabled: isProcessingImage },
-          { id: 'ins-gallery', label: 'Imagen de la galería', icon: ImagePlus, run: openGallery, disabled: isProcessingImage },
-          ...(onRecordVoice ? [{ id: 'ins-voice', label: 'Nota de voz', icon: Mic, run: onRecordVoice }] : []),
-          // En Android siempre visible: lee el portapapeles del teléfono (fotos copiadas aquí o en
-          // otra app); en la web, solo cuando hay una foto copiada dentro del editor
-          ...(imageClip || Capacitor.isNativePlatform()
-            ? [{ id: 'paste-image', label: 'Pegar imagen', icon: ClipboardPaste, run: () => void pasteImage(), disabled: isProcessingImage }]
-            : []),
-        ],
-      },
-      {
-        label: 'Contenido',
-        actions: [
-          { id: 'table', label: 'Tabla (3 × 3)', icon: TableIcon, run: () => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(), disabled: inTable },
-          { id: 'formula', label: 'Fórmula matemática', icon: Radical, run: () => setFormulaEdit({ latex: '', kind: 'inline' }) },
-          { id: 'link', label: editor.isActive('link') ? 'Editar enlace' : 'Enlace', icon: LinkIcon, run: openLinkDialog, isActive: editor.isActive('link') },
-          { id: 'symbol', label: 'Símbolo (π, ±, √…)', icon: Omega, run: () => toggleMenu('symbol'), isActive: openMenu === 'symbol', menuTrigger: true },
-          { id: 'date', label: 'Fecha (calendario)', icon: CalendarPlus, run: () => setIsDatePickerOpen(true) },
-        ],
-      },
-      {
-        label: 'Página',
-        actions: [
-          { id: 'divider', label: 'Línea divisoria', icon: SeparatorHorizontal, run: () => chain().setHorizontalRule().run() },
-          { id: 'page-break', label: 'Salto de página (Ctrl+Enter)', icon: ScissorsLineDashed, run: () => chain().setPageBreak().run() },
-        ],
-      },
-    ],
-    tabla: [
-      {
-        label: 'Formato de la tabla',
-        actions: [
-          {
-            id: 'shade',
-            label: 'Sombrear celdas, filas o columnas',
-            icon: PaintBucket,
-            run: () => toggleMenu('shade'),
-            isActive: openMenu === 'shade',
-            indicatorColor: activeShade ?? undefined,
-            menuTrigger: true,
-          },
-          {
-            id: 'header-row',
-            label: 'Primera fila como encabezado',
-            icon: PanelTop,
-            run: () => chain().toggleHeaderRow().run(),
-            isActive: editor.isActive('tableHeader'),
-          },
-          { id: 'merge', label: 'Combinar celdas seleccionadas', icon: TableCellsMerge, run: () => chain().mergeCells().run(), disabled: !editor.can().mergeCells() },
-          { id: 'split', label: 'Dividir celda', icon: TableCellsSplit, run: () => chain().splitCell().run(), disabled: !editor.can().splitCell() },
-        ],
-      },
-      {
-        label: 'Filas y columnas',
-        actions: [
-          { id: 'row-before', label: 'Agregar fila arriba', icon: BetweenHorizontalStart, run: () => chain().addRowBefore().run() },
-          { id: 'row-add', label: 'Agregar fila debajo', icon: BetweenHorizontalEnd, run: () => chain().addRowAfter().run() },
-          { id: 'col-add', label: 'Agregar columna a la derecha', icon: BetweenVerticalEnd, run: () => chain().addColumnAfter().run() },
-          { id: 'row-del', label: 'Quitar esta fila', icon: TableRowsSplit, run: () => chain().deleteRow().run() },
-          { id: 'col-del', label: 'Quitar esta columna', icon: TableColumnsSplit, run: () => chain().deleteColumn().run() },
-          { id: 'table-del', label: 'Eliminar la tabla', icon: Grid2x2X, run: () => chain().deleteTable().run() },
-        ],
-      },
-    ],
-    apa: apa && docked
-      ? [
-          {
-            label: 'Tabla de contenido',
-            actions: [],
-            rows: [[{ id: 'toc', label: 'Insertar tabla de contenido (con los títulos actuales)', shortLabel: 'Tabla de contenido', icon: ListTree, labeled: true, run: insertTableOfContents }]],
-          },
-          {
-            label: 'Citas y bibliografía',
-            actions: [],
-            rows: [
-              [
-                { id: 'apa-format', label: apa.enabled ? 'Formato APA activado' : 'Formato APA', shortLabel: 'Formato APA', icon: GraduationCap, labeled: true, run: apa.onToggle, isActive: apa.enabled },
-                { id: 'apa-new-ref', label: 'Nueva referencia', icon: BookPlus, labeled: true, run: () => setIsReferenceOpen(true) },
-                {
-                  id: 'apa-references',
-                  label: 'Ir a las referencias',
-                  shortLabel: 'Referencias',
-                  icon: Library,
-                  labeled: true,
-                  run: () => {
-                    ensureReferencesSection(editor);
-                    focusReferences(editor);
-                  },
-                },
-              ],
-              [
-                {
-                  id: 'apa-sort',
-                  label: 'Ordenar las referencias A–Z',
-                  shortLabel: 'Ordenar A–Z',
-                  icon: ArrowDownAZ,
-                  labeled: true,
-                  run: () => {
-                    const count = sortReferences(editor);
-                    showNotice(count > 1 ? `Referencias ordenadas (${count}).` : 'No hay referencias para ordenar.');
-                  },
-                },
-                { id: 'apa-hanging', label: 'Sangría francesa', icon: WrapText, labeled: true, run: () => chain().toggleHangingIndent().run(), isActive: editor.isActive('paragraph', { hanging: true }) },
-              ],
-            ],
-          },
-        ]
-      : apa
-      ? [
-          {
-            label: 'Tabla de contenido',
-            actions: [{ id: 'toc', label: 'Tabla de contenido', icon: ListTree, run: insertTableOfContents }],
-          },
-          {
-            label: 'Normas APA',
-            actions: [
-              { id: 'apa-format', label: apa.enabled ? 'Formato APA activado' : 'Formato APA', icon: GraduationCap, run: apa.onToggle, isActive: apa.enabled },
-              { id: 'apa-cover', label: 'Portada', icon: FilePlus2, run: () => insertCoverPage(editor, apa.cover) },
-              {
-                id: 'apa-references',
-                label: 'Referencias',
-                icon: Library,
-                run: () => {
-                  ensureReferencesSection(editor);
-                  focusReferences(editor);
-                },
-              },
-              { id: 'apa-new-ref', label: 'Nueva referencia', icon: BookPlus, run: () => setIsReferenceOpen(true) },
-              { id: 'apa-hanging', label: 'Sangría francesa', icon: WrapText, run: () => chain().toggleHangingIndent().run(), isActive: editor.isActive('paragraph', { hanging: true }) },
-              {
-                id: 'apa-sort',
-                label: 'Ordenar A–Z',
-                icon: ArrowDownAZ,
-                run: () => {
-                  const count = sortReferences(editor);
-                  showNotice(count > 1 ? `Referencias ordenadas (${count}).` : 'No hay referencias para ordenar.');
-                },
-              },
-            ],
-          },
-        ]
-      : [],
-    disposicion:
-      docked && pageLayout && onPageLayoutChange
-        ? [
-            {
-              label: 'Configurar página',
-              actions: [],
-              rows: [
-                [
-                  {
-                    id: 'margins',
-                    label: pageLayout.apa ? 'Márgenes (APA: 2,54 cm)' : `Márgenes: ${MARGIN_PRESETS[pageLayout.margins].label}`,
-                    shortLabel: 'Márgenes',
-                    icon: Scaling,
-                    labeled: true,
-                    run: () => openAnchoredMenu('margins', 'Márgenes'),
-                    isActive: openMenu === 'margins',
-                    menuTrigger: true,
-                  },
-                  {
-                    id: 'pagesize',
-                    label: `Tamaño de la hoja: ${PAPER_SIZES[pageLayout.size].label}`,
-                    shortLabel: 'Tamaño',
-                    icon: Columns2,
-                    labeled: true,
-                    run: () => openAnchoredMenu('pagesize', 'Tamaño de la hoja'),
-                    isActive: openMenu === 'pagesize',
-                    menuTrigger: true,
-                  },
-                ],
-              ],
-            },
-            { label: 'Párrafo', actions: [], paragraphFields: true },
-          ]
-        : pageLayout && onPageLayoutChange
-        ? [
-            {
-              label: 'Configurar página',
-              actions: [
-                {
-                  id: 'margins',
-                  label: pageLayout.apa ? 'Márgenes: APA' : `Márgenes: ${MARGIN_PRESETS[pageLayout.margins].label}`,
-                  icon: Scaling,
-                  run: () => toggleMenu('margins'),
-                  isActive: openMenu === 'margins',
-                  menuTrigger: true,
-                },
-                {
-                  id: 'pagesize',
-                  label: `Tamaño: ${PAPER_SIZES[pageLayout.size].label}`,
-                  icon: Columns2,
-                  run: () => toggleMenu('pagesize'),
-                  isActive: openMenu === 'pagesize',
-                  menuTrigger: true,
-                },
-                {
-                  id: 'page-numbers',
-                  label: 'Número de página',
-                  icon: Hash,
-                  run: () => onPageLayoutChange({ pageNumbers: !pageLayout.pageNumbers }),
-                  isActive: pageLayout.pageNumbers,
-                },
-              ],
-            },
-            {
-              label: 'Párrafo',
-              actions: [
-                { id: 'paragraph', label: 'Sangría y espaciado', icon: IndentIncrease, run: () => toggleMenu('paragraph'), isActive: openMenu === 'paragraph', menuTrigger: true },
-              ],
-            },
-          ]
-        : [],
-    vista: docked
-      ? VIEW_GROUPS.map((groupName) => {
-          const actions: ToolbarAction[] = [
-            ...viewCommands.filter((command) => (command.group ?? 'Vistas') === groupName).map((command) => ({ ...command, labeled: true })),
-            ...(groupName === 'Mostrar' ? [{ id: 'nav-panel', label: 'Panel de navegación', icon: PanelLeft, labeled: true, run: toggleNav, isActive: navOpen }] : []),
-          ];
-          const half = Math.ceil(actions.length / 2);
-          return { label: groupName, actions: [], rows: [actions.slice(0, half), actions.slice(half)].filter((row) => row.length > 0) };
-        })
-      : [{ label: 'Vista', actions: viewCommands }],
-    archivo: [{ label: 'Archivo', actions: fileCommands }],
-    // «Formato de imagen» tiene su propia barra (mediaActions), dibujada aparte
-    formato: [],
-  };
-  const toolbarGroups = sectionGroups[activeSection];
   const labeledSection = activeSection === 'vista' || activeSection === 'archivo' || activeSection === 'apa' || (!docked && activeSection === 'disposicion');
   /** PC: la fuente y el tamaño se ven como cuadros desplegables con el valor actual. */
   const renderCombo = (id: 'font' | 'size', run: () => void) => {

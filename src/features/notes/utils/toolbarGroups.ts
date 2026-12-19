@@ -1,0 +1,278 @@
+import {
+  Hash,
+  Columns2,
+  ListTree,
+  PanelLeft,
+  BetweenHorizontalEnd,
+  BetweenVerticalEnd,
+  TableRowsSplit,
+  TableColumnsSplit,
+  Grid2x2X,
+  PaintBucket,
+  PanelTop,
+  IndentIncrease,
+  TableCellsMerge,
+  TableCellsSplit,
+  BetweenHorizontalStart,
+  GraduationCap,
+  FilePlus2,
+  Library,
+  BookPlus,
+  WrapText,
+  ArrowDownAZ,
+  Scaling,
+} from 'lucide-react';
+import type { ToolbarAction, ToolbarGroup, ToolbarSection } from '../types/editorToolbar';
+import type { ToolbarContext } from '../types/toolbarContext';
+import { ensureReferencesSection, focusReferences, insertCoverPage, sortReferences } from './apaDocument';
+import { VIEW_GROUPS } from './editorToolbarOptions';
+import { MARGIN_PRESETS, PAPER_SIZES } from './pageSetup';
+import { insertTableOfContents } from './tableOfContents';
+import { buildHomeGroups } from './toolbarHomeGroups';
+import { buildInsertGroups } from './toolbarInsertGroups';
+
+/** Apartado «Tabla» (solo con el cursor dentro de una tabla). */
+function buildTableGroups(context: ToolbarContext): ToolbarGroup[] {
+  const { editor, format, menus } = context;
+  const { activeShade } = format;
+  const { openMenu, toggleMenu } = menus;
+  const chain = () => editor.chain().focus();
+
+  return [
+    {
+      label: 'Formato de la tabla',
+      actions: [
+        {
+          id: 'shade',
+          label: 'Sombrear celdas, filas o columnas',
+          icon: PaintBucket,
+          run: () => toggleMenu('shade'),
+          isActive: openMenu === 'shade',
+          indicatorColor: activeShade ?? undefined,
+          menuTrigger: true,
+        },
+        {
+          id: 'header-row',
+          label: 'Primera fila como encabezado',
+          icon: PanelTop,
+          run: () => chain().toggleHeaderRow().run(),
+          isActive: editor.isActive('tableHeader'),
+        },
+        { id: 'merge', label: 'Combinar celdas seleccionadas', icon: TableCellsMerge, run: () => chain().mergeCells().run(), disabled: !editor.can().mergeCells() },
+        { id: 'split', label: 'Dividir celda', icon: TableCellsSplit, run: () => chain().splitCell().run(), disabled: !editor.can().splitCell() },
+      ],
+    },
+    {
+      label: 'Filas y columnas',
+      actions: [
+        { id: 'row-before', label: 'Agregar fila arriba', icon: BetweenHorizontalStart, run: () => chain().addRowBefore().run() },
+        { id: 'row-add', label: 'Agregar fila debajo', icon: BetweenHorizontalEnd, run: () => chain().addRowAfter().run() },
+        { id: 'col-add', label: 'Agregar columna a la derecha', icon: BetweenVerticalEnd, run: () => chain().addColumnAfter().run() },
+        { id: 'row-del', label: 'Quitar esta fila', icon: TableRowsSplit, run: () => chain().deleteRow().run() },
+        { id: 'col-del', label: 'Quitar esta columna', icon: TableColumnsSplit, run: () => chain().deleteColumn().run() },
+        { id: 'table-del', label: 'Eliminar la tabla', icon: Grid2x2X, run: () => chain().deleteTable().run() },
+      ],
+    },
+  ];
+}
+
+/** Apartado «APA» (en la PC, «Referencias»). */
+function buildApaGroups(context: ToolbarContext): ToolbarGroup[] {
+  const { editor, docked, apa, openReference, showNotice } = context;
+  const chain = () => editor.chain().focus();
+
+  return apa && docked
+    ? [
+        {
+          label: 'Tabla de contenido',
+          actions: [],
+          rows: [[{ id: 'toc', label: 'Insertar tabla de contenido (con los títulos actuales)', shortLabel: 'Tabla de contenido', icon: ListTree, labeled: true, run: () => insertTableOfContents(editor, showNotice) }]],
+        },
+        {
+          label: 'Citas y bibliografía',
+          actions: [],
+          rows: [
+            [
+              { id: 'apa-format', label: apa.enabled ? 'Formato APA activado' : 'Formato APA', shortLabel: 'Formato APA', icon: GraduationCap, labeled: true, run: apa.onToggle, isActive: apa.enabled },
+              { id: 'apa-new-ref', label: 'Nueva referencia', icon: BookPlus, labeled: true, run: openReference },
+              {
+                id: 'apa-references',
+                label: 'Ir a las referencias',
+                shortLabel: 'Referencias',
+                icon: Library,
+                labeled: true,
+                run: () => {
+                  ensureReferencesSection(editor);
+                  focusReferences(editor);
+                },
+              },
+            ],
+            [
+              {
+                id: 'apa-sort',
+                label: 'Ordenar las referencias A–Z',
+                shortLabel: 'Ordenar A–Z',
+                icon: ArrowDownAZ,
+                labeled: true,
+                run: () => {
+                  const count = sortReferences(editor);
+                  showNotice(count > 1 ? `Referencias ordenadas (${count}).` : 'No hay referencias para ordenar.');
+                },
+              },
+              { id: 'apa-hanging', label: 'Sangría francesa', icon: WrapText, labeled: true, run: () => chain().toggleHangingIndent().run(), isActive: editor.isActive('paragraph', { hanging: true }) },
+            ],
+          ],
+        },
+      ]
+    : apa
+    ? [
+        {
+          label: 'Tabla de contenido',
+          actions: [{ id: 'toc', label: 'Tabla de contenido', icon: ListTree, run: () => insertTableOfContents(editor, showNotice) }],
+        },
+        {
+          label: 'Normas APA',
+          actions: [
+            { id: 'apa-format', label: apa.enabled ? 'Formato APA activado' : 'Formato APA', icon: GraduationCap, run: apa.onToggle, isActive: apa.enabled },
+            { id: 'apa-cover', label: 'Portada', icon: FilePlus2, run: () => insertCoverPage(editor, apa.cover) },
+            {
+              id: 'apa-references',
+              label: 'Referencias',
+              icon: Library,
+              run: () => {
+                ensureReferencesSection(editor);
+                focusReferences(editor);
+              },
+            },
+            { id: 'apa-new-ref', label: 'Nueva referencia', icon: BookPlus, run: openReference },
+            { id: 'apa-hanging', label: 'Sangría francesa', icon: WrapText, run: () => chain().toggleHangingIndent().run(), isActive: editor.isActive('paragraph', { hanging: true }) },
+            {
+              id: 'apa-sort',
+              label: 'Ordenar A–Z',
+              icon: ArrowDownAZ,
+              run: () => {
+                const count = sortReferences(editor);
+                showNotice(count > 1 ? `Referencias ordenadas (${count}).` : 'No hay referencias para ordenar.');
+              },
+            },
+          ],
+        },
+      ]
+    : [];
+}
+
+/** Apartado «Disposición»: márgenes, tamaño de la hoja y párrafo. */
+function buildLayoutGroups(context: ToolbarContext): ToolbarGroup[] {
+  const { docked, menus, pageLayout, onPageLayoutChange } = context;
+  const { openMenu, toggleMenu, openAnchoredMenu } = menus;
+
+  return docked && pageLayout && onPageLayoutChange
+      ? [
+          {
+            label: 'Configurar página',
+            actions: [],
+            rows: [
+              [
+                {
+                  id: 'margins',
+                  label: pageLayout.apa ? 'Márgenes (APA: 2,54 cm)' : `Márgenes: ${MARGIN_PRESETS[pageLayout.margins].label}`,
+                  shortLabel: 'Márgenes',
+                  icon: Scaling,
+                  labeled: true,
+                  run: () => openAnchoredMenu('margins', 'Márgenes'),
+                  isActive: openMenu === 'margins',
+                  menuTrigger: true,
+                },
+                {
+                  id: 'pagesize',
+                  label: `Tamaño de la hoja: ${PAPER_SIZES[pageLayout.size].label}`,
+                  shortLabel: 'Tamaño',
+                  icon: Columns2,
+                  labeled: true,
+                  run: () => openAnchoredMenu('pagesize', 'Tamaño de la hoja'),
+                  isActive: openMenu === 'pagesize',
+                  menuTrigger: true,
+                },
+              ],
+            ],
+          },
+          { label: 'Párrafo', actions: [], paragraphFields: true },
+        ]
+      : pageLayout && onPageLayoutChange
+      ? [
+          {
+            label: 'Configurar página',
+            actions: [
+              {
+                id: 'margins',
+                label: pageLayout.apa ? 'Márgenes: APA' : `Márgenes: ${MARGIN_PRESETS[pageLayout.margins].label}`,
+                icon: Scaling,
+                run: () => toggleMenu('margins'),
+                isActive: openMenu === 'margins',
+                menuTrigger: true,
+              },
+              {
+                id: 'pagesize',
+                label: `Tamaño: ${PAPER_SIZES[pageLayout.size].label}`,
+                icon: Columns2,
+                run: () => toggleMenu('pagesize'),
+                isActive: openMenu === 'pagesize',
+                menuTrigger: true,
+              },
+              {
+                id: 'page-numbers',
+                label: 'Número de página',
+                icon: Hash,
+                run: () => onPageLayoutChange({ pageNumbers: !pageLayout.pageNumbers }),
+                isActive: pageLayout.pageNumbers,
+              },
+            ],
+          },
+          {
+            label: 'Párrafo',
+            actions: [
+              { id: 'paragraph', label: 'Sangría y espaciado', icon: IndentIncrease, run: () => toggleMenu('paragraph'), isActive: openMenu === 'paragraph', menuTrigger: true },
+            ],
+          },
+        ]
+      : [];
+}
+
+/** Apartado «Vista»: hoja, modo enfoque, zoom y, en la PC, el panel de navegación. */
+function buildViewGroups(context: ToolbarContext): ToolbarGroup[] {
+  const { docked, viewCommands, navOpen, toggleNav } = context;
+
+  return docked
+    ? VIEW_GROUPS.map((groupName) => {
+        const actions: ToolbarAction[] = [
+          ...viewCommands.filter((command) => (command.group ?? 'Vistas') === groupName).map((command) => ({ ...command, labeled: true })),
+          ...(groupName === 'Mostrar' ? [{ id: 'nav-panel', label: 'Panel de navegación', icon: PanelLeft, labeled: true, run: toggleNav, isActive: navOpen }] : []),
+        ];
+        const half = Math.ceil(actions.length / 2);
+        return { label: groupName, actions: [], rows: [actions.slice(0, half), actions.slice(half)].filter((row) => row.length > 0) };
+      })
+    : [{ label: 'Vista', actions: viewCommands }];
+}
+
+/** Los grupos de herramientas del apartado abierto. */
+export function buildToolbarGroups(section: ToolbarSection, context: ToolbarContext): ToolbarGroup[] {
+  switch (section) {
+    case 'inicio':
+      return buildHomeGroups(context);
+    case 'insertar':
+      return buildInsertGroups(context);
+    case 'tabla':
+      return buildTableGroups(context);
+    case 'apa':
+      return buildApaGroups(context);
+    case 'disposicion':
+      return buildLayoutGroups(context);
+    case 'vista':
+      return buildViewGroups(context);
+    case 'archivo':
+      return [{ label: 'Archivo', actions: context.fileCommands }];
+    case 'formato':
+      // «Formato de imagen» tiene su propia barra (MediaToolbar), dibujada aparte
+      return [];
+  }
+}

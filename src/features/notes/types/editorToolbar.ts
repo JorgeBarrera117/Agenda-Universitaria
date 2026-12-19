@@ -66,3 +66,15 @@ export interface EditorApa {
   onToggle: () => void;
   cover: CoverInfo;
 }
+
+/** Grupo de herramientas de un apartado (separados por una línea fina). */
+export interface ToolbarGroup {
+  label: string;
+  actions: ToolbarAction[];
+  /** PC: los botones en dos filas, como la cinta de Word. */
+  rows?: ToolbarAction[][];
+  /** PC: galería de Estilos. */
+  gallery?: boolean;
+  /** PC: campos de sangría y espaciado. */
+  paragraphFields?: boolean;
+}
