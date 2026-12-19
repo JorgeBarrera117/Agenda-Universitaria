@@ -4,10 +4,11 @@ import { EditorContent, Editor } from '@tiptap/react';
 import { MARGIN_PRESETS, PAPER_SIZES } from '../utils/pageSetup';
 import type { BlockType, EditorApa, EditorCommand, EditorPageLayout, FormulaEdit, PageLayoutChange, ToolbarAction, ToolbarSection } from '../types/editorToolbar';
 import { BLOCK_TYPES, FONT_SIZES, HIGHLIGHT_BUTTON_LABEL, STYLE_PREVIEW_CLASS, VIEW_GROUPS } from '../utils/editorToolbarOptions';
-import { FormulaModal } from './FormulaModal';
-import { ensureReferencesSection, focusReferences, insertCoverPage, insertReference, sortReferences } from '../utils/apaDocument';
+import { ensureReferencesSection, focusReferences, insertCoverPage, sortReferences } from '../utils/apaDocument';
 import { ColorMenus } from './editor/ColorMenus';
+import { EditorDialogs } from './editor/EditorDialogs';
 import { InsertMenus } from './editor/InsertMenus';
+import { LinkDialog } from './editor/LinkDialog';
 import { MediaToolbar } from './editor/MediaToolbar';
 import { NavigationPane } from './editor/NavigationPane';
 import { PageMenus } from './editor/PageMenus';
@@ -16,7 +17,6 @@ import { SearchPanel } from './editor/SearchPanel';
 import { TextContextMenu } from './editor/TextContextMenu';
 import { TextMenus } from './editor/TextMenus';
 import { ToolbarButton } from './editor/ToolbarButton';
-import { ReferenceGeneratorModal } from './ReferenceGeneratorModal';
 import { type HighlightColor } from '../extensions/NoteHighlight';
 
 import { type NoteImageAttrs } from '../extensions/NoteImage';
@@ -32,7 +32,7 @@ import { useNavigationPane } from '../hooks/useNavigationPane';
 import { useCaretReveal, useKeyboardInset } from '../hooks/useEditorViewport';
 import { useFormatPainter } from '../hooks/useFormatPainter';
 import { readLastHighlight } from '../utils/editorPreferences';
-import { dateText, normalizeLinkUrl } from '../utils/editorText';
+import { readLinkDraft, type LinkDraft } from '../utils/editorLink';
 import { useSelectedMedia } from '../hooks/useSelectedMedia';
 import { useToolbarMenus } from '../hooks/useToolbarMenus';
 import { useToolbarSections } from '../hooks/useToolbarSections';
@@ -46,7 +46,6 @@ import {
   ClipboardPaste,
   Copy,
   Scissors,
-  X,
   UnfoldVertical,
   AArrowUp,
   AArrowDown,
@@ -114,13 +113,9 @@ import {
   Move,
   Scaling,
   MoreVertical,
-  Unlink,
 } from 'lucide-react';
 import { IMAGE_ACCEPT } from '../../../shared/utils/imageFormats';
 import { ImageZoomModal } from '../../../shared/components/ImageZoomModal';
-import { Modal, ModalActions } from '../../../shared/components/Modal';
-import { Button } from '../../../shared/components/atoms';
-import { DatePickerDialog } from '../../../shared/components/pickers/DatePickerField';
 import { Capacitor } from '@capacitor/core';
 import { ScrollArrow } from '../../../shared/components/ScrollRow';
 
@@ -244,7 +239,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   // Calendario para insertar una fecha
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   // Enlace en edición: null = cuadro cerrado
-  const [linkDraft, setLinkDraft] = useState<{ url: string; text: string; needsText: boolean } | null>(null);
+  const [linkDraft, setLinkDraft] = useState<LinkDraft | null>(null);
   const { setFormatScroller, formatOverflow, scrollFormat, resetScroll } = useToolbarScroll();
   const { formatToolbarRef, handleToolbarKeyDown, handleToolbarFocus } = useRovingToolbar(menuRef);
 
@@ -278,33 +273,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   /** Abre el cuadro del enlace con lo que ya hay (si el cursor está en un enlace, para editarlo). */
   const openLinkDialog = () => {
     setOpenMenu(null);
-    const href: unknown = editor.getAttributes('link').href;
-    const needsText = editor.state.selection.empty && !editor.isActive('link');
-    setLinkDraft({ url: typeof href === 'string' ? href : '', text: '', needsText });
-  };
-  const applyLink = () => {
-    if (!linkDraft) return;
-    const href = normalizeLinkUrl(linkDraft.url);
-    setLinkDraft(null);
-    if (!href) {
-      chain().extendMarkRange('link').unsetLink().run();
-      return;
-    }
-    if (linkDraft.needsText) {
-      // Sin texto seleccionado: se escribe el texto (o la dirección) ya enlazado
-      const text = linkDraft.text.trim() || href.replace(/^(mailto:|tel:)/i, '');
-      chain().insertContent({ type: 'text', text, marks: [{ type: 'link', attrs: { href } }] }).run();
-    } else {
-      chain().extendMarkRange('link').setLink({ href }).run();
-    }
-  };
-
-  /** Escribe la fecha elegida en el calendario, con mayúscula al inicio de un párrafo. */
-  const insertDate = (dateKey: string) => {
-    setIsDatePickerOpen(false);
-    const [year, month, day] = dateKey.split('-').map(Number);
-    const capitalize = editor.state.selection.$from.parentOffset === 0;
-    chain().insertContent(`${dateText(new Date(year, month - 1, day), capitalize)} `).run();
+    setLinkDraft(readLinkDraft(editor));
   };
 
   const align = (value: 'left' | 'center' | 'right' | 'justify', label: string, icon: React.ComponentType<{ className?: string }>): ToolbarAction => ({
@@ -1290,129 +1259,17 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       )}
       {statusHost && createPortal(<div className="flex min-w-0 flex-1 items-center gap-3">{statusRow}</div>, statusHost)}
 
-      {/* Editor de fórmulas: insertar una nueva o cambiar / quitar la que se tocó */}
-      {formulaEdit && (
-        <FormulaModal
-          initialLatex={formulaEdit.latex}
-          initialKind={formulaEdit.kind}
-          onClose={() => setFormulaEdit(null)}
-          onDelete={
-            formulaEdit.pos === undefined
-              ? undefined
-              : () => {
-                  const { pos, kind } = formulaEdit;
-                  setFormulaEdit(null);
-                  if (kind === 'inline') chain().deleteInlineMath({ pos }).run();
-                  else chain().deleteBlockMath({ pos }).run();
-                }
-          }
-          onSave={(latex, kind) => {
-            const editing = formulaEdit;
-            setFormulaEdit(null);
-            if (editing.pos === undefined) {
-              if (kind === 'inline') chain().insertInlineMath({ latex }).run();
-              else chain().insertBlockMath({ latex }).run();
-            } else if (kind === editing.kind) {
-              if (kind === 'inline') chain().updateInlineMath({ latex, pos: editing.pos }).run();
-              else chain().updateBlockMath({ latex, pos: editing.pos }).run();
-            } else {
-              // Cambió de «en la línea» a «centrada aparte» (o al revés): se reemplaza en el mismo sitio
-              let next = chain();
-              next = editing.kind === 'inline' ? next.deleteInlineMath({ pos: editing.pos }) : next.deleteBlockMath({ pos: editing.pos });
-              next = kind === 'inline' ? next.insertInlineMath({ latex, pos: editing.pos }) : next.insertBlockMath({ latex, pos: editing.pos });
-              next.run();
-            }
-          }}
-        />
-      )}
-
-      {/* Generador de referencias APA: la cita va al cursor y la referencia a «Referencias» */}
-      {isReferenceOpen && (
-        <ReferenceGeneratorModal
-          onClose={() => setIsReferenceOpen(false)}
-          onInsert={(reference, citation) => {
-            setIsReferenceOpen(false);
-            if (citation) chain().insertContent(`${citation} `).run();
-            insertReference(editor, reference);
-            showNotice('Referencia agregada en orden alfabético.');
-          }}
-        />
-      )}
-
-      {/* Calendario: se elige el día y se escribe en el cursor */}
-      {isDatePickerOpen && (
-        <DatePickerDialog
-          initial=""
-          allowClear={false}
-          title="Insertar fecha"
-          confirmLabel="Insertar"
-          onCancel={() => setIsDatePickerOpen(false)}
-          onConfirm={insertDate}
-        />
-      )}
-
-      {/* Enlace: dirección (y el texto, si no había nada seleccionado). Vaciar la dirección lo quita */}
-      <Modal isOpen={linkDraft !== null} onClose={() => setLinkDraft(null)} title={editor.isActive('link') ? 'Editar enlace' : 'Agregar enlace'} maxWidth="sm">
-        {linkDraft && (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              applyLink();
-            }}
-            noValidate
-            className="space-y-3"
-          >
-            <label className="block text-xs font-bold text-[var(--color-md-on-surface-variant)]">
-              Dirección
-              <input
-                type="text"
-                inputMode="url"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                autoFocus
-                value={linkDraft.url}
-                onChange={(event) => setLinkDraft({ ...linkDraft, url: event.target.value })}
-                placeholder="ejemplo.com o https://…"
-                className="mt-1 h-11 w-full rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] px-3 text-sm font-medium text-[var(--color-md-on-surface)] outline-none focus:border-[var(--color-md-primary)]"
-              />
-            </label>
-            {linkDraft.needsText && (
-              <label className="block text-xs font-bold text-[var(--color-md-on-surface-variant)]">
-                Texto que se verá (opcional)
-                <input
-                  type="text"
-                  value={linkDraft.text}
-                  onChange={(event) => setLinkDraft({ ...linkDraft, text: event.target.value })}
-                  placeholder="Si lo dejas vacío, se verá la dirección"
-                  className="mt-1 h-11 w-full rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] px-3 text-sm font-medium text-[var(--color-md-on-surface)] outline-none focus:border-[var(--color-md-primary)]"
-                />
-              </label>
-            )}
-            <ModalActions>
-              {editor.isActive('link') && (
-                <Button icon={<Unlink className="h-4 w-4" aria-hidden="true" />}
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setLinkDraft(null);
-                    chain().extendMarkRange('link').unsetLink().run();
-                  }}
-                >
-                  Quitar enlace
-                </Button>
-              )}
-              <Button icon={<X className="h-4 w-4" aria-hidden="true" />} type="button" variant="outline" size="sm" onClick={() => setLinkDraft(null)}>
-                Cancelar
-              </Button>
-              <Button icon={<Check className="h-4 w-4" aria-hidden="true" />} type="submit" variant="primary" size="sm">
-                Listo
-              </Button>
-            </ModalActions>
-          </form>
-        )}
-      </Modal>
+      <EditorDialogs
+        editor={editor}
+        formulaEdit={formulaEdit}
+        setFormulaEdit={setFormulaEdit}
+        isReferenceOpen={isReferenceOpen}
+        setIsReferenceOpen={setIsReferenceOpen}
+        isDatePickerOpen={isDatePickerOpen}
+        setIsDatePickerOpen={setIsDatePickerOpen}
+        showNotice={showNotice}
+      />
+      <LinkDialog editor={editor} linkDraft={linkDraft} setLinkDraft={setLinkDraft} />
 
       {/* También en un portal: así queda por encima de la barra inferior (que vive en <body>) */}
       {editingImage &&
