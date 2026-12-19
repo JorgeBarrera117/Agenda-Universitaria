@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ToolbarMenuId } from '../types/editorToolbar';
+import { TOOLBAR_MENU_CLASS } from '../utils/editorToolbarOptions';
 
 /** Menús que salen sobre la barra del editor: uno abierto a la vez, se cierran al tocar fuera o con Escape. */
-export function useToolbarMenus() {
+export function useToolbarMenus(docked: boolean) {
   const [openMenu, setOpenMenu] = useState<ToolbarMenuId | null>(null);
   // PC: el menú de fuente o tamaño se abre bajo su cuadro (px desde el borde izquierdo de la cinta)
   const [comboAnchor, setComboAnchor] = useState<number | null>(null);
@@ -41,7 +42,14 @@ export function useToolbarMenus() {
     toggleMenu(menu);
   };
 
-  return { openMenu, setOpenMenu, toggleMenu, openAnchoredMenu, menuRef, comboAnchor, setComboAnchor, tableGridHover, setTableGridHover };
+  // PC: los menús de la cinta se abren hacia abajo
+  const menuClass = docked
+    ? TOOLBAR_MENU_CLASS.replace('bottom-[calc(100%+10px)]', 'top-[calc(100%+10px)]').replace('origin-bottom', 'origin-top')
+    : TOOLBAR_MENU_CLASS;
+  // PC: bajo el botón que lo abrió
+  const anchorStyle = docked && comboAnchor !== null ? { left: comboAnchor } : undefined;
+
+  return { openMenu, setOpenMenu, toggleMenu, openAnchoredMenu, menuRef, menuClass, anchorStyle, setComboAnchor, tableGridHover, setTableGridHover };
 }
 
 export type ToolbarMenus = ReturnType<typeof useToolbarMenus>;

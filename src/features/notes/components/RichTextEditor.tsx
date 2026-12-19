@@ -1,30 +1,26 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { EditorContent, Editor } from '@tiptap/react';
-import { LINE_HEIGHTS } from '../extensions/LineHeight';
 import { type ParagraphFormatValues } from '../extensions/ParagraphFormat';
 import { MARGIN_PRESETS, PAPER_SIZES } from '../utils/pageSetup';
 import type { NoteMargins, NotePageSetup, NotePaperSize } from '../types';
 import type { BlockType, EditorCommand, FormulaEdit, ToolbarAction, ToolbarSection } from '../types/editorToolbar';
 import {
   BLOCK_TYPES,
-  FONT_FAMILIES,
   FONT_SIZES,
   HIGHLIGHT_BUTTON_LABEL,
   MEDIA_MENU_ITEMS,
   STYLE_PREVIEW_CLASS,
-  SYMBOLS,
   TEXT_COLORS,
-  TOOLBAR_MENU_CLASS,
   VIEW_GROUPS,
 } from '../utils/editorToolbarOptions';
 import { FormulaModal } from './FormulaModal';
-import { CASE_MODES, applyCaseToSelection } from '../utils/textCase';
 import { ensureReferencesSection, focusReferences, insertCoverPage, insertReference, sortReferences, type CoverInfo } from '../utils/apaDocument';
 import { MediaToolbar } from './editor/MediaToolbar';
 import { NavigationPane } from './editor/NavigationPane';
 import { SearchPanel } from './editor/SearchPanel';
 import { TextContextMenu } from './editor/TextContextMenu';
+import { TextMenus } from './editor/TextMenus';
 import { ToolbarButton } from './editor/ToolbarButton';
 import { ReferenceGeneratorModal } from './ReferenceGeneratorModal';
 import { HIGHLIGHT_COLORS, type HighlightColor } from '../extensions/NoteHighlight';
@@ -244,8 +240,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   useCaretReveal(editor, toolbarRef);
 
   // Menús sobre la barra (tipo de bloque, resaltador, color de texto): uno abierto a la vez.
-  const menus = useToolbarMenus();
-  const { openMenu, setOpenMenu, toggleMenu, openAnchoredMenu, menuRef, comboAnchor, setComboAnchor, tableGridHover, setTableGridHover } = menus;
+  const menus = useToolbarMenus(docked);
+  const { openMenu, setOpenMenu, toggleMenu, openAnchoredMenu, menuRef, menuClass, anchorStyle, setComboAnchor, tableGridHover, setTableGridHover } = menus;
   // Del resaltador se recuerda el último color usado entre apuntes
   const [lastHighlight, setLastHighlight] = useState<HighlightColor>(readLastHighlight);
   // Sombreado de tabla: a qué se aplica (celda, fila o columna)
@@ -333,11 +329,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
   const applyShade = (shade: HighlightColor | null) => {
     shadeTableCells(editor, shadeTarget, shade);
-    setOpenMenu(null);
-  };
-
-  const insertSymbol = (symbol: string) => {
-    chain().insertContent(symbol).run();
     setOpenMenu(null);
   };
 
@@ -821,10 +812,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   };
   const toolbarGroups = sectionGroups[activeSection];
   const labeledSection = activeSection === 'vista' || activeSection === 'archivo' || activeSection === 'apa' || (!docked && activeSection === 'disposicion');
-  // PC: los menús de la cinta se abren hacia abajo
-  const toolbarMenuClass = docked
-    ? TOOLBAR_MENU_CLASS.replace('bottom-[calc(100%+10px)]', 'top-[calc(100%+10px)]').replace('origin-bottom', 'origin-top')
-    : TOOLBAR_MENU_CLASS;
   /** PC: la fuente y el tamaño se ven como cuadros desplegables con el valor actual. */
   const renderCombo = (id: 'font' | 'size', run: () => void) => {
     const open = openMenu === id;
@@ -1068,7 +1055,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             </button>
           )}
           {openMenu === 'section' && (
-            <div ref={menuRef} role="menu" aria-label="Apartados de herramientas" className={`${toolbarMenuClass} left-0 w-52 p-1.5`}>
+            <div ref={menuRef} role="menu" aria-label="Apartados de herramientas" className={`${menuClass} left-0 w-52 p-1.5`}>
               {visibleSections.map((item) => {
                 const selected = activeSection === item.id;
                 return (
@@ -1177,83 +1164,15 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           onKeyDown={handleToolbarKeyDown}
           onFocus={handleToolbarFocus}
           aria-label={`Herramientas: ${visibleSections.find((item) => item.id === activeSection)?.label ?? ''}`} className={docked ? 'relative flex items-center gap-2 py-0.5' : 'relative mx-auto flex max-w-3xl items-center gap-2 py-0.5 lg:max-w-[1280px]'}>
-          {/* Tipo de bloque: texto normal, títulos 1 a 3, cita y bloque de código */}
-          {openMenu === 'block' && (
-            <div ref={menuRef} role="menu" aria-label="Tipo de bloque" className={`${toolbarMenuClass} left-0 w-56 p-1.5`} style={docked && comboAnchor !== null ? { left: comboAnchor } : undefined}>
-              {BLOCK_TYPES.map((block) => {
-                const BlockIcon = block.icon;
-                const isCurrent = block.id === currentBlock;
-                return (
-                  <button
-                    key={block.id}
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={isCurrent}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => chooseBlock(block.id)}
-                    className={`flex min-h-[42px] w-full items-center gap-3 rounded-2xl px-3 text-left text-sm transition-colors ${
-                      isCurrent
-                        ? 'bg-[var(--color-md-primary-container)] font-bold text-[var(--color-md-on-primary-container)]'
-                        : 'text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container)]'
-                    }`}
-                  >
-                    <BlockIcon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-                    <span className="flex-1">{block.label}</span>
-                    {isCurrent && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          {/* Fuente y tamaño: listas con vista previa */}
-          {(openMenu === 'font' || openMenu === 'size') && (
-            <div
-              ref={menuRef}
-              role="menu"
-              aria-label={openMenu === 'font' ? 'Fuente' : 'Tamaño de letra'}
-              className={`${toolbarMenuClass} left-0 w-56 p-1.5`}
-              style={docked && comboAnchor !== null ? { left: comboAnchor } : undefined}
-            >
-              {(openMenu === 'font' ? FONT_FAMILIES : FONT_SIZES).map((option) => {
-                const isCurrent = openMenu === 'font' ? option.id === activeFont.id : option.id === activeSize.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={isCurrent}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => {
-                      if (openMenu === 'font') {
-                        if (option.value) chain().setFontFamily(option.value).run();
-                        else chain().unsetFontFamily().run();
-                      } else if (option.value) chain().setFontSize(option.value).run();
-                      else chain().unsetFontSize().run();
-                      setOpenMenu(null);
-                    }}
-                    style={openMenu === 'font' ? { fontFamily: option.value ?? undefined } : { fontSize: option.value ?? undefined }}
-                    className={`flex min-h-[42px] w-full items-center gap-3 rounded-2xl px-3 text-left text-sm transition-colors ${
-                      isCurrent
-                        ? 'bg-[var(--color-md-primary-container)] font-bold text-[var(--color-md-on-primary-container)]'
-                        : 'text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container)]'
-                    }`}
-                  >
-                    <span className="flex-1">{option.label}</span>
-                    {'px' in option && <span className="text-xs tabular-nums text-[var(--color-md-on-surface-variant)]">{option.px}</span>}
-                    {isCurrent && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+          <TextMenus editor={editor} menus={menus} format={format} chooseBlock={chooseBlock} />
           {/* Insertar tabla con cuadrícula (PC): se elige filas × columnas como en Word */}
           {openMenu === 'tablegrid' && (
             <div
               ref={menuRef}
               role="group"
               aria-label="Insertar tabla"
-              className={`${toolbarMenuClass} left-0 w-max p-3`}
-              style={docked && comboAnchor !== null ? { left: comboAnchor } : undefined}
+              className={`${menuClass} left-0 w-max p-3`}
+              style={anchorStyle}
             >
               <p className="mb-2 text-xs font-bold text-[var(--color-md-on-surface)]" aria-live="polite">
                 {tableGridHover.rows > 0 ? `Tabla de ${tableGridHover.rows} × ${tableGridHover.cols}` : 'Elige filas y columnas'}
@@ -1289,7 +1208,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           )}
           {/* Teléfono: Disposición › Sangría y espaciado */}
           {openMenu === 'paragraph' && (
-            <div ref={menuRef} role="group" aria-label="Sangría y espaciado del párrafo" className={`${toolbarMenuClass} left-0 w-max p-3`}>
+            <div ref={menuRef} role="group" aria-label="Sangría y espaciado del párrafo" className={`${menuClass} left-0 w-max p-3`}>
               {paragraphFields}
             </div>
           )}
@@ -1299,8 +1218,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               ref={menuRef}
               role="menu"
               aria-label={openMenu === 'margins' ? 'Márgenes' : 'Tamaño de la hoja'}
-              className={`${toolbarMenuClass} left-0 w-60 p-1.5`}
-              style={docked && comboAnchor !== null ? { left: comboAnchor } : undefined}
+              className={`${menuClass} left-0 w-60 p-1.5`}
+              style={anchorStyle}
             >
               {openMenu === 'margins' && pageLayout.apa && (
                 <p className="px-3 pb-1.5 pt-1 text-11px text-[var(--color-md-on-surface-variant)]">Con las normas APA los márgenes son de 2,54 cm.</p>
@@ -1333,44 +1252,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               ))}
             </div>
           )}
-          {/* Interlineado (PC) */}
-          {openMenu === 'spacing' && (
-            <div
-              ref={menuRef}
-              role="menu"
-              aria-label="Interlineado"
-              className={`${toolbarMenuClass} left-0 w-44 p-1.5`}
-              style={docked && comboAnchor !== null ? { left: comboAnchor } : undefined}
-            >
-              {LINE_HEIGHTS.map((option) => {
-                const isCurrent = option.id === activeLineHeight.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={isCurrent}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => {
-                      chain().setBlockLineHeight(option.value).run();
-                      setOpenMenu(null);
-                    }}
-                    className={`hit-44 flex min-h-[38px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm tabular-nums transition-colors ${
-                      isCurrent
-                        ? 'bg-[var(--color-md-primary-container)] font-bold text-[var(--color-md-on-primary-container)]'
-                        : 'text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container)]'
-                    }`}
-                  >
-                    <span className="flex-1">{option.label}</span>
-                    {isCurrent && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
-                  </button>
-                );
-              })}
-            </div>
-          )}
           {/* Teléfono: el botón «+» de fotos y voz */}
           {openMenu === 'media' && (
-            <div ref={menuRef} role="menu" aria-label="Añadir foto o nota de voz" className={`${toolbarMenuClass} right-0 w-60 p-1.5`}>
+            <div ref={menuRef} role="menu" aria-label="Añadir foto o nota de voz" className={`${menuClass} right-0 w-60 p-1.5`}>
               {MEDIA_MENU_ITEMS.filter((item) => item.id !== 'voice' || onRecordVoice).map(({ id, label, icon: ItemIcon }) => (
                 <button
                   key={id}
@@ -1392,50 +1276,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               ))}
             </div>
           )}
-          {/* Cambiar mayúsculas y minúsculas (selección o palabra del cursor) */}
-          {openMenu === 'case' && (
-            <div ref={menuRef} role="menu" aria-label="Mayúsculas y minúsculas" className={`${toolbarMenuClass} left-0 w-64 p-1.5`}>
-              {CASE_MODES.map((mode) => (
-                <button
-                  key={mode.id}
-                  type="button"
-                  role="menuitem"
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => {
-                    applyCaseToSelection(editor, mode.id);
-                    setOpenMenu(null);
-                  }}
-                  className="flex min-h-[42px] w-full items-center rounded-2xl px-3 text-left text-sm text-[var(--color-md-on-surface)] transition-colors hover:bg-[var(--color-md-surface-container)]"
-                >
-                  {mode.label}
-                </button>
-              ))}
-              <p className="px-3 pb-1 pt-1.5 text-11px text-[var(--color-md-on-surface-variant)]">Se aplica a lo seleccionado o a la palabra del cursor.</p>
-            </div>
-          )}
-          {/* Símbolos frecuentes */}
-          {openMenu === 'symbol' && (
-            <div ref={menuRef} role="group" aria-label="Símbolos" className={`${toolbarMenuClass} left-1/2 w-max -translate-x-1/2`}>
-              <p className="mb-2 px-1 text-xs font-bold text-[var(--color-md-on-surface-variant)]">Símbolos</p>
-              <div className="grid grid-cols-8 gap-1">
-                {SYMBOLS.map((symbol) => (
-                  <button
-                    key={symbol}
-                    type="button"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => insertSymbol(symbol)}
-                    aria-label={`Insertar ${symbol}`}
-                    className="hit-44 flex h-9 w-9 items-center justify-center rounded-xl text-base text-[var(--color-md-on-surface)] transition-colors hover:bg-[var(--color-md-surface-container)] active:scale-95"
-                  >
-                    {symbol}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
           {/* Sombreado de tabla: a qué se aplica y el tono (los del resaltador) */}
           {openMenu === 'shade' && (
-            <div ref={menuRef} role="group" aria-label="Sombreado de la tabla" className={`${toolbarMenuClass} left-0 w-max`}>
+            <div ref={menuRef} role="group" aria-label="Sombreado de la tabla" className={`${menuClass} left-0 w-max`}>
               <p className="mb-2 px-1 text-xs font-bold text-[var(--color-md-on-surface-variant)]">Sombrear</p>
               <div role="radiogroup" aria-label="Aplicar a" className="mb-3 flex gap-1 rounded-full bg-[var(--color-md-surface-container)] p-1">
                 {(
@@ -1495,7 +1338,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           )}
           {/* Color del texto: 8 tonos y quitar color */}
           {openMenu === 'color' && (
-            <div ref={menuRef} role="group" aria-label="Colores del texto" className={`${toolbarMenuClass} left-1/2 w-max -translate-x-1/2`}>
+            <div ref={menuRef} role="group" aria-label="Colores del texto" className={`${menuClass} left-1/2 w-max -translate-x-1/2`}>
               <p className="mb-2 px-1 text-xs font-bold text-[var(--color-md-on-surface-variant)]">Color del texto</p>
               <div className="grid grid-cols-4 gap-2 min-[400px]:grid-cols-8">
                 {TEXT_COLORS.map((color) => {
@@ -1537,7 +1380,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               ref={menuRef}
               role="group"
               aria-label="Colores del resaltador"
-              className={`${toolbarMenuClass} left-1/2 w-max -translate-x-1/2`}
+              className={`${menuClass} left-1/2 w-max -translate-x-1/2`}
             >
               <p className="mb-2 px-1 text-xs font-bold text-[var(--color-md-on-surface-variant)]">Resaltador</p>
               <div className="flex items-center gap-2">
@@ -1721,7 +1564,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               <MoreVertical className="h-5 w-5" aria-hidden="true" />
             </button>
             {openMenu === 'more' && (
-              <div ref={menuRef} role="menu" aria-label="Más opciones del apunte" className={`${toolbarMenuClass} right-0 max-h-[70dvh] w-64 overflow-y-auto p-1.5`}>
+              <div ref={menuRef} role="menu" aria-label="Más opciones del apunte" className={`${menuClass} right-0 max-h-[70dvh] w-64 overflow-y-auto p-1.5`}>
                 {statusSlot && (
                   <p className="px-3 pb-1.5 pt-1 text-11px font-medium text-[var(--color-md-on-surface-variant)]">{statusSlot}</p>
                 )}
