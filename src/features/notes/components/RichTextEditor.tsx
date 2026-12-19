@@ -8,7 +8,6 @@ import type { NoteMargins, NotePageSetup, NotePaperSize } from '../types';
 import type { BlockType, EditorCommand, FormulaEdit, ToolbarAction, ToolbarSection } from '../types/editorToolbar';
 import {
   BLOCK_TYPES,
-  DOCKED_SECTION_ORDER,
   FONT_FAMILIES,
   FONT_SIZES,
   HIGHLIGHT_BUTTON_LABEL,
@@ -17,7 +16,6 @@ import {
   SYMBOLS,
   TEXT_COLORS,
   TOOLBAR_MENU_CLASS,
-  TOOLBAR_SECTIONS,
   VIEW_GROUPS,
 } from '../utils/editorToolbarOptions';
 import { FormulaModal } from './FormulaModal';
@@ -47,6 +45,7 @@ import { readLastHighlight, saveLastHighlight } from '../utils/editorPreferences
 import { dateText, normalizeLinkUrl } from '../utils/editorText';
 import { useSelectedMedia } from '../hooks/useSelectedMedia';
 import { useToolbarMenus } from '../hooks/useToolbarMenus';
+import { useToolbarSections } from '../hooks/useToolbarSections';
 import { useRovingToolbar, useToolbarScroll } from '../hooks/useToolbarNavigation';
 import { readTextFormat, setBlockType } from '../utils/textFormat';
 import { shadeTableCells, type ShadeTarget } from '../utils/tableShading';
@@ -249,12 +248,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const { openMenu, setOpenMenu, toggleMenu, openAnchoredMenu, menuRef, comboAnchor, setComboAnchor, tableGridHover, setTableGridHover } = menus;
   // Del resaltador se recuerda el último color usado entre apuntes
   const [lastHighlight, setLastHighlight] = useState<HighlightColor>(readLastHighlight);
-  // Apartado visible de la barra; «Tabla» se abre solo al entrar en una tabla (ver más abajo)
-  const [section, setSection] = useState<ToolbarSection>('inicio');
-  const [prevInTable, setPrevInTable] = useState(false);
-  /** Apartado al que se vuelve al soltar la foto si se había abierto «Formato de imagen». */
-  const [sectionBeforeMedia, setSectionBeforeMedia] = useState<ToolbarSection>('inicio');
-  const [prevMediaSelected, setPrevMediaSelected] = useState(false);
   // Sombreado de tabla: a qué se aplica (celda, fila o columna)
   const [shadeTarget, setShadeTarget] = useState<ShadeTarget>('cell');
   // Generador de referencias APA
@@ -266,18 +259,22 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const { setFormatScroller, formatOverflow, scrollFormat, resetScroll } = useToolbarScroll();
   const { formatToolbarRef, handleToolbarKeyDown, handleToolbarFocus } = useRovingToolbar(menuRef);
 
-  if (!editor) return null;
+  const { visibleSections, activeSection, activeSectionLabel, mediaSelected, chooseSection, handleTabKeyDown } = useToolbarSections({
+    editor,
+    docked,
+    media,
+    available: {
+      disposicion: Boolean(pageLayout && onPageLayoutChange),
+      apa: Boolean(apa),
+      vista: viewCommands.length > 0,
+      archivo: docked && fileCommands.length > 0,
+    },
+    onOpenBackstage,
+    closeMenus: () => setOpenMenu(null),
+    resetScroll,
+  });
 
-  /** Pestañas de la barra: ←/→ e Inicio/Fin cambian de apartado (con una sola parada de Tab). */
-  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-    event.preventDefault();
-    const count = visibleSections.length;
-    const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + count) % count;
-    chooseSection(visibleSections[nextIndex].id);
-    const tabs = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
-    tabs?.[nextIndex]?.focus();
-  };
+  if (!editor) return null;
 
   const chain = () => editor.chain().focus();
 
@@ -342,43 +339,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const insertSymbol = (symbol: string) => {
     chain().insertContent(symbol).run();
     setOpenMenu(null);
-  };
-
-  // La pestaña «Tabla» aparece (y se abre sola) al entrar en una tabla, como en Word; al salir vuelve a Inicio
-  if (inTable !== prevInTable) {
-    setPrevInTable(inTable);
-    if (inTable) setSection('tabla');
-    else if (section === 'tabla') setSection('inicio');
-  }
-  // La pestaña «Formato de imagen» aparece al seleccionar una foto, pero no se abre sola: se resalta para
-  // que se note que la imagen tiene opciones. Al soltar la foto se vuelve al apartado de antes.
-  const mediaSelected = Boolean(selectedMedia && mediaKind);
-  if (mediaSelected !== prevMediaSelected) {
-    setPrevMediaSelected(mediaSelected);
-    if (!mediaSelected && section === 'formato') setSection(sectionBeforeMedia);
-  }
-  const orderedSections = DOCKED_SECTION_ORDER.flatMap((id) => TOOLBAR_SECTIONS.filter((item) => item.id === id)).map((item) =>
-    item.id === 'apa'
-      ? { ...item, label: 'Referencias' }
-      : item.id === 'formato' && mediaKind === 'voiceNote'
-        ? { ...item, label: 'Formato de nota de voz' }
-        : item
-  );
-  const visibleSections = orderedSections.filter((item) =>
-    item.id === 'tabla' ? inTable : item.id === 'disposicion' ? Boolean(pageLayout && onPageLayoutChange) : item.id === 'apa' ? Boolean(apa) : item.id === 'vista' ? viewCommands.length > 0 : item.id === 'archivo' ? docked && fileCommands.length > 0 : item.id === 'formato' ? mediaSelected : true
-  );
-  const activeSection: ToolbarSection = visibleSections.some((item) => item.id === section) ? section : 'inicio';
-  const activeSectionLabel = visibleSections.find((item) => item.id === activeSection)?.label ?? 'Inicio';
-  const chooseSection = (next: ToolbarSection) => {
-    if (next === 'archivo' && docked && onOpenBackstage) {
-      setOpenMenu(null);
-      onOpenBackstage();
-      return;
-    }
-    if (next === 'formato' && section !== 'formato') setSectionBeforeMedia(activeSection);
-    setSection(next);
-    setOpenMenu(null);
-    resetScroll();
   };
 
   const align = (value: 'left' | 'center' | 'right' | 'justify', label: string, icon: React.ComponentType<{ className?: string }>): ToolbarAction => ({
