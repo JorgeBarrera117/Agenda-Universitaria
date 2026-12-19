@@ -16,7 +16,7 @@ import { subjectRepository } from '../../subjects/repositories/subjectRepository
 import type { Subject } from '../../subjects/types';
 import { studyRepository } from '../../study/repositories/studyRepository';
 import { readableSettings } from '../../settings/services/settingsBackup';
-import { readStoredDocuments } from '../../subjects/services/documentStorage';
+import { documentRepository } from '../../subjects/repositories/documentRepository';
 import { APP_INFO } from '../../../shared/constants/appInfo';
 import { fromDateKey } from '../../../shared/utils/calendarDates';
 import { blobToDataUrl } from '../../../shared/utils/dataUrl';
@@ -63,7 +63,12 @@ function byId<T extends { id: string }>(items: readonly T[]): Map<string, T> {
 /* ─────────────────────────────── Estado ─────────────────────────────── */
 
 async function estadoApp(ctx: McpToolContext) {
-  const [subjects, notes, events] = await Promise.all([subjectRepository.getAll(), noteRepository.getAll(), agendaRepository.getAll()]);
+  const [subjects, notes, events, documentsCount] = await Promise.all([
+    subjectRepository.getAll(),
+    noteRepository.getAll(),
+    agendaRepository.getAll(),
+    documentRepository.count(),
+  ]);
   const ui = mcpUi().current();
   const write = ctx.permissions?.write === true;
   return {
@@ -76,7 +81,7 @@ async function estadoApp(ctx: McpToolContext) {
     materiasArchivadas: subjects.filter((subject) => subject.isArchived).length,
     apuntes: notes.length,
     eventos: events.length,
-    archivos: readStoredDocuments().length,
+    archivos: documentsCount,
     permisos: write ? (ctx.permissions?.areas ?? {}) : 'solo lectura',
     modificaciones: write
       ? { permitidas: true, aprobacion: ctx.permissions?.autoApply ? 'sin preguntar (borrar siempre pregunta)' : 'el estudiante aprueba cada cambio' }

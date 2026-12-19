@@ -6,7 +6,8 @@ import type { Professor } from '../../professors/types';
 import type { ScheduleSlot } from '../../schedule/types';
 import type { Subject } from '../../subjects/types';
 import type { SubjectDocumentItem } from '../../subjects/hooks/useSubjectDocuments';
-import { getBlob, readStoredDocuments, saveBlob, writeStoredDocuments } from '../../subjects/services/documentStorage';
+import { getBlob, saveBlob } from '../../subjects/services/documentStorage';
+import { documentRepository } from '../../subjects/repositories/documentRepository';
 import { parseSharedFileContent, type IncomingSharedFile } from '../../../shared/hooks/useIncomingSharedFile';
 import { ROOM_ITEM_MAX_BYTES, type RoomItemDraft, type RoomItemKind, type RoomReceivedItem } from '../types/room';
 
@@ -162,14 +163,16 @@ export function suggestDocumentSubject(subjects: readonly Subject[], subjectName
 }
 
 /** El mismo archivo (nombre y tamaño) ya está en esa materia. */
-export function findDuplicateDocument(subjectId: string, fileName: string, sizeBytes: number): SubjectDocumentItem | undefined {
+export async function findDuplicateDocument(subjectId: string, fileName: string, sizeBytes: number): Promise<SubjectDocumentItem | undefined> {
   const wanted = normalizeName(fileName);
-  return readStoredDocuments().find((d) => d.subjectId === subjectId && !d.isExternalLink && normalizeName(d.name) === wanted && d.sizeBytes === sizeBytes);
+  const docs = await documentRepository.getBySubject(subjectId);
+  return docs.find((d) => !d.isExternalLink && normalizeName(d.name) === wanted && d.sizeBytes === sizeBytes);
 }
 
 /** «Tarea.pdf» → «Tarea (2).pdf» si ya hay uno con ese nombre en la materia. */
-function uniqueFileName(subjectId: string, fileName: string): string {
-  const taken = new Set(readStoredDocuments().filter((d) => d.subjectId === subjectId).map((d) => normalizeName(d.name)));
+async function uniqueFileName(subjectId: string, fileName: string): Promise<string> {
+  const docs = await documentRepository.getBySubject(subjectId);
+  const taken = new Set(docs.map((d) => normalizeName(d.name)));
   if (!taken.has(normalizeName(fileName))) return fileName;
   const dot = fileName.lastIndexOf('.');
   const base = dot > 0 ? fileName.slice(0, dot) : fileName;
@@ -182,7 +185,7 @@ function uniqueFileName(subjectId: string, fileName: string): string {
 }
 
 export async function saveRoomDocument(item: RoomReceivedItem, subjectId: string): Promise<SubjectDocumentItem> {
-  const fileName = uniqueFileName(subjectId, item.meta.fileName || item.meta.title);
+  const fileName = await uniqueFileName(subjectId, item.meta.fileName || item.meta.title);
   const mimeType = item.meta.mimeType || item.blob.type || 'application/octet-stream';
   const blob = item.blob.type === mimeType ? item.blob : new Blob([item.blob], { type: mimeType });
   const document: SubjectDocumentItem = {
@@ -195,6 +198,6 @@ export async function saveRoomDocument(item: RoomReceivedItem, subjectId: string
     createdAt: new Date().toISOString(),
   };
   await saveBlob(document.id, blob);
-  writeStoredDocuments([...readStoredDocuments(), document]);
+  await documentRepository.put(document);
   return document;
 }

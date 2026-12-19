@@ -1,20 +1,22 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { Capacitor } from '@capacitor/core';
 import { WidgetBridge } from '../../../shared/plugins/widgetBridge';
 import { isShareCanceled, shareText, type ShareOutcome } from '../../../shared/utils/shareText';
 import {
   DOCUMENTS_CHANGED_EVENT,
-  DOCUMENTS_STORAGE_KEY as STORAGE_KEY,
+  documentRepository,
+} from '../repositories/documentRepository';
+import type { SubjectDocumentRecord } from '../types/document';
+import {
   deleteBlob,
   getBlob,
   saveBlob,
-  writeStoredDocuments,
 } from '../services/documentStorage';
 
 // Se mantiene la exportación para quienes ya escuchan el evento desde aquí
 export { DOCUMENTS_CHANGED_EVENT };
 
-// Helper para convertir Blob a base64 puro (sin prefijo data:...)
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -28,19 +30,9 @@ function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
-export interface SubjectDocumentItem {
-  id: string;
-  subjectId: string;
-  name: string;
-  fileExtension: string;
-  mimeType: string;
-  sizeBytes?: number;
-  createdAt: string;
-  isExternalLink?: boolean;
-  externalUrl?: string;
+export interface SubjectDocumentItem extends SubjectDocumentRecord {
   blob?: Blob;
 }
-
 
 /** Resultado de compartir un documento: igual que shareText, más la descarga como último recurso. */
 export type DocumentShareOutcome = ShareOutcome | 'downloaded';
@@ -52,29 +44,9 @@ function shareFileName(doc: SubjectDocumentItem): string {
   return `${doc.name}.${ext}`;
 }
 
-
-let cachedRaw: string | null = null;
-let cachedCount = 0;
-
-/** Total de documentos guardados; solo vuelve a parsear el JSON cuando su texto cambia. */
-export function readStoredDocumentsCount(): number {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw !== cachedRaw) {
-      cachedRaw = raw;
-      const parsed: unknown = raw ? JSON.parse(raw) : [];
-      cachedCount = Array.isArray(parsed) ? parsed.length : 0;
-    }
-    return cachedCount;
-  } catch {
-    return 0;
-  }
-}
-
 /**
  * Deja una dirección web lista para abrir: acepta «drive.google.com/…» sin «https://» y rechaza lo que
- * no es un enlace (espacios, sin dominio, otros protocolos). Antes se guardaba cualquier texto y al
- * tocar «Abrir» no pasaba nada (bitácora de mejoras continuas, entrada 5).
+ * no es un enlace (espacios, sin dominio, otros protocolos).
  */
 export function normalizeWebUrl(input: string): string | null {
   const raw = input.trim();
@@ -89,33 +61,16 @@ export function normalizeWebUrl(input: string): string | null {
   }
 }
 
-function readDocuments(): SubjectDocumentItem[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as SubjectDocumentItem[]) : [];
-  } catch {
-    return [];
-  }
-}
-
 export function useSubjectDocuments(subjectId?: string) {
-  const [allDocuments, setAllDocuments] = useState(readDocuments);
+  const allDocuments = useLiveQuery(() => documentRepository.getAll(), [], []);
   const documents = useMemo(
     () => (subjectId ? allDocuments.filter((d) => d.subjectId === subjectId) : allDocuments),
     [allDocuments, subjectId]
   );
 
-  // Vuelve a leer los metadatos del almacenamiento
-  const loadDocuments = useCallback(() => setAllDocuments(readDocuments()), []);
+  // Compatibilidad con llamadores que invocan reload() manualmente; useLiveQuery ya actualiza solo.
+  const loadDocuments = useCallback(() => undefined, []);
 
-  // Cambios hechos fuera de esta pantalla (otra instancia del hook o un asistente de IA por MCP)
-  useEffect(() => {
-    const onChange = () => loadDocuments();
-    window.addEventListener(DOCUMENTS_CHANGED_EVENT, onChange);
-    return () => window.removeEventListener(DOCUMENTS_CHANGED_EVENT, onChange);
-  }, [loadDocuments]);
-
-  // Agregar un documento vinculado desde archivo local
   const addLocalDocument = async (
     targetSubjectId: string,
     file: File
@@ -131,20 +86,11 @@ export function useSubjectDocuments(subjectId?: string) {
       createdAt: new Date().toISOString(),
     };
 
-    // Guardar blob en almacén de caché aislado
     await saveBlob(newDoc.id, file);
-
-    // Guardar metadatos en localStorage
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const allDocs: SubjectDocumentItem[] = raw ? JSON.parse(raw) : [];
-    allDocs.push(newDoc);
-    writeStoredDocuments(allDocs);
-
-    loadDocuments();
+    await documentRepository.put(newDoc);
     return newDoc;
   };
 
-  // Agregar un enlace externo (Google Drive, OneDrive, etc.)
   const addExternalLink = async (
     targetSubjectId: string,
     name: string,
@@ -154,31 +100,23 @@ export function useSubjectDocuments(subjectId?: string) {
     if (!webUrl) {
       throw new Error('Esa dirección no es un enlace web. Cópiala desde el navegador, por ejemplo: https://drive.google.com/…');
     }
-    const ext = 'url';
     const newDoc: SubjectDocumentItem = {
       id: `doc-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
       subjectId: targetSubjectId,
       name: name.trim(),
-      fileExtension: ext,
+      fileExtension: 'url',
       mimeType: 'text/uri-list',
       createdAt: new Date().toISOString(),
       isExternalLink: true,
       externalUrl: webUrl,
     };
 
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const allDocs: SubjectDocumentItem[] = raw ? JSON.parse(raw) : [];
-    allDocs.push(newDoc);
-    writeStoredDocuments(allDocs);
-
-    loadDocuments();
+    await documentRepository.put(newDoc);
     return newDoc;
   };
 
-  // Abrir documento (puente hacia la app correspondiente del SO)
   const openDocument = async (doc: SubjectDocumentItem) => {
     if (doc.isExternalLink && doc.externalUrl) {
-      // Los enlaces guardados antes de validar pueden no ser web: abrirlos llevaba a una página de la app
       const webUrl = normalizeWebUrl(doc.externalUrl);
       if (!webUrl) throw new Error('Este enlace no tiene una dirección web válida. Bórralo y vuélvelo a vincular.');
       window.open(webUrl, '_blank', 'noopener,noreferrer');
@@ -190,7 +128,6 @@ export function useSubjectDocuments(subjectId?: string) {
       throw new Error('El archivo no está disponible en la caché local.');
     }
 
-    // En dispositivos móviles (Android nativo): usar Intent del SO para abrir el selector de apps
     if (Capacitor.isNativePlatform()) {
       const base64Data = await blobToBase64(blob);
       await WidgetBridge.openDocument({
@@ -201,7 +138,6 @@ export function useSubjectDocuments(subjectId?: string) {
       return;
     }
 
-    // En Electron nativo (Windows PC): abrir directamente con la app predeterminada del sistema (Acrobat, Word, Excel, etc.)
     if (typeof window !== 'undefined' && window.electronAPI?.openDocument) {
       const base64Data = await blobToBase64(blob);
       const res = await window.electronAPI.openDocument({
@@ -215,7 +151,6 @@ export function useSubjectDocuments(subjectId?: string) {
       return;
     }
 
-    // En navegador web de escritorio: fallback con enlace temporal
     const objectUrl = URL.createObjectURL(blob);
     const tempLink = document.createElement('a');
     tempLink.href = objectUrl;
@@ -226,18 +161,11 @@ export function useSubjectDocuments(subjectId?: string) {
     tempLink.click();
     document.body.removeChild(tempLink);
 
-    // Liberar recurso tras un margen de tiempo
     setTimeout(() => {
       URL.revokeObjectURL(objectUrl);
     }, 60000);
   };
 
-  /**
-   * Comparte un documento hacia WhatsApp, Gmail, Telegram…
-   * - Enlace externo: título y URL como texto (hoja nativa en Android, Web Share o portapapeles).
-   * - Archivo local en Android: el binario real por el puente nativo (FileProvider).
-   * - Archivo local en la web: Web Share con archivos si el navegador lo admite; si no, se descarga.
-   */
   const shareDocument = async (doc: SubjectDocumentItem): Promise<DocumentShareOutcome> => {
     if (doc.isExternalLink && doc.externalUrl) {
       return shareText({ title: doc.name, text: `${doc.name}\n${doc.externalUrl}` });
@@ -267,7 +195,6 @@ export function useSubjectDocuments(subjectId?: string) {
       }
     }
 
-    // Último recurso (PC sin Web Share): descargar para adjuntarlo a mano
     const objectUrl = URL.createObjectURL(file);
     const link = document.createElement('a');
     link.href = objectUrl;
@@ -279,46 +206,21 @@ export function useSubjectDocuments(subjectId?: string) {
     return 'downloaded';
   };
 
-  // Eliminar acceso directo
   const deleteDocument = async (docId: string) => {
     await deleteBlob(docId);
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const allDocs: SubjectDocumentItem[] = raw ? JSON.parse(raw) : [];
-    const filtered = allDocs.filter((d) => d.id !== docId);
-    writeStoredDocuments(filtered);
-    loadDocuments();
+    await documentRepository.delete(docId);
   };
 
-  // Obtener conteo de documentos por materia
-  const getDocumentCountForSubject = (subjId: string): number => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      const allDocs: SubjectDocumentItem[] = raw ? JSON.parse(raw) : [];
-      return allDocs.filter((d) => d.subjectId === subjId).length;
-    } catch {
-      return 0;
-    }
-  };
+  const getDocumentCountForSubject = useCallback(
+    (subjId: string): number => allDocuments.filter((d) => d.subjectId === subjId).length,
+    [allDocuments]
+  );
 
-  // Reasignar documento a otra materia
   const reassignSubject = async (docId: string, newSubjectId: string) => {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const allDocs: SubjectDocumentItem[] = raw ? JSON.parse(raw) : [];
-    const updated = allDocs.map((d) => (d.id === docId ? { ...d, subjectId: newSubjectId } : d));
-    writeStoredDocuments(updated);
-    loadDocuments();
+    await documentRepository.updateSubject(docId, newSubjectId);
   };
 
-  // Obtener conteo total global de documentos
-  const getTotalDocumentsCount = (): number => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      const allDocs: SubjectDocumentItem[] = raw ? JSON.parse(raw) : [];
-      return allDocs.length;
-    } catch {
-      return 0;
-    }
-  };
+  const getTotalDocumentsCount = useCallback((): number => allDocuments.length, [allDocuments]);
 
   return {
     documents,

@@ -10,7 +10,8 @@ import type { Professor, UpdateProfessorDTO } from '../../professors/types';
 import { scheduleRepository } from '../../schedule/repositories/scheduleRepository';
 import { restoreSubjectSnapshot, snapshotSubject, subjectRepository } from '../../subjects/repositories/subjectRepository';
 import type { Subject } from '../../subjects/types';
-import { addDocument, getBlob, readStoredDocuments, removeDocument, restoreDocument } from '../../subjects/services/documentStorage';
+import { addDocument, getBlob, removeDocument, restoreDocument } from '../../subjects/services/documentStorage';
+import { documentRepository } from '../../subjects/repositories/documentRepository';
 import { studyRepository } from '../../study/repositories/studyRepository';
 import { readStoredSettings } from '../../settings/hooks/useAppSettings';
 import { generateBackupData } from '../../../shared/utils/backup';
@@ -244,7 +245,7 @@ async function listarArchivos(args: ToolArgs) {
   const query = optionalString(args, 'query', 200);
   const subjects = new Map((await subjectRepository.getAll()).map((subject) => [subject.id, subject]));
   if (subjectId && !subjects.has(subjectId)) throw new Error('No existe una materia con ese subjectId. Consulta los id con listar_materias.');
-  const docs = readStoredDocuments()
+  const docs = (await documentRepository.getAll())
     .filter((doc) => !subjectId || doc.subjectId === subjectId)
     .filter((doc) => !query || fold(doc.name).includes(fold(query)))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -265,8 +266,8 @@ async function listarArchivos(args: ToolArgs) {
   };
 }
 
-function findDocument(id: string) {
-  const doc = readStoredDocuments().find((item) => item.id === id);
+async function findDocument(id: string) {
+  const doc = await documentRepository.getById(id);
   if (!doc) throw new Error('No existe un archivo con ese id. Consulta los id con listar_archivos.');
   return doc;
 }
@@ -274,7 +275,7 @@ function findDocument(id: string) {
 /** Contenido del archivo (DataURL) para que el proceso principal lo guarde en la carpeta temporal. */
 async function exportarArchivo(args: ToolArgs) {
   rejectUnknownKeys(args, ['id']);
-  const doc = findDocument(requiredString(args, 'id', 100));
+  const doc = await findDocument(requiredString(args, 'id', 100));
   if (doc.isExternalLink) return { id: doc.id, nombre: doc.name, enlace: doc.externalUrl, nota: 'Es un enlace externo: no hay archivo que copiar.' };
   const blob = await getBlob(doc.id);
   if (!blob) throw new Error('El contenido de ese archivo ya no está en este dispositivo.');
@@ -309,7 +310,7 @@ async function agregarArchivoBiblioteca(args: ToolArgs): Promise<McpChangePropos
 
 async function eliminarArchivo(args: ToolArgs): Promise<McpChangeProposal> {
   rejectUnknownKeys(args, ['id']);
-  const doc = findDocument(requiredString(args, 'id', 100));
+  const doc = await findDocument(requiredString(args, 'id', 100));
   const [subject, blob] = await Promise.all([subjectRepository.getById(doc.subjectId), doc.isExternalLink ? Promise.resolve(null) : getBlob(doc.id)]);
   return {
     tool: 'eliminar_archivo',

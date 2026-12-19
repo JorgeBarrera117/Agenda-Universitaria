@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie';
 import type { Subject } from '../../features/subjects/types';
+import type { SubjectDocumentRecord } from '../../features/subjects/types/document';
 import type { Professor } from '../../features/professors/types';
 import type { ScheduleSlot } from '../../features/schedule/types';
 import type { Note, NoteAudio, NoteImage } from '../../features/notes/types';
@@ -30,6 +31,8 @@ export class AppDatabase extends Dexie {
   campusConnection!: Table<CampusConnection, string>;
   /** Campus virtual: bandeja de novedades de este equipo (no va en copias ni transferencias). */
   campusNews!: Table<CampusNews, string>;
+  /** Biblioteca: metadatos de archivos y enlaces de cada materia (ADR 049; blobs en AgendaDocsCacheDB). */
+  subjectDocuments!: Table<SubjectDocumentRecord, string>;
 
   constructor() {
     super('AgendaUniversitariaDB');
@@ -70,6 +73,10 @@ export class AppDatabase extends Dexie {
     // Novedades del campus (tabla nueva, ADR 048): las existentes no cambian, la migración no toca datos
     this.version(9).stores({
       campusNews: 'id, at, eventId, course',
+    });
+    // Metadatos de Biblioteca (tabla nueva, ADR 049): las existentes no cambian, los binarios siguen en AgendaDocsCacheDB
+    this.version(10).stores({
+      subjectDocuments: 'id, subjectId, createdAt',
     });
   }
 }

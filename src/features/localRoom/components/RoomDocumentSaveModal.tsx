@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { CopyPlus, FileText, LoaderCircle, Save, Check, X } from 'lucide-react';
 import { AlertBanner } from '../../../shared/components/atoms';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
@@ -30,7 +31,11 @@ export const RoomDocumentSaveModal: React.FC<RoomDocumentSaveModalProps> = ({ it
   const selected = current.find((s) => s.id === selectedId);
   const sizeBytes = item.blob.size;
   const fileName = payload.fileName || payload.title;
-  const duplicate = selectedId ? findDuplicateDocument(selectedId, fileName, sizeBytes) : undefined;
+  const duplicate = useLiveQuery(
+    () => (selectedId ? findDuplicateDocument(selectedId, fileName, sizeBytes) : undefined),
+    [selectedId, fileName, sizeBytes],
+    undefined
+  );
 
   const save = async () => {
     if (!selected || saving) return;

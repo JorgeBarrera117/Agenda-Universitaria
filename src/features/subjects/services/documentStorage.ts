@@ -1,39 +1,24 @@
 import type { SubjectDocumentItem } from '../hooks/useSubjectDocuments';
 import { blobToDataUrl, dataUrlToBlob } from '../../../shared/utils/dataUrl';
 import { validateDocumentsPayload } from '../../../shared/utils/backupSchema';
+import {
+  DOCUMENTS_CHANGED_EVENT,
+  DOCUMENTS_STORAGE_KEY,
+  documentRepository,
+} from '../repositories/documentRepository';
 
 /**
- * Repositorio de la sección Archivos (documentos de cada materia).
+ * Almacén binario de la sección Archivos (documentos de cada materia).
  *
- * Vive aparte de la base de datos principal (Dexie):
- * - metadatos en localStorage;
- * - contenido (Blob) en su propia base IndexedDB, «AgendaDocsCacheDB».
- * Por eso no entraba en la copia de seguridad. Este módulo lo exporta y lo restaura para la
- * transferencia entre dispositivos.
+ * Desde la versión 10 de Dexie (ADR 049):
+ * - metadatos en `db.subjectDocuments` (vía `documentRepository`);
+ * - contenido binario (`Blob`) en su propia base IndexedDB, «AgendaDocsCacheDB».
  */
 
-export const DOCUMENTS_STORAGE_KEY = 'agenda_subject_documents_metadata_v1';
+export { DOCUMENTS_STORAGE_KEY, DOCUMENTS_CHANGED_EVENT };
+
 const DB_NAME = 'AgendaDocsCacheDB';
 const STORE_NAME = 'blobs';
-
-// Los metadatos viven en localStorage (no en Dexie), así que cada instancia del hook carga su
-// propia copia. Este evento avisa a los demás consumidores (p. ej. los contadores de pestañas).
-export const DOCUMENTS_CHANGED_EVENT = 'agenda_documents_updated';
-
-export function readStoredDocuments(): SubjectDocumentItem[] {
-  try {
-    const raw = localStorage.getItem(DOCUMENTS_STORAGE_KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? (parsed as SubjectDocumentItem[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-export function writeStoredDocuments(docs: SubjectDocumentItem[]): void {
-  localStorage.setItem(DOCUMENTS_STORAGE_KEY, JSON.stringify(docs));
-  window.dispatchEvent(new Event(DOCUMENTS_CHANGED_EVENT));
-}
 
 function openDocsDB(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -110,7 +95,8 @@ export interface SerializedDocument {
 /** Todos los documentos con su contenido. Un archivo cuyo contenido ya no existe se omite. */
 export async function exportDocuments(): Promise<SerializedDocument[]> {
   const result: SerializedDocument[] = [];
-  for (const doc of readStoredDocuments()) {
+  const docs = await documentRepository.getAll();
+  for (const doc of docs) {
     const meta: SerializedDocument = {
       id: doc.id,
       subjectId: doc.subjectId,
@@ -148,12 +134,12 @@ export function prepareDocuments(raw: unknown): PreparedDocuments {
 /** Sustituye todos los documentos de este dispositivo por los recibidos (ya validados). */
 export async function replaceAllDocuments(prepared: PreparedDocuments): Promise<void> {
   await replaceAllBlobs(prepared.blobs);
-  writeStoredDocuments(prepared.metadata);
+  await documentRepository.replaceAll(prepared.metadata);
 }
 
 /* ------------------------------ Un archivo (asistentes de IA, MCP) ------------------------------ */
 
-/** Agrega un archivo a una materia (contenido en su IndexedDB, datos en localStorage) y avisa a la app. */
+/** Agrega un archivo a una materia (contenido en AgendaDocsCacheDB, metadatos en Dexie v10). */
 export async function addDocument(subjectId: string, name: string, extension: string, mimeType: string, blob: Blob): Promise<SubjectDocumentItem> {
   const item: SubjectDocumentItem = {
     id: `doc-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
@@ -165,18 +151,18 @@ export async function addDocument(subjectId: string, name: string, extension: st
     createdAt: new Date().toISOString(),
   };
   await saveBlob(item.id, blob);
-  writeStoredDocuments([...readStoredDocuments(), item]);
+  await documentRepository.put(item);
   return item;
 }
 
-/** Quita un archivo (sus datos y su contenido). */
+/** Quita un archivo (sus metadatos y su contenido). */
 export async function removeDocument(id: string): Promise<void> {
   await deleteBlob(id);
-  writeStoredDocuments(readStoredDocuments().filter((doc) => doc.id !== id));
+  await documentRepository.delete(id);
 }
 
 /** Vuelve a guardar un archivo borrado tal como estaba, con su id (Deshacer). */
 export async function restoreDocument(item: SubjectDocumentItem, blob: Blob | null): Promise<void> {
   if (blob) await saveBlob(item.id, blob);
-  writeStoredDocuments([...readStoredDocuments().filter((doc) => doc.id !== item.id), item]);
+  await documentRepository.put(item);
 }
