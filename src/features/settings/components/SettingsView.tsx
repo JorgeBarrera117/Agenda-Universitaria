@@ -13,7 +13,7 @@ import { SecuritySettings } from '../../security/components/SecuritySettings';
 import { isLockEnabled } from '../../security/services/appLockService';
 import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
 import { useExitTransition, MOTION_EXIT_MS } from '../../../shared/hooks/useExitTransition';
-import { SettingsCard, SettingsSectionTitle, SettingsStack } from './SettingsPrimitives';
+import { SettingsCard } from './SettingsPrimitives';
 import { PermissionsList } from './PermissionsList';
 import { useAppPermissions } from '../hooks/useAppPermissions';
 import { ScheduleSettings } from './ScheduleSettings';
@@ -24,7 +24,6 @@ import { ChangelogList } from './ChangelogSettings';
 import { getLastUpdateCheck, UPDATE_CHECK_EVENT, type UpdateCheckResult } from '../../../shared/services/updateService';
 import { PageHeader, PAGE_HEADER_PRIMARY_BUTTON } from '../../../shared/components/PageHeader';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
-import { NavBarColorSection, NavBarLayoutSection } from './ThemeStudio';
 import { StudentProfileForm, type ProfileFields } from './StudentProfileForm';
 import type { AppSettings } from '../types';
 import { useNavState } from '../../../shared/hooks/useNavState';
@@ -36,6 +35,7 @@ import {
 import { WallpaperSettingsSection } from './WallpaperSettingsSection';
 import { SettingsMainMenu } from './SettingsMainMenu';
 import { AppearanceSettingsSection } from './AppearanceSettingsSection';
+import { MenusSettingsSection } from './MenusSettingsSection';
 
 export type { SettingsCategory } from '../utils/settingsMeta';
 
@@ -121,16 +121,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     onBack();
     return true;
   }, BACK_PRIORITY.SETTINGS);
-
-  const handleNavBarColorChange = (navBarColor: string | undefined) => {
-    updateSettings({ ...settings, navBarColor });
-    onShowToast(navBarColor ? 'Menú de abajo: color propio' : 'Menú de abajo: color automático');
-  };
-
-  const handleTopBarColorChange = (topBarColor: string | undefined) => {
-    updateSettings({ ...settings, topBarColor });
-    onShowToast(topBarColor ? 'Menú de arriba: color propio' : 'Menú de arriba: color automático');
-  };
 
   const handleSaveProfile = (profile: ProfileFields) => {
     updateSettings({ ...settings, ...profile });
@@ -392,32 +382,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
             {/* Menús (ADR 040): el de arriba y el de abajo en una sola página, cada uno con su título */}
             {activeSubView === 'menus' && (
-              <SettingsStack>
-                <SettingsSectionTitle>Menú superior</SettingsSectionTitle>
-                <NavBarColorSection
-                  value={settings.topBarColor}
-                  onChange={handleTopBarColorChange}
-                  title="Color del menú superior"
-                  subtitle="La barra de arriba, con tu nombre y la fecha. «Automático» usa un tono de tu paleta que resalta sobre el fondo."
-                  ariaLabel="Color de la barra de arriba"
-                  pickerTitle="Color de la barra de arriba"
-                />
-
-                <SettingsSectionTitle className="mt-2">Menú inferior</SettingsSectionTitle>
-                <NavBarLayoutSection
-                  shape={settings.navBarShape ?? 'capsule'}
-                  onShapeChange={(navBarShape) => {
-                    updateSettings({ ...settings, navBarShape });
-                    onShowToast(navBarShape === 'docked' ? 'Menú de abajo: acoplado' : 'Menú de abajo: en cápsula');
-                  }}
-                  actionInBar={settings.navActionInBar ?? false}
-                  onActionInBarChange={(navActionInBar) => {
-                    updateSettings({ ...settings, navActionInBar });
-                    onShowToast(navActionInBar ? 'Botón de crear: dentro del menú' : 'Botón de crear: flotante');
-                  }}
-                />
-                <NavBarColorSection value={settings.navBarColor} onChange={handleNavBarColorChange} title="Color del menú inferior" />
-              </SettingsStack>
+              <MenusSettingsSection
+                settings={settings}
+                updateSettings={updateSettings}
+                onShowToast={onShowToast}
+              />
             )}
           </div>
         )}
