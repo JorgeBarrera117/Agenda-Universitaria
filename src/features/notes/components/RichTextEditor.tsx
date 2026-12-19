@@ -11,11 +11,11 @@ import {
   HIGHLIGHT_BUTTON_LABEL,
   MEDIA_MENU_ITEMS,
   STYLE_PREVIEW_CLASS,
-  TEXT_COLORS,
   VIEW_GROUPS,
 } from '../utils/editorToolbarOptions';
 import { FormulaModal } from './FormulaModal';
 import { ensureReferencesSection, focusReferences, insertCoverPage, insertReference, sortReferences, type CoverInfo } from '../utils/apaDocument';
+import { ColorMenus } from './editor/ColorMenus';
 import { MediaToolbar } from './editor/MediaToolbar';
 import { NavigationPane } from './editor/NavigationPane';
 import { SearchPanel } from './editor/SearchPanel';
@@ -23,7 +23,7 @@ import { TextContextMenu } from './editor/TextContextMenu';
 import { TextMenus } from './editor/TextMenus';
 import { ToolbarButton } from './editor/ToolbarButton';
 import { ReferenceGeneratorModal } from './ReferenceGeneratorModal';
-import { HIGHLIGHT_COLORS, type HighlightColor } from '../extensions/NoteHighlight';
+import { type HighlightColor } from '../extensions/NoteHighlight';
 
 import { type NoteImageAttrs } from '../extensions/NoteImage';
 import { useEditorNotice } from '../hooks/useEditorNotice';
@@ -37,18 +37,17 @@ import { useMoveMode } from '../hooks/useMoveMode';
 import { useNavigationPane } from '../hooks/useNavigationPane';
 import { useCaretReveal, useKeyboardInset } from '../hooks/useEditorViewport';
 import { useFormatPainter } from '../hooks/useFormatPainter';
-import { readLastHighlight, saveLastHighlight } from '../utils/editorPreferences';
+import { readLastHighlight } from '../utils/editorPreferences';
 import { dateText, normalizeLinkUrl } from '../utils/editorText';
 import { useSelectedMedia } from '../hooks/useSelectedMedia';
 import { useToolbarMenus } from '../hooks/useToolbarMenus';
 import { useToolbarSections } from '../hooks/useToolbarSections';
 import { useRovingToolbar, useToolbarScroll } from '../hooks/useToolbarNavigation';
 import { readTextFormat, setBlockType } from '../utils/textFormat';
-import { shadeTableCells, type ShadeTarget } from '../utils/tableShading';
+import { type ShadeTarget } from '../utils/tableShading';
 import { ImageEditModal } from './ImageEditModal';
 import {
   Check,
-  Eraser,
   Highlighter,
   ClipboardPaste,
   Copy,
@@ -275,24 +274,11 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const chain = () => editor.chain().focus();
 
   const format = readTextFormat(editor);
-  const { activeHighlight, activeTextColor, currentBlock, currentBlockInfo, inTable, multiCell, activeShade, listItemType, activeFont, activeSize, activeLineHeight } = format;
+  const { activeHighlight, activeTextColor, currentBlock, currentBlockInfo, inTable, activeShade, listItemType, activeFont, activeSize, activeLineHeight } = format;
 
   const chooseBlock = (block: BlockType) => {
     setOpenMenu(null);
     setBlockType(editor, currentBlock, block);
-  };
-
-  const applyHighlight = (color: HighlightColor) => {
-    chain().setHighlight(color).run();
-    setLastHighlight(color);
-    saveLastHighlight(color);
-    setOpenMenu(null);
-  };
-
-  const applyTextColor = (value: string | null) => {
-    if (value) chain().setColor(value).run();
-    else chain().unsetColor().run();
-    setOpenMenu(null);
   };
 
   /** Abre el cuadro del enlace con lo que ya hay (si el cursor está en un enlace, para editarlo). */
@@ -325,11 +311,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     const [year, month, day] = dateKey.split('-').map(Number);
     const capitalize = editor.state.selection.$from.parentOffset === 0;
     chain().insertContent(`${dateText(new Date(year, month - 1, day), capitalize)} `).run();
-  };
-
-  const applyShade = (shade: HighlightColor | null) => {
-    shadeTableCells(editor, shadeTarget, shade);
-    setOpenMenu(null);
   };
 
   const align = (value: 'left' | 'center' | 'right' | 'justify', label: string, icon: React.ComponentType<{ className?: string }>): ToolbarAction => ({
@@ -1276,154 +1257,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               ))}
             </div>
           )}
-          {/* Sombreado de tabla: a qué se aplica y el tono (los del resaltador) */}
-          {openMenu === 'shade' && (
-            <div ref={menuRef} role="group" aria-label="Sombreado de la tabla" className={`${menuClass} left-0 w-max`}>
-              <p className="mb-2 px-1 text-xs font-bold text-[var(--color-md-on-surface-variant)]">Sombrear</p>
-              <div role="radiogroup" aria-label="Aplicar a" className="mb-3 flex gap-1 rounded-full bg-[var(--color-md-surface-container)] p-1">
-                {(
-                  [
-                    { id: 'cell', label: multiCell ? 'Celdas' : 'Celda' },
-                    { id: 'row', label: 'Fila' },
-                    { id: 'column', label: 'Columna' },
-                  ] as const
-                ).map((option) => (
-                  <button
-                    key={option.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={shadeTarget === option.id}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => setShadeTarget(option.id)}
-                    className={`min-h-[34px] flex-1 rounded-full px-3 text-xs font-bold transition-colors ${
-                      shadeTarget === option.id
-                        ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
-                        : 'text-[var(--color-md-on-surface-variant)] hover:text-[var(--color-md-on-surface)]'
-                    }`}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-              <div className="flex items-center gap-2">
-                {HIGHLIGHT_COLORS.map((color) => (
-                  <button
-                    key={color.id}
-                    type="button"
-                    data-color={color.id}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => applyShade(color.id)}
-                    aria-label={`Sombrear en ${color.label.toLowerCase()}`}
-                    title={color.label}
-                    className={`hit-44 note-hl-swatch flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95 ${
-                      activeShade === color.id
-                        ? 'ring-2 ring-[var(--color-md-primary)] ring-offset-2 ring-offset-[var(--color-md-surface-container-high)]'
-                        : 'ring-1 ring-black/10 dark:ring-white/15'
-                    }`}
-                  >
-                    {activeShade === color.id && <Check className="h-4 w-4 text-[var(--color-md-on-surface)]" aria-hidden="true" />}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => applyShade(null)}
-                className="hit-44 mt-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-surface-container)]"
-              >
-                <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
-                Sin sombreado
-              </button>
-            </div>
-          )}
-          {/* Color del texto: 8 tonos y quitar color */}
-          {openMenu === 'color' && (
-            <div ref={menuRef} role="group" aria-label="Colores del texto" className={`${menuClass} left-1/2 w-max -translate-x-1/2`}>
-              <p className="mb-2 px-1 text-xs font-bold text-[var(--color-md-on-surface-variant)]">Color del texto</p>
-              <div className="grid grid-cols-4 gap-2 min-[400px]:grid-cols-8">
-                {TEXT_COLORS.map((color) => {
-                  const isCurrent = activeTextColor === color.value;
-                  return (
-                    <button
-                      key={color.id}
-                      type="button"
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => applyTextColor(color.value)}
-                      aria-label={`Texto en ${color.label.toLowerCase()}`}
-                      aria-pressed={isCurrent}
-                      title={color.label}
-                      style={{ backgroundColor: color.value }}
-                      className={`hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95 ${
-                        isCurrent ? 'ring-2 ring-[var(--color-md-primary)] ring-offset-2 ring-offset-[var(--color-md-surface-container-high)]' : 'ring-1 ring-black/10 dark:ring-white/15'
-                      }`}
-                    >
-                      {isCurrent && <Check className="h-4 w-4 text-white" aria-hidden="true" />}
-                    </button>
-                  );
-                })}
-              </div>
-              <button
-                type="button"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => applyTextColor(null)}
-                disabled={!activeTextColor}
-                className="hit-44 mt-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-surface-container)] disabled:opacity-40"
-              >
-                <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
-                Color normal
-              </button>
-            </div>
-          )}
-          {/* Paleta del resaltador (menú M3 sobre la barra): 7 colores y quitar resaltado */}
-          {openMenu === 'highlight' && (
-            <div
-              ref={menuRef}
-              role="group"
-              aria-label="Colores del resaltador"
-              className={`${menuClass} left-1/2 w-max -translate-x-1/2`}
-            >
-              <p className="mb-2 px-1 text-xs font-bold text-[var(--color-md-on-surface-variant)]">Resaltador</p>
-              <div className="flex items-center gap-2">
-                {HIGHLIGHT_COLORS.map((color) => {
-                  const isCurrent = activeHighlight === color.id;
-                  return (
-                    <button
-                      key={color.id}
-                      type="button"
-                      data-color={color.id}
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => applyHighlight(color.id)}
-                      aria-label={`Resaltar en ${color.label.toLowerCase()}`}
-                      aria-pressed={isCurrent}
-                      title={color.label}
-                      className={`hit-44 note-hl-swatch flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95 ${
-                        isCurrent
-                          ? 'ring-2 ring-[var(--color-md-primary)] ring-offset-2 ring-offset-[var(--color-md-surface-container-high)]'
-                          : color.id === lastHighlight
-                            ? 'ring-2 ring-[var(--color-md-outline)]'
-                            : 'ring-1 ring-black/10 dark:ring-white/15'
-                      }`}
-                    >
-                      {isCurrent && <Check className="h-4 w-4 text-[var(--color-md-on-surface)]" aria-hidden="true" />}
-                    </button>
-                  );
-                })}
-              </div>
-              <button
-                type="button"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => {
-                  chain().unsetHighlight().run();
-                  setOpenMenu(null);
-                }}
-                disabled={!activeHighlight}
-                className="hit-44 mt-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-surface-container)] disabled:opacity-40"
-              >
-                <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
-                Quitar resaltado
-              </button>
-            </div>
-          )}
+          <ColorMenus editor={editor} menus={menus} format={format} lastHighlight={lastHighlight} setLastHighlight={setLastHighlight} shadeTarget={shadeTarget} setShadeTarget={setShadeTarget} />
           {phoneSectionPicker}
           {/* Formato: se desplaza de lado si no cabe; los degradados avisan que hay más botones */}
           <div className="relative min-w-0 flex-1">
