@@ -57,17 +57,17 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       ghost:
         'bg-transparent text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary-container)]/30',
       danger:
-        'bg-[#BA1A1A] dark:bg-[#FFB4AB] text-white dark:text-[#690005] hover:bg-[#93000A] dark:hover:bg-[#FFDAD6] shadow-xs',
+        'bg-[var(--color-md-error)] text-[var(--color-md-on-error)] hover:brightness-110 shadow-xs',
       success:
         'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] hover:bg-[var(--color-md-primary-hover)] shadow-xs',
       'action-blue':
         'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] hover:bg-[var(--color-md-secondary-container)] shadow-2xs',
       'action-emerald':
-        'bg-[#C4EED0] dark:bg-[#0A532C] text-[#00210E] dark:text-[#C4EED0] hover:bg-[#A6E6B8] dark:hover:bg-[#0E6838] shadow-2xs',
+        'bg-[var(--color-md-success-container)] text-[var(--color-md-on-success-container)] hover:brightness-95 dark:hover:brightness-110 shadow-2xs',
       'action-indigo':
         'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] hover:bg-[var(--color-md-primary-container)] shadow-2xs',
       'action-rose':
-        'bg-[#FFDAD6] dark:bg-[#93000A] text-[#410002] dark:text-[#FFDAD6] hover:bg-[#FFB4AB] dark:hover:bg-[#BA1A1A] shadow-2xs',
+        'bg-[var(--color-md-error-container)] text-[var(--color-md-on-error-container)] hover:brightness-95 dark:hover:brightness-110 shadow-2xs',
     };
 
     // 3. Tamaños calibrados Material Design 3 con Accesibilidad Visual (WCAG 2.1 AAA en Desktop)

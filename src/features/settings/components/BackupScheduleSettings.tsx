@@ -54,7 +54,7 @@ export const BackupScheduleSettings: React.FC = () => {
         className={`flex items-center gap-2 border-l-2 py-1 pl-3 text-xs font-semibold ${
           lastBackup
             ? 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)]'
-            : 'border-amber-500 text-amber-900 dark:text-amber-200'
+            : 'border-[var(--color-md-warning)] text-[var(--color-md-warning)]'
         }`}
         role="status"
       >

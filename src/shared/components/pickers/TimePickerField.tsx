@@ -62,7 +62,7 @@ export const TimePickerField: React.FC<TimePickerFieldProps> = ({
         aria-label={ariaLabel ? `${ariaLabel}: ${value ? formatClockTime(value, settings.timeFormat) : 'sin hora'}` : undefined}
         aria-invalid={invalid || undefined}
         className={`${formInputClass} flex items-center justify-between gap-2 text-left disabled:cursor-not-allowed disabled:opacity-50 ${
-          invalid ? 'border-[#BA1A1A] dark:border-[#FFB4AB]' : ''
+          invalid ? 'border-[var(--color-md-error)]' : ''
         } ${className}`}
       >
         <span className={`truncate ${value ? 'font-mono font-bold' : 'text-[var(--color-md-on-surface-variant)] opacity-80'}`}>

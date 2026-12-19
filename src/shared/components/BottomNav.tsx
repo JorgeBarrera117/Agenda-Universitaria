@@ -81,7 +81,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   const activeNavTab = NAV_TAB_OF[activeTab];
 
   // Solo lleva globo lo que pide atención (vencidas y de hoy en la Agenda)
-  const getBadgeInfo = (id: NavTabId) => (id === 'agenda' ? { count: agendaDueCount, color: 'bg-[#BA1A1A] text-white' } : null);
+  const getBadgeInfo = (id: NavTabId) => (id === 'agenda' ? { count: agendaDueCount, color: 'bg-[var(--color-md-badge)] text-[var(--color-md-on-badge)]' } : null);
 
   return (
     <>

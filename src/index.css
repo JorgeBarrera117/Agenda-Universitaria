@@ -138,25 +138,36 @@ body {
 
 /*
  * Error, aviso y éxito: iguales en todas las paletas, para que signifiquen siempre lo mismo. Los de
- * «-container» llevan su propia tinta; `error` y `success` se leen sobre las tarjetas y superficies de
+ * «-container» llevan su propia tinta; `error`, `warning` y `success` se leen sobre las tarjetas y superficies de
  * cualquier paleta incluida (lo comprueba `npm run test:colores`).
  */
 :root {
-  --color-md-error: #AB1414;
+  --color-md-error: #990F0F;
+  --color-md-on-error: #FFFFFF;
   --color-md-error-container: #FFDAD6;
   --color-md-on-error-container: #410002;
+  --color-md-warning: #6B4200;
   --color-md-warning-container: #FFDDB3;
   --color-md-on-warning-container: #291800;
-  --color-md-success: #11642A;
+  --color-md-success: #0D5622;
+  --color-md-success-container: #C4EED0;
+  --color-md-on-success-container: #00210E;
+  /* Globo de «sin leer» o pendientes: el mismo rojo de la nativa, en claro y en oscuro */
+  --color-md-badge: #D32F2F;
+  --color-md-on-badge: #FFFFFF;
 }
 
 .dark {
   --color-md-error: #FFB4AB;
+  --color-md-on-error: #690005;
   --color-md-error-container: #93000A;
   --color-md-on-error-container: #FFDAD6;
+  --color-md-warning: #FFB95C;
   --color-md-warning-container: #633F00;
   --color-md-on-warning-container: #FFDDB3;
   --color-md-success: #6DD58C;
+  --color-md-success-container: #0A532C;
+  --color-md-on-success-container: #C4EED0;
 }
 
 /*

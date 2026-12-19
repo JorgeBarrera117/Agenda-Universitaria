@@ -13,7 +13,7 @@ const KIND_STYLES: Record<ChangeKind, { icon: React.ReactNode; className: string
   },
   correccion: {
     icon: <Wrench className="h-3 w-3" aria-hidden="true" />,
-    className: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+    className: 'bg-[var(--color-md-success-container)] text-[var(--color-md-on-success-container)]',
   },
 };
 

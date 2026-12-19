@@ -30,7 +30,7 @@ export const FormField: React.FC<FormFieldProps> = ({ htmlFor, label, required =
     {hint && <p className="text-11px text-[var(--color-md-on-surface-variant)]">{hint}</p>}
     {/* La región existe desde el inicio: así el lector de pantalla anuncia el error en cuanto aparece */}
     {error !== undefined && (
-      <p id={`${htmlFor}-error`} role="alert" className={error ? 'text-xs font-semibold text-[#BA1A1A] dark:text-[#FFB4AB]' : 'sr-only'}>
+      <p id={`${htmlFor}-error`} role="alert" className={error ? 'text-xs font-semibold text-[var(--color-md-error)]' : 'sr-only'}>
         {error ?? ''}
       </p>
     )}

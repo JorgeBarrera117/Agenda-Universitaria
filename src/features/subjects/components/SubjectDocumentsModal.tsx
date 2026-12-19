@@ -365,7 +365,7 @@ export const SubjectDocumentsModal: React.FC<SubjectDocumentsModalProps> = ({
                         e.stopPropagation();
                         deleteDocument(doc.id);
                       }}
-                      className="hit-44 w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/25 transition-colors cursor-pointer"
+                      className="hit-44 w-8 h-8 rounded-full flex items-center justify-center text-[var(--color-md-on-surface-variant)] hover:text-[var(--color-md-error)] hover:bg-[var(--color-md-error)]/10 transition-colors cursor-pointer"
                       title="Quitar acceso directo"
                       aria-label="Quitar acceso directo"
                     >

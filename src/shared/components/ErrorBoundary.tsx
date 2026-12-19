@@ -51,7 +51,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       return (
         <div className="w-full min-h-[340px] flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200">
           <div className="w-full max-w-lg bg-[var(--color-md-card-bg)] border border-[var(--color-md-outline-variant)]/60 rounded-3xl p-6 sm:p-8 shadow-lg text-center space-y-4">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center ring-4 ring-amber-500/10">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-[var(--color-md-warning-container)] text-[var(--color-md-on-warning-container)] flex items-center justify-center">
               <AlertTriangle className="w-7 h-7 stroke-[2.2]" />
             </div>
 
@@ -65,7 +65,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             </div>
 
             {this.state.error && (
-              <div className="p-3 rounded-2xl bg-[var(--color-md-surface-container-high)]/50 border border-[var(--color-md-outline-variant)]/40 text-left overflow-x-auto text-11px font-mono text-red-600 dark:text-red-400 max-h-32">
+              <div className="p-3 rounded-2xl bg-[var(--color-md-surface-container-high)]/50 border border-[var(--color-md-outline-variant)]/40 text-left overflow-x-auto text-11px font-mono text-[var(--color-md-error)] max-h-32">
                 <span className="font-bold">{this.state.error.name}: </span>
                 {this.state.error.message}
               </div>

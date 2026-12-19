@@ -75,7 +75,7 @@ export const PinPad: React.FC<PinPadProps> = ({
             key={index}
             className={`h-3.5 w-3.5 rounded-full transition-colors duration-150 ${
               hasError
-                ? 'bg-red-600 dark:bg-red-400'
+                ? 'bg-[var(--color-md-error)]'
                 : index < value.length
                   ? 'bg-[var(--color-md-primary)]'
                   : 'border-2 border-[var(--color-md-outline)]'

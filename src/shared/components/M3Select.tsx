@@ -395,7 +395,7 @@ export const M3Select = <T extends string | number = string>({
           isOpen
             ? 'border-[var(--color-md-primary)] bg-[var(--color-md-card-bg)] shadow-xs ring-2 ring-[var(--color-md-primary)]/20'
             : error
-              ? 'border-red-500/60 bg-red-50/50 dark:border-red-500/60 dark:bg-red-950/20'
+              ? 'border-[var(--color-md-error)] bg-[var(--color-md-error)]/5'
               : `hover:border-[var(--color-md-outline)] ${
                   // Píldora: va en barras sobre el papel tapiz, con el papel de las tarjetas para que se
                   // vea con cualquier tema, como la búsqueda. Suave (ADR 021): el campo es un bloque
@@ -459,7 +459,7 @@ export const M3Select = <T extends string | number = string>({
       {popup}
 
       {/* Mensaje de error de validación si existe */}
-      {error && <p className="mt-1 pl-1 text-11px font-medium text-red-600 dark:text-red-400">{error}</p>}
+      {error && <p className="mt-1 pl-1 text-11px font-medium text-[var(--color-md-error)]">{error}</p>}
     </div>
   );
 };

@@ -467,7 +467,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
               type="button"
               onClick={focusPending}
               aria-label={`Ver ${pendingToday} ${pendingToday === 1 ? 'pendiente' : 'pendientes'} para hoy o vencidos`}
-              className="hit-44 inline-flex h-8 items-center gap-1 rounded-full bg-[#FFDAD6] pl-2 pr-1.5 text-xs font-bold text-[#410002] shadow-2xs transition-[filter,transform] duration-150 ease-out hover:brightness-95 active:scale-95 dark:bg-[#93000A] dark:text-[#FFDAD6]"
+              className="hit-44 inline-flex h-8 items-center gap-1 rounded-full bg-[var(--color-md-error-container)] pl-2 pr-1.5 text-xs font-bold text-[var(--color-md-on-error-container)] shadow-2xs transition-[filter,transform] duration-150 ease-out hover:brightness-95 active:scale-95"
             >
               <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               {pendingToday} para hoy o vencidas
@@ -580,7 +580,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
               </header>
 
               {selectedHoliday && (
-                <p className="flex items-center gap-2 rounded-2xl bg-[#FFDAD6] px-3 py-2.5 text-13px text-[#410002] dark:bg-[#93000A]/60 dark:text-[#FFDAD6]">
+                <p className="flex items-center gap-2 rounded-2xl bg-[var(--color-md-error-container)] px-3 py-2.5 text-13px text-[var(--color-md-on-error-container)]">
                   <Sun className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {selectedHoliday.title}: ese día no te avisamos de tus clases.
                 </p>
@@ -713,7 +713,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-13px font-bold shadow-2xs ${
                       group.danger
-                        ? 'bg-[#FFDAD6] text-[#410002] dark:bg-[#93000A] dark:text-[#FFDAD6]'
+                        ? 'bg-[var(--color-md-error-container)] text-[var(--color-md-on-error-container)]'
                         : 'bg-[var(--color-md-surface-container-high)] text-[var(--color-md-on-surface)]'
                     }`}
                   >

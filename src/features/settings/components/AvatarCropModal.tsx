@@ -294,7 +294,7 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({ file, onCancel
         </div>
 
         {error && (
-          <p className="text-xs font-semibold text-red-600 dark:text-red-400" role="alert">
+          <p className="text-xs font-semibold text-[var(--color-md-error)]" role="alert">
             {error}
           </p>
         )}

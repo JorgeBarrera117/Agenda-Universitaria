@@ -988,7 +988,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                       {
                         id: 'edit',
                         label: 'Editar apunte',
-                        icon: <Edit2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />,
+                        icon: <Edit2 className="w-3.5 h-3.5" />,
                         onClick: () => handleOpenEdit(note),
                       },
                       {
@@ -1033,7 +1033,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                     />
                     <div className="absolute top-1 left-1 flex items-center gap-1">
                       {imageCount > 0 && (
-                        <span className="inline-flex items-center gap-0.5 text-11px font-bold text-amber-800 bg-amber-50/95 px-1 py-0.5 rounded shadow-2xs">
+                        <span className="inline-flex items-center gap-0.5 text-11px font-bold text-[var(--color-md-on-secondary-container)] bg-[var(--color-md-secondary-container)] px-1 py-0.5 rounded shadow-2xs">
                           <Camera className="w-2.5 h-2.5" aria-hidden="true" />
                           <span>{imageCount}</span>
                         </span>
@@ -1181,7 +1181,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                       {
                         id: 'edit',
                         label: 'Editar apunte',
-                        icon: <Edit2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />,
+                        icon: <Edit2 className="w-3.5 h-3.5" />,
                         onClick: () => handleOpenEdit(note),
                       },
                       {
@@ -1298,7 +1298,7 @@ const ThumbnailCard: React.FC<ThumbnailCardProps> = ({ image, onZoom, onDelete }
           e.stopPropagation();
           onDelete();
         }}
-        className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/75 hover:bg-red-600 text-white flex items-center justify-center shadow-md active:scale-95 transition-all z-10 cursor-pointer"
+        className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/75 hover:bg-[var(--color-md-badge)] text-white flex items-center justify-center shadow-md active:scale-95 transition-all z-10 cursor-pointer"
         title="Eliminar foto"
         aria-label="Eliminar fotografía"
       >

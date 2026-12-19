@@ -1,5 +1,5 @@
 /**
- * Los colores de error y éxito son iguales en todas las paletas (src/index.css). Comprueba que se lean
+ * Los colores de error, aviso y éxito son iguales en todas las paletas (src/index.css). Comprueba que se lean
  * (WCAG ≥ 4.5:1) sobre los fondos de cada paleta incluida, en claro y en oscuro, y que cada contenedor
  * se lea con su propia tinta. Sin dependencias:
  *   npm run test:colores
@@ -40,19 +40,25 @@ const contrast = (a, b) => {
 };
 
 for (const mode of ['light', 'dark']) {
-  test(`contenedores de error y aviso, ${mode}`, () => {
-    for (const name of ['error', 'warning']) {
-      const ratio = contrast(token(STATUS[mode], `on-${name}-container`), token(STATUS[mode], `${name}-container`));
-      assert.ok(ratio >= 4.5, `${name}-container: ${ratio.toFixed(2)}`);
+  test(`cada fondo de estado con su tinta, ${mode}`, () => {
+    // El globo de «sin leer» es igual en los dos modos: solo se declara en claro
+    const pairs = [
+      ...['error', 'warning', 'success'].map((name) => [STATUS[mode], `${name}-container`]),
+      [STATUS[mode], 'error'],
+      [STATUS.light, 'badge'],
+    ];
+    for (const [block, name] of pairs) {
+      const ratio = contrast(token(block, `on-${name}`), token(block, name));
+      assert.ok(ratio >= 4.5, `${name}: ${ratio.toFixed(2)}`);
     }
   });
 
-  test(`error y éxito sobre las paletas, ${mode}`, () => {
+  test(`error, aviso y éxito sobre las paletas, ${mode}`, () => {
     const failures = [];
     for (const [id, palette] of Object.entries(MATERIAL_COLOR_PALETTES)) {
       const tokens = ensureReadableTokens(palette[mode], mode === 'dark');
-      for (const name of ['error', 'success'])
-        for (const background of ['surface', 'cardBg', 'surfaceContainer']) {
+      for (const name of ['error', 'warning', 'success'])
+        for (const background of ['surface', 'cardBg', 'surfaceContainer', 'surfaceContainerHigh']) {
           const ratio = contrast(token(STATUS[mode], name), tokens[background]);
           if (ratio < 4.5) failures.push(`${id} ${name}/${background} ${ratio.toFixed(2)}`);
         }

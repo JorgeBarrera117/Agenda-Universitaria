@@ -27,7 +27,7 @@ type DotTone = 'pending' | 'overdue' | 'done';
 /** Punto bajo el número: primario si hay algo pendiente, rojo si está vencido, tenue si ya pasó. */
 const DOT_CLASS: Record<DotTone, string> = {
   pending: 'bg-[var(--color-md-primary)]',
-  overdue: 'bg-[#BA1A1A] dark:bg-[#FFB4AB]',
+  overdue: 'bg-[var(--color-md-error)]',
   done: 'bg-[var(--color-md-outline)] opacity-45',
 };
 
@@ -39,7 +39,7 @@ const DOT_ON_SELECTED_CLASS: Record<DotTone, string> = {
 };
 
 /** Día libre: el número con fondo rojo suave (forma distinta del punto rojo de «vencida»). */
-const HOLIDAY_NUMBER_CLASS = 'bg-[#FFDAD6] text-[#410002] font-bold dark:bg-[#93000A] dark:text-[#FFDAD6]';
+const HOLIDAY_NUMBER_CLASS = 'bg-[var(--color-md-error-container)] text-[var(--color-md-on-error-container)] font-bold';
 
 /** Botón de icono circular tonal (40×40) para cambiar de mes. */
 const NAV_BUTTON_CLASS =

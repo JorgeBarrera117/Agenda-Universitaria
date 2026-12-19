@@ -138,7 +138,7 @@ const RecorderBody: React.FC<Omit<VoiceRecorderModalProps, 'isOpen' | 'saveLabel
       {/* Estado, tiempo y medidor de voz */}
       <div className="rounded-3xl bg-[var(--color-md-surface-container-high)] px-4 py-5 text-center">
         <p className="inline-flex items-center gap-2 text-xs font-bold text-[var(--color-md-on-surface-variant)]" aria-live="polite">
-          {status === 'recording' && <span className="h-2.5 w-2.5 motion-safe:animate-pulse rounded-full bg-red-600 dark:bg-red-400" aria-hidden="true" />}
+          {status === 'recording' && <span className="h-2.5 w-2.5 motion-safe:animate-pulse rounded-full bg-[var(--color-md-error)]" aria-hidden="true" />}
           {statusLabel}
         </p>
         <p className="mt-1 font-mono text-4xl font-bold tabular-nums tracking-tight text-[var(--color-md-on-surface)]" aria-label={`Duración ${formatDuration(elapsedMs)}`}>
@@ -485,7 +485,7 @@ const RenameVoiceNoteDialog: React.FC<RenameVoiceNoteDialogProps> = ({ audio, on
           Nombre de la nota de voz
         </label>
         <input id={inputId} value={value} maxLength={80} autoFocus onChange={(e) => setValue(e.target.value)} className={formInputClass} />
-        {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
+        {error && <p className="text-xs text-[var(--color-md-error)]">{error}</p>}
         <ModalActions>
           <Button icon={<X className="h-4 w-4" aria-hidden="true" />} type="button" variant="ghost" size="sm" onClick={onClose}>
             Cancelar

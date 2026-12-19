@@ -43,11 +43,11 @@ export const Badge: React.FC<BadgeProps> = ({
     secondary:
       'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] border border-[var(--color-md-outline-variant)]',
     success:
-      'bg-[#C4EED0] dark:bg-[#0A532C] text-[#00210E] dark:text-[#C4EED0] border border-emerald-500/20',
+      'bg-[var(--color-md-success-container)] text-[var(--color-md-on-success-container)] border border-[var(--color-md-success)]/20',
     warning:
-      'bg-[#FFDCC1] dark:bg-[#683D00] text-[#2E1500] dark:text-[#FFDCC1] border border-amber-500/20',
+      'bg-[var(--color-md-warning-container)] text-[var(--color-md-on-warning-container)] border border-[var(--color-md-warning)]/20',
     danger:
-      'bg-[#FFDAD6] dark:bg-[#93000A] text-[#410002] dark:text-[#FFDAD6] border border-rose-500/20',
+      'bg-[var(--color-md-error-container)] text-[var(--color-md-on-error-container)] border border-[var(--color-md-error)]/20',
     navy: 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] shadow-2xs font-mono border border-white/10',
     neutral:
       'bg-[var(--color-md-surface-container-high)] text-[var(--color-md-on-surface-variant)] border border-[var(--color-md-outline-variant)]',

@@ -17,7 +17,7 @@ interface LineProps {
 const Line: React.FC<LineProps> = ({ icon, children, tone = 'default' }) => (
   <li
     className={`flex items-start gap-2 text-xs leading-relaxed ${
-      tone === 'warning' ? 'font-semibold text-amber-900 dark:text-amber-200' : 'text-[var(--color-md-on-surface)]'
+      tone === 'warning' ? 'font-semibold text-[var(--color-md-warning)]' : 'text-[var(--color-md-on-surface)]'
     }`}
   >
     <span className="mt-0.5 shrink-0" aria-hidden="true">

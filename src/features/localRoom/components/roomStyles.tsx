@@ -14,7 +14,7 @@ export const ROOM_TEXT_BUTTON =
   'hit-44 inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[var(--color-md-surface-container-high)]/90 px-3 text-sm font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/14 active:scale-[0.98] disabled:opacity-50 [&>svg]:h-4 [&>svg]:w-4';
 
 export const ROOM_DANGER_BUTTON =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-red-500/12 px-4 text-sm font-bold text-red-700 dark:bg-red-400/15 dark:text-red-200 transition-all duration-150 hover:brightness-95 active:scale-[0.98] disabled:opacity-50 [&>svg]:h-4 [&>svg]:w-4';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--color-md-error-container)] px-4 text-sm font-bold text-[var(--color-md-on-error-container)] transition-all duration-150 hover:brightness-95 active:scale-[0.98] disabled:opacity-50 [&>svg]:h-4 [&>svg]:w-4';
 
 export const ROOM_ICON_BUTTON =
   'hit-44 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--color-md-outline-variant)]/55 bg-[var(--color-md-surface-container-high)] text-[var(--color-md-on-surface)] transition-colors hover:bg-[var(--color-md-primary-container)] hover:text-[var(--color-md-on-primary-container)] active:scale-95 disabled:opacity-40 [&>svg]:h-5 [&>svg]:w-5';

@@ -160,12 +160,12 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
                     <span className="truncate">{previewStatus}</span>
                   </span>
                 ) : isOnline ? (
-                  <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
+                  <span className="inline-flex items-center gap-1 font-semibold text-[var(--color-md-success)]">
                     <Wifi className="h-3.5 w-3.5" aria-hidden="true" />
                     En línea
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400">
+                  <span className="inline-flex items-center gap-1 font-semibold text-[var(--color-md-warning)]">
                     <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
                     Offline
                   </span>

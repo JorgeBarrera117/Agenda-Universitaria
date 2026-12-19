@@ -152,7 +152,7 @@ export const McpIntegrationSettings: React.FC = () => {
               'Detenido'
             )}
           </p>
-          {status.error && <p className="text-xs font-semibold text-[#BA1A1A] dark:text-[#FFB4AB]">{status.error}</p>}
+          {status.error && <p className="text-xs font-semibold text-[var(--color-md-error)]">{status.error}</p>}
           <p className="text-xs text-[var(--color-md-on-surface-variant)]">
             Lo que el asistente lea de tu agenda lo envía a su servicio de IA. Si la agenda está bloqueada con PIN o huella, no responde.
           </p>
@@ -186,7 +186,7 @@ export const McpIntegrationSettings: React.FC = () => {
               </button>
             </div>
             {portError && (
-              <p id="mcp-port-error" className="text-xs font-semibold text-[#BA1A1A] dark:text-[#FFB4AB]">
+              <p id="mcp-port-error" className="text-xs font-semibold text-[var(--color-md-error)]">
                 {portError}
               </p>
             )}

@@ -28,8 +28,8 @@ export function agendaStatus(event: AgendaEvent, todayKey: string): AgendaStatus
 }
 
 export const AGENDA_STATUS_CLASS: Record<AgendaStatusTone, string> = {
-  done: 'bg-[#C4EED0] text-[#00210E] dark:bg-[#1F5131] dark:text-[#C4EED0]',
-  danger: 'bg-[#FFDAD6] text-[#410002] dark:bg-[#93000A] dark:text-[#FFDAD6]',
+  done: 'bg-[var(--color-md-success-container)] text-[var(--color-md-on-success-container)]',
+  danger: 'bg-[var(--color-md-error-container)] text-[var(--color-md-on-error-container)]',
   today: 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]',
   past: 'bg-[var(--color-md-surface-container-high)] text-[var(--color-md-on-surface-variant)]',
   upcoming: 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)]',

@@ -202,7 +202,7 @@ export const FormulaModal: React.FC<FormulaModalProps> = ({ initialLatex = '', i
               aria-label="Fórmula en LaTeX"
               className="w-full rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] px-3 py-2 font-mono text-sm text-[var(--color-md-on-surface)] outline-none focus:border-[var(--color-md-primary)]"
             />
-            {error && <p className="text-xs font-medium text-red-600 dark:text-red-400">Revisa la fórmula: {error}</p>}
+            {error && <p className="text-xs font-medium text-[var(--color-md-error)]">Revisa la fórmula: {error}</p>}
           </>
         )}
 

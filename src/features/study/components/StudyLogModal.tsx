@@ -307,7 +307,7 @@ const StudyLogContent: React.FC<{
                       onClick={() => remove(session)}
                       aria-label={`Borrar del registro la sesión de las ${time} (${formatStudyMinutes(session.minutes)})`}
                       title="Borrar del registro"
-                      className="hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-[background-color,color,transform] duration-150 hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 active:scale-95"
+                      className="hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-[background-color,color,transform] duration-150 hover:bg-[var(--color-md-error)]/10 hover:text-[var(--color-md-error)] active:scale-95"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>

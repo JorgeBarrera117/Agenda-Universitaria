@@ -5,7 +5,7 @@ import { Button } from './atoms';
 
 /** Botón delineado de peligro para una segunda acción (p. ej. «Eliminar las 5 fechas», «Salir sin guardar»). */
 const SECONDARY_DANGER_BUTTON =
-  'mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[#BA1A1A] px-4 text-sm font-bold text-[#BA1A1A] transition-colors hover:bg-[#BA1A1A]/10 active:scale-[0.98] disabled:opacity-50 dark:border-[#FFB4AB] dark:text-[#FFB4AB] dark:hover:bg-[#FFB4AB]/10 [&>svg]:h-4 [&>svg]:w-4';
+  'mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--color-md-error)] px-4 text-sm font-bold text-[var(--color-md-error)] transition-colors hover:bg-[var(--color-md-error)]/10 active:scale-[0.98] disabled:opacity-50 [&>svg]:h-4 [&>svg]:w-4';
 
 export interface ConfirmDialogProps {
   isOpen: boolean;

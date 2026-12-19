@@ -45,7 +45,7 @@ export const PrivateChat: React.FC<PrivateChatProps> = ({ peerId, snapshot, isHo
       <div className="flex min-h-14 shrink-0 items-center gap-2 border-b border-[var(--color-md-outline-variant)]/50 bg-[var(--color-md-surface-container)]/70 px-2 sm:px-4">
         <button type="button" className={`${ROOM_ICON_BUTTON} relative`} onClick={onBack} aria-label={roomUnread > 0 ? `Volver a la sala (${roomUnread} mensajes nuevos)` : 'Volver a la sala'} title="Volver a la sala">
           <ArrowLeft aria-hidden="true" />
-          {roomUnread > 0 && <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-red-600" aria-hidden="true" />}
+          {roomUnread > 0 && <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-[var(--color-md-badge)]" aria-hidden="true" />}
         </button>
         <RoomAvatar name={peerName} color={peerColor} photo={snapshot.avatars[peerId]} size="sm" online={present ? peer?.online : undefined} />
         <div className="min-w-0 flex-1">

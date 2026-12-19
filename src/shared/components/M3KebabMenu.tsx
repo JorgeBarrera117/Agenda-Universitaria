@@ -306,7 +306,7 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
                     onClick={(e) => handleItemClick(e, item)}
                     className={`w-full flex min-h-[52px] sm:min-h-11 items-center gap-3 px-2.5 py-1.5 rounded-2xl text-15px font-semibold transition-colors text-left cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed select-none active:scale-[0.98] ${
                       isDestructive
-                        ? 'text-[#BA1A1A] dark:text-[#FFB4AB] hover:bg-[#BA1A1A]/[0.08] dark:hover:bg-[#FFB4AB]/10'
+                        ? 'text-[var(--color-md-error)] hover:bg-[var(--color-md-error)]/10'
                         : isPrimary
                         ? 'text-[var(--color-md-primary)] hover:bg-[var(--color-md-primary-container)]'
                         : 'text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-on-surface)]/[0.06]'
@@ -317,7 +317,7 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
                       aria-hidden="true"
                       className={`shrink-0 flex items-center justify-center w-8 h-8 rounded-xl [&>svg]:w-[17px] [&>svg]:h-[17px] [&>svg]:text-inherit ${
                         isDestructive
-                          ? 'bg-[#FFDAD6] text-[#93000A] dark:bg-[#93000A] dark:text-[#FFDAD6]'
+                          ? 'bg-[var(--color-md-error-container)] text-[var(--color-md-on-error-container)]'
                           : isPrimary
                           ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
                           : 'bg-[var(--color-md-on-surface)]/[0.07] text-[var(--color-md-on-surface)]'

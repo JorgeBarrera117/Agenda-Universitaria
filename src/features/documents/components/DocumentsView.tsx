@@ -626,7 +626,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                       {
                         id: 'reassign',
                         label: 'Cambiar de materia',
-                        icon: <RefreshCw className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />,
+                        icon: <RefreshCw className="w-3.5 h-3.5" />,
                         onClick: () => {
                           setSelectedDoc(doc);
                           setReassignReturn('list');

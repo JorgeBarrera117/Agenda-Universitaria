@@ -317,7 +317,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
             aria-describedby={titleError ? 'agenda-title-error' : undefined}
             placeholder={TITLE_HINT[type]}
             maxLength={AGENDA_LIMITS.title}
-            className={`${formInputClass} aria-invalid:border-[#BA1A1A] dark:aria-invalid:border-[#FFB4AB]`}
+            className={`${formInputClass} aria-invalid:border-[var(--color-md-error)]`}
             autoComplete="off"
           />
         </FormField>

@@ -400,7 +400,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                           ev.done
                             ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
                             : overdue
-                            ? 'border-red-600 bg-red-500/12 text-red-600 dark:border-red-400 dark:text-red-400'
+                            ? 'border-[var(--color-md-error)] bg-[var(--color-md-error)]/12 text-[var(--color-md-error)]'
                             : 'border-[var(--color-md-outline)] bg-transparent'
                         }`}
                       >
@@ -421,13 +421,13 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span
                         className={`text-11px font-bold uppercase tracking-wide ${
-                          overdue ? 'text-red-600 dark:text-red-400' : 'text-[var(--color-md-on-surface-variant)]'
+                          overdue ? 'text-[var(--color-md-error)]' : 'text-[var(--color-md-on-surface-variant)]'
                         }`}
                       >
                         {AGENDA_TYPE_LABEL[ev.type]}
                       </span>
                       {overdue && (
-                        <span className="rounded-full bg-red-500/15 px-1.5 py-0.5 text-10px font-bold uppercase tracking-wide text-red-700 dark:text-red-300">
+                        <span className="rounded-full bg-[var(--color-md-error-container)] px-1.5 py-0.5 text-10px font-bold uppercase tracking-wide text-[var(--color-md-on-error-container)]">
                           Vencida
                         </span>
                       )}

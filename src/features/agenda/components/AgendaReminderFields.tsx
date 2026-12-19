@@ -141,7 +141,7 @@ export const AgendaReminderFields: React.FC<AgendaReminderFieldsProps> = ({
               </button>
             </div>
             {value <= nowValue && (
-              <p className="mt-1 text-xs font-semibold text-[#BA1A1A] dark:text-[#FFB4AB]">Ese momento ya pasó: no avisará.</p>
+              <p className="mt-1 text-xs font-semibold text-[var(--color-md-error)]">Ese momento ya pasó: no avisará.</p>
             )}
             </div>
           ))}

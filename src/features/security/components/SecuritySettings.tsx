@@ -261,7 +261,7 @@ export const SecuritySettings: React.FC<SecuritySettingsProps> = ({ onShowToast 
             <button
               type="button"
               onClick={() => setView('verify-disable')}
-              className="inline-flex items-center justify-center gap-1.5 hit-44 h-10 rounded-full px-4 text-sm font-medium text-red-700 hover:bg-red-600/10 dark:text-red-300"
+              className="inline-flex items-center justify-center gap-1.5 hit-44 h-10 rounded-full px-4 text-sm font-medium text-[var(--color-md-error)] hover:bg-[var(--color-md-error)]/10"
             ><LockOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
               Desactivar bloqueo
             </button>

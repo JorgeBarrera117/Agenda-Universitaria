@@ -49,7 +49,7 @@ export const DatePill: React.FC<{ dateKey: string; todayKey: string; overdue: bo
   const tone = isToday
     ? 'bg-[var(--area-agenda)] text-[#F6F2EA]'
     : overdue
-      ? 'bg-[#FFDAD6] text-[#410002] dark:bg-[#93000A] dark:text-[#FFDAD6]'
+      ? 'bg-[var(--color-md-error-container)] text-[var(--color-md-on-error-container)]'
       : 'bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)]';
   return (
     <span
@@ -61,7 +61,7 @@ export const DatePill: React.FC<{ dateKey: string; todayKey: string; overdue: bo
       {showMonth && <span className="text-11px font-bold opacity-75">{MONTHS_SHORT[date.getMonth()]}</span>}
       {/* Ya pasó y no se marcó como hecho: una equis bajo la fecha */}
       {missed && (
-        <span className="mt-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#FFDAD6] text-[#410002] dark:bg-[#93000A] dark:text-[#FFDAD6]">
+        <span className="mt-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--color-md-error-container)] text-[var(--color-md-on-error-container)]">
           <X className="h-3 w-3 stroke-[3]" />
         </span>
       )}
@@ -159,7 +159,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
         {(when || reminderText) && (
           <p
             className={`flex items-start gap-1 text-xs ${
-              overdue && !dateColumn && !inDay ? 'font-bold text-[#BA1A1A] dark:text-[#FFB4AB]' : 'font-medium text-[var(--color-md-on-surface-variant)]'
+              overdue && !dateColumn && !inDay ? 'font-bold text-[var(--color-md-error)]' : 'font-medium text-[var(--color-md-on-surface-variant)]'
             }`}
           >
             <Clock className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -197,7 +197,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
                 event.done
                   ? 'border-[var(--area-agenda)] bg-[var(--area-agenda)] text-[#F6F2EA]'
                   : overdue
-                    ? 'border-[#BA1A1A] bg-[#BA1A1A]/10 text-transparent dark:border-[#FFB4AB] dark:bg-[#FFB4AB]/15'
+                    ? 'border-[var(--color-md-error)] bg-[var(--color-md-error)]/10 text-transparent'
                     : 'border-[var(--color-md-on-surface-variant)] text-transparent'
               }`}
             >

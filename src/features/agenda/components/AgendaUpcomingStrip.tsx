@@ -21,7 +21,7 @@ const MAX_ITEMS = 3;
 /** Tiempo que se ve el check antes de que la tarea salga de la lista. */
 const COMPLETE_FEEDBACK_MS = 350;
 /** Rojo de error M3 (claro / oscuro), el mismo que usa la Agenda para lo vencido. */
-const ERROR_TEXT = 'text-[#BA1A1A] dark:text-[#FFB4AB]';
+const ERROR_TEXT = 'text-[var(--color-md-error)]';
 
 /**
  * "Próximos en tu agenda" en Horario: lo urgente sin abrir la Agenda (tareas vencidas primero y
@@ -104,7 +104,7 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
                         isCompleting
                           ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
                           : overdue
-                            ? 'border-[#BA1A1A] dark:border-[#FFB4AB]'
+                            ? 'border-[var(--color-md-error)]'
                             : 'border-[var(--color-md-outline)]'
                       }`}
                     >
@@ -144,7 +144,7 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
                       {/* Estado vencido: etiqueta en rojo de error, además del borde rojo de la casilla */}
                       {overdue && (
                         <span
-                          className={`inline-flex shrink-0 items-center gap-1 rounded bg-[#BA1A1A]/10 px-1 py-px text-11px font-bold uppercase tracking-wide dark:bg-[#FFB4AB]/15 soft:rounded-full soft:px-2 ${ERROR_TEXT}`}
+                          className={`inline-flex shrink-0 items-center gap-1 rounded bg-[var(--color-md-error)]/10 px-1 py-px text-11px font-bold uppercase tracking-wide soft:rounded-full soft:px-2 ${ERROR_TEXT}`}
                         >
                           Vencida
                         </span>

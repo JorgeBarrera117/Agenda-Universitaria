@@ -576,7 +576,7 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
           <button
             type="button"
             onClick={onDelete}
-            className="hit-44 inline-flex h-10 items-center gap-2 rounded-full border border-red-600/50 px-4 text-sm font-medium text-red-700 transition-colors hover:bg-red-600/10 dark:border-red-400/50 dark:text-red-300 dark:hover:bg-red-400/10"
+            className="hit-44 inline-flex h-10 items-center gap-2 rounded-full border border-[var(--color-md-error)]/50 px-4 text-sm font-medium text-[var(--color-md-error)] transition-colors hover:bg-[var(--color-md-error)]/10"
           >
             <Trash2 className="h-[18px] w-[18px]" aria-hidden="true" />
             Eliminar esta clase

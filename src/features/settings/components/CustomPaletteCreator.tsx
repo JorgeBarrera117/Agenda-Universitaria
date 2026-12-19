@@ -159,7 +159,7 @@ const ColorRow: React.FC<{
         <span className="block truncate font-mono text-xs text-[var(--color-md-on-surface-variant)]">{value}</span>
         {warning && (
           <span className="mt-0.5 flex items-start gap-1 text-11px leading-snug text-[var(--color-md-on-surface-variant)]">
-            <AlertTriangle className="mt-px h-3 w-3 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <AlertTriangle className="mt-px h-3 w-3 shrink-0 text-[var(--color-md-warning)]" aria-hidden="true" />
             {warning}
           </span>
         )}

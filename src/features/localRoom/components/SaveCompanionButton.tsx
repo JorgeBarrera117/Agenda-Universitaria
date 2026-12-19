@@ -51,7 +51,7 @@ export const SaveCompanionButton: React.FC<SaveCompanionButtonProps> = ({ member
         compact ? 'h-10 w-10' : 'min-h-9 px-3'
       } ${
         saved
-          ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+          ? 'bg-[var(--color-md-success-container)] text-[var(--color-md-on-success-container)]'
           : 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] hover:brightness-95'
       }`}
     >
