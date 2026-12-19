@@ -3,7 +3,6 @@ import { Save } from 'lucide-react';
 import { useAppSettings } from '../hooks/useAppSettings';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { useSchedule } from '../../schedule/hooks/useSchedule';
-import { NotificationService } from '../../../shared/services/notificationService';
 import { BackupSection } from './BackupSection';
 import { CampusSettings } from '../../campus/components/CampusSettings';
 import { BackupScheduleSettings } from './BackupScheduleSettings';
@@ -13,9 +12,8 @@ import { SecuritySettings } from '../../security/components/SecuritySettings';
 import { isLockEnabled } from '../../security/services/appLockService';
 import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
 import { useExitTransition, MOTION_EXIT_MS } from '../../../shared/hooks/useExitTransition';
-import { SettingsCard } from './SettingsPrimitives';
-import { PermissionsList } from './PermissionsList';
 import { useAppPermissions } from '../hooks/useAppPermissions';
+import { useNotificationSettingsActions } from '../hooks/useNotificationSettingsActions';
 import { ScheduleSettings } from './ScheduleSettings';
 import { NotificationSettings } from './NotificationSettings';
 import { MediaSettings } from './MediaSettings';
@@ -36,6 +34,7 @@ import { WallpaperSettingsSection } from './WallpaperSettingsSection';
 import { SettingsMainMenu } from './SettingsMainMenu';
 import { AppearanceSettingsSection } from './AppearanceSettingsSection';
 import { MenusSettingsSection } from './MenusSettingsSection';
+import { PermissionsSettingsSection } from './PermissionsSettingsSection';
 
 export type { SettingsCategory } from '../utils/settingsMeta';
 
@@ -65,8 +64,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     window.addEventListener(UPDATE_CHECK_EVENT, onChecked);
     return () => window.removeEventListener(UPDATE_CHECK_EVENT, onChecked);
   }, []);
-  const [hasPermission, setHasPermission] = useState<boolean | null>(null);
-  const [isTestingNotification, setIsTestingNotification] = useState(false);
+  const {
+    hasPermission,
+    isTestingNotification,
+    handleToggleNotifications,
+    handleToggleSpecificNotification,
+    handleRequestPermission,
+    handleTestNotification,
+  } = useNotificationSettingsActions({ settings, subjects, slots, updateSettings, onShowToast });
 
   // Sincronización de estado durante render sin efectos en cascada
   const [prevSemesterName, setPrevSemesterName] = useState(settings.semesterName);
@@ -76,10 +81,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     setSemesterInput(settings.semesterName);
   }
 
-  // Sincronizar permisos y almacenamiento de forma asíncrona y segura
+  // Sincronizar almacenamiento de forma asíncrona y segura
   useEffect(() => {
     void refreshStorageEstimate();
-    void NotificationService.checkPermissions().then(setHasPermission);
   }, [refreshStorageEstimate]);
 
   // Volver de una subvista al menú con animación de salida (sin corte a 0 ms)
@@ -149,65 +153,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     onShowToast('Días de cursada actualizados.');
   };
 
-  // Manejador de switch de notificaciones
-  const handleToggleNotifications = async (enabled: boolean) => {
-    const updated = { ...settings, notificationsEnabled: enabled };
-    updateSettings(updated);
-
-    if (enabled) {
-      const granted = await NotificationService.checkPermissions();
-      if (!granted) {
-        const req = await NotificationService.requestPermissions();
-        setHasPermission(req);
-        if (!req) {
-          onShowToast('Permisos de notificación no otorgados en el sistema.');
-          return;
-        }
-      }
-      const res = await NotificationService.syncScheduleNotifications(slots, subjects, updated);
-      onShowToast(res.scheduledCount > 0 ? `${res.scheduledCount} recordatorios programados en este dispositivo.` : 'Recordatorios activados.');
-    } else {
-      await NotificationService.syncScheduleNotifications(slots, subjects, updated);
-      onShowToast('Recordatorios desactivados.');
-    }
-  };
-
-  // Alternar opciones específicas de notificación
-  const handleToggleSpecificNotification = async (key: 'notify15MinBefore' | 'notifyAtClassStart' | 'notificationSound') => {
-    const updated = { ...settings, [key]: !settings[key] };
-    updateSettings(updated);
-    if (updated.notificationsEnabled) {
-      await NotificationService.syncScheduleNotifications(slots, subjects, updated);
-    }
-  };
-
-  // Solicitar permisos de notificación
-  const handleRequestPermission = async () => {
-    const granted = await NotificationService.requestPermissions();
-    setHasPermission(granted);
-    if (granted) {
-      onShowToast('¡Permisos concedidos con éxito!');
-      await NotificationService.sendTestNotification(settings);
-    } else {
-      onShowToast('Permiso de notificaciones denegado en el sistema.');
-    }
-  };
-
-  // Probar notificación
-  const handleTestNotification = async () => {
-    setIsTestingNotification(true);
-    try {
-      const sent = await NotificationService.sendTestNotification(settings);
-      if (sent) {
-        onShowToast('Notificación de prueba enviada a tu dispositivo.');
-      } else {
-        onShowToast('Debes conceder permisos de notificación en este dispositivo.');
-      }
-    } finally {
-      setIsTestingNotification(false);
-    }
-  };
-
   // Manejador de calidad de imagen
   const handleImageQualityChange = (imageQuality: AppSettings['imageQuality']) => {
     updateSettings({ ...settings, imageQuality });
@@ -266,19 +211,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             />
 
             {/* ---------------- PERMISOS ---------------- */}
-            {activeSubView === 'permissions' && (
-              <SettingsCard>
-                <p className="text-xs leading-relaxed text-[var(--color-md-on-surface-variant)]">
-                  Lo que la agenda puede usar de tu dispositivo. Todo se queda en él: nada se envía a internet.
-                </p>
-                <PermissionsList
-                  items={permissions.items}
-                  busy={permissions.busy}
-                  onRequest={(id) => void permissions.request(id)}
-                  onOpenSettings={(id) => void permissions.openSettings(id)}
-                />
-              </SettingsCard>
-            )}
+            {activeSubView === 'permissions' && <PermissionsSettingsSection permissions={permissions} />}
 
             {/* ---------------- SUB-VISTA 1: APARIENCIA, PALETA Y TARJETAS ---------------- */}
             {(activeSubView === 'appearance' || activeSubView === 'colors' || activeSubView === 'cards') && (
