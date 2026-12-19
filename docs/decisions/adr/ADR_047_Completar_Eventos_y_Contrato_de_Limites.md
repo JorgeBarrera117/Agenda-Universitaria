@@ -3,7 +3,7 @@ title: "ADR 047: Completar exámenes y recordatorios, y contrato único de lími
 date_created: 2026-12-19
 date_modified: 2026-12-19
 type: permanente
-status: propuesto
+status: aceptado
 tags: [programacion, adr, agenda, mcp, copias, ux]
 project: "Agenda Universitaria"
 madurez: 🌱 semilla
@@ -12,7 +12,7 @@ madurez: 🌱 semilla
 # ADR 047: Completar exámenes y recordatorios, y contrato único de límites
 
 ## Estado
-**Propuesto (2026-12-19)**, en la rama `borrador/mejoras-compartir-agenda` (PWA) y en la nativa. Sin publicar.
+**Aceptado (2026-12-19)**: unido a `main` en la PWA; en la nativa, en la 0.5.124-borrador. Sin publicar.
 
 ## Contexto
 - Solo las tareas se podían marcar como hechas. Un examen ya rendido o un recordatorio ya atendido seguía en «Próximos en tu agenda», en los widgets y en los avisos hasta que pasaba el día.
