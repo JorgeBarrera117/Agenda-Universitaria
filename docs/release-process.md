@@ -54,7 +54,7 @@ Comprueba y guarda:
 
 ```powershell
 npx tsc -b --noEmit
-npx oxlint            # la línea base actual es de 16 avisos; no añadas nuevos
+npx oxlint            # 0 avisos; no añadas ninguno
 git add android/app/build.gradle package.json src/shared/constants/appInfo.ts src/shared/constants/changelog.ts
 git commit -m "chore(release): bump version to 1.7.11.12"
 git push origin main

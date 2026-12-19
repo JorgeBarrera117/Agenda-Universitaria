@@ -76,7 +76,7 @@ Antes de abrir un Pull Request, ejecuta en tu terminal:
    npx tsc -b --noEmit
    npm run lint
    ```
-   *La línea base actual de oxlint es de 16 avisos: no añadas nuevos.*
+   *oxlint da 0 avisos: no añadas ninguno.*
 2. **Compilación de TypeScript y Vite:**
    ```bash
    npm run build

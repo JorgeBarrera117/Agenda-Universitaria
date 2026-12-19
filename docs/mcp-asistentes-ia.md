@@ -78,7 +78,7 @@ Activa **«Permitir modificaciones (escritura)»** (viene apagado). Sin él, tod
 |---|---|
 | `crear_materia`, `actualizar_materia` | «Crea la materia Física I con 4 créditos» |
 | `crear_bloque_horario`, `eliminar_bloque_horario` | «Agrega Física el sábado de 9 a 11 en el Lab 3» |
-| `crear_evento`, `actualizar_evento`, `marcar_tarea_hecha`, `eliminar_evento` | «Pasa el informe al viernes a las 10» |
+| `crear_evento`, `actualizar_evento`, `marcar_tarea_hecha`, `eliminar_evento` | «Pasa el informe al viernes a las 10», «Ya rendí el parcial» |
 | `crear_apunte`, `actualizar_apunte`, `eliminar_apunte` | «Pasa este resumen a un apunte de Estructuras» |
 | `registrar_sesion_estudio` | «Anota 45 minutos de estudio de Física» |
 | `actualizar_ajustes` | «Pon el tema oscuro y el texto grande» |

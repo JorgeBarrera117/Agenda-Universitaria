@@ -61,7 +61,7 @@ $env:NODE_ENV = "development"
 
 ```powershell
 npx tsc -b --noEmit   # tipos (sin any)
-npm run lint          # oxlint: línea base actual de 16 avisos; no añadas nuevos
+npm run lint          # oxlint: 0 avisos; no añadas ninguno
 npm run build         # tsc + vite build (lo mismo que hace la CI)
 ```
 

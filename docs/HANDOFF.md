@@ -50,7 +50,7 @@ existe) y lee el ADR del área.
 
 ```powershell
 npx tsc -b --noEmit   # sin errores
-npm run lint          # 16 avisos de línea base; no añadas nuevos
+npm run lint          # 0 avisos; no añadas ninguno
 npm run build         # lo mismo que la CI
 ```
 
@@ -102,10 +102,11 @@ Resumen (el detalle con comprobaciones está en [release-process.md](release-pro
 - **Datos de la app de escritorio:** la instalada y la de desarrollo comparten `%APPDATA%\agenda-universitaria`. Para pruebas, usa `--user-data-dir`.
 - **Android 7 (minSdk 24):** `java.util.Base64` no existe; el código nativo usa hexadecimal.
 - **Editor de apuntes en tableta y PC:** desde `WIDE_EDITOR_QUERY` (≥ 768 × 560 px, igual que la variante `wide:` de index.css; si no coinciden, la cinta queda en un hueco oculto) la cinta no va en un portal a `<body>` sino al hueco `toolbarHost` de `NoteEditor` (bajo la barra de título) y el pie a `statusHost`. No la metas dentro de la hoja: la vista Hoja usa `zoom` CSS y escalaría la cinta. En el teléfono no hay cabecera arriba: la barra de abajo tiene dos filas (selector «Inicio ▾» + herramientas; volver, título, deshacer, vista y ⋮). Ver ADR 016.
-- **Lint:** la línea base son 16 **avisos**; revisa también que haya 0 **errores** y que `npm run lint` termine con código 0 (una regla de hooks rota sale como error, no como aviso).
+- **Lint:** 0 **avisos** y 0 **errores** (`.oxlintrc.json` ignora las carpetas generadas). Revisa también que `npm run lint` termine con código 0 (una regla de hooks rota sale como error, no como aviso).
 
 ## 8. Estado y pendientes
 
+- **En borrador, sin publicar (19 dic 2026, rama `borrador/mejoras-compartir-agenda`):** hoja «Compartir» de PC en dos columnas con lo de archivos plegado; tokens de error, aviso y éxito en `index.css` (los de error no existían y Ajustes → Campus ya los usaba) con `npm run test:colores`; completar exámenes, lecciones, foros y recordatorios, y `AGENDA_LIMITS` ([ADR 047](decisions/adr/ADR_047_Completar_Eventos_y_Contrato_de_Limites.md)); lint en 0; y fuera del Horario el importador y la transferencia que ya nadie abría (los lleva `ShareHubHost`).
 - **Publicado:** 1.7.11.31 (Android + Windows + Web, 18 dic 2026): **PC siempre muestra QR y botones Enviar/Recibir directos** (se elimina el escáner con cámara en Windows Electron; las opciones de enviar y recibir toda la agenda quedan a 1 toque en PC y teléfono), y **QR inverso `agenda-share://v1` con `m=lan&d=up`** (`electron/quickShareServer.cjs`, tríada IPC `quick-share-start-receive` / `upload-chunk` / `ack`, `QuickShareReceiveModal`, `QuickShareItemPickerModal`, «Enviar a mi PC (escanear QR)» en `ItemShareSheet`). Pruebas: `npm run test:share` (8/8), `npm run test:agenda` (19/19) y `npm run test:campus` (22/22).
 - **Anterior:** 1.7.11.30 (Android + Windows + Web, 18 dic 2026): **ADR 046 completo** (hojas inferiores unificadas «Compartir y pasar datos» y «Compartir [tipo]», protocolo `agenda-share://v1` en modos `inline` sin Wi-Fi y `lan` cifrado por bloques de 512 KiB con AES-256-GCM y AAD, formato `.agevent` y `agenda_link`, escáner QR universal, integración directa con Sala Local con `agenda_event` y borrador pendiente), **servidores efímeros `/agenda-share/v1`** en Electron (`electron/quickShareServer.cjs`) y Android (`QuickShareServer.java`), **mejoras de contraste** en el chat de Sala Local, **tarjetas unificadas con las 5 leyes de UX** (incluyendo «Pendiente en la agenda» en `SubjectDetailView`), y **transición circular desde el toque** (Opción A: expande al abrir y contrae hacia el origen al volver; fundido en pestañas principales y Ultra Fluidez). Pruebas: `npm run test:share` (7/7), `npm run test:agenda` (19/19) y `npm run test:campus` (22/22).
 - **Publicado antes (1.7.11.21–1.7.11.29, dic 2026):** avisos múltiples por evento, aviso diario, repeticiones (día/semana/2 semanas/mes/anual), **campana de avisos** (`features/alerts`), rediseño visual y formularios seguros (`1.7.11.27`), controles visibles del cronómetro de Estudio (`1.7.11.28`), transiciones suaves, flechas en filas desplazables y mejoras de iconos y mensajes (`1.7.11.29`).
@@ -124,8 +125,8 @@ Resumen (el detalle con comprobaciones está en [release-process.md](release-pro
 - **Falta probar en dispositivos reales:** los diálogos de permisos de Android y el de Windows, arrastrar fotos y audios con el dedo, restaurar una copia completa en otro equipo, la Sala Local entre teléfonos y PC, el editor nuevo en un teléfono y en la app de escritorio, y abrir en Word y Google Docs un .docx exportado con la configuración de página.
 - **Preparado, no hecho:** publicación en Google Play (variante `play`, ficha en `docs/play-store/`).
 - **Siguiente (campus):** la fase 2 del ADR 019, la pestaña `Agenda | Campus` (bandeja de novedades). El enlace del campus lleva un token: nunca en el repositorio.
-- **Fallo conocido (pequeño):** el MCP admite notas de evento de hasta 2000 caracteres y lugar de hasta 200, pero el formulario y la restauración de copias usan 1000 y 80: al restaurar se recortaría lo que sobre. Hay que igualar los límites en `mcpWriteTools.ts` y `mcpProtocol.cjs`.
-- **Ideas recogidas en auditorías:** completar exámenes y recordatorios en la agenda; probar en Word y Google Docs los .docx exportados con la nueva configuración de página.
+- **Fallo conocido (pequeño):** al volver de una ficha de Materias o Docentes abierta desde otra pantalla, `useDetailSelection.close` arranca dos transiciones seguidas: la primera se corta y puede verse un parpadeo. El dueño lo dejó para después (19 dic 2026).
+- **Ideas recogidas en auditorías:** probar en Word y Google Docs los .docx exportados con la nueva configuración de página.
 
 ## 9. Documentos de referencia
 

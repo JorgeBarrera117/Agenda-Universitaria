@@ -41,7 +41,7 @@ Antes de cambiar código, lee [docs/HANDOFF.md](docs/HANDOFF.md) (reglas, trampa
 - Recordar que el código de `electron/` no puede usar librerías npm (el paquete excluye `node_modules`).
 - Verificar antes de dar algo por terminado:
   - `npx tsc -b --noEmit`;
-  - `npm run lint` (línea base de 16 avisos, sin añadir nuevos);
+  - `npm run lint` (0 avisos: no añadas ninguno);
   - `npm run build`;
   - una prueba real en la plataforma afectada.
 - Escribir en español la interfaz, los comentarios, los commits (*Conventional Commits*) y la documentación.
