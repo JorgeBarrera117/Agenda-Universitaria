@@ -26,40 +26,13 @@ import { FormulaModal } from './FormulaModal';
 import { CASE_MODES, applyCaseToSelection } from '../utils/textCase';
 import { ensureReferencesSection, focusReferences, insertCoverPage, insertReference, sortReferences, type CoverInfo } from '../utils/apaDocument';
 import { SearchPanel } from './editor/SearchPanel';
+import { TextContextMenu } from './editor/TextContextMenu';
 import { ToolbarButton } from './editor/ToolbarButton';
 import { ReferenceGeneratorModal } from './ReferenceGeneratorModal';
 import { HIGHLIGHT_COLORS, isHighlightColor, type HighlightColor } from '../extensions/NoteHighlight';
-import { NodeSelection, Selection, type EditorState } from '@tiptap/pm/state';
+import { NodeSelection, Selection } from '@tiptap/pm/state';
 import type { Node as PMNode } from '@tiptap/pm/model';
-import { wordAtPosition, type WordRange } from '../utils/wordAtPosition';
-import { addWordToDictionary, hasSpellingContextMenu, onTextContextMenu, requestSpellingContextMenu } from '../services/spellingService';
 
-/** La palabra mal escrita del clic derecho, dónde está en el apunte y cómo podría escribirse. */
-type Misspelling = WordRange & { suggestions: string[] };
-
-/**
- * Ubica en el apunte la palabra que marcó el corrector: la selección (al hacer clic derecho, Windows
- * selecciona la palabra) o la palabra bajo el puntero. Si no coincide, no se ofrece reemplazarla.
- */
-function findMisspelling(state: EditorState, pos: number, word: string, suggestions: string[]): Misspelling | null {
-  const { from, to } = state.selection;
-  if (from !== to && state.doc.textBetween(from, to) === word) return { word, from, to, suggestions };
-  const range = wordAtPosition(state.doc, pos);
-  return range && range.word === word ? { ...range, suggestions } : null;
-}
-
-/** Una opción del menú del clic derecho del texto (PC). */
-interface ContextMenuItem {
-  id: string;
-  label: string;
-  /** Sin icono, el texto se alinea con los demás (sugerencias de ortografía). */
-  icon?: React.ComponentType<{ className?: string }>;
-  run: () => void;
-  disabled?: boolean;
-  shortcut?: string;
-  /** En negrita: las sugerencias de ortografía, como en Word. */
-  emphasis?: boolean;
-}
 import {
   MAX_IMAGE_WIDTH,
   MIN_IMAGE_WIDTH,
@@ -72,7 +45,9 @@ import { useEditorNotice } from '../hooks/useEditorNotice';
 import { useEditorSearch } from '../hooks/useEditorSearch';
 import { useImageLongPress } from '../hooks/useImageLongPress';
 import { useNoteImageInsertion } from '../hooks/useNoteImageInsertion';
+import { useTextContextMenu } from '../hooks/useTextContextMenu';
 import { useNoteTiptapEditor } from '../hooks/useNoteTiptapEditor';
+import { clipboardCommand, pastePlainText } from '../utils/editorClipboard';
 import { revealCaretInBand } from '../utils/editorCaret';
 import {
   MEDIA_LABEL,
@@ -304,26 +279,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const [showMarks, setShowMarks] = useState(false);
   // PC: tamaño elegido en la cuadrícula de «Insertar tabla»
   const [tableGridHover, setTableGridHover] = useState({ rows: 0, cols: 0 });
-  // PC: menú del clic derecho en el texto (posición en pantalla; con teclado se enfoca el primero)
-  // En la app de Windows lleva también la palabra mal escrita y las sugerencias del corrector
-  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; fromKeyboard: boolean; spelling: Misspelling | null } | null>(null);
-  const contextMenuRef = useRef<HTMLDivElement>(null);
-  // App de Windows: el clic derecho espera las sugerencias del corrector antes de abrir el menú
-  const pendingContextMenuRef = useRef<{ x: number; y: number; fromKeyboard: boolean; pos: number } | null>(null);
-  useEffect(() => {
-    if (!editor) return;
-    return onTextContextMenu(({ misspelledWord, suggestions }) => {
-      const pending = pendingContextMenuRef.current;
-      pendingContextMenuRef.current = null;
-      if (!pending) return;
-      setContextMenu({
-        x: pending.x,
-        y: pending.y,
-        fromKeyboard: pending.fromKeyboard,
-        spelling: misspelledWord ? findMisspelling(editor.state, pending.pos, misspelledWord, suggestions) : null,
-      });
-    });
-  }, [editor]);
+  const { contextMenu, contextMenuRef, openContextMenu, closeContextMenu } = useTextContextMenu(editor);
   const [keyboardInset, setKeyboardInset] = useState(0);
 
   // PC: el panel de navegación ocupa 16rem a la izquierda y el lienzo se corre (NoteEditor)
@@ -335,41 +291,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       root.style.removeProperty('--note-nav-w');
     };
   }, [docked, navOpen]);
-
-  // PC: el menú del clic derecho se cierra al tocar fuera, con Escape o al desplazarse
-  useEffect(() => {
-    if (!contextMenu) return;
-    const menu = contextMenuRef.current;
-    if (contextMenu.fromKeyboard) menu?.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')?.focus();
-    const close = () => setContextMenu(null);
-    const onPointerDown = (event: PointerEvent) => {
-      if (!menu?.contains(event.target as Node)) close();
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        close();
-        editor?.commands.focus();
-        return;
-      }
-      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-      event.preventDefault();
-      const items = Array.from(menu?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)') ?? []);
-      const index = items.indexOf(document.activeElement as HTMLElement);
-      const next = event.key === 'ArrowDown' ? (index + 1) % items.length : (index - 1 + items.length) % items.length;
-      items[next]?.focus();
-    };
-    window.addEventListener('pointerdown', onPointerDown, true);
-    window.addEventListener('keydown', onKeyDown, true);
-    window.addEventListener('scroll', close, true);
-    window.addEventListener('resize', close);
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown, true);
-      window.removeEventListener('keydown', onKeyDown, true);
-      window.removeEventListener('scroll', close, true);
-      window.removeEventListener('resize', close);
-    };
-  }, [contextMenu, editor]);
 
   // PC: «Copiar formato» se aplica al soltar el ratón sobre el texto elegido (y se desactiva)
   useEffect(() => {
@@ -998,61 +919,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     setComboAnchor(toolbar && button ? button.getBoundingClientRect().left - toolbar.getBoundingClientRect().left : null);
     toggleMenu(menu);
   };
-  // ── PC: menú del clic derecho ───────────────────────────────────────────
-  const hasSelection = !editor.state.selection.empty;
-  /** Copiar y cortar usan la selección real del texto: primero se le devuelve el foco. */
-  const clipboardCommand = (command: 'copy' | 'cut') => {
-    editor.view.focus();
-    if (!document.execCommand(command)) showNotice(command === 'copy' ? 'Para copiar, usa Ctrl+C.' : 'Para cortar, usa Ctrl+X.');
-  };
-  const pastePlainText = async () => {
-    try {
-      const text = await navigator.clipboard.readText();
-      if (text) editor.chain().focus().insertContent(text.replace(/\r\n/g, '\n').split('\n').map((line) => ({ type: 'paragraph', content: line ? [{ type: 'text', text: line }] : [] }))).run();
-    } catch {
-      showNotice('Para pegar, usa Ctrl+V.');
-    }
-  };
-  const spelling = contextMenu?.spelling ?? null;
-  /** Cambia la palabra mal escrita por la sugerencia, conservando su formato (si no cambió entretanto). */
-  const replaceMisspelling = (suggestion: string) => {
-    if (!spelling) return;
-    const { from, to, word } = spelling;
-    if (to > editor.state.doc.content.size || editor.state.doc.textBetween(from, to) !== word) return;
-    chain()
-      .command(({ tr }) => {
-        tr.insertText(suggestion, from, to);
-        return true;
-      })
-      .run();
-  };
-  const spellingSection: ContextMenuItem[] = spelling
-    ? [
-        ...(spelling.suggestions.length > 0
-          ? spelling.suggestions.map((suggestion, index) => ({ id: `spell-${index}`, label: suggestion, emphasis: true, run: () => replaceMisspelling(suggestion) }))
-          : [{ id: 'spell-none', label: 'Sin sugerencias', disabled: true, run: () => undefined }]),
-        { id: 'spell-add', label: 'Agregar al diccionario', icon: BookPlus, run: () => void addWordToDictionary(spelling.word) },
-      ]
-    : [];
-  const contextMenuSections: ContextMenuItem[][] = [
-    ...(spellingSection.length > 0 ? [spellingSection] : []),
-    [
-      { id: 'cut', label: 'Cortar', icon: Scissors, run: () => clipboardCommand('cut'), disabled: !hasSelection, shortcut: 'Ctrl+X' },
-      { id: 'copy', label: 'Copiar', icon: Copy, run: () => clipboardCommand('copy'), disabled: !hasSelection, shortcut: 'Ctrl+C' },
-      { id: 'paste', label: 'Pegar como texto', icon: ClipboardPaste, run: () => void pastePlainText(), shortcut: 'Ctrl+V' },
-    ],
-    [
-      { id: 'bold', label: 'Negrita', icon: Bold, run: () => chain().toggleBold().run(), shortcut: 'Ctrl+B' },
-      { id: 'italic', label: 'Cursiva', icon: Italic, run: () => chain().toggleItalic().run(), shortcut: 'Ctrl+I' },
-      { id: 'underline', label: 'Subrayado', icon: Underline, run: () => chain().toggleUnderline().run(), shortcut: 'Ctrl+U' },
-      { id: 'clear', label: 'Borrar formato', icon: RemoveFormatting, run: () => chain().unsetAllMarks().clearNodes().run() },
-    ],
-    [
-      { id: 'search', label: hasSelection ? 'Buscar la selección' : 'Buscar en el apunte', icon: Search, run: () => openSearch('find'), shortcut: 'Ctrl+F' },
-      { id: 'select-all', label: 'Seleccionar todo', icon: TextSelect, run: () => chain().selectAll().run(), shortcut: 'Ctrl+A' },
-    ],
-  ];
-
   // ── PC: panel de navegación ─────────────────────────────────────────────
   function toggleNav() {
     setNavOpen((open) => {
@@ -1094,9 +960,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     else chain().unsetFontSize().run();
   };
   const noSelection = editor.state.selection.empty;
-  const actPaste: ToolbarAction = { id: 'paste', label: 'Pegar como texto (Ctrl+V pega con formato)', icon: ClipboardPaste, run: () => void pastePlainText() };
-  const actCut: ToolbarAction = { id: 'cut', label: 'Cortar (Ctrl+X)', icon: Scissors, run: () => clipboardCommand('cut'), disabled: noSelection };
-  const actCopy: ToolbarAction = { id: 'copy', label: 'Copiar (Ctrl+C)', icon: Copy, run: () => clipboardCommand('copy'), disabled: noSelection };
+  const actPaste: ToolbarAction = { id: 'paste', label: 'Pegar como texto (Ctrl+V pega con formato)', icon: ClipboardPaste, run: () => void pastePlainText(editor, showNotice) };
+  const actCut: ToolbarAction = { id: 'cut', label: 'Cortar (Ctrl+X)', icon: Scissors, run: () => clipboardCommand(editor, 'cut', showNotice), disabled: noSelection };
+  const actCopy: ToolbarAction = { id: 'copy', label: 'Copiar (Ctrl+C)', icon: Copy, run: () => clipboardCommand(editor, 'copy', showNotice), disabled: noSelection };
   const actPainter: ToolbarAction = {
     id: 'painter',
     label: painterMarks ? 'Copiar formato: selecciona el texto al que quieres darle este formato' : 'Copiar formato',
@@ -1846,36 +1712,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           if (event.target instanceof Element && event.target.closest('button, input, [data-node-view-wrapper]')) return;
           if (!editor.isFocused) editor.chain().focus().run();
         }}
-        onContextMenu={(event) => {
-          // Teléfono: menú del sistema. Fotos y notas de voz conservan su propio comportamiento
-          if (!docked) return;
-          if (event.target instanceof Element && event.target.closest('img, [data-node-view-wrapper], input, button')) return;
-          // Web: Mayús + clic derecho abre el menú del navegador, que es el que trae las sugerencias de ortografía
-          if (event.shiftKey && !hasSpellingContextMenu()) return;
-          const fromKeyboard = event.clientX === 0 && event.clientY === 0;
-          let x = event.clientX;
-          let y = event.clientY;
-          if (fromKeyboard) {
-            // Desde el teclado: junto al cursor del texto
-            try {
-              const caret = editor.view.coordsAtPos(editor.state.selection.head);
-              x = caret.left;
-              y = caret.bottom;
-            } catch {
-              // Sin coordenadas: el menú se coloca arriba a la izquierda del área visible
-            }
-          }
-          if (hasSpellingContextMenu()) {
-            // App de Windows: el evento sigue para que el corrector calcule las sugerencias de la palabra
-            // bajo el puntero; el menú se abre cuando llegan (efecto de onTextContextMenu)
-            const pos = fromKeyboard ? editor.state.selection.head : (editor.view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos ?? editor.state.selection.head);
-            pendingContextMenuRef.current = { x, y, fromKeyboard, pos };
-            requestSpellingContextMenu();
-            return;
-          }
-          event.preventDefault();
-          setContextMenu({ x, y, fromKeyboard, spelling: null });
-        }}
+        // Teléfono: menú del sistema (solo con la cinta acoplada se abre el propio)
+        onContextMenu={docked ? openContextMenu : undefined}
         className={`flex w-full flex-1 cursor-text flex-col ${apa?.enabled ? 'note-apa' : ''} ${showMarks ? 'note-show-marks' : ''} ${painterMarks ? 'note-painter' : ''}`}
       >
         <EditorContent
@@ -2632,53 +2470,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           </nav>,
           document.body
         )}
-      {docked &&
-        contextMenu &&
-        createPortal(
-          <div
-            ref={contextMenuRef}
-            role="menu"
-            aria-label="Opciones del texto"
-            className="m3-menu-enter fixed z-50 w-60 rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.18)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
-            // Alto aproximado: 360 px, más cada fila de ortografía (34 px) y su divisor
-            style={{
-              left: Math.max(8, Math.min(contextMenu.x, window.innerWidth - 248)),
-              top: Math.max(8, Math.min(contextMenu.y, window.innerHeight - 360 - (spellingSection.length > 0 ? spellingSection.length * 34 + 9 : 0))),
-            }}
-          >
-            {contextMenuSections.map((section, sectionIndex) => (
-              <React.Fragment key={sectionIndex}>
-                {sectionIndex > 0 && <div className="my-1 h-px bg-[var(--color-md-outline-variant)]" role="separator" />}
-                {section.map((item) => {
-                  const ItemIcon = item.icon;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="menuitem"
-                      disabled={item.disabled}
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => {
-                        setContextMenu(null);
-                        item.run();
-                      }}
-                      className="flex min-h-[34px] w-full items-center gap-3 rounded-lg px-2.5 text-left text-sm text-[var(--color-md-on-surface)] transition-colors hover:bg-[var(--color-md-surface-container)] focus-visible:bg-[var(--color-md-surface-container)] disabled:opacity-40"
-                    >
-                      {ItemIcon ? (
-                        <ItemIcon className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
-                      ) : (
-                        <span className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      )}
-                      <span className={`flex-1 ${item.emphasis ? 'font-bold' : ''}`}>{item.label}</span>
-                      {item.shortcut && <span className="text-11px text-[var(--color-md-on-surface-variant)]">{item.shortcut}</span>}
-                    </button>
-                  );
-                })}
-              </React.Fragment>
-            ))}
-          </div>,
-          document.body
-        )}
+      {docked && contextMenu && (
+        <TextContextMenu editor={editor} menu={contextMenu} menuRef={contextMenuRef} onClose={closeContextMenu} onSearch={() => openSearch('find')} showNotice={showNotice} />
+      )}
       {statusHost && createPortal(<div className="flex min-w-0 flex-1 items-center gap-3">{statusRow}</div>, statusHost)}
 
       {/* Editor de fórmulas: insertar una nueva o cambiar / quitar la que se tocó */}
