@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Image as ImageIcon, Layers, Palette, PanelTop, Save } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { useAppSettings } from '../hooks/useAppSettings';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { useSchedule } from '../../schedule/hooks/useSchedule';
@@ -11,10 +11,9 @@ import { DeviceTransferCard } from '../../transfer/components/DeviceTransferCard
 import { GeneralSettings } from './GeneralSettings';
 import { SecuritySettings } from '../../security/components/SecuritySettings';
 import { isLockEnabled } from '../../security/services/appLockService';
-import { applyTheme, paletteDisplayName } from '../../../shared/utils/theme';
 import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
 import { useExitTransition, MOTION_EXIT_MS } from '../../../shared/hooks/useExitTransition';
-import { SettingsCard, SettingsGroup, SettingsRow, SettingsSectionTitle, SettingsStack } from './SettingsPrimitives';
+import { SettingsCard, SettingsSectionTitle, SettingsStack } from './SettingsPrimitives';
 import { PermissionsList } from './PermissionsList';
 import { useAppPermissions } from '../hooks/useAppPermissions';
 import { ScheduleSettings } from './ScheduleSettings';
@@ -25,22 +24,18 @@ import { ChangelogList } from './ChangelogSettings';
 import { getLastUpdateCheck, UPDATE_CHECK_EVENT, type UpdateCheckResult } from '../../../shared/services/updateService';
 import { PageHeader, PAGE_HEADER_PRIMARY_BUTTON } from '../../../shared/components/PageHeader';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
-import { CardFinishSection, NavBarColorSection, NavBarLayoutSection, PerformanceModeSection, ThemeColorSection, ThemeModeSection } from './ThemeStudio';
-import { AreaTonesSection, ColorProfileSection } from './ColorProfileSection';
-import { withColorProfile, type ColorProfile } from '../colorProfiles';
-import { PALETTE_AREA_TONES, areaTonesName, type AreaToneSet } from '../../../shared/utils/areaTones';
+import { NavBarColorSection, NavBarLayoutSection } from './ThemeStudio';
 import { StudentProfileForm, type ProfileFields } from './StudentProfileForm';
-import type { AppSettings, CardSurfaceStyle, CustomPaletteSettings, MaterialColorTheme } from '../types';
+import type { AppSettings } from '../types';
 import { useNavState } from '../../../shared/hooks/useNavState';
 import {
   APPEARANCE_CHILDREN,
-  CARD_SURFACE_OPTIONS,
   SUBVIEW_TITLES,
-  getWallpaperSummary,
   type SettingsCategory,
 } from '../utils/settingsMeta';
 import { WallpaperSettingsSection } from './WallpaperSettingsSection';
 import { SettingsMainMenu } from './SettingsMainMenu';
+import { AppearanceSettingsSection } from './AppearanceSettingsSection';
 
 export type { SettingsCategory } from '../utils/settingsMeta';
 
@@ -127,48 +122,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     return true;
   }, BACK_PRIORITY.SETTINGS);
 
-  // Manejador de cambio de tema instantáneo (Modo Claro / Oscuro / Sistema)
-  const handleThemeChange = (newTheme: AppSettings['theme']) => {
-    applyTheme(newTheme, settings.colorPalette, settings.customPalette);
-    updateSettings({ ...settings, theme: newTheme });
-    onShowToast(`Tema cambiado a: ${newTheme === 'dark' ? 'Oscuro' : newTheme === 'light' ? 'Claro' : 'Automático'}`);
-  };
-
-  // Manejador de cambio de paleta dinámica Material You
-  const handleColorPaletteChange = (newPalette: MaterialColorTheme) => {
-    applyTheme(settings.theme, newPalette, settings.customPalette);
-    // Elegir una paleta suelta pinta también los apartados con ella (ADR 041)
-    updateSettings({ ...settings, colorPalette: newPalette, areaTones: PALETTE_AREA_TONES });
-    onShowToast(`Paleta ${paletteDisplayName(newPalette)}: los apartados toman su color`);
-  };
-
-  // Paleta propia creada en Temas: se guarda ya calculada y queda seleccionada
-  const handleCustomPaletteApply = (customPalette: CustomPaletteSettings) => {
-    applyTheme(settings.theme, 'custom', customPalette);
-    updateSettings({ colorPalette: 'custom', customPalette, areaTones: PALETTE_AREA_TONES });
-    onShowToast('Tu paleta está aplicada.');
-  };
-
-  // Resumen del papel tapiz para su fila en Apariencia
-  const wallpaperSummary = getWallpaperSummary(settings);
-
-  const handlePerformanceModeChange = (performanceMode: boolean) => {
-    updateSettings({ ...settings, performanceMode, performanceModeChosen: true });
-    onShowToast(performanceMode ? 'Modo Ultra Fluidez activado.' : 'Modo Ultra Fluidez desactivado.');
-  };
-
-  // Perfil de colores: paleta, tonos de los apartados y color de los menús de una vez
-  const handleColorProfileChange = (profile: ColorProfile) => {
-    applyTheme(settings.theme, profile.palette, settings.customPalette);
-    updateSettings(withColorProfile(settings, profile));
-    onShowToast(`Perfil de colores: ${profile.name}`);
-  };
-
-  const handleAreaTonesChange = (areaTones: AreaToneSet) => {
-    updateSettings({ ...settings, areaTones });
-    onShowToast(areaTones === PALETTE_AREA_TONES ? 'Los apartados toman el color de tu paleta' : `Colores de los apartados: ${areaTonesName(areaTones)}`);
-  };
-
   const handleNavBarColorChange = (navBarColor: string | undefined) => {
     updateSettings({ ...settings, navBarColor });
     onShowToast(navBarColor ? 'Menú de abajo: color propio' : 'Menú de abajo: color automático');
@@ -177,12 +130,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const handleTopBarColorChange = (topBarColor: string | undefined) => {
     updateSettings({ ...settings, topBarColor });
     onShowToast(topBarColor ? 'Menú de arriba: color propio' : 'Menú de arriba: color automático');
-  };
-
-  const handleCardSurfaceChange = (cardSurfaceStyle: CardSurfaceStyle) => {
-    updateSettings({ ...settings, cardSurfaceStyle });
-    const option = CARD_SURFACE_OPTIONS.find((o) => o.id === cardSurfaceStyle);
-    onShowToast(`Acabado de tarjetas: ${option?.label ?? cardSurfaceStyle}`);
   };
 
   const handleSaveProfile = (profile: ProfileFields) => {
@@ -343,69 +290,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </SettingsCard>
             )}
 
-            {/* ---------------- SUB-VISTA 1: APARIENCIA ---------------- */}
-            {activeSubView === 'appearance' && (
-              <SettingsStack>
-                {/* ADR 040: lo que se toca a diario arriba y lo fino en sub-páginas. 1. Modo, siempre primero */}
-                <ThemeModeSection value={settings.theme} onChange={handleThemeChange} />
-
-                {/* 2. Perfil de colores: todo de una vez (Elegante por defecto), ADR 039 */}
-                <ColorProfileSection
-                  settings={settings}
-                  isDark={typeof document !== 'undefined' && document.documentElement.classList.contains('dark')}
-                  onProfileChange={handleColorProfileChange}
-                />
-
-                {/* 3. Cada parte por separado, con su valor actual a la vista */}
-                <SettingsGroup title="Personalizar">
-                  <SettingsRow
-                    icon={<Palette className="h-4 w-4" />}
-                    title="Paleta y apartados"
-                    subtitle={`${paletteDisplayName(settings.colorPalette || 'default')} · apartados ${areaTonesName(settings.areaTones).toLowerCase()}`}
-                    onClick={() => setActiveSubView('colors')}
-                  />
-                  <SettingsRow
-                    icon={<ImageIcon className="h-4 w-4" />}
-                    title="Papel tapiz"
-                    subtitle={`${wallpaperSummary} · ${settings.wallpaperOpacity ?? 16} %`}
-                    onClick={() => setActiveSubView('wallpaper')}
-                  />
-                  <SettingsRow
-                    icon={<Layers className="h-4 w-4" />}
-                    title="Tarjetas"
-                    subtitle={CARD_SURFACE_OPTIONS.find((option) => option.id === (settings.cardSurfaceStyle ?? 'solid'))?.label ?? 'Elevada'}
-                    onClick={() => setActiveSubView('cards')}
-                  />
-                  <SettingsRow
-                    icon={<PanelTop className="h-4 w-4" />}
-                    title="Menús"
-                    subtitle={`Superior: ${settings.topBarColor ? 'color propio' : 'automático'} · inferior: ${settings.navBarShape === 'docked' ? 'acoplado' : 'en cápsula'}, botón ${settings.navActionInBar ? 'dentro' : 'flotante'}`}
-                    onClick={() => setActiveSubView('menus')}
-                  />
-                </SettingsGroup>
-
-                {/* 4. Rendimiento, al final: no cambia colores */}
-                <PerformanceModeSection settings={settings} onPerformanceModeChange={handlePerformanceModeChange} />
-              </SettingsStack>
-            )}
-
-            {/* Paleta y apartados: la paleta (con «Crea tu paleta») y los tonos de los apartados */}
-            {activeSubView === 'colors' && (
-              <SettingsStack>
-                <ThemeColorSection
-                  settings={settings}
-                  onPaletteChange={handleColorPaletteChange}
-                  onCustomPaletteApply={handleCustomPaletteApply}
-                />
-                <AreaTonesSection settings={settings} onAreaTonesChange={handleAreaTonesChange} />
-              </SettingsStack>
-            )}
-
-            {/* Tarjetas: su acabado sobre el papel tapiz */}
-            {activeSubView === 'cards' && (
-              <SettingsStack>
-                <CardFinishSection settings={settings} onCardSurfaceChange={handleCardSurfaceChange} />
-              </SettingsStack>
+            {/* ---------------- SUB-VISTA 1: APARIENCIA, PALETA Y TARJETAS ---------------- */}
+            {(activeSubView === 'appearance' || activeSubView === 'colors' || activeSubView === 'cards') && (
+              <AppearanceSettingsSection
+                subView={activeSubView}
+                settings={settings}
+                updateSettings={updateSettings}
+                onOpenSubView={setActiveSubView}
+                onShowToast={onShowToast}
+              />
             )}
 
             {/* Papel tapiz: el sello de tu agenda (galería, temporada y ajustes finos) */}
