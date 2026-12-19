@@ -27,6 +27,7 @@ import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { WIDE_EDITOR_QUERY } from '../utils/editorLayout';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { lightPaperVariables } from '../../../shared/utils/theme';
+import { getNumberPref, getStringPref, removePref, setBoolPref, setNumberPref, setStringPref } from '../../../shared/utils/uiPreferences';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { RichTextEditor, type EditorCommand } from './RichTextEditor';
@@ -90,13 +91,9 @@ const sheetViewKey = (): string => `agenda_note_view_${isWideScreen() ? 'wide' :
  * eligió, la predeterminada: Normal en el teléfono (se escribe cómodo) y Hoja en la PC (como Word).
  */
 function readSheetViewPreference(): boolean {
-  try {
-    const saved = localStorage.getItem(sheetViewKey());
-    if (saved === 'sheet') return true;
-    if (saved === 'normal') return false;
-  } catch {
-    // Sin almacenamiento: se usa la predeterminada
-  }
+  const saved = getStringPref(sheetViewKey());
+  if (saved === 'sheet') return true;
+  if (saved === 'normal') return false;
   return isWideScreen();
 }
 
@@ -138,29 +135,17 @@ const NOTE_PAPER_KEY = 'agenda_note_paper';
 const NOTE_RULER_KEY = 'agenda_note_ruler';
 
 function readRuler(): boolean {
-  try {
-    return localStorage.getItem(NOTE_RULER_KEY) !== 'off';
-  } catch {
-    return true;
-  }
+  return getStringPref(NOTE_RULER_KEY) !== 'off';
 }
 
 function readWhitePaper(): boolean {
-  try {
-    return localStorage.getItem(NOTE_PAPER_KEY) !== 'theme';
-  } catch {
-    return true;
-  }
+  return getStringPref(NOTE_PAPER_KEY) !== 'theme';
 }
 
 /** Zoom guardado en este dispositivo (null = ajustar al ancho). */
 function readSavedZoom(): number | null {
-  try {
-    const saved = Number(localStorage.getItem(NOTE_ZOOM_KEY));
-    return saved >= ZOOM_STEPS[0] && saved <= ZOOM_STEPS[ZOOM_STEPS.length - 1] ? saved : null;
-  } catch {
-    return null;
-  }
+  const saved = getNumberPref(NOTE_ZOOM_KEY);
+  return saved !== null && saved >= ZOOM_STEPS[0] && saved <= ZOOM_STEPS[ZOOM_STEPS.length - 1] ? saved : null;
 }
 
 /** ¿No hay nada escrito? (sin título, sin texto ni fotos y sin etiquetas) */
@@ -235,11 +220,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   const toggleWhitePaper = () => {
     setWhitePaper((on) => {
       const next = !on;
-      try {
-        localStorage.setItem(NOTE_PAPER_KEY, next ? 'white' : 'theme');
-      } catch {
-        // Sin almacenamiento: dura lo que dure la sesión
-      }
+      setStringPref(NOTE_PAPER_KEY, next ? 'white' : 'theme');
       return next;
     });
   };
@@ -255,11 +236,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   const toggleRuler = () => {
     setShowRuler((on) => {
       const next = !on;
-      try {
-        localStorage.setItem(NOTE_RULER_KEY, next ? 'on' : 'off');
-      } catch {
-        // Sin almacenamiento: dura lo que dure la sesión
-      }
+      setBoolPref(NOTE_RULER_KEY, next, 'onoff');
       return next;
     });
   };
@@ -280,12 +257,8 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   };
   const changeZoom = (next: number | null) => {
     setUserZoom(next);
-    try {
-      if (next === null) localStorage.removeItem(NOTE_ZOOM_KEY);
-      else localStorage.setItem(NOTE_ZOOM_KEY, String(next));
-    } catch {
-      // Sin almacenamiento: el zoom dura lo que dure la sesión
-    }
+    if (next === null) removePref(NOTE_ZOOM_KEY);
+    else setNumberPref(NOTE_ZOOM_KEY, next);
   };
   const stepZoom = (direction: 1 | -1) => {
     const current = effectiveZoom;
@@ -586,11 +559,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
   const toggleSheetView = () => {
     const next = !isSheetView;
     setIsSheetView(next);
-    try {
-      localStorage.setItem(sheetViewKey(), next ? 'sheet' : 'normal');
-    } catch {
-      // Sin almacenamiento: solo no se recuerda para el próximo apunte
-    }
+    setStringPref(sheetViewKey(), next ? 'sheet' : 'normal');
   };
 
   /** Exporta lo que se ve en pantalla (aunque falte el último autoguardado). */

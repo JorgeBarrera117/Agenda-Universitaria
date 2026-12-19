@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { handleRovingKeyDown } from '../../utils/keyboardNav';
 
 export interface SegmentedOption<T extends string | number> {
   value: T;
@@ -38,14 +39,11 @@ export const SegmentedControl = <T extends string | number>({
 }: SegmentedControlProps<T>) => {
   const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const handleKeyDown = (event: React.KeyboardEvent, index: number) => {
-    const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
-    if (step === 0) return;
-    event.preventDefault();
-    const nextIndex = (index + step + options.length) % options.length;
-    onChange(options[nextIndex].value);
-    buttonsRef.current[nextIndex]?.focus();
-  };
+  const handleKeyDown = (event: React.KeyboardEvent, index: number) =>
+    handleRovingKeyDown(event, index, options.length, (nextIndex) => {
+      onChange(options[nextIndex].value);
+      buttonsRef.current[nextIndex]?.focus();
+    });
 
   return (
     <div

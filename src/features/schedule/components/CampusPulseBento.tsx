@@ -8,6 +8,7 @@ import type { CampusPulse, NextClassPulse, PulseClass } from '../hooks/useCampus
 import { formatDuration } from '../utils/duration';
 import { echoSurface, useWallpaperEcho } from '../../../shared/wallpapers/useWallpaperEcho';
 import { WallpaperEchoLayer } from '../../../shared/components/WallpaperEchoLayer';
+import { getBoolPref, setBoolPref } from '../../../shared/utils/uiPreferences';
 
 interface CampusPulseBentoProps {
   pulse: CampusPulse;
@@ -17,11 +18,7 @@ interface CampusPulseBentoProps {
 const COLLAPSED_STORAGE_KEY = 'agenda_campus_pulse_collapsed';
 
 function readCollapsed(): boolean {
-  try {
-    return localStorage.getItem(COLLAPSED_STORAGE_KEY) === '1';
-  } catch {
-    return false;
-  }
+  return getBoolPref(COLLAPSED_STORAGE_KEY, false);
 }
 
 function plural(count: number, singular: string, pluralForm: string): string {
@@ -106,11 +103,7 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
   const toggleCollapsed = () => {
     setIsCollapsed((prev) => {
       const next = !prev;
-      try {
-        localStorage.setItem(COLLAPSED_STORAGE_KEY, next ? '1' : '0');
-      } catch {
-        // Preferencia solo visual: si el almacenamiento no está disponible se ignora.
-      }
+      setBoolPref(COLLAPSED_STORAGE_KEY, next);
       return next;
     });
   };

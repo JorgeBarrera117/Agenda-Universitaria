@@ -20,6 +20,7 @@ import { useTodayKey } from '../hooks/useTodayKey';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { useSchedule } from '../../schedule/hooks/useSchedule';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
+import { getStringPref, setBoolPref } from '../../../shared/utils/uiPreferences';
 import { type AgendaEvent, type AgendaEventType, type AgendaRepeat, type CreateAgendaEventDTO } from '../types';
 import { completionWords } from '../utils/agendaCompletion';
 import { addDaysToKey, eventCoversDay, fromDateKey, holidayOn, longDayLabel, scheduleWeekday } from '../utils/agendaDates';
@@ -87,12 +88,7 @@ const CALENDAR_OPEN_KEY = 'agenda_calendar_open_v1';
  * semana en el teléfono, donde el mes completo empujaba lo pendiente fuera de la primera pantalla.
  */
 function readCalendarOpen(): boolean {
-  let stored: string | null = null;
-  try {
-    stored = localStorage.getItem(CALENDAR_OPEN_KEY);
-  } catch {
-    // Sin almacenamiento: se decide por el tamaño de pantalla
-  }
+  const stored = getStringPref(CALENDAR_OPEN_KEY);
   if (stored !== null) return stored !== '0';
   return typeof window.matchMedia !== 'function' || window.matchMedia('(min-width: 1024px)').matches;
 }
@@ -194,11 +190,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
       setVisibleMonth({ year: anchor.getFullYear(), month: anchor.getMonth() });
     }
     setIsCalendarOpen((open) => {
-      try {
-        localStorage.setItem(CALENDAR_OPEN_KEY, open ? '0' : '1');
-      } catch {
-        // Sin almacenamiento: se recuerda solo en esta sesión
-      }
+      setBoolPref(CALENDAR_OPEN_KEY, !open);
       return !open;
     });
   };

@@ -22,6 +22,7 @@ import { LocalRoomButton } from '../../features/localRoom/components/LocalRoomBu
 import { AlertCenterButton } from '../../features/alerts/components/AlertCenterButton';
 import type { AlertTarget } from '../../features/alerts/utils/alertCenter';
 import { NAVBAR_CONTENT_MAX_WIDTH_CLASS } from '../styles/surfaces';
+import { handleRovingKeyDown } from '../utils/keyboardNav';
 
 /** Si la barra ya se mostró una vez en esta sesión (para animar solo al volver, no al abrir la app). */
 let navbarShownBefore = false;
@@ -245,6 +246,7 @@ const NavbarBase: React.FC<NavbarProps> = ({
           {/* M3 Primary Tabs (Desktop & Landscape Navigation Dock) */}
           <nav
             ref={tabsRef}
+            role="tablist"
             aria-label="Pestañas de navegación de campus M3"
             className="relative hidden md:flex items-center justify-center gap-1 lg:gap-1.5 xl:gap-2 bg-[var(--color-md-surface-container-high)] p-1 lg:p-1.5 rounded-full shrink-0 shadow-inner xl:justify-self-center soft:bg-[var(--color-md-on-surface)]/[0.06] soft:shadow-none"
           >
@@ -253,7 +255,7 @@ const NavbarBase: React.FC<NavbarProps> = ({
               aria-hidden="true"
               className="pointer-events-none absolute left-0 top-0 rounded-full bg-[var(--top-pill)] opacity-0 shadow-xs data-[ready=true]:transition-[transform,opacity] data-[ready=true]:duration-200 data-[ready=true]:ease-out motion-reduce:transition-none"
             />
-            {navItems.map((item) => {
+            {navItems.map((item, index) => {
               const Icon = item.icon;
               const isActive = activeNavTab === item.id;
               const badgeCount = getBadgeCount(item.id);
@@ -264,9 +266,23 @@ const NavbarBase: React.FC<NavbarProps> = ({
                   type="button"
                   role="tab"
                   aria-selected={isActive}
+                  tabIndex={isActive ? 0 : -1}
                   aria-label={navTabAccessibleName(item.label, badgeCount, item.id === 'study' && studyActive)}
                   title={item.label}
                   onClick={() => onNavTabChange(item.id)}
+                  onKeyDown={(e) =>
+                    handleRovingKeyDown(
+                      e,
+                      index,
+                      navItems.length,
+                      (nextIndex) => {
+                        onNavTabChange(navItems[nextIndex].id);
+                        const tabButtons = tabsRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+                        tabButtons?.[nextIndex]?.focus();
+                      },
+                      { vertical: false }
+                    )
+                  }
                   className={`group flex items-center gap-1.5 lg:gap-2 xl:gap-2.5 md:px-2.5 md:py-1.5 lg:px-3.5 lg:py-2 xl:px-4.5 xl:py-2 2xl:px-6 2xl:py-2.5 rounded-full text-xs lg:text-xs xl:text-sm 2xl:text-15px whitespace-nowrap relative z-10 transition-all duration-200 ease-out active:scale-95 cursor-pointer select-none ${
                     isActive
                       ? // La pestaña activa en la píldora de la barra (--top-pill, index.css), que resalta sobre ella
@@ -283,7 +299,7 @@ const NavbarBase: React.FC<NavbarProps> = ({
                       su nombre accesible. Así caben el nombre y el estado del estudiante a la izquierda */}
                   <span className={isActive ? '' : 'md:max-xl:hidden'}>{item.label}</span>
                   {item.id === 'study' && studyActive && (
-                    <span className="h-2 w-2 motion-safe:animate-pulse rounded-full bg-[#2E7D32]" aria-hidden="true" />
+                    <span className="h-2 w-2 motion-safe:animate-pulse rounded-full bg-[var(--color-md-success)]" aria-hidden="true" />
                   )}
                   {badgeCount > 0 && (
                     <span

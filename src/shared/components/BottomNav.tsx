@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { CalendarCheck, Clock, BookOpen, Library, Brain } from 'lucide-react';
 import type { TabType } from './Navbar';
 import { NAV_TAB_OF, navTabAccessibleName, type NavTabId } from '../navigation/sections';
 import type { NavBarShape } from '../../features/settings/types';
 import { registerNavActionSlot } from './navActionSlot';
+import { handleRovingKeyDown } from '../utils/keyboardNav';
 
 interface BottomNavProps {
   activeTab: TabType;
@@ -83,6 +84,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   // Solo lleva globo lo que pide atención (vencidas y de hoy en la Agenda)
   const getBadgeInfo = (id: NavTabId) => (id === 'agenda' ? { count: agendaDueCount, color: 'bg-[var(--color-md-badge)] text-[var(--color-md-on-badge)]' } : null);
 
+  const tablistRef = useRef<HTMLDivElement>(null);
   return (
     <>
       {shape === 'capsule' && <div aria-hidden="true" className={SOFT_NAV_SCRIM_CLASS} />}
@@ -94,8 +96,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         {/* Como la versión nativa: las pestañas en una fila, la elegida crece en una píldora con su
             nombre (las demás, solo el ícono). Si se elige, el botón de crear va a la derecha */}
         <div className="mx-auto flex max-w-[520px] items-center gap-1.5">
-          <div className="flex min-w-0 flex-1 items-center" role="tablist">
-            {navItems.map((item) => {
+          <div ref={tablistRef} className="flex min-w-0 flex-1 items-center" role="tablist">
+            {navItems.map((item, index) => {
               const Icon = item.icon;
               const isActive = activeNavTab === item.id;
               const badge = getBadgeInfo(item.id);
@@ -106,8 +108,22 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   type="button"
                   role="tab"
                   aria-selected={isActive}
+                  tabIndex={isActive ? 0 : -1}
                   aria-label={navTabAccessibleName(item.label, badge?.count ?? 0, item.id === 'study' && studyActive)}
                   onClick={() => onNavTabChange(item.id)}
+                  onKeyDown={(e) =>
+                    handleRovingKeyDown(
+                      e,
+                      index,
+                      navItems.length,
+                      (nextIndex) => {
+                        onNavTabChange(navItems[nextIndex].id);
+                        const tabButtons = tablistRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+                        tabButtons?.[nextIndex]?.focus();
+                      },
+                      { vertical: false }
+                    )
+                  }
                   style={{ flexGrow: isActive ? ACTIVE_TAB_GROW : 1 }}
                   className="group flex h-12 min-w-0 basis-0 cursor-pointer select-none items-center justify-center rounded-full px-[3px] py-[3px] transition-[flex-grow,transform] duration-200 ease-out active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-md-primary)] motion-reduce:transition-none"
                 >
@@ -131,7 +147,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                       {/* Sesión de estudio en marcha: punto verde */}
                       {item.id === 'study' && studyActive && (
                         <span
-                          className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-[var(--nav-fill,var(--color-md-surface-container))] bg-[#2E7D32] motion-safe:animate-pulse soft:border-[var(--soft-nav-fill)]"
+                          className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-[var(--nav-fill,var(--color-md-surface-container))] bg-[var(--color-md-success)] motion-safe:animate-pulse soft:border-[var(--soft-nav-fill)]"
                           aria-hidden="true"
                         />
                       )}
