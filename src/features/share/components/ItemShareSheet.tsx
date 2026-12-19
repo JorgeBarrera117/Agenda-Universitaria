@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   BookOpen,
-  ChevronRight,
   Contact,
   FileOutput,
   FileText,
@@ -14,6 +13,7 @@ import {
   Share2,
   UserRound,
 } from 'lucide-react';
+import { SheetActionRow } from '../../../shared/components/atoms';
 import { Modal } from '../../../shared/components/Modal';
 import { AGENDA_TYPE_LABEL } from '../../agenda/types';
 import { AgendaTypeIcon } from '../../agenda/components/AgendaTypeIcon';
@@ -110,33 +110,6 @@ function sheetMeta(
   }
 }
 
-interface ActionRowProps {
-  icon: React.ReactNode;
-  title: string;
-  subtitle: string;
-  onClick: () => void;
-}
-
-const ActionRow: React.FC<ActionRowProps> = ({ icon, title, subtitle, onClick }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className="flex min-h-[58px] w-full items-center gap-3.5 rounded-2xl bg-[var(--color-md-surface-container)] px-3.5 py-2.5 text-left text-[var(--color-md-on-surface)] transition-all hover:bg-[var(--color-md-surface-container-high)] active:scale-[0.99]"
-  >
-    <span
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] [&>svg]:h-5 [&>svg]:w-5"
-      aria-hidden="true"
-    >
-      {icon}
-    </span>
-    <span className="min-w-0 flex-1">
-      <span className="block text-sm font-bold leading-snug">{title}</span>
-      <span className="block text-xs leading-snug text-[var(--color-md-on-surface-variant)]">{subtitle}</span>
-    </span>
-    <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
-  </button>
-);
-
 /**
  * Hoja inferior unificada por elemento (ADR 046 §1B).
  * Mismo orden de 3 acciones fijas en toda la app + acciones contextuales cuando aplican.
@@ -174,14 +147,14 @@ export const ItemShareSheet: React.FC<ItemShareSheetProps> = ({
         </div>
 
         <div className="space-y-2 pt-1">
-          <ActionRow
+          <SheetActionRow
             icon={<QrCode />}
             title="Pasar por QR"
             subtitle="A alguien a tu lado; se agrega a su agenda sin borrar sus datos."
             onClick={onShareQr}
           />
           {canScanToPc && onSendToPcQr && (
-            <ActionRow
+            <SheetActionRow
               icon={<ScanQrCode />}
               title="Enviar a mi PC (escanear QR)"
               subtitle="Escanea el QR que muestra tu computadora para enviar este elemento."
@@ -189,21 +162,21 @@ export const ItemShareSheet: React.FC<ItemShareSheetProps> = ({
             />
           )}
           {!isExternalLink && (
-            <ActionRow
+            <SheetActionRow
               icon={<Radio />}
               title="Enviar a Sala Local"
               subtitle="Se envía al instante si estás en una sala, o queda listo al entrar."
               onClick={onSendToRoom}
             />
           )}
-          <ActionRow
+          <SheetActionRow
             icon={<Share2 />}
             title="Compartir por otra app"
             subtitle={meta.externalHint}
             onClick={onShareExternal}
           />
           {onShareVCard && (
-            <ActionRow
+            <SheetActionRow
               icon={<Contact />}
               title="Tarjeta de contacto (.vcf)"
               subtitle="Guárdalo directamente en los contactos del teléfono."
@@ -211,7 +184,7 @@ export const ItemShareSheet: React.FC<ItemShareSheetProps> = ({
             />
           )}
           {onShareAsText && (
-            <ActionRow
+            <SheetActionRow
               icon={<MessageSquareText />}
               title="Compartir como texto"
               subtitle="Envía un resumen legible por mensaje."
@@ -219,7 +192,7 @@ export const ItemShareSheet: React.FC<ItemShareSheetProps> = ({
             />
           )}
           {onExportDocument && (
-            <ActionRow
+            <SheetActionRow
               icon={<FileOutput />}
               title="Exportar documento"
               subtitle="Word (.docx) o Markdown (.md)."

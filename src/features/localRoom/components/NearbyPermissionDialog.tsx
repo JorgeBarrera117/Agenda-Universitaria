@@ -1,5 +1,6 @@
 import React from 'react';
 import { Bluetooth, MapPinOff, ShieldCheck, Wifi, ArrowRight, Clock } from 'lucide-react';
+import { AlertBanner } from '../../../shared/components/atoms';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { ROOM_FILLED_BUTTON, ROOM_TONAL_BUTTON } from './roomStyles';
 
@@ -37,11 +38,11 @@ export const NearbyPermissionDialog: React.FC<NearbyPermissionDialogProps> = ({ 
       </Row>
     </ul>
     {denied && (
-      <p className="mt-4 rounded-2xl soft:rounded-3xl bg-amber-500/12 px-3 py-2.5 text-sm text-amber-900 dark:text-amber-100">
+      <AlertBanner tone="warning" className="mt-4">
         {purpose === 'guest'
           ? 'Falta un permiso. Actívalo en Ajustes del teléfono → Apps → Agenda Universitaria → Permisos: Dispositivos cercanos y Ubicación (precisa).'
           : 'El permiso está desactivado. Actívalo en Ajustes del teléfono → Apps → Agenda Universitaria → Permisos → Dispositivos cercanos.'}
-      </p>
+      </AlertBanner>
     )}
     <ModalActions>
       <button type="button" className={ROOM_TONAL_BUTTON} onClick={onClose}><Clock className="h-4 w-4 shrink-0" aria-hidden="true" />

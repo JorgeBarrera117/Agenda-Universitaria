@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check, Download, Eye, LoaderCircle, MessageSquareOff, Paperclip, SendHorizontal, WifiOff } from 'lucide-react';
+import { AlertBanner } from '../../../shared/components/atoms';
 import { CARD_SURFACE_CLASS } from '../../../shared/styles/surfaces';
 import { cancelTransfer, downloadTransferId, postToRoom } from '../services/roomStore';
 import { ROOM_ITEM_LABEL, formatRoomBytes } from '../services/roomItems';
@@ -100,10 +101,9 @@ export const RoomThread: React.FC<RoomThreadProps> = ({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {reconnecting && (
-        <p className="mx-3 mt-2 flex items-center gap-2 rounded-xl bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-200" role="status">
-          <WifiOff className="h-4 w-4" aria-hidden="true" />
+        <AlertBanner tone="warning" icon={<WifiOff />} className="mx-3 mt-2">
           Reconectando con el anfitrión…
-        </p>
+        </AlertBanner>
       )}
 
       <div ref={listRef} className="custom-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 sm:px-5" aria-live="polite" aria-label={postTo ? 'Chat privado' : 'Hilo de la sala'}>
@@ -287,7 +287,7 @@ const MessageRow: React.FC<MessageRowProps> = ({ message, mine, saved, transfer,
                   disabled={saved}
                   className={`hit-44 mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full text-sm font-bold transition-all active:scale-[0.98] [&>svg]:h-4 [&>svg]:w-4 ${
                     saved
-                      ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                      ? 'bg-[var(--color-md-success-container)] text-[var(--color-md-on-success-container)]'
                       : 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] hover:brightness-95'
                   }`}
                 >

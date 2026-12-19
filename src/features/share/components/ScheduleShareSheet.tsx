@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  ChevronRight,
   Download,
   FileDown,
   Files,
@@ -12,6 +11,7 @@ import {
   Share2,
 } from 'lucide-react';
 import { Disclosure } from '../../../shared/components/Disclosure';
+import { SheetActionRow } from '../../../shared/components/atoms';
 import { Modal } from '../../../shared/components/Modal';
 
 interface ScheduleShareSheetProps {
@@ -29,53 +29,6 @@ interface ScheduleShareSheetProps {
   onImportBackup: () => void;
   onDismiss: () => void;
 }
-
-interface SheetRowProps {
-  icon: React.ReactNode;
-  title: string;
-  subtitle: string;
-  onClick: () => void;
-  featured?: boolean;
-}
-
-const SheetRow: React.FC<SheetRowProps> = ({ icon, title, subtitle, onClick, featured = false }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className={`flex min-h-[60px] w-full items-center gap-3.5 rounded-2xl px-3.5 py-2.5 text-left transition-all active:scale-[0.99] ${
-      featured
-        ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] shadow-xs hover:brightness-110'
-        : 'bg-[var(--color-md-surface-container)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container-high)]'
-    }`}
-  >
-    <span
-      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl [&>svg]:h-5 [&>svg]:w-5 ${
-        featured
-          ? 'bg-white/20 text-[var(--color-md-on-primary)]'
-          : 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
-      }`}
-      aria-hidden="true"
-    >
-      {icon}
-    </span>
-    <span className="min-w-0 flex-1">
-      <span className="block text-sm font-bold leading-snug">{title}</span>
-      <span
-        className={`block text-xs leading-snug ${
-          featured ? 'text-[var(--color-md-on-primary)]/85' : 'text-[var(--color-md-on-surface-variant)]'
-        }`}
-      >
-        {subtitle}
-      </span>
-    </span>
-    <ChevronRight
-      className={`h-4 w-4 shrink-0 ${
-        featured ? 'text-[var(--color-md-on-primary)]/85' : 'text-[var(--color-md-on-surface-variant)]'
-      }`}
-      aria-hidden="true"
-    />
-  </button>
-);
 
 const SectionLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <p className="px-1 pt-2 text-11px font-bold uppercase tracking-wider text-[var(--color-md-primary)]">{children}</p>
@@ -143,7 +96,7 @@ const DesktopShareBody: React.FC<Omit<ScheduleShareSheetProps, 'canScan' | 'isPc
               </button>
             </div>
             {onReceiveItemFromPhone && (
-              <SheetRow
+              <SheetActionRow
                 icon={<QrCode />}
                 title="Recibir un elemento por QR"
                 subtitle="1 solo elemento o archivo · sin chat"
@@ -157,14 +110,14 @@ const DesktopShareBody: React.FC<Omit<ScheduleShareSheetProps, 'canScan' | 'isPc
         )}
         <div className="space-y-2">
           <SectionLabel>Este horario</SectionLabel>
-          <SheetRow
+          <SheetActionRow
             icon={<QrCode />}
             title="Pasar horario por QR"
             subtitle="Un teléfono agrega tus clases"
             onClick={onShareScheduleQr}
           />
           <SectionLabel>Cerca de ti (sin internet)</SectionLabel>
-          <SheetRow
+          <SheetActionRow
             icon={<Radio />}
             title="Sala Local"
             subtitle="Varios archivos y chat grupal"
@@ -181,19 +134,19 @@ const DesktopShareBody: React.FC<Omit<ScheduleShareSheetProps, 'canScan' | 'isPc
         onToggle={() => setFilesOpen((open) => !open)}
       >
         <div className={canFullTransfer ? 'grid gap-2 sm:grid-cols-2' : 'space-y-2'}>
-          <SheetRow
+          <SheetActionRow
             icon={<Share2 />}
             title="Enviar archivo de horario"
             subtitle="Por correo, Drive o chat"
             onClick={onShareScheduleFile}
           />
-          <SheetRow
+          <SheetActionRow
             icon={<FileDown />}
             title="Importar horario o elemento"
             subtitle="Abre un archivo que te compartieron"
             onClick={onImportSchedule}
           />
-          <SheetRow
+          <SheetActionRow
             icon={<FolderInput />}
             title="Importar copia de respaldo"
             subtitle="Restaura una copia guardada"
@@ -227,7 +180,7 @@ export const ScheduleShareSheet: React.FC<ScheduleShareSheetProps> = ({
   >
     <div className="space-y-2.5">
       {canScan && (
-        <SheetRow
+        <SheetActionRow
           featured
           icon={<ScanQrCode />}
           title="Escanear un código QR"
@@ -242,19 +195,19 @@ export const ScheduleShareSheet: React.FC<ScheduleShareSheetProps> = ({
         <>
           <SectionLabel>Este horario</SectionLabel>
           <div className="space-y-2">
-            <SheetRow
+            <SheetActionRow
               icon={<QrCode />}
               title="Pasar horario por QR"
               subtitle="Muestra un código para que un compañero agregue tus clases."
               onClick={actions.onShareScheduleQr}
             />
-            <SheetRow
+            <SheetActionRow
               icon={<Share2 />}
               title="Enviar archivo de horario"
               subtitle="WhatsApp, Telegram, Drive o correo · .agschedule."
               onClick={actions.onShareScheduleFile}
             />
-            <SheetRow
+            <SheetActionRow
               icon={<FileDown />}
               title="Importar horario o elemento"
               subtitle="Abre un archivo .agschedule, .agevent, .agclass, .agcontact o .agnote."
@@ -263,7 +216,7 @@ export const ScheduleShareSheet: React.FC<ScheduleShareSheetProps> = ({
           </div>
 
           <SectionLabel>Cerca de ti (sin internet)</SectionLabel>
-          <SheetRow
+          <SheetActionRow
             icon={<Radio />}
             title="Sala Local"
             subtitle="Chatea y comparte varias cosas a la vez en el mismo Wi-Fi."
@@ -274,19 +227,19 @@ export const ScheduleShareSheet: React.FC<ScheduleShareSheetProps> = ({
             <>
               <SectionLabel>Entre tus dispositivos (toda tu agenda)</SectionLabel>
               <div className="space-y-2">
-                <SheetRow
+                <SheetActionRow
                   icon={<Send />}
                   title="Enviar toda mi agenda (mostrar QR)"
                   subtitle="Muestra un código QR para pasar tu copia a otro teléfono."
                   onClick={actions.onSendFullTransfer}
                 />
-                <SheetRow
+                <SheetActionRow
                   icon={<Download />}
                   title="Recibir toda mi agenda (mostrar QR)"
                   subtitle="Muestra un código QR para traer datos de otro teléfono (avisa antes de reemplazar)."
                   onClick={actions.onReceiveFullTransfer}
                 />
-                <SheetRow
+                <SheetActionRow
                   icon={<FolderInput />}
                   title="Importar copia de respaldo"
                   subtitle="Restaura una copia guardada .json."
@@ -297,7 +250,7 @@ export const ScheduleShareSheet: React.FC<ScheduleShareSheetProps> = ({
           ) : (
             <>
               <SectionLabel>Copia de respaldo</SectionLabel>
-              <SheetRow
+              <SheetActionRow
                 icon={<FolderInput />}
                 title="Importar copia de respaldo"
                 subtitle="Restaura una copia guardada .json."

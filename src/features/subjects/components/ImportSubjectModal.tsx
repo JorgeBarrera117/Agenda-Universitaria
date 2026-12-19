@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Clock, Download, GraduationCap, MapPin, Video, X, Merge, Plus, RefreshCw } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
-import { Button } from '../../../shared/components/atoms';
+import { AlertBanner, Button } from '../../../shared/components/atoms';
 import { SegmentedControl, type SegmentedOption } from '../../../shared/components/form/SegmentedControl';
 import { useProfessors } from '../../professors/hooks/useProfessors';
 import { findProfessorByName } from '../../professors/services/professorShareService';
@@ -178,9 +178,9 @@ export const ImportSubjectModal: React.FC<ImportSubjectModalProps> = ({ sharePac
         </section>
 
         {error && (
-          <p role="alert" className="rounded-xl soft:rounded-3xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-800 dark:bg-red-950/40 dark:text-red-200">
+          <AlertBanner tone="error">
             {error}
-          </p>
+          </AlertBanner>
         )}
 
         <ModalActions>

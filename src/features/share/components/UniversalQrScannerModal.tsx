@@ -1,5 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { Loader2, ScanLine, TriangleAlert, X } from 'lucide-react';
+import { Loader2, ScanLine, X } from 'lucide-react';
+import { AlertBanner } from '../../../shared/components/atoms';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { QrScanner } from '../../transfer/components/QrScanner';
 import type { RoomInvite } from '../../localRoom/types/room';
@@ -171,10 +172,9 @@ export const UniversalQrScannerModal: React.FC<UniversalQrScannerModalProps> = (
         )}
 
         {state.phase === 'error' && (
-          <div role="alert" className="flex items-start gap-2.5 rounded-2xl bg-[var(--color-md-error-container)] p-3.5 text-sm text-[var(--color-md-on-error-container)]">
-            <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-            <p>{state.message}</p>
-          </div>
+          <AlertBanner tone="error" size="md">
+            {state.message}
+          </AlertBanner>
         )}
 
         <ModalActions>

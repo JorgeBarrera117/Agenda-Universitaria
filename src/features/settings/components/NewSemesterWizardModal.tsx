@@ -4,7 +4,6 @@ import {
   CalendarCheck2,
   CalendarX2,
   Check,
-  CheckCircle2,
   Download,
   GraduationCap,
   Loader2,
@@ -14,7 +13,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
-import { Button } from '../../../shared/components/atoms';
+import { AlertBanner, Button } from '../../../shared/components/atoms';
 import { formInputClass } from '../../../shared/components/form';
 import { saveBackupToDownloads } from '../../../shared/utils/backup';
 import { useNotes } from '../../notes/hooks/useNotes';
@@ -191,15 +190,12 @@ export const NewSemesterWizardModal: React.FC<NewSemesterWizardModalProps> = ({ 
             </button>
             <div aria-live="polite">
               {backup.status === 'done' && (
-                <p className="flex items-start gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span className="min-w-0 break-words">Respaldo guardado: {backup.fileName}</span>
-                </p>
+                <AlertBanner tone="success">Respaldo guardado: {backup.fileName}</AlertBanner>
               )}
               {backup.status === 'error' && (
-                <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-800 dark:bg-red-950/40 dark:text-red-200">
+                <AlertBanner tone="error">
                   {backup.message}
-                </p>
+                </AlertBanner>
               )}
             </div>
           </section>
@@ -221,7 +217,7 @@ export const NewSemesterWizardModal: React.FC<NewSemesterWizardModalProps> = ({ 
               className={formInputClass}
               autoFocus
             />
-            <p className={`text-11px ${nameError ? 'font-semibold text-red-700 dark:text-red-300' : 'text-[var(--color-md-on-surface-variant)]'}`}>
+            <p className={`text-11px ${nameError ? 'font-semibold text-[var(--color-md-error)]' : 'text-[var(--color-md-on-surface-variant)]'}`}>
               {nameError ?? `Termina: ${currentName}. Aparecerá en tu credencial y en el horario.`}
             </p>
           </section>
@@ -276,9 +272,9 @@ export const NewSemesterWizardModal: React.FC<NewSemesterWizardModalProps> = ({ 
         )}
 
         {error && (
-          <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-800 dark:bg-red-950/40 dark:text-red-200">
+          <AlertBanner tone="error">
             {error}
-          </p>
+          </AlertBanner>
         )}
 
         <ModalActions layout="between">

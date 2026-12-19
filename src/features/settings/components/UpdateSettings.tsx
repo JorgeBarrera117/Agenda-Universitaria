@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Check, ExternalLink, RotateCcw, Sparkles, WifiOff } from 'lucide-react';
+import { AlertBanner } from '../../../shared/components/atoms';
 import { APP_INFO } from '../../../shared/constants/appInfo';
 import { UpdateInstallActions } from '../../../shared/components/UpdateInstallActions';
 import {
@@ -87,7 +88,7 @@ export const UpdateSettings: React.FC<UpdateSettingsProps> = ({ initialResult, o
         )}
 
         {result?.status === 'up-to-date' && (
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
+          <p className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-md-success-container)] px-3 py-1.5 text-xs font-bold text-[var(--color-md-on-success-container)]">
             <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
             Tu app está actualizada a la última versión
           </p>
@@ -112,10 +113,9 @@ export const UpdateSettings: React.FC<UpdateSettingsProps> = ({ initialResult, o
         )}
 
         {result?.status === 'error' && (
-          <p className="flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-            <WifiOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <AlertBanner tone="warning" icon={<WifiOff />}>
             {result.message}
-          </p>
+          </AlertBanner>
         )}
 
         {result?.status === 'available' && (

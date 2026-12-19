@@ -15,6 +15,7 @@ import {
   Save,
   X,
 } from 'lucide-react';
+import { AlertBanner } from '../../../shared/components/atoms';
 import { CARD_SURFACE_CLASS } from '../../../shared/styles/surfaces';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { SegmentedControl } from '../../../shared/components/form';
@@ -425,9 +426,9 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
         )}
 
         {error && (
-          <p role="alert" className="mt-3 rounded-2xl bg-red-500/10 px-3 py-2.5 text-sm font-semibold text-red-700 dark:text-red-200">
+          <AlertBanner tone="error" className="mt-3">
             {error}
-          </p>
+          </AlertBanner>
         )}
 
         <p className="mt-3 flex items-start gap-2 px-1 text-xs text-[var(--color-md-on-surface-variant)]">

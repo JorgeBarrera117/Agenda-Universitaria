@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { CalendarDays, Check, Clock, ListChecks, MapPin, Plus, TriangleAlert, X } from 'lucide-react';
+import { CalendarDays, Check, Clock, ListChecks, MapPin, Plus, X } from 'lucide-react';
+import { AlertBanner } from '../../../shared/components/atoms';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { useAgenda } from '../../agenda/hooks/useAgenda';
@@ -133,19 +134,15 @@ export const ImportAgendaEventModal: React.FC<ImportAgendaEventModalProps> = ({
         )}
 
         {duplicate && (
-          <p
-            role="status"
-            className="flex items-start gap-2 rounded-xl bg-[var(--color-md-warning-container)] p-3 text-xs text-[var(--color-md-on-warning-container)]"
-          >
-            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Ya tienes un evento parecido ese día («{duplicate.title}»). Si lo agregas se creará una copia nueva sin borrar el actual.</span>
-          </p>
+          <AlertBanner tone="warning">
+            Ya tienes un evento parecido ese día («{duplicate.title}»). Si lo agregas se creará una copia nueva sin borrar el actual.
+          </AlertBanner>
         )}
 
         {error && (
-          <p role="alert" className="text-xs font-semibold text-[var(--color-md-error)]">
+          <AlertBanner tone="error">
             {error}
-          </p>
+          </AlertBanner>
         )}
 
         <ModalActions>

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Loader2, RefreshCw, TriangleAlert, Wifi, X } from 'lucide-react';
+import { Loader2, RefreshCw, Wifi, X } from 'lucide-react';
+import { AlertBanner } from '../../../shared/components/atoms';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { QrCodeSvg } from '../../transfer/components/QrCodeSvg';
 import {
@@ -172,13 +173,9 @@ export const QuickShareReceiveModal: React.FC<QuickShareReceiveModalProps> = ({ 
         )}
 
         {phase.kind === 'error' && (
-          <div
-            role="alert"
-            className="flex items-start gap-2.5 rounded-2xl bg-[var(--color-md-error-container)] p-3.5 text-sm text-[var(--color-md-on-error-container)]"
-          >
-            <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-            <p>{phase.message}</p>
-          </div>
+          <AlertBanner tone="error" size="md">
+            {phase.message}
+          </AlertBanner>
         )}
 
         <ModalActions>

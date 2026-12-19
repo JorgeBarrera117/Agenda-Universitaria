@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link2, Save, X } from 'lucide-react';
+import { AlertBanner } from '../../../shared/components/atoms';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { useSubjectDocuments } from '../../subjects/hooks/useSubjectDocuments';
@@ -85,15 +86,15 @@ export const ImportLinkModal: React.FC<ImportLinkModalProps> = ({ sharePackage, 
         )}
 
         {!urlValid && (
-          <p role="alert" className="text-xs font-semibold text-[var(--color-md-error)]">
-            El enlace no usa un protocolo web seguro (`http://` o `https://`).
-          </p>
+          <AlertBanner tone="error">
+            El enlace no usa un protocolo web seguro (http:// o https://).
+          </AlertBanner>
         )}
 
         {error && (
-          <p role="alert" className="text-xs font-semibold text-[var(--color-md-error)]">
+          <AlertBanner tone="error">
             {error}
-          </p>
+          </AlertBanner>
         )}
 
         <ModalActions>

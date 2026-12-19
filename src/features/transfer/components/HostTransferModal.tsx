@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Loader2, Smartphone, Wifi, Check, RefreshCw, X } from 'lucide-react';
+import { CheckCircle2, Loader2, Smartphone, Wifi, Check, RefreshCw, X } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
-import { Button } from '../../../shared/components/atoms';
+import { AlertBanner, Button } from '../../../shared/components/atoms';
 import { restoreFromRawJson } from '../../../shared/utils/backup';
 import { QrCodeSvg } from './QrCodeSvg';
 import { onHostTransferEvent, startHostTransfer, stopHostTransfer, type HostTransferSession } from '../services/hostTransferService';
@@ -224,11 +224,10 @@ export const HostTransferModal: React.FC<HostTransferModalProps> = ({ direction,
               '.'
             )}
           </p>
-          <p className="flex items-start gap-2 rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] p-3 text-xs text-[var(--color-md-on-surface)]">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
+          <AlertBanner tone="warning">
             Las materias, docentes, horario, apuntes y archivos de {texts.here} se reemplazarán por los {texts.fromOther}. No se
             puede deshacer.
-          </p>
+          </AlertBanner>
           <ModalActions>
             <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={close}>
               Cancelar
@@ -255,7 +254,7 @@ export const HostTransferModal: React.FC<HostTransferModalProps> = ({ direction,
 
       {phase.kind === 'error' && (
         <div className="space-y-4">
-          <StatusLine icon={<AlertTriangle className="h-5 w-5" />} text={phase.message} />
+          <AlertBanner tone="error" size="md">{phase.message}</AlertBanner>
           <ModalActions>
             <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={close}>
               Cerrar

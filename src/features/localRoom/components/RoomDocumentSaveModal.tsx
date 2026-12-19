@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { CopyPlus, FileText, LoaderCircle, Save, TriangleAlert, Check, X } from 'lucide-react';
+import { CopyPlus, FileText, LoaderCircle, Save, Check, X } from 'lucide-react';
+import { AlertBanner } from '../../../shared/components/atoms';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { findDuplicateDocument, formatRoomBytes, saveRoomDocument, suggestDocumentSubject } from '../services/roomItems';
@@ -75,15 +76,14 @@ export const RoomDocumentSaveModal: React.FC<RoomDocumentSaveModalProps> = ({ it
           </select>
 
           {duplicate && (
-            <p className="mt-3 flex items-start gap-2 rounded-2xl bg-amber-500/12 px-3 py-2.5 text-sm text-amber-900 dark:text-amber-100" role="status">
-              <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <AlertBanner tone="warning" className="mt-3">
               Ya tienes este archivo en {selected?.name}. Puedes dejarlo así o guardar una copia.
-            </p>
+            </AlertBanner>
           )}
           {error && (
-            <p role="alert" className="mt-3 text-sm font-semibold text-red-700 dark:text-red-200">
+            <AlertBanner tone="error" className="mt-3">
               {error}
-            </p>
+            </AlertBanner>
           )}
         </>
       )}
