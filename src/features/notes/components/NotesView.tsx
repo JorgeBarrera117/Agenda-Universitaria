@@ -55,7 +55,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
   const [galleryLayout, setGalleryLayout] = useState<NotesGalleryLayout>('grid');
   const [sortBy, setSortBy] = useState<NotesSortBy>('updatedAt');
 
-  const { notes, addNote, updateNote, removeNote, getNote } = useNotes(
+  const { notes, isLoading, addNote, updateNote, removeNote, getNote } = useNotes(
     selectedSubjectId,
     searchQuery
   );
@@ -331,7 +331,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
         subjects={subjects}
       />
 
-      {sortedNotes.length === 0 ? (
+      {isLoading ? null : sortedNotes.length === 0 ? (
         <EmptyState
           icon={<FileText />}
           title={

@@ -64,7 +64,7 @@ type DocumentsViewMode = 'list' | 'add' | 'details' | 'reassign';
 export const DocumentsView: React.FC<DocumentsViewProps> = ({
   onEditorActiveChange,
 }) => {
-  const { documents, addLocalDocument, addExternalLink, openDocument, deleteDocument, reassignSubject } =
+  const { documents, isLoading, addLocalDocument, addExternalLink, openDocument, deleteDocument, reassignSubject } =
     useSubjectDocuments();
   const { subjects } = useSubjects();
 
@@ -493,7 +493,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
       )}
 
       {/* 3. Listado de Archivos en Rejilla M3 */}
-      {filteredAndSortedDocs.length === 0 ? (
+      {isLoading ? null : filteredAndSortedDocs.length === 0 ? (
         <EmptyState
           className="mb-28"
           // Sin archivos: los formatos que admite, como fichas de colores (dicen qué se puede guardar)

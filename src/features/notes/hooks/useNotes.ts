@@ -1,8 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../../shared/db/AppDatabase';
 import { noteRepository } from '../repositories/noteRepository';
-import type { CreateNoteDTO, UpdateNoteDTO } from '../types';
+import type { CreateNoteDTO, Note, UpdateNoteDTO } from '../types';
 import { choiceToSubjectId } from '../utils/personalNotes';
+
+/** Valor mientras llega la primera lectura: así no se confunde «aún no se leyó» con «no hay nada». */
+const LOADING: Note[] = [];
 
 /** Un apunte por id (estable: se puede usar en dependencias de efectos). */
 const getNote = (id: string) => noteRepository.getById(id);
@@ -32,7 +35,7 @@ export function useNotes(subjectFilterId?: string, searchQuery?: string) {
       return result.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     },
     [subjectFilterId, searchQuery],
-    []
+    LOADING
   );
 
   const addNote = async (dto: CreateNoteDTO) => {
@@ -48,8 +51,8 @@ export function useNotes(subjectFilterId?: string, searchQuery?: string) {
   };
 
   return {
-    notes: notes ?? [],
-    isLoading: false,
+    notes,
+    isLoading: notes === LOADING,
     addNote,
     updateNote,
     removeNote,

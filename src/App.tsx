@@ -141,7 +141,7 @@ export function App() {
   const [isSettingsOpen, setIsSettingsOpen] = useNavState(false);
   const [isAlertsOpen, setIsAlertsOpen] = useNavState(false);
   const isScreenOpen = isSettingsOpen || isAlertsOpen;
-  const [notesRequest, setNotesRequest] = useNavState<NotesRequest | null>(null);
+  const [notesRequest, setNotesRequest, setNotesRequestNow] = useNavState<NotesRequest | null>(null);
   const [settingsInitialView, setSettingsInitialView] = useState<SettingsCategory | undefined>(undefined);
   const [editorTabs, setEditorTabs] = useState<ReadonlySet<TabType>>(() => new Set<TabType>());
 
@@ -306,7 +306,7 @@ export function App() {
     [handleTabChange, hasCampus]
   );
 
-  const [detailRequest, setDetailRequest] = useNavState<DetailRequest | null>(null);
+  const [detailRequest, setDetailRequest, setDetailRequestNow] = useNavState<DetailRequest | null>(null);
   const detailNonceRef = useRef(0);
   const openDetail = useCallback(
     (target: DetailTarget, returnTo?: DetailReturn) => {
@@ -330,7 +330,20 @@ export function App() {
   const openProfessorDetail = useCallback((id: string, from?: DetailReturn) => openDetail({ kind: 'professor', id }, from), [openDetail]);
   const openSubjectDetailFromSchedule = useCallback((id: string) => openDetail({ kind: 'subject', id }, { tab: 'schedule' }), [openDetail]);
 
-  const [agendaFocus, setAgendaFocus] = useNavState<AgendaFocusRequest | null>(null);
+  const [agendaFocus, setAgendaFocus, setAgendaFocusNow] = useNavState<AgendaFocusRequest | null>(null);
+
+  // Ajustes y Avisos desmontan los apartados. Se olvidan los pedidos ya atendidos: si no, al cerrarlos la
+  // ficha que se abrió desde un aviso volvería a abrirse sola
+  const [wasScreenOpen, setWasScreenOpen] = useState(isScreenOpen);
+  if (isScreenOpen !== wasScreenOpen) {
+    setWasScreenOpen(isScreenOpen);
+    if (isScreenOpen) {
+      setAgendaFocusNow(null);
+      setDetailRequestNow(null);
+      setNotesRequestNow(null);
+    }
+  }
+
   const openAgendaDay = useCallback(
     (day: string) => {
       setAgendaFocus((prev) => ({ day, nonce: (prev?.nonce ?? 0) + 1 }));

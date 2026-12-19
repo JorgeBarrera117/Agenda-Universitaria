@@ -85,7 +85,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
   onOpenSubjectDetail,
   onReturnFromDetail,
 }) => {
-  const { professors, addProfessor, updateProfessor, removeProfessor } = useProfessors();
+  const { professors, isLoading, addProfessor, updateProfessor, removeProfessor } = useProfessors();
   const { subjects } = useSubjects();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -383,7 +383,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
       </div>
 
       {/* Lista de Contactos (Material Design 3 High-Density Cards) */}
-      {filteredProfessors.length === 0 ? (
+      {isLoading ? null : filteredProfessors.length === 0 ? (
         <EmptyState
           icon={<Users />}
           title={searchQuery ? 'No se encontraron docentes' : 'Aún no tienes docentes'}

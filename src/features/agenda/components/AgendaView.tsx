@@ -131,7 +131,7 @@ const AgendaClassRow: React.FC<{ subject?: Subject; time: string; classroom?: st
 );
 
 export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubjectDetail, onEditorActiveChange, onBackToSchedule }) => {
-  const { events, addEvent, addSeries, updateEvent, setDone, setChecklist, removeEvent, removeSeries } = useAgenda();
+  const { events, isLoading, addEvent, addSeries, updateEvent, setDone, setChecklist, removeEvent, removeSeries } = useAgenda();
   const { subjects } = useSubjects();
   const { slots } = useSchedule();
   const { settings } = useAppSettings();
@@ -629,7 +629,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                 </div>
               )}
             </section>
-          ) : groups.length === 0 && !showToday ? (
+          ) : isLoading ? null : groups.length === 0 && !showToday ? (
             <EmptyState
               icon={<CalendarCheck />}
               title={events.length === 0 ? 'Tu agenda está vacía' : filter === 'all' ? 'Nada pendiente por ahora' : 'Nada pendiente con este filtro'}

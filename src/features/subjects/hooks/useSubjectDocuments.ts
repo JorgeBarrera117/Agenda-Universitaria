@@ -61,8 +61,11 @@ export function normalizeWebUrl(input: string): string | null {
   }
 }
 
+/** Valor mientras llega la primera lectura: así no se confunde «aún no se leyó» con «no hay nada». */
+const LOADING: SubjectDocumentItem[] = [];
+
 export function useSubjectDocuments(subjectId?: string) {
-  const allDocuments = useLiveQuery(() => documentRepository.queryAll(), [], []);
+  const allDocuments = useLiveQuery(() => documentRepository.queryAll(), [], LOADING);
   const documents = useMemo(
     () => (subjectId ? allDocuments.filter((d) => d.subjectId === subjectId) : allDocuments),
     [allDocuments, subjectId]
@@ -224,6 +227,7 @@ export function useSubjectDocuments(subjectId?: string) {
 
   return {
     documents,
+    isLoading: allDocuments === LOADING,
     addLocalDocument,
     addExternalLink,
     openDocument,

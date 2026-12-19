@@ -78,7 +78,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
   onOpenProfessorDetail,
   onReturnFromDetail,
 }) => {
-  const { subjects, addSubject, updateSubject, removeSubject } = useSubjects();
+  const { subjects, isLoading, addSubject, updateSubject, removeSubject } = useSubjects();
   const { professors } = useProfessors();
   const { slots, addSlots, updateSlot, removeSlot } = useSchedule();
   const [slotToDelete, setSlotToDelete] = useState<ScheduleSlot | null>(null);
@@ -420,7 +420,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
             )
           }
         />
-      ) : subjects.length === 0 ? (
+      ) : isLoading ? null : subjects.length === 0 ? (
         <EmptyState
           icon={<BookOpen />}
           title="Aún no tienes materias"

@@ -1,13 +1,16 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../../shared/db/AppDatabase';
 import { professorRepository } from '../repositories/professorRepository';
-import type { CreateProfessorDTO, UpdateProfessorDTO } from '../types';
+import type { CreateProfessorDTO, Professor, UpdateProfessorDTO } from '../types';
+
+/** Valor mientras llega la primera lectura: así no se confunde «aún no se leyó» con «no hay nada». */
+const LOADING: Professor[] = [];
 
 export function useProfessors() {
   const professors = useLiveQuery(
     () => db.professors.toArray(),
     [],
-    []
+    LOADING
   );
 
   const addProfessor = async (dto: CreateProfessorDTO) => {
@@ -28,8 +31,8 @@ export function useProfessors() {
   };
 
   return {
-    professors: professors ?? [],
-    isLoading: false,
+    professors,
+    isLoading: professors === LOADING,
     addProfessor,
     updateProfessor,
     removeProfessor,

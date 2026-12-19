@@ -3,7 +3,8 @@ import { db } from '../../../shared/db/AppDatabase';
 import { agendaRepository } from '../repositories/agendaRepository';
 import type { AgendaChecklistItem, AgendaEvent, AgendaRepeat, CreateAgendaEventDTO, UpdateAgendaEventDTO } from '../types';
 
-const EMPTY: AgendaEvent[] = [];
+/** Valor mientras llega la primera lectura: así no se confunde «aún no se leyó» con «no hay nada». */
+const LOADING: AgendaEvent[] = [];
 
 /** Eventos de la agenda ordenados por fecha y hora, en vivo desde IndexedDB. */
 export function useAgenda() {
@@ -13,11 +14,12 @@ export function useAgenda() {
       return all.sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '99:99').localeCompare(b.time ?? '99:99'));
     },
     [],
-    EMPTY
+    LOADING
   );
 
   return {
     events,
+    isLoading: events === LOADING,
     addEvent: (dto: CreateAgendaEventDTO) => agendaRepository.create(dto),
     addSeries: (dto: CreateAgendaEventDTO, repeat: AgendaRepeat) => agendaRepository.createSeries(dto, repeat),
     setChecklist: (id: string, checklist: AgendaChecklistItem[]) => agendaRepository.setChecklist(id, checklist),

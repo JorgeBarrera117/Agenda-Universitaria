@@ -401,7 +401,7 @@ export const StudyView: React.FC = () => {
               <p className="text-center text-xs text-[var(--color-md-on-surface-variant)]">
                 {timer.running
                   ? 'Puedes cambiar de pestaña o salir de la app: te avisamos al terminar.'
-                  : 'Toca «Iniciar descanso», o salta a la siguiente sesión desde ⋮.'}
+                  : 'Toca «Iniciar descanso», o «Saltar descanso» para seguir con la siguiente sesión.'}
               </p>
             )}
           </div>
