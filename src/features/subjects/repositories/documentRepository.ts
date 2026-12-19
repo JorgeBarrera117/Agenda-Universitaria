@@ -1,9 +1,11 @@
 import { db } from '../../../shared/db/AppDatabase';
 import { getStringPref, setStringPref } from '../../../shared/utils/uiPreferences';
 import type { SubjectDocumentRecord } from '../types/document';
+import { createDocumentsMigration, toRecord } from '../utils/legacyDocuments';
 
 export const DOCUMENTS_STORAGE_KEY = 'agenda_subject_documents_metadata_v1';
-export const DOCUMENTS_MIGRATED_FLAG_KEY = 'agenda_subject_documents_migrated_v10';
+/** La primera marca (`…_migrated_v10`) se guardaba aunque el traslado fallara: no se tiene en cuenta. */
+export const DOCUMENTS_MIGRATED_FLAG_KEY = 'agenda_subject_documents_migrated_v10_b';
 export const DOCUMENTS_CHANGED_EVENT = 'agenda_documents_updated';
 
 function emitChanged(): void {
@@ -12,76 +14,23 @@ function emitChanged(): void {
   }
 }
 
-function isValidRecord(value: unknown): value is SubjectDocumentRecord {
-  if (typeof value !== 'object' || value === null) return false;
-  const item = value as Record<string, unknown>;
-  return (
-    typeof item.id === 'string' &&
-    item.id.length > 0 &&
-    typeof item.subjectId === 'string' &&
-    typeof item.name === 'string' &&
-    typeof item.createdAt === 'string'
-  );
-}
-
-function toRecord(doc: SubjectDocumentRecord): SubjectDocumentRecord {
-  return {
-    id: doc.id,
-    subjectId: doc.subjectId,
-    name: doc.name,
-    fileExtension: typeof doc.fileExtension === 'string' ? doc.fileExtension : 'bin',
-    mimeType: typeof doc.mimeType === 'string' ? doc.mimeType : 'application/octet-stream',
-    sizeBytes: typeof doc.sizeBytes === 'number' ? doc.sizeBytes : undefined,
-    createdAt: doc.createdAt,
-    isExternalLink: doc.isExternalLink || undefined,
-    externalUrl: doc.isExternalLink ? doc.externalUrl : undefined,
-  };
-}
-
-let migrationPromise: Promise<void> | null = null;
-let migrationDone = false;
+const migration = createDocumentsMigration({
+  readLegacy: () => getStringPref(DOCUMENTS_STORAGE_KEY),
+  isMarkedDone: () => getStringPref(DOCUMENTS_MIGRATED_FLAG_KEY) === '1',
+  markDone: () => setStringPref(DOCUMENTS_MIGRATED_FLAG_KEY, '1'),
+  saveMissing: (docs) =>
+    db.transaction('rw', db.subjectDocuments, async () => {
+      const existingIds = new Set(await db.subjectDocuments.toCollection().primaryKeys());
+      const missing = docs.filter((doc) => !existingIds.has(doc.id));
+      if (missing.length > 0) await db.subjectDocuments.bulkPut(missing);
+    }),
+});
 
 /**
  * Copia una sola vez los metadatos heredados de `localStorage` a Dexie v10 (`subjectDocuments`).
  * Es idempotente: no sobrescribe registros ya existentes en Dexie y nunca borra los binarios.
  */
-export function ensureDocumentsMigrated(): Promise<void> {
-  if (migrationDone) return Promise.resolve();
-  if (migrationPromise) return migrationPromise;
-  if (getStringPref(DOCUMENTS_MIGRATED_FLAG_KEY) === '1') {
-    migrationDone = true;
-    return Promise.resolve();
-  }
-  migrationPromise = (async () => {
-    const raw = getStringPref(DOCUMENTS_STORAGE_KEY);
-    if (raw) {
-      try {
-        const parsed: unknown = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          const legacy = parsed.filter(isValidRecord).map(toRecord);
-          if (legacy.length > 0) {
-            await db.transaction('rw', db.subjectDocuments, async () => {
-              const existingIds = new Set(await db.subjectDocuments.toCollection().primaryKeys());
-              const missing = legacy.filter((doc) => !existingIds.has(doc.id));
-              if (missing.length > 0) {
-                await db.subjectDocuments.bulkPut(missing);
-              }
-            });
-          }
-        }
-      } catch {
-        // Si el JSON heredado estuviera dañado, se marca migrado para no bloquear la app.
-      }
-    }
-
-    setStringPref(DOCUMENTS_MIGRATED_FLAG_KEY, '1');
-    migrationDone = true;
-  })().catch((err) => {
-    migrationPromise = null;
-    throw err;
-  });
-  return migrationPromise;
-}
+export const ensureDocumentsMigrated = migration.ensure;
 
 /**
  * Repositorio de metadatos de Biblioteca (ADR 049).
@@ -90,19 +39,19 @@ export function ensureDocumentsMigrated(): Promise<void> {
 export const documentRepository = {
   /** Consulta directa para `useLiveQuery`: no usa `await` previo para que Dexie observe la tabla. */
   queryAll(): Promise<SubjectDocumentRecord[]> {
-    if (!migrationDone) void ensureDocumentsMigrated();
+    migration.schedule();
     return db.subjectDocuments.toArray();
   },
 
   /** Conteo directo para `useLiveQuery`: no usa `await` previo para que Dexie observe la tabla. */
   queryCount(): Promise<number> {
-    if (!migrationDone) void ensureDocumentsMigrated();
+    migration.schedule();
     return db.subjectDocuments.count();
   },
 
   /** Consulta directa por materia para `useLiveQuery`. */
   queryBySubject(subjectId: string): Promise<SubjectDocumentRecord[]> {
-    if (!migrationDone) void ensureDocumentsMigrated();
+    migration.schedule();
     return db.subjectDocuments.where('subjectId').equals(subjectId).toArray();
   },
 

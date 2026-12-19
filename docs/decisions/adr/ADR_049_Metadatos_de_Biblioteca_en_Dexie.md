@@ -32,7 +32,8 @@ madurez: 🌱 semilla
 ### 2. Patrón Repositorio y migración idempotente sin pérdida
 - Se crea `src/features/subjects/repositories/documentRepository.ts`, que centraliza todo acceso a metadatos (`getAll`, `getBySubject`, `getById`, `count`, `put`, `updateSubject`, `delete`, `replaceAll`).
 - `ensureDocumentsMigrated()` corre una sola vez por sesión (promesa singleton memoizada):
-  - Si no existe la bandera `agenda_subject_documents_migrated_v10` y hay registros válidos en `localStorage['agenda_subject_documents_metadata_v1']`, los copia de forma segura a `db.subjectDocuments` con `bulkPut` (sin sobrescribir registros más nuevos ni borrar los binarios).
+  - Si no existe la bandera `agenda_subject_documents_migrated_v10_b` y hay registros válidos en `localStorage['agenda_subject_documents_metadata_v1']`, los copia de forma segura a `db.subjectDocuments` con `bulkPut` (sin sobrescribir registros más nuevos ni borrar los binarios).
+  - **Corrección (2026-12-19):** la primera versión escribía dentro de `useLiveQuery`, donde Dexie solo deja leer; el error se ignoraba y aun así se marcaba como hecho, así que la Biblioteca salía vacía. Ahora las consultas solo *piden* el traslado (`schedule`, fuera de la consulta), la marca se guarda solo si el guardado termina bien y cambió de nombre para que se repita en quien ya abrió esa versión. La lógica está en `src/features/subjects/utils/legacyDocuments.ts`, con `npm run test:biblioteca`.
   - La clave antigua queda sin nuevas escrituras, solo como respaldo de migración para equipos que actualicen desde versiones anteriores.
 
 ### 3. Compatibilidad 100% con el respaldo `version: 2`

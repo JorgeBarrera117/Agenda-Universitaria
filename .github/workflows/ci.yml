@@ -41,6 +41,7 @@ jobs:
           npm run test:campus
           npm run test:colores
           npm run test:backup
+          npm run test:biblioteca
 
       - name: Verificar tipado estricto (TypeScript) y compilar Vite
         run: npm run build
