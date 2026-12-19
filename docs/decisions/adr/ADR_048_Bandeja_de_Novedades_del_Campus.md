@@ -3,7 +3,7 @@ title: "ADR 048: Bandeja de novedades del campus"
 date_created: 2026-12-19
 date_modified: 2026-12-19
 type: permanente
-status: propuesto
+status: aceptado
 tags: [programacion, adr, campus, agenda, dexie, ux]
 project: "Agenda Universitaria"
 madurez: 🌱 semilla
@@ -12,7 +12,7 @@ madurez: 🌱 semilla
 # ADR 048: Bandeja de novedades del campus
 
 ## Estado
-**Propuesto (2026-12-19)**, en la rama `borrador/novedades-campus` (PWA y Windows, mismo código). Sin publicar. La versión nativa queda para después. Es la fase 2 del [[ADR_019_Integracion_con_el_Campus_Virtual_iCal]].
+**Aceptado (2026-12-19)**: publicado en la 1.7.11.32 (web, Android y Windows, mismo código). La versión nativa queda para después. Es la fase 2 del [[ADR_019_Integracion_con_el_Campus_Virtual_iCal]].
 
 ## Contexto
 - Al sincronizar el campus, la agenda se actualizaba en silencio: si el docente movía un examen, el evento cambiaba de día y nadie lo decía.

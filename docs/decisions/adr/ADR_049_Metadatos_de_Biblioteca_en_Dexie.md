@@ -3,7 +3,7 @@ title: "ADR 049: Metadatos de Biblioteca en Dexie (v10)"
 date_created: 2026-12-19
 date_modified: 2026-12-19
 type: permanente
-status: propuesto
+status: aceptado
 tags: [programacion, adr, dexie, biblioteca, archivos, offline-first]
 project: "Agenda Universitaria"
 madurez: 🌱 semilla
@@ -12,7 +12,7 @@ madurez: 🌱 semilla
 # ADR 049: Metadatos de Biblioteca en Dexie (v10)
 
 ## Estado
-**Propuesto (2026-12-19)**, en la rama `borrador/pwa-fases-4-7` (PWA, Android y Windows). Sin publicar.
+**Aceptado (2026-12-19)**: publicado en la 1.7.11.32 (web, Android y Windows).
 
 ## Contexto
 - Los documentos vinculados de cada materia (**Biblioteca → Archivos**) guardaban sus binarios (`Blob`) en la base IndexedDB aparte `AgendaDocsCacheDB`, pero sus metadatos (`id`, `subjectId`, `name`, `fileExtension`, `mimeType`, `sizeBytes`, `createdAt`, `isExternalLink`, `externalUrl`) vivían como un JSON único en `localStorage['agenda_subject_documents_metadata_v1']`.

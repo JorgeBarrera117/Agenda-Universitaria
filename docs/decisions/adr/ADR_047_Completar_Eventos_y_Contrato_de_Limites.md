@@ -12,7 +12,7 @@ madurez: 🌱 semilla
 # ADR 047: Completar exámenes y recordatorios, y contrato único de límites
 
 ## Estado
-**Aceptado (2026-12-19)**: unido a `main` en la PWA; en la nativa, en la 0.5.124-borrador. Sin publicar.
+**Aceptado (2026-12-19)**: unido a `main` en la PWA; en la nativa, en la 0.5.124-borrador. Publicado en la 1.7.11.32.
 
 ## Contexto
 - Solo las tareas se podían marcar como hechas. Un examen ya rendido o un recordatorio ya atendido seguía en «Próximos en tu agenda», en los widgets y en los avisos hasta que pasaba el día.

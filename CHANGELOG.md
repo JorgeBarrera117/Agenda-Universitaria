@@ -10,6 +10,20 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [1.7.11.32] - 2026-12-19
+
+**Novedades del campus y exámenes que se marcan como rendidos**
+
+- **Nuevo:** Si conectas tu campus virtual, la Agenda tiene un apartado «Campus» que te dice qué actividad es nueva, cuál cambió de fecha (la de antes y la de ahora) y cuál se retiró. La campana de avisos cuenta las que no has leído.
+- **Nuevo:** Ahora también puedes completar exámenes, lecciones, foros y recordatorios, no solo tareas. Lo completado deja de avisar y sale de Próximos en tu agenda.
+- **Mejora:** Los archivos de la Biblioteca se guardan en la misma base que el resto de tu agenda. Al actualizar se pasan solos, sin que tengas que hacer nada.
+- **Mejora:** En la computadora, la hoja para compartir se ve en dos columnas, y puedes moverte con las flechas del teclado entre los apartados del menú.
+- **Mejora:** Los mensajes de error y de aviso tienen el mismo aspecto en toda la app y se leen mejor en claro y en oscuro.
+- **Corrección:** Con el bloqueo por PIN puesto, ya no se puede llegar con el teclado a la agenda que queda detrás.
+- **Corrección:** Al cambiar de apartado ya no se enciman las dos pantallas, y en el teléfono la franja de la hora no parpadea en blanco.
+- **Corrección:** La ficha que abriste desde un aviso ya no se vuelve a abrir sola al cerrar Avisos o Ajustes.
+- **Corrección:** «Aún no tienes materias» y mensajes parecidos ya no aparecen un instante mientras se cargan tus datos.
+
 ## [1.7.11.31] - 2026-12-18
 
 **Enviar y recibir por QR directo entre PC y teléfono**

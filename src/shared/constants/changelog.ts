@@ -32,6 +32,22 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.32',
+    date: '2026-12-19',
+    title: 'Novedades del campus y exámenes que se marcan como rendidos',
+    changes: [
+      { kind: 'nuevo', text: 'Si conectas tu campus virtual, la Agenda tiene un apartado «Campus» que te dice qué actividad es nueva, cuál cambió de fecha (la de antes y la de ahora) y cuál se retiró. La campana de avisos cuenta las que no has leído.' },
+      { kind: 'nuevo', text: 'Ahora también puedes completar exámenes, lecciones, foros y recordatorios, no solo tareas. Lo completado deja de avisar y sale de Próximos en tu agenda.' },
+      { kind: 'mejora', text: 'Los archivos de la Biblioteca se guardan en la misma base que el resto de tu agenda. Al actualizar se pasan solos, sin que tengas que hacer nada.' },
+      { kind: 'mejora', text: 'En la computadora, la hoja para compartir se ve en dos columnas, y puedes moverte con las flechas del teclado entre los apartados del menú.' },
+      { kind: 'mejora', text: 'Los mensajes de error y de aviso tienen el mismo aspecto en toda la app y se leen mejor en claro y en oscuro.' },
+      { kind: 'correccion', text: 'Con el bloqueo por PIN puesto, ya no se puede llegar con el teclado a la agenda que queda detrás.' },
+      { kind: 'correccion', text: 'Al cambiar de apartado ya no se enciman las dos pantallas, y en el teléfono la franja de la hora no parpadea en blanco.' },
+      { kind: 'correccion', text: 'La ficha que abriste desde un aviso ya no se vuelve a abrir sola al cerrar Avisos o Ajustes.' },
+      { kind: 'correccion', text: '«Aún no tienes materias» y mensajes parecidos ya no aparecen un instante mientras se cargan tus datos.' },
+    ],
+  },
+  {
     version: '1.7.11.31',
     date: '2026-12-18',
     title: 'Enviar y recibir por QR directo entre PC y teléfono',
