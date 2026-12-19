@@ -2,7 +2,6 @@ import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { EditorContent, Editor } from '@tiptap/react';
 import type { Mark as ProseMirrorMark } from '@tiptap/pm/model';
-import { getSearchState } from '../extensions/SearchReplace';
 import { LINE_HEIGHTS } from '../extensions/LineHeight';
 import { type ParagraphFormatValues } from '../extensions/ParagraphFormat';
 import { MARGIN_PRESETS, PAPER_SIZES } from '../utils/pageSetup';
@@ -26,6 +25,7 @@ import {
 import { FormulaModal } from './FormulaModal';
 import { CASE_MODES, applyCaseToSelection } from '../utils/textCase';
 import { ensureReferencesSection, focusReferences, insertCoverPage, insertReference, sortReferences, type CoverInfo } from '../utils/apaDocument';
+import { SearchPanel } from './editor/SearchPanel';
 import { ToolbarButton } from './editor/ToolbarButton';
 import { ReferenceGeneratorModal } from './ReferenceGeneratorModal';
 import { HIGHLIGHT_COLORS, isHighlightColor, type HighlightColor } from '../extensions/NoteHighlight';
@@ -69,6 +69,7 @@ import {
   type NoteImageAttrs,
 } from '../extensions/NoteImage';
 import { useEditorNotice } from '../hooks/useEditorNotice';
+import { useEditorSearch } from '../hooks/useEditorSearch';
 import { useImageLongPress } from '../hooks/useImageLongPress';
 import { useNoteImageInsertion } from '../hooks/useNoteImageInsertion';
 import { useNoteTiptapEditor } from '../hooks/useNoteTiptapEditor';
@@ -98,7 +99,6 @@ import {
   Scissors,
   Trash2,
   X,
-  ChevronUp,
   UnfoldVertical,
   AArrowUp,
   AArrowDown,
@@ -111,7 +111,6 @@ import {
   Search,
   PanelLeft,
   Replace,
-  ReplaceAll,
   ZoomIn,
   Bold,
   Italic,
@@ -294,13 +293,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   // teclado y la barra se sube esa distancia. En la app (Capacitor) la pantalla sí se achica y queda en 0
   // PC: la cinta va acoplada arriba (ver toolbarHost)
   const docked = toolbarHost !== null;
-  // PC: Buscar y reemplazar
-  const [searchMode, setSearchMode] = useState<'find' | 'replace' | null>(null);
-  // Cada apertura (Ctrl+F, Ctrl+H o el botón) suma uno: el efecto toma la selección y enfoca el cuadro
-  const [searchOpenCount, setSearchOpenCount] = useState(0);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [replaceText, setReplaceText] = useState('');
-  const searchInputRef = useRef<HTMLInputElement>(null);
+  const search = useEditorSearch(editor, docked);
+  const { searchMode, openSearch, closeSearch } = search;
   // PC: panel de navegación (títulos del apunte), recordado en el dispositivo
   const [navOpen, setNavOpen] = useState(readNavOpen);
   const [chromeBottom, setChromeBottom] = useState(0);
@@ -331,36 +325,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     });
   }, [editor]);
   const [keyboardInset, setKeyboardInset] = useState(0);
-
-  // PC: Ctrl+F busca y Ctrl+H reemplaza, como en Word (solo con la cinta acoplada)
-  useEffect(() => {
-    if (!docked) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
-      const key = event.key.toLowerCase();
-      if (key !== 'f' && key !== 'h') return;
-      event.preventDefault();
-      setSearchMode(key === 'f' ? 'find' : 'replace');
-      setSearchOpenCount((count) => count + 1);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [docked]);
-
-  // PC: al abrir la búsqueda, el texto seleccionado (una línea) se busca directamente, como en Word
-  useEffect(() => {
-    if (searchOpenCount === 0 || !editor) return;
-    const { from, to } = editor.state.selection;
-    const selected = from !== to ? editor.state.doc.textBetween(from, to, ' ').trim() : '';
-    if (selected && selected.length <= 80 && !selected.includes('\n')) {
-      setSearchQuery(selected);
-      editor.commands.setSearchQuery(selected);
-    }
-    const timer = window.setTimeout(() => searchInputRef.current?.select(), 0);
-    return () => window.clearTimeout(timer);
-    // Solo al pedir abrirla (no en cada cambio del editor)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchOpenCount]);
 
   // PC: el panel de navegación ocupa 16rem a la izquierda y el lienzo se corre (NoteEditor)
   useEffect(() => {
@@ -1034,14 +998,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     setComboAnchor(toolbar && button ? button.getBoundingClientRect().left - toolbar.getBoundingClientRect().left : null);
     toggleMenu(menu);
   };
-  // ── PC: Buscar y reemplazar ──────────────────────────────────────────────
-  const searchInfo = getSearchState(editor.state);
-  const searchTotal = searchInfo?.matches.length ?? 0;
-  const searchCurrent = searchInfo && searchInfo.current >= 0 ? searchInfo.current + 1 : 0;
-  const openSearch = (mode: 'find' | 'replace') => {
-    setSearchMode(mode);
-    setSearchOpenCount((count) => count + 1);
-  };
   // ── PC: menú del clic derecho ───────────────────────────────────────────
   const hasSelection = !editor.state.selection.empty;
   /** Copiar y cortar usan la selección real del texto: primero se le devuelve el foco. */
@@ -1097,11 +1053,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     ],
   ];
 
-  const closeSearch = () => {
-    setSearchMode(null);
-    editor.commands.setSearchQuery('');
-    editor.commands.focus();
-  };
   // ── PC: panel de navegación ─────────────────────────────────────────────
   function toggleNav() {
     setNavOpen((open) => {
@@ -2047,103 +1998,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         ) : (
         <>
         {/* Apartados, como las pestañas de Word en el teléfono */}
-        {searchMode && (
-          <div
-            role="search"
-            aria-label="Buscar y reemplazar en el apunte"
-            className={`m3-menu-enter absolute z-20 rounded-2xl ${docked ? 'right-6 top-[calc(100%+8px)] w-[22rem] origin-top-right' : 'inset-x-2 bottom-[calc(100%+8px)] origin-bottom'} border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] p-3 shadow-[0_8px_24px_rgba(0,0,0,0.18)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]`}
-          >
-            <div className="flex items-center gap-1.5">
-              <label htmlFor="note-search-input" className="sr-only">
-                Buscar en el apunte
-              </label>
-              <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface)] px-2.5 focus-within:border-[var(--color-md-primary)]">
-                <Search className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
-                <input
-                  id="note-search-input"
-                  ref={searchInputRef}
-                  type="text"
-                  value={searchQuery}
-                  onChange={(event) => {
-                    setSearchQuery(event.target.value);
-                    editor.commands.setSearchQuery(event.target.value);
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') {
-                      event.preventDefault();
-                      editor.commands.goToMatch(event.shiftKey ? -1 : 1);
-                    } else if (event.key === 'Escape') {
-                      event.preventDefault();
-                      closeSearch();
-                    }
-                  }}
-                  placeholder="Buscar en el apunte"
-                  autoComplete="off"
-                  className="h-8 min-w-0 flex-1 border-none bg-transparent p-0 text-sm text-[var(--color-md-on-surface)] outline-none placeholder:text-[var(--color-md-on-surface-variant)] focus:ring-0"
-                />
-                <span className="shrink-0 text-11px tabular-nums text-[var(--color-md-on-surface-variant)]" aria-live="polite">
-                  {searchQuery ? (searchTotal === 0 ? 'Sin resultados' : `${searchCurrent} de ${searchTotal}`) : ''}
-                </span>
-              </div>
-              <ToolbarButton label="Anterior (Mayús+Intro)" icon={ChevronUp} onClick={() => editor.commands.goToMatch(-1)} disabled={searchTotal === 0} />
-              <ToolbarButton label="Siguiente (Intro)" icon={ChevronDown} onClick={() => editor.commands.goToMatch(1)} disabled={searchTotal === 0} />
-              <ToolbarButton label="Cerrar la búsqueda (Esc)" icon={X} onClick={closeSearch} />
-            </div>
-            {searchMode === 'find' ? (
-              <button
-                type="button"
-                onClick={() => setSearchMode('replace')}
-                className="mt-2 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-surface-container)]"
-              >
-                <Replace className="h-3.5 w-3.5" aria-hidden="true" />
-                Reemplazar…
-              </button>
-            ) : (
-              <div className="mt-2 flex items-center gap-1.5">
-                <label htmlFor="note-replace-input" className="sr-only">
-                  Reemplazar por
-                </label>
-                <input
-                  id="note-replace-input"
-                  type="text"
-                  value={replaceText}
-                  onChange={(event) => setReplaceText(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') {
-                      event.preventDefault();
-                      editor.commands.replaceCurrentMatch(replaceText);
-                    } else if (event.key === 'Escape') {
-                      event.preventDefault();
-                      closeSearch();
-                    }
-                  }}
-                  placeholder="Reemplazar por"
-                  autoComplete="off"
-                  className="h-8 min-w-0 flex-1 rounded-lg border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface)] px-2.5 text-sm text-[var(--color-md-on-surface)] outline-none placeholder:text-[var(--color-md-on-surface-variant)] focus:border-[var(--color-md-primary)] focus:ring-0"
-                />
-                <button
-                  type="button"
-                  onClick={() => editor.commands.replaceCurrentMatch(replaceText)}
-                  disabled={searchCurrent === 0}
-                  className="hit-44 inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-xs font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-surface-container)] disabled:opacity-40"
-                >
-                  <Replace className="h-3.5 w-3.5" aria-hidden="true" />
-                  Reemplazar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => editor.commands.replaceAllMatches(replaceText)}
-                  disabled={searchTotal === 0}
-                  title="Reemplazar todas (se deshace con Ctrl+Z)"
-                  className="hit-44 inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-xs font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-surface-container)] disabled:opacity-40"
-                >
-                  <ReplaceAll className="h-3.5 w-3.5" aria-hidden="true" />
-                  Todas
-                </button>
-              </div>
-            )}
-          </div>
-        )}
+        {searchMode && <SearchPanel editor={editor} docked={docked} search={search} />}
         {dockedTabsRow}
         <div
           ref={formatToolbarRef}
