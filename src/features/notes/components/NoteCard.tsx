@@ -230,13 +230,15 @@ export const NoteCard: React.FC<NoteCardProps> = ({
         </div>
       )}
 
-      <div className="mr-2 flex h-6 items-center gap-1 overflow-hidden">
-        {(note.tags ?? []).slice(0, 3).map((tag) => (
-          <span key={tag} className="max-w-full shrink-0 truncate rounded-full bg-[var(--color-md-surface-container-high)] px-2 py-0.5 text-xs font-medium text-[var(--color-md-on-surface-variant)]">
-            #{tag}
-          </span>
-        ))}
-      </div>
+      {(note.tags ?? []).length > 0 && (
+        <div className="mr-2 flex flex-wrap items-center gap-1">
+          {(note.tags ?? []).slice(0, 3).map((tag) => (
+            <span key={tag} className="min-w-0 max-w-full truncate rounded-full bg-[var(--color-md-surface-container-high)] px-2 py-0.5 text-xs font-medium text-[var(--color-md-on-surface-variant)]">
+              #{tag}
+            </span>
+          ))}
+        </div>
+      )}
       <div className="mt-auto flex items-center gap-1 text-xs text-[var(--color-md-on-surface-variant)]">
         <Clock className="h-[13px] w-[13px] shrink-0" aria-hidden="true" />
         <span className="truncate tabular-nums">{dateFormatted}</span>

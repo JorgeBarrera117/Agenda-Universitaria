@@ -190,7 +190,7 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
         }
         onBack={onBack}
         backLabel="Volver a los apuntes"
-        className="px-3 sm:px-6"
+        className=""
         actions={
           <>
             <button type="button" onClick={() => onEdit(note)} className={PAGE_HEADER_PRIMARY_BUTTON}>
