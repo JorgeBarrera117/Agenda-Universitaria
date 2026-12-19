@@ -12,7 +12,7 @@ madurez: 🌱 semilla
 # ADR 019: Integración con el campus virtual (Moodle) por calendario iCal
 
 ## Estado
-**Aceptado (2026-12-03), en construcción.** Fases 0, 1, 3 y 4 hechas (en `main`, sin versión publicada); falta la 2.
+**Aceptado (2026-12-03), en construcción.** Fases 0, 1, 3 y 4 publicadas. La 2 está hecha en la PWA, en la rama `borrador/novedades-campus` ([[ADR_048_Bandeja_de_Novedades_del_Campus]]), sin publicar.
 
 ---
 
@@ -145,7 +145,7 @@ El lector de `.ics` es propio y pequeño (líneas plegadas, escapes, `DTSTART` e
 ## Fases
 0. **Prueba sin guardar nada:** hecha el 2026-12-03. Cambió §2, §3 y §4.
 1. Lector, elección de enlace o archivo, importación y asociaciones: **hecha el 2026-12-03**. La ficha del evento ya muestra «Del campus» (apertura, cierre, curso y descripción).
-2. `Agenda | Campus`: bandeja, etiqueta «Campus», «ya no aparece en el campus» y crear la materia desde la tabla. («Abrir en el campus» en la ficha ya está.)
+2. `Agenda | Campus`: bandeja, etiqueta «Campus», «ya no aparece en el campus» y crear la materia desde la tabla. («Abrir en el campus» en la ficha ya está.) **Hecha en borrador el 2026-12-19**, ver [[ADR_048_Bandeja_de_Novedades_del_Campus]]. Falta ver en la bandeja todo lo importado agrupado por curso.
 3. Sincronizar al abrir, Windows en la bandeja y tocar un aviso para abrir su ficha: **hecha el 2026-12-03.**
    - `useCampusAutoSync` (en App): con el enlace guardado, al abrir la app, al volver a ella (si pasaron más de 10 min) y cada hora mientras está abierta. Una sola descarga a la vez. Solo el calendario: el enunciado sigue necesitando iniciar sesión.
    - Lo nuevo se anuncia dentro de la app; en Windows con la ventana oculta, con un aviso del sistema por actividad (como mucho 3, si no uno que las resume).
@@ -178,3 +178,4 @@ Cada fase se termina, se prueba con un perfil temporal y se sube antes de empeza
 ## Relacionado
 - [[ADR_017_Permisos_al_Primer_Inicio_y_Copia_de_Seguridad_Completa]]
 - [[ADR_018_MCP_por_Streamable_HTTP_y_Herramientas_Completas]]
+- [[ADR_048_Bandeja_de_Novedades_del_Campus]]
