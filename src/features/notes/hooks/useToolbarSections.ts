@@ -1,0 +1,79 @@
+import { useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import type { Editor } from '@tiptap/react';
+import type { ToolbarSection } from '../types/editorToolbar';
+import { DOCKED_SECTION_ORDER, TOOLBAR_SECTIONS } from '../utils/editorToolbarOptions';
+import type { SelectedMedia } from './useSelectedMedia';
+
+interface ToolbarSectionsOptions {
+  editor: Editor | null;
+  docked: boolean;
+  media: Pick<SelectedMedia, 'selectedMedia' | 'mediaKind'>;
+  /** Apartados que dependen de lo que recibe el editor. */
+  available: Record<'disposicion' | 'apa' | 'vista' | 'archivo', boolean>;
+  onOpenBackstage?: () => void;
+  closeMenus: () => void;
+  /** Devuelve la fila de herramientas al principio al cambiar de apartado. */
+  resetScroll: () => void;
+}
+
+/** Apartados de la barra (Inicio, Insertar, Tabla…): cuáles se ven, cuál está abierto y cómo se cambia. */
+export function useToolbarSections({ editor, docked, media, available, onOpenBackstage, closeMenus, resetScroll }: ToolbarSectionsOptions) {
+  const [section, setSection] = useState<ToolbarSection>('inicio');
+  const [prevInTable, setPrevInTable] = useState(false);
+  /** Apartado al que se vuelve al soltar la foto si se había abierto «Formato de imagen». */
+  const [sectionBeforeMedia, setSectionBeforeMedia] = useState<ToolbarSection>('inicio');
+  const [prevMediaSelected, setPrevMediaSelected] = useState(false);
+
+  const inTable = editor?.isActive('table') ?? false;
+  // La pestaña «Tabla» aparece (y se abre sola) al entrar en una tabla, como en Word; al salir vuelve a Inicio
+  if (inTable !== prevInTable) {
+    setPrevInTable(inTable);
+    if (inTable) setSection('tabla');
+    else if (section === 'tabla') setSection('inicio');
+  }
+  // La pestaña «Formato de imagen» aparece al seleccionar una foto, pero no se abre sola: se resalta para
+  // que se note que la imagen tiene opciones. Al soltar la foto se vuelve al apartado de antes.
+  const mediaSelected = Boolean(media.selectedMedia && media.mediaKind);
+  if (mediaSelected !== prevMediaSelected) {
+    setPrevMediaSelected(mediaSelected);
+    if (!mediaSelected && section === 'formato') setSection(sectionBeforeMedia);
+  }
+  const orderedSections = DOCKED_SECTION_ORDER.flatMap((id) => TOOLBAR_SECTIONS.filter((item) => item.id === id)).map((item) =>
+    item.id === 'apa'
+      ? { ...item, label: 'Referencias' }
+      : item.id === 'formato' && media.mediaKind === 'voiceNote'
+        ? { ...item, label: 'Formato de nota de voz' }
+        : item
+  );
+  const visibleSections = orderedSections.filter((item) =>
+    item.id === 'tabla' ? inTable : item.id === 'formato' ? mediaSelected : item.id === 'inicio' || item.id === 'insertar' ? true : available[item.id]
+  );
+  const activeSection: ToolbarSection = visibleSections.some((item) => item.id === section) ? section : 'inicio';
+  const activeSectionLabel = visibleSections.find((item) => item.id === activeSection)?.label ?? 'Inicio';
+  const chooseSection = (next: ToolbarSection) => {
+    if (next === 'archivo' && docked && onOpenBackstage) {
+      closeMenus();
+      onOpenBackstage();
+      return;
+    }
+    if (next === 'formato' && section !== 'formato') setSectionBeforeMedia(activeSection);
+    setSection(next);
+    closeMenus();
+    resetScroll();
+  };
+
+  /** Pestañas de la barra: ←/→ e Inicio/Fin cambian de apartado (con una sola parada de Tab). */
+  const handleTabKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const count = visibleSections.length;
+    const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + count) % count;
+    chooseSection(visibleSections[nextIndex].id);
+    const tabs = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    tabs?.[nextIndex]?.focus();
+  };
+
+  return { visibleSections, activeSection, activeSectionLabel, mediaSelected, chooseSection, handleTabKeyDown };
+}
+
+export type ToolbarSections = ReturnType<typeof useToolbarSections>;

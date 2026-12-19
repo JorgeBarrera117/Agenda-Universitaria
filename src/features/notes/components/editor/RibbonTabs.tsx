@@ -1,0 +1,70 @@
+import React from 'react';
+import { Search } from 'lucide-react';
+import type { EditorSearch } from '../../hooks/useEditorSearch';
+import type { ToolbarSections } from '../../hooks/useToolbarSections';
+
+interface RibbonTabsProps {
+  sections: ToolbarSections;
+  search: EditorSearch;
+  /** Barra de título del documento: a la izquierda, en el centro y a la derecha de las pestañas. */
+  leading?: React.ReactNode;
+  center?: React.ReactNode;
+  trailing?: React.ReactNode;
+}
+
+/** PC: la fila de pestañas de la cinta, con el título del documento y «Buscar» al final. */
+export const RibbonTabs: React.FC<RibbonTabsProps> = ({ sections, search, leading, center, trailing }) => {
+  const { visibleSections, activeSection, chooseSection, handleTabKeyDown } = sections;
+  const { searchMode, openSearch, closeSearch } = search;
+  return (
+    <div className="flex items-center gap-2 pb-1">
+      {leading}
+      <div role="tablist" aria-label="Apartados de herramientas" className="flex shrink-0 items-center gap-0.5">
+        {visibleSections.map((item, index) => {
+          const selected = activeSection === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              tabIndex={selected ? 0 : -1}
+              onKeyDown={(event) => handleTabKeyDown(event, index)}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => chooseSection(item.id)}
+              className={`hit-44 h-7 shrink-0 rounded-full px-3 text-xs font-bold transition-colors duration-150 ${
+                selected
+                  ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
+                  : item.id === 'formato'
+                    ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] ring-1 ring-[var(--color-md-primary)]/40 hover:brightness-95'
+                    : item.id === 'tabla'
+                    ? 'text-[var(--color-md-primary)] hover:bg-[var(--color-md-surface-container-high)]'
+                    : 'text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)]'
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+      <div className="min-w-0 flex-1 px-3">{center}</div>
+      {trailing}
+      <button
+        type="button"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => (searchMode ? closeSearch() : openSearch('find'))}
+        aria-expanded={searchMode !== null}
+        title="Buscar y reemplazar (Ctrl+F / Ctrl+H)"
+        aria-label="Buscar y reemplazar"
+        className={`hit-44 inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2 text-xs font-bold transition-colors min-[1100px]:px-3 ${
+          searchMode
+            ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
+            : 'text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)]'
+        }`}
+      >
+        <Search className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="hidden min-[1100px]:inline">Buscar</span>
+      </button>
+    </div>
+  );
+};
