@@ -102,7 +102,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
   const reminderText = !event.done && event.type !== 'holiday' && event.date >= todayKey ? alertSummary(event, AGENDA_ALERT_LABEL) : null;
 
   const card = (
-    <Card padding="compact" interactive className={`flex min-h-[60px] items-start gap-3 ${event.done && !inDone ? 'opacity-65' : ''}`}>
+    <Card padding="compact" interactive className={`flex min-h-[60px] items-start gap-3 ${event.done && !inDone ? '[&>*]:opacity-75' : ''}`}>
       {/* En vista de día (sin columna de fecha) y si no es tarea, la insignia canónica se muestra también en móvil */}
       <div
         className={`h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-2xs ${
