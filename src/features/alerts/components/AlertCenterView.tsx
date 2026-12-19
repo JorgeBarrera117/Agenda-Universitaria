@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, Bell, CalendarClock, Settings } from 'lucide-react';
+import { AlertTriangle, Bell, CalendarClock, GraduationCap, Settings } from 'lucide-react';
 import { PageHeader, PAGE_HEADER_ICON_BUTTON } from '../../../shared/components/PageHeader';
 import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
 import { M3Switch, SettingsPaperBlock, SettingsStack, SettingsVeil } from '../../settings/components/SettingsPrimitives';
 import { useAlertCenter } from '../hooks/useAlertCenter';
 import { alertTarget, type AlertTarget } from '../utils/alertCenter';
-import { AlertRow, PendingRow, PermissionWarning } from './AlertRows';
+import { AlertRow, CampusNewsRow, PendingRow, PermissionWarning } from './AlertRows';
 
 interface AlertCenterViewProps {
   onBack: () => void;
@@ -65,6 +65,14 @@ export const AlertCenterView: React.FC<AlertCenterViewProps> = ({ onBack, onOpen
                 </li>
               ))}
             </ul>
+          </SettingsPaperBlock>
+        )}
+
+        {center.campusUnread > 0 && (
+          <SettingsPaperBlock icon={<GraduationCap />} title="Del campus" subtitle="Actividades nuevas, retiradas o con otra fecha.">
+            <div className="-mx-2">
+              <CampusNewsRow count={center.campusUnread} onOpen={() => onOpenTarget({ kind: 'campus' })} />
+            </div>
           </SettingsPaperBlock>
         )}
 

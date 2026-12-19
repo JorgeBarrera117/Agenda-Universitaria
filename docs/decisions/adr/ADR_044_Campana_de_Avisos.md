@@ -80,7 +80,7 @@ La campana:
 ### Lo que no hace
 - No muestra mensajes de la Sala Local, que ya tienen su botón.
 - No guarda historial de avisos que ya sonaron.
-- No incluye novedades del campus: hoy no se guarda qué cambió en cada sincronización. Queda para cuando exista ese registro.
+- No incluía novedades del campus porque no se guardaba qué cambió en cada sincronización. Desde el [[ADR_048_Bandeja_de_Novedades_del_Campus]] (2026-12-19, en borrador) hay una fila «Del campus» que lleva a la bandeja.
 
 ## Consecuencias
 - **Positivas:**

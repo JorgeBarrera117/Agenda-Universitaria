@@ -1,22 +1,23 @@
 /**
  * Secciones y pestañas de la app.
  *
- * - Sección: cada vista que existe (Horario, Materias, Profesores, Apuntes, Archivos). El resto del
+ * - Sección: cada vista que existe (Horario, Agenda, Campus, Materias, Profesores, Apuntes, Archivos). El resto del
  *   código (fichas, accesos directos, gestos) sigue hablando de secciones, así que no cambia.
- * - Pestaña: lo que se ve en la barra. Materias agrupa Materias y Profesores; Biblioteca agrupa
- *   Apuntes y Archivos; Estudio es el modo estudio (Pomodoro). Dentro de una pestaña con dos secciones se cambia con el selector de arriba
+ * - Pestaña: lo que se ve en la barra. Agenda agrupa la Agenda y la bandeja del Campus (solo si el
+ *   estudiante lo conectó); Materias agrupa Materias y Profesores; Biblioteca agrupa Apuntes y Archivos; Estudio es el modo estudio (Pomodoro). Dentro de una pestaña con dos secciones se cambia con el selector de arriba
  *   (SectionSwitcher). Menos pestañas = botones más grandes en el teléfono (Material 3 pide 3 a 5).
  */
-export type SectionId = 'schedule' | 'agenda' | 'subjects' | 'professors' | 'notes' | 'documents' | 'study';
+export type SectionId = 'schedule' | 'agenda' | 'campus' | 'subjects' | 'professors' | 'notes' | 'documents' | 'study';
 
 export type NavTabId = 'schedule' | 'agenda' | 'courses' | 'library' | 'study';
 
 /** Orden de las secciones: el deslizamiento lateral las recorre en este orden. */
-export const SECTION_ORDER: readonly SectionId[] = ['schedule', 'agenda', 'subjects', 'professors', 'notes', 'documents', 'study'];
+export const SECTION_ORDER: readonly SectionId[] = ['schedule', 'agenda', 'campus', 'subjects', 'professors', 'notes', 'documents', 'study'];
 
 export const NAV_TAB_OF: Record<SectionId, NavTabId> = {
   schedule: 'schedule',
   agenda: 'agenda',
+  campus: 'agenda',
   subjects: 'courses',
   professors: 'courses',
   notes: 'library',
@@ -27,11 +28,15 @@ export const NAV_TAB_OF: Record<SectionId, NavTabId> = {
 /** Secciones de cada pestaña; la primera es la que se abre la primera vez. */
 export const NAV_TAB_SECTIONS: Record<NavTabId, readonly SectionId[]> = {
   schedule: ['schedule'],
-  agenda: ['agenda'],
+  agenda: ['agenda', 'campus'],
   courses: ['subjects', 'professors'],
   library: ['notes', 'documents'],
   study: ['study'],
 };
+
+/** Secciones de una pestaña que se pueden ver: la del Campus, solo si el estudiante lo conectó. */
+export const visibleSections = (tab: NavTabId, hasCampus: boolean): readonly SectionId[] =>
+  NAV_TAB_SECTIONS[tab].filter((section) => section !== 'campus' || hasCampus);
 
 export type LastSections = Record<NavTabId, SectionId>;
 

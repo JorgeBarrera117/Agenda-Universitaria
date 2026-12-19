@@ -1,10 +1,10 @@
 import React, { createContext, useContext } from 'react';
-import { BookOpen, FileText, FolderKanban, Users } from 'lucide-react';
+import { BookOpen, CalendarCheck, FileText, FolderKanban, GraduationCap, Users } from 'lucide-react';
 import type { SegmentedOption } from './form/SegmentedControl';
 import { AREA_COLOR } from './floatingStyles';
-import { NAV_TAB_OF, NAV_TAB_SECTIONS, type SectionId } from '../navigation/sections';
+import { NAV_TAB_OF, visibleSections, type NavTabId, type SectionId } from '../navigation/sections';
 
-/** Las dos secciones de un apartado doble (Materias | Docentes, Apuntes | Archivos) y cómo cambiar. */
+/** Las dos secciones de un apartado doble (Agenda | Campus, Materias | Docentes, Apuntes | Archivos) y cómo cambiar. */
 export interface SectionTabs {
   value: SectionId;
   onChange: (section: SectionId) => void;
@@ -17,6 +17,7 @@ export interface SectionTabs {
 export const SECTION_LABEL: Record<SectionId, string> = {
   schedule: 'Horario',
   agenda: 'Agenda',
+  campus: 'Campus',
   subjects: 'Materias',
   professors: 'Docentes',
   notes: 'Apuntes',
@@ -25,6 +26,8 @@ export const SECTION_LABEL: Record<SectionId, string> = {
 };
 
 const SECTION_ICON: Partial<Record<SectionId, React.ComponentType<{ className?: string }>>> = {
+  agenda: CalendarCheck,
+  campus: GraduationCap,
   subjects: BookOpen,
   professors: Users,
   notes: FileText,
@@ -43,26 +46,38 @@ export const sectionIcon = (section: SectionId, className: string): React.ReactN
 export const sectionAreaColor = (section: SectionId): string =>
   section === 'subjects' || section === 'professors' || section === 'notes' || section === 'documents'
     ? AREA_COLOR[section]
-    : AREA_COLOR.schedule;
+    : // El Campus es parte de la Agenda: el mismo verde
+      section === 'agenda' || section === 'campus'
+      ? AREA_COLOR.agenda
+      : AREA_COLOR.schedule;
+
+/** Nombre del apartado y de su selector, para los que pueden tener dos secciones. */
+const TAB_TEXT: Partial<Record<NavTabId, { title: string; ariaLabel: string }>> = {
+  agenda: { title: 'Agenda', ariaLabel: 'Ver la agenda o las novedades del campus' },
+  courses: { title: 'Materias', ariaLabel: 'Ver materias o docentes' },
+  library: { title: 'Biblioteca', ariaLabel: 'Ver apuntes o archivos' },
+};
 
 /** Las pestañas del apartado de la sección activa, o null si el apartado tiene una sola sección. */
 export const buildSectionTabs = (
   activeSection: SectionId,
-  counts: Partial<Record<SectionId, number>>
+  counts: Partial<Record<SectionId, number>>,
+  hasCampus: boolean
 ): Omit<SectionTabs, 'onChange'> | null => {
   const tab = NAV_TAB_OF[activeSection];
-  const sections = NAV_TAB_SECTIONS[tab];
-  if (sections.length < 2) return null;
+  const sections = visibleSections(tab, hasCampus);
+  const text = TAB_TEXT[tab];
+  if (sections.length < 2 || !text) return null;
 
   return {
     value: activeSection,
-    ariaLabel: tab === 'courses' ? 'Ver materias o docentes' : 'Ver apuntes o archivos',
-    title: tab === 'courses' ? 'Materias' : 'Biblioteca',
+    ...text,
     options: sections.map((section) => {
       const count = counts[section];
       return {
         value: section,
-        label: typeof count === 'number' ? `${SECTION_LABEL[section]} (${count})` : SECTION_LABEL[section],
+        // Lo que falta por leer del campus se ve también en el teléfono; «(3)» ahí se oculta (PieceLabel)
+        label: typeof count !== 'number' ? SECTION_LABEL[section] : `${SECTION_LABEL[section]} ${section === 'campus' ? `· ${count}` : `(${count})`}`,
         icon: sectionIcon(section, 'h-4 w-4 shrink-0'),
         color: sectionAreaColor(section),
       };

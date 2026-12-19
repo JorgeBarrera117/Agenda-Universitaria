@@ -40,7 +40,7 @@ añádelo a la tabla de abajo.
 | [016](adr/ADR_016_Editor_de_Escritorio_Tipo_Word_y_Botones_Flotantes.md) | Editor de apuntes tipo Word en la PC y botones flotantes en cápsula | Implementado |
 | [017](adr/ADR_017_Permisos_al_Primer_Inicio_y_Copia_de_Seguridad_Completa.md) | Permisos al primer inicio y copia de seguridad completa | Implementado |
 | [018](adr/ADR_018_MCP_por_Streamable_HTTP_y_Herramientas_Completas.md) | MCP por Streamable HTTP y herramientas para toda la app | Implementado |
-| [019](adr/ADR_019_Integracion_con_el_Campus_Virtual_iCal.md) | Integración con el campus virtual (Moodle) por calendario iCal | Aceptado (fases 1, 3 y 4 hechas, falta la 2) |
+| [019](adr/ADR_019_Integracion_con_el_Campus_Virtual_iCal.md) | Integración con el campus virtual (Moodle) por calendario iCal | Aceptado (fases 1, 3 y 4 publicadas; la 2 en borrador, ADR 048) |
 | [020](adr/ADR_020_Rediseno_con_Leyes_de_UX.md) | Rediseño de los apartados con 15 leyes de UX (cabecera común, color por apartado) | Implementado (publicado en la 1.7.11.16) |
 | [021](adr/ADR_021_Estilo_Papel_y_Tinta_sobre_el_Papel_Tapiz.md) | Estilo «Papel y tinta» con el papel tapiz como protagonista (acabado Suave, barra flotante, tira con fecha) | Aceptado (1.7.11.18) |
 | [022](adr/ADR_022_Version_Nativa_con_Compose_Multiplatform.md) | Versión nativa con Kotlin y Compose Multiplatform, por etapas y en el disco E | Propuesto (borrador; etapas 1 a 3 hechas) |
@@ -69,3 +69,4 @@ añádelo a la tabla de abajo.
 | [045](adr/ADR_045_Transiciones_y_Regreso_al_Origen.md) | Salida y entrada suaves entre pantallas con View Transitions (solo el contenido, `navTransition` y `useNavState`; fundido breve con Ultra Fluidez) y regreso al origen: desde notificaciones y Avisos se vuelve a Avisos, «Tomar apunte» vuelve al Horario | Aceptado (v1.7.11.29) |
 | [046](adr/ADR_046_Compartir_Unificado_y_QR_Universal.md) | Compartir unificado en dos hojas inferiores, escáner QR universal, protocolo `agenda-share://v1` (inline sin red y LAN cifrado por bloques de 512 KiB) y formato `.agevent` | Implementado (Nativa 0.5.118 · PWA v1.7.11.30) |
 | [047](adr/ADR_047_Completar_Eventos_y_Contrato_de_Limites.md) | Completar también exámenes (Rendido), lecciones, foros y recordatorios (Listo) con el campo `done` que ya existía; `AGENDA_LIMITS` como contrato único de formulario, repositorio, copias y MCP | Aceptado (en `main`, sin publicar) |
+| [048](adr/ADR_048_Bandeja_de_Novedades_del_Campus.md) | Selector `Agenda \| Campus` con la bandeja de novedades: qué apareció, qué cambió de fecha y qué se retiró; tabla `campusNews` (Dexie 9) solo de este equipo, comparación con funciones puras y «Retirada» solo cuando se puede afirmar | Propuesto (rama borrador, sin publicar) |

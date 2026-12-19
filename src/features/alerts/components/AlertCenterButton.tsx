@@ -6,7 +6,7 @@ import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
 import { useAlertCenter } from '../hooks/useAlertCenter';
 import { alertTarget, type AlertTarget } from '../utils/alertCenter';
-import { AlertRow, PendingRow, PermissionWarning } from './AlertRows';
+import { AlertRow, CampusNewsRow, PendingRow, PermissionWarning } from './AlertRows';
 
 interface AlertCenterButtonProps {
   /** Teléfono: abre la pantalla «Avisos». */
@@ -186,6 +186,13 @@ const DesktopMenu: React.FC<{
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+
+        {center.campusUnread > 0 && (
+          <section aria-label="Del campus">
+            <h3 className={sectionTitle}>Del campus</h3>
+            <CampusNewsRow count={center.campusUnread} onOpen={() => onOpenTarget({ kind: 'campus' })} />
           </section>
         )}
 

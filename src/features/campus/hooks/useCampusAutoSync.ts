@@ -23,6 +23,8 @@ let isSyncing = false;
 export interface CampusAutoSyncResult {
   created: { id: string; title: string }[];
   updated: number;
+  /** Actividades que cambiaron de fecha, se retiraron o volvieron. */
+  changes: number;
 }
 
 /** Actualiza el campus si toca. null = no se intentó (sin enlace, muy reciente u otra en curso). */
@@ -36,8 +38,8 @@ export async function syncCampusNow(force: boolean): Promise<CampusAutoSyncResul
     const last = connection.lastImportAt ? Date.parse(connection.lastImportAt) : 0;
     if (!force && Date.now() - last < MIN_GAP_MS) return null;
     const events = parseIcs(await downloadCampusCalendar(connection.url)).map(toCampusEvent);
-    const result = await campusRepository.importEvents(events, new Map(), 'link', toDateKey(new Date()));
-    return { created: result.createdEvents, updated: result.updated };
+    const result = await campusRepository.importEvents(events, new Map(), 'link', toDateKey(new Date()), connection.url);
+    return { created: result.createdEvents, updated: result.updated, changes: result.changes };
   } finally {
     isSyncing = false;
   }
@@ -66,7 +68,14 @@ export function useCampusAutoSync({ onToast }: CampusAutoSyncOptions): void {
       // Android: la revisión con la app cerrada conoce lo recién importado y no lo avisa otra vez
       void updateCampusBackgroundWatch();
       const created = result?.created ?? [];
-      if (created.length === 0) return;
+      const changes = result?.changes ?? 0;
+      if (created.length === 0) {
+        // Fechas cambiadas o actividades retiradas: están en la bandeja del campus (ADR 048)
+        if (changes > 0 && document.visibilityState === 'visible') {
+          toastRef.current(changes === 1 ? 'Campus: hubo 1 cambio. Míralo en Agenda → Campus.' : `Campus: hubo ${changes} cambios. Míralos en Agenda → Campus.`);
+        }
+        return;
+      }
       const desktop = window.electronAPI;
       if (document.visibilityState === 'hidden' && desktop?.showNotification) {
         // Windows con la ventana oculta: un aviso por actividad nueva (tocarlo abre su ficha)

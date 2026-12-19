@@ -171,7 +171,7 @@ export function groupAlertsByDay(alerts: readonly UpcomingAlert[], todayKey: str
 }
 
 /** A dónde lleva tocar un aviso: la ficha del evento, la de la materia (clase) o el Horario (resumen). */
-export type AlertTarget = { kind: 'event'; id: string } | { kind: 'subject'; id: string } | { kind: 'schedule' };
+export type AlertTarget = { kind: 'event'; id: string } | { kind: 'subject'; id: string } | { kind: 'schedule' } | { kind: 'campus' };
 
 export function alertTarget(alert: Pick<UpcomingAlert, 'eventId' | 'subject' | 'kind'>): AlertTarget {
   if (alert.eventId) return { kind: 'event', id: alert.eventId };

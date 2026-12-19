@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, BellOff, BookOpenCheck, CalendarDays, Check, Clock, Edit2, ExternalLink, GraduationCap, Info, Link2, ListChecks, MapPin, Paperclip, Repeat, Share2, StickyNote, Timer, Trash2, Undo2 } from 'lucide-react';
+import { Bell, BellOff, BookOpenCheck, CalendarDays, CalendarX, Check, Clock, Edit2, ExternalLink, GraduationCap, Info, Link2, ListChecks, MapPin, Paperclip, Repeat, Share2, StickyNote, Timer, Trash2, Undo2 } from 'lucide-react';
 import { studyTimer } from '../../study/state/studyTimerStore';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { PAGE_HEADER_SECONDARY_BUTTON } from '../../../shared/components/PageHeader';
@@ -316,6 +316,12 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
       {/* Lo que publicó el profesor: texto plano, separado de las notas del estudiante */}
       {campus && (
         <DetailSection icon={<GraduationCap className="h-4 w-4" />} title="Del campus">
+          {campus.isGone && (
+            <p className="mb-2 flex items-start gap-2 rounded-2xl bg-[var(--color-md-warning-container)] p-3 text-13px text-[var(--color-md-on-warning-container)]">
+              <CalendarX className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
+              Ya no aparece en el campus. Sigue en tu agenda hasta que tú la elimines.
+            </p>
+          )}
           <DetailRows>
             {campus.opens && <DetailRow icon={<Clock className={ROW_ICON} />} label="Abre" value={campusMoment(campus.opens)} />}
             {campus.closes && <DetailRow icon={<Clock className={ROW_ICON} />} label="Cierra" value={campusMoment(campus.closes)} />}

@@ -1,19 +1,23 @@
 import { db } from '../../../shared/db/AppDatabase';
 import { AGENDA_DEFAULT_LEAD, type AgendaEvent } from '../../agenda/types';
-import { IGNORE_COURSE, type CampusConnection, type CampusCourse, type CampusCourseChoice, type CampusEvent, type CampusSource } from '../types';
+import { IGNORE_COURSE, type CampusConnection, type CampusCourse, type CampusCourseChoice, type CampusEvent, type CampusNews, type CampusSource } from '../types';
 import { activityEventId, groupActivities, type CampusActivity } from '../utils/campusActivities';
+import { CAMPUS_NEWS_DAYS, campusGoneScope, diffCampus, mergeCampusNews, withCalendarPresence, type CampusGoneScope } from '../utils/campusNews';
 
 export interface CampusImportResult {
   created: number;
   updated: number;
   /** Lo creado que aún no pasó (para avisar de actividades nuevas). */
   createdEvents: { id: string; title: string }[];
+  /** Novedades que cambiaron de fecha o se retiraron (lo nuevo ya está en createdEvents). */
+  changes: number;
 }
 
 export interface ICampusRepository {
   getConnection(): Promise<CampusConnection | undefined>;
   getCourses(): Promise<CampusCourse[]>;
   getEvents(): Promise<CampusEvent[]>;
+  hasEvents(): Promise<boolean>;
   getCourse(code: string): Promise<CampusCourse | undefined>;
   /** Lo recibido que formó un evento de la agenda (vacío si no vino del campus). */
   getEventsOf(eventId: string): Promise<CampusEvent[]>;
@@ -23,9 +27,19 @@ export interface ICampusRepository {
   removeLink(): Promise<void>;
   /**
    * Guarda lo recibido y lo lleva a la agenda, todo o nada. Importar otra vez no duplica; lo que el
-   * estudiante cambió o borró se respeta. Lo que ya pasó no se crea (aparecería como vencido).
+   * estudiante cambió o borró se respeta. Anota las novedades en la bandeja (ADR 048), salvo la primera
+   * vez. `link`: el enlace usado, para saber si es el mismo calendario de la vez anterior.
    */
-  importEvents(incoming: readonly CampusEvent[], choices: ReadonlyMap<string, CampusCourseChoice>, source: CampusSource, todayKey: string): Promise<CampusImportResult>;
+  importEvents(
+    incoming: readonly CampusEvent[],
+    choices: ReadonlyMap<string, CampusCourseChoice>,
+    source: CampusSource,
+    todayKey: string,
+    link?: string
+  ): Promise<CampusImportResult>;
+  /** Bandeja de novedades, de la más reciente a la más antigua. */
+  getNews(): Promise<CampusNews[]>;
+  setNewsRead(ids: readonly string[], read: boolean): Promise<void>;
   /** Recuerda el nombre de cada curso en el campus, sin cambiar lo elegido. */
   saveCourseNames(names: ReadonlyMap<string, string>): Promise<void>;
   /** Guarda lo leído con la sesión del campus (actividades del semestre) sin cambiar la conexión. */
@@ -34,7 +48,7 @@ export interface ICampusRepository {
   setCourse(code: string, choice: CampusCourseChoice, moveImported: boolean, todayKey: string): Promise<void>;
 }
 
-const CAMPUS_TABLES = () => [db.campusEvents, db.campusCourses, db.campusConnection, db.agendaEvents, db.subjects];
+const CAMPUS_TABLES = () => [db.campusEvents, db.campusCourses, db.campusConnection, db.campusNews, db.agendaEvents, db.subjects];
 
 function toCourse(code: string, choice: CampusCourseChoice, previous: CampusCourse | undefined): CampusCourse {
   const course: CampusCourse = { code, name: previous?.name, lastSubjectId: previous?.subjectId ?? previous?.lastSubjectId, updatedAt: new Date().toISOString() };
@@ -47,6 +61,7 @@ function keepSessionFields(event: CampusEvent, previous: CampusEvent | undefined
   return {
     ...event,
     eventId: previous?.eventId,
+    inCalendar: previous?.inCalendar,
     url: event.url ?? previous?.url,
     statement: event.statement ?? previous?.statement,
     attachments: event.attachments ?? previous?.attachments,
@@ -95,7 +110,7 @@ async function reconcile(
   isAffected: (activity: CampusActivity) => boolean,
   todayKey: string
 ): Promise<CampusImportResult> {
-  const result: CampusImportResult = { created: 0, updated: 0, createdEvents: [] };
+  const result: CampusImportResult = { created: 0, updated: 0, createdEvents: [], changes: 0 };
   const courses = new Map((await db.campusCourses.toArray()).map((course) => [course.code, course]));
   const subjectIds = new Set((await db.subjects.toCollection().primaryKeys()) as string[]);
   const previous = new Map(groupActivities(previousRows).flatMap((activity) => (activity.eventId ? [[activity.eventId, activity] as const] : [])));
@@ -128,6 +143,51 @@ async function reconcile(
   return result;
 }
 
+/**
+ * Compara lo guardado con lo que acaba de llegar, marca lo que sigue en el calendario y anota las
+ * novedades. Se llama dentro de la transacción, después de `reconcile`. Devuelve cuántos cambios anotó.
+ */
+async function recordNews(
+  rows: Map<string, CampusEvent>,
+  stored: readonly CampusEvent[],
+  received: ReadonlySet<string>,
+  todayKey: string,
+  reading: { goneScope: CampusGoneScope; isFirst: boolean; fromCalendar: boolean }
+): Promise<number> {
+  const now = new Date();
+  const eventIds = [...rows.values()].flatMap((row) => row.eventId ?? []);
+  const inAgenda = new Set((await db.agendaEvents.where('id').anyOf(eventIds).primaryKeys()) as string[]);
+  const ignoredCourses = new Set((await db.campusCourses.toArray()).filter((course) => course.ignored).map((course) => course.code));
+  const { news: found, goneUids } = diffCampus({
+    before: stored,
+    after: [...rows.values()],
+    received,
+    goneScope: reading.goneScope,
+    now: { date: todayKey, time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}` },
+    ignoredCourses,
+    isInAgenda: (eventId) => inAgenda.has(eventId),
+  });
+  if (reading.fromCalendar) {
+    for (const [uid, row] of rows) rows.set(uid, withCalendarPresence(row, received, goneUids, reading.goneScope));
+  }
+  // La primera vez todo sería «nuevo»: es el punto de partida, no una novedad
+  if (reading.isFirst) return 0;
+  // «Identificar mis materias» ya le dice cuántas agregó: ahí solo son novedad las fechas que cambiaron
+  const news = reading.fromCalendar ? found : found.filter((item) => item.kind !== 'new');
+
+  const at = now.toISOString();
+  for (const draft of news) {
+    const unread = (await db.campusNews.where('eventId').equals(draft.eventId).toArray()).filter((item) => !item.readAt);
+    const { remove, update, add } = mergeCampusNews(unread, draft);
+    if (remove.length) await db.campusNews.bulkDelete(remove);
+    if (update) await db.campusNews.put({ ...update, at });
+    if (add) await db.campusNews.add({ ...add, id: crypto.randomUUID(), at });
+  }
+  const oldest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - CAMPUS_NEWS_DAYS);
+  await db.campusNews.where('at').below(oldest.toISOString()).delete();
+  return news.filter((item) => item.kind !== 'new').length;
+}
+
 export class DexieCampusRepository implements ICampusRepository {
   async getConnection(): Promise<CampusConnection | undefined> {
     return db.campusConnection.get('connection');
@@ -143,6 +203,10 @@ export class DexieCampusRepository implements ICampusRepository {
 
   async getEvents(): Promise<CampusEvent[]> {
     return db.campusEvents.toArray();
+  }
+
+  async hasEvents(): Promise<boolean> {
+    return (await db.campusEvents.count()) > 0;
   }
 
   async getEventsOf(eventId: string): Promise<CampusEvent[]> {
@@ -167,7 +231,8 @@ export class DexieCampusRepository implements ICampusRepository {
     incoming: readonly CampusEvent[],
     choices: ReadonlyMap<string, CampusCourseChoice>,
     source: CampusSource,
-    todayKey: string
+    todayKey: string,
+    link?: string
   ): Promise<CampusImportResult> {
     return db.transaction('rw', CAMPUS_TABLES(), async () => {
       for (const [code, choice] of choices) if (code) await db.campusCourses.put(toCourse(code, choice, await db.campusCourses.get(code)));
@@ -176,8 +241,12 @@ export class DexieCampusRepository implements ICampusRepository {
       for (const event of incoming) rows.set(event.uid, keepSessionFields(event, rows.get(event.uid)));
       const received = new Set(incoming.map((event) => event.uid));
       const result = await reconcile(rows, stored, (activity) => activity.uids.some((uid) => received.has(uid)), todayKey);
-      await db.campusEvents.bulkPut([...rows.values()]);
       const connection = await db.campusConnection.get('connection');
+      // Sin lectura anterior en este equipo (o tras restaurar una copia sin campus) no hay con qué comparar
+      const isFirst = !connection?.lastImportAt || stored.length === 0;
+      const goneScope = isFirst ? 'none' : campusGoneScope({ source: connection?.lastSource, link: connection?.url }, { source, link });
+      result.changes = await recordNews(rows, stored, received, todayKey, { goneScope, isFirst, fromCalendar: true });
+      await db.campusEvents.bulkPut([...rows.values()]);
       await db.campusConnection.put({ ...connection, id: 'connection', lastImportAt: new Date().toISOString(), lastSource: source });
       return result;
     });
@@ -190,9 +259,24 @@ export class DexieCampusRepository implements ICampusRepository {
       for (const event of incoming) rows.set(event.uid, keepSessionFields(event, rows.get(event.uid)));
       const received = new Set(incoming.map((event) => event.uid));
       const result = await reconcile(rows, stored, (activity) => activity.uids.some((uid) => received.has(uid)), todayKey);
+      const connection = await db.campusConnection.get('connection');
+      const isFirst = !connection?.lastImportAt || stored.length === 0;
+      // La sesión trae otros meses que el calendario: lo que falte aquí no dice nada
+      result.changes = await recordNews(rows, stored, received, todayKey, { goneScope: 'none', isFirst, fromCalendar: false });
       await db.campusEvents.bulkPut([...rows.values()]);
       return result;
     });
+  }
+
+  async getNews(): Promise<CampusNews[]> {
+    return db.campusNews.orderBy('at').reverse().toArray();
+  }
+
+  async setNewsRead(ids: readonly string[], read: boolean): Promise<void> {
+    await db.campusNews
+      .where('id')
+      .anyOf([...ids])
+      .modify({ readAt: read ? new Date().toISOString() : undefined });
   }
 
   async saveCourseNames(names: ReadonlyMap<string, string>): Promise<void> {
@@ -217,6 +301,8 @@ export class DexieCampusRepository implements ICampusRepository {
         return;
       }
       await db.campusCourses.put(next);
+      // Un curso ignorado no da novedades: tampoco quedan las que ya había
+      if (next.ignored) await db.campusNews.where('course').equals(code).delete();
       if (next.subjectId && moveImported) {
         const eventIds = own.flatMap((row) => (row.eventId ? [row.eventId] : []));
         await db.agendaEvents

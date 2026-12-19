@@ -1,3 +1,5 @@
+import type { AgendaEventType } from '../../agenda/types';
+
 /**
  * Campus virtual (Moodle) por calendario iCal (ADR 019). Lo que manda el campus vive aquí, separado
  * de los eventos de la agenda, que son del estudiante.
@@ -38,6 +40,45 @@ export interface CampusEvent {
    * vuelve a crear. Sin valor: todavía no se llevó a la agenda (ya había pasado o su curso se ignora).
    */
   eventId?: string;
+  /**
+   * ¿Venía en la última lectura del calendario? (ADR 048) `true`: sí. `false`: dejó de venir aunque su
+   * fecha no ha pasado, «ya no aparece en el campus». Sin valor: no se sabe (solo se leyó con la sesión,
+   * o cambió el enlace o el archivo con el que se compara), y entonces nunca se da por retirada.
+   */
+  inCalendar?: boolean;
+}
+
+/** Día y hora locales de algo del campus; sin hora, es de todo el día. */
+export interface CampusMoment {
+  date: string;
+  time?: string;
+}
+
+/** Qué pasó con una actividad entre dos lecturas del campus. `back`: se había retirado y volvió. */
+export type CampusNewsKind = 'new' | 'moved' | 'gone' | 'back';
+
+/** Cuál de sus fechas cambió: la única (entrega, evento), la apertura o el cierre. */
+export type CampusMomentField = 'date' | 'opens' | 'closes';
+
+/**
+ * Una novedad de la bandeja del campus (ADR 048). Es el registro de este equipo: no va en copias ni
+ * transferencias. Guarda el título y la fecha de ese momento, para que se entienda aunque luego cambien.
+ */
+export interface CampusNews {
+  id: string;
+  kind: CampusNewsKind;
+  /** Evento de la agenda al que lleva. */
+  eventId: string;
+  course: string;
+  title: string;
+  type: Exclude<AgendaEventType, 'holiday'>;
+  moment: CampusMoment;
+  /** La fecha que cambió. Sin `from`: antes no tenía (p. ej. apareció su cierre). */
+  change?: { field: CampusMomentField; from?: CampusMoment; to: CampusMoment };
+  /** Cuándo se detectó (ISO). */
+  at: string;
+  /** Cuándo se leyó (ISO); sin valor, está sin leer. */
+  readAt?: string;
 }
 
 /** Qué hacer con un curso del campus. */

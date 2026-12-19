@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, CalendarClock, School, ShieldCheck, Sunrise } from 'lucide-react';
+import { AlertTriangle, CalendarClock, GraduationCap, School, ShieldCheck, Sunrise } from 'lucide-react';
 import { formatClockTime } from '../../../shared/utils/timeFormat';
 import type { TimeFormat } from '../../settings/types';
 import { AGENDA_TYPE_LABEL } from '../../agenda/types';
@@ -91,6 +91,16 @@ export const PendingRow: React.FC<{ item: PendingItem; onOpen: () => void }> = (
     </button>
   );
 };
+
+/** Novedades del campus sin leer: lleva a su bandeja (ADR 048). */
+export const CampusNewsRow: React.FC<{ count: number; onOpen: () => void }> = ({ count, onOpen }) => (
+  <button type="button" onClick={onOpen} className={ALERT_ROW_CLASS}>
+    <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--area-agenda)] text-white">
+      <GraduationCap className="h-[18px] w-[18px]" />
+    </span>
+    <AlertText label="CAMPUS · NOVEDADES" title={count === 1 ? '1 novedad sin leer' : `${count} novedades sin leer`} detail="Toca para ver qué cambió" />
+  </button>
+);
 
 /** Aviso de que el equipo no dio permiso, con el botón para pedirlo. */
 export const PermissionWarning: React.FC<{ onRequest: () => void }> = ({ onRequest }) => (
