@@ -51,6 +51,8 @@ export interface CampusActivity {
   attachments?: CampusAttachment[];
   /** Evento de la agenda ya creado, si lo hay. */
   eventId?: string;
+  /** Dejó de venir en el calendario aunque su fecha no ha pasado. */
+  isGone?: boolean;
 }
 
 const TYPE_BY_KIND: Record<CampusItemKind, CampusActivity['type']> = { due: 'task', open: 'exam', close: 'exam', other: 'reminder' };
@@ -94,6 +96,7 @@ function toActivity(rows: readonly CampusEvent[]): CampusActivity {
     statement: rows.map((row) => row.statement).find(Boolean),
     attachments: rows.map((row) => row.attachments).find((list) => list && list.length > 0),
     eventId: rows.find((row) => row.eventId)?.eventId,
+    isGone: rows.some((row) => row.inCalendar === false) && !rows.some((row) => row.inCalendar) ? true : undefined,
   };
 }
 

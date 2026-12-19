@@ -6,7 +6,7 @@ import type { Note, NoteAudio, NoteImage } from '../../features/notes/types';
 import type { AgendaEvent } from '../../features/agenda/types';
 import type { StudySession } from '../../features/study/types';
 import type { RoomContact } from '../../features/localRoom/types/room';
-import type { CampusConnection, CampusCourse, CampusEvent } from '../../features/campus/types';
+import type { CampusConnection, CampusCourse, CampusEvent, CampusNews } from '../../features/campus/types';
 
 export class AppDatabase extends Dexie {
   subjects!: Table<Subject, string>;
@@ -28,6 +28,8 @@ export class AppDatabase extends Dexie {
   campusCourses!: Table<CampusCourse, string>;
   /** Campus virtual: enlace de este equipo (secreto: no va en copias ni transferencias). */
   campusConnection!: Table<CampusConnection, string>;
+  /** Campus virtual: bandeja de novedades de este equipo (no va en copias ni transferencias). */
+  campusNews!: Table<CampusNews, string>;
 
   constructor() {
     super('AgendaUniversitariaDB');
@@ -64,6 +66,10 @@ export class AppDatabase extends Dexie {
       campusEvents: 'uid, course, eventId',
       campusCourses: 'code, subjectId',
       campusConnection: 'id',
+    });
+    // Novedades del campus (tabla nueva, ADR 048): las existentes no cambian, la migración no toca datos
+    this.version(9).stores({
+      campusNews: 'id, at, eventId, course',
     });
   }
 }

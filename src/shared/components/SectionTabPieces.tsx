@@ -200,7 +200,7 @@ export const SectionBrowserTabs = <T extends string>({ value, onChange, options,
                       : 'var(--color-md-surface-container-high)',
                   }
             }
-            className={`relative flex min-w-0 items-center gap-2 font-bold outline-offset-2 transition-[filter,color] duration-200 ease-out [&>svg]:shrink-0 ${
+            className={`relative flex min-w-0 items-center gap-2 font-bold outline-offset-2 max-[359px]:[&>svg]:hidden transition-[filter,color] duration-200 ease-out [&>svg]:shrink-0 ${
               isSelected
                 ? 'h-12 px-4 text-[17px] text-[var(--section-ink,var(--color-md-on-surface))] [&>svg]:h-[18px] [&>svg]:w-[18px] [&>svg]:text-[var(--section-ink-muted,currentColor)]'
                 : 'hit-44 mb-1.5 h-9 rounded-2xl px-3 text-sm font-semibold text-[var(--color-md-on-surface-variant)] hover:text-[var(--color-md-on-surface)] hover:brightness-[0.97] [&>svg]:h-4 [&>svg]:w-4'

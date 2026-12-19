@@ -343,7 +343,7 @@ export async function restoreFromRawJson(rawText: string): Promise<void> {
   const rawData = (parsed as { data?: { settings?: unknown; wallpaperImage?: unknown } }).data;
   const personal = parseSettingsBackup(rawData?.settings, rawData?.wallpaperImage);
 
-  await db.transaction('rw', [db.subjects, db.professors, db.scheduleSlots, db.notes, db.noteImages, db.noteAudios, db.agendaEvents, db.studySessions, db.campusCourses, db.campusEvents], async () => {
+  await db.transaction('rw', [db.subjects, db.professors, db.scheduleSlots, db.notes, db.noteImages, db.noteAudios, db.agendaEvents, db.studySessions, db.campusCourses, db.campusEvents, db.campusNews], async () => {
     await db.subjects.clear();
     await db.professors.clear();
     await db.scheduleSlots.clear();
@@ -365,6 +365,8 @@ export async function restoreFromRawJson(rawText: string): Promise<void> {
       // anterior no lo trae: queda vacío y la próxima importación lo vuelve a enlazar sin duplicar.
       await db.campusEvents.clear();
       if (backup.campusEvents.length) await db.campusEvents.bulkPut(backup.campusEvents);
+      // Las novedades hablan de la agenda que se acaba de reemplazar: la bandeja empieza de nuevo
+      await db.campusNews.clear();
     }
     if (backup.studySessions) {
       await db.studySessions.clear();
@@ -581,6 +583,7 @@ function parseCampusEvents(data: UnknownRecord): CampusEvent[] {
             url: isString(raw.url) && /^https:\/\/[^\s]{1,490}$/.test(raw.url) ? raw.url : undefined,
             statement: isString(raw.statement) && raw.statement ? raw.statement.slice(0, 20000) : undefined,
             attachments: parseCampusAttachments(raw.attachments),
+            inCalendar: typeof raw.inCalendar === 'boolean' ? raw.inCalendar : undefined,
           },
         ]
       : []

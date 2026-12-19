@@ -213,7 +213,7 @@ export function useCampus() {
     previewLink: async (url: string) => preview(await downloadCampusCalendar(url), 'link', url),
     previewFile: async (file: File) => preview(await readCampusFile(file), 'file'),
     importPreview: async (calendar: CampusPreview, choices: ReadonlyMap<string, CampusCourseChoice>) => {
-      const result = await campusRepository.importEvents(calendar.events, choices, calendar.source, toDateKey(new Date()));
+      const result = await campusRepository.importEvents(calendar.events, choices, calendar.source, toDateKey(new Date()), calendar.url);
       if (calendar.url) await campusRepository.saveLink(calendar.url);
       void updateCampusBackgroundWatch();
       return result;

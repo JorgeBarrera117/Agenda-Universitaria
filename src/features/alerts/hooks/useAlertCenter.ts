@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSchedule } from '../../schedule/hooks/useSchedule';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { useAgenda } from '../../agenda/hooks/useAgenda';
+import { useCampusInbox } from '../../campus/hooks/useCampusInbox';
 import { useTodayKey } from '../../agenda/hooks/useTodayKey';
 import { longDayLabel } from '../../agenda/utils/agendaDates';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
@@ -32,6 +33,7 @@ export function useAlertCenter(open: boolean) {
   const { events } = useAgenda();
   const { settings, updateSettings } = useAppSettings();
   const todayKey = useTodayKey();
+  const campus = useCampusInbox();
   const [now, setNow] = useState(() => new Date());
   const [seen, setSeen] = useState(readSeen);
   // null: todavía no se sabe
@@ -52,18 +54,20 @@ export function useAlertCenter(open: boolean) {
     () => (open ? groupAlertsByDay(buildUpcomingAlerts(slots, subjects, events, settings, now), todayKey, longDayLabel) : []),
     [open, slots, subjects, events, settings, now, todayKey]
   );
-  const unseen = hasUnseenPending(pending, seen);
+  // Novedades del campus (ADR 048): enciende el punto solo si llegó algo después de abrir la campana
+  const campusMark = campus.latestUnreadAt ? `campus-${campus.latestUnreadAt}` : null;
+  const unseen = hasUnseenPending(pending, seen) || (campusMark !== null && !seen.has(campusMark));
 
   /** Al abrir el panel, lo pendiente cuenta como visto (se guarda solo lo que sigue pendiente). */
   const markSeen = useCallback(() => {
-    const ids = new Set(pending.map((item) => item.id));
+    const ids = new Set([...pending.map((item) => item.id), ...(campusMark ? [campusMark] : [])]);
     setSeen(ids);
     try {
       localStorage.setItem(SEEN_KEY, JSON.stringify([...ids]));
     } catch {
       // Sin almacenamiento: el punto vuelve a aparecer al reiniciar
     }
-  }, [pending]);
+  }, [pending, campusMark]);
 
   /** Activa o desactiva todas las notificaciones (igual que Ajustes → Notificaciones). */
   const setNotificationsEnabled = useCallback(
@@ -91,6 +95,8 @@ export function useAlertCenter(open: boolean) {
   return {
     groups,
     pending,
+    /** Novedades del campus sin leer. */
+    campusUnread: campus.unread,
     unseen,
     markSeen,
     notificationsEnabled: settings.notificationsEnabled,

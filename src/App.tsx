@@ -31,6 +31,7 @@ import { useSwipeNavigation } from './shared/hooks/useSwipeNavigation';
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { syncCampusNow, useCampusAutoSync } from './features/campus/hooks/useCampusAutoSync';
+import { useCampusInbox } from './features/campus/hooks/useCampusInbox';
 import { useYearlyRollover } from './features/agenda/hooks/useYearlyRollover';
 import { campusEventIdOfUid } from './features/campus/services/campusBackgroundWatch';
 import { CampusSync } from './shared/plugins/campusSync';
@@ -50,7 +51,9 @@ import {
   NAV_TAB_OF,
   SECTION_ORDER,
   loadLastSections,
+  NAV_TAB_SECTIONS,
   saveLastSections,
+  visibleSections,
   type LastSections,
   type NavTabId,
 } from './shared/navigation/sections';
@@ -78,6 +81,8 @@ const MCP_SECTION_TAB: Record<Exclude<McpSection, 'ajustes'>, TabType> = {
 const TAB_MCP_SECTION: Record<TabType, McpSection> = {
   schedule: 'horario',
   agenda: 'agenda',
+  // La bandeja del campus es parte de la Agenda
+  campus: 'agenda',
   subjects: 'materias',
   professors: 'docentes',
   notes: 'biblioteca',
@@ -88,6 +93,7 @@ const TAB_MCP_SECTION: Record<TabType, McpSection> = {
 // El Horario es la vista crítica de arranque y se importa de forma estática.
 // Las demás se cargan bajo demanda y se precargan cuando el navegador queda ocioso.
 const loadAgendaView = () => import('./features/agenda/components/AgendaView');
+const loadCampusView = () => import('./features/campus/components/CampusView');
 const loadSubjectsView = () => import('./features/subjects/components/SubjectsView');
 const loadProfessorsView = () => import('./features/professors/components/ProfessorsView');
 import type { NotesIntent, NotesRequest } from './features/notes/types/notesRequest';
@@ -111,6 +117,7 @@ const loadSettingsView = () => import('./features/settings/components/SettingsVi
  */
 const ScheduleView = memo(ScheduleViewComponent);
 const AgendaView = lazy(() => loadAgendaView().then((m) => ({ default: memo(m.AgendaView) })));
+const CampusView = lazy(() => loadCampusView().then((m) => ({ default: memo(m.CampusView) })));
 const SubjectsView = lazy(() => loadSubjectsView().then((m) => ({ default: memo(m.SubjectsView) })));
 const ProfessorsView = lazy(() => loadProfessorsView().then((m) => ({ default: memo(m.ProfessorsView) })));
 const NotesView = lazy(() => loadNotesView().then((m) => ({ default: memo(m.NotesView) })));
@@ -161,6 +168,7 @@ const SettingsView = lazy(() => loadSettingsView().then((m) => ({ default: m.Set
 
 const SECONDARY_VIEW_LOADERS = [
   loadAgendaView,
+  loadCampusView,
   loadSubjectsView,
   loadProfessorsView,
   loadNotesView,
@@ -251,6 +259,8 @@ export function App() {
   }
 
   const { subjectCount, professorsCount, notesCount, documentsCount, agendaDueCount } = useTabCounts();
+  // Campus virtual: con él, la Agenda se divide en Agenda | Campus (ADR 048)
+  const { hasCampus, unread: campusUnread } = useCampusInbox();
   const { settings } = useAppSettings();
   // Sala de Intercambio Local: su pantalla se abre desde la barra superior o desde «Pasar datos»
   const localRoom = useLocalRoom();
@@ -508,19 +518,19 @@ export function App() {
     setIsSettingsOpen(false);
   }, [setIsSettingsOpen, setActiveTab, rememberSection]);
 
+  // Números de los selectores. En Campus, lo que falta por leer (sin nada pendiente, ningún número)
+  const sectionCounts = useMemo(
+    () => ({ campus: campusUnread || undefined, subjects: subjectCount, professors: professorsCount, notes: notesCount, documents: documentsCount }),
+    [campusUnread, subjectCount, professorsCount, notesCount, documentsCount]
+  );
   // Las dos secciones del apartado, para que su cabecera las encaje (Suave, tableta y PC; ADR 021).
   // Como el selector, no se ofrecen en fichas, formularios ni editores.
   const sectionTabsData = useMemo(
     () =>
       isAnyEditorActive
         ? null
-        : buildSectionTabs(activeTab, {
-            subjects: subjectCount,
-            professors: professorsCount,
-            notes: notesCount,
-            documents: documentsCount,
-          }),
-    [isAnyEditorActive, activeTab, subjectCount, professorsCount, notesCount, documentsCount]
+        : buildSectionTabs(activeTab, sectionCounts, hasCampus),
+    [isAnyEditorActive, activeTab, sectionCounts, hasCampus]
   );
   const sectionTabs = useMemo(
     () => (sectionTabsData ? { ...sectionTabsData, onChange: handleTabChange } : null),
@@ -567,9 +577,11 @@ export function App() {
   const handleNavTabChange = useCallback(
     (navTab: NavTabId) => {
       const last = (lastSectionsRef.current ??= loadLastSections());
-      handleTabChange(last[navTab]);
+      // La última fue Campus y ya no hay campus (p. ej. se restauró una copia): la Agenda
+      const section = last[navTab];
+      handleTabChange(visibleSections(navTab, hasCampus).includes(section) ? section : NAV_TAB_SECTIONS[navTab][0]);
     },
-    [handleTabChange]
+    [handleTabChange, hasCampus]
   );
 
   // Fichas de detalle entre pestañas (Horario → materia → catedrático → …). La petición lleva
@@ -621,7 +633,7 @@ export function App() {
   const openAgenda = useCallback(() => handleTabChange('agenda'), [handleTabChange]);
   // Tocar un evento de «Próximos en tu agenda»: su ficha completa, y Atrás regresa al Horario.
   // Si se abrió desde la pantalla Avisos, Atrás regresa a Avisos
-  const agendaBackRef = useRef<'schedule' | 'alerts'>('schedule');
+  const agendaBackRef = useRef<'schedule' | 'alerts' | 'campus'>('schedule');
   const openAgendaEventFromSchedule = useCallback(
     (eventId: string) => {
       agendaBackRef.current = 'schedule';
@@ -634,8 +646,20 @@ export function App() {
     if (agendaBackRef.current === 'alerts') {
       agendaBackRef.current = 'schedule';
       setIsAlertsOpen(true);
+    } else if (agendaBackRef.current === 'campus') {
+      agendaBackRef.current = 'schedule';
+      handleTabChange('campus');
     } else handleTabChange('schedule');
   }, [setIsAlertsOpen, handleTabChange]);
+  // Tocar una novedad del campus: la ficha de su evento, y Atrás regresa a la bandeja
+  const openAgendaEventFromCampus = useCallback(
+    (eventId: string) => {
+      agendaBackRef.current = 'campus';
+      setAgendaFocus((prev) => ({ eventId, backToSchedule: true, nonce: (prev?.nonce ?? 0) + 1 }));
+      handleTabChange('agenda');
+    },
+    [setAgendaFocus, handleTabChange]
+  );
   // Tocar el aviso de un evento (Android o Windows): su ficha en la Agenda
   const openAgendaEvent = useCallback(
     (eventId: string) => {
@@ -788,6 +812,11 @@ export function App() {
     setSettingsInitialView('notifications');
     setIsSettingsOpen(true);
   }, [setIsAlertsOpen, setIsSettingsOpen]);
+  const openCampusSettings = useCallback(() => {
+    settingsBackToAlertsRef.current = false;
+    setSettingsInitialView('campus');
+    setIsSettingsOpen(true);
+  }, [setIsSettingsOpen]);
   const openAlertsScreen = useCallback(() => setIsAlertsOpen(true), [setIsAlertsOpen]);
   const closeAlertsScreen = useCallback(() => setIsAlertsOpen(false), [setIsAlertsOpen]);
   const openAlertTarget = useCallback(
@@ -795,9 +824,9 @@ export function App() {
       setIsAlertsOpen(false);
       if (target.kind === 'event') openAgendaEvent(target.id);
       else if (target.kind === 'subject') openSubjectDetailFromSchedule(target.id);
-      else handleNavTabChange('schedule');
+      else handleTabChange(target.kind);
     },
-    [setIsAlertsOpen, openAgendaEvent, openSubjectDetailFromSchedule, handleNavTabChange]
+    [setIsAlertsOpen, openAgendaEvent, openSubjectDetailFromSchedule, handleTabChange]
   );
   // Desde la pantalla Avisos (teléfono): la ficha se abre encima y su «volver» regresa a Avisos
   const openAlertTargetFromScreen = useCallback(
@@ -808,9 +837,9 @@ export function App() {
         setAgendaFocus((prev) => ({ eventId: target.id, backToSchedule: true, nonce: (prev?.nonce ?? 0) + 1 }));
         handleTabChange('agenda');
       } else if (target.kind === 'subject') openDetail({ kind: 'subject', id: target.id }, { tab: 'schedule', alerts: true });
-      else handleNavTabChange('schedule');
+      else handleTabChange(target.kind);
     },
-    [setAgendaFocus, setIsAlertsOpen, openDetail, handleTabChange, handleNavTabChange]
+    [setAgendaFocus, setIsAlertsOpen, openDetail, handleTabChange]
   );
 
   // La pestaña visible, para el botón flotante, el botón Atrás y el reloj de Estudio (decisión 58).
@@ -820,9 +849,10 @@ export function App() {
   const tabEnterClass = tabDirection === 'right' ? 'block m3-tab-enter-right' : 'block m3-tab-enter-left';
 
   // Navegación por deslizamiento táctil horizontal estilo WhatsApp (ViewPager2)
+  const swipeOrder = useMemo(() => TAB_ORDER.filter((tab) => tab !== 'campus' || hasCampus), [hasCampus]);
   const swipeContainerRef = useSwipeNavigation({
     activeTab,
-    tabOrder: TAB_ORDER,
+    tabOrder: swipeOrder,
     onTabChange: handleTabChange,
     enabled: !isAnyEditorActive && !isScreenOpen,
   });
@@ -1074,12 +1104,13 @@ export function App() {
           // En monitores anchos el contenido se detiene en un ancho centrado (CONTENT_MAX_WIDTH_CLASS),
           // con el mismo margen a cada lado. El editor de apuntes (PC, como Word) sí ocupa toda la ventana
           <div className={`mx-auto w-full min-w-0 flex-1 ${isAnyEditorActive && activeTab === 'notes' ? 'wide:max-w-none' : CONTENT_MAX_WIDTH_CLASS}`}>
-            {/* Materias | Profesores y Apuntes | Archivos: se oculta en fichas, formularios y editores */}
+            {/* Agenda | Campus, Materias | Profesores y Apuntes | Archivos: se oculta en fichas, formularios y editores */}
             {!isAnyEditorActive && (
               <SectionSwitcher
                 activeSection={activeTab}
                 onChange={handleTabChange}
-                counts={{ subjects: subjectCount, professors: professorsCount, notes: notesCount, documents: documentsCount }}
+                counts={sectionCounts}
+                hasCampus={hasCampus}
               />
             )}
             <div className={activeTab === 'schedule' ? tabEnterClass : 'tab-hidden'}>
@@ -1092,6 +1123,7 @@ export function App() {
                 onOpenAgenda={openAgenda}
               />
             </div>
+            <SectionTabsContext.Provider value={sectionTabs}>
             <div className={activeTab === 'agenda' ? tabEnterClass : 'tab-hidden'}>
               {mountedTabs.has('agenda') && (
                 <Suspense fallback={<ViewSkeleton />}>
@@ -1104,7 +1136,13 @@ export function App() {
                 </Suspense>
               )}
             </div>
-            <SectionTabsContext.Provider value={sectionTabs}>
+            <div className={activeTab === 'campus' ? tabEnterClass : 'tab-hidden'}>
+              {mountedTabs.has('campus') && (
+                <Suspense fallback={<ViewSkeleton />}>
+                  <CampusView onOpenEvent={openAgendaEventFromCampus} onOpenSettings={openCampusSettings} />
+                </Suspense>
+              )}
+            </div>
             <div className={activeTab === 'subjects' ? tabEnterClass : 'tab-hidden'}>
               {mountedTabs.has('subjects') && (
                 <Suspense fallback={<ViewSkeleton />}>

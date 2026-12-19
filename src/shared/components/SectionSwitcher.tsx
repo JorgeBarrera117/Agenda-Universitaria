@@ -8,17 +8,19 @@ interface SectionSwitcherProps {
   activeSection: SectionId;
   onChange: (section: SectionId) => void;
   counts: Partial<Record<SectionId, number>>;
+  /** El estudiante conectó su campus: la Agenda se divide en Agenda | Campus. */
+  hasCampus: boolean;
 }
 
 /**
- * Selector de las pestañas que agrupan dos secciones (Materias | Docentes, Apuntes | Archivos).
+ * Selector de las pestañas que agrupan dos secciones (Agenda | Campus, Materias | Docentes, Apuntes | Archivos).
  * - Teléfono: botones flotantes bajo el botón de agregar (FloatingSectionSwitcher).
  * - Tableta y PC: el botón segmentado M3 arriba, como el resto de la app. Con el acabado Suave no
  *   se muestra: las secciones van como piezas encajadas en la cabecera (SectionHeader, ADR 021).
- * No se muestra en Horario ni en Agenda.
+ * No se muestra en Horario, en Estudio ni en la Agenda sin campus.
  */
-export const SectionSwitcher: React.FC<SectionSwitcherProps> = ({ activeSection, onChange, counts }) => {
-  const tabs = buildSectionTabs(activeSection, counts);
+export const SectionSwitcher: React.FC<SectionSwitcherProps> = ({ activeSection, onChange, counts, hasCampus }) => {
+  const tabs = buildSectionTabs(activeSection, counts, hasCampus);
   if (!tabs) return null;
 
   return (
