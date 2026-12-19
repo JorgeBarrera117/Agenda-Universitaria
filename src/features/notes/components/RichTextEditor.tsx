@@ -1,23 +1,17 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { EditorContent, Editor } from '@tiptap/react';
-import { type ParagraphFormatValues } from '../extensions/ParagraphFormat';
 import { MARGIN_PRESETS, PAPER_SIZES } from '../utils/pageSetup';
-import type { NoteMargins, NotePageSetup, NotePaperSize } from '../types';
-import type { BlockType, EditorCommand, FormulaEdit, ToolbarAction, ToolbarSection } from '../types/editorToolbar';
-import {
-  BLOCK_TYPES,
-  FONT_SIZES,
-  HIGHLIGHT_BUTTON_LABEL,
-  MEDIA_MENU_ITEMS,
-  STYLE_PREVIEW_CLASS,
-  VIEW_GROUPS,
-} from '../utils/editorToolbarOptions';
+import type { BlockType, EditorApa, EditorCommand, EditorPageLayout, FormulaEdit, PageLayoutChange, ToolbarAction, ToolbarSection } from '../types/editorToolbar';
+import { BLOCK_TYPES, FONT_SIZES, HIGHLIGHT_BUTTON_LABEL, STYLE_PREVIEW_CLASS, VIEW_GROUPS } from '../utils/editorToolbarOptions';
 import { FormulaModal } from './FormulaModal';
-import { ensureReferencesSection, focusReferences, insertCoverPage, insertReference, sortReferences, type CoverInfo } from '../utils/apaDocument';
+import { ensureReferencesSection, focusReferences, insertCoverPage, insertReference, sortReferences } from '../utils/apaDocument';
 import { ColorMenus } from './editor/ColorMenus';
+import { InsertMenus } from './editor/InsertMenus';
 import { MediaToolbar } from './editor/MediaToolbar';
 import { NavigationPane } from './editor/NavigationPane';
+import { PageMenus } from './editor/PageMenus';
+import { ParagraphFields } from './editor/ParagraphFields';
 import { SearchPanel } from './editor/SearchPanel';
 import { TextContextMenu } from './editor/TextContextMenu';
 import { TextMenus } from './editor/TextMenus';
@@ -167,10 +161,10 @@ interface RichTextEditorProps {
   /** PC: «Archivo» abre una pantalla completa (como la de Word) en vez de una fila de la cinta. */
   onOpenBackstage?: () => void;
   /** PC: configuración de página del apunte (pestaña Disposición y número de página en Insertar). */
-  pageLayout?: { size: NotePaperSize; margins: NoteMargins; pageNumbers: boolean; apa: boolean };
-  onPageLayoutChange?: (change: NotePageSetup) => void;
+  pageLayout?: EditorPageLayout;
+  onPageLayoutChange?: PageLayoutChange;
   /** Normas APA del apunte: si existe, la barra muestra el apartado «APA». */
-  apa?: { enabled: boolean; onToggle: () => void; cover: CoverInfo };
+  apa?: EditorApa;
 }
 
 export const RichTextEditor: React.FC<RichTextEditorProps> = ({
@@ -240,7 +234,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
   // Menús sobre la barra (tipo de bloque, resaltador, color de texto): uno abierto a la vez.
   const menus = useToolbarMenus(docked);
-  const { openMenu, setOpenMenu, toggleMenu, openAnchoredMenu, menuRef, menuClass, anchorStyle, setComboAnchor, tableGridHover, setTableGridHover } = menus;
+  const { openMenu, setOpenMenu, toggleMenu, openAnchoredMenu, menuRef, menuClass, setComboAnchor } = menus;
   // Del resaltador se recuerda el último color usado entre apuntes
   const [lastHighlight, setLastHighlight] = useState<HighlightColor>(readLastHighlight);
   // Sombreado de tabla: a qué se aplica (celda, fila o columna)
@@ -852,46 +846,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         <span className="hidden min-[1100px]:inline">Buscar</span>
       </button>
   ) : null;
-  // PC: Disposición › Párrafo: sangría (cm) y espaciado (pt) del bloque donde está el cursor
-  const blockFormat = (editor.isActive('heading') ? editor.getAttributes('heading') : editor.getAttributes('paragraph')) as Partial<ParagraphFormatValues>;
-  const paragraphField = (key: keyof ParagraphFormatValues, label: string, unit: 'cm' | 'pt', step: number, max: number) => {
-    const value = blockFormat[key];
-    return (
-      <label className="flex items-center gap-1.5 text-11px text-[var(--color-md-on-surface-variant)]">
-        <span className="w-16 shrink-0">{label}</span>
-        <input
-          type="number"
-          min={0}
-          max={max}
-          step={step}
-          value={typeof value === 'number' ? value : ''}
-          placeholder={unit === 'pt' ? 'Auto' : '0'}
-          onChange={(event) => {
-            const raw = event.target.value;
-            const next = raw === '' ? null : Math.min(max, Math.max(0, Number(raw)));
-            editor.commands.setParagraphFormat({ [key]: next });
-          }}
-          aria-label={`${label} (${unit})`}
-          className="h-7 w-16 rounded-md border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface)] px-1.5 text-xs tabular-nums text-[var(--color-md-on-surface)] outline-none focus:border-[var(--color-md-primary)] focus:ring-0"
-        />
-        <span className="w-4">{unit}</span>
-      </label>
-    );
-  };
-  const paragraphFields = (
-    <div className="flex items-start gap-4">
-      <div className="flex flex-col gap-0.5">
-        <span className="text-11px font-bold text-[var(--color-md-on-surface)]">Aplicar sangría</span>
-        {paragraphField('indentLeft', 'Izquierda', 'cm', 0.5, 10)}
-        {paragraphField('indentRight', 'Derecha', 'cm', 0.5, 10)}
-      </div>
-      <div className="flex flex-col gap-0.5">
-        <span className="text-11px font-bold text-[var(--color-md-on-surface)]">Espaciado</span>
-        {paragraphField('spaceBefore', 'Antes', 'pt', 6, 72)}
-        {paragraphField('spaceAfter', 'Después', 'pt', 6, 72)}
-      </div>
-    </div>
-  );
   // PC: galería de Estilos (grupo de Inicio, entre Párrafo y Edición)
   const stylesGallery = (
     <>
@@ -1146,117 +1100,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           onFocus={handleToolbarFocus}
           aria-label={`Herramientas: ${visibleSections.find((item) => item.id === activeSection)?.label ?? ''}`} className={docked ? 'relative flex items-center gap-2 py-0.5' : 'relative mx-auto flex max-w-3xl items-center gap-2 py-0.5 lg:max-w-[1280px]'}>
           <TextMenus editor={editor} menus={menus} format={format} chooseBlock={chooseBlock} />
-          {/* Insertar tabla con cuadrícula (PC): se elige filas × columnas como en Word */}
-          {openMenu === 'tablegrid' && (
-            <div
-              ref={menuRef}
-              role="group"
-              aria-label="Insertar tabla"
-              className={`${menuClass} left-0 w-max p-3`}
-              style={anchorStyle}
-            >
-              <p className="mb-2 text-xs font-bold text-[var(--color-md-on-surface)]" aria-live="polite">
-                {tableGridHover.rows > 0 ? `Tabla de ${tableGridHover.rows} × ${tableGridHover.cols}` : 'Elige filas y columnas'}
-              </p>
-              <div className="grid grid-cols-8 gap-1" onMouseLeave={() => setTableGridHover({ rows: 0, cols: 0 })}>
-                {Array.from({ length: 48 }, (_, index) => {
-                  const rows = Math.floor(index / 8) + 1;
-                  const cols = (index % 8) + 1;
-                  const on = rows <= tableGridHover.rows && cols <= tableGridHover.cols;
-                  return (
-                    <button
-                      key={index}
-                      type="button"
-                      aria-label={`Tabla de ${rows} filas y ${cols} columnas`}
-                      onMouseEnter={() => setTableGridHover({ rows, cols })}
-                      onFocus={() => setTableGridHover({ rows, cols })}
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => {
-                        chain().insertTable({ rows, cols, withHeaderRow: true }).run();
-                        setOpenMenu(null);
-                        setTableGridHover({ rows: 0, cols: 0 });
-                      }}
-                      className={`h-4 w-4 rounded-[3px] border transition-colors ${
-                        on
-                          ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)]'
-                          : 'border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface)]'
-                      }`}
-                    />
-                  );
-                })}
-              </div>
-            </div>
-          )}
-          {/* Teléfono: Disposición › Sangría y espaciado */}
-          {openMenu === 'paragraph' && (
-            <div ref={menuRef} role="group" aria-label="Sangría y espaciado del párrafo" className={`${menuClass} left-0 w-max p-3`}>
-              {paragraphFields}
-            </div>
-          )}
-          {/* Disposición: márgenes y tamaño de la hoja */}
-          {(openMenu === 'margins' || openMenu === 'pagesize') && pageLayout && onPageLayoutChange && (
-            <div
-              ref={menuRef}
-              role="menu"
-              aria-label={openMenu === 'margins' ? 'Márgenes' : 'Tamaño de la hoja'}
-              className={`${menuClass} left-0 w-60 p-1.5`}
-              style={anchorStyle}
-            >
-              {openMenu === 'margins' && pageLayout.apa && (
-                <p className="px-3 pb-1.5 pt-1 text-11px text-[var(--color-md-on-surface-variant)]">Con las normas APA los márgenes son de 2,54 cm.</p>
-              )}
-              {(openMenu === 'margins'
-                ? (Object.keys(MARGIN_PRESETS) as NoteMargins[]).map((id) => ({ id, label: MARGIN_PRESETS[id].label, detail: `${String(MARGIN_PRESETS[id].cm).replace('.', ',')} cm`, current: pageLayout.margins === id }))
-                : (Object.keys(PAPER_SIZES) as NotePaperSize[]).map((id) => ({ id, label: PAPER_SIZES[id].label, detail: PAPER_SIZES[id].detail, current: pageLayout.size === id }))
-              ).map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={option.current}
-                  disabled={openMenu === 'margins' && pageLayout.apa}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => {
-                    onPageLayoutChange(openMenu === 'margins' ? { margins: option.id as NoteMargins } : { size: option.id as NotePaperSize });
-                    setOpenMenu(null);
-                  }}
-                  className={`hit-44 flex min-h-[40px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm transition-colors disabled:opacity-40 ${
-                    option.current
-                      ? 'bg-[var(--color-md-primary-container)] font-bold text-[var(--color-md-on-primary-container)]'
-                      : 'text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container)]'
-                  }`}
-                >
-                  <span className="flex-1">{option.label}</span>
-                  <span className="text-xs tabular-nums text-[var(--color-md-on-surface-variant)]">{option.detail}</span>
-                  {option.current && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
-                </button>
-              ))}
-            </div>
-          )}
-          {/* Teléfono: el botón «+» de fotos y voz */}
-          {openMenu === 'media' && (
-            <div ref={menuRef} role="menu" aria-label="Añadir foto o nota de voz" className={`${menuClass} right-0 w-60 p-1.5`}>
-              {MEDIA_MENU_ITEMS.filter((item) => item.id !== 'voice' || onRecordVoice).map(({ id, label, icon: ItemIcon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  role="menuitem"
-                  disabled={id !== 'voice' && isProcessingImage}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => {
-                    setOpenMenu(null);
-                    if (id === 'camera') openCamera();
-                    else if (id === 'gallery') openGallery();
-                    else onRecordVoice?.();
-                  }}
-                  className="flex min-h-[44px] w-full items-center gap-3 rounded-2xl px-3 text-left text-sm text-[var(--color-md-on-surface)] transition-colors hover:bg-[var(--color-md-surface-container)] disabled:opacity-40"
-                >
-                  <ItemIcon className="h-[18px] w-[18px] shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
+          <InsertMenus editor={editor} menus={menus} isProcessingImage={isProcessingImage} openCamera={openCamera} openGallery={openGallery} onRecordVoice={onRecordVoice} />
+          <PageMenus editor={editor} menus={menus} pageLayout={pageLayout} onPageLayoutChange={onPageLayoutChange} />
           <ColorMenus editor={editor} menus={menus} format={format} lastHighlight={lastHighlight} setLastHighlight={setLastHighlight} shadeTarget={shadeTarget} setShadeTarget={setShadeTarget} />
           {phoneSectionPicker}
           {/* Formato: se desplaza de lado si no cabe; los degradados avisan que hay más botones */}
@@ -1300,7 +1145,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                     {group.gallery ? (
                       stylesGallery
                     ) : group.paragraphFields ? (
-                      paragraphFields
+                      <ParagraphFields editor={editor} />
                     ) : group.rows ? (
                       <div className="flex flex-col gap-0.5">
                         {group.rows.map((row, rowIndex) => (

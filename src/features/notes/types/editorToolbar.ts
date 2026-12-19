@@ -1,6 +1,8 @@
 import type React from 'react';
 import type { FormulaKind } from '../components/FormulaModal';
 import type { HighlightColor } from '../extensions/NoteHighlight';
+import type { NoteMargins, NotePageSetup, NotePaperSize } from '../types';
+import type { CoverInfo } from '../utils/apaDocument';
 
 /** Un botón de la barra: también lo usa NoteEditor para los apartados Vista y Archivo. */
 export interface EditorCommand {
@@ -47,4 +49,20 @@ export interface FormulaEdit {
   latex: string;
   kind: FormulaKind;
   pos?: number;
+}
+
+/** Configuración de página del apunte (pestaña Disposición y número de página en Insertar). */
+export interface EditorPageLayout {
+  size: NotePaperSize;
+  margins: NoteMargins;
+  pageNumbers: boolean;
+  apa: boolean;
+}
+export type PageLayoutChange = (change: NotePageSetup) => void;
+
+/** Normas APA del apunte (apartado «APA» o «Referencias»). */
+export interface EditorApa {
+  enabled: boolean;
+  onToggle: () => void;
+  cover: CoverInfo;
 }
