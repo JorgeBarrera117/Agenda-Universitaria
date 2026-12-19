@@ -7,7 +7,12 @@ import { flushSync } from 'react-dom';
  *
  * - `style: 'reveal'` (por defecto): expansión circular desde el último punto tocado al abrir
  *   (`direction: 'forward'`) y contracción hacia ese mismo origen al volver (`direction: 'back'`).
- * - `style: 'fade'`: transición limpia de salida/entrada (usada entre las 5 pestañas principales).
+ * - `style: 'fade'`: primero sale la pantalla anterior y después entra la nueva (entre las pestañas).
+ *
+ * Las dos capturas son transparentes (detrás se ve el papel tapiz), así que nunca deben coincidir en el
+ * mismo sitio: se leerían las dos a la vez. Por eso el fundido va por turnos y el círculo recorta cada
+ * pantalla a su lado. Las barras y el botón flotante (`data-nav-layer`) van en capas propias, por encima
+ * del contenido.
  *
  * Sin soporte, con «reducir movimiento» o con la app en segundo plano, el cambio se aplica al instante.
  * Con Ultra Fluidez (`data-performance-mode='true'`) se omite el reveal y queda solo un fundido breve.
@@ -66,66 +71,84 @@ function resolveOrigin(direction: NavTransitionDirection): Point {
   return point;
 }
 
-function clearRevealFlag(): void {
-  delete document.documentElement.dataset.navReveal;
+/** Recortes en marcha. Con `fill: 'both'` siguen vivos al terminar y afectarían a la transición siguiente. */
+let revealAnimations: Animation[] = [];
+
+/** Quita los recortes, los nombres de capa y las marcas en <html> que leen los estilos (ver index.css). */
+function clearFlags(): void {
+  revealAnimations.forEach((animation) => animation.cancel());
+  revealAnimations = [];
+  const root = document.documentElement;
+  delete root.dataset.navReveal;
+  delete root.dataset.navFade;
+  root.style.removeProperty('--nav-old-shift');
+  document.querySelectorAll<HTMLElement>('[data-nav-layer]').forEach((el) => el.style.removeProperty('view-transition-name'));
 }
 
-function runCircularReveal(origin: Point, direction: NavTransitionDirection): void {
-  if (document.documentElement.dataset.navReveal !== direction) return;
-  const main = document.querySelector('.app-main');
-  const rect = main?.getBoundingClientRect();
-  const useRect = rect && rect.width > 0 && rect.height > 0;
-  const left = useRect ? rect.left : 0;
-  const top = useRect ? rect.top : 0;
-  const width = useRect ? rect.width : window.innerWidth;
-  const height = useRect ? rect.height : window.innerHeight;
-  const lx = Math.min(Math.max(origin.x - left, 0), width);
-  const ly = Math.min(Math.max(origin.y - top, 0), height);
-  const maxR = Math.hypot(Math.max(lx, width - lx), Math.max(ly, height - ly));
-  const at = `${lx}px ${ly}px`;
-
-  if (typeof document.documentElement.animate !== 'function') return;
-
-  try {
-    if (direction === 'forward') {
-      document.documentElement.animate(
-        { clipPath: [`circle(0px at ${at})`, `circle(${maxR}px at ${at})`] },
-        {
-          duration: 280,
-          easing: 'cubic-bezier(0.05, 0.7, 0.1, 1)',
-          fill: 'both',
-          pseudoElement: '::view-transition-new(app-main)',
-        }
-      );
-      document.documentElement.animate(
-        { opacity: [1, 0] },
-        {
-          duration: 140,
-          easing: 'ease-out',
-          fill: 'both',
-          pseudoElement: '::view-transition-old(app-main)',
-        }
-      );
-    } else {
-      document.documentElement.animate(
-        { clipPath: [`circle(${maxR}px at ${at})`, `circle(0px at ${at})`] },
-        {
-          duration: 230,
-          easing: 'cubic-bezier(0.3, 0, 0.8, 0.15)',
-          fill: 'both',
-          pseudoElement: '::view-transition-old(app-main)',
-        }
-      );
-      document.documentElement.animate(
-        { opacity: [0, 1] },
-        {
-          duration: 160,
-          easing: 'ease-out',
-          fill: 'both',
-          pseudoElement: '::view-transition-new(app-main)',
-        }
-      );
+/**
+ * Da nombre de capa a lo que flota sobre el contenido y devuelve dónde está cada pieza. Solo una por
+ * capa y solo si se ve: el navegador cancela la transición si dos elementos comparten nombre.
+ */
+function nameLayers(): Map<string, DOMRect> {
+  const rects = new Map<string, DOMRect>();
+  document.querySelectorAll<HTMLElement>('[data-nav-layer]').forEach((el) => {
+    const name = `app-${el.dataset.navLayer}`;
+    const rect = el.getBoundingClientRect();
+    if (rects.has(name) || rect.width === 0 || !el.checkVisibility()) {
+      el.style.removeProperty('view-transition-name');
+      return;
     }
+    el.style.setProperty('view-transition-name', name);
+    rects.set(name, rect);
+  });
+  return rects;
+}
+
+const mainRect = (): DOMRect | null => document.querySelector('.app-main')?.getBoundingClientRect() ?? null;
+
+/** Todo menos un círculo: la parte que le toca a la pantalla que queda detrás. */
+function outsideCircle(x: number, y: number, r: number): string {
+  const far = 100000;
+  return `path(evenodd, "M ${-far} ${-far} H ${far} V ${far} H ${-far} Z M ${x - r} ${y} a ${r} ${r} 0 1 0 ${2 * r} 0 a ${r} ${r} 0 1 0 ${-2 * r} 0 Z")`;
+}
+
+interface RevealGeometry {
+  oldTop: number;
+  oldLayers: Map<string, DOMRect>;
+  newLayers: Map<string, DOMRect>;
+}
+
+function runCircularReveal(origin: Point, direction: NavTransitionDirection, { oldTop, oldLayers, newLayers }: RevealGeometry): void {
+  const root = document.documentElement;
+  if (root.dataset.navReveal !== direction || typeof root.animate !== 'function') return;
+  const rect = mainRect();
+  const left = rect?.left ?? 0;
+  const { innerWidth: width, innerHeight: height } = window;
+  const maxR = Math.hypot(Math.max(origin.x, width - origin.x), Math.max(origin.y, height - origin.y));
+
+  const forward = direction === 'forward';
+  const timing: KeyframeAnimationOptions = forward
+    ? { duration: 280, easing: 'cubic-bezier(0.05, 0.7, 0.1, 1)', fill: 'both' }
+    : { duration: 230, easing: 'cubic-bezier(0.3, 0, 0.8, 0.15)', fill: 'both' };
+  const radii = forward ? [0, maxR] : [maxR, 0];
+  /** El círculo se mide desde el borde de cada captura; dentro de él va la pantalla que se abre o se cierra. */
+  const clip = (side: 'old' | 'new', name: string, boxLeft: number, boxTop: number) => {
+    const x = origin.x - boxLeft;
+    const y = origin.y - boxTop;
+    const inside = (side === 'new') === forward;
+    revealAnimations.push(
+      root.animate(
+        { clipPath: radii.map((r) => (inside ? `circle(${r}px at ${x}px ${y}px)` : outsideCircle(x, y, r))) },
+        { ...timing, pseudoElement: `::view-transition-${side}(${name})` }
+      )
+    );
+  };
+  try {
+    clip('old', 'app-main', left, oldTop);
+    clip('new', 'app-main', left, rect?.top ?? 0);
+    // Las barras que siguen en las dos pantallas no se mueven; las que solo están en una se recortan con ella
+    oldLayers.forEach((box, name) => !newLayers.has(name) && clip('old', name, box.left, box.top));
+    newLayers.forEach((box, name) => !oldLayers.has(name) && clip('new', name, box.left, box.top));
   } catch {
     // Algunos motores antiguos lanzan si no soportan pseudoElement en WAAPI
   }
@@ -139,6 +162,14 @@ interface PendingBatch {
 
 /** Cambios pedidos mientras se espera la captura: se aplican todos juntos en la misma transición. */
 let pending: PendingBatch | null = null;
+/** Última transición pedida: al terminar una anterior (que el navegador salta) no se borran sus marcas. */
+let currentId = 0;
+
+/** Aplica un cambio sin animarlo: con la transición que esté por empezar (en su orden) o al instante. */
+export function joinNavTransition(update: () => void): void {
+  if (pending) pending.updates.push(update);
+  else update();
+}
 
 export function navTransition(update: () => void, options?: NavTransitionOptions): void {
   const style: NavTransitionStyle = options?.style ?? 'reveal';
@@ -164,34 +195,46 @@ export function navTransition(update: () => void, options?: NavTransitionOptions
   const batch: PendingBatch = { updates: [update], style, direction };
   pending = batch;
   const performanceMode = document.documentElement.dataset.performanceMode === 'true';
+  let oldTop = 0;
+  let oldLayers = new Map<string, DOMRect>();
+  let newLayers = new Map<string, DOMRect>();
 
   const flush = () => {
     pending = null;
+    oldTop = mainRect()?.top ?? 0;
     flushSync(() => batch.updates.forEach((fn) => fn()));
+    newLayers = nameLayers();
+  };
+
+  const id = ++currentId;
+  const finish = () => {
+    if (id === currentId) clearFlags();
   };
 
   try {
     const resolvedStyle = batch.style;
     const resolvedDirection = batch.direction;
-    const willReveal = resolvedStyle === 'reveal' && !performanceMode;
-    const origin = willReveal ? resolveOrigin(resolvedDirection) : null;
-    if (willReveal && origin) {
-      document.documentElement.dataset.navReveal = resolvedDirection;
-    } else {
-      clearRevealFlag();
-    }
+    const origin = resolvedStyle === 'reveal' && !performanceMode ? resolveOrigin(resolvedDirection) : null;
+    clearFlags();
+    if (origin) document.documentElement.dataset.navReveal = resolvedDirection;
+    else document.documentElement.dataset.navFade = 'true';
+    oldLayers = nameLayers();
     // Si empieza otra antes de terminar, el navegador salta esta (el cambio igual se aplica): no es un error
     const transition = doc.startViewTransition(flush);
-    if (willReveal && origin) {
-      transition.ready?.then(() => runCircularReveal(origin, resolvedDirection)).catch(ignore);
-      transition.finished?.then(clearRevealFlag, clearRevealFlag);
-    } else {
-      transition.ready?.catch(ignore);
-      transition.finished?.catch(ignore);
-    }
+    transition.ready
+      ?.then(() => {
+        if (id !== currentId) return;
+        // La captura se coloca donde empieza la pantalla nueva: si cambió el desplazamiento, se corrige
+        // para que la anterior no salte antes de irse
+        const oldShift = Math.round(oldTop - (mainRect()?.top ?? oldTop));
+        document.documentElement.style.setProperty('--nav-old-shift', `${oldShift}px`);
+        if (origin) runCircularReveal(origin, resolvedDirection, { oldTop, oldLayers, newLayers });
+      })
+      .catch(ignore);
+    transition.finished?.then(finish, finish);
     transition.updateCallbackDone?.catch(ignore);
   } catch {
-    clearRevealFlag();
+    clearFlags();
     if (pending === batch) {
       pending = null;
       batch.updates.forEach((fn) => fn());
