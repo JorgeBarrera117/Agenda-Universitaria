@@ -29,7 +29,7 @@ import { SearchPanel } from './editor/SearchPanel';
 import { TextContextMenu } from './editor/TextContextMenu';
 import { ToolbarButton } from './editor/ToolbarButton';
 import { ReferenceGeneratorModal } from './ReferenceGeneratorModal';
-import { HIGHLIGHT_COLORS, isHighlightColor, type HighlightColor } from '../extensions/NoteHighlight';
+import { HIGHLIGHT_COLORS, type HighlightColor } from '../extensions/NoteHighlight';
 
 import { type NoteImageAttrs } from '../extensions/NoteImage';
 import { useEditorNotice } from '../hooks/useEditorNotice';
@@ -48,8 +48,8 @@ import { dateText, normalizeLinkUrl } from '../utils/editorText';
 import { useSelectedMedia } from '../hooks/useSelectedMedia';
 import { useToolbarMenus } from '../hooks/useToolbarMenus';
 import { useRovingToolbar, useToolbarScroll } from '../hooks/useToolbarNavigation';
-import { toHexColor } from '../utils/colorHex';
-import { hasMultiCellSelection, shadeTableCells, type ShadeTarget } from '../utils/tableShading';
+import { readTextFormat, setBlockType } from '../utils/textFormat';
+import { shadeTableCells, type ShadeTarget } from '../utils/tableShading';
 import { ImageEditModal } from './ImageEditModal';
 import {
   Check,
@@ -281,8 +281,13 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
   const chain = () => editor.chain().focus();
 
-  const activeHighlightAttr: unknown = editor.isActive('highlight') ? editor.getAttributes('highlight').color : null;
-  const activeHighlight = isHighlightColor(activeHighlightAttr) ? activeHighlightAttr : null;
+  const format = readTextFormat(editor);
+  const { activeHighlight, activeTextColor, currentBlock, currentBlockInfo, inTable, multiCell, activeShade, listItemType, activeFont, activeSize, activeLineHeight } = format;
+
+  const chooseBlock = (block: BlockType) => {
+    setOpenMenu(null);
+    setBlockType(editor, currentBlock, block);
+  };
 
   const applyHighlight = (color: HighlightColor) => {
     chain().setHighlight(color).run();
@@ -291,37 +296,10 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     setOpenMenu(null);
   };
 
-  const activeTextColorAttr: unknown = editor.getAttributes('textStyle').color;
-  const activeTextColor = typeof activeTextColorAttr === 'string' ? toHexColor(activeTextColorAttr) : null;
   const applyTextColor = (value: string | null) => {
     if (value) chain().setColor(value).run();
     else chain().unsetColor().run();
     setOpenMenu(null);
-  };
-
-  const currentBlock: BlockType = editor.isActive('codeBlock')
-    ? 'code'
-    : editor.isActive('heading', { level: 1 })
-      ? 'h1'
-      : editor.isActive('heading', { level: 2 })
-        ? 'h2'
-        : editor.isActive('heading', { level: 3 })
-          ? 'h3'
-          : editor.isActive('blockquote')
-            ? 'quote'
-            : 'paragraph';
-  const currentBlockInfo = BLOCK_TYPES.find((block) => block.id === currentBlock) ?? BLOCK_TYPES[0];
-  const setBlockType = (block: BlockType) => {
-    setOpenMenu(null);
-    if (block === currentBlock) return;
-    // Primero a párrafo (sale de la cita o del bloque de código) y luego al tipo elegido
-    let next = chain();
-    if (editor.isActive('blockquote')) next = next.unsetBlockquote();
-    next = next.setParagraph();
-    if (block === 'h1' || block === 'h2' || block === 'h3') next = next.setHeading({ level: block === 'h1' ? 1 : block === 'h2' ? 2 : 3 });
-    else if (block === 'quote') next = next.setBlockquote();
-    else if (block === 'code') next = next.setCodeBlock();
-    next.run();
   };
 
   /** Abre el cuadro del enlace con lo que ya hay (si el cursor está en un enlace, para editarlo). */
@@ -356,20 +334,11 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     chain().insertContent(`${dateText(new Date(year, month - 1, day), capitalize)} `).run();
   };
 
-  const inTable = editor.isActive('table');
-  const multiCell = inTable && hasMultiCellSelection(editor);
-  const activeShadeAttr: unknown = editor.getAttributes('tableCell').shade ?? editor.getAttributes('tableHeader').shade;
-  const activeShade = isHighlightColor(activeShadeAttr) ? activeShadeAttr : null;
   const applyShade = (shade: HighlightColor | null) => {
     shadeTableCells(editor, shadeTarget, shade);
     setOpenMenu(null);
   };
 
-  const listItemType = editor.isActive('taskItem') ? 'taskItem' : 'listItem';
-  const activeFontFamilyAttr: unknown = editor.getAttributes('textStyle').fontFamily;
-  const activeFontSizeAttr: unknown = editor.getAttributes('textStyle').fontSize;
-  const activeFont = FONT_FAMILIES.find((font) => font.value === activeFontFamilyAttr) ?? FONT_FAMILIES[0];
-  const activeSize = FONT_SIZES.find((size) => size.value === activeFontSizeAttr) ?? FONT_SIZES[1];
   const insertSymbol = (symbol: string) => {
     chain().insertContent(symbol).run();
     setOpenMenu(null);
@@ -521,8 +490,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const alignCenter = align('center', 'Centrar', AlignCenter);
   const alignRight = align('right', 'Alinear a la derecha', AlignRight);
   const alignJustify = align('justify', 'Justificar', AlignJustify);
-  const currentLineHeight = (editor.getAttributes('paragraph').lineHeight ?? editor.getAttributes('heading').lineHeight ?? null) as string | null;
-  const activeLineHeight = LINE_HEIGHTS.find((option) => option.value === currentLineHeight) ?? LINE_HEIGHTS[0];
   const actSpacing: ToolbarAction = {
     id: 'spacing',
     label: `Interlineado: ${activeLineHeight.label}`,
@@ -1031,7 +998,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             key={block.id}
             type="button"
             onMouseDown={(e) => e.preventDefault()}
-            onClick={() => setBlockType(block.id)}
+            onClick={() => chooseBlock(block.id)}
             aria-pressed={isCurrent}
             title={block.label}
             className={`flex h-[58px] w-14 flex-col items-center justify-center gap-0.5 rounded-md border px-1 transition-colors duration-150 ${
@@ -1263,7 +1230,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                     role="menuitemradio"
                     aria-checked={isCurrent}
                     onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => setBlockType(block.id)}
+                    onClick={() => chooseBlock(block.id)}
                     className={`flex min-h-[42px] w-full items-center gap-3 rounded-2xl px-3 text-left text-sm transition-colors ${
                       isCurrent
                         ? 'bg-[var(--color-md-primary-container)] font-bold text-[var(--color-md-on-primary-container)]'
