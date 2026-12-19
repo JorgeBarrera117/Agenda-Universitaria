@@ -1,11 +1,11 @@
-import React, { useRef, useState, useEffect, useCallback } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { EditorContent, Editor } from '@tiptap/react';
 import { LINE_HEIGHTS } from '../extensions/LineHeight';
 import { type ParagraphFormatValues } from '../extensions/ParagraphFormat';
 import { MARGIN_PRESETS, PAPER_SIZES } from '../utils/pageSetup';
 import type { NoteMargins, NotePageSetup, NotePaperSize } from '../types';
-import type { BlockType, EditorCommand, FormulaEdit, ToolbarAction, ToolbarMenuId, ToolbarSection } from '../types/editorToolbar';
+import type { BlockType, EditorCommand, FormulaEdit, ToolbarAction, ToolbarSection } from '../types/editorToolbar';
 import {
   BLOCK_TYPES,
   DOCKED_SECTION_ORDER,
@@ -61,6 +61,8 @@ import {
 } from '../utils/editorMedia';
 import { readLastHighlight, saveLastHighlight } from '../utils/editorPreferences';
 import { dateText, normalizeLinkUrl } from '../utils/editorText';
+import { useToolbarMenus } from '../hooks/useToolbarMenus';
+import { useRovingToolbar, useToolbarScroll } from '../hooks/useToolbarNavigation';
 import { toHexColor } from '../utils/colorHex';
 import { hasMultiCellSelection, shadeTableCells, type ShadeTarget } from '../utils/tableShading';
 import { findNodePos } from '../utils/editorInsert';
@@ -273,21 +275,16 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const { painterMarks, togglePainter } = useFormatPainter(editor);
   // PC: mostrar las marcas de párrafo (¶), solo a la vista
   const [showMarks, setShowMarks] = useState(false);
-  // PC: tamaño elegido en la cuadrícula de «Insertar tabla»
-  const [tableGridHover, setTableGridHover] = useState({ rows: 0, cols: 0 });
   const { contextMenu, contextMenuRef, openContextMenu, closeContextMenu } = useTextContextMenu(editor);
   const keyboardInset = useKeyboardInset();
 
   useCaretReveal(editor, toolbarRef);
 
   // Menús sobre la barra (tipo de bloque, resaltador, color de texto): uno abierto a la vez.
+  const menus = useToolbarMenus();
+  const { openMenu, setOpenMenu, toggleMenu, openAnchoredMenu, menuRef, comboAnchor, setComboAnchor, tableGridHover, setTableGridHover } = menus;
   // Del resaltador se recuerda el último color usado entre apuntes
-  const [openMenu, setOpenMenu] = useState<ToolbarMenuId | null>(null);
-  // PC: el menú de fuente o tamaño se abre bajo su cuadro (px desde el borde izquierdo de la cinta)
-  const [comboAnchor, setComboAnchor] = useState<number | null>(null);
-  const toggleMenu = (menu: ToolbarMenuId) => setOpenMenu((current) => (current === menu ? null : menu));
   const [lastHighlight, setLastHighlight] = useState<HighlightColor>(readLastHighlight);
-  const menuRef = useRef<HTMLDivElement>(null);
   // Apartado visible de la barra; «Tabla» se abre solo al entrar en una tabla (ver más abajo)
   const [section, setSection] = useState<ToolbarSection>('inicio');
   const [prevInTable, setPrevInTable] = useState(false);
@@ -302,27 +299,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   // Enlace en edición: null = cuadro cerrado
   const [linkDraft, setLinkDraft] = useState<{ url: string; text: string; needsText: boolean } | null>(null);
-  useEffect(() => {
-    if (!openMenu) return;
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target as Element | null;
-      if (menuRef.current?.contains(target) || target?.closest('[data-menu-trigger]')) return;
-      setOpenMenu(null);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setOpenMenu(null);
-      }
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [openMenu]);
-
   // Menú de tamaño de la foto: se cierra al tocar fuera o con Escape
   useEffect(() => {
     if (!isSizeMenuOpen) return;
@@ -352,80 +328,10 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [moving]);
 
-  // Zona de formato desplazable: degradados en los bordes cuando hay más botones fuera de la vista
-  const [formatScroller, setFormatScroller] = useState<HTMLDivElement | null>(null);
-  const [formatOverflow, setFormatOverflow] = useState({ left: false, right: false });
-  useEffect(() => {
-    if (!formatScroller) return;
-    const update = () => {
-      const { scrollLeft, scrollWidth, clientWidth } = formatScroller;
-      const left = scrollLeft > 4;
-      const right = scrollLeft + clientWidth < scrollWidth - 4;
-      setFormatOverflow((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
-    };
-    update();
-    formatScroller.addEventListener('scroll', update, { passive: true });
-    const observer = new ResizeObserver(update);
-    observer.observe(formatScroller);
-    return () => {
-      formatScroller.removeEventListener('scroll', update);
-      observer.disconnect();
-    };
-  }, [formatScroller]);
-  const scrollFormat = (direction: -1 | 1) => {
-    if (!formatScroller) return;
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    formatScroller.scrollBy({ left: direction * Math.max(formatScroller.clientWidth * 0.7, 120), behavior: reduceMotion ? 'auto' : 'smooth' });
-  };
-
-  // Teclado en la barra (patrón «toolbar» de WAI-ARIA): una sola parada de Tab para todas las
-  // herramientas y las flechas para moverse entre ellas. Los botones vienen de muchos sitios (grupos,
-  // menús, fotos y voz), así que el tabindex se reparte sobre el DOM tras cada render: solo la última
-  // herramienta enfocada (o la primera) queda en 0. Los menús abiertos no entran en el recorrido.
-  const formatToolbarRef = useRef<HTMLDivElement>(null);
-  const rovingLabelRef = useRef<string | null>(null);
-  const rovingItems = useCallback((): HTMLButtonElement[] => {
-    const root = formatToolbarRef.current;
-    if (!root) return [];
-    return [...root.querySelectorAll<HTMLButtonElement>('button')].filter(
-      (button) => !button.disabled && button.offsetParent !== null && !menuRef.current?.contains(button) && !button.closest('[role="menu"]')
-    );
-  }, []);
-  const applyRoving = useCallback(() => {
-    const items = rovingItems();
-    const current = Math.max(0, items.findIndex((button) => button.getAttribute('aria-label') === rovingLabelRef.current));
-    items.forEach((button, index) => {
-      button.tabIndex = index === current ? 0 : -1;
-    });
-  }, [rovingItems]);
-  useEffect(() => {
-    applyRoving();
-  });
+  const { setFormatScroller, formatOverflow, scrollFormat, resetScroll } = useToolbarScroll();
+  const { formatToolbarRef, handleToolbarKeyDown, handleToolbarFocus } = useRovingToolbar(menuRef);
 
   if (!editor) return null;
-
-  /** ←/→ e Inicio/Fin entre las herramientas de la barra. */
-  const handleToolbarKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-    const target = event.target as HTMLElement;
-    if (menuRef.current?.contains(target) || target.closest('[role="menu"]')) return;
-    const items = rovingItems();
-    const index = items.indexOf(target as HTMLButtonElement);
-    if (index < 0) return;
-    event.preventDefault();
-    const nextIndex =
-      event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length;
-    const next = items[nextIndex];
-    rovingLabelRef.current = next.getAttribute('aria-label');
-    applyRoving();
-    next.focus();
-  };
-  const handleToolbarFocus = (event: React.FocusEvent<HTMLDivElement>) => {
-    const target = event.target as HTMLElement;
-    if (!(target instanceof HTMLButtonElement) || !rovingItems().includes(target)) return;
-    rovingLabelRef.current = target.getAttribute('aria-label');
-    applyRoving();
-  };
 
   /** Pestañas de la barra: ←/→ e Inicio/Fin cambian de apartado (con una sola parada de Tab). */
   const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -799,16 +705,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     if (next === 'formato' && section !== 'formato') setSectionBeforeMedia(activeSection);
     setSection(next);
     setOpenMenu(null);
-    formatScroller?.scrollTo({ left: 0 });
+    resetScroll();
   };
 
-  /** PC: abre el menú bajo el botón cuya etiqueta empieza por `labelPrefix`. */
-  const openAnchoredMenu = (menu: ToolbarMenuId, labelPrefix: string) => {
-    const toolbar = document.querySelector<HTMLElement>('[role="toolbar"][aria-label^="Herramientas"]');
-    const button = toolbar?.querySelector<HTMLElement>(`button[aria-label^="${labelPrefix}"]`);
-    setComboAnchor(toolbar && button ? button.getBoundingClientRect().left - toolbar.getBoundingClientRect().left : null);
-    toggleMenu(menu);
-  };
   const align = (value: 'left' | 'center' | 'right' | 'justify', label: string, icon: React.ComponentType<{ className?: string }>): ToolbarAction => ({
     id: `align-${value}`,
     label,
