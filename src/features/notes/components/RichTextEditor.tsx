@@ -12,7 +12,6 @@ import {
   FONT_FAMILIES,
   FONT_SIZES,
   HIGHLIGHT_BUTTON_LABEL,
-  IMAGE_SIZE_PRESETS,
   MEDIA_MENU_ITEMS,
   STYLE_PREVIEW_CLASS,
   SYMBOLS,
@@ -24,23 +23,15 @@ import {
 import { FormulaModal } from './FormulaModal';
 import { CASE_MODES, applyCaseToSelection } from '../utils/textCase';
 import { ensureReferencesSection, focusReferences, insertCoverPage, insertReference, sortReferences, type CoverInfo } from '../utils/apaDocument';
+import { MediaToolbar } from './editor/MediaToolbar';
 import { NavigationPane } from './editor/NavigationPane';
 import { SearchPanel } from './editor/SearchPanel';
 import { TextContextMenu } from './editor/TextContextMenu';
 import { ToolbarButton } from './editor/ToolbarButton';
 import { ReferenceGeneratorModal } from './ReferenceGeneratorModal';
 import { HIGHLIGHT_COLORS, isHighlightColor, type HighlightColor } from '../extensions/NoteHighlight';
-import { NodeSelection, Selection } from '@tiptap/pm/state';
-import type { Node as PMNode } from '@tiptap/pm/model';
 
-import {
-  MAX_IMAGE_WIDTH,
-  MIN_IMAGE_WIDTH,
-  SIDE_IMAGE_DEFAULT_WIDTH,
-  clampImageWidth,
-  type ImageAlign,
-  type NoteImageAttrs,
-} from '../extensions/NoteImage';
+import { type NoteImageAttrs } from '../extensions/NoteImage';
 import { useEditorNotice } from '../hooks/useEditorNotice';
 import { useEditorSearch } from '../hooks/useEditorSearch';
 import { useImageLongPress } from '../hooks/useImageLongPress';
@@ -48,35 +39,25 @@ import { useNoteImageInsertion } from '../hooks/useNoteImageInsertion';
 import { useTextContextMenu } from '../hooks/useTextContextMenu';
 import { useNoteTiptapEditor } from '../hooks/useNoteTiptapEditor';
 import { clipboardCommand, pastePlainText } from '../utils/editorClipboard';
+import { useMoveMode } from '../hooks/useMoveMode';
 import { useNavigationPane } from '../hooks/useNavigationPane';
 import { useCaretReveal, useKeyboardInset } from '../hooks/useEditorViewport';
 import { useFormatPainter } from '../hooks/useFormatPainter';
-import {
-  MEDIA_LABEL,
-  copyNoticeText,
-  insertImageInView,
-  mediaKindOf,
-  type ImageClip,
-  type MediaKind,
-} from '../utils/editorMedia';
 import { readLastHighlight, saveLastHighlight } from '../utils/editorPreferences';
 import { dateText, normalizeLinkUrl } from '../utils/editorText';
+import { useSelectedMedia } from '../hooks/useSelectedMedia';
 import { useToolbarMenus } from '../hooks/useToolbarMenus';
 import { useRovingToolbar, useToolbarScroll } from '../hooks/useToolbarNavigation';
 import { toHexColor } from '../utils/colorHex';
 import { hasMultiCellSelection, shadeTableCells, type ShadeTarget } from '../utils/tableShading';
-import { findNodePos } from '../utils/editorInsert';
 import { ImageEditModal } from './ImageEditModal';
 import {
-  ArrowDown,
-  ArrowUp,
   Check,
   Eraser,
   Highlighter,
   ClipboardPaste,
   Copy,
   Scissors,
-  Trash2,
   X,
   UnfoldVertical,
   AArrowUp,
@@ -90,7 +71,6 @@ import {
   Search,
   PanelLeft,
   Replace,
-  ZoomIn,
   Bold,
   Italic,
   Underline,
@@ -145,11 +125,6 @@ import {
   ArrowDownAZ,
   Move,
   Scaling,
-  Edit2,
-  ArrowDownToLine,
-  AlignHorizontalJustifyStart,
-  AlignHorizontalJustifyCenter,
-  AlignHorizontalJustifyEnd,
   MoreVertical,
   Unlink,
 } from 'lucide-react';
@@ -159,7 +134,6 @@ import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/atoms';
 import { DatePickerDialog } from '../../../shared/components/pickers/DatePickerField';
 import { Capacitor } from '@capacitor/core';
-import { copyImageToSystemClipboard, readImageFromSystemClipboard } from '../../../shared/utils/imageClipboard';
 import { ScrollArrow } from '../../../shared/components/ScrollRow';
 
 export type { EditorCommand } from '../types/editorToolbar';
@@ -227,19 +201,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   apa,
 }) => {
   const { isProcessingImage, insertImageFiles, cameraInputRef, galleryInputRef, openCamera, openGallery } = useNoteImageInsertion(onImageError);
-  const [zoomedImage, setZoomedImage] = useState<{ src: string; alt?: string } | null>(null);
-  const [imageClip, setImageClip] = useState<ImageClip | null>(null);
-  // Modo «Mover»: el bloque elegido espera a que se toque su sitio nuevo en el texto
-  const [moving, setMoving] = useState<{ node: PMNode; kind: MediaKind } | null>(null);
-  // Copia para handleClick de ProseMirror, que se configura una sola vez al crear el editor
-  const movingRef = useRef<{ node: PMNode; kind: MediaKind } | null>(null);
-  useEffect(() => {
-    movingRef.current = moving;
-  }, [moving]);
-  // Foto abierta en el editor de fotos (la instancia del nodo permite encontrarla al guardar)
-  const [editingImage, setEditingImage] = useState<PMNode | null>(null);
-  const [isSizeMenuOpen, setIsSizeMenuOpen] = useState(false);
-  const sizeMenuRef = useRef<HTMLDivElement>(null);
+  const { moving, setMoving, movingRef } = useMoveMode();
   const { notice, showNotice } = useEditorNotice();
 
   // La barra de formato (la usa el desplazamiento del cursor para saber dónde empieza)
@@ -265,6 +227,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     if (editor && onEditorReady) onEditorReady(editor);
   }, [editor, onEditorReady]);
 
+  const media = useSelectedMedia({ editor, insertImageFiles, startMove: setMoving, showNotice });
+  const { selectedMedia, mediaKind, imageClip, setImageClip, zoomedImage, setZoomedImage, editingImage, setEditingImage, handleImageInsert, saveEditedImage, pasteImage } = media;
   useImageLongPress(editor, setImageClip, showNotice);
 
   // PC: la cinta va acoplada arriba (ver toolbarHost)
@@ -299,35 +263,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   // Enlace en edición: null = cuadro cerrado
   const [linkDraft, setLinkDraft] = useState<{ url: string; text: string; needsText: boolean } | null>(null);
-  // Menú de tamaño de la foto: se cierra al tocar fuera o con Escape
-  useEffect(() => {
-    if (!isSizeMenuOpen) return;
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target as Element | null;
-      if (sizeMenuRef.current?.contains(target) || target?.closest('[aria-label="Tamaño de la imagen"]')) return;
-      setIsSizeMenuOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsSizeMenuOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [isSizeMenuOpen]);
-
-  // Escape cancela el modo «Mover»
-  useEffect(() => {
-    if (!moving) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMoving(null);
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [moving]);
-
   const { setFormatScroller, formatOverflow, scrollFormat, resetScroll } = useToolbarScroll();
   const { formatToolbarRef, handleToolbarKeyDown, handleToolbarFocus } = useRovingToolbar(menuRef);
 
@@ -344,238 +279,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     tabs?.[nextIndex]?.focus();
   };
 
-  /**
-   * Tras insertar una imagen TipTap la deja seleccionada (NodeSelection): lo siguiente que se escriba
-   * o inserte la reemplazaría. Se lleva el cursor al párrafo de debajo (creándolo si no existe).
-   */
-  const placeCursorAfterImage = () => {
-    const { state, view } = editor;
-    const sel = state.selection;
-    if (!(sel instanceof NodeSelection)) return;
-    const tr = state.tr;
-    if (!tr.doc.resolve(sel.to).nodeAfter) {
-      tr.insert(sel.to, state.schema.nodes.paragraph.create());
-    }
-    tr.setSelection(Selection.near(tr.doc.resolve(sel.to), 1)).scrollIntoView();
-    view.dispatch(tr);
-    view.focus();
-  };
-
-  // Inserta la imagen comprimida exactamente en la posición del cursor
-  const handleImageInsert = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    try {
-      await insertImageFiles(editor.view, [file]);
-    } finally {
-      if (e.target) e.target.value = '';
-    }
-  };
-
   const chain = () => editor.chain().focus();
-
-  // Foto o nota de voz seleccionada (NodeSelection) y si tiene bloques vecinos para moverla
-  const { selection } = editor.state;
-  const selectedMedia = selection instanceof NodeSelection && mediaKindOf(selection.node) ? selection : null;
-  const mediaKind = selectedMedia ? mediaKindOf(selectedMedia.node) : null;
-  const selectedImage = mediaKind === 'image' ? selectedMedia : null;
-  const imageAttrs = selectedImage ? (selectedImage.node.attrs as NoteImageAttrs) : null;
-  const mediaIndex = selectedMedia ? editor.state.doc.resolve(selectedMedia.from).index() : 0;
-  const mediaParent = selectedMedia ? editor.state.doc.resolve(selectedMedia.from).parent : null;
-  const canMoveUp = Boolean(selectedMedia) && mediaIndex > 0;
-  const canMoveDown = Boolean(mediaParent) && mediaIndex < (mediaParent?.childCount ?? 0) - 1;
-
-  const currentImageClip = (): ImageClip | null => {
-    if (!imageAttrs) return null;
-    return { src: imageAttrs.src, alt: imageAttrs.alt ?? undefined };
-  };
-
-  /** Intercambia el bloque seleccionado con el anterior (-1) o el siguiente (+1), conservándolo seleccionado. */
-  const moveSelectedMedia = (direction: -1 | 1) => {
-    const { state, view } = editor;
-    const sel = state.selection;
-    if (!(sel instanceof NodeSelection)) return;
-    const $pos = state.doc.resolve(sel.from);
-    const index = $pos.index();
-    const sibling = $pos.parent.maybeChild(index + direction);
-    if (!sibling) return;
-
-    const tr = state.tr.delete(sel.from, sel.to);
-    const insertAt = direction < 0 ? sel.from - sibling.nodeSize : sel.from + sibling.nodeSize;
-    tr.insert(insertAt, sel.node);
-    tr.setSelection(NodeSelection.create(tr.doc, insertAt)).scrollIntoView();
-    view.dispatch(tr);
-    view.focus();
-  };
-
-  /** Cambia atributos de la foto seleccionada sin perder la selección (sigue su barra de acciones). */
-  const updateSelectedImage = (attrs: Partial<NoteImageAttrs>) => {
-    const { state, view } = editor;
-    const sel = state.selection;
-    if (!(sel instanceof NodeSelection) || sel.node.type.name !== 'image') return;
-    const tr = state.tr.setNodeMarkup(sel.from, undefined, { ...sel.node.attrs, ...attrs });
-    tr.setSelection(NodeSelection.create(tr.doc, sel.from));
-    view.dispatch(tr);
-  };
-
-  const setImageAlign = (align: ImageAlign) => {
-    if (!imageAttrs) return;
-    // Al pasar a un lado se reduce (si era grande) para que el texto quepa al lado
-    const width =
-      align !== 'center' && (imageAttrs.width === null || imageAttrs.width > 70) ? SIDE_IMAGE_DEFAULT_WIDTH : imageAttrs.width;
-    updateSelectedImage({ align, width });
-  };
-
-  const startMoving = () => {
-    if (!selectedMedia || !mediaKind) return;
-    setIsSizeMenuOpen(false);
-    setMoving({ node: selectedMedia.node, kind: mediaKind });
-  };
-
-  /** Guarda la foto editada en el mismo sitio, con su tamaño y posición. */
-  const saveEditedImage = (dataUrl: string) => {
-    const target = editingImage;
-    setEditingImage(null);
-    if (!target) return;
-    const { state, view } = editor;
-    const pos = findNodePos(state.doc, target);
-    if (pos < 0) {
-      showNotice('La foto ya no está en el apunte.');
-      return;
-    }
-    const tr = state.tr.setNodeMarkup(pos, undefined, { ...target.attrs, src: dataUrl });
-    tr.setSelection(NodeSelection.create(tr.doc, pos));
-    view.dispatch(tr);
-    showNotice('Foto editada.');
-  };
-
-  /**
-   * Copiar/cortar: la foto va al portapapeles del sistema (WhatsApp, otras apps) y además a un
-   * búfer interno para "Pegar imagen" dentro del editor. El aviso dice la verdad sobre dónde quedó.
-   */
-  const copySelectedImage = async (removeAfter: boolean) => {
-    const clip = currentImageClip();
-    if (!clip) return;
-    setImageClip(clip);
-    const verb = removeAfter ? 'cortada' : 'copiada';
-    // La copia arranca dentro del toque (en la web lo exige el navegador) y la foto se borra ya:
-    // si se borrara tras el await, un toque en otro sitio cambiaría la selección y se borraría
-    // otro contenido
-    const systemCopy = copyImageToSystemClipboard(clip.src);
-    if (removeAfter) chain().deleteSelection().run();
-    showNotice('Copiando imagen…');
-    showNotice(copyNoticeText(verb, await systemCopy));
-  };
-
-  const deselectMedia = () => {
-    setIsSizeMenuOpen(false);
-    placeCursorAfterImage();
-  };
-
-  const pasteImage = async () => {
-    if (Capacitor.isNativePlatform()) {
-      try {
-        const file = await readImageFromSystemClipboard();
-        if (file) {
-          await insertImageFiles(editor.view, [file]);
-          return;
-        }
-      } catch (err) {
-        console.warn('No se pudo leer el portapapeles del teléfono:', err);
-      }
-    }
-    if (imageClip) {
-      insertImageInView(editor.view, imageClip.src, imageClip.alt ?? 'Imagen');
-      return;
-    }
-    showNotice('No hay ninguna imagen en el portapapeles. Copia una foto primero.');
-  };
-
-  const moveActions: ToolbarAction[] = [
-    { id: 'move', label: 'Mover a otro sitio del texto', icon: Move, run: startMoving },
-    { id: 'up', label: 'Subir un bloque', icon: ArrowUp, run: () => moveSelectedMedia(-1), disabled: !canMoveUp },
-    { id: 'down', label: 'Bajar un bloque', icon: ArrowDown, run: () => moveSelectedMedia(1), disabled: !canMoveDown },
-  ];
-
-  const imageActions: ToolbarAction[] = [
-    {
-      id: 'edit',
-      label: 'Editar foto (recortar, girar, dibujar, texto)',
-      icon: Edit2,
-      run: () => {
-        if (!selectedImage) return;
-        setIsSizeMenuOpen(false);
-        setEditingImage(selectedImage.node);
-      },
-    },
-    ...moveActions,
-    {
-      id: 'size',
-      label: 'Tamaño de la imagen',
-      icon: Scaling,
-      run: () => setIsSizeMenuOpen((open) => !open),
-      isActive: isSizeMenuOpen,
-    },
-    {
-      id: 'align-left',
-      label: 'A la izquierda, con el texto al lado',
-      icon: AlignHorizontalJustifyStart,
-      run: () => setImageAlign('left'),
-      isActive: imageAttrs?.align === 'left',
-    },
-    {
-      id: 'align-center',
-      label: 'Centrada, sola en su línea',
-      icon: AlignHorizontalJustifyCenter,
-      run: () => setImageAlign('center'),
-      isActive: imageAttrs?.align === 'center',
-    },
-    {
-      id: 'align-right',
-      label: 'A la derecha, con el texto al lado',
-      icon: AlignHorizontalJustifyEnd,
-      run: () => setImageAlign('right'),
-      isActive: imageAttrs?.align === 'right',
-    },
-    {
-      id: 'zoom',
-      label: 'Ampliar imagen',
-      icon: ZoomIn,
-      run: () => {
-        const clip = currentImageClip();
-        if (clip) setZoomedImage({ src: clip.src, alt: clip.alt || 'Foto del apunte' });
-      },
-    },
-    { id: 'copy', label: 'Copiar imagen', icon: Copy, run: () => void copySelectedImage(false) },
-    { id: 'cut', label: 'Cortar imagen', icon: Scissors, run: () => void copySelectedImage(true) },
-    {
-      id: 'delete',
-      label: 'Eliminar imagen',
-      icon: Trash2,
-      run: () => {
-        setIsSizeMenuOpen(false);
-        chain().deleteSelection().run();
-        showNotice('Imagen eliminada.');
-      },
-    },
-  ];
-
-  const voiceNoteActions: ToolbarAction[] = [
-    ...moveActions,
-    {
-      id: 'remove',
-      label: 'Quitar del texto (la grabación queda en «Notas de voz»)',
-      icon: ArrowDownToLine,
-      run: () => {
-        chain().deleteSelection().run();
-        showNotice('Nota de voz quitada del texto: sigue en «Notas de voz», encima del apunte.');
-      },
-    },
-  ];
-
-  const mediaActions = mediaKind === 'image' ? imageActions : voiceNoteActions;
-  const currentWidth = imageAttrs?.width ?? MAX_IMAGE_WIDTH;
 
   const activeHighlightAttr: unknown = editor.isActive('highlight') ? editor.getAttributes('highlight').color : null;
   const activeHighlight = isHighlightColor(activeHighlightAttr) ? activeHighlightAttr : null;
@@ -1532,71 +1236,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           /* Apartado «Formato de imagen»: las acciones de la foto o nota de voz seleccionada */
           <>
           {dockedTabsRow}
-          <div className={docked ? 'relative' : 'relative mx-auto max-w-3xl lg:max-w-[1280px]'}>
-            {isSizeMenuOpen && imageAttrs && (
-              <div
-                ref={sizeMenuRef}
-                role="group"
-                aria-label="Tamaño de la imagen"
-                className={`m3-menu-enter absolute ${docked ? 'top-[calc(100%+10px)] origin-top' : 'bottom-[calc(100%+10px)] origin-bottom'} left-1/2 z-10 w-[min(20rem,calc(100vw-1rem))] -translate-x-1/2 rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] p-3 shadow-[0_8px_24px_rgba(0,0,0,0.18)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]`}
-              >
-                <div className="mb-2 flex items-center justify-between px-1 text-xs font-bold text-[var(--color-md-on-surface-variant)]">
-                  <span>Tamaño</span>
-                  <span className="tabular-nums text-[var(--color-md-on-surface)]">{currentWidth} %</span>
-                </div>
-                <input
-                  type="range"
-                  min={MIN_IMAGE_WIDTH}
-                  max={MAX_IMAGE_WIDTH}
-                  step={1}
-                  value={currentWidth}
-                  onChange={(event) => updateSelectedImage({ width: clampImageWidth(Number(event.target.value)) })}
-                  aria-label="Ancho de la imagen"
-                  aria-valuetext={`${currentWidth} % del ancho del apunte`}
-                  data-no-swipe="true"
-                  className="h-1.5 w-full cursor-pointer appearance-none rounded-full [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[var(--color-md-primary)] [&::-webkit-slider-thumb]:shadow-md"
-                  style={{
-                    background: `linear-gradient(to right, var(--color-md-primary) ${((currentWidth - MIN_IMAGE_WIDTH) / (MAX_IMAGE_WIDTH - MIN_IMAGE_WIDTH)) * 100}%, var(--color-md-outline-variant) ${((currentWidth - MIN_IMAGE_WIDTH) / (MAX_IMAGE_WIDTH - MIN_IMAGE_WIDTH)) * 100}%)`,
-                  }}
-                />
-                <div className="mt-3 grid grid-cols-4 gap-1.5">
-                  {IMAGE_SIZE_PRESETS.map((preset) => (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => updateSelectedImage({ width: preset.width })}
-                      aria-label={`${preset.name} (${preset.width} %)`}
-                      aria-pressed={currentWidth === preset.width}
-                      className={`hit-44 min-h-[36px] rounded-full text-xs font-bold transition-colors ${
-                        currentWidth === preset.width
-                          ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
-                          : 'bg-[var(--color-md-surface-container)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container-highest)]'
-                      }`}
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                </div>
-                <p className="mt-2 px-1 text-11px text-[var(--color-md-on-surface-variant)]">
-                  También puedes arrastrar la esquina de la foto.
-                </p>
-              </div>
-            )}
-            <div
-              role="toolbar"
-              aria-label={mediaKind === 'image' ? 'Acciones de la imagen' : 'Acciones de la nota de voz'}
-              className="m3-menu-enter flex items-center gap-1.5 overflow-x-auto py-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {phoneSectionPicker}
-              {!docked && <span className="mx-0.5 h-6 w-px shrink-0 bg-[var(--color-md-outline-variant)]" aria-hidden="true" />}
-              {mediaActions.map(({ id, run, ...action }) => (
-                <ToolbarButton key={id} {...action} onClick={run} />
-              ))}
-              <span className="mx-0.5 h-6 w-px shrink-0 bg-[var(--color-md-outline-variant)]" aria-hidden="true" />
-              <ToolbarButton label={`Terminar edición: ${MEDIA_LABEL[mediaKind].toLowerCase()}`} icon={X} onClick={deselectMedia} />
-            </div>
-          </div>
+          <MediaToolbar editor={editor} docked={docked} media={media} mediaKind={mediaKind} sectionPicker={phoneSectionPicker} showNotice={showNotice} />
           </>
         ) : (
         <>

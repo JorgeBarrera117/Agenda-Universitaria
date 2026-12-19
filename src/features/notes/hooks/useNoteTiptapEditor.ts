@@ -1,13 +1,13 @@
 import type { RefObject } from 'react';
 import { useEditor } from '@tiptap/react';
-import type { Node as PMNode } from '@tiptap/pm/model';
 import type { EditorView } from '@tiptap/pm/view';
 import { Capacitor } from '@capacitor/core';
 import { readImageFromSystemClipboard } from '../../../shared/utils/imageClipboard';
+import type { MovingMedia } from './useMoveMode';
 import type { FormulaEdit } from '../types/editorToolbar';
 import { revealCaretInBand } from '../utils/editorCaret';
 import { moveBlockNodeInView } from '../utils/editorInsert';
-import { imageFilesFrom, pasteLooksLikeImage, type MediaKind } from '../utils/editorMedia';
+import { imageFilesFrom, pasteLooksLikeImage } from '../utils/editorMedia';
 import { noteEditorExtensions } from '../utils/noteEditorExtensions';
 
 interface NoteTiptapEditorOptions {
@@ -19,7 +19,7 @@ interface NoteTiptapEditorOptions {
   /** La barra de formato: el cursor se mantiene por encima (o por debajo, en la PC). */
   toolbarRef: RefObject<HTMLDivElement | null>;
   /** Modo «Mover»: la foto o la nota de voz que espera su sitio nuevo. */
-  movingRef: RefObject<{ node: PMNode; kind: MediaKind } | null>;
+  movingRef: RefObject<MovingMedia | null>;
   onMoveFinished: () => void;
   showNotice: (text: string) => void;
   onEditFormula: (formula: FormulaEdit) => void;
