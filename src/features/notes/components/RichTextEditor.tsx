@@ -1,7 +1,6 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { EditorContent, Editor } from '@tiptap/react';
-import type { Mark as ProseMirrorMark } from '@tiptap/pm/model';
 import { LINE_HEIGHTS } from '../extensions/LineHeight';
 import { type ParagraphFormatValues } from '../extensions/ParagraphFormat';
 import { MARGIN_PRESETS, PAPER_SIZES } from '../utils/pageSetup';
@@ -50,7 +49,8 @@ import { useTextContextMenu } from '../hooks/useTextContextMenu';
 import { useNoteTiptapEditor } from '../hooks/useNoteTiptapEditor';
 import { clipboardCommand, pastePlainText } from '../utils/editorClipboard';
 import { useNavigationPane } from '../hooks/useNavigationPane';
-import { revealCaretInBand } from '../utils/editorCaret';
+import { useCaretReveal, useKeyboardInset } from '../hooks/useEditorViewport';
+import { useFormatPainter } from '../hooks/useFormatPainter';
 import {
   MEDIA_LABEL,
   copyNoticeText,
@@ -265,106 +265,20 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
   useImageLongPress(editor, setImageClip, showNotice);
 
-  // Teclado en el navegador del teléfono (Chrome en Android): la página NO se achica, solo la zona
-  // visible (visualViewport), y la barra fija quedaba detrás del teclado. Se mide cuánto tapa el
-  // teclado y la barra se sube esa distancia. En la app (Capacitor) la pantalla sí se achica y queda en 0
   // PC: la cinta va acoplada arriba (ver toolbarHost)
   const docked = toolbarHost !== null;
   const search = useEditorSearch(editor, docked);
   const { searchMode, openSearch, closeSearch } = search;
   const { navOpen, chromeBottom, toggleNav } = useNavigationPane(docked, toolbarHost);
-  // PC: «Copiar formato» (la brocha de Word): marcas copiadas hasta que se elige el texto de destino
-  const [painterMarks, setPainterMarks] = useState<readonly ProseMirrorMark[] | null>(null);
+  const { painterMarks, togglePainter } = useFormatPainter(editor);
   // PC: mostrar las marcas de párrafo (¶), solo a la vista
   const [showMarks, setShowMarks] = useState(false);
   // PC: tamaño elegido en la cuadrícula de «Insertar tabla»
   const [tableGridHover, setTableGridHover] = useState({ rows: 0, cols: 0 });
   const { contextMenu, contextMenuRef, openContextMenu, closeContextMenu } = useTextContextMenu(editor);
-  const [keyboardInset, setKeyboardInset] = useState(0);
+  const keyboardInset = useKeyboardInset();
 
-  // PC: «Copiar formato» se aplica al soltar el ratón sobre el texto elegido (y se desactiva)
-  useEffect(() => {
-    if (!editor || !painterMarks) return;
-    const dom = editor.view.dom;
-    const apply = () => {
-      window.setTimeout(() => {
-        const { from, to, empty } = editor.state.selection;
-        if (empty) return;
-        const tr = editor.state.tr;
-        // Se cambia el formato, no los enlaces
-        Object.values(editor.schema.marks).forEach((type) => {
-          if (type.name !== 'link') tr.removeMark(from, to, type);
-        });
-        painterMarks.forEach((mark) => tr.addMark(from, to, mark));
-        editor.view.dispatch(tr);
-        setPainterMarks(null);
-      }, 0);
-    };
-    dom.addEventListener('mouseup', apply);
-    return () => dom.removeEventListener('mouseup', apply);
-  }, [editor, painterMarks]);
-
-  useEffect(() => {
-    const viewport = window.visualViewport;
-    if (!viewport) return;
-    let frame = 0;
-    const update = () => {
-      window.cancelAnimationFrame(frame);
-      frame = window.requestAnimationFrame(() => {
-        // Se compara con el alto de la PÁGINA (clientHeight), no con innerHeight: en Chrome para Android
-        // innerHeight también se achica con el teclado y la diferencia daba siempre 0
-        const inset = Math.max(0, Math.round(document.documentElement.clientHeight - viewport.height - viewport.offsetTop));
-        setKeyboardInset((prev) => (Math.abs(prev - inset) < 2 ? prev : inset));
-      });
-    };
-    update();
-    viewport.addEventListener('resize', update);
-    viewport.addEventListener('scroll', update);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      viewport.removeEventListener('resize', update);
-      viewport.removeEventListener('scroll', update);
-    };
-  }, []);
-
-  // Al abrirse el teclado (la pantalla se achica o la barra sube) el cursor debe quedar en la franja
-  // visible, entre el encabezado y la barra. Android además desplaza la página por su cuenta un poco
-  // después y, con la hoja a escala, lo dejaba bajo el encabezado: durante ~1 s tras abrirse el
-  // teclado, si algo saca el cursor de la franja, se devuelve a su sitio
-  useEffect(() => {
-    if (!editor) return;
-    const viewport = window.visualViewport;
-    const timers: number[] = [];
-    let settleUntil = 0;
-    let frame = 0;
-    const reveal = () => {
-      if (editor.isFocused) revealCaretInBand(editor.view, toolbarRef.current);
-    };
-    const settle = () => {
-      if (!editor.isFocused) return;
-      timers.forEach((timer) => window.clearTimeout(timer));
-      timers.length = 0;
-      settleUntil = performance.now() + 1200;
-      for (const delay of [60, 200, 450, 900]) timers.push(window.setTimeout(reveal, delay));
-    };
-    const onScroll = () => {
-      if (performance.now() > settleUntil) return;
-      window.cancelAnimationFrame(frame);
-      frame = window.requestAnimationFrame(reveal);
-    };
-    viewport?.addEventListener('resize', settle);
-    window.addEventListener('resize', settle);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    editor.on('focus', settle);
-    return () => {
-      timers.forEach((timer) => window.clearTimeout(timer));
-      window.cancelAnimationFrame(frame);
-      viewport?.removeEventListener('resize', settle);
-      window.removeEventListener('resize', settle);
-      window.removeEventListener('scroll', onScroll);
-      editor.off('focus', settle);
-    };
-  }, [editor]);
+  useCaretReveal(editor, toolbarRef);
 
   // Menús sobre la barra (tipo de bloque, resaltador, color de texto): uno abierto a la vez.
   // Del resaltador se recuerda el último color usado entre apuntes
@@ -919,7 +833,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     id: 'painter',
     label: painterMarks ? 'Copiar formato: selecciona el texto al que quieres darle este formato' : 'Copiar formato',
     icon: Paintbrush,
-    run: () => setPainterMarks((current) => (current ? null : editor.state.selection.$from.marks().filter((mark) => mark.type.name !== 'link'))),
+    run: togglePainter,
     isActive: painterMarks !== null,
   };
   const actGrow: ToolbarAction = { id: 'grow', label: 'Agrandar fuente', icon: AArrowUp, run: () => applySizeAt(sizeIndex + 1), disabled: sizeIndex >= FONT_SIZES.length - 1 };
