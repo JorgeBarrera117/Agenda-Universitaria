@@ -1,54 +1,26 @@
-import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { FileDown, FilePlus2, FileText, Plus } from 'lucide-react';
 import { TabBackButton, WhenTabVisible } from '../../../shared/navigation/ActiveTab';
-import { createPortal } from 'react-dom';
-import { IMAGE_ACCEPT } from '../../../shared/utils/imageFormats';
-import {
-  Plus,
-  Edit2,
-  TextCursorInput,
-  Trash2,
-  FileText,
-  BookOpen,
-  Camera,
-  Image as ImageIcon,
-  Loader2,
-  LayoutGrid,
-  List as ListIcon,
-  ArrowUpDown,
-  Copy,
-  Info,
-  Share2,
-  FileDown,
-  Mic,
-  FilePlus2,
-  Check,
-  Clock,
-  X,
-} from 'lucide-react';
 import { useNotes } from '../hooks/useNotes';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
-import { SubjectBadge, SubjectIcon } from '../../subjects/components/SubjectIcon';
-import { useNoteImages } from '../hooks/useNoteImages';
+import { useNoteImageCounts } from '../hooks/useNoteImages';
+import { useNoteAudioCounts } from '../hooks/useNoteAudios';
 import { NoteEditor } from './NoteEditor';
+import { NoteReaderView } from './NoteReaderView';
 import { NoteDetailsModal } from './NoteDetailsModal';
-import { VoiceNoteEmbed, VoiceNotesSection, VoiceRecorderModal } from './VoiceNotes';
-import { useNoteAudios, useNoteAudioCounts } from '../hooks/useNoteAudios';
-import { useVoiceNoteSlots } from '../hooks/useVoiceNoteSlots';
-import { VOICE_NOTE_ATTR, getEmbeddedAudioIds, removeVoiceNoteEmbed } from '../utils/voiceNoteEmbeds';
-import { Modal, ModalActions } from '../../../shared/components/Modal';
+import { NotesFilterBar, type NotesGalleryLayout, type NotesSortBy } from './NotesFilterBar';
+import { NoteCard } from './NoteCard';
+import { ImportNoteModal } from './ImportNoteModal';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
-import { StickyToolbar } from '../../../shared/components/StickyToolbar';
-import { PAGE_HEADER_PRIMARY_BUTTON, PageHeader } from '../../../shared/components/PageHeader';
-import { DetailAction, DetailActions, DetailChip, DetailHero, DetailIconTile } from '../../../shared/components/detail/DetailKit';
-import { SearchField } from '../../../shared/components/SearchField';
-import { M3Select } from '../../../shared/components/M3Select';
-import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
-import { ImageZoomModal } from '../../../shared/components/ImageZoomModal';
-import { useObjectUrl } from '../../../shared/hooks/useObjectUrl';
 import { ContextualToast } from '../../../shared/components/ContextualToast';
-import { ImportNoteModal } from './ImportNoteModal';
+import { Button } from '../../../shared/components/atoms';
+import { EmptyState } from '../../../shared/components/EmptyState';
+import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
+import { BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
+import { useExitTransition, MOTION_EXIT_MS } from '../../../shared/hooks/useExitTransition';
+import { useNavState } from '../../../shared/hooks/useNavState';
 import { shareHub } from '../../share/state/shareHubStore';
 import {
   AGNOTE_EXTENSION,
@@ -56,23 +28,12 @@ import {
   parseAgnoteContent,
   type NoteSharePackage,
 } from '../services/noteShareService';
-import { useNoteImageCounts } from '../hooks/useNoteImages';
-import { Button } from '../../../shared/components/atoms';
-import { EmptyState } from '../../../shared/components/EmptyState';
-import { BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
-import { useExitTransition, MOTION_EXIT_MS } from '../../../shared/hooks/useExitTransition';
-import { sanitizeNoteHtml } from '../../../shared/utils/sanitizeHtml';
-import type { Note, CreateNoteDTO, NoteImage } from '../types';
-import { CARD_INTERACTIVE_CLASS, CARD_SURFACE_CLASS, filterChipClass } from '../../../shared/styles/surfaces';
-import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
-import { notePlainText, parseNotePreview, type NotePreviewData } from '../utils/notePreview';
+import { parseNotePreview, type NotePreviewData } from '../utils/notePreview';
 import { forgetOpenNote } from '../utils/openNoteMemory';
-import { isWebUrl, openExternalUrl } from '../../../shared/utils/openExternalUrl';
-import { PERSONAL_CATEGORY, PERSONAL_CHOICE, getNoteCategory, subjectIdToChoice } from '../utils/personalNotes';
+import { PERSONAL_CHOICE, getNoteCategory, subjectIdToChoice } from '../utils/personalNotes';
+import type { CreateNoteDTO, Note } from '../types';
 import type { NotesRequest } from '../types/notesRequest';
 import type { DetailReturn } from '../../../shared/navigation/detailNavigation';
-import { useNavState } from '../../../shared/hooks/useNavState';
-import { ScrollRow } from '../../../shared/components/ScrollRow';
 
 interface NotesViewProps {
   /** Pedido de otra pestaña: escribir un apunte de una materia o ver sus apuntes. */
@@ -80,20 +41,6 @@ interface NotesViewProps {
   onEditorActiveChange?: (isActive: boolean) => void;
   /** Vuelve a la pestaña o ficha desde la que se pidió escribir el apunte. */
   onReturn?: (to: DetailReturn) => void;
-}
-
-/** Fecha legible: "Hoy, 10:42", "Ayer, 18:05", "lun 3 nov, 09:15" o "3 nov 2025". */
-function formatNoteDate(iso: string, today: Date): string {
-  const date = new Date(iso);
-  const time = date.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-  const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  const daysAgo = Math.round((startOfDay(today) - startOfDay(date)) / 86_400_000);
-  if (daysAgo === 0) return `Hoy, ${time}`;
-  if (daysAgo === 1) return `Ayer, ${time}`;
-  if (date.getFullYear() === today.getFullYear()) {
-    return `${date.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })}, ${time}`;
-  }
-  return date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 export const NotesView: React.FC<NotesViewProps> = ({
@@ -104,40 +51,34 @@ export const NotesView: React.FC<NotesViewProps> = ({
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>(
     request?.subjectId ? subjectIdToChoice(request.subjectId) : 'all'
   );
-
   const [searchQuery, setSearchQuery] = useState('');
-
-  // Modo de visualización de galería: cuadrícula 2 columnas o lista
-  const [galleryLayout, setGalleryLayout] = useState<'grid' | 'list'>('grid');
-
-  // Ordenamiento de documentos
-  const [sortBy, setSortBy] = useState<'updatedAt' | 'createdAt' | 'title'>('updatedAt');
+  const [galleryLayout, setGalleryLayout] = useState<NotesGalleryLayout>('grid');
+  const [sortBy, setSortBy] = useState<NotesSortBy>('updatedAt');
 
   const { notes, addNote, updateNote, removeNote, getNote } = useNotes(
     selectedSubjectId,
     searchQuery
   );
   const { subjects } = useSubjects();
-
-  // Mapa de materias memoizado para búsqueda O(1) de asignaturas
   const subjectMap = useMemo(() => new Map(subjects.map((s) => [s.id, s])), [subjects]);
-
   const imageCounts = useNoteImageCounts();
-
   const audioCounts = useNoteAudioCounts();
 
-  // Vistas a pantalla completa: 'list' (galería), 'editor' (crear/editar), 'reader' (lectura)
   const [viewMode, setViewMode, setViewModeNow] = useNavState<'list' | 'editor' | 'reader'>('list');
   const [editingNote, setEditingNote] = useState<Note | undefined>(undefined);
+  const [readingNote, setReadingNote] = useState<Note | null>(null);
+  const [noteToDelete, setNoteToDelete] = useState<Note | null>(null);
+  const [noteToRename, setNoteToRename] = useState<Note | null>(null);
+  const [today] = useState(() => new Date());
+  const [readerToast, setReaderToast] = useState<string | null>(null);
+  const [importPackage, setImportPackage] = useState<NoteSharePackage | null>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
 
-  // Pedido de otra pestaña: se atiende durante el render al cambiar el nonce (sin efectos en cascada).
-  // «Ver apuntes» muestra la lista filtrada; «Tomar apunte» deja el editor pendiente (ver abajo)
   const [seenRequestNonce, setSeenRequestNonce] = useState<number | null>(null);
   const [composePending, setComposePending] = useState(false);
-  // «resume»: reabrir el apunte que quedó abierto cuando el sistema cerró la app
   const [resumeNoteId, setResumeNoteId] = useState<string | null>(null);
-  // A dónde volver al cerrar el editor abierto desde otra pestaña (como la versión nativa)
   const [returnTo, setReturnTo] = useState<DetailReturn | null>(null);
+
   const leaveEditor = () => {
     if (!returnTo) return false;
     const to = returnTo;
@@ -145,6 +86,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
     onReturn?.(to);
     return true;
   };
+
   if (request && request.nonce !== seenRequestNonce) {
     setSeenRequestNonce(request.nonce);
     setSelectedSubjectId(request.subjectId ? subjectIdToChoice(request.subjectId) : 'all');
@@ -154,9 +96,6 @@ export const NotesView: React.FC<NotesViewProps> = ({
     setResumeNoteId(request.intent === 'resume' ? (request.noteId ?? null) : null);
   }
 
-  // «Tomar apunte»: el editor se abre un cuadro después, ya montada la pestaña. Si se montara en el
-  // mismo render en que aparece la pestaña (que sale de su Suspense), React desconecta y reconecta
-  // sus efectos y Tiptap queda con un editor destruido. Igual que al tocar el botón flotante
   useEffect(() => {
     if (!composePending) return;
     const timer = window.setTimeout(() => {
@@ -167,8 +106,6 @@ export const NotesView: React.FC<NotesViewProps> = ({
     return () => window.clearTimeout(timer);
   }, [setViewMode, composePending]);
 
-  // Reabre el apunte que se estaba editando (ya guardado por el autoguardado), igual que
-  // «Tomar apunte»: un cuadro después de montada la pestaña
   useEffect(() => {
     if (!resumeNoteId) return;
     let cancelled = false;
@@ -186,75 +123,11 @@ export const NotesView: React.FC<NotesViewProps> = ({
       cancelled = true;
     };
   }, [setViewMode, resumeNoteId, getNote]);
-  const [readingNote, setReadingNote] = useState<Note | null>(null);
-  const [noteToDelete, setNoteToDelete] = useState<Note | null>(null);
-  // «Cambiar nombre» desde el menú ⋮, sin abrir el apunte
-  const [noteToRename, setNoteToRename] = useState<Note | null>(null);
-  const [zoomedImage, setZoomedImage] = useState<NoteImage | null>(null);
-  const [zoomedInlineImage, setZoomedInlineImage] = useState<{ src: string; alt?: string } | null>(null);
-  const [imageToDelete, setImageToDelete] = useState<NoteImage | null>(null);
-
-  // Hook para las imágenes de la nota que se está leyendo
-  const {
-    images: readingNoteImages,
-    addImage: addImageToReadingNote,
-    removeImage: removeImageFromReadingNote,
-  } = useNoteImages(readingNote?.id);
-  const {
-    audios: readingNoteAudios,
-    addAudio: addAudioToReadingNote,
-    renameAudio: renameReadingNoteAudio,
-    removeAudio: removeReadingNoteAudio,
-  } = useNoteAudios(readingNote?.id);
-  const [isRecorderOpen, setIsRecorderOpen] = useState(false);
-
-  const readingNoteHtml = useMemo(
-    () => (readingNote ? sanitizeNoteHtml(readingNote.content) : ''),
-    [readingNote]
-  );
-  // Notas de voz insertadas en el texto (se montan en su sitio) y las que van aparte, debajo
-  const { containerRef: readerContentRef, slots: readerVoiceSlots } = useVoiceNoteSlots(readingNoteHtml);
-  // Fórmulas del apunte: el HTML guarda solo el LaTeX (data-latex) y aquí se dibujan con KaTeX
-  const [readerElement, setReaderElement] = useState<HTMLDivElement | null>(null);
-  const setReaderRef = useCallback(
-    (element: HTMLDivElement | null) => {
-      readerContentRef(element);
-      setReaderElement(element);
-    },
-    [readerContentRef]
-  );
-  useEffect(() => {
-    if (!readerElement || !readingNoteHtml.includes('data-latex')) return;
-    let alive = true;
-    void import('../utils/mathRender').then(({ renderMathIn }) => {
-      if (alive) renderMathIn(readerElement);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [readerElement, readingNoteHtml]);
-  const readerLooseAudios = useMemo(() => {
-    const embedded = getEmbeddedAudioIds(readingNoteHtml);
-    return readingNoteAudios.filter((audio) => !embedded.has(audio.id));
-  }, [readingNoteAudios, readingNoteHtml]);
-
-  const [isUploadingInReader, setIsUploadingInReader] = useState(false);
-  // Referencia fija del "hoy" para fechas relativas del lector ("Hoy", "Ayer")
-  const [today] = useState(() => new Date());
-  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
-  const [readerToast, setReaderToast] = useState<string | null>(null);
-
-  const readerCameraInputRef = useRef<HTMLInputElement>(null);
-  const readerGalleryInputRef = useRef<HTMLInputElement>(null);
 
   const showReaderToast = (msg: string) => {
     setReaderToast(msg);
     setTimeout(() => setReaderToast(null), 3000);
   };
-
-  // Compartir e importar apuntes (.agnote)
-  const [importPackage, setImportPackage] = useState<NoteSharePackage | null>(null);
-  const importInputRef = useRef<HTMLInputElement>(null);
 
   const handleShareNote = (note: Note) => {
     shareHub.openNote({ note });
@@ -271,7 +144,6 @@ export const NotesView: React.FC<NotesViewProps> = ({
     }
   };
 
-  // Notificar al layout principal si estamos en modo editor o lector para maximizar pantalla
   useEffect(() => {
     onEditorActiveChange?.(viewMode === 'editor' || viewMode === 'reader');
     return () => {
@@ -279,7 +151,6 @@ export const NotesView: React.FC<NotesViewProps> = ({
     };
   }, [viewMode, onEditorActiveChange]);
 
-  // Salida animada del lector al volver al catálogo
   const readerExit = useExitTransition(MOTION_EXIT_MS.sheet);
   const closeReader = () =>
     readerExit.runExit(() => {
@@ -288,7 +159,6 @@ export const NotesView: React.FC<NotesViewProps> = ({
       setEditingNote(undefined);
     });
 
-  // Interceptar botón "Atrás" de Android (lo registra <TabBackButton>, solo mientras se ve esta pestaña)
   const handleBack = () => {
     if (viewMode === 'editor') {
       if (readingNote) {
@@ -307,7 +177,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
     }
     return false;
   };
-  // Va en las tres pantallas (lista, editor y lectura): las dos últimas son retornos tempranos
+
   const backButton = <TabBackButton tab="notes" handler={handleBack} priority={BACK_PRIORITY.SUBVIEW} enabled={viewMode !== 'list'} />;
 
   const handleOpenCreate = () => {
@@ -316,8 +186,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleOpenEdit = (note: Note, e?: React.MouseEvent) => {
-    e?.stopPropagation();
+  const handleOpenEdit = (note: Note) => {
     setEditingNote(note);
     setViewMode('editor');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -341,9 +210,6 @@ export const NotesView: React.FC<NotesViewProps> = ({
     }
   };
 
-  // Guardar (a mano o el autoguardado) NO cierra el editor: se sigue escribiendo sobre la nota
-  // guardada. El editor dice qué nota es (noteId): sin él se crea, y desde ahí se actualiza esa
-  // misma, aunque lleguen dos guardados antes de que esta vista vuelva a renderizar.
   const handleSubmit = async (dto: CreateNoteDTO, noteId?: string): Promise<Note> => {
     const savedNote = noteId ? await updateNote(noteId, dto) : await addNote(dto);
     if (readingNote?.id === savedNote.id) setReadingNote(savedNote);
@@ -351,82 +217,22 @@ export const NotesView: React.FC<NotesViewProps> = ({
     return savedNote;
   };
 
-  /**
-   * Marca o desmarca una tarea desde el modo lectura. El lector muestra el HTML saneado (sin
-   * <input>), así que la tarea se ubica por su posición entre todas las del apunte y se cambia su
-   * data-checked en el HTML original, que se guarda en la base de datos.
-   */
-  /** Al borrar una nota de voz insertada en el texto, su marcador también sale del apunte. */
-  const handleReaderVoiceEmbedRemoved = async (audioId: string) => {
-    if (!readingNote) return;
-    try {
-      const saved = await updateNote(readingNote.id, { content: removeVoiceNoteEmbed(readingNote.content, audioId) });
-      setReadingNote(saved);
-    } catch {
-      showReaderToast('No se pudo actualizar el apunte. Vuelve a intentarlo.');
-    }
-  };
-
-  const handleReaderTaskToggle = async (container: HTMLElement, item: Element | null) => {
-    if (!readingNote || !item) return;
-    const index = Array.from(container.querySelectorAll('ul[data-type="taskList"] > li')).indexOf(item);
-    if (index < 0) return;
-    const doc = new DOMParser().parseFromString(readingNote.content, 'text/html');
-    const target = doc.querySelectorAll('ul[data-type="taskList"] > li')[index];
-    if (!target) return;
-    const checked = target.getAttribute('data-checked') !== 'true';
-    target.setAttribute('data-checked', String(checked));
-    const input = target.querySelector(':scope > label > input[type="checkbox"]');
-    if (input) {
-      if (checked) input.setAttribute('checked', 'checked');
-      else input.removeAttribute('checked');
-    }
-    try {
-      const saved = await updateNote(readingNote.id, { content: doc.body.innerHTML });
-      setReadingNote(saved);
-    } catch {
-      showReaderToast('No se pudo guardar la tarea. Vuelve a intentarlo.');
-    }
-  };
-
-  const handleReaderFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0 || !readingNote) return;
-
-    try {
-      setIsUploadingInReader(true);
-      for (let i = 0; i < files.length; i++) {
-        await addImageToReadingNote(files[i]);
-      }
-    } catch (err: unknown) {
-      showReaderToast(err instanceof Error ? err.message : 'Error al adjuntar imagen.');
-    } finally {
-      setIsUploadingInReader(false);
-      if (e.target) e.target.value = '';
-    }
-  };
-
   const confirmDelete = async () => {
-    if (noteToDelete) {
-      await removeNote(noteToDelete.id);
-      if (readingNote?.id === noteToDelete.id) {
-        setReadingNote(null);
-        setViewMode('list');
-      }
-      setNoteToDelete(null);
+    if (!noteToDelete) return;
+    await removeNote(noteToDelete.id);
+    if (readingNote?.id === noteToDelete.id) {
+      setReadingNote(null);
+      setViewMode('list');
     }
+    setNoteToDelete(null);
   };
 
-  // Portada y extracto limpio de cada nota, recalculados solo cuando cambian las notas
   const previewsById = useMemo(() => {
     const map: Record<string, NotePreviewData> = {};
-    for (const note of notes) {
-      map[note.id] = parseNotePreview(note.content);
-    }
+    for (const note of notes) map[note.id] = parseNotePreview(note.content);
     return map;
   }, [notes]);
 
-  // Ordenar notas según criterio
   const sortedNotes = useMemo(() => {
     const list = [...notes];
     if (sortBy === 'title') {
@@ -438,28 +244,6 @@ export const NotesView: React.FC<NotesViewProps> = ({
     return list.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
   }, [notes, sortBy]);
 
-  // Copiar contenido del apunte al portapapeles
-  const handleCopyText = async () => {
-    if (!readingNote) return;
-    try {
-      const clean = notePlainText(readingNote.content);
-      const textToCopy = clean ? `${readingNote.title}\n\n${clean}` : readingNote.title;
-      await navigator.clipboard.writeText(textToCopy);
-      showReaderToast('Contenido copiado al portapapeles');
-    } catch (e) {
-      console.warn('Error al copiar al portapapeles:', e);
-    }
-  };
-
-  // Estadísticas del documento
-  const getNoteStats = (note: Note) => {
-    const text = notePlainText(note.content);
-    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-    const chars = text.length;
-    return { words, chars };
-  };
-
-  // 1. Vista de Edición a Pantalla Completa
   if (viewMode === 'editor') {
     return (
       <>
@@ -475,335 +259,30 @@ export const NotesView: React.FC<NotesViewProps> = ({
     );
   }
 
-  // 2. Vista de lectura a pantalla completa: folio editorial continuo
   if (viewMode === 'reader' && readingNote) {
-    const readingCategory = getNoteCategory(readingNote, subjectMap);
-    const stats = getNoteStats(readingNote);
-    const wasEdited = readingNote.updatedAt !== readingNote.createdAt;
-
     return (
-      <div className={`relative flex min-h-[100dvh] w-full flex-col pb-16 ${readerExit.isClosing ? 'm3-sheet-exit' : 'm3-sheet-enter'}`}>
-        {backButton}
-        {/* Encabezado fijo con el estilo de Ajustes: volver · título y materia · menú de acciones.
-            La vista ocupa todo el ancho (sin margen del <main>): relleno lateral propio. */}
-        <PageHeader
-          title={readingNote.title || 'Apunte sin título'}
-          subtitle={
-            <span className="flex items-center gap-1.5">
-              <SubjectBadge icon={readingCategory.icon} color={readingCategory.color} size="xs" />
-              <span className="truncate">{readingCategory.name}</span>
-            </span>
-          }
-          onBack={closeReader}
-          backLabel="Volver a los apuntes"
-          className="px-3 sm:px-6"
-          actions={
-          <>
-          <button type="button" onClick={() => handleOpenEdit(readingNote)} className={PAGE_HEADER_PRIMARY_BUTTON}>
-            <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Editar</span>
-          </button>
-          <M3KebabMenu
-            title={readingNote.title || 'Apunte'}
-            subtitle={readingCategory.name}
-            accent={readingCategory.color}
-            size="md"
-            ariaLabel="Opciones del apunte"
-            items={[
-              {
-                id: 'camera',
-                label: 'Foto de clase',
-                icon: <Camera className="h-4 w-4 text-[var(--color-md-primary)]" />,
-                onClick: () => readerCameraInputRef.current?.click(),
-                disabled: isUploadingInReader,
-              },
-              {
-                id: 'gallery',
-                label: 'Subir de galería',
-                icon: <ImageIcon className="h-4 w-4 text-[var(--color-md-primary)]" />,
-                onClick: () => readerGalleryInputRef.current?.click(),
-                disabled: isUploadingInReader,
-              },
-              {
-                id: 'voice',
-                label: 'Grabar nota de voz',
-                icon: <Mic className="h-4 w-4 text-[var(--color-md-primary)]" />,
-                onClick: () => setIsRecorderOpen(true),
-              },
-              {
-                id: 'copy',
-                label: 'Copiar texto',
-                icon: <Copy className="h-4 w-4 text-[var(--color-md-primary)]" />,
-                onClick: () => void handleCopyText(),
-              },
-              {
-                id: 'details',
-                label: 'Detalles',
-                icon: <Info className="h-4 w-4 text-[var(--color-md-primary)]" />,
-                onClick: () => setIsDetailsModalOpen(true),
-              },
-              {
-                id: 'share',
-                label: 'Compartir apunte',
-                icon: <Share2 className="h-4 w-4 text-[var(--color-md-primary)]" />,
-                onClick: () => void handleShareNote(readingNote),
-              },
-              {
-                id: 'delete',
-                label: 'Eliminar apunte',
-                icon: <Trash2 className="h-4 w-4" />,
-                variant: 'destructive',
-                onClick: () => setNoteToDelete(readingNote),
-              },
-            ]}
-          />
-          </>
-          }
-        />
-
-        <input
-          ref={readerCameraInputRef}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          onChange={handleReaderFiles}
-          className="hidden"
-        />
-        <input
-          ref={readerGalleryInputRef}
-          type="file"
-          accept={IMAGE_ACCEPT}
-          multiple
-          onChange={handleReaderFiles}
-          className="hidden"
-        />
-
-        <div className="mx-auto w-full max-w-3xl space-y-3 px-3 py-3 sm:px-6 sm:py-6">
-          {/* Identidad con el color de su materia y lo que más se hace al leer: foto, voz, compartir */}
-          <DetailHero
-            color={readingCategory.color}
-            leading={
-              <DetailIconTile color={readingCategory.color}>
-                <SubjectIcon icon={readingCategory.icon} className="h-8 w-8 text-white" />
-              </DetailIconTile>
-            }
-            kicker={readingCategory.code ? `${readingCategory.name} · ${readingCategory.code}` : readingCategory.name}
-            title={readingNote.title || 'Apunte sin título'}
-            chips={
-              <>
-                <DetailChip>
-                  <time dateTime={readingNote.createdAt}>
-                    {formatNoteDate(readingNote.createdAt, today)}
-                    {wasEdited ? ` · editado ${formatNoteDate(readingNote.updatedAt, today).toLowerCase()}` : ''}
-                  </time>
-                </DetailChip>
-                {readingNote.tags.map((t) => (
-                  <DetailChip key={t} tone="tonal">
-                    #{t}
-                  </DetailChip>
-                ))}
-              </>
-            }
-            actions={
-              <DetailActions>
-                <DetailAction
-                  variant="primary"
-                  icon={<Camera className="h-4 w-4" aria-hidden="true" />}
-                  label="Foto"
-                  busy={isUploadingInReader}
-                  onClick={() => readerCameraInputRef.current?.click()}
-                />
-                <DetailAction icon={<Mic className="h-4 w-4" aria-hidden="true" />} label="Nota de voz" onClick={() => setIsRecorderOpen(true)} />
-                <DetailAction icon={<Share2 className="h-4 w-4" aria-hidden="true" />} label="Compartir" onClick={() => void handleShareNote(readingNote)} />
-              </DetailActions>
-            }
-          />
-          <article className={`${readingNote.docFormat === 'apa' ? 'note-apa ' : ''}md-card w-full space-y-5 rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-5 text-[var(--color-md-on-surface)] shadow-xs soft:rounded-3xl sm:p-8`}>
-            <div
-              onClick={(e) => {
-                const target = e.target as HTMLElement;
-                if (target && target.tagName === 'IMG') {
-                  const img = target as HTMLImageElement;
-                  setZoomedInlineImage({ src: img.src, alt: img.alt || 'Foto del apunte' });
-                  return;
-                }
-                // Enlace web: se abre fuera de la app (navegador o la app que lo maneje)
-                const link = target?.closest('a[href]');
-                const href = link?.getAttribute('href') ?? undefined;
-                if (isWebUrl(href)) {
-                  e.preventDefault();
-                  void openExternalUrl(href);
-                  return;
-                }
-                // Casilla de una lista de tareas: se marca/desmarca sin entrar al editor
-                const taskLabel = target?.closest('ul[data-type="taskList"] > li > label');
-                if (taskLabel) void handleReaderTaskToggle(e.currentTarget, taskLabel.parentElement);
-              }}
-              ref={setReaderRef}
-              className="note-content select-text text-15px leading-relaxed sm:text-base [&_img]:cursor-zoom-in"
-              dangerouslySetInnerHTML={{ __html: readingNoteHtml }}
-            />
-            {readerVoiceSlots.map((slot, index) =>
-              createPortal(
-                <VoiceNoteEmbed
-                  audioId={slot.audioId}
-                  fallbackName={slot.name}
-                  onRemoved={() => void handleReaderVoiceEmbedRemoved(slot.audioId)}
-                />,
-                slot.element,
-                `${slot.audioId}-${index}`
-              )
-            )}
-
-            {isUploadingInReader && (
-              <p role="status" className="flex items-center gap-2 text-xs font-semibold text-[var(--color-md-on-surface-variant)]">
-                <Loader2 className="h-4 w-4 animate-spin text-[var(--color-md-primary)]" aria-hidden="true" />
-                Adjuntando fotografías…
-              </p>
-            )}
-
-            {/* Fotos del pizarrón: solo aparecen si existen; para añadir la primera, menú ⋮ */}
-            {readingNoteImages.length > 0 && (
-              <section
-                className="space-y-3 border-t border-[var(--color-md-outline-variant)] pt-5 soft:rounded-3xl soft:border-t-0 soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-4"
-                aria-label="Fotos del pizarrón"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold">
-                    Fotos del pizarrón
-                    <span className="ml-1.5 font-medium text-[var(--color-md-on-surface-variant)]">
-                      {readingNoteImages.length}
-                    </span>
-                  </h3>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      disabled={isUploadingInReader}
-                      onClick={() => readerCameraInputRef.current?.click()}
-                      aria-label="Tomar otra foto"
-                      className="hit-44 flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:opacity-50"
-                    >
-                      <Camera className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={isUploadingInReader}
-                      onClick={() => readerGalleryInputRef.current?.click()}
-                      aria-label="Añadir desde la galería"
-                      className="hit-44 flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:opacity-50"
-                    >
-                      <ImageIcon className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-                  {readingNoteImages.map((img) => (
-                    <ThumbnailCard
-                      key={img.id}
-                      image={img}
-                      onZoom={() => setZoomedImage(img)}
-                      onDelete={() => setImageToDelete(img)}
-                    />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* Notas de voz: solo aparecen si existen; para grabar la primera, menú ⋮ */}
-            <VoiceNotesSection
-              audios={readerLooseAudios}
-              onRecord={() => setIsRecorderOpen(true)}
-              onRename={renameReadingNoteAudio}
-              onDelete={removeReadingNoteAudio}
-              className="border-t border-[var(--color-md-outline-variant)] pt-5 soft:rounded-3xl soft:border-t-0 soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-4"
-            />
-          </article>
-        </div>
-
-        <VoiceRecorderModal
-          isOpen={isRecorderOpen}
-          onClose={() => setIsRecorderOpen(false)}
-          onSave={async ({ blob, mimeType, durationMs, name }) => {
-            const audio = await addAudioToReadingNote(blob, mimeType, durationMs, name);
-            // Desde el lector no hay cursor: va al final del texto; en el editor se puede mover
-            if (readingNote) {
-              const embed = document.createElement('div');
-              embed.setAttribute(VOICE_NOTE_ATTR, audio.id);
-              embed.setAttribute('data-name', audio.name);
-              embed.className = 'voice-note-embed';
-              try {
-                setReadingNote(await updateNote(readingNote.id, { content: `${readingNote.content}${embed.outerHTML}` }));
-              } catch {
-                // La grabación ya está guardada: si falla, se ve en «Notas de voz», debajo
-              }
-            }
-            setReaderToast('Nota de voz añadida al final del apunte.');
-          }}
-        />
-
-        <ContextualToast message={readerToast} bottomOffset="compact" onClose={() => setReaderToast(null)} />
-
-        <Modal isOpen={isDetailsModalOpen} onClose={() => setIsDetailsModalOpen(false)} title="Detalles del apunte" maxWidth="sm">
-          <dl className="divide-y divide-[var(--color-md-outline-variant)] text-sm soft:space-y-1.5 soft:divide-y-0">
-            {[
-              ['Palabras', String(stats.words)],
-              ['Caracteres', String(stats.chars)],
-              ['Fotos del pizarrón', String(readingNoteImages.length)],
-              ['Notas de voz', String(readingNoteAudios.length)],
-              ['Creado', new Date(readingNote.createdAt).toLocaleString('es-ES')],
-              ['Última edición', new Date(readingNote.updatedAt).toLocaleString('es-ES')],
-            ].map(([term, value]) => (
-              <div
-                key={term}
-                className="flex justify-between gap-4 py-2 soft:rounded-2xl soft:bg-[var(--color-md-on-surface)]/[0.05] soft:px-3.5 soft:py-2.5"
-              >
-                <dt className="text-[var(--color-md-on-surface-variant)]">{term}</dt>
-                <dd className="text-right font-semibold text-[var(--color-md-on-surface)]">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <ModalActions>
-            <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="secondary" size="sm" onClick={() => setIsDetailsModalOpen(false)}>
-              Cerrar
-            </Button>
-          </ModalActions>
-        </Modal>
-
-        <ConfirmDialog
-          isOpen={noteToDelete !== null}
-          title="¿Eliminar apunte?"
-          confirmLabel="Eliminar"
-          onConfirm={confirmDelete}
-          onCancel={() => setNoteToDelete(null)}
-        >
-          Se eliminará <strong>{noteToDelete?.title}</strong> junto con sus fotos. No se puede deshacer.
-        </ConfirmDialog>
-
-        <ConfirmDialog
-          isOpen={imageToDelete !== null}
-          title="¿Eliminar fotografía?"
-          confirmLabel="Eliminar"
-          onConfirm={async () => {
-            if (imageToDelete) {
-              await removeImageFromReadingNote(imageToDelete.id);
-              setImageToDelete(null);
-            }
-          }}
-          onCancel={() => setImageToDelete(null)}
-        >
-          Se quitará esta foto del pizarrón del apunte. No se puede deshacer.
-        </ConfirmDialog>
-
-        {zoomedImage && <LightboxModal image={zoomedImage} onClose={() => setZoomedImage(null)} />}
-
-        {zoomedInlineImage && (
-          <ImageZoomModal src={zoomedInlineImage.src} alt={zoomedInlineImage.alt} onClose={() => setZoomedInlineImage(null)} />
-        )}
-      </div>
+      <NoteReaderView
+        note={readingNote}
+        category={getNoteCategory(readingNote, subjectMap)}
+        isClosing={readerExit.isClosing}
+        backButton={backButton}
+        today={today}
+        toastMessage={readerToast}
+        onClearToast={() => setReaderToast(null)}
+        onShowToast={showReaderToast}
+        onBack={closeReader}
+        onEdit={handleOpenEdit}
+        onShare={handleShareNote}
+        onRequestDelete={setNoteToDelete}
+        onUpdateNote={updateNote}
+        onNoteUpdated={setReadingNote}
+        noteToDelete={noteToDelete}
+        onConfirmDelete={confirmDelete}
+        onCancelDelete={() => setNoteToDelete(null)}
+      />
     );
   }
 
-  // 3. Vista de Galería de Documentos (M3 High Density)
   return (
     <div className="glass-legible space-y-3.5 w-full m3-view-enter">
       <ContextualToast message={readerToast} bottomOffset="nav" onClose={() => setReaderToast(null)} />
@@ -825,8 +304,6 @@ export const NotesView: React.FC<NotesViewProps> = ({
         onChange={(e) => void handleImportFile(e)}
         className="hidden"
       />
-      {/* 1. CABECERA COMÚN (ADR 020): «Importar» delineado y «Nuevo apunte», la única acción rellena.
-          Sin la insignia con el total, que ya dicen el selector de sección y «Todos (N)» */}
       <SectionHeader
         areaColor={AREA_COLOR.notes}
         title="Apuntes"
@@ -841,79 +318,19 @@ export const NotesView: React.FC<NotesViewProps> = ({
         primary={{ label: 'Nuevo apunte', icon: <FilePlus2 aria-hidden="true" />, onClick: handleOpenCreate, color: AREA_COLOR.notes }}
       />
 
-      {/* 2. Barra de Búsqueda: se queda fija bajo el Navbar al hacer scroll */}
-      {/* Búsqueda, orden y vista en una sola fila (como en Archivos): más apuntes a la vista */}
-      <StickyToolbar className="lg:max-w-3xl">
-        <ScrollRow className="flex items-center gap-2">
-          <SearchField
-            value={searchQuery}
-            onChange={setSearchQuery}
-            placeholder="Buscar o #etiqueta"
-            ariaLabel="Buscar apuntes por título, contenido o #etiqueta"
-            className="min-w-0 flex-1"
-            shape="square"
-          />
-          <M3Select<'updatedAt' | 'createdAt' | 'title'>
-            variant="icon"
-            menuAlign="right"
-            value={sortBy}
-            onChange={setSortBy}
-            className="shrink-0"
-            leadingIcon={<ArrowUpDown aria-hidden="true" />}
-            placeholder="Ordenar apuntes por"
-            options={[
-              { value: 'updatedAt', label: 'Modificación' },
-              { value: 'createdAt', label: 'Fecha' },
-              { value: 'title', label: 'Alfabético (A-Z)' },
-            ]}
-          />
-          {/* Un solo botón alterna Lista / Cuadrícula (muestra a cuál se cambia) */}
-          <button
-            type="button"
-            onClick={() => setGalleryLayout(galleryLayout === 'grid' ? 'list' : 'grid')}
-            aria-label={galleryLayout === 'grid' ? 'Cambiar a vista de lista' : 'Cambiar a vista de cuadrícula'}
-            title={galleryLayout === 'grid' ? 'Vista de lista' : 'Vista de cuadrícula'}
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--color-md-card-bg)] text-[var(--color-md-on-surface)] shadow-2xs soft:shadow-[var(--md-elevation-soft)] transition-[background-color,transform] duration-150 active:scale-95 sm:h-[52px] sm:w-[52px]"
-          >
-            {galleryLayout === 'grid' ? <ListIcon className="h-5 w-5" aria-hidden="true" /> : <LayoutGrid className="h-5 w-5" aria-hidden="true" />}
-          </button>
-        </ScrollRow>
-      </StickyToolbar>
+      <NotesFilterBar
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        sortBy={sortBy}
+        onSortChange={setSortBy}
+        galleryLayout={galleryLayout}
+        onToggleLayout={() => setGalleryLayout(galleryLayout === 'grid' ? 'list' : 'grid')}
+        selectedSubjectId={selectedSubjectId}
+        onSelectSubject={setSelectedSubjectId}
+        notesCount={notes.length}
+        subjects={subjects}
+      />
 
-      {/* Píldoras de Materias Compactas */}
-      <div className="flex items-center sm:flex-wrap gap-2 overflow-x-auto sm:overflow-visible py-0.5 px-0.5 pr-8 sm:pr-0.5 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] sm:[mask-image:none] scrollbar-none select-none">
-        {/* Como la versión nativa: la elegida en el contenedor primario con una ✓; la materia, en su cuadrito de color */}
-        {[
-          { id: 'all', name: `Todos (${notes.length})`, color: undefined, icon: undefined },
-          { id: PERSONAL_CHOICE, name: PERSONAL_CATEGORY.name, color: PERSONAL_CATEGORY.color, icon: PERSONAL_CATEGORY.icon },
-          ...subjects.map((sub) => ({ id: sub.id, name: sub.name, color: sub.color, icon: sub.icon })),
-        ].map((chip) => {
-          const isSelected = selectedSubjectId === chip.id;
-          return (
-            <button
-              key={chip.id}
-              type="button"
-              onClick={() => setSelectedSubjectId(chip.id)}
-              aria-pressed={isSelected}
-              className={`${filterChipClass(isSelected)} ${chip.color ? 'pl-2' : ''}`}
-            >
-              {chip.color && (
-                <span
-                  aria-hidden="true"
-                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px]"
-                  style={{ backgroundColor: chip.color }}
-                >
-                  <SubjectIcon icon={chip.icon} className="h-3 w-3 text-white" />
-                </span>
-              )}
-              <span className="max-w-[160px] truncate sm:max-w-none">{chip.name}</span>
-              {isSelected && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Cuadrícula o Lista de Apuntes */}
       {sortedNotes.length === 0 ? (
         <EmptyState
           icon={<FileText />}
@@ -937,278 +354,30 @@ export const NotesView: React.FC<NotesViewProps> = ({
             </Button>
           }
         />
-      ) : galleryLayout === 'grid' ? (
-        /* Cuadrícula Compacta Responsiva */
-        // Todas las tarjetas del mismo tamaño: título con dos líneas reservadas y vista previa 4:3, con o sin foto.
-        // En el teléfono, dos por fila (tarjetas pequeñas); en PC, las mismas columnas que las demás secciones
-        <div className="grid grid-cols-2 items-stretch gap-2.5 pb-28 sm:grid-cols-3 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">
-          {sortedNotes.map((note) => {
-            const category = getNoteCategory(note, subjectMap);
-            const imageCount = imageCounts?.[note.id] || 0;
-            const audioCount = audioCounts[note.id] || 0;
-            const preview = previewsById[note.id] ?? parseNotePreview(note.content);
-            const dateFormatted = new Date(note.updatedAt).toLocaleDateString('es-ES', {
-              day: 'numeric',
-              month: 'short',
-            });
-
-            return (
-              <div
-                key={note.id}
-                onClick={() => handleOpenRead(note)}
-                // Como NoteTile de la versión nativa: la materia arriba, título, vista previa, etiquetas y fecha
-                className={`${CARD_SURFACE_CLASS} ${CARD_INTERACTIVE_CLASS} content-auto flex cursor-pointer flex-col gap-1.5 pb-3 pl-3 pr-1 pt-2 group`}
-              >
-                {/* Cabecera: la materia (cuadrito de color y nombre) y el menú */}
-                <div className="flex items-center gap-1.5">
-                  <div
-                    className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[7px] text-white"
-                    style={{ backgroundColor: category.color }}
-                  >
-                    <SubjectIcon icon={category.icon} className="h-[13px] w-[13px] text-white" />
-                  </div>
-                  <span className="min-w-0 flex-1 truncate text-xs font-semibold text-[var(--color-md-on-surface-variant)]" title={category.name}>
-                    {category.name}
-                  </span>
-
-                  {/* Menú Contextual M3 (Kebab ⋮), con área táctil cómoda */}
-                  <M3KebabMenu
-                    title={note.title || 'Apunte'}
-                    subtitle={category.name}
-                    accent={category.color}
-                    size="md"
-                    items={[
-                      {
-                        id: 'read',
-                        label: 'Leer apunte',
-                        icon: <BookOpen className="w-3.5 h-3.5 text-[#00639B] dark:text-[#92CCFF]" />,
-                        variant: 'primary',
-                        onClick: () => handleOpenRead(note),
-                      },
-                      {
-                        id: 'edit',
-                        label: 'Editar apunte',
-                        icon: <Edit2 className="w-3.5 h-3.5" />,
-                        onClick: () => handleOpenEdit(note),
-                      },
-                      {
-                        id: 'rename',
-                        label: 'Cambiar nombre',
-                        icon: <TextCursorInput className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
-                        onClick: () => setNoteToRename(note),
-                      },
-                      {
-                        id: 'share',
-                        label: 'Compartir apunte',
-                        icon: <Share2 className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
-                        onClick: () => void handleShareNote(note),
-                      },
-                      {
-                        id: 'delete',
-                        label: 'Eliminar apunte',
-                        icon: <Trash2 className="w-3.5 h-3.5" />,
-                        variant: 'destructive',
-                        onClick: () => setNoteToDelete(note),
-                      },
-                    ]}
-                  />
-                </div>
-
-                {/* Título a todo el ancho: no compite con el menú. Siempre ocupa dos líneas (aunque sea corto)
-                    para que todas las tarjetas midan lo mismo; el completo se ve al abrirlo */}
-                <h3 title={note.title || 'Apunte'} className="mr-2 min-h-[2.5rem] text-base font-semibold leading-5 text-[var(--color-md-on-surface)] line-clamp-2 [overflow-wrap:anywhere] group-hover:text-[var(--color-md-primary)] transition-colors">
-                  {note.title || 'Apunte'}
-                </h3>
-
-                {preview.coverImageUrl ? (
-                  /* Portada: primera foto del apunte con el extracto superpuesto */
-                  <div className="relative mr-2 aspect-[4/3] overflow-hidden rounded-xl bg-[var(--color-md-surface-container)]">
-                    <img
-                      src={preview.coverImageUrl}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      draggable={false}
-                      className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
-                    />
-                    <div className="absolute top-1 left-1 flex items-center gap-1">
-                      {imageCount > 0 && (
-                        <span className="inline-flex items-center gap-0.5 text-11px font-bold text-[var(--color-md-on-secondary-container)] bg-[var(--color-md-secondary-container)] px-1 py-0.5 rounded shadow-2xs">
-                          <Camera className="w-2.5 h-2.5" aria-hidden="true" />
-                          <span>{imageCount}</span>
-                        </span>
-                      )}
-                      {audioCount > 0 && (
-                        <span className="inline-flex items-center gap-0.5 rounded bg-[var(--color-md-primary-container)] px-1 py-0.5 text-11px font-bold text-[var(--color-md-on-primary-container)] shadow-2xs">
-                          <Mic className="w-2.5 h-2.5" aria-hidden="true" />
-                          <span>{audioCount}</span>
-                          <span className="sr-only">notas de voz</span>
-                        </span>
-                      )}
-                    </div>
-                    {preview.hasText && (
-                      <div className="absolute inset-x-0 bottom-0 bg-[var(--color-md-card-bg)]/95 px-[7px] py-1">
-                        <p className="text-11px leading-4 text-[var(--color-md-on-surface)] line-clamp-2">
-                          {preview.cleanText}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  /* Caja con el extracto en texto plano, como la nativa */
-                  <div className="mr-2 flex aspect-[4/3] select-none flex-col gap-1 overflow-hidden rounded-xl bg-[var(--color-md-surface-container)] p-2.5">
-                    <p
-                      className={`min-h-0 text-13px leading-[18px] text-[var(--color-md-on-surface-variant)] line-clamp-4 ${preview.hasText ? '' : 'italic'}`}
-                    >
-                      {preview.cleanText}
-                    </p>
-                    {(imageCount > 0 || audioCount > 0) && (
-                      <div className="mt-auto flex items-center gap-1">
-                        {imageCount > 0 && (
-                          <span className="inline-flex items-center gap-0.5 rounded-md bg-[var(--color-md-surface-container-high)] px-1.5 py-0.5 text-11px text-[var(--color-md-on-surface)]">
-                            <Camera className="h-2.5 w-2.5" aria-hidden="true" />
-                            <span>{imageCount}</span>
-                          </span>
-                        )}
-                        {audioCount > 0 && (
-                          <span className="inline-flex items-center gap-0.5 rounded-md bg-[var(--color-md-primary-container)] px-1.5 py-0.5 text-11px font-bold text-[var(--color-md-on-primary-container)]">
-                            <Mic className="h-2.5 w-2.5" aria-hidden="true" />
-                            <span>{audioCount}</span>
-                            <span className="sr-only">notas de voz</span>
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Etiquetas en una sola fila de alto fijo, para que todas las tarjetas midan lo mismo */}
-                <div className="mr-2 flex h-6 items-center gap-1 overflow-hidden">
-                  {(note.tags ?? []).slice(0, 3).map((tag) => (
-                    <span key={tag} className="max-w-full shrink-0 truncate rounded-full bg-[var(--color-md-surface-container-high)] px-2 py-0.5 text-xs font-medium text-[var(--color-md-on-surface-variant)]">
-                      #{tag}
-                    </span>
-                  ))}
-                </div>
-                {/* Pie: la fecha de la última edición con un reloj */}
-                <div className="mt-auto flex items-center gap-1 text-xs text-[var(--color-md-on-surface-variant)]">
-                  <Clock className="h-[13px] w-[13px] shrink-0" aria-hidden="true" />
-                  <span className="truncate tabular-nums">{dateFormatted}</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
       ) : (
-        /* Vista de lista: una tarjeta por apunte, como NoteCard de la versión nativa */
-        <div className="mb-28 space-y-2.5">
-          {sortedNotes.map((note) => {
-            const category = getNoteCategory(note, subjectMap);
-            const imageCount = imageCounts?.[note.id] || 0;
-            const audioCount = audioCounts[note.id] || 0;
-            const preview = previewsById[note.id] ?? parseNotePreview(note.content);
-            const dateFormatted = new Date(note.updatedAt).toLocaleDateString('es-ES', {
-              day: 'numeric',
-              month: 'short',
-            });
-            const tags = (note.tags ?? []).slice(0, 4);
-
-            return (
-              <div
-                key={note.id}
-                onClick={() => handleOpenRead(note)}
-                className={`${CARD_SURFACE_CLASS} ${CARD_INTERACTIVE_CLASS} content-auto [contain-intrinsic-size:auto_96px] flex cursor-pointer items-start gap-3 py-3.5 pl-4 pr-1 group`}
-              >
-                <div
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
-                  style={{ backgroundColor: category.color }}
-                >
-                  <SubjectIcon icon={category.icon} className="h-5 w-5 text-white" />
-                </div>
-
-                <div className="min-w-0 flex-1 space-y-1">
-                  <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug text-[var(--color-md-on-surface)]">
-                    {note.title || 'Apunte sin título'}
-                  </h3>
-                  <div className="flex items-center gap-1.5 text-13px text-[var(--color-md-on-surface-variant)]">
-                    <span className="min-w-0 truncate">
-                      {category.name} · {dateFormatted}
-                    </span>
-                    {imageCount > 0 && (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-md-surface-container-high)] px-1.5 py-0.5 text-xs font-semibold">
-                        <Camera className="h-3 w-3" aria-hidden="true" />
-                        {imageCount}
-                        <span className="sr-only">fotos</span>
-                      </span>
-                    )}
-                    {audioCount > 0 && (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-md-surface-container-high)] px-1.5 py-0.5 text-xs font-semibold">
-                        <Mic className="h-3 w-3" aria-hidden="true" />
-                        {audioCount}
-                        <span className="sr-only">notas de voz</span>
-                      </span>
-                    )}
-                  </div>
-                  {preview.hasText && (
-                    <p className="line-clamp-2 text-sm leading-[19px] text-[var(--color-md-on-surface-variant)]">{preview.cleanText}</p>
-                  )}
-                  {tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-0.5">
-                      {tags.map((tag) => (
-                        <span key={tag} className="max-w-full truncate rounded-full bg-[var(--color-md-surface-container-high)] px-2 py-0.5 text-xs font-medium text-[var(--color-md-on-surface-variant)]">
-                          #{tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {/* Menú Contextual M3 (Kebab ⋮) */}
-                <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
-                  <M3KebabMenu
-                    title={note.title || 'Apunte'}
-                    subtitle={category.name}
-                    accent={category.color}
-                    size="md"
-                    items={[
-                      {
-                        id: 'read',
-                        label: 'Leer apunte',
-                        icon: <BookOpen className="w-3.5 h-3.5 text-[#00639B] dark:text-[#92CCFF]" />,
-                        variant: 'primary',
-                        onClick: () => handleOpenRead(note),
-                      },
-                      {
-                        id: 'edit',
-                        label: 'Editar apunte',
-                        icon: <Edit2 className="w-3.5 h-3.5" />,
-                        onClick: () => handleOpenEdit(note),
-                      },
-                      {
-                        id: 'rename',
-                        label: 'Cambiar nombre',
-                        icon: <TextCursorInput className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
-                        onClick: () => setNoteToRename(note),
-                      },
-                      {
-                        id: 'share',
-                        label: 'Compartir apunte',
-                        icon: <Share2 className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
-                        onClick: () => void handleShareNote(note),
-                      },
-                      {
-                        id: 'delete',
-                        label: 'Eliminar apunte',
-                        icon: <Trash2 className="w-3.5 h-3.5" />,
-                        variant: 'destructive',
-                        onClick: () => setNoteToDelete(note),
-                      },
-                    ]}
-                  />
-                </div>
-              </div>
-            );
-          })}
+        <div
+          className={
+            galleryLayout === 'grid'
+              ? 'grid grid-cols-2 items-stretch gap-2.5 pb-28 sm:grid-cols-3 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4'
+              : 'mb-28 space-y-2.5'
+          }
+        >
+          {sortedNotes.map((note) => (
+            <NoteCard
+              key={note.id}
+              note={note}
+              category={getNoteCategory(note, subjectMap)}
+              preview={previewsById[note.id] ?? parseNotePreview(note.content)}
+              imageCount={imageCounts?.[note.id] || 0}
+              audioCount={audioCounts[note.id] || 0}
+              layout={galleryLayout}
+              onRead={handleOpenRead}
+              onEdit={handleOpenEdit}
+              onRename={setNoteToRename}
+              onShare={handleShareNote}
+              onDelete={setNoteToDelete}
+            />
+          ))}
         </div>
       )}
 
@@ -1224,7 +393,6 @@ export const NotesView: React.FC<NotesViewProps> = ({
         onClose={() => setNoteToRename(null)}
       />
 
-      {/* Modal Confirmar Eliminación */}
       <ConfirmDialog
         isOpen={noteToDelete !== null}
         title="¿Eliminar apunte?"
@@ -1235,75 +403,15 @@ export const NotesView: React.FC<NotesViewProps> = ({
         Se eliminará <strong>{noteToDelete?.title}</strong> junto con sus fotos. No se puede deshacer.
       </ConfirmDialog>
 
-      {/* Botón Flotante Compacto */}
       {backButton}
       <WhenTabVisible tab="notes">
-      <DraggableFAB
-        colorScheme="notes"
-        onClick={handleOpenCreate}
-        label="Nuevo apunte"
-        icon={<FilePlus2 className="w-6 h-6 stroke-[2.2]" />}
-      />
+        <DraggableFAB
+          colorScheme="notes"
+          onClick={handleOpenCreate}
+          label="Nuevo apunte"
+          icon={<FilePlus2 className="w-6 h-6 stroke-[2.2]" />}
+        />
       </WhenTabVisible>
-    </div>
-  );
-};
-
-// Componente Lightbox para ver la imagen en alta resolución con zoom interactivo
-interface LightboxModalProps {
-  image: NoteImage;
-  onClose: () => void;
-}
-
-const LightboxModal: React.FC<LightboxModalProps> = ({ image, onClose }) => {
-  const objectUrl = useObjectUrl(image.blob);
-
-  if (!objectUrl) return null;
-
-  return (
-    <ImageZoomModal
-      src={objectUrl}
-      alt={image.name}
-      onClose={onClose}
-    />
-  );
-};
-
-// Componente para Miniatura de Imagen con URL en memoria
-interface ThumbnailCardProps {
-  image: NoteImage;
-  onZoom: () => void;
-  onDelete: () => void;
-}
-
-const ThumbnailCard: React.FC<ThumbnailCardProps> = ({ image, onZoom, onDelete }) => {
-  const objectUrl = useObjectUrl(image.blob);
-
-  if (!objectUrl) return null;
-
-  return (
-    <div
-      onClick={onZoom}
-      className="relative group rounded-xl overflow-hidden border border-slate-200/90 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 aspect-square shadow-2xs hover:shadow-sm transition-all cursor-zoom-in active:scale-95 select-none"
-      title="Tocar para ampliar"
-    >
-      <img
-        src={objectUrl}
-        alt={image.name || 'Foto del pizarrón'}
-        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 pointer-events-none"
-      />
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onDelete();
-        }}
-        className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/75 hover:bg-[var(--color-md-badge)] text-white flex items-center justify-center shadow-md active:scale-95 transition-all z-10 cursor-pointer"
-        title="Eliminar foto"
-        aria-label="Eliminar fotografía"
-      >
-        <Trash2 className="w-3 h-3 text-white" />
-      </button>
     </div>
   );
 };
