@@ -1,7 +1,15 @@
 import { Capacitor } from '@capacitor/core';
 import { APP_INFO } from '../constants/appInfo';
 import { WidgetBridge } from '../plugins/widgetBridge';
-import { compareVersions } from '../utils/version';
+import {
+  isNewerVersion,
+  isTrustedUpdateUrl,
+  parseVersionManifest,
+  releaseForAndroid,
+  type UpdateInfo,
+} from '../utils/versionManifest';
+
+export { isNewerVersion, parseVersionManifest, type AndroidRelease, type UpdateInfo } from '../utils/versionManifest';
 
 /**
  * Comprobación de actualizaciones. El manifiesto public/version.json se lee desde la rama main de
@@ -14,41 +22,6 @@ export const REMOTE_VERSION_URL =
   'https://raw.githubusercontent.com/JorgeBarrera117/Agenda-Universitaria/main/public/version.json';
 const CHECK_TIMEOUT_MS = 4000;
 const DISMISSED_STORAGE_KEY = 'agenda_dismissed_update';
-
-const MAX_HIGHLIGHTS = 10;
-const MAX_HIGHLIGHT_LENGTH = 200;
-const VERSION_PATTERN = /^v?\d+(\.\d+){0,4}$/;
-
-/**
- * Solo se abren enlaces del repositorio y de la web del proyecto: si alguien alterara
- * version.json, no podría mandar a los estudiantes a una descarga falsa en otro sitio.
- */
-function isTrustedUpdateUrl(value: string): boolean {
-  try {
-    const url = new URL(value);
-    if (url.protocol !== 'https:') return false;
-    if (url.hostname === 'jorgebarrera117.github.io') return true;
-    return url.hostname === 'github.com' && url.pathname.toLowerCase().startsWith('/jorgebarrera117/agenda-universitaria');
-  } catch {
-    return false;
-  }
-}
-
-export interface UpdateInfo {
-  latestVersion: string;
-  releaseDate?: string;
-  apkUrl?: string;
-  /** Enlace directo al APK (releases/download/…) para actualizar desde la propia app. */
-  apkDownloadUrl?: string;
-  /** Huella SHA-256 del APK: la app no instala nada que no coincida. */
-  apkSha256?: string;
-  /** Enlace directo al instalador de Windows (.exe) para actualizar la versión de escritorio. */
-  desktopDownloadUrl?: string;
-  /** Huella SHA-256 del instalador de Windows. */
-  desktopSha256?: string;
-  webUrl?: string;
-  highlights: string[];
-}
 
 export type UpdateCheckResult =
   | { status: 'available'; info: UpdateInfo; currentVersion: string }
@@ -83,60 +56,6 @@ export async function openPlayStoreListing(): Promise<void> {
     return;
   }
   window.open(PLAY_STORE_URL, '_blank', 'noopener,noreferrer');
-}
-
-/**
- * ¿remoteVer es posterior a currentVer? Compara numéricamente cada segmento (1.7.10.39 > 1.7.10.38,
- * 1.7.10 < 1.7.10.1, 1.10 > 1.9) e ignora una "v" inicial y sufijos como "-beta".
- */
-export function isNewerVersion(remoteVer: string, currentVer: string): boolean {
-  return compareVersions(remoteVer, currentVer) > 0;
-}
-
-/** Valida el manifiesto descargado: formato de versión, enlaces de confianza y novedades acotadas. */
-export function parseVersionManifest(raw: unknown): UpdateInfo {
-  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
-    throw new Error('El manifiesto de versión no es válido.');
-  }
-  const data = raw as Record<string, unknown>;
-  const latestVersion = typeof data.latestVersion === 'string' ? data.latestVersion.trim() : '';
-  if (!VERSION_PATTERN.test(latestVersion)) {
-    throw new Error('El manifiesto de versión no indica una versión válida.');
-  }
-  const url = (value: unknown) => (typeof value === 'string' && isTrustedUpdateUrl(value) ? value : undefined);
-  const releaseDate =
-    typeof data.releaseDate === 'string' && !Number.isNaN(Date.parse(data.releaseDate)) ? data.releaseDate : undefined;
-  const highlights = Array.isArray(data.highlights)
-    ? data.highlights
-        .filter((item): item is string => typeof item === 'string')
-        .map((item) => item.replace(/\s+/g, ' ').trim().slice(0, MAX_HIGHLIGHT_LENGTH))
-        .filter(Boolean)
-        .slice(0, MAX_HIGHLIGHTS)
-    : [];
-  return {
-    latestVersion: latestVersion.replace(/^v/i, ''),
-    releaseDate,
-    apkUrl: url(data.apkUrl),
-    // Descarga directa solo desde los releases del repositorio y siempre con su huella SHA-256
-    apkDownloadUrl:
-      typeof data.apkDownloadUrl === 'string' &&
-      /^https:\/\/github\.com\/jorgebarrera117\/agenda-universitaria\/releases\/download\/[^?#]+\.apk$/i.test(data.apkDownloadUrl)
-        ? data.apkDownloadUrl
-        : undefined,
-    apkSha256:
-      typeof data.apkSha256 === 'string' && /^[a-f0-9]{64}$/i.test(data.apkSha256) ? data.apkSha256.toLowerCase() : undefined,
-    desktopDownloadUrl:
-      typeof data.desktopDownloadUrl === 'string' &&
-      /^https:\/\/github\.com\/jorgebarrera117\/agenda-universitaria\/releases\/download\/[^?#]+\.exe$/i.test(data.desktopDownloadUrl)
-        ? data.desktopDownloadUrl
-        : undefined,
-    desktopSha256:
-      typeof data.desktopSha256 === 'string' && /^[a-f0-9]{64}$/i.test(data.desktopSha256)
-        ? data.desktopSha256.toLowerCase()
-        : undefined,
-    webUrl: url(data.webUrl),
-    highlights,
-  };
 }
 
 async function fetchManifest(url: string): Promise<UpdateInfo> {
@@ -186,7 +105,9 @@ export async function checkForUpdates(): Promise<UpdateCheckResult> {
 
   for (const source of sources) {
     try {
-      const info = await fetchManifest(source);
+      const manifest = await fetchManifest(source);
+      // Android sigue su propio canal si version.json lo trae (ADR 050: la app nativa reemplaza a la PWA)
+      const info = Capacitor.isNativePlatform() ? releaseForAndroid(manifest) : manifest;
       const result: UpdateCheckResult = {
         status: isNewerVersion(info.latestVersion, currentVersion) ? 'available' : 'up-to-date',
         info,

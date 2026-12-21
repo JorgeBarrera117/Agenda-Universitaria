@@ -149,6 +149,12 @@ anuncian una descarga que todavía no existe. Si una versión no trae instalador
 los campos `desktop*` apuntando al último instalador publicado solo si sigue siendo el más reciente;
 si no, quítalos.
 
+**Apartado `android` (ADR 050, solo cuando se publique la nativa).** Si `version.json` trae un apartado
+`android` completo (`latestVersion`, `apkDownloadUrl`, `apkSha256` y, opcionalmente, `releaseDate`,
+`apkUrl` y `highlights`), la app de Android lo usa en lugar de los campos generales; Windows y la web lo ignoran.
+Se añade solo como último paso, después de publicar la nativa 2.0.0 (con `--latest=false`, para que
+`releases/latest` siga siendo la de Windows) y verificar su SHA-256. Hasta entonces, no lo pongas.
+
 ## 7. Versiones de prueba privadas
 
 Para probar en tus dispositivos sin avisar a nadie:

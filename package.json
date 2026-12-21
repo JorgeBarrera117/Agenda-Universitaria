@@ -16,6 +16,7 @@
     "test:colores": "node --test scripts/check-status-contrast.test.mjs",
     "test:backup": "node --test scripts/backup-roundtrip.test.mjs",
     "test:biblioteca": "node --test scripts/biblioteca-migracion.test.mjs",
+    "test:actualizaciones": "node --test scripts/actualizaciones.test.mjs",
     "preview": "vite preview",
     "electron:dev": "concurrently -k \"vite\" \"wait-on tcp:5173 && cross-env NODE_ENV=development electron electron/main.cjs\"",
     "electron:build": "npm run build && electron-builder --win",
