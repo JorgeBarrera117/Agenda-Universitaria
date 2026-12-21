@@ -1,15 +1,13 @@
 {
-  "latestVersion": "1.7.11.32",
+  "latestVersion": "1.7.11.33",
   "releaseDate": "2026-12-21",
   "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
-  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.32/Agenda-Universitaria-v1.7.11.32.apk",
-  "apkSha256": "5cf53cc4bf5b046357fffe19772a2678419f3b20ac067716e4f66be096fb3bd9",
-  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.32/Agenda-Universitaria-Setup-v1.7.11.32.exe",
-  "desktopSha256": "a1ef846b561e86cbc89f00349cd922834c7e7194b63b9acb02fe7c91101780c3",
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.33/Agenda-Universitaria-v1.7.11.33.apk",
+  "apkSha256": "d8a196c32023550269a5dd14110349f94c8f11b2bcd3fcfa4beeeca807eb92b6",
+  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.33/Agenda-Universitaria-Setup-v1.7.11.33.exe",
+  "desktopSha256": "42833277768074eae9a27f0424d02b0c534464157ed49c91456e16333c55eafb",
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
   "highlights": [
-    "Nuevo apartado «Campus» en la Agenda: te dice qué actividad es nueva, cuál cambió de fecha y cuál se retiró.",
-    "Ahora también puedes completar exámenes, lecciones, foros y recordatorios, no solo tareas.",
-    "Correcciones: las pantallas ya no se enciman al cambiar de apartado y el bloqueo por PIN protege mejor la agenda."
+    "En Android, la Agenda ya reconoce la nueva app nativa que viene en camino: cuando se publique, te avisará y la instalará encima, sin que pierdas tus datos ni tus ajustes."
   ]
 }
