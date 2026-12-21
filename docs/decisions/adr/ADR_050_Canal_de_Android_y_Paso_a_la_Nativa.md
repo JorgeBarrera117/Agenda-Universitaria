@@ -3,7 +3,7 @@ title: "ADR 050: Canal propio de Android y paso de la PWA a la app nativa"
 date_created: 2026-12-21
 date_modified: 2026-12-21
 type: permanente
-status: propuesto
+status: aceptado
 tags: [programacion, adr, actualizaciones, android, nativa, capacitor, migracion]
 project: "Agenda Universitaria"
 madurez: 🌱 semilla
@@ -12,7 +12,7 @@ madurez: 🌱 semilla
 # ADR 050: Canal propio de Android y paso de la PWA a la app nativa
 
 ## Estado
-**Propuesto (2026-12-21)**: preparado en la rama `borrador/puente-nativa`, sin publicar.
+**Aceptado (2026-12-21)**: la versión puente se publicó como 1.7.11.33. La nativa 2.0.0 y el apartado `android` siguen pendientes.
 
 ## Contexto
 - En Android, la app que hoy se publica es la PWA empaquetada con Capacitor (`com.agenda.universitaria`). La reescritura nativa (Kotlin + Compose, disco E) ya puede reemplazarla. Se instala encima con el mismo identificador y la misma llave (`1f386dcf…fdda69`), y al abrirse por primera vez copia los datos de la PWA (paso F1 de la nativa; corregido para la 1.7.11.32 en la nativa 0.5.127).

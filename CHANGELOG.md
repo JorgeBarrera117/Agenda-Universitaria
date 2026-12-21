@@ -10,6 +10,12 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [1.7.11.33] - 2026-12-21
+
+**Lista para la nueva app de Android**
+
+- **Mejora:** En Android, la Agenda ya reconoce la nueva app nativa que viene en camino: cuando se publique, te avisará y la instalará encima, sin que pierdas tus datos ni tus ajustes.
+
 ## [1.7.11.32] - 2026-12-19
 
 **Novedades del campus y exámenes que se marcan como rendidos**

@@ -32,6 +32,14 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.33',
+    date: '2026-12-21',
+    title: 'Lista para la nueva app de Android',
+    changes: [
+      { kind: 'mejora', text: 'En Android, la Agenda ya reconoce la nueva app nativa que viene en camino: cuando se publique, te avisará y la instalará encima, sin que pierdas tus datos ni tus ajustes.' },
+    ],
+  },
+  {
     version: '1.7.11.32',
     date: '2026-12-19',
     title: 'Novedades del campus y exámenes que se marcan como rendidos',
