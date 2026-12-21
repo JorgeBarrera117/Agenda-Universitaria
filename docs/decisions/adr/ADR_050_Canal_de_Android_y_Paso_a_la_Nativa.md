@@ -12,7 +12,12 @@ madurez: 🌱 semilla
 # ADR 050: Canal propio de Android y paso de la PWA a la app nativa
 
 ## Estado
-**Aceptado (2026-12-21)**: la versión puente se publicó como 1.7.11.33. La nativa 2.0.0 y el apartado `android` siguen pendientes.
+**Aceptado y aplicado (2026-12-21)**:
+- la versión puente se publicó como 1.7.11.33;
+- la nativa 2.0.0 se publicó como Release `v2.0.0` con `--latest=false`;
+- el mismo día se añadieron el apartado `android` de `public/version.json` y `public/nativa/version.json`, el canal propio de la nativa.
+
+Al instalar, Android muestra el aviso de Google Play Protect: hay que elegir «Instalar sin analizar».
 
 ## Contexto
 - En Android, la app que hoy se publica es la PWA empaquetada con Capacitor (`com.agenda.universitaria`). La reescritura nativa (Kotlin + Compose, disco E) ya puede reemplazarla. Se instala encima con el mismo identificador y la misma llave (`1f386dcf…fdda69`), y al abrirse por primera vez copia los datos de la PWA (paso F1 de la nativa; corregido para la 1.7.11.32 en la nativa 0.5.127).

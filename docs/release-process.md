@@ -149,11 +149,17 @@ anuncian una descarga que todavía no existe. Si una versión no trae instalador
 los campos `desktop*` apuntando al último instalador publicado solo si sigue siendo el más reciente;
 si no, quítalos.
 
-**Apartado `android` (ADR 050, solo cuando se publique la nativa).** Si `version.json` trae un apartado
-`android` completo (`latestVersion`, `apkDownloadUrl`, `apkSha256` y, opcionalmente, `releaseDate`,
+**Apartado `android` (ADR 050; activo desde la nativa 2.0.0, 21 dic 2026).** Si `version.json` trae un
+apartado `android` completo (`latestVersion`, `apkDownloadUrl`, `apkSha256` y, opcionalmente, `releaseDate`,
 `apkUrl` y `highlights`), la app de Android lo usa en lugar de los campos generales; Windows y la web lo ignoran.
-Se añade solo como último paso, después de publicar la nativa 2.0.0 (con `--latest=false`, para que
-`releases/latest` siga siendo la de Windows) y verificar su SHA-256. Hasta entonces, no lo pongas.
+
+Desde la 2.0.0, Android es la nativa y se publica desde su repositorio (`E:\proyectos\Agenda-Universitaria-Nativa`):
+- En las publicaciones de Windows y la web, **no toques el apartado `android`** ni subas un APK de Capacitor.
+- Una nativa nueva se publica como Release con `--latest=false` y se verifica su SHA-256. Solo entonces se
+  actualizan a la vez el apartado `android` (para quien aún tenga la PWA) y `public/nativa/version.json`, el
+  canal de la propia nativa (`applicationId`, `latestVersion`, `versionCode`, `apkDownloadUrl`, `apkSha256`,
+  `highlights`).
+- `npm run test:actualizaciones` comprueba que los dos apunten al mismo APK.
 
 ## 7. Versiones de prueba privadas
 

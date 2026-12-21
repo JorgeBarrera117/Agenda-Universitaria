@@ -5,6 +5,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { readFileSync } from 'node:fs';
+
 import { isNewerVersion, parseVersionManifest, releaseForAndroid } from '../src/shared/utils/versionManifest.ts';
 
 const base = 'https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download';
@@ -88,10 +90,18 @@ test('la nativa 2.0.0 es más nueva que cualquier 1.7.11.x', () => {
   assert.equal(isNewerVersion('1.7.11.33', '2.0.0'), false);
 });
 
-test('el manifiesto publicado hoy sigue siendo válido', async () => {
-  const { readFile } = await import('node:fs/promises');
-  const publicado = JSON.parse(await readFile(new URL('../public/version.json', import.meta.url), 'utf8'));
-  const info = parseVersionManifest(publicado);
-  assert.equal(info.android, undefined);
-  assert.ok(info.apkSha256 && info.desktopSha256);
+test('los version.json publicados son válidos y Android y la nativa apuntan al mismo APK', () => {
+  const leer = (ruta) => JSON.parse(readFileSync(new URL(ruta, import.meta.url), 'utf8'));
+  const general = parseVersionManifest(leer('../public/version.json'));
+  const nativa = leer('../public/nativa/version.json');
+  assert.ok(general?.apkSha256 && general.desktopSha256);
+  // Windows y la web leen la parte general; Android, el apartado `android`
+  assert.ok(!general.apkDownloadUrl.includes('/v2.'), 'la parte general no debe apuntar a la nativa');
+  const android = releaseForAndroid(general);
+  assert.ok(general.android, 'falta el apartado android (ADR 050)');
+  assert.equal(nativa.applicationId, 'com.agenda.universitaria');
+  assert.equal(nativa.latestVersion, android.latestVersion);
+  assert.equal(nativa.apkDownloadUrl, android.apkDownloadUrl);
+  assert.equal(nativa.apkSha256, android.apkSha256);
+  assert.ok(Number.isInteger(nativa.versionCode) && nativa.versionCode >= 200000);
 });

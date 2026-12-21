@@ -9,5 +9,17 @@
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
   "highlights": [
     "En Android, la Agenda ya reconoce la nueva app nativa que viene en camino: cuando se publique, te avisará y la instalará encima, sin que pierdas tus datos ni tus ajustes."
-  ]
+  ],
+  "android": {
+    "latestVersion": "2.0.0",
+    "releaseDate": "2026-12-21",
+    "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/tag/v2.0.0",
+    "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v2.0.0/Agenda-Universitaria-v2.0.0.apk",
+    "apkSha256": "d35b082ad60fe7c7b608c06518b9253c738786a9b9c9aa02bd92b8554a886c31",
+    "highlights": [
+      "La Agenda Universitaria se renovó por dentro: ahora es una app propia de Android, más fluida y hecha para tu teléfono.",
+      "Tus materias, horario, agenda, apuntes, archivos, ajustes, papel tapiz y widgets pasan solos desde la versión anterior.",
+      "Por seguridad, la conexión con tu campus no se copia: vuelve a conectarlo una vez desde Agenda → Campus."
+    ]
+  }
 }
