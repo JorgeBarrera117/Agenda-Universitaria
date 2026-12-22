@@ -32,6 +32,18 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.34',
+    date: '2026-12-22',
+    title: 'El clima en tu Horario y tu voz en los avisos',
+    changes: [
+      { kind: 'nuevo', text: 'El clima de tu ciudad en la cabecera del Horario y el pronóstico de cada día. Al tocarlo ves las próximas 24 horas, la semana y el tiempo a la hora de tus clases.' },
+      { kind: 'nuevo', text: 'El resumen del día incluye el clima y te dice si conviene llevar paraguas a una clase.' },
+      { kind: 'nuevo', text: 'Graba tu voz para el aviso de una actividad, por ejemplo un saludo de cumpleaños. En Windows suena al llegar el aviso; en el navegador puedes grabarla y llevarla en tu copia.' },
+      { kind: 'nuevo', text: 'En Windows, el clima también aparece al pasar el ratón por el ícono de la agenda, junto al reloj.' },
+      { kind: 'mejora', text: 'Las versiones nuevas quedan fijadas en la campana. En Windows se descargan mientras usas la agenda y te avisa cuando están listas para instalar.' },
+    ],
+  },
+  {
     version: '1.7.11.33',
     date: '2026-12-21',
     title: 'Lista para la nueva app de Android',

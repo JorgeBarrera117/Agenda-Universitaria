@@ -18,6 +18,7 @@ import {
   hourAt,
   hourClock,
   hoursFrom,
+  isRainCode,
   RAIN_CHANCE_ALERT,
   rainAdvice,
   rainWindow,
@@ -59,7 +60,7 @@ const NowCard: React.FC<{ forecast: WeatherForecast; todayKey: string }> = ({ fo
       {today && (
         <p className="text-sm leading-relaxed">
           {dayWeatherLine(today, forecast, format).replace(/^Clima: /, 'Hoy: ')}
-          {!rainWindow(forecast, todayKey) && ' No se espera lluvia.'}
+          {!rainWindow(forecast, todayKey) && (isRainCode(today.code) ? ' Poca probabilidad de lluvia.' : ' No se espera lluvia.')}
         </p>
       )}
     </SettingsPaperBlock>
