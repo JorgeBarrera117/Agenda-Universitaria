@@ -1,0 +1,61 @@
+---
+title: "ADR 052: El clima de tu ciudad y el aviso de paraguas (nativa)"
+date_created: 2026-12-21
+date_modified: 2026-12-21
+type: permanente
+status: aceptado
+tags: [programacion, adr, clima, ubicacion, avisos, android, nativa, privacidad]
+project: "Agenda Universitaria"
+madurez: semilla
+---
+
+# ADR 052: El clima de tu ciudad y el aviso de paraguas (nativa)
+
+## Estado
+**Aceptado (2026-12-21)**. Hecho en la nativa, rama `borrador/sonido-con-mi-voz`, para la 2.0.1. Sin publicar. La web no lo tiene.
+
+## Contexto
+- El dueño quiere que la agenda avise del clima, y preguntó cómo hacer para que **cada estudiante vea el clima de donde está**.
+- La app es *offline-first* y no tiene servidor propio ni cuentas. Tampoco usa Google Play Services, así que no hay `FusedLocationProviderClient`.
+- La ubicación es un dato sensible. Hay estudiantes que no querrán darla.
+
+## Decisión
+
+### 1. De dónde sale el pronóstico
+- **Open-Meteo** (`api.open-meteo.com/v1/forecast` y `geocoding-api.open-meteo.com/v1/search`): gratis para uso no comercial, sin cuenta ni clave, con un límite holgado (unas 10 000 llamadas al día por dirección IP). Se cita «Open-Meteo.com» en Ajustes → Clima, como pide su licencia (CC BY 4.0).
+- Se pide el tiempo actual, por horas (temperatura, probabilidad de lluvia, código) y por día (máxima, mínima, probabilidad, código) para 4 días, con `timezone=auto`.
+- Si algún día la app pasa a ser comercial, habría que cambiar de plan o de servicio: la lectura (`parseOpenMeteoForecast`) está aislada en el código común para eso.
+
+### 2. Dónde está el estudiante
+Dos caminos, y él elige en Ajustes → Clima:
+- **«Usar mi ubicación»**: permiso `ACCESS_COARSE_LOCATION` (solo la **aproximada**; la app nunca pide la exacta). Se toma la última ubicación conocida si tiene menos de 30 minutos; si no, una nueva con `LocationManager` (fused en Android 12+, luego red y GPS), con 20 segundos como máximo. El nombre de la ciudad lo pone el `Geocoder` del teléfono, si sabe.
+- **Escribir la ciudad**: el buscador de Open-Meteo devuelve las coincidencias («Medellín, Antioquia, Colombia») y el estudiante toca la suya. No hace falta ningún permiso.
+- En ambos casos solo se manda al servicio la latitud y longitud **redondeadas a 2 decimales** (cerca de 1 km). La agenda, las clases y los datos del estudiante nunca salen del teléfono.
+
+### 3. Sin conexión
+- El último pronóstico se guarda en las preferencias `clima` de este teléfono, junto con el lugar elegido. **No** va en la base ni en las copias de seguridad: la ubicación es de este teléfono.
+- Se renueva al abrir la app si tiene más de 3 horas, y con un trabajo de WorkManager (`WeatherWorker`) cada 6 horas cuando hay conexión. Un pronóstico de más de 2 días no se usa para avisar.
+
+### 4. Dónde se ve
+- En la **cabecera de la Agenda**: «13° · Nublado» y, si la probabilidad de lluvia del día llega al 30 %, el paraguas con el porcentaje.
+- En la tarjeta del **día elegido**: el pronóstico de ese día.
+- En **Ajustes → Clima**: el tiempo actual y los próximos días, con la hora de la última actualización y el botón «Actualizar».
+- Íconos de Lucide (`cloud`, `cloudSun`, `cloudRain`, `cloudDrizzle`, `cloudLightning`, `cloudSnow`, `cloudFog`, `umbrella`, `locateFixed`). Sin emojis.
+
+### 5. El aviso de paraguas
+- `planReminders(data, settings, now, weather, adviseRain)` recibe el pronóstico. El **resumen del día** añade «Clima: Lluvia, de 14° a 22°.» y, si va a llover en una clase, «Puede llover hacia las 14:00, cuando tienes Cálculo: lleva paraguas.».
+- «Va a llover» = probabilidad de al menos 50 % (o código de lluvia con al menos 30 %) en alguna hora desde **una hora antes** de una clase **presencial** hasta su final: el camino de ida y la clase. Las clases virtuales no cuentan.
+- Si el estudiante no tiene activo el resumen del día, el aviso «Hoy lleva paraguas» llega solo, a la misma hora del resumen. Se puede apagar en Ajustes → Clima.
+- Cada pronóstico nuevo rehace los avisos programados. La campana de avisos usa el mismo plan, así que muestra lo mismo que llegará.
+
+## Alternativas consideradas
+- **OpenWeatherMap u otros con clave**: piden cuenta y una clave que quedaría dentro del APK. Descartado.
+- **Ubicación exacta (GPS)**: no aporta nada al clima y es más invasiva. Descartado.
+- **Guardar el clima en la base y en las copias**: llevaría la ubicación a otros teléfonos al restaurar. Descartado.
+
+## Consecuencias
+- (+) Cada estudiante ve el clima de donde está, sin cuenta y sin dar la ubicación si no quiere.
+- (+) Funciona sin conexión con lo último guardado.
+- (−) Depende de un servicio externo gratuito: si Open-Meteo cambia sus condiciones, habrá que cambiar de servicio.
+- (−) El pronóstico usa la hora del lugar; si el teléfono está en otra zona horaria que la ciudad elegida, las horas del paraguas se corren. Se acepta: casi siempre coinciden.
+- Pruebas: `WeatherTest` (lectura de Open-Meteo, ciudades, paraguas solo en clases presenciales y el resumen del día).
