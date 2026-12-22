@@ -23,7 +23,7 @@ madurez: semilla
 
 ### 1. De dónde sale el pronóstico
 - **Open-Meteo** (`api.open-meteo.com/v1/forecast` y `geocoding-api.open-meteo.com/v1/search`): gratis para uso no comercial, sin cuenta ni clave, con un límite holgado (unas 10 000 llamadas al día por dirección IP). Se cita «Open-Meteo.com» en la página del clima, como pide su licencia (CC BY 4.0).
-- Se pide el tiempo actual, por horas (temperatura, probabilidad de lluvia, código) y por día (máxima, mínima, probabilidad, código) para 4 días, con `timezone=auto`.
+- Se pide el tiempo actual, por horas (temperatura, probabilidad de lluvia, código) y por día (máxima, mínima, probabilidad, código) para 7 días, con `timezone=auto`.
 - Si algún día la app pasa a ser comercial, habría que cambiar de plan o de servicio: la lectura (`parseOpenMeteoForecast`) está aislada en el código común para eso.
 
 ### 2. Dónde está el estudiante
@@ -34,11 +34,12 @@ Dos caminos, y él elige en la página del clima (que se abre desde el Horario o
 
 ### 3. Sin conexión
 - El último pronóstico se guarda en las preferencias `clima` de este teléfono, junto con el lugar elegido. **No** va en la base ni en las copias de seguridad: la ubicación es de este teléfono.
-- Se renueva al abrir la app si tiene más de 3 horas, y con un trabajo de WorkManager (`WeatherWorker`) cada 6 horas cuando hay conexión. Un pronóstico de más de 2 días no se usa para avisar.
+- Con la app en pantalla se renueva al volver a ella y cada 30 minutos (Open-Meteo actualiza el tiempo actual cada 15), y en segundo plano con un trabajo de WorkManager (`WeatherWorker`) cada 6 horas cuando hay conexión. Un pronóstico de más de 2 días no se usa para avisar.
 
 ### 4. Dónde se ve
 - En el **hueco de la cabecera del Horario**, la primera pantalla de la app, la que todos ven al abrirla (decisión del dueño, 2026-12-21, que lo movió desde la cabecera de la Agenda): «26° · Nublado» o, si la lluvia del día llega al 50 %, «26° · lluvia 80 %». Apagado dice «Ver el clima»; sin lugar elegido, «Elige tu ciudad». Para dejarle el hueco, Semana | Día pasa a la fila de botones junto a «Compartir», en el lugar del chip del semestre, y el semestre va en la línea de ayuda.
-- **Tocar esa pieza** abre la página «Clima» (pedido del dueño: «información completa» y accesible): el tiempo de ahora con la hora más calurosa y la franja de lluvia del día, las **próximas 24 horas** (temperatura y probabilidad de lluvia, en una fila que se desliza), el clima a la hora de **cada clase de hoy** con el aviso de paraguas, y los próximos días. Cada hora y cada clase tienen su descripción para TalkBack.
+- En la **cápsula del día** del Horario («Hoy, lunes»): el pronóstico del día elegido, «26°/34°» y el paraguas con el porcentaje si llega al 30 %. Cambia al tocar otro día; si ese día no tiene pronóstico, no muestra nada. Arriba va el clima de ahora y aquí el del día: no se repite el mismo dato.
+- **Tocar esa pieza** (o la cápsula) abre la página «Clima» (pedido del dueño: «información completa» y accesible): el tiempo de ahora con la hora más calurosa y la franja de lluvia del día, las **próximas 24 horas** (temperatura y probabilidad de lluvia, en una fila que se desliza), el clima a la hora de **cada clase de hoy** con el aviso de paraguas, y los próximos días. Cada hora y cada clase tienen su descripción para TalkBack.
 - En la tarjeta del **día elegido**: el pronóstico de ese día.
 - Esa misma página tiene debajo la configuración: «Dónde» (usar la ubicación o buscar la ciudad), el aviso de paraguas y el interruptor para apagar el clima. **Ajustes → Clima** abre la misma página. Así la ubicación se cambia desde donde se ve el clima.
 - Ningún texto queda suelto sobre el papel tapiz: el crédito de Open-Meteo va dentro de su tarjeta.
