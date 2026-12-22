@@ -36,4 +36,4 @@ La campana mostraba de golpe todo lo que iba a sonar en 7 días. Al dueño le re
 - Con las notificaciones apagadas no llega nada a la campana. Sin permiso, o en un navegador, sí: es el único sitio donde se ven.
 - La primera vez, el historial empieza vacío.
 - Si una actividad se borra, su fila se lee pero ya no abre nada.
-- La versión nativa de Android todavía no lo tiene.
+- La nativa de Android lo tiene desde la 2.0.3, con su propia tabla en Room (versión 9) y las mismas reglas de 30 días y de no ir en copias.

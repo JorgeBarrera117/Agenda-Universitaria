@@ -12,7 +12,7 @@ madurez: semilla
 # ADR 053: Guía visual única con 21 leyes de UX (web y Windows)
 
 ## Estado
-**Aceptado (2026-12-22)** en la rama `borrador/clima-voz-actualizaciones-pwa`, sin publicar. Solo web y Windows; la nativa de Android no ha cambiado.
+**Aceptado (2026-12-22)** en la rama `borrador/clima-voz-actualizaciones-pwa`, sin publicar. La nativa de Android la sigue desde la 2.0.3 (rama `borrador/leyes-de-ux-y-avisos` de su repositorio), también sin publicar.
 
 ## Contexto
 - El dueño pidió aplicar 21 leyes de UX a todos los apartados, menús, opciones, estilos, animaciones y ventanas, y mejorar la concordancia con el estilo que ya lleva la app.
@@ -104,4 +104,4 @@ El 22 de diciembre el dueño pidió repetir el trabajo a fondo, apartado por apa
 ## Consecuencias
 - Un filtro u opción nuevos se hacen con `ChoiceChip`, y una tarjeta de opción con `optionCardClass`. No se escriben clases propias para «elegido».
 - Un ícono o letra sobre un color elegido por el estudiante usa `fillWithInk`; nunca `text-white`.
-- La nativa sigue con su propio aspecto en estos detalles hasta que el dueño decida llevarlos.
+- La nativa aplica las mismas reglas con sus piezas propias (`Modifier.optionSurface`, `OptionTile`, `PresetChip`, `FilterPill`): al cambiar una regla, hay que cambiarla en las dos.
