@@ -173,3 +173,24 @@ Comprobado en PC (1366 × 768) y teléfono (390 × 844), en claro y oscuro, con 
 | Ficha del archivo | Rutas de Android también en Windows y en el navegador | Solo en Android | Occam |
 | Copiar texto de un apunte | Todo en un renglón | Con sus párrafos, viñetas y casillas | Postel |
 | Listas vacías | Buscador y filtros sin nada que buscar | Un mensaje y el botón para empezar | Hick |
+
+## Apartado por apartado: Estudio (22 dic 2026)
+Comprobado en PC (1366 × 768) y teléfono (390 × 844), en claro y oscuro, con datos de prueba: terminar antes, reiniciar y saltar con su «Deshacer», fin de fase desde otro apartado, ritmo propio con ocho sesiones, y agregar, editar y eliminar sesiones. El aviso del sistema se probó simulado. No se probó en la app de Windows.
+
+| Dónde | Antes | Ahora | Ley |
+|---|---|---|---|
+| Cabecera | Una frase fija que explicaba el apartado | «Hoy llevas 25 min» | Pareto |
+| Reloj | Solo los minutos | Debajo, «Hasta las 10:45», «En pausa» o «Sesión 2 de 4» | Zeigarnik, Parkinson |
+| Tu ciclo | Las sesiones hechas solo se veían más pálidas | Llevan ✓, el descanso largo dice sus minutos y arriba lees cuántas faltan | Gradiente de objetivo, von Restorff |
+| Terminar, saltar o reiniciar | Un toque por error perdía el ciclo sin decir nada | Dice cuánto se guardó y se puede deshacer: el reloj vuelve a donde estaba | Pico y final |
+| Fin de una fase | «Toca ▶…», aunque estuvieras en otro apartado | El aviso trae «Empezar»; con la ventana tapada, en Windows y en el navegador avisa también el sistema | Doherty, Fitts |
+| Palabras | «Pausa» era a la vez detener el reloj y descansar | «Descanso» para descansar y «pausar» para el reloj | Similitud |
+| Botón del descanso | Blanco sobre verde, contraste 2,9 | Tinta oscura | Estética y usabilidad |
+| Ritmo | «Deep Work» y nombres sin sus minutos | «Rápido 15 + 3», «Clásico 25 + 5» y «Profundo 50 + 10»; los interruptores, a la vista | Hick, Miller |
+| − y + de los minutos | De uno en uno, botones de 40 px | De cinco en cinco, botones de 44 px | Fitts, Tesler |
+| Materia | En el orden en que se crearon, con el código cortado | Por orden alfabético | Miller |
+| Esta semana | Hasta ocho materias, sin poder tocarlas | Las cuatro principales; tocar una abre sus sesiones | Miller, Pareto |
+| Registro | Solo borrar | Agregar lo estudiado sin el temporizador, corregir la materia o la hora y eliminar, todo con «Deshacer» | Postel, Tesler |
+| Fila del registro | «Concentración» en todas y siempre en 24 h | De qué hora a qué hora, según tu formato de 12 o 24 h | Occam |
+| Materia eliminada | Sus sesiones salían en otro renglón «Sin materia» | Un solo «Sin materia» | Prägnanz |
+| Sonidos | Primero Horario y Agenda; si estaba apagado, mandaba a otro menú | Abierto desde Estudio, van primero los suyos; «Activar» ahí mismo | Posición serial, Fitts |

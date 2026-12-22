@@ -260,6 +260,10 @@ export const studyTimer = {
     }
     return { finished, focusMinutes, startedAt };
   },
+  /** Vuelve a un estado anterior (Deshacer). Si iba corriendo, sigue contra su misma hora de fin. */
+  restore(previous: StudyTimerState): void {
+    setState({ ...previous, openRequest: state.openRequest });
+  },
   /** Vuelve al principio (concentración, sin sesiones). Devuelve los minutos de concentración que había. */
   reset(now = Date.now()): { focusMinutes: number; startedAt: string | null } {
     const focusMinutes = focusElapsedNow(state, now) / 60_000;

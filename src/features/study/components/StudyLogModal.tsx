@@ -1,21 +1,28 @@
 import React, { useState } from 'react';
-import { BarChart3, CalendarDays, CalendarRange, Clock, Flame, History, LayoutGrid, Timer, Trash2 } from 'lucide-react';
+import { BarChart3, CalendarDays, CalendarRange, Flame, History, LayoutGrid, Pencil, Plus, Timer, Trash2 } from 'lucide-react';
+import { Button } from '../../../shared/components/atoms';
+import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { Modal } from '../../../shared/components/Modal';
 import { SegmentedControl } from '../../../shared/components/form';
 import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
+import { ABOVE_STRETCHED_CLASS, CHIP_ROW_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
 import { toDateKey } from '../../../shared/utils/calendarDates';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import type { Subject } from '../../subjects/types';
 import { useStudyLog } from '../hooks/useStudyLog';
 import { formatSessions, formatStudyMinutes } from '../hooks/useStudyStats';
 import type { StudySession } from '../types';
+import { clockOf, studySubjectOf } from '../utils/studyStats';
+import { STUDY_THEME } from '../utils/studyTheme';
+import { StudySessionModal } from './StudySessionModal';
+import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
 import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
 
 /*
  * Registro de estudio (el mismo de la nativa, StudyLog.kt): cada sesión de concentración con su día, la
  * hora en que empezó, la materia (o «Sin materia») y los minutos. Se filtra por periodo y por materia,
- * y una sesión puesta por error se puede borrar (con «Deshacer»).
+ * y cada sesión se puede corregir o eliminar. También se anotan a mano las que se hicieron sin el temporizador.
  */
 
 type LogPeriod = 'week' | 'month' | 'all';
@@ -25,18 +32,15 @@ const ALL_SUBJECTS = '*';
 const NO_SUBJECT = '-';
 
 const PERIOD_EMPTY: Record<LogPeriod, string> = {
-  week: 'Aún no hay sesiones esta semana. Cada bloque de concentración que termines (o detengas tras al menos un minuto) aparecerá aquí.',
-  month: 'Aún no hay sesiones este mes.',
-  all: 'Aún no hay sesiones de estudio. Empieza una en el temporizador.',
+  week: 'Sin sesiones esta semana',
+  month: 'Sin sesiones este mes',
+  all: 'Aún no hay sesiones',
 };
 
+/** Días que se muestran de entrada (y los que suma «Ver días anteriores»). */
+const DAYS_PAGE = 30;
+
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-const clock = (date: Date) =>
-  date.toLocaleTimeString('es', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  });
 
 /** Inicio (local) del periodo, o null para «Todo». */
 function periodStart(period: LogPeriod, now: Date): Date | null {
@@ -70,9 +74,11 @@ interface StudyLogModalProps {
   isOpen: boolean;
   onClose: () => void;
   subjects: Subject[];
+  /** Materia con la que se abre filtrado ('' = sin materia); null, todas. */
+  initialSubject?: string | null;
 }
 
-export const StudyLogModal: React.FC<StudyLogModalProps> = ({ isOpen, onClose, subjects }) => {
+export const StudyLogModal: React.FC<StudyLogModalProps> = ({ isOpen, onClose, subjects, initialSubject = null }) => {
   const [toast, setToast] = useState<{
     id: number;
     text: string;
@@ -82,7 +88,7 @@ export const StudyLogModal: React.FC<StudyLogModalProps> = ({ isOpen, onClose, s
   return (
     <>
       <Modal isOpen={isOpen} onClose={onClose} title="Registro de estudio" maxWidth="lg">
-        <StudyLogContent subjects={subjects} onToast={showToast} />
+        <StudyLogContent subjects={subjects} initialSubject={initialSubject} onToast={showToast} />
       </Modal>
       <ContextualToast message={toast?.text ?? null} action={toast?.action} bottomOffset="compact" onClose={() => setToast(null)} />
     </>
@@ -92,27 +98,32 @@ export const StudyLogModal: React.FC<StudyLogModalProps> = ({ isOpen, onClose, s
 /** El contenido se monta al abrir el registro: «hoy» y el periodo salen de ese momento. */
 const StudyLogContent: React.FC<{
   subjects: Subject[];
+  initialSubject: string | null;
   onToast: (text: string, action: ToastAction) => void;
-}> = ({ subjects, onToast }) => {
-  const { sessions, deleteSession, restoreSession } = useStudyLog();
+}> = ({ subjects, initialSubject, onToast }) => {
+  const { sessions, addSession, updateSession, deleteSession } = useStudyLog();
+  const formatter = useTimeFormatter();
+  const [editing, setEditing] = useState<StudySession | 'new' | null>(null);
+  const [visibleDays, setVisibleDays] = useState(DAYS_PAGE);
   const [period, setPeriod] = useState<LogPeriod>('week');
-  const [subjectFilter, setSubjectFilter] = useState(ALL_SUBJECTS);
+  const [subjectFilter, setSubjectFilter] = useState(initialSubject === null ? ALL_SUBJECTS : initialSubject || NO_SUBJECT);
   const [now] = useState(() => new Date());
 
   const subjectById = new Map(subjects.map((s) => [s.id, s]));
+  const known = new Set(subjectById.keys());
+  // Las de una materia eliminada cuentan como «Sin materia», no en un renglón aparte
+  const groupOf = (session: StudySession) => studySubjectOf(session, known) || NO_SUBJECT;
   const from = periodStart(period, now)?.getTime() ?? null;
   const inPeriod: LoggedSession[] = sessions
     .map((session) => ({ session, start: new Date(session.startedAt) }))
     .filter((entry) => !Number.isNaN(entry.start.getTime()) && (from === null || entry.start.getTime() >= from));
   // Las materias que aparecen en el periodo, con sus minutos, para los chips del filtro
   const totals = new Map<string, number>();
-  for (const { session } of inPeriod) totals.set(session.subjectId ?? NO_SUBJECT, (totals.get(session.subjectId ?? NO_SUBJECT) ?? 0) + session.minutes);
+  for (const { session } of inPeriod) totals.set(groupOf(session), (totals.get(groupOf(session)) ?? 0) + session.minutes);
   const subjectTotals = [...totals.entries()].sort((a, b) => b[1] - a[1]);
   // Si la materia filtrada se quedó sin sesiones (se borró la última), vuelve a «Todas»
   const filter = subjectFilter !== ALL_SUBJECTS && !totals.has(subjectFilter) ? ALL_SUBJECTS : subjectFilter;
-  const shown = inPeriod.filter(({ session }) =>
-    filter === ALL_SUBJECTS ? true : filter === NO_SUBJECT ? !session.subjectId : session.subjectId === filter,
-  );
+  const shown = inPeriod.filter(({ session }) => filter === ALL_SUBJECTS || groupOf(session) === filter);
   const days = new Map<string, LoggedSession[]>();
   for (const entry of shown) {
     const key = toDateKey(entry.start);
@@ -126,16 +137,22 @@ const StudyLogContent: React.FC<{
 
   const changePeriod = (next: LogPeriod) => {
     setPeriod(next);
-    setSubjectFilter(ALL_SUBJECTS);
+    setVisibleDays(DAYS_PAGE);
+  };
+  const undoable = (text: string, undo: () => Promise<void>) => onToast(text, { label: 'Deshacer', onClick: () => void undo() });
+  const save = async (values: Omit<StudySession, 'id'>, before: StudySession | null) => {
+    const undo = before ? await updateSession(before, values) : await addSession(values);
+    setEditing(null);
+    undoable(before ? 'Sesión actualizada.' : `Se agregó una sesión de ${formatStudyMinutes(values.minutes)}.`, undo);
   };
   const remove = (session: StudySession) => {
-    void deleteSession(session.id).then(() =>
-      onToast(`Sesión de ${formatStudyMinutes(session.minutes)} borrada del registro.`, {
-        label: 'Deshacer',
-        onClick: () => void restoreSession(session),
-      }),
-    );
+    void deleteSession(session).then((undo) => undoable(`Se eliminó la sesión de ${formatStudyMinutes(session.minutes)}.`, undo));
   };
+  const addButton = (
+    <Button type="button" variant="secondary" size="sm" className="min-h-10" icon={<Plus className="h-4 w-4" aria-hidden="true" />} onClick={() => setEditing('new')}>
+      Agregar sesión
+    </Button>
+  );
 
   const stats: { icon: React.ReactNode; label: string; value: string }[] = [
     {
@@ -163,16 +180,9 @@ const StudyLogContent: React.FC<{
   return (
     <div
       className="space-y-3.5"
-      // Dentro del registro, el «principal» es el malva del Estudio, como en la pestaña
-      style={
-        {
-          '--color-md-primary': 'var(--study-accent)',
-          '--color-md-on-primary': 'var(--study-on-accent)',
-          '--color-md-primary-container': 'color-mix(in srgb, var(--study-accent) 20%, var(--color-md-card-bg))',
-          '--color-md-on-primary-container': 'var(--color-md-on-surface)',
-        } as React.CSSProperties
-      }
+      style={STUDY_THEME}
     >
+      {sessions.length > 0 && (
       <SegmentedControl<LogPeriod>
         value={period}
         onChange={changePeriod}
@@ -195,8 +205,10 @@ const StudyLogContent: React.FC<{
           },
         ]}
       />
+      )}
 
       {/* Resumen del periodo */}
+      {shown.length > 0 && (
       <div className="space-y-2.5 rounded-3xl bg-[var(--color-md-surface-container)] p-3.5">
         <dl className="grid grid-cols-2 gap-2.5">
           {stats.map((stat) => (
@@ -211,16 +223,18 @@ const StudyLogContent: React.FC<{
             </div>
           ))}
         </dl>
-        {byDay.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs text-[var(--color-md-on-surface-variant)]">
-            Estudiaste {byDay.length} {byDay.length === 1 ? 'día' : 'días'} en este periodo.
+            {byDay.length === 1 ? 'Estudiaste 1 día.' : `Estudiaste ${byDay.length} días.`}
           </p>
-        )}
+          {addButton}
+        </div>
       </div>
+      )}
 
       {/* Filtro por materia, con los minutos de cada una en el periodo */}
       {(subjectTotals.length > 1 || subjectTotals.some(([id]) => id === NO_SUBJECT)) && (
-        <ScrollRow className="custom-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Filtrar por materia">
+        <ScrollRow className={CHIP_ROW_CLASS} role="group" aria-label="Filtrar por materia">
           <ChoiceChip
             on="card"
             selected={filter === ALL_SUBJECTS}
@@ -249,59 +263,82 @@ const StudyLogContent: React.FC<{
       )}
 
       {shown.length === 0 && (
-        <p className="flex items-start gap-2.5 rounded-2xl bg-[var(--color-md-surface-container)] px-3.5 py-3 text-sm text-[var(--color-md-on-surface-variant)]">
-          <History className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          {PERIOD_EMPTY[period]}
-        </p>
+        <div className="rounded-3xl bg-[var(--color-md-surface-container)] px-5 py-8 text-center">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]" aria-hidden="true">
+            <History className="h-6 w-6" />
+          </span>
+          <h3 className="mt-3 text-sm font-bold text-[var(--color-md-on-surface)]">{PERIOD_EMPTY[sessions.length === 0 ? 'all' : period]}</h3>
+          <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-[var(--color-md-on-surface-variant)]">
+            Las del temporizador se guardan solas desde el primer minuto. Si estudiaste sin él, anótalo tú.
+          </p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            {addButton}
+            {period !== 'all' && sessions.length > 0 && (
+              <Button type="button" variant="outline" size="sm" className="min-h-10" icon={<History className="h-4 w-4" aria-hidden="true" />} onClick={() => changePeriod('all')}>
+                Ver todas
+              </Button>
+            )}
+          </div>
+        </div>
       )}
 
-      {byDay.map((entries) => {
+      {byDay.slice(0, visibleDays).map((entries) => {
         const day = entries[0].start;
         const minutes = entries.reduce((sum, { session }) => sum + session.minutes, 0);
         return (
           <section key={toDateKey(day)} className="space-y-1.5" aria-label={dayTitle(day, now)}>
-            <header className="flex items-center gap-2 rounded-2xl bg-[var(--color-md-surface-container)] px-3.5 py-2">
+            <header className="flex items-center gap-2 px-1.5 pt-1">
               <h3 className="min-w-0 flex-1 truncate text-sm font-black text-[var(--color-md-on-surface)]">{dayTitle(day, now)}</h3>
-              <span className="shrink-0 text-xs font-bold text-[var(--color-md-on-surface-variant)]">
-                {formatStudyMinutes(minutes)} · {formatSessions(entries.length)}
-              </span>
+              {/* Con una sola sesión, el total del día repetiría sus minutos */}
+              {entries.length > 1 && (
+                <span className="shrink-0 text-xs font-bold text-[var(--color-md-on-surface-variant)]">
+                  {formatStudyMinutes(minutes)} · {formatSessions(entries.length)}
+                </span>
+              )}
             </header>
             <ul className="space-y-1.5">
               {entries.map(({ session, start }) => {
                 const subject = session.subjectId ? subjectById.get(session.subjectId) : undefined;
-                const accent = subject?.color ?? 'var(--study-accent)';
-                const time = clock(start);
+                const name = subject?.name ?? 'Sin materia';
+                const hours = formatter.range(clockOf(start), clockOf(new Date(start.getTime() + session.minutes * 60_000)));
                 return (
                   <li
                     key={session.id}
-                    className="flex items-center gap-3 rounded-2xl border border-[var(--color-md-outline-variant)]/60 bg-[var(--color-md-card-bg)] py-2 pl-2.5 pr-1.5 soft:border-transparent"
+                    className="relative flex min-h-14 items-center gap-3 rounded-2xl border border-[var(--color-md-outline-variant)]/60 bg-[var(--color-md-card-bg)] py-2 pl-3 pr-1.5 soft:border-transparent"
                   >
-                    {/* La hora de inicio, en una pastilla del color de la materia */}
-                    <span
-                      className="flex shrink-0 flex-col items-center rounded-xl px-2 py-1.5"
-                      style={{
-                        backgroundColor: `color-mix(in srgb, ${accent} 14%, transparent)`,
-                      }}
-                    >
-                      <Clock className="h-3.5 w-3.5" style={{ color: accent }} aria-hidden="true" />
-                      <span className="text-13px font-black tabular-nums text-[var(--color-md-on-surface)]">{time}</span>
-                    </span>
+                    {subject ? (
+                      <SubjectBadge icon={subject.icon} color={subject.color} size="md" />
+                    ) : (
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[var(--study-accent)]/15 text-[var(--study-accent)]" aria-hidden="true">
+                        <Timer className="h-4 w-4" />
+                      </span>
+                    )}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-15px font-semibold text-[var(--color-md-on-surface)]">{subject?.name ?? 'Sin materia'}</p>
-                      <p className="truncate text-xs text-[var(--color-md-on-surface-variant)]">Concentración</p>
+                      <button
+                        type="button"
+                        onClick={() => setEditing(session)}
+                        aria-label={`Editar la sesión de ${name}, ${hours}, ${formatStudyMinutes(session.minutes)}`}
+                        className={`block w-full truncate text-left text-15px font-semibold text-[var(--color-md-on-surface)] ${STRETCHED_CARD_BUTTON_CLASS}`}
+                      >
+                        {name}
+                      </button>
+                      <p className="truncate text-xs tabular-nums text-[var(--color-md-on-surface-variant)]">{hours}</p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-[var(--study-accent)] px-2.5 py-1 text-xs font-black text-[var(--study-on-accent)]">
+                    <span className="shrink-0 rounded-full bg-[var(--study-accent)]/15 px-2.5 py-1 text-xs font-black tabular-nums text-[var(--color-md-on-surface)]">
                       {formatStudyMinutes(session.minutes)}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => remove(session)}
-                      aria-label={`Borrar del registro la sesión de las ${time} (${formatStudyMinutes(session.minutes)})`}
-                      title="Borrar del registro"
-                      className="hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-[background-color,color,transform] duration-150 hover:bg-[var(--color-md-error)]/10 hover:text-[var(--color-md-error)] active:scale-95"
-                    >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
-                    </button>
+                    <span className={ABOVE_STRETCHED_CLASS}>
+                      <M3KebabMenu
+                        ariaLabel={`Opciones de la sesión de ${name}, ${hours}`}
+                        title={name}
+                        subtitle={`${formatStudyMinutes(session.minutes)} · ${hours}`}
+                        accent={subject?.color ?? 'var(--study-accent)'}
+                        items={[
+                          { id: 'edit', label: 'Editar', icon: <Pencil className="h-4 w-4" />, onClick: () => setEditing(session) },
+                          { id: 'delete', label: 'Eliminar', icon: <Trash2 className="h-4 w-4" />, variant: 'destructive', onClick: () => remove(session) },
+                        ]}
+                      />
+                    </span>
                   </li>
                 );
               })}
@@ -309,6 +346,13 @@ const StudyLogContent: React.FC<{
           </section>
         );
       })}
+      {byDay.length > visibleDays && (
+        <Button type="button" variant="outline" size="sm" className="min-h-10 w-full" onClick={() => setVisibleDays((n) => n + DAYS_PAGE)}>
+          Ver días anteriores
+        </Button>
+      )}
+
+      <StudySessionModal target={editing} subjects={subjects} sessions={sessions} onSave={save} onClose={() => setEditing(null)} />
     </div>
   );
 };

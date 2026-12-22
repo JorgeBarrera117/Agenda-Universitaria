@@ -31,7 +31,10 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 - **Mejora:** Biblioteca, a fondo: buscas apuntes y archivos sin escribir tildes y por materia; en Apuntes, al escribir «#» te propone tus etiquetas.
 - **Mejora:** Cambia el nombre, la materia o las etiquetas de un apunte sin abrirlo, y el nombre de un archivo desde su menú.
 - **Mejora:** Agrega varios archivos a la vez, también fotos, con materia o sin ella. Para guardar un enlace basta pegar la dirección.
-- **Mejora:** Si eliminas por error una clase, algo de la agenda, una materia, un docente, un apunte, una foto o un archivo, toca «Deshacer» y vuelve tal como estaba.
+- **Mejora:** Estudio, a fondo: el reloj dice a qué hora terminas y cuántas sesiones faltan para el descanso largo. Si cortas una sesión o reinicias el ciclo por error, toca «Deshacer».
+- **Mejora:** Al terminar una sesión empiezas el descanso desde el mismo aviso, estés donde estés. Si tienes otra ventana delante, en Windows y en el navegador te llega también un aviso del sistema.
+- **Mejora:** En el registro de estudio puedes agregar lo que estudiaste sin el temporizador y corregir la materia, la hora o los minutos de una sesión.
+- **Mejora:** Si eliminas por error una clase, algo de la agenda, una materia, un docente, un apunte, una foto, un archivo o una sesión de estudio, toca «Deshacer» y vuelve tal como estaba.
 - **Mejora:** Un repaso visual de toda la app: lo que eliges se ve igual en todas partes, con su ✓ y su borde, y los íconos de las materias se leen bien sobre cualquier color.
 - **Mejora:** Las cabeceras muestran datos útiles, como tus clases por semana o cuánto ocupan tus archivos, y Docentes, Apuntes y Archivos comparten la misma barra para buscar y ordenar.
 - **Mejora:** Ves cuánto avanzas: barra en las subtareas, lo que falta de la semana y un aviso cuando terminas todo lo de hoy.

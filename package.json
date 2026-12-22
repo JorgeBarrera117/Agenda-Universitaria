@@ -18,6 +18,7 @@
     "test:biblioteca": "node --test scripts/biblioteca-migracion.test.mjs scripts/biblioteca.test.mjs",
     "test:horario": "node --test scripts/horario.test.mjs",
     "test:materias": "node --test scripts/materias.test.mjs",
+    "test:estudio": "node --test scripts/estudio.test.mjs",
     "test:clima": "node --test scripts/clima.test.mjs",
     "test:actualizaciones": "node --test scripts/actualizaciones.test.mjs",
     "preview": "vite preview",

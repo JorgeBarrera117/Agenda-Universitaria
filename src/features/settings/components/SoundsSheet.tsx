@@ -55,6 +55,8 @@ interface SoundsSheetProps {
   onClose: () => void;
   settings: AppSettings;
   onUpdate: (partial: Partial<AppSettings>) => void;
+  /** Abierta desde Estudio: sus sonidos van primero. */
+  studyFirst?: boolean;
 }
 
 /**
@@ -62,7 +64,7 @@ interface SoundsSheetProps {
  * para escucharlo) y al tocar una fila, el catálogo de tonos. Ninguna sección repite tono: si el
  * elegido ya lo usa otra, se intercambian, así cada aviso se reconoce por su sonido.
  */
-export const SoundsSheet: React.FC<SoundsSheetProps> = ({ isOpen, onClose, settings, onUpdate }) => {
+export const SoundsSheet: React.FC<SoundsSheetProps> = ({ isOpen, onClose, settings, onUpdate, studyFirst = false }) => {
   const [editing, setEditing] = useState<ToneSlot | null>(null);
   const [playing, setPlaying] = useState<ToneKey | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -145,11 +147,18 @@ export const SoundsSheet: React.FC<SoundsSheetProps> = ({ isOpen, onClose, setti
       ) : (
         <div className="space-y-4">
           {!settings.notificationSound && (
-            <p className="rounded-2xl bg-[var(--color-md-secondary-container)] px-3 py-2.5 text-xs font-semibold text-[var(--color-md-on-secondary-container)]">
-              El sonido está apagado en Notificaciones: los avisos llegan en silencio (solo vibran).
-            </p>
+            <div className="flex items-center gap-3 rounded-2xl bg-[var(--color-md-secondary-container)] py-2 pl-3.5 pr-2 text-[var(--color-md-on-secondary-container)]">
+              <p className="min-w-0 flex-1 text-xs font-semibold">El sonido está apagado: los avisos llegan en silencio.</p>
+              <button
+                type="button"
+                onClick={() => onUpdate({ notificationSound: true })}
+                className="hit-44 inline-flex h-10 shrink-0 items-center rounded-full px-3.5 text-13px font-bold ring-1 ring-inset ring-current transition-transform duration-150 active:scale-95"
+              >
+                Activar
+              </button>
+            </div>
           )}
-          {SECTIONS.map((section) => (
+          {(studyFirst ? [...SECTIONS].reverse() : SECTIONS).map((section) => (
             <section key={section.title} className="space-y-1.5">
               <h3 className="px-1 text-xs font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">{section.title}</h3>
               <ul className="space-y-1.5">

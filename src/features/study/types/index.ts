@@ -49,8 +49,6 @@ export type StudyProfileId = StudyPresetId | 'custom';
 export interface StudyPreset {
   id: StudyPresetId;
   label: string;
-  /** Texto corto para el teléfono. */
-  shortLabel: string;
   focusMin: number;
   shortBreakMin: number;
   longBreakMin: number;
@@ -58,9 +56,9 @@ export interface StudyPreset {
 }
 
 export const STUDY_PRESETS: Record<StudyPresetId, StudyPreset> = {
-  classic: { id: 'classic', label: 'Clásico', shortLabel: 'Clásico', focusMin: 25, shortBreakMin: 5, longBreakMin: 15, longBreakEvery: 4 },
-  quick: { id: 'quick', label: 'Inicio rápido', shortLabel: 'Rápido', focusMin: 15, shortBreakMin: 3, longBreakMin: 10, longBreakEvery: 4 },
-  deep: { id: 'deep', label: 'Deep Work', shortLabel: 'Deep Work', focusMin: 50, shortBreakMin: 10, longBreakMin: 30, longBreakEvery: 4 },
+  classic: { id: 'classic', label: 'Clásico', focusMin: 25, shortBreakMin: 5, longBreakMin: 15, longBreakEvery: 4 },
+  quick: { id: 'quick', label: 'Rápido', focusMin: 15, shortBreakMin: 3, longBreakMin: 10, longBreakEvery: 4 },
+  deep: { id: 'deep', label: 'Profundo', focusMin: 50, shortBreakMin: 10, longBreakMin: 30, longBreakEvery: 4 },
 };
 
 /** Valores estándar: Clásico (25/5/15, descanso largo cada 4), la pausa empieza sola. */

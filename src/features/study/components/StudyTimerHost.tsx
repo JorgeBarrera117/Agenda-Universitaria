@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ContextualToast } from '../../../shared/components/ContextualToast';
+import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
 import { NotificationService, sectionTones } from '../../../shared/services/notificationService';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
@@ -7,6 +7,7 @@ import { studyRepository } from '../repositories/studyRepository';
 import { getStudyTimerState, isStudyLongBreak, studyTimer, useStudyTimer } from '../state/studyTimerStore';
 import { hasNativeStudyTimer, studyNativeTimer, toNativeState } from '../services/studyNativeTimer';
 import { type StudyPhase } from '../types';
+import { phaseEndText } from '../utils/studyStats';
 
 const FALLBACK_COLOR = '#00639B';
 
@@ -30,7 +31,7 @@ export const StudyTimerHost: React.FC = () => {
   const timer = useStudyTimer();
   const { settings } = useAppSettings();
   const { subjects } = useSubjects();
-  const [message, setMessage] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ text: string; action?: ToastAction } | null>(null);
   // En Android, no se manda nada a la notificación hasta aplicar lo que pasó con la app cerrada
   const nativeReadyRef = useRef(!hasNativeStudyTimer);
   const tones = sectionTones(settings);
@@ -41,21 +42,18 @@ export const StudyTimerHost: React.FC = () => {
     void studyRepository.add({ subjectId, startedAt, minutes });
   }, []);
 
-  const announce = useCallback((finished: StudyPhase, wasLongBreak = false) => {
-    const next = getStudyTimerState();
-    if (finished === 'break' && wasLongBreak) {
-      setMessage(next.running ? '¡Terminó el descanso largo! Nuevo ciclo en marcha.' : '¡Terminó el descanso largo! Toca ▶ para empezar un nuevo ciclo.');
-    } else if (finished === 'focus') {
-      const breakMin = Math.round(next.phaseTotalMs / 60_000);
-      setMessage(
-        next.running
-          ? `¡Hora de una pausa! Descansa ${breakMin} min: levántate y toma agua.`
-          : `¡Sesión terminada! Toca ▶ para empezar tu pausa de ${breakMin} min.`
-      );
-    } else {
-      setMessage(next.running ? 'Se acabó la pausa: ¡nueva sesión en marcha!' : 'Se acabó la pausa: ¡a estudiar! Toca ▶ para la siguiente sesión.');
-    }
-  }, []);
+  const systemNotices = settings.notificationsEnabled;
+  const announce = useCallback(
+    (finished: StudyPhase, wasLongBreak: boolean, justNow: boolean) => {
+      const next = getStudyTimerState();
+      const text = phaseEndText(finished, wasLongBreak, next.running, Math.round(next.phaseTotalMs / 60_000));
+      // Si lo siguiente no empieza solo, se empieza desde el propio aviso, en cualquier apartado
+      setNotice({ text, action: next.running ? undefined : { label: 'Empezar', onClick: () => studyTimer.start() } });
+      // Con la ventana tapada o en la bandeja el aviso de la app no se ve: va también el del sistema
+      if (justNow && systemNotices && !document.hasFocus()) void NotificationService.showNow('Estudio', text);
+    },
+    [systemNotices]
+  );
 
   /**
    * Termina las fases cuya hora de fin ya pasó (en orden, cada una en su hora exacta). Con
@@ -87,7 +85,7 @@ export const StudyTimerHost: React.FC = () => {
         );
         navigator.vibrate?.([250, 120, 250]);
       }
-      if (withMessage) announce(last, lastWasLongBreak);
+      if (withMessage) announce(last, lastWasLongBreak, withSound);
     },
     [saveFocus, announce, tones.studyBreak, tones.studyResume, tones.studyLongResume, soundOn]
   );
@@ -185,5 +183,5 @@ export const StudyTimerHost: React.FC = () => {
   }, [timer, tones.studyStart, soundOn]);
 
 
-  return <ContextualToast message={message} variant="success" bottomOffset="nav" durationMs={6000} onClose={() => setMessage(null)} />;
+  return <ContextualToast message={notice?.text ?? null} action={notice?.action} variant="success" bottomOffset="nav" durationMs={notice?.action ? 12_000 : 6000} onClose={() => setNotice(null)} />;
 };

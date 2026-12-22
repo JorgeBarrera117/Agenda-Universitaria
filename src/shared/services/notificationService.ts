@@ -374,6 +374,27 @@ export class NotificationService {
   }
 
   /**
+   * Aviso del sistema para algo que acaba de pasar con la ventana tapada o escondida (web y Windows).
+   * Va sin sonido: el tono ya lo pone quien avisa. Sin permiso no hace nada; no es momento de pedirlo.
+   */
+  static async showNow(title: string, body: string): Promise<void> {
+    if (Capacitor.isNativePlatform() || !(await this.checkPermissions())) return;
+    try {
+      const desktop = desktopApi();
+      if (desktop?.showNotification) await desktop.showNotification({ title, body, silent: true });
+      else {
+        const notice = new Notification(title, { body, icon: './app-icon-claro.svg', silent: true, tag: 'agenda-estudio' });
+        notice.onclick = () => {
+          window.focus();
+          notice.close();
+        };
+      }
+    } catch (err) {
+      console.warn('No se pudo mostrar el aviso del sistema:', err);
+    }
+  }
+
+  /**
    * Sincroniza todas las alarmas recurrentes semanales del horario en base a la configuración
    */
   static async syncScheduleNotifications(

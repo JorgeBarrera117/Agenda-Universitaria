@@ -64,6 +64,13 @@ El 22 de diciembre el dueño pidió repetir el trabajo a fondo, apartado por apa
 - Cambiar el nombre de un archivo conserva su terminación: sin ella, el sistema no sabría con qué abrirlo.
 - `fileFormats.ts` queda como única fuente de color, ícono, nombre y grupo de cada tipo de archivo.
 
+**Estudio (hecho):**
+- Terminar, saltar y reiniciar guardan una copia del estado del reloj. «Deshacer» la repone y quita la sesión que se guardó. Si iba corriendo, sigue contra su misma hora de fin (`useStudyControls.ts`).
+- Las sesiones se pueden anotar a mano porque también se estudia sin el temporizador. No pueden terminar en el futuro. Si se cruzan con otra solo se avisa: puede ser a propósito.
+- El aviso del sistema sale únicamente si la ventana no tiene el foco y el estudiante tiene activados los avisos. Estudio no pide el permiso al terminar una fase: sería interrumpir.
+- `STUDY_THEME` reúne la paleta del apartado para los controles compartidos.
+- La lógica del resumen y del registro vive en `studyStats.ts`, sin React, para poder probarla.
+
 ## Alternativas descartadas
 - **Rediseñar las pantallas desde cero:** el dueño pidió concordancia con el estilo actual, no otro estilo.
 - **Quitar «Añadida: hoy», el botón flotante del historial de Estudio o los datos de las fichas de materia:** el dueño los quiso así o no hay decisión que lo respalde. Se consulta antes de quitar.
