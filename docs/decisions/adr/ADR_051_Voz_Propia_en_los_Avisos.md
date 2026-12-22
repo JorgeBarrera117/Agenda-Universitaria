@@ -12,7 +12,7 @@ madurez: semilla
 # ADR 051: Voz propia en los avisos de la agenda (nativa)
 
 ## Estado
-**Aceptado (2026-12-21)**. Publicado en la nativa 2.0.1. En la web y Windows desde el 2026-12-22 (rama `borrador/clima-voz-actualizaciones-pwa`, sin publicar): ver «En la web y en Windows».
+**Aceptado (2026-12-21)**. Publicado en la nativa 2.0.1. En la web y Windows desde el 2026-12-22 (publicado en la 1.7.11.34): ver «En la web y en Windows».
 
 ## Contexto
 - El dueño propuso que, al crear o editar una actividad, el estudiante pueda grabar un sonido con su voz para su aviso. Por ejemplo, en un cumpleaños: «¡Oyeee, es el cumpleaños de…!». Lo pidió «de forma orgánica».

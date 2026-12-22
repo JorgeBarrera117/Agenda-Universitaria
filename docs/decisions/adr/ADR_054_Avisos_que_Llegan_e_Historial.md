@@ -12,7 +12,7 @@ madurez: semilla
 # ADR 054: Avisos que llegan a su hora, historial y resumen del día (web y Windows)
 
 ## Estado
-**Aceptado (2026-12-22)**, en la rama borrador `borrador/clima-voz-actualizaciones-pwa`, sin publicar. Cambia lo que muestra la campana del [ADR 044](ADR_044_Campana_de_Avisos.md).
+**Aceptado (2026-12-22)**. Publicado en la 1.7.11.34. Cambia lo que muestra la campana del [ADR 044](ADR_044_Campana_de_Avisos.md).
 
 ## Contexto
 La campana mostraba de golpe todo lo que iba a sonar en 7 días. Al dueño le resultó raro: unas notificaciones aparecen de una en una, cuando pasa algo, y las de otros días van aparte. Además, tocar el resumen del día solo llevaba al Horario.

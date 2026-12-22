@@ -12,7 +12,7 @@ madurez: semilla
 # ADR 052: El clima de tu ciudad y el aviso de paraguas (nativa)
 
 ## Estado
-**Aceptado (2026-12-21)**. Publicado en la nativa 2.0.1 y 2.0.2 (widget). En la web y Windows desde el 2026-12-22 (rama `borrador/clima-voz-actualizaciones-pwa`, sin publicar): ver la sección 6.
+**Aceptado (2026-12-21)**. Publicado en la nativa 2.0.1 y 2.0.2 (widget). En la web y Windows desde el 2026-12-22 (publicado en la 1.7.11.34): ver la sección 6.
 
 ## Contexto
 - El dueño quiere que la agenda avise del clima, y preguntó cómo hacer para que **cada estudiante vea el clima de donde está**.

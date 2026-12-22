@@ -12,7 +12,7 @@ madurez: semilla
 # ADR 053: Guía visual única con 21 leyes de UX (web y Windows)
 
 ## Estado
-**Aceptado (2026-12-22)** en la rama `borrador/clima-voz-actualizaciones-pwa`, sin publicar. La nativa de Android la sigue desde la 2.0.3 (rama `borrador/leyes-de-ux-y-avisos` de su repositorio), también sin publicar.
+**Aceptado (2026-12-22)**. Publicado en la 1.7.11.34. La nativa de Android la sigue desde la 2.0.3, publicada el mismo día.
 
 ## Contexto
 - El dueño pidió aplicar 21 leyes de UX a todos los apartados, menús, opciones, estilos, animaciones y ventanas, y mejorar la concordancia con el estilo que ya lleva la app.
