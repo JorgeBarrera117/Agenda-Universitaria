@@ -18,6 +18,7 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 - **Nuevo:** El resumen del día incluye el clima y te dice si conviene llevar paraguas a una clase.
 - **Nuevo:** Graba tu voz para el aviso de una actividad, por ejemplo un saludo de cumpleaños. En Windows suena al llegar el aviso; en el navegador puedes grabarla y llevarla en tu copia.
 - **Nuevo:** En Windows, el clima también aparece al pasar el ratón por el ícono de la agenda, junto al reloj.
+- **Nuevo:** Si el campus no se está actualizando solo, porque falta el enlace o porque dejó de funcionar, te lo dicen Ajustes, Agenda → Campus y la campana.
 - **Mejora:** Las versiones nuevas quedan fijadas en la campana. En Windows se descargan mientras usas la agenda y te avisa cuando están listas para instalar.
 - **Mejora:** Horario, a fondo: cada clase dice si ya terminó, está en curso o es la próxima, ves lo que sigue después y entras a la reunión con un toque. Desde Semana también puedes unirte y abrir los archivos.
 - **Mejora:** Crear una clase es más rápido: la hora de fin se propone sola, te avisa si se cruza con otra y puedes crear la materia ahí mismo.

@@ -15,7 +15,7 @@ export const PermissionsSettingsSection: React.FC<PermissionsSettingsSectionProp
   <SettingsPaperBlock
     icon={<ShieldCheck />}
     title={permissions.pendingCount === 0 ? 'Todo activado' : permissions.pendingCount === 1 ? 'Falta 1 permiso' : `Faltan ${permissions.pendingCount} permisos`}
-    subtitle="Lo que la agenda puede usar de tu dispositivo. Todo se queda en él: nada se envía a internet."
+    subtitle="Lo que la agenda puede usar de tu dispositivo. Tus datos se quedan en él; solo el clima, si lo activas, envía tu ubicación aproximada."
   >
     <PermissionsList
       items={permissions.items}
