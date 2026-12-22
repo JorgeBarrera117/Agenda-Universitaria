@@ -48,6 +48,7 @@ jobs:
           npm run test:clima
           npm run test:horario
           npm run test:actualizaciones
+          npm run test:rendimiento
 
       - name: Verificar tipado estricto (TypeScript) y compilar Vite
         run: npm run build

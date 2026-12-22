@@ -106,6 +106,10 @@ Resumen (el detalle con comprobaciones está en [release-process.md](release-pro
 
 ## 8. Estado y pendientes
 
+- **Sin publicar: la app de Windows (y la web) más ligera, rama `borrador/rendimiento-windows` (22 dic 2026, [ADR 055](decisions/adr/ADR_055_Decoracion_en_un_Lienzo_y_Modo_Ligero.md)):**
+  - Nieve y fuegos en un solo lienzo (`shared/seasons/SeasonCanvas.tsx`, `seasonScenes.ts`), en pausa sin foco o con algo encima. Una pantalla completa nueva que no sea un diálogo lleva `data-covers-app`.
+  - Modo Ultra Fluidez automático en computadoras modestas (`isModestHardware`), con aviso único. Pruebas: `npm run test:rendimiento`.
+  - Conviene publicarla antes del 31 de diciembre, cuando empiezan los fuegos. Falta subir la versión, escribir su entrada en `changelog.ts` y `CHANGELOG.md`, y probar en una computadora lenta de verdad.
 - **Publicada: 1.7.11.34 (web y Windows, 22 dic 2026; en `main` desde `borrador/clima-voz-actualizaciones-pwa`), a la vez que la nativa 2.0.3:** la web y Windows reciben lo de las nativas 2.0.1 y 2.0.2.
   - **Clima** (`features/weather`, [ADR 052](decisions/adr/ADR_052_Clima_de_Tu_Ciudad.md)). En vez del widget, el ícono de la bandeja de Windows (`set-tray-weather`).
   - **Voz en los avisos** ([ADR 051](decisions/adr/ADR_051_Voz_Propia_en_los_Avisos.md)): Dexie **versión 11** (`agendaSounds`) y sección `agendaSounds` de la copia. Suena en Windows; el navegador no programa avisos.

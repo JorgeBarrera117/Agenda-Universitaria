@@ -3,13 +3,17 @@ import type { ChangelogEntry } from '../../shared/constants/changelog';
 import type { UpdateInfo } from '../../shared/services/updateService';
 import type { AppSettings } from '../../features/settings/types';
 import type { SettingsCategory } from '../../features/settings/components/SettingsView';
+import type { ToastAction } from '../../shared/components/ContextualToast';
+import { isComputer, isPerformanceModeAuto } from '../../shared/utils/deviceProfile';
 
 /** Cada cuánto se vuelve a buscar una versión nueva al regresar a la agenda. */
 const UPDATE_RECHECK_MS = 6 * 60 * 60 * 1000;
+/** Ya se avisó de que el Modo Ultra Fluidez se encendió solo. */
+const LIGHT_MODE_NOTICE_KEY = 'agenda_light_mode_notice_v1';
 
 interface UseAppStartupPromptsOptions {
   settings: AppSettings;
-  showToast: (message: string) => void;
+  showToast: (message: string, action?: ToastAction) => void;
   openSettingsCategory: (category: SettingsCategory) => void;
 }
 
@@ -86,6 +90,23 @@ export function useAppStartupPrompts({ settings, showToast, openSettingsCategory
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, []);
+
+  // El Modo Ultra Fluidez se encendió solo en una computadora modesta: se dice una vez, porque cambia
+  // el aspecto de la app. Espera a que se cierren «Lo nuevo» o los permisos para que se alcance a leer
+  const lightModeAuto = isPerformanceModeAuto(settings) && isComputer();
+  useEffect(() => {
+    if (!lightModeAuto || localStorage.getItem(LIGHT_MODE_NOTICE_KEY)) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'visible' || document.querySelector('[aria-modal="true"]')) return;
+      window.clearInterval(timer);
+      localStorage.setItem(LIGHT_MODE_NOTICE_KEY, '1');
+      showToast('Activamos el Modo Ultra Fluidez para que la agenda vaya más rápida en este equipo.', {
+        label: 'Ver',
+        onClick: () => openSettingsCategory('appearance'),
+      });
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [lightModeAuto, showToast, openSettingsCategory]);
 
   const [backupReminder, setBackupReminder] = useState<{ daysWithoutBackup: number | null } | null>(null);
   const backupSettingsRef = useRef(settings);

@@ -273,10 +273,10 @@ export const PerformanceModeSection: React.FC<Omit<CardStyleSectionProps, 'onCar
       title="Modo Ultra Fluidez"
       subtitle={
         <>
-          Quita desenfoques y sombras: la app va más rápida y gasta menos batería.
+          Quita desenfoques, sombras y la animación de temporada: la app va más rápida y gasta menos batería.
           {isPerformanceModeAuto(settings) && (
             <span className="mt-1 block font-semibold text-[var(--color-md-primary)]">
-              Activado automáticamente: este equipo tiene poca memoria. Puedes apagarlo si quieres.
+              Se activó solo porque este equipo tiene pocos recursos. Puedes apagarlo si quieres.
             </span>
           )}
         </>

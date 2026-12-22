@@ -187,6 +187,8 @@ export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, s
 
   return (
     <div
+      // Tapa el fondo de la app: la decoración de temporada se detiene mientras tanto (SeasonCanvas)
+      data-covers-app
       className="glass-legible fixed inset-0 z-[45] flex flex-col bg-[var(--color-md-surface)] text-[var(--color-md-on-surface)]"
       // Sin margen superior: como la barra de la app, la ventana nativa ya deja el espacio de la barra de estado
       style={{ paddingLeft: 'env(safe-area-inset-left, 0px)', paddingRight: 'env(safe-area-inset-right, 0px)' }}

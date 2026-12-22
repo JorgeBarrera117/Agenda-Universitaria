@@ -137,7 +137,7 @@ export interface AppSettings {
   performanceMode: boolean;
   /**
    * El estudiante tocó el interruptor del Modo Ultra Fluidez. Mientras no lo toque, el modo se
-   * activa solo en equipos con poca memoria (ver shared/utils/deviceProfile.ts).
+   * activa solo en equipos con pocos recursos (ver shared/utils/deviceProfile.ts).
    */
   performanceModeChosen?: boolean;
   /** Tokens de la paleta propia; se usan cuando colorPalette es 'custom'. */

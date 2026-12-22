@@ -620,7 +620,7 @@ export function App() {
       }`}
     >
       <AppWallpaper />
-      <SeasonalEffects />
+      <SeasonalEffects hidden={isAnyEditorActive} />
       <TopScrollShield />
       <BackgroundSyncManager />
 
