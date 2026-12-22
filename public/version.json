@@ -1,25 +1,27 @@
 {
-  "latestVersion": "1.7.11.33",
-  "releaseDate": "2026-12-21",
+  "latestVersion": "1.7.11.34",
+  "releaseDate": "2026-12-22",
   "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
   "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.33/Agenda-Universitaria-v1.7.11.33.apk",
   "apkSha256": "d8a196c32023550269a5dd14110349f94c8f11b2bcd3fcfa4beeeca807eb92b6",
-  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.33/Agenda-Universitaria-Setup-v1.7.11.33.exe",
-  "desktopSha256": "42833277768074eae9a27f0424d02b0c534464157ed49c91456e16333c55eafb",
+  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.34/Agenda-Universitaria-Setup-v1.7.11.34.exe",
+  "desktopSha256": "7e297a79722452330eb92b7d9ecb63f6e3c7eed16d0c3a45dfd158bd789c9012",
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
   "highlights": [
-    "En Android, la Agenda ya reconoce la nueva app nativa que viene en camino: cuando se publique, te avisará y la instalará encima, sin que pierdas tus datos ni tus ajustes."
+    "El clima de tu ciudad en el Horario y en el resumen del día, y tu propia voz para los avisos.",
+    "La campana se llena a medida que llegan los avisos, guarda los de otros días en «Historial» y te muestra el «Resumen de hoy».",
+    "Un repaso a fondo de todos los apartados: buscador en Ajustes, «Deshacer» al eliminar y aviso si tu campus no se actualiza solo."
   ],
   "android": {
-    "latestVersion": "2.0.2",
-    "releaseDate": "2026-12-21",
-    "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/tag/v2.0.2",
-    "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v2.0.2/Agenda-Universitaria-v2.0.2.apk",
-    "apkSha256": "4f68eab2e1b62ef833a3e253592cba889ff1e2e954b06bb7206953968c033b40",
+    "latestVersion": "2.0.3",
+    "releaseDate": "2026-12-22",
+    "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/tag/v2.0.3",
+    "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v2.0.3/Agenda-Universitaria-v2.0.3.apk",
+    "apkSha256": "f15c55cad330bb7793a2f3951a9acfa807e7099df2843ee023e8fa8c9d381232",
     "highlights": [
       "La Agenda Universitaria se renovó por dentro: ahora es una app propia de Android, más fluida y hecha para tu teléfono.",
       "Tus datos, ajustes y widgets pasan solos; solo la conexión con tu campus hay que volver a hacerla una vez desde Agenda → Campus.",
-      "Novedades: el clima de tu ciudad en el Horario y en un widget, y tu voz para los avisos."
+      "Novedades: la campana con historial y resumen del día, el clima de tu ciudad y tu voz para los avisos."
     ]
   }
 }
