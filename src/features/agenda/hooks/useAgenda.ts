@@ -27,5 +27,7 @@ export function useAgenda() {
     updateEvent: (id: string, dto: UpdateAgendaEventDTO) => agendaRepository.update(id, dto),
     setDone: (id: string, done: boolean) => agendaRepository.setDone(id, done),
     removeEvent: (id: string) => agendaRepository.delete(id),
+    /** Deshacer: devuelve los eventos tal como estaban, con su id. */
+    restoreEvents: (previous: AgendaEvent[]) => agendaRepository.restoreMany(previous),
   };
 }

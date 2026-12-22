@@ -1,13 +1,13 @@
 import React, { memo } from 'react';
-import { Check, Clock, Edit2, ListChecks, MapPin, Repeat, Share2, Trash2, X } from 'lucide-react';
+import { Bell, CalendarArrowUp, Check, Clock, Edit2, ListChecks, MapPin, Repeat, Share2, Trash2, X } from 'lucide-react';
 import { shareHub } from '../../share/state/shareHubStore';
 import { Card } from '../../../shared/components/atoms';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { ABOVE_STRETCHED_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
 import type { Subject } from '../../subjects/types';
 import { AGENDA_ALERT_LABEL, type AgendaEvent } from '../types';
-import { alertSummary } from '../utils/agendaAlerts';
-import { completionActionLabel, isCompletable } from '../utils/agendaCompletion';
+import { alertMoments, alertSummary } from '../utils/agendaAlerts';
+import { canPostpone, completionActionLabel, isCompletable } from '../utils/agendaCompletion';
 import { fromDateKey, longDayLabel } from '../utils/agendaDates';
 import { MONTHS_SHORT, WEEKDAYS_SHORT } from '../../../shared/utils/calendarDates';
 import type { CampusOpening } from '../../campus/hooks/useCampusOpens';
@@ -16,7 +16,9 @@ import { AGENDA_STATUS_CLASS, agendaStatus } from '../utils/agendaStatus';
 import { AgendaTypeIcon } from './AgendaTypeIcon';
 import { AgendaKicker } from './AgendaKicker';
 import { agendaPostedLabel, agendaWhenLabel } from '../utils/agendaCardLabels';
+import { useMinuteNow } from '../../../shared/hooks/useMinuteNow';
 import { fillWithInk } from '../../../shared/utils/ink';
+import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
 
 interface AgendaEventCardProps {
   event: AgendaEvent;
@@ -27,6 +29,8 @@ interface AgendaEventCardProps {
   onEdit: (event: AgendaEvent) => void;
   onDelete: (event: AgendaEvent) => void;
   onToggleDone: (event: AgendaEvent) => void;
+  /** Pasar a mañana lo pendiente de hoy o vencido. */
+  onPostpone: (event: AgendaEvent) => void;
   /**
    * Columna de fecha a la izquierda, como una línea de tiempo (ADR 021): `first` muestra la píldora
    * con el día; `repeat` (otro evento del mismo día justo debajo) deja solo el hilo. Sin ella, la
@@ -83,11 +87,14 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
   onEdit,
   onDelete,
   onToggleDone,
+  onPostpone,
   dateColumn,
   inDay = false,
   opening,
   inDone = false,
 }) => {
+  const formatter = useTimeFormatter();
+  const now = useMinuteNow();
   const subject = event.subjectId ? subjects.find((s) => s.id === event.subjectId) : undefined;
   const color = agendaEventColor(event, subjects);
   const isTask = event.type === 'task';
@@ -99,16 +106,19 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
   const showStatus = status.tone === 'done' || status.tone === 'danger' || status.tone === 'past';
 
   // La fecha dice qué es («Entrega: hoy, 23:59») y cuándo llegó: la columna de la izquierda sola no lo decía
-  const when = agendaWhenLabel(event, todayKey);
-  const posted = agendaPostedLabel(event, todayKey, opening);
-  const reminderText = !event.done && event.type !== 'holiday' && event.date >= todayKey ? alertSummary(event, AGENDA_ALERT_LABEL) : null;
+  // Dentro del día elegido, el día está en la cabecera y la hora a la izquierda: no se repiten (Occam)
+  const isRange = Boolean(event.endDate && event.endDate > event.date);
+  const when = inDay && !isRange ? null : agendaWhenLabel(event, todayKey, formatter.time);
+  const posted = agendaPostedLabel(event, todayKey, formatter.time, opening);
+  // Solo si aún va a sonar: «aviso 1 día antes» en algo de hoy ya no dice nada
+  const reminderText = alertMoments(event, now).length > 0 ? alertSummary(event, AGENDA_ALERT_LABEL) : null;
 
   const card = (
     <Card padding="compact" interactive className={`flex min-h-[60px] items-start gap-3 ${event.done && !inDone ? '[&>*]:opacity-75' : ''}`}>
-      {/* En vista de día (sin columna de fecha) y si no es tarea, la insignia canónica se muestra también en móvil */}
       <div
         className={`h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-2xs ${
-          inDay && !dateColumn && !isTask ? 'flex' : dateColumn || inDay ? 'hidden sm:flex' : 'flex'
+          // En el teléfono el ancho es para el título: el ícono ya va en la píldora del tipo
+          dateColumn || inDay ? 'hidden sm:flex' : 'flex'
         }`}
         style={fillWithInk(color)}
         aria-hidden="true"
@@ -122,7 +132,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
           event={event}
           subject={subject}
           chipColor={color}
-          typeIconClassName={inDay && !dateColumn && !isTask ? 'hidden' : dateColumn || inDay ? 'shrink-0 sm:hidden' : 'hidden'}
+          typeIconClassName={dateColumn || inDay ? 'shrink-0 sm:hidden' : 'hidden'}
         />
         <h3
           className={`text-sm font-bold leading-snug sm:text-15px ${
@@ -171,7 +181,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
               overdue && !dateColumn && !inDay ? 'font-bold text-[var(--color-md-error)]' : 'font-medium text-[var(--color-md-on-surface-variant)]'
             }`}
           >
-            <Clock className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            {when ? <Clock className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : <Bell className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
             <span>
             {when}
             {reminderText && (
@@ -221,6 +231,16 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
           size="md"
           ariaLabel={`Opciones de «${event.title}»`}
           items={[
+            ...(canPostpone(event, todayKey)
+              ? [
+                  {
+                    id: 'postpone',
+                    label: 'Pasar a mañana',
+                    icon: <CalendarArrowUp className="h-3.5 w-3.5 text-[var(--color-md-primary)]" />,
+                    onClick: () => onPostpone(event),
+                  },
+                ]
+              : []),
             {
               id: 'edit',
               label: 'Editar',

@@ -96,6 +96,13 @@ export const VoiceRecordDialog: React.FC<VoiceRecordDialogProps> = ({ onUse, onC
               {isRecording ? <Square className="h-9 w-9 fill-current" aria-hidden="true" /> : <Mic className="h-9 w-9" aria-hidden="true" />}
             </button>
             <p className="text-base font-semibold tabular-nums" role="timer">
+              {/* Cuánto queda de los 10 s: se ve acercarse el final (gradiente de objetivo) */}
+              <span aria-hidden="true" className="mb-1.5 block h-1.5 w-40 overflow-hidden rounded-full bg-[var(--color-md-on-surface)]/10">
+                <span
+                  className="block h-full rounded-full bg-[var(--color-md-error)] transition-[width] duration-200 ease-linear"
+                  style={{ width: `${isRecording ? Math.min(100, (elapsedMs / VOICE_MAX_MS) * 100) : 0}%` }}
+                />
+              </span>
               {voiceDuration(isRecording ? Math.min(elapsedMs, VOICE_MAX_MS) : 0)} / {voiceDuration(VOICE_MAX_MS)}
             </p>
           </>

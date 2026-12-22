@@ -26,6 +26,8 @@ export interface IAgendaRepository {
   delete(id: string): Promise<void>;
   /** Vuelve a guardar un evento borrado tal como estaba, con su id (Deshacer). */
   restore(event: AgendaEvent): Promise<void>;
+  /** Lo mismo con todas las fechas de una serie. */
+  restoreMany(events: AgendaEvent[]): Promise<void>;
   /** Pasa al año siguiente los eventos de cada año cuya fecha ya pasó; devuelve cuántos movió. */
   rollYearly(todayKey: string): Promise<number>;
 }
@@ -133,6 +135,10 @@ export class DexieAgendaRepository implements IAgendaRepository {
 
   async restore(event: AgendaEvent): Promise<void> {
     await db.agendaEvents.put(event);
+  }
+
+  async restoreMany(events: AgendaEvent[]): Promise<void> {
+    await db.agendaEvents.bulkPut(events);
   }
 
   async rollYearly(todayKey: string): Promise<number> {

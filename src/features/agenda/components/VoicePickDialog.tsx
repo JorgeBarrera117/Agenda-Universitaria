@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Trash2, Volume2 } from 'lucide-react';
+import { Check, Trash2, Volume2 } from 'lucide-react';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { Modal } from '../../../shared/components/Modal';
 import { agendaSoundPlayer } from '../services/agendaSoundPlayer';
@@ -30,8 +30,10 @@ export const VoicePickDialog: React.FC<VoicePickDialogProps> = ({ sounds, select
             {sounds.map((sound) => (
               <li
                 key={sound.id}
-                className={`flex min-h-14 items-center gap-2.5 rounded-full px-1.5 ${
-                  sound.id === selectedId ? 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)]' : ''
+                className={`flex min-h-14 items-center gap-2.5 rounded-2xl px-1.5 transition-colors ${
+                  sound.id === selectedId
+                    ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] shadow-[inset_0_0_0_1.5px_var(--color-md-primary)]'
+                    : ''
                 }`}
               >
                 <SoundPlayButton soundKey={sound.id} blob={sound.blob} name={sound.name} size="sm" />
@@ -44,13 +46,14 @@ export const VoicePickDialog: React.FC<VoicePickDialogProps> = ({ sounds, select
                   <span className="line-clamp-2 text-sm [overflow-wrap:anywhere]">{sound.name}</span>
                   <span className="block text-xs tabular-nums opacity-80">{voiceDuration(sound.durationMs)}</span>
                 </button>
+                {sound.id === selectedId && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
                 <button
                   type="button"
                   onClick={() => {
                     agendaSoundPlayer.stop();
                     setDeleting(sound);
                   }}
-                  aria-label={`Borrar ${sound.name}`}
+                  aria-label={`Eliminar ${sound.name}`}
                   className="hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[var(--color-md-on-surface)]/[0.08]"
                 >
                   <Trash2 className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -62,8 +65,8 @@ export const VoicePickDialog: React.FC<VoicePickDialogProps> = ({ sounds, select
       </Modal>
       <ConfirmDialog
         isOpen={deleting !== null}
-        title={`¿Borrar «${deleting?.name ?? ''}»?`}
-        confirmLabel="Borrar"
+        title={`¿Eliminar «${deleting?.name ?? ''}»?`}
+        confirmLabel="Eliminar"
         onConfirm={async () => {
           if (deleting) await onDelete(deleting.id);
           setDeleting(null);

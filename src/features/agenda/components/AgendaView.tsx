@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronRight,
   ClipboardPlus,
+  FilterX,
   History,
   List,
   Plus,
@@ -21,7 +22,7 @@ import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { useSchedule } from '../../schedule/hooks/useSchedule';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { getStringPref, setBoolPref } from '../../../shared/utils/uiPreferences';
-import { type AgendaEvent, type AgendaEventType, type AgendaRepeat, type CreateAgendaEventDTO } from '../types';
+import { AGENDA_TYPE_LABEL, type AgendaEvent, type AgendaEventType, type AgendaRepeat, type CreateAgendaEventDTO } from '../types';
 import { completionWords, isCompletable } from '../utils/agendaCompletion';
 import { addDaysToKey, eventCoversDay, fromDateKey, holidayOn, longDayLabel, scheduleWeekday } from '../utils/agendaDates';
 import { MonthCalendar } from './MonthCalendar';
@@ -82,6 +83,16 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: 'holiday', label: 'Días libres' },
 ];
 
+/** Con qué empezar una agenda vacía: lo que más se anota (Pareto); lo demás, en el formulario. */
+const STARTER_TYPES: readonly AgendaEventType[] = ['task', 'exam', 'reminder'];
+
+const TONAL_BUTTON_CLASS =
+  'hit-44 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-3.5 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-[0.97] active:scale-95';
+
+/** «Sin clases», «1 clase» o «3 clases»: un cero no dice nada (como «Libre» en el Horario). */
+const classCountLabel = (count: number): string => (count === 0 ? 'Sin clases' : `${count} ${count === 1 ? 'clase' : 'clases'}`);
+const agendaCountLabel = (count: number): string => (count === 0 ? 'nada en la agenda' : `${count} en la agenda`);
+
 const CALENDAR_OPEN_KEY = 'agenda_calendar_open_v1';
 
 /**
@@ -132,7 +143,7 @@ const AgendaClassRow: React.FC<{ subject?: Subject; time: string; classroom?: st
 );
 
 export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubjectDetail, onEditorActiveChange, onBackToSchedule }) => {
-  const { events, isLoading, addEvent, addSeries, updateEvent, setDone, setChecklist, removeEvent, removeSeries } = useAgenda();
+  const { events, isLoading, addEvent, addSeries, updateEvent, setDone, setChecklist, removeEvent, removeSeries, restoreEvents } = useAgenda();
   const { subjects } = useSubjects();
   const { slots } = useSchedule();
   const { settings } = useAppSettings();
@@ -146,7 +157,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [showDone, setShowDone] = useState(false);
-  const [formState, setFormState, setFormStateNow] = useNavState<{ event?: AgendaEvent; defaultDate: string } | null>(null);
+  const [formState, setFormState, setFormStateNow] = useNavState<{ event?: AgendaEvent; type?: AgendaEventType; defaultDate: string } | null>(null);
   // Ficha abierta (id): se lee de la lista en vivo para que refleje "hecha" y los cambios al editar
   const [detailId, setDetailId, setDetailIdNow] = useNavState<string | null>(null);
   const campusOpens = useCampusOpens();
@@ -184,10 +195,10 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
     return () => onEditorActiveChange?.(false);
   }, [isFullScreen, onEditorActiveChange]);
 
-  const toggleCalendar = () => {
+  const toggleCalendar = (visibleDay: string) => {
     // Al desplegar, el mes que se ve es el de la semana que estaba a la vista
     if (!isCalendarOpen) {
-      const anchor = fromDateKey(selectedDay ?? todayKey);
+      const anchor = fromDateKey(visibleDay);
       setVisibleMonth({ year: anchor.getFullYear(), month: anchor.getMonth() });
     }
     setIsCalendarOpen((open) => {
@@ -313,8 +324,8 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
   const selectedDaySummary = selectedDay
     ? [
         selectedDay === todayKey ? 'Hoy' : null,
-        selectedHoliday ? 'Día libre' : `${selectedClasses.length} ${selectedClasses.length === 1 ? 'clase' : 'clases'}`,
-        `${selectedDayEvents.length} en la agenda`,
+        selectedHoliday ? 'Día libre' : classCountLabel(selectedClasses.length),
+        agendaCountLabel(selectedDayEvents.length),
       ]
         .filter(Boolean)
         .join(' · ')
@@ -336,8 +347,10 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
   }, [scrollRequest]);
 
   const openCreate = useCallback(
-    (date?: string) => setFormState({ defaultDate: date ?? selectedDay ?? todayKey }),
-    [setFormState, selectedDay, todayKey]
+    // Con un filtro puesto se empieza por ese tipo: es lo que se está mirando (Tesler)
+    (date?: string, type?: AgendaEventType) =>
+      setFormState({ defaultDate: date ?? selectedDay ?? todayKey, type: type ?? (filter === 'all' ? undefined : filter) }),
+    [setFormState, selectedDay, todayKey, filter]
   );
   const openEdit = useCallback((event: AgendaEvent) => setFormState({ event, defaultDate: event.date }), [setFormState]);
   const toggleDone = useCallback(
@@ -352,6 +365,19 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
       });
     },
     [events, setDone, showToast, todayKey]
+  );
+
+  const postpone = useCallback(
+    (event: AgendaEvent) => {
+      const tomorrow = addDaysToKey(todayKey, 1);
+      void updateEvent(event.id, { date: tomorrow }).then(() =>
+        showToast(`${event.title} pasó a mañana.`, {
+          label: 'Deshacer',
+          onClick: () => void updateEvent(event.id, { date: event.date }),
+        })
+      );
+    },
+    [updateEvent, showToast, todayKey]
   );
 
   const handleSubmit = async (data: CreateAgendaEventDTO, repeat?: AgendaRepeat) => {
@@ -379,12 +405,13 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
   const confirmDelete = async (wholeSeries = false) => {
     if (!toDelete) return;
     if (wholeSeries && toDelete.seriesId) {
+      const previous = events.filter((e) => e.seriesId === toDelete.seriesId);
       const removed = await removeSeries(toDelete.seriesId);
-      showToast(`Se eliminaron ${removed} fechas de ${toDelete.title}.`);
+      showToast(`Se eliminaron ${removed} fechas de ${toDelete.title}.`, { label: 'Deshacer', onClick: () => void restoreEvents(previous) });
       if (detailId && events.some((e) => e.id === detailId && e.seriesId === toDelete.seriesId)) setDetailId(null);
     } else {
       await removeEvent(toDelete.id);
-      showToast(`${toDelete.title} se eliminó.`);
+      showToast(`${toDelete.title} se eliminó.`, { label: 'Deshacer', onClick: () => void restoreEvents([toDelete]) });
       if (detailId === toDelete.id) setDetailId(null);
     }
     setToDelete(null);
@@ -405,6 +432,10 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
         <ErrorBoundary fallbackTitle="Error al abrir el formulario de la agenda" onReset={() => setFormState(null)}>
           <AgendaEventForm
             initialData={formState.event}
+            defaultType={formState.type}
+            slots={slots}
+            events={events}
+            todayKey={todayKey}
             defaultDate={formState.defaultDate}
             subjects={subjects}
             notificationsEnabled={settings.notificationsEnabled}
@@ -426,8 +457,8 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
       secondaryAction={toDeleteSeriesCount > 1 ? { label: `Eliminar las ${toDeleteSeriesCount} fechas`, onClick: () => confirmDelete(true) } : undefined}
     >
       {toDeleteSeriesCount > 1
-        ? `${toDelete?.title} se repite en ${toDeleteSeriesCount} fechas. Puedes eliminar solo esta o todas. No se puede deshacer.`
-        : `Se eliminará ${toDelete?.title} y su aviso. No se puede deshacer.`}
+        ? `${toDelete?.title} se repite en ${toDeleteSeriesCount} fechas. Puedes eliminar solo la del ${longDayLabel(toDelete?.date ?? todayKey).toLowerCase()} o todas, con sus avisos.`
+        : `Se eliminará ${toDelete?.title}${toDelete ? `, del ${longDayLabel(toDelete.date).toLowerCase()}` : ''}, con sus avisos.`}
     </ConfirmDialog>
   );
 
@@ -452,6 +483,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
           onEdit={() => openEdit(detailEvent)}
           onDelete={() => setToDelete(detailEvent)}
           onToggleDone={() => toggleDone(detailEvent)}
+          onPostpone={() => postpone(detailEvent)}
           onShare={() => void shareEvent(detailEvent)}
           onOpenSubject={onOpenSubjectDetail}
           onToggleChecklistItem={(itemId) => toggleChecklistItem(detailEvent, itemId)}
@@ -513,7 +545,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
       <div className={`${SECTION_SPLIT_CLASS} lg:items-start`}>
         {/* «Esta semana» encima del calendario: arriba en el teléfono y fija a la derecha en la PC */}
         <div className="space-y-3.5 lg:sticky lg:top-24 lg:order-2">
-          <AgendaWeekCard events={events} todayKey={todayKey} />
+          <AgendaWeekCard events={events} todayKey={todayKey} onOpenEvent={setDetailId} />
           <MonthCalendar
             year={visibleMonth.year}
             month={visibleMonth.month}
@@ -626,6 +658,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                           onEdit={openEdit}
                           onDelete={setToDelete}
                           onToggleDone={toggleDone}
+                          onPostpone={postpone}
                           opening={campusOpens.get(item.event.id)}
                           inDay
                         />
@@ -644,10 +677,10 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                   <button
                     type="button"
                     onClick={() => openCreate(selectedDay)}
-                    className="hit-44 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-3.5 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-[0.97] active:scale-95"
+                    className={TONAL_BUTTON_CLASS}
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
-                    Añadir evento para este día
+                    Añadir a este día
                   </button>
                 </div>
               )}
@@ -656,16 +689,35 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
             <EmptyState
               icon={<CalendarCheck />}
               title={events.length === 0 ? 'Tu agenda está vacía' : filter === 'all' ? 'Nada pendiente por ahora' : 'Nada pendiente con este filtro'}
-              description="Agrega tareas, exámenes, recordatorios o días libres; te avisamos a tiempo."
+              description={
+                events.length === 0
+                  ? '¿Qué tienes que recordar primero? Te avisamos a tiempo.'
+                  : filter === 'all'
+                    ? 'Lo que anotes aparecerá aquí, ordenado por fecha.'
+                    : 'Quita el filtro para ver el resto de tu agenda.'
+              }
               action={
-                <button
-                  type="button"
-                  onClick={() => openCreate()}
-                  className="hit-44 inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-3.5 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-[0.97] active:scale-95"
-                >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  Añadir a la agenda
-                </button>
+                events.length === 0 ? (
+                  // Se empieza por el tipo: un toque menos que abrir el formulario y elegirlo (Hick)
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {STARTER_TYPES.map((type) => (
+                      <button key={type} type="button" onClick={() => openCreate(undefined, type)} className={TONAL_BUTTON_CLASS}>
+                        <AgendaTypeIcon type={type} className="h-4 w-4" />
+                        {AGENDA_TYPE_LABEL[type]}
+                      </button>
+                    ))}
+                  </div>
+                ) : filter === 'all' ? (
+                  <button type="button" onClick={() => openCreate()} className={TONAL_BUTTON_CLASS}>
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    Añadir a la agenda
+                  </button>
+                ) : (
+                  <button type="button" onClick={() => setFilter('all')} className={TONAL_BUTTON_CLASS}>
+                    <FilterX className="h-4 w-4" aria-hidden="true" />
+                    Ver todo
+                  </button>
+                )
               }
             />
           ) : (
@@ -680,7 +732,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                   <div className="min-w-0 flex-1">
                     <h3 className="truncate text-15px font-bold text-[var(--color-md-on-surface)]">Hoy, {longDayLabel(todayKey).replace(/^./, (c) => c.toLowerCase())}</h3>
                     <p className="truncate text-xs text-[var(--color-md-on-surface-variant)]">
-                      {todayClasses.length} {todayClasses.length === 1 ? 'clase' : 'clases'} · {todayEvents.length} en la agenda
+                      {todayHoliday ? 'Día libre' : classCountLabel(todayClasses.length)} · {agendaCountLabel(todayEvents.length)}
                     </p>
                   </div>
                 </div>
@@ -712,6 +764,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                           onEdit={openEdit}
                           onDelete={setToDelete}
                           onToggleDone={toggleDone}
+                          onPostpone={postpone}
                           opening={campusOpens.get(item.event.id)}
                           dateColumn={index === 0 ? 'first' : 'repeat'}
                         />
@@ -749,6 +802,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                       onEdit={openEdit}
                       onDelete={setToDelete}
                       onToggleDone={toggleDone}
+                          onPostpone={postpone}
                       opening={campusOpens.get(event.id)}
                       dateColumn={index > 0 && group.events[index - 1].date === event.date ? 'repeat' : 'first'}
                     />
@@ -800,6 +854,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                         onEdit={openEdit}
                         onDelete={setToDelete}
                         onToggleDone={toggleDone}
+                          onPostpone={postpone}
                         opening={campusOpens.get(event.id)}
                         inDone
                         dateColumn={index > 0 && doneEvents[index - 1].date === event.date ? 'repeat' : 'first'}

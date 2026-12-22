@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, BellOff, BookOpenCheck, CalendarDays, CalendarX, Check, Clock, Edit2, ExternalLink, GraduationCap, Info, Link2, ListChecks, MapPin, Mic, Paperclip, Repeat, Share2, StickyNote, Timer, Trash2, Undo2 } from 'lucide-react';
+import { Bell, BellOff, BookOpenCheck, CalendarArrowUp, CalendarDays, CalendarX, Check, Clock, Edit2, ExternalLink, GraduationCap, Info, Link2, ListChecks, MapPin, Mic, Paperclip, Repeat, Share2, StickyNote, Timer, Trash2, Undo2 } from 'lucide-react';
 import { studyTimer } from '../../study/state/studyTimerStore';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { PAGE_HEADER_SECONDARY_BUTTON } from '../../../shared/components/PageHeader';
@@ -22,13 +22,14 @@ import { useCampusActivity } from '../../campus/hooks/useCampusActivity';
 import { isCampusLoginSupported } from '../../campus/services/campusLogin';
 import type { TimeFormat } from '../../settings/types';
 import { AGENDA_ALERT_LABEL, AGENDA_STUDY_LABEL, AGENDA_TYPE_LABEL, type AgendaEvent } from '../types';
-import { cleanDailyReminder, cleanRemindAt, eventAlertLeads } from '../utils/agendaAlerts';
-import { completionActionLabel, isCompletable } from '../utils/agendaCompletion';
+import { alertMoments, cleanDailyReminder, cleanRemindAt, eventAlertLeads } from '../utils/agendaAlerts';
+import { canPostpone, completionActionLabel, isCompletable } from '../utils/agendaCompletion';
 import { fromDateKey, longDayLabel, relativeDayLabel } from '../utils/agendaDates';
 import { AGENDA_STATUS_CLASS, agendaStatus } from '../utils/agendaStatus';
 import { agendaEventColor } from './agendaVisuals';
 import { useAgendaSounds } from '../hooks/useAgendaSounds';
 import { voiceDuration } from '../utils/agendaVoice';
+import { useMinuteNow } from '../../../shared/hooks/useMinuteNow';
 import { SoundPlayButton } from './SoundPlayButton';
 import { AgendaTypeIcon } from './AgendaTypeIcon';
 
@@ -52,6 +53,8 @@ interface AgendaEventDetailProps {
   onEdit: () => void;
   onDelete: () => void;
   onToggleDone: () => void;
+  /** Pasar a mañana lo pendiente de hoy o vencido. */
+  onPostpone: () => void;
   onShare: () => void;
   onOpenSubject?: (subjectId: string) => void;
   /** Marca o desmarca una subtarea. */
@@ -76,11 +79,13 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
   onEdit,
   onDelete,
   onToggleDone,
+  onPostpone,
   onShare,
   onOpenSubject,
   onToggleChecklistItem,
   series,
 }) => {
+  const now = useMinuteNow();
   const campusInfo = useCampusActivity(event.id);
   const campus = campusInfo?.activity;
   const { sounds } = useAgendaSounds();
@@ -130,7 +135,20 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
           </button>
           <M3KebabMenu
             ariaLabel="Más opciones"
+            title={event.title}
+            subtitle={subject?.name}
+            accent={subject?.color}
             items={[
+              ...(canPostpone(event, todayKey)
+                ? [
+                    {
+                      id: 'postpone',
+                      label: 'Pasar a mañana',
+                      icon: <CalendarArrowUp className="h-3.5 w-3.5 text-[var(--color-md-primary)]" />,
+                      onClick: onPostpone,
+                    },
+                  ]
+                : []),
               {
                 id: 'share',
                 label: 'Compartir',
@@ -167,10 +185,18 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" />
               {status.label}
             </span>
-            <DetailChip icon={<CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}>
-              {relativeDayLabel(event.date, todayKey)}
-              {event.time && !isHoliday ? ` · ${formatClockTime(event.time, timeFormat)}` : ''}
-            </DetailChip>
+            {/* «Para hoy» ya lo dice el estado: la fecha no se repite, solo su hora si tiene (Occam) */}
+            {status.tone === 'today' ? (
+              event.time &&
+              !isHoliday && (
+                <DetailChip icon={<Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}>{formatClockTime(event.time, timeFormat)}</DetailChip>
+              )
+            ) : (
+              <DetailChip icon={<CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}>
+                {relativeDayLabel(event.date, todayKey)}
+                {event.time && !isHoliday ? ` · ${formatClockTime(event.time, timeFormat)}` : ''}
+              </DetailChip>
+            )}
             {steps.length > 0 && (
               <span className="inline-flex items-center gap-1 rounded-full bg-white/60 px-2.5 py-1 text-xs font-bold text-[var(--color-md-on-surface-variant)] dark:bg-black/20">
                 <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
@@ -209,12 +235,8 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
       <DetailSection icon={<Info className="h-4 w-4" />} title="Cuándo y dónde">
         <DetailRows>
           <DetailRow icon={<CalendarDays className={ROW_ICON} />} label={multiDay ? 'Días' : 'Fecha'} value={dateValue} />
-          {!isHoliday && (
-            <DetailRow
-              icon={<Clock className={ROW_ICON} />}
-              label="Hora"
-              value={event.time ? formatClockTime(event.time, timeFormat) : 'Sin hora'}
-            />
+          {!isHoliday && event.time && (
+            <DetailRow icon={<Clock className={ROW_ICON} />} label="Hora" value={formatClockTime(event.time, timeFormat)} />
           )}
           {event.place && <DetailRow icon={<MapPin className={ROW_ICON} />} label="Lugar" value={event.place} />}
           {!isHoliday && (
@@ -233,6 +255,9 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
                         {part.charAt(0).toUpperCase() + part.slice(1)}
                       </span>
                     ))}
+                    {!event.done && alertMoments(event, now).length === 0 && (
+                      <span className="block text-xs text-[var(--color-md-on-surface-variant)]">Ya pasó: no llegará ningún aviso más.</span>
+                    )}
                     {!notificationsEnabled && <span className="block">Las notificaciones están apagadas en Ajustes.</span>}
                   </>
                 )

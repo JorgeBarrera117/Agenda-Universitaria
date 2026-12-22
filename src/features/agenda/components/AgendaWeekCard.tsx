@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, ChevronRight } from 'lucide-react';
 import { AgendaTypeIcon } from './AgendaTypeIcon';
 import { echoSurface, useWallpaperEcho } from '../../../shared/wallpapers/useWallpaperEcho';
 import { WallpaperEchoLayer } from '../../../shared/components/WallpaperEchoLayer';
@@ -9,6 +9,8 @@ import { addDaysToKey, relativeDayLabel, scheduleWeekday } from '../utils/agenda
 interface AgendaWeekCardProps {
   events: readonly AgendaEvent[];
   todayKey: string;
+  /** Tocar el examen que viene abre su ficha. */
+  onOpenEvent: (eventId: string) => void;
 }
 
 /**
@@ -16,7 +18,7 @@ interface AgendaWeekCardProps {
  * exámenes vienen, con su barra de avance. Con el acabado Suave repite el papel tapiz, como la
  * tarjeta del día del Horario. Si la semana no tiene tareas ni exámenes no se muestra.
  */
-export const AgendaWeekCard: React.FC<AgendaWeekCardProps> = ({ events, todayKey }) => {
+export const AgendaWeekCard: React.FC<AgendaWeekCardProps> = ({ events, todayKey, onOpenEvent }) => {
   const echo = useWallpaperEcho();
 
   const week = useMemo(() => {
@@ -99,10 +101,15 @@ export const AgendaWeekCard: React.FC<AgendaWeekCardProps> = ({ events, todayKey
       )}
 
       {examLine && (
-        <p className="mt-3 flex items-center gap-1.5 text-xs font-bold">
+        <button
+          type="button"
+          onClick={() => onOpenEvent(nextExam.id)}
+          className="-mx-2 -mb-2 mt-1.5 flex min-h-11 w-[calc(100%+1rem)] items-center gap-1.5 rounded-2xl px-2 text-left text-xs font-bold transition-[background-color,transform] duration-150 ease-out hover:bg-current/10 active:scale-[0.98]"
+        >
           <AgendaTypeIcon type="exam" className="h-4 w-4 shrink-0" />
-          <span className="min-w-0 truncate">{examLine}</span>
-        </p>
+          <span className="min-w-0 flex-1 truncate">{examLine}</span>
+          <ChevronRight className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />
+        </button>
       )}
     </section>
   );

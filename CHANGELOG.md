@@ -21,12 +21,16 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 - **Mejora:** Las versiones nuevas quedan fijadas en la campana. En Windows se descargan mientras usas la agenda y te avisa cuando están listas para instalar.
 - **Mejora:** Horario, a fondo: cada clase dice si ya terminó, está en curso o es la próxima, ves lo que sigue después y entras a la reunión con un toque. Desde Semana también puedes unirte y abrir los archivos.
 - **Mejora:** Crear una clase es más rápido: la hora de fin se propone sola, te avisa si se cruza con otra y puedes crear la materia ahí mismo.
-- **Mejora:** Si eliminas una clase por error, toca «Deshacer» y vuelve tal como estaba.
+- **Mejora:** Agenda, a fondo: con «Pasar a mañana» mueves lo que no alcanzaste, y al elegir la materia te propone la fecha de su próxima clase.
+- **Mejora:** En el calendario puedes pasar de semana sin abrir el mes, y tocar el examen de «Esta semana» abre su ficha.
+- **Mejora:** Al anotar algo, lo principal va junto arriba, y te avisa si los avisos que elegiste ya pasaron para esa fecha.
+- **Mejora:** Si eliminas por error una clase o algo de la agenda, toca «Deshacer» y vuelve tal como estaba.
 - **Mejora:** Un repaso visual de toda la app: lo que eliges se ve igual en todas partes, con su ✓ y su borde, y los íconos de las materias se leen bien sobre cualquier color.
 - **Mejora:** Las cabeceras muestran datos útiles, como tus clases por semana o cuánto ocupan tus archivos, y Docentes, Apuntes y Archivos comparten la misma barra para buscar y ordenar.
 - **Mejora:** Ves cuánto avanzas: barra en las subtareas, lo que falta de la semana y un aviso cuando terminas todo lo de hoy.
 - **Mejora:** En modo oscuro, los menús de arriba y de abajo se leen mejor. En Ajustes, las copias de seguridad y los permisos son más fáciles de entender.
 - **Corrección:** En Apuntes, «Todos» muestra siempre el total, también con un filtro puesto.
+- **Corrección:** Un paso escrito en una tarea ya no se pierde si guardas sin tocar «+», y las tarjetas de la agenda respetan el formato de 12 horas.
 
 ## [1.7.11.33] - 2026-12-21
 

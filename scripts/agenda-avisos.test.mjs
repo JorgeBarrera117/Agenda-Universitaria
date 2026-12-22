@@ -138,3 +138,24 @@ test('el MCP anuncia los mismos límites que usa la app', async () => {
       assert.match(fields[field].description, new RegExp(`Máx\\. ${AGENDA_LIMITS[key]} caracteres`));
   }
 });
+
+test('«Pasar a mañana» solo sale en lo pendiente que venció o es para hoy', () => {
+  const today = '2026-12-20';
+  assert.equal(completion.canPostpone(base, today), true);
+  assert.equal(completion.canPostpone({ ...base, date: '2026-12-19' }, today), true);
+  assert.equal(completion.canPostpone({ ...base, date: '2026-12-21' }, today), false);
+  assert.equal(completion.canPostpone({ ...base, done: true }, today), false);
+  assert.equal(completion.canPostpone({ ...base, type: 'holiday' }, today), false);
+  assert.equal(completion.canPostpone({ ...base, type: 'reminder', yearly: true }, today), false);
+});
+
+test('la próxima clase de una materia salta hoy, los días libres y elige la primera del día', () => {
+  const slot = (dayOfWeek, startTime) => ({ id: `${dayOfWeek}-${startTime}`, subjectId: 's1', dayOfWeek, startTime, endTime: '23:00' });
+  // 2026-12-22 es martes
+  const slots = [slot(2, '08:00'), slot(4, '10:00'), slot(4, '07:00'), { ...slot(3, '07:00'), subjectId: 'otra' }];
+  const next = dates.nextClassOf('s1', slots, [], '2026-12-22');
+  assert.deepEqual([next.date, next.slot.startTime], ['2026-12-24', '07:00']);
+  const holiday = { ...base, type: 'holiday', date: '2026-12-23', endDate: '2026-12-25' };
+  assert.equal(dates.nextClassOf('s1', slots, [holiday], '2026-12-22').date, '2026-12-29');
+  assert.equal(dates.nextClassOf('sin-clases', slots, [], '2026-12-22'), null);
+});

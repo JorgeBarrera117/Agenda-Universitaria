@@ -1,15 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, CalendarCheck, Check, ChevronRight, ListChecks } from 'lucide-react';
+import type { AgendaEvent } from '../types';
 import { useAgenda } from '../hooks/useAgenda';
 import { useTodayKey } from '../hooks/useTodayKey';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
-import { completionActionLabel, isCompletable } from '../utils/agendaCompletion';
+import { completionActionLabel, completionWords, isCompletable } from '../utils/agendaCompletion';
 import { agendaPostedLabel, agendaWhenLabel } from '../utils/agendaCardLabels';
 import { AgendaKicker } from './AgendaKicker';
 import { AgendaTypeIcon } from './AgendaTypeIcon';
 import { useCampusOpens } from '../../campus/hooks/useCampusOpens';
 import { agendaEventColor } from './agendaVisuals';
 import { fillWithInk } from '../../../shared/utils/ink';
+import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
+import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
 
 interface AgendaUpcomingStripProps {
   onOpenDay: (day: string) => void;
@@ -35,7 +38,9 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
   const { subjects } = useSubjects();
   const todayKey = useTodayKey();
   const campusOpens = useCampusOpens();
-  const posted = (event: (typeof events)[number]) => agendaPostedLabel(event, todayKey, campusOpens.get(event.id));
+  const formatter = useTimeFormatter();
+  const [toast, setToast] = useState<{ text: string; action: ToastAction } | null>(null);
+  const posted = (event: (typeof events)[number]) => agendaPostedLabel(event, todayKey, formatter.time, campusOpens.get(event.id));
   const [completing, setCompleting] = useState<ReadonlySet<string>>(() => new Set());
 
   const items = useMemo(() => {
@@ -45,22 +50,31 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
   }, [events, todayKey]);
 
   // Lo da por completado: primero se ve el check y enseguida se guarda (sale de la lista)
-  const complete = (id: string) => {
+  const complete = ({ id, title, type }: AgendaEvent) => {
     if (completing.has(id)) return;
     setCompleting((prev) => new Set(prev).add(id));
     window.setTimeout(() => {
-      void setDone(id, true).finally(() =>
-        setCompleting((prev) => {
-          const next = new Set(prev);
-          next.delete(id);
-          return next;
-        })
-      );
+      void setDone(id, true)
+        // Como en la Agenda: un toque equivocado se puede deshacer
+        .then(() =>
+          setToast({
+            text: `${title} ${completionWords(type)?.marked ?? 'marcada como hecha'}.`,
+            action: { label: 'Deshacer', onClick: () => void setDone(id, false) },
+          })
+        )
+        .finally(() =>
+          setCompleting((prev) => {
+            const next = new Set(prev);
+            next.delete(id);
+            return next;
+          })
+        );
     }, COMPLETE_FEEDBACK_MS);
   };
 
   return (
     <section className="md-card rounded-[24px] border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] px-3.5 pb-1.5 pt-3">
+      <ContextualToast message={toast?.text ?? null} action={toast?.action} bottomOffset="nav" onClose={() => setToast(null)} />
       <div className="flex items-center gap-2">
         <CalendarCheck className="h-4.5 w-4.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
         <h3 className="min-w-0 flex-1 text-sm font-bold text-[var(--color-md-on-surface)]">Próximos en tu agenda</h3>
@@ -96,7 +110,7 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
                     role="checkbox"
                     aria-checked={isCompleting}
                     aria-label={`${completionActionLabel(event.type, false)}: ${event.title}`}
-                    onClick={() => complete(event.id)}
+                    onClick={() => complete(event)}
                     className="hit-44 -ml-1.5 flex h-10 w-10 shrink-0 soft:ml-0 items-center justify-center rounded-full transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--color-md-on-surface)]/[0.06] active:scale-95"
                   >
                     <span
@@ -157,7 +171,7 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
                         </span>
                       )}
                       <span className={`truncate font-medium ${overdue ? ERROR_TEXT : 'text-[var(--color-md-on-surface-variant)]'}`}>
-                        {agendaWhenLabel(event, todayKey)}
+                        {agendaWhenLabel(event, todayKey, formatter.time)}
                       </span>
                     </span>
                     {posted(event) && (

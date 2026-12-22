@@ -1,4 +1,5 @@
 import type { AgendaEvent, AgendaRepeat } from '../types';
+import type { ScheduleSlot } from '../../schedule/types';
 import {
   MONTHS_LONG,
   MONTHS_SHORT,
@@ -41,6 +42,24 @@ export function eventCoversDay(event: AgendaEvent, dayKey: string): boolean {
 /** Día libre o feriado que cae en esa fecha, si hay. */
 export function holidayOn(events: readonly AgendaEvent[], dayKey: string): AgendaEvent | undefined {
   return events.find((event) => event.type === 'holiday' && eventCoversDay(event, dayKey));
+}
+
+/** Una clase con el día en que cae. */
+export interface DatedClass {
+  date: string;
+  slot: ScheduleSlot;
+}
+
+/** La próxima clase de una materia después de hoy, saltando los días libres; null si no tiene en 5 semanas. */
+export function nextClassOf(subjectId: string, slots: readonly ScheduleSlot[], events: readonly AgendaEvent[], todayKey: string): DatedClass | null {
+  const own = slots.filter((slot) => slot.subjectId === subjectId);
+  if (own.length === 0) return null;
+  for (let day = 1; day <= 35; day += 1) {
+    const date = addDaysToKey(todayKey, day);
+    const [first] = own.filter((slot) => slot.dayOfWeek === scheduleWeekday(date)).sort((a, b) => a.startTime.localeCompare(b.startTime));
+    if (first && !holidayOn(events, date)) return { date, slot: first };
+  }
+  return null;
 }
 
 /** Fechas de días libres entre dos días (inclusive), para no avisar de clases en ellas. */

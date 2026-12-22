@@ -39,6 +39,14 @@ export function storedDone(type: AgendaEventType, done: boolean | undefined): Ag
   return isCompletable(type) && done ? true : undefined;
 }
 
+/**
+ * ¿Se puede pasar a mañana con un toque? Lo pendiente que venció o es para hoy; lo que ya tiene fecha
+ * por delante se cambia al editarlo, y a lo de cada año no se le mueve la fecha.
+ */
+export function canPostpone(event: AgendaEvent, todayKey: string): boolean {
+  return isCompletable(event.type) && !event.done && !event.yearly && event.date <= todayKey;
+}
+
 /** Texto del botón de completar o de volver a dejarlo pendiente. */
 export function completionActionLabel(type: AgendaEventType, done: boolean | undefined): string {
   return done ? 'Marcar como pendiente' : `Marcar como ${completionWords(type)?.as ?? 'hecha'}`;

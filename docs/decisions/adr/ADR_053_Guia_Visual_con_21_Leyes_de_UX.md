@@ -40,6 +40,13 @@ El 22 de diciembre el dueño pidió repetir el trabajo a fondo, apartado por apa
 - La hora de fin se propone con lo que suele durar esa materia y nunca pisa un fin válido.
 - Se puede crear la materia sin salir de la clase, solo con el nombre.
 
+**Agenda (hecho):**
+- «Pasar a mañana» (`canPostpone`) sale solo en lo pendiente que venció o es para hoy. No sale en lo que se repite cada año: le cambiaría la fecha para siempre.
+- Eliminar un evento o una serie se deshace con `restoreMany`, que devuelve los mismos registros con su id. Las grabaciones de voz no se borran con el evento, así que el sonido también vuelve.
+- La próxima clase de la materia sale de `nextClassOf`, que salta los días libres. Se propone; no se elige sola.
+- El formulario advierte cuando ningún aviso elegido puede llegar ya. Usa `alertMoments`, el mismo cálculo que programa los avisos.
+- Un solo reloj al minuto (`useMinuteNow`) para todas las tarjetas.
+
 ## Alternativas descartadas
 - **Rediseñar las pantallas desde cero:** el dueño pidió concordancia con el estilo actual, no otro estilo.
 - **Quitar «Añadida: hoy», el botón flotante del historial de Estudio o los datos de las fichas de materia:** el dueño los quiso así o no hay decisión que lo respalde. Se consulta antes de quitar.

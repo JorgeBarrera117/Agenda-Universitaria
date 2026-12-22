@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BellOff, Plus, X } from 'lucide-react';
+import { BellOff, Clock, Plus, X } from 'lucide-react';
 import { FormSection } from '../../../shared/components/form';
 import { DatePickerField } from '../../../shared/components/pickers/DatePickerField';
 import { TimePickerField } from '../../../shared/components/pickers/TimePickerField';
@@ -35,6 +35,8 @@ interface AgendaReminderFieldsProps {
   /** Las fechas concretas no se copian a una repetición. */
   repeating: boolean;
   notificationsEnabled: boolean;
+  /** Con esa fecha y hora, los avisos elegidos ya pasaron: no llegaría ninguno. */
+  allPast: boolean;
   isTask: boolean;
 }
 
@@ -53,6 +55,7 @@ export const AgendaReminderFields: React.FC<AgendaReminderFieldsProps> = ({
   hasTime,
   repeating,
   notificationsEnabled,
+  allPast,
   isTask,
 }) => {
   const [showAll, setShowAll] = useState(() => leads.some((lead) => !COMMON_LEADS.includes(lead)));
@@ -193,8 +196,14 @@ export const AgendaReminderFields: React.FC<AgendaReminderFieldsProps> = ({
       {!hasTime && leads.length > 0 && (
         <p className="text-xs text-[var(--color-md-on-surface-variant)]">Sin hora, los avisos se calculan desde las 08:00 de ese día.</p>
       )}
+      {allPast && notificationsEnabled && (
+        <p className="flex items-start gap-1.5 text-xs font-semibold text-[var(--color-md-warning)]" role="status">
+          <Clock className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          Con esta fecha, esos avisos ya pasaron. Elige otro o añade uno con día y hora.
+        </p>
+      )}
       {!notificationsEnabled && anyAlert && (
-        <p className="flex items-center gap-1.5 text-xs font-semibold text-[#8C5000] dark:text-[#FFB86A]">
+        <p className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-md-warning)]">
           <BellOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           Las notificaciones están apagadas en Ajustes: no llegará el aviso.
         </p>

@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   Archive,
   ArrowRight,
+  CalendarArrowUp,
   ArchiveRestore,
   CheckCircle2,
   Copy,
@@ -110,6 +111,7 @@ function toastIcon(message: string, variant: ToastVariant): LucideIcon {
   if (variant === 'error' || variant === 'warning') return AlertTriangle;
   if (/eliminad|se eliminó|se eliminaron|se borró|borrad|quitad|se quitó/.test(lower)) return Trash2;
   if (/marcad[ao] como (hech[ao]|rendido|listo)|hecha\.|completad/.test(lower)) return SquareCheck;
+  if (/pasó a mañana/.test(lower)) return CalendarArrowUp;
   if (/copiad|portapapeles/.test(lower)) return Copy;
   if (/descarg/.test(lower)) return Download;
   if (/volvió a tus|restaurad|desarchiv/.test(lower)) return ArchiveRestore;

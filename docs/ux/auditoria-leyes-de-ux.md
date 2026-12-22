@@ -94,3 +94,33 @@ Comprobado en PC (1366 × 768) y teléfono (390 × 844), en claro y oscuro, con 
 | Compartir | Extensiones como `.agschedule` | Texto llano | Occam |
 | Clima apagado | Un interruptor suelto | Para qué sirve y un botón | Pico y final |
 | Clima, próximos días | Mínima y máxima en números | Barra con la misma escala para todos los días | Prägnanz |
+
+## Apartado por apartado: Agenda (22 dic 2026)
+Comprobado en PC (1366 × 768) y teléfono (390 × 844), en claro y oscuro, con datos de prueba: lista, día, mes, menús, ficha y formulario. Además: pasar a mañana, eliminar una fecha o toda la serie, deshacer cada cosa, próxima clase como fecha y agenda vacía. No se probó en la app de Windows.
+
+| Dónde | Antes | Ahora | Ley |
+|---|---|---|---|
+| Menú ⋮ de lo vencido o de hoy | Para moverlo había que abrir el formulario | «Pasar a mañana», con «Deshacer» | Pareto, Fitts |
+| Eliminar | «No se puede deshacer» | Se confirma con su fecha y se puede deshacer, también una serie entera | Pico y final |
+| Menú de la ficha | Solo «Compartir» y «Eliminar», sin decir de qué | El nombre arriba y el mismo orden que en la tarjeta | Similitud |
+| Calendario plegado | Solo la semana de hoy; para ver otra, abrir el mes | Flechas de semana | Jacob |
+| «Hoy» en el calendario | Siempre visible; cortaba «Diciembre 20…» | Solo cuando hoy no se ve | Occam |
+| Leyenda | Cuatro marcas siempre | Solo las que hay a la vista | Occam |
+| Día libre en oscuro | Rojo intenso, como un error | Rojo suave | von Restorff |
+| «Esta semana» | El examen era solo texto | Abre su ficha | Fitts |
+| Días sin clases | «0 clases» | «Sin clases», igual en la lista y en el día | Occam |
+| Tarjeta dentro del día | Repetía la fecha y la hora de al lado | Solo lo que falta: aviso y lugar; más ancho para el título en el teléfono | Occam |
+| Aviso en la tarjeta | «Aviso 1 día antes» aunque ya hubiera pasado | Solo si todavía va a llegar | Occam |
+| Agenda vacía | Un botón general | Tarea, Examen o Recordatorio, y el formulario se abre en ese tipo | Hick |
+| Filtro sin nada | Invitaba a añadir | «Ver todo» | Hick |
+| Nuevo con un filtro puesto | Siempre empezaba en «Tarea» | Empieza en el tipo que estás viendo | Tesler |
+| Formulario: orden | Tipo aparte y las notas al final, tras los avisos | Qué y cuándo juntos; luego materia, pasos y notas; al final, avisos y repetición | Región común, Pareto |
+| Formulario: fecha | Solo el calendario | Hoy, Mañana y «Próxima clase» de la materia, con su hora | Tesler |
+| Formulario: avisos | Una tarea para hoy con «1 día antes» no avisaba y nadie lo decía | Lo advierte al momento | Postel |
+| Formulario: pasos | El último paso escrito se perdía sin tocar «+» | Se guarda | Postel |
+| Avisos de repaso | Fichas propias en negro | `ChoiceChip`, como el resto | Similitud |
+| Grabar la voz | Solo el contador | Barra con lo que queda de los 10 s | Gradiente de objetivo |
+| Mis grabaciones | «Borrar»; la elegida, solo con fondo | «Eliminar»; la elegida, con ✓ y borde | Similitud |
+| «Próximos en tu agenda» (Horario) | Completar por error no tenía vuelta atrás | «Deshacer», como en la Agenda | Pico y final |
+
+**Quedan igual a propósito:** «Añadida: hoy», y hoy siempre arriba aunque haya cosas vencidas (la cabecera lleva a ellas con un toque).

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, CalendarCheck } from 'lucide-react';
 import type { AgendaEvent } from '../types';
+import { MONTHS_SHORT } from '../../../shared/utils/calendarDates';
 import { MONTHS_LONG, addDaysToKey, eventCoversDay, fromDateKey, longDayLabel, monthGrid, scheduleWeekday, toDateKey } from '../utils/agendaDates';
 
 interface MonthCalendarProps {
@@ -10,7 +11,8 @@ interface MonthCalendarProps {
   selectedKey: string | null;
   events: readonly AgendaEvent[];
   isOpen: boolean;
-  onToggleOpen: () => void;
+  /** Con el día a la vista, para que al desplegar se vea su mes. */
+  onToggleOpen: (visibleDay: string) => void;
   onChangeMonth: (delta: number) => void;
   onGoToday: () => void;
   onSelectDay: (key: string) => void;
@@ -39,7 +41,8 @@ const DOT_ON_SELECTED_CLASS: Record<DotTone, string> = {
 };
 
 /** Día libre: el número con fondo rojo suave (forma distinta del punto rojo de «vencida»). */
-const HOLIDAY_NUMBER_CLASS = 'bg-[var(--color-md-error-container)] text-[var(--color-md-on-error-container)] font-bold';
+const HOLIDAY_NUMBER_CLASS =
+  'bg-[var(--color-md-error-container)] text-[var(--color-md-on-error-container)] font-bold dark:bg-[color-mix(in_srgb,var(--color-md-error)_18%,transparent)] dark:text-[var(--color-md-error)]';
 
 /** Botón de icono circular tonal (40×40) para cambiar de mes. */
 const NAV_BUTTON_CLASS =
@@ -91,7 +94,14 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
   onGoToday,
   onSelectDay,
 }) => {
-  const anchorKey = selectedKey ?? todayKey;
+  // Plegado: las flechas pasan de semana sin elegir un día. Al elegir uno (o al volver a hoy) manda ese día
+  const [weekKey, setWeekKey] = useState<string | null>(null);
+  const [seenSelected, setSeenSelected] = useState(selectedKey);
+  if (seenSelected !== selectedKey) {
+    setSeenSelected(selectedKey);
+    setWeekKey(null);
+  }
+  const anchorKey = weekKey ?? selectedKey ?? todayKey;
   const baseCells = useMemo<DayCell[]>(() => (isOpen ? monthGrid(year, month) : weekOf(anchorKey)), [isOpen, year, month, anchorKey]);
 
   const cells = useMemo(
@@ -136,7 +146,7 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
     if (!key) return;
     pendingFocusRef.current = null;
     gridRef.current?.querySelector<HTMLButtonElement>(`[data-day="${key}"]`)?.focus();
-  }, [year, month]);
+  }, [year, month, weekKey]);
 
   const moveTo = (target: string) => {
     setActiveKey(target);
@@ -144,9 +154,11 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
       focusDay(target);
       return;
     }
-    // Plegado (una semana): no se sale de esa semana con el teclado
-    if (!isOpen) return;
     pendingFocusRef.current = target;
+    if (!isOpen) {
+      setWeekKey(target);
+      return;
+    }
     onChangeMonth(target < keys[0] ? -1 : 1);
   };
 
@@ -178,44 +190,65 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
   };
 
   const anchorDate = fromDateKey(anchorKey);
-  const title = isOpen ? `${MONTHS_LONG[month]} ${year}` : `${MONTHS_LONG[anchorDate.getMonth()]} ${anchorDate.getFullYear()}`;
-  const hasDots = cells.some((cell) => cell.dots.length > 0 || cell.isHoliday);
+  const [titleYear, titleMonth] = isOpen ? [year, month] : [anchorDate.getFullYear(), anchorDate.getMonth()];
+  const title = `${MONTHS_LONG[titleMonth]} ${titleYear}`;
+  // «Hoy» solo cuando hoy no se ve: el resto del tiempo no hacía nada y cortaba el nombre del mes
+  const showToday = isOpen ? !todayKey.startsWith(`${year}-${String(month + 1).padStart(2, '0')}`) : !keys.includes(todayKey);
+  const period = isOpen ? 'Mes' : 'Semana';
+  const goBy = (delta: number) => (isOpen ? onChangeMonth(delta) : setWeekKey(addDaysToKey(anchorKey, delta * 7)));
+  // La leyenda explica solo las marcas que se ven (Occam)
+  const has = (tone: DotTone) => cells.some((cell) => cell.dots.some((dot) => dot.tone === tone));
+  const legend = { pending: has('pending'), overdue: has('overdue'), done: has('done'), holiday: cells.some((cell) => cell.isHoliday) };
 
   return (
     <section className="md-card rounded-[24px] border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-2.5 sm:p-3">
       <div className="flex items-center gap-1.5">
         <button
           type="button"
-          onClick={onToggleOpen}
+          onClick={() => onToggleOpen(anchorKey)}
           aria-expanded={isOpen}
           className="flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-2xl px-1.5 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/5"
         >
           <CalendarDays className="hidden h-5 w-5 shrink-0 text-[var(--color-md-primary)] min-[400px]:block" aria-hidden="true" />
-          <span className="truncate text-base font-bold text-[var(--color-md-on-surface)]">{title}</span>
+          <span className="truncate text-base font-bold text-[var(--color-md-on-surface)]">
+            {showToday ? (
+              // En el teléfono, con «Hoy» al lado no cabe el nombre entero
+              <>
+                <span className="sm:hidden">
+                  <span aria-hidden="true" className="capitalize">{MONTHS_SHORT[titleMonth]} {titleYear}</span>
+                  <span className="sr-only">{title}</span>
+                </span>
+                <span className="hidden sm:inline">{title}</span>
+              </>
+            ) : (
+              title
+            )}
+          </span>
           <ChevronDown
             className={`h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)] transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
             aria-hidden="true"
           />
           <span className="sr-only">{isOpen ? 'Ver solo esta semana' : 'Ver el mes completo'}</span>
         </button>
-        {isOpen && (
-          <>
-            {/* «Hoy» como píldora tonal; las flechas, botones de icono circulares tonales */}
+        {/* «Hoy» como píldora tonal; las flechas pasan de mes o, plegado, de semana */}
+        {showToday && (
             <button
               type="button"
-              onClick={onGoToday}
+              onClick={() => {
+                setWeekKey(null);
+                onGoToday();
+              }}
               className="inline-flex items-center justify-center gap-1.5 hit-44 h-9 shrink-0 rounded-full bg-[var(--color-md-secondary-container)] px-3.5 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-[0.97] active:scale-95"
             ><CalendarCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
               Hoy
             </button>
-            <button type="button" onClick={() => onChangeMonth(-1)} aria-label="Mes anterior" className={NAV_BUTTON_CLASS}>
-              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-            </button>
-            <button type="button" onClick={() => onChangeMonth(1)} aria-label="Mes siguiente" className={NAV_BUTTON_CLASS}>
-              <ChevronRight className="h-5 w-5" aria-hidden="true" />
-            </button>
-          </>
         )}
+        <button type="button" onClick={() => goBy(-1)} aria-label={`${period} anterior`} className={NAV_BUTTON_CLASS}>
+          <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+        </button>
+        <button type="button" onClick={() => goBy(1)} aria-label={`${period} siguiente`} className={NAV_BUTTON_CLASS}>
+          <ChevronRight className="h-5 w-5" aria-hidden="true" />
+        </button>
       </div>
 
       {/* Plegado, cada píldora ya lleva el nombre del día */}
@@ -314,24 +347,32 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
       </div>
 
       {/* Leyenda: qué significa cada marca (solo si hay alguna a la vista) */}
-      {hasDots && (
+      {Object.values(legend).some(Boolean) && (
         <ul className="mt-1.5 flex flex-wrap justify-center gap-x-3 gap-y-1 border-t border-[var(--color-md-outline-variant)]/60 pt-2 text-11px text-[var(--color-md-on-surface-variant)]" aria-hidden="true">
-          <li className="inline-flex items-center gap-1">
-            <span className={`h-2 w-2 rounded-full ${DOT_CLASS.pending}`} />
-            Pendiente
-          </li>
-          <li className="inline-flex items-center gap-1">
-            <span className={`h-2 w-2 rounded-full ${DOT_CLASS.overdue}`} />
-            Vencida
-          </li>
-          <li className="inline-flex items-center gap-1">
-            <span className={`h-2 w-2 rounded-full ${DOT_CLASS.done}`} />
-            Hecha o pasada
-          </li>
-          <li className="inline-flex items-center gap-1">
-            <span className={`inline-flex h-4 w-4 items-center justify-center rounded-full text-[9px] ${HOLIDAY_NUMBER_CLASS}`}>1</span>
-            Día libre
-          </li>
+          {legend.pending && (
+            <li className="inline-flex items-center gap-1">
+              <span className={`h-2 w-2 rounded-full ${DOT_CLASS.pending}`} />
+              Pendiente
+            </li>
+          )}
+          {legend.overdue && (
+            <li className="inline-flex items-center gap-1">
+              <span className={`h-2 w-2 rounded-full ${DOT_CLASS.overdue}`} />
+              Vencida
+            </li>
+          )}
+          {legend.done && (
+            <li className="inline-flex items-center gap-1">
+              <span className={`h-2 w-2 rounded-full ${DOT_CLASS.done}`} />
+              Hecha o pasada
+            </li>
+          )}
+          {legend.holiday && (
+            <li className="inline-flex items-center gap-1">
+              <span className={`inline-flex h-4 w-4 items-center justify-center rounded-full text-[9px] ${HOLIDAY_NUMBER_CLASS}`}>1</span>
+              Día libre
+            </li>
+          )}
         </ul>
       )}
     </section>
