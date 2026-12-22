@@ -47,6 +47,15 @@ El 22 de diciembre el dueño pidió repetir el trabajo a fondo, apartado por apa
 - El formulario advierte cuando ningún aviso elegido puede llegar ya. Usa `alertMoments`, el mismo cálculo que programa los avisos.
 - Un solo reloj al minuto (`useMinuteNow`) para todas las tarjetas.
 
+**Materias y Docentes (hecho):**
+- `removeSubject`, `removeProfessor` y `deleteDocument` devuelven la función que deshace, con los mismos id. La materia usa la instantánea que ya tenían los asistentes de IA (`snapshotSubject`).
+- Los archivos y las actividades de una materia eliminada se conservan sin materia; el diálogo lo dice con cantidades.
+- `subjectRepository.update` mira si viene la clave `professorId`, no su valor: «ninguno» también es una elección.
+- Las materias de un docente se calculan igual en todas partes: su lista más las que lo tienen de titular.
+- Los avisos de nombre repetido o de cambio de docente advierten; no bloquean.
+- Un pendiente abierto desde la ficha guarda a dónde volver (`DetailReturn`), como ya hacían las fichas de docente.
+- `fileFormats.ts` reúne el color, el ícono y el nombre de cada tipo de archivo. Biblioteca pasará a usarlo en su repaso.
+
 ## Alternativas descartadas
 - **Rediseñar las pantallas desde cero:** el dueño pidió concordancia con el estilo actual, no otro estilo.
 - **Quitar «Añadida: hoy», el botón flotante del historial de Estudio o los datos de las fichas de materia:** el dueño los quiso así o no hay decisión que lo respalde. Se consulta antes de quitar.

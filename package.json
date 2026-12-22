@@ -17,6 +17,7 @@
     "test:backup": "node --test scripts/backup-roundtrip.test.mjs",
     "test:biblioteca": "node --test scripts/biblioteca-migracion.test.mjs",
     "test:horario": "node --test scripts/horario.test.mjs",
+    "test:materias": "node --test scripts/materias.test.mjs",
     "test:clima": "node --test scripts/clima.test.mjs",
     "test:actualizaciones": "node --test scripts/actualizaciones.test.mjs",
     "preview": "vite preview",

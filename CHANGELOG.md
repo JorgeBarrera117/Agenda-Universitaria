@@ -24,13 +24,18 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 - **Mejora:** Agenda, a fondo: con «Pasar a mañana» mueves lo que no alcanzaste, y al elegir la materia te propone la fecha de su próxima clase.
 - **Mejora:** En el calendario puedes pasar de semana sin abrir el mes, y tocar el examen de «Esta semana» abre su ficha.
 - **Mejora:** Al anotar algo, lo principal va junto arriba, y te avisa si los avisos que elegiste ya pasaron para esa fecha.
-- **Mejora:** Si eliminas por error una clase o algo de la agenda, toca «Deshacer» y vuelve tal como estaba.
+- **Mejora:** Materias, a fondo: las tarjetas van por orden alfabético y dicen cuántos pendientes tienes. En su ficha ves primero lo que tiene fecha límite, y tocarlo lo abre en la Agenda.
+- **Mejora:** Al crear una materia o un docente basta el nombre: cada uno sale con un color distinto, te avisa si ya existe y desde ahí mismo creas la materia o el docente que falte.
+- **Mejora:** Docentes, a fondo: los encuentras sin escribir tildes, por materia o por teléfono, y en «Asesorías» tocas a uno para abrir su ficha.
+- **Mejora:** Los archivos de cada materia tienen una lista más clara: tocas para abrir, y puedes compartirlos o agregar varios a la vez.
+- **Mejora:** Si eliminas por error una clase, algo de la agenda, una materia, un docente o un archivo de una materia, toca «Deshacer» y vuelve tal como estaba.
 - **Mejora:** Un repaso visual de toda la app: lo que eliges se ve igual en todas partes, con su ✓ y su borde, y los íconos de las materias se leen bien sobre cualquier color.
 - **Mejora:** Las cabeceras muestran datos útiles, como tus clases por semana o cuánto ocupan tus archivos, y Docentes, Apuntes y Archivos comparten la misma barra para buscar y ordenar.
 - **Mejora:** Ves cuánto avanzas: barra en las subtareas, lo que falta de la semana y un aviso cuando terminas todo lo de hoy.
 - **Mejora:** En modo oscuro, los menús de arriba y de abajo se leen mejor. En Ajustes, las copias de seguridad y los permisos son más fáciles de entender.
 - **Corrección:** En Apuntes, «Todos» muestra siempre el total, también con un filtro puesto.
 - **Corrección:** Un paso escrito en una tarea ya no se pierde si guardas sin tocar «+», y las tarjetas de la agenda respetan el formato de 12 horas.
+- **Corrección:** Si dejas una materia «Sin docente asignado», ya no sigue apareciendo con el docente anterior.
 
 ## [1.7.11.33] - 2026-12-21
 

@@ -51,30 +51,18 @@ export class DexieSubjectRepository implements ISubjectRepository {
       const existing = await db.subjects.get(id);
       if (!existing) return;
 
-      const oldProfessorId = existing.professorId;
-      const newProfessorId = data.professorId;
-
       await db.subjects.update(id, data);
 
-      // Si cambió el profesor asignado, sincronizar ambas entidades
-      if (data.professorId !== undefined && oldProfessorId !== newProfessorId) {
-        // Desvincular del docente previo
-        if (oldProfessorId) {
-          const oldProf = await db.professors.get(oldProfessorId);
-          if (oldProf && (oldProf.subjectIds || []).includes(id)) {
-            await db.professors.update(oldProf.id, {
-              subjectIds: (oldProf.subjectIds || []).filter((sid) => sid !== id),
-            });
-          }
-        }
-        // Vincular al nuevo docente
-        if (newProfessorId) {
-          const newProf = await db.professors.get(newProfessorId);
-          if (newProf && !(newProf.subjectIds || []).includes(id)) {
-            await db.professors.update(newProf.id, {
-              subjectIds: [...(newProf.subjectIds || []), id],
-            });
-          }
+      // Si viene el docente (aunque sea «ninguno»), la materia queda solo en la lista de ese. Antes,
+      // al elegir «Sin docente asignado» seguía en la lista del anterior y la tarjeta lo seguía mostrando
+      if ('professorId' in data) {
+        for (const professor of await db.professors.toArray()) {
+          const ids = professor.subjectIds || [];
+          const isTeacher = professor.id === data.professorId;
+          if (ids.includes(id) === isTeacher) continue;
+          await db.professors.update(professor.id, {
+            subjectIds: isTeacher ? [...ids, id] : ids.filter((sid) => sid !== id),
+          });
         }
       }
     });
@@ -117,7 +105,7 @@ export class DexieSubjectRepository implements ISubjectRepository {
 
 export const subjectRepository = new DexieSubjectRepository();
 
-/* ------------------------- Instantánea para «Deshacer» (asistentes de IA) ------------------------- */
+/* ------------------------- Instantánea para «Deshacer» (la app y los asistentes de IA) ------------------------- */
 
 /** Todo lo que se pierde o cambia al borrar una materia (ver delete). */
 export interface SubjectSnapshot {

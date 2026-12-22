@@ -1,10 +1,12 @@
 import React from 'react';
 import {
   Archive,
+  ArchiveRestore,
   Award,
   CalendarClock,
   CalendarDays,
-  Check,
+  ChevronRight,
+  Clock,
   Edit2,
   FolderOpen,
   GraduationCap,
@@ -19,12 +21,17 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { useAgenda } from '../../agenda/hooks/useAgenda';
-import { AGENDA_TYPE_LABEL } from '../../agenda/types';
+import { AGENDA_TYPE_LABEL, type AgendaEvent } from '../../agenda/types';
 import { AgendaTypeIcon } from '../../agenda/components/AgendaTypeIcon';
 import { agendaEventColor } from '../../agenda/components/agendaVisuals';
-import { completionActionLabel, isCompletable } from '../../agenda/utils/agendaCompletion';
+import { completionActionLabel, completionWords, isCompletable } from '../../agenda/utils/agendaCompletion';
 import { longDayLabel } from '../../agenda/utils/agendaDates';
 
+import type { ToastAction } from '../../../shared/components/ContextualToast';
+import { useMinuteNow } from '../../../shared/hooks/useMinuteNow';
+import type { NotesIntent } from '../../notes/types/notesRequest';
+import { nextClassLabel } from '../utils/nextClassLabel';
+import { pendingOfSubject } from '../utils/subjectPending';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { PAGE_HEADER_SECONDARY_BUTTON } from '../../../shared/components/PageHeader';
 import {
@@ -49,6 +56,7 @@ import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
 import { useTodayKey } from '../../agenda/hooks/useTodayKey';
 import { scheduleWeekday } from '../../agenda/utils/agendaDates';
 import { SubjectWeekStrip } from './SubjectWeekStrip';
+import { CHIP_TEXT_BUTTON_CLASS } from '../../../shared/styles/surfaces';
 import { inkFor } from '../../../shared/utils/ink';
 
 interface SubjectDetailViewProps {
@@ -62,7 +70,14 @@ interface SubjectDetailViewProps {
   onEdit: () => void;
   onDelete: () => void;
   onShareAgclass: () => void;
-  onNavigateToNotes: (subjectId: string) => void;
+  /** Ver sus apuntes o, si aún no tiene, escribir el primero. */
+  onNavigateToNotes: (subjectId: string, intent: NotesIntent) => void;
+  /** Volver a ponerla en curso (solo las del historial). */
+  onUnarchive?: () => void;
+  /** Abrir un pendiente en la Agenda. */
+  onOpenEvent?: (event: AgendaEvent) => void;
+  /** Aviso breve, con «Deshacer» si se puede. */
+  onNotify?: (text: string, action?: ToastAction) => void;
   onNavigateToDocs: (subject: Subject) => void;
   onSelectProfessor?: (professor: Professor) => void;
   /** Editar una clase del horario (abre el formulario de esa clase). */
@@ -107,20 +122,26 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
   onEditSlot,
   onAddSlot,
   onDeleteSlot,
+  onUnarchive,
+  onOpenEvent,
+  onNotify,
 }) => {
   const timeFormatter = useTimeFormatter();
   const todayKey = useTodayKey();
   const todayWeekday = scheduleWeekday(todayKey);
   const { events, setDone } = useAgenda();
-  const pendingEvents = events
-    .filter((ev) => {
-      if (ev.subjectId !== subject.id) return false;
-      if (ev.done) return false;
-      if (ev.type === 'task') return true;
-      const endKey = ev.endDate && ev.endDate > ev.date ? ev.endDate : ev.date;
-      return endKey >= todayKey;
-    })
-    .sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '').localeCompare(b.time ?? ''));
+  const pendingEvents = pendingOfSubject(events, subject.id, todayKey);
+  const now = useMinuteNow();
+  const nextClass = subject.isArchived ? null : nextClassLabel(slots, now, timeFormatter.time);
+
+  // Al completarlo desaparece de la lista: el aviso dice qué pasó y deja volver atrás
+  const complete = async (event: AgendaEvent) => {
+    await setDone(event.id, true);
+    onNotify?.(`${event.title}: ${completionWords(event.type)?.marked ?? 'completado'}.`, {
+      label: 'Deshacer',
+      onClick: () => void setDone(event.id, false),
+    });
+  };
   const sortedSlots = [...slots].sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.startTime.localeCompare(b.startTime));
   const weeklyMinutes = sortedSlots.reduce((sum, slot) => sum + Math.max(0, minutesOf(slot.endTime) - minutesOf(slot.startTime)), 0);
   const hasCredits = subject.credits !== undefined && subject.credits > 0;
@@ -141,7 +162,20 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
           </button>
           <M3KebabMenu
             ariaLabel="Más opciones de la materia"
+            title={subject.name}
+            subtitle={professor?.name ?? 'Materia'}
+            accent={subject.color}
             items={[
+              ...(subject.isArchived && onUnarchive
+                ? [
+                    {
+                      id: 'unarchive',
+                      label: 'Mover a en curso',
+                      icon: <ArchiveRestore className="h-3.5 w-3.5 text-[var(--color-md-primary)]" />,
+                      onClick: onUnarchive,
+                    },
+                  ]
+                : []),
               {
                 id: 'share',
                 label: 'Compartir materia',
@@ -178,6 +212,11 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                 Archivada{subject.semester ? ` · ${subject.semester}` : ''}
               </DetailChip>
             )}
+            {nextClass && (
+              <DetailChip tone="tonal" icon={<Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}>
+                {nextClass}
+              </DetailChip>
+            )}
             {subject.code && (
               <DetailChip tone="mono">
                 <span className="sr-only">Código: </span>
@@ -191,7 +230,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
             )}
             {studiedThisWeek > 0 && (
               <DetailChip tone="tonal" icon={<Timer className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}>
-                {formatStudyMinutes(studiedThisWeek)} esta semana
+                {formatStudyMinutes(studiedThisWeek)} de estudio esta semana
               </DetailChip>
             )}
             {subject.classroomDefault && (
@@ -207,13 +246,14 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
             <DetailAction
               variant="primary"
               icon={<FilePlus2 className="h-4 w-4" aria-hidden="true" />}
-              label={`Apuntes (${noteCount})`}
-              ariaLabel={`Apuntes de la materia: ${noteCount}`}
-              onClick={() => onNavigateToNotes(subject.id)}
+              // Sin apuntes, «Apuntes (0)» llevaba a una lista vacía: mejor escribir el primero
+              label={noteCount > 0 ? `Apuntes (${noteCount})` : 'Tomar apunte'}
+              ariaLabel={noteCount > 0 ? `Apuntes de la materia: ${noteCount}` : `Tomar apunte de ${subject.name}`}
+              onClick={() => onNavigateToNotes(subject.id, noteCount > 0 ? 'browse' : 'compose')}
             />
             <DetailAction
               icon={<FolderOpen className="h-4 w-4" aria-hidden="true" />}
-              label={`Archivos (${docCount})`}
+              label={docCount > 0 ? `Archivos (${docCount})` : 'Archivos'}
               ariaLabel={`Archivos de la materia: ${docCount}`}
               onClick={() => onNavigateToDocs(subject)}
             />
@@ -227,26 +267,111 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
         }
       />
 
+      {/* Primero lo que tiene fecha límite; el horario cambia poco (posición serial, Zeigarnik) */}
+      {pendingEvents.length > 0 && (
+        <DetailSection
+          icon={<CalendarClock className="h-4 w-4" />}
+          title="Pendiente en la agenda"
+          trailing={
+            <span className="text-11px font-semibold text-[var(--color-md-on-surface-variant)]">
+              {pendingEvents.length} {pendingEvents.length === 1 ? 'pendiente' : 'pendientes'}
+            </span>
+          }
+        >
+          <ul className="space-y-2">
+            {pendingEvents.map((ev) => {
+              const overdue = ev.type === 'task' && ev.date < todayKey;
+              const badgeColor = agendaEventColor(ev, [subject]);
+              const badgeInk = inkFor(badgeColor);
+              const steps = ev.checklist ?? [];
+              const stepsDone = steps.filter((step) => step.done).length;
+              return (
+                <li
+                  key={ev.id}
+                  className="flex min-h-[60px] items-center gap-1 rounded-3xl bg-[var(--color-md-surface-container)] p-1.5"
+                >
+                  {isCompletable(ev.type) ? (
+                    <button
+                      type="button"
+                      onClick={() => void complete(ev)}
+                      aria-label={`${completionActionLabel(ev.type, false)}: ${ev.title}`}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-[var(--color-md-on-surface)]/8 active:scale-95"
+                    >
+                      <span
+                        className={`flex h-6 w-6 items-center justify-center rounded-lg border-2 ${
+                          overdue ? 'border-[var(--color-md-error)] bg-[var(--color-md-error)]/12' : 'border-[var(--color-md-outline)] bg-transparent'
+                        }`}
+                      />
+                    </button>
+                  ) : (
+                    <span
+                      className="mx-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                      style={{ backgroundColor: badgeColor, color: badgeInk }}
+                      aria-hidden="true"
+                    >
+                      <AgendaTypeIcon type={ev.type} className="h-[18px] w-[18px]" />
+                    </span>
+                  )}
+
+                  {/* Tocar la fila abre su ficha en la Agenda; al volver se regresa aquí */}
+                  <button
+                    type="button"
+                    disabled={!onOpenEvent}
+                    onClick={() => onOpenEvent?.(ev)}
+                    aria-label={`Ver ${ev.title}, ${AGENDA_TYPE_LABEL[ev.type].toLowerCase()}, ${longDayLabel(ev.date)}`}
+                    className="flex min-w-0 flex-1 items-center gap-2 rounded-2xl px-1.5 py-0.5 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/[0.05]"
+                  >
+                  <span className="min-w-0 flex-1 space-y-0.5">
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`text-11px font-bold uppercase tracking-wide ${
+                          overdue ? 'text-[var(--color-md-error)]' : 'text-[var(--color-md-on-surface-variant)]'
+                        }`}
+                      >
+                        {AGENDA_TYPE_LABEL[ev.type]}
+                      </span>
+                      {overdue && (
+                        <span className="rounded-full bg-[var(--color-md-error-container)] px-1.5 py-0.5 text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-error-container)]">
+                          Vencida
+                        </span>
+                      )}
+                      {steps.length > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-md-surface-container-high)] px-1.5 py-0.5 text-11px font-bold text-[var(--color-md-on-surface-variant)]">
+                          <ListChecks className="h-3 w-3" aria-hidden="true" />
+                          {stepsDone}/{steps.length}
+                        </span>
+                      )}
+                    </span>
+                    <span className="block truncate text-sm font-bold text-[var(--color-md-on-surface)]">{ev.title}</span>
+                    <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">
+                      {longDayLabel(ev.date)}
+                      {ev.time ? ` · ${timeFormatter.time(ev.time)}` : ''}
+                    </span>
+                  </span>
+                  {onOpenEvent && <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </DetailSection>
+      )}
+
       {/* Horario semanal */}
       <DetailSection
         icon={<CalendarDays className="h-4 w-4" />}
         title="Horario semanal"
         trailing={
-          <span className="flex items-center gap-1">
-            {sortedSlots.length > 0 && (
-              <span className="text-11px font-semibold text-[var(--color-md-on-surface-variant)]">
-                {sortedSlots.length} {sortedSlots.length === 1 ? 'clase' : 'clases'} · {formatDuration(weeklyMinutes)}/sem
-              </span>
-            )}
+          <span className="flex items-center">
             {onAddSlot && sortedSlots.length > 0 && (
               <button
                 type="button"
                 onClick={onAddSlot}
                 aria-label="Agregar clases de esta materia"
-                title="Agregar clases de esta materia"
-                className="hit-44 -my-2 -mr-2 flex h-10 w-10 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/10"
+                className={`${CHIP_TEXT_BUTTON_CLASS} -my-2 -mr-2`}
               >
-                <Plus className="h-5 w-5" aria-hidden="true" />
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Agregar
               </button>
             )}
           </span>
@@ -271,8 +396,11 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
         ) : (
           <div className="space-y-3">
             {/* La semana de la materia, la misma tira de su tarjeta en Materias (ADR 021) */}
-            <div className="max-w-sm">
+            <div className="max-w-sm space-y-2">
               <SubjectWeekStrip slots={sortedSlots} color={subject.color} todayWeekday={todayWeekday} />
+              <p className="text-xs font-semibold text-[var(--color-md-on-surface-variant)]">
+                {sortedSlots.length} {sortedSlots.length === 1 ? 'clase' : 'clases'} · {formatDuration(weeklyMinutes)} por semana
+              </p>
             </div>
           <ul className="space-y-2">
             {sortedSlots.map((slot) => {
@@ -355,93 +483,6 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
         )}
       </DetailSection>
 
-      {/* Pendiente en la agenda (paridad UX Nativa 0.5.120: Fitts, Hick, Jakob, Zeigarnik, Von Restorff) */}
-      {pendingEvents.length > 0 && (
-        <DetailSection
-          icon={<CalendarClock className="h-4 w-4" />}
-          title="Pendiente en la agenda"
-          trailing={
-            <span className="text-11px font-semibold text-[var(--color-md-on-surface-variant)]">
-              {pendingEvents.length} {pendingEvents.length === 1 ? 'pendiente' : 'pendientes'}
-            </span>
-          }
-        >
-          <ul className="space-y-2">
-            {pendingEvents.map((ev) => {
-              const isTask = ev.type === 'task';
-              const overdue = isTask && !ev.done && ev.date < todayKey;
-              const badgeColor = overdue ? '#DC2626' : agendaEventColor(ev, [subject]);
-              const badgeInk = inkFor(badgeColor);
-              const steps = ev.checklist ?? [];
-              const stepsDone = steps.filter((step) => step.done).length;
-              return (
-                <li
-                  key={ev.id}
-                  className="flex min-h-[60px] items-center gap-3 rounded-2xl bg-[var(--color-md-surface-container)] px-3 py-2"
-                >
-                  {isCompletable(ev.type) ? (
-                    <button
-                      type="button"
-                      onClick={() => void setDone(ev.id, !ev.done)}
-                      aria-label={`${completionActionLabel(ev.type, false)}: ${ev.title}`}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-[var(--color-md-on-surface)]/8 active:scale-95"
-                    >
-                      <span
-                        className={`flex h-6 w-6 items-center justify-center rounded-lg border-2 ${
-                          ev.done
-                            ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
-                            : overdue
-                            ? 'border-[var(--color-md-error)] bg-[var(--color-md-error)]/12 text-[var(--color-md-error)]'
-                            : 'border-[var(--color-md-outline)] bg-transparent'
-                        }`}
-                      >
-                        {ev.done && <Check className="h-3.5 w-3.5 stroke-[3]" aria-hidden="true" />}
-                      </span>
-                    </button>
-                  ) : (
-                    <span
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                      style={{ backgroundColor: badgeColor, color: badgeInk }}
-                      aria-hidden="true"
-                    >
-                      <AgendaTypeIcon type={ev.type} className="h-[18px] w-[18px]" />
-                    </span>
-                  )}
-
-                  <div className="min-w-0 flex-1 space-y-0.5">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        className={`text-11px font-bold uppercase tracking-wide ${
-                          overdue ? 'text-[var(--color-md-error)]' : 'text-[var(--color-md-on-surface-variant)]'
-                        }`}
-                      >
-                        {AGENDA_TYPE_LABEL[ev.type]}
-                      </span>
-                      {overdue && (
-                        <span className="rounded-full bg-[var(--color-md-error-container)] px-1.5 py-0.5 text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-error-container)]">
-                          Vencida
-                        </span>
-                      )}
-                      {steps.length > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-md-surface-container-high)] px-1.5 py-0.5 text-11px font-bold text-[var(--color-md-on-surface-variant)]">
-                          <ListChecks className="h-3 w-3" aria-hidden="true" />
-                          {stepsDone}/{steps.length}
-                        </span>
-                      )}
-                    </div>
-                    <p className="truncate text-sm font-bold text-[var(--color-md-on-surface)]">{ev.title}</p>
-                    <p className="truncate text-xs text-[var(--color-md-on-surface-variant)]">
-                      {longDayLabel(ev.date)}
-                      {ev.time ? ` · ${timeFormatter.time(ev.time)}` : ''}
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </DetailSection>
-      )}
-
       {/* Catedrático titular */}
       <DetailSection icon={<GraduationCap className="h-4 w-4" />} title="Docente">
         {professor ? (
@@ -465,7 +506,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
             <button
               type="button"
               onClick={onEdit}
-              className="hit-44 inline-flex h-10 items-center gap-2 rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-medium text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/[0.08]"
+              className="hit-44 inline-flex h-10 items-center gap-2 rounded-full bg-[var(--color-md-secondary-container)] px-4 text-sm font-medium text-[var(--color-md-on-secondary-container)] transition-colors hover:brightness-95"
             >
               <UserPlus className="h-[18px] w-[18px]" aria-hidden="true" />
               Asignar docente

@@ -20,6 +20,7 @@ import {
 } from '../../../shared/components/form';
 import { Button } from '../../../shared/components/atoms';
 import { SUBJECT_PRESET_COLORS } from '../../subjects/components/subjectIcons';
+import { freeColor } from '../../../shared/utils/freeColor';
 import { useSchedule } from '../hooks/useSchedule';
 import { formatDuration } from '../utils/duration';
 import { isSlotVirtual } from '../utils/slotModality';
@@ -72,11 +73,6 @@ function durationOf(range: TimeRange): number | null {
   return range.start && range.end ? minutesOf(range.end) - minutesOf(range.start) : null;
 }
 
-/** Color para una materia creada aquí: el primero de la paleta que aún no usa otra, para distinguirlas. */
-function freeSubjectColor(subjects: readonly { color: string }[]): string {
-  const used = new Set(subjects.map((subject) => subject.color.toLowerCase()));
-  return SUBJECT_PRESET_COLORS.find((color) => !used.has(color.toLowerCase())) ?? SUBJECT_PRESET_COLORS[0];
-}
 
 /** Duración en un chip de ayuda M3 (o el aviso si el fin no es posterior al inicio). */
 const DurationChip: React.FC<{ range: TimeRange; compact?: boolean }> = ({ range, compact = false }) => {
@@ -210,7 +206,7 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
     try {
       setIsSavingSubject(true);
       setError(null);
-      const created = await addSubject({ name, color: freeSubjectColor(allSubjects), icon: 'book' });
+      const created = await addSubject({ name, color: freeColor(SUBJECT_PRESET_COLORS, allSubjects), icon: 'book' });
       setSubjectId(created.id);
       setNewSubjectName('');
       setWantsNewSubject(false);

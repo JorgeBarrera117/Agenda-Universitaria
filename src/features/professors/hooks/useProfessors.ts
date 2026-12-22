@@ -21,8 +21,10 @@ export function useProfessors() {
     return professorRepository.update(id, dto);
   };
 
-  const removeProfessor = async (id: string) => {
-    return professorRepository.delete(id);
+  /** Elimina al docente. Devuelve cómo deshacerlo: vuelve con sus materias y sus clases. */
+  const removeProfessor = async (id: string): Promise<(() => Promise<void>) | undefined> => {
+    const removed = await professorRepository.remove(id);
+    return removed && (() => professorRepository.restore(removed.professor, removed.slotIds, removed.subjectIds));
   };
 
   const getProfessorById = (id?: string) => {

@@ -352,7 +352,7 @@ export function App() {
     [setAgendaFocus, handleTabChange]
   );
   const openAgenda = useCallback(() => handleTabChange('agenda'), [handleTabChange]);
-  const agendaBackRef = useRef<'schedule' | 'alerts' | 'campus'>('schedule');
+  const agendaBackRef = useRef<'schedule' | 'alerts' | 'campus' | DetailReturn>('schedule');
   const openAgendaEventFromSchedule = useCallback(
     (eventId: string) => {
       agendaBackRef.current = 'schedule';
@@ -368,8 +368,21 @@ export function App() {
     } else if (agendaBackRef.current === 'campus') {
       agendaBackRef.current = 'schedule';
       handleTabChange('campus');
+    } else if (typeof agendaBackRef.current === 'object') {
+      // Se abrió desde la ficha de una materia: se vuelve a ella
+      const from = agendaBackRef.current;
+      agendaBackRef.current = 'schedule';
+      returnFromDetail(from);
     } else handleTabChange('schedule');
-  }, [setIsAlertsOpen, handleTabChange]);
+  }, [setIsAlertsOpen, returnFromDetail, handleTabChange]);
+  const openAgendaEventFromSubject = useCallback(
+    (eventId: string, from?: DetailReturn) => {
+      agendaBackRef.current = from ?? { tab: 'subjects' };
+      setAgendaFocus((prev) => ({ eventId, backToSchedule: true, nonce: (prev?.nonce ?? 0) + 1 }));
+      handleTabChange('agenda');
+    },
+    [setAgendaFocus, handleTabChange]
+  );
   const openAgendaEventFromCampus = useCallback(
     (eventId: string) => {
       agendaBackRef.current = 'campus';
@@ -701,6 +714,7 @@ export function App() {
                       onNavigateToNotes={handleNavigateToNotesFromSchedule}
                       detailRequest={detailRequest?.kind === 'subject' ? detailRequest : null}
                       onOpenProfessorDetail={openProfessorDetail}
+                      onOpenAgendaEvent={openAgendaEventFromSubject}
                       onReturnFromDetail={returnFromDetail}
                       onEditorActiveChange={handleSubjectsEditorChange}
                     />

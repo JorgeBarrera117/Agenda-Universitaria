@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../../shared/db/AppDatabase';
-import { subjectRepository } from '../repositories/subjectRepository';
+import { restoreSubjectSnapshot, snapshotSubject, subjectRepository } from '../repositories/subjectRepository';
 import type { CreateSubjectDTO, Subject, UpdateSubjectDTO } from '../types';
 
 /** Valor mientras llega la primera lectura: así no se confunde «aún no se leyó» con «no hay nada». */
@@ -21,8 +21,12 @@ export function useSubjects() {
     return subjectRepository.update(id, dto);
   };
 
-  const removeSubject = async (id: string) => {
-    return subjectRepository.delete(id);
+  /** Elimina la materia con sus clases y apuntes. Devuelve cómo deshacerlo: vuelve todo con los mismos id. */
+  const removeSubject = async (id: string): Promise<(() => Promise<void>) | undefined> => {
+    const snapshot = await snapshotSubject(id);
+    if (!snapshot) return undefined;
+    await subjectRepository.delete(id);
+    return () => restoreSubjectSnapshot(snapshot);
   };
 
   const getSubjectById = (id?: string) => {

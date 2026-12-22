@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
 import {
   Import,
-  Plus,
   Edit2,
   Trash2,
   Mail,
@@ -11,9 +10,9 @@ import {
   Users,
   UserPlus,
   CalendarCheck,
+  ChevronRight,
   Share2,
   ArrowUpDown,
-  X,
   ArrowDownAZ,
   BookOpen,
   Clock,
@@ -24,9 +23,12 @@ import { useProfessors } from '../hooks/useProfessors';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { ProfessorForm } from './ProfessorForm';
 import { ProfessorAvatar } from './ProfessorAvatar';
+import { PROFESSOR_PRESET_COLORS } from './professorIcons';
+import { comparableName } from '../../../shared/utils/comparableName';
+import { freeColor } from '../../../shared/utils/freeColor';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { ErrorBoundary } from '../../../shared/components/ErrorBoundary';
-import { Modal, ModalActions } from '../../../shared/components/Modal';
+import { Modal } from '../../../shared/components/Modal';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { AREA_COLOR, areaVars } from '../../../shared/components/floatingStyles';
@@ -35,16 +37,18 @@ import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { Button, Card } from '../../../shared/components/atoms';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import type { Professor, CreateProfessorDTO } from '../types';
+import type { Subject } from '../../subjects/types';
 import {
   ABOVE_STRETCHED_CLASS,
   STRETCHED_CARD_BUTTON_CLASS,
   CARD_GRID_CLASS,
+  CHIP_TEXT_BUTTON_CLASS,
 } from '../../../shared/styles/surfaces';
 import { useDetailSelection, type DetailRequest, type DetailReturn } from '../../../shared/navigation/detailNavigation';
 import { ProfessorDetailView } from './ProfessorDetailView';
 import { useSchedule } from '../../schedule/hooks/useSchedule';
 import { ProfessorContactSheet } from './ProfessorContactSheet';
-import { ContextualToast } from '../../../shared/components/ContextualToast';
+import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
 import { StickyToolbar } from '../../../shared/components/StickyToolbar';
 import { SearchField } from '../../../shared/components/SearchField';
 import { shareHub } from '../../share/state/shareHubStore';
@@ -52,7 +56,6 @@ import {
   AGCONTACT_EXTENSION,
   AGCONTACT_MIME_TYPE,
   parseAgcontactContent,
-  shareProfessorContact,
   type ProfessorSharePackage,
 } from '../services/professorShareService';
 import { professorImportedMessage } from '../utils/importMessage';
@@ -68,6 +71,8 @@ interface ProfessorsViewProps {
   /** Al cerrar una ficha a la que se llegó desde otra pestaña: volver ahí. */
   onReturnFromDetail?: (to: DetailReturn) => void;
 }
+
+const MENU_ICON = 'w-3.5 h-3.5 text-[var(--color-md-primary)]';
 
 /** Órdenes del directorio de docentes. */
 type ProfessorSort = 'name' | 'subject' | 'advisory' | 'recent';
@@ -94,18 +99,25 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [isAdvisoriesModalOpen, setIsAdvisoriesModalOpen] = useState(false);
 
-  // Mapa de materias para búsqueda O(1)
-  const subjectMap = useMemo(() => new Map(subjects.map((s) => [s.id, s])), [subjects]);
   const { slots } = useSchedule();
 
   // Ficha de detalle abierta (por id: así refleja al momento lo que se edite)
   const detail = useDetailSelection('professor', detailRequest, onReturnFromDetail);
   const selectedProfessor = detail.selectedId ? professors.find((p) => p.id === detail.selectedId) : undefined;
-  /** Materias que imparte: las de su lista y las que lo tienen como titular. */
-  const subjectsOf = (prof: Professor) => {
-    const ids = new Set(prof.subjectIds || []);
-    return subjects.filter((s) => ids.has(s.id) || s.professorId === prof.id);
-  };
+  /**
+   * Materias que imparte cada docente, por nombre: las de su lista y las que lo tienen como titular. Es la
+   * misma cuenta en la tarjeta, la ficha, la búsqueda y la cabecera (antes la tarjeta miraba solo la lista).
+   */
+  const subjectsByProfessor = useMemo(() => {
+    const sorted = [...subjects].sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+    return new Map(
+      professors.map((prof) => {
+        const ids = new Set(prof.subjectIds || []);
+        return [prof.id, sorted.filter((s) => ids.has(s.id) || s.professorId === prof.id)] as const;
+      })
+    );
+  }, [professors, subjects]);
+  const subjectsOf = (prof: Professor): Subject[] => subjectsByProfessor.get(prof.id) ?? [];
 
   // Formulario o ficha a pantalla completa: App oculta el Navbar y la barra inferior
   const isFullScreen = isModalOpen || selectedProfessor !== undefined;
@@ -129,18 +141,21 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
   const handleSubmit = async (dto: CreateProfessorDTO) => {
     if (editingProfessor) {
       await updateProfessor(editingProfessor.id, dto);
+      showToast('Docente actualizado.');
     } else {
-      await addProfessor(dto);
+      const created = await addProfessor(dto);
+      showToast('Docente agregado.', { label: 'Ver ficha', onClick: () => detail.open(created.id) });
     }
     setIsModalOpen(false);
   };
 
   const confirmDelete = async () => {
     if (profToDelete) {
-      await removeProfessor(profToDelete.id);
+      const undo = await removeProfessor(profToDelete.id);
       // Si se eliminó desde su ficha, se vuelve al directorio
       if (profToDelete.id === detail.selectedId) detail.dismiss();
       setProfToDelete(null);
+      showToast(`${profToDelete.name} se eliminó.`, undo && { label: 'Deshacer', onClick: () => void undo() });
     }
   };
 
@@ -149,14 +164,11 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
 
   // Filtrado y ordenamiento
   const filteredProfessors = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
+    // Sin tildes ni mayúsculas: «garcia» encuentra a «García» (ley de Postel)
+    const query = comparableName(searchQuery);
     const byName = (a: Professor, b: Professor) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' });
     // Primera materia (en orden alfabético) de cada docente; sin materias, al final
-    const firstSubject = (prof: Professor) =>
-      (prof.subjectIds || [])
-        .map((sid) => subjectMap.get(sid)?.name)
-        .filter((name): name is string => Boolean(name))
-        .sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }))[0];
+    const firstSubject = (prof: Professor) => subjectsByProfessor.get(prof.id)?.[0]?.name;
     const hasAdvisory = (prof: Professor) => Boolean(prof.office?.trim() || prof.notes?.trim());
     const sorted = [...professors].sort((a, b) => {
       if (sortBy === 'subject') {
@@ -176,53 +188,22 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
 
     if (!query) return sorted;
 
+    const digits = query.replace(/\D/g, '');
     return sorted.filter((prof) => {
-      if (prof.name.toLowerCase().includes(query)) return true;
-      if (prof.email?.toLowerCase().includes(query)) return true;
-      if (prof.phone?.includes(query)) return true;
-      if (prof.office?.toLowerCase().includes(query)) return true;
-      if (prof.notes?.toLowerCase().includes(query)) return true;
-      // Búsqueda O(1) por nombre de materia
-      return (prof.subjectIds || []).some((sid) => {
-        const sub = subjectMap.get(sid);
-        return sub?.name.toLowerCase().includes(query);
-      });
+      const texts = [prof.name, prof.email, prof.phone, prof.office, prof.notes, ...(subjectsByProfessor.get(prof.id) ?? []).map((s) => s.name)];
+      if (texts.some((text) => text && comparableName(text).includes(query))) return true;
+      // Un teléfono se busca con o sin espacios
+      return digits.length >= 3 && Boolean(prof.phone?.replace(/\D/g, '').includes(digits));
     });
-  }, [professors, searchQuery, subjectMap, sortBy]);
+  }, [professors, searchQuery, subjectsByProfessor, sortBy]);
 
-  // Avisos breves (p. ej. tras copiar un contacto al portapapeles)
-  const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
-  useEffect(() => {
-    if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 3500);
-    return () => window.clearTimeout(timer);
-  }, [toast]);
-  const showToast = (text: string) => setToast((prev) => ({ id: (prev?.id ?? 0) + 1, text }));
-
-  // Compartir contacto: hoja de compartir del sistema o, si no hay, portapapeles
-  const handleShareProfessor = async (prof: Professor) => {
-    const subjectNames = (prof.subjectIds || [])
-      .map((sid) => subjectMap.get(sid)?.name)
-      .filter((name): name is string => Boolean(name));
-    try {
-      const outcome = await shareProfessorContact(prof, subjectNames);
-      if (outcome === 'copied') {
-        showToast('Información de contacto copiada al portapapeles para enviar por WhatsApp');
-      }
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'No se pudo compartir el contacto.');
-    }
-  };
+  // Avisos breves; el propio aviso se oculta solo (con acción dura más, para que dé tiempo a tocarla)
+  const [toast, setToast] = useState<{ text: string; action?: ToastAction } | null>(null);
+  const showToast = (text: string, action?: ToastAction) => setToast({ text, action });
 
   // "Contacto": el estudiante elige llamar, WhatsApp, Telegram o en qué app guardarlo
   const [contactProf, setContactProf] = useState<Professor | null>(null);
-  const contactSubjectNames = useMemo(
-    () =>
-      (contactProf?.subjectIds || [])
-        .map((sid) => subjectMap.get(sid)?.name)
-        .filter((name): name is string => Boolean(name)),
-    [contactProf, subjectMap]
-  );
+  const contactSubjectNames = contactProf ? subjectsOf(contactProf).map((s) => s.name) : [];
   const contactSheet = (
     <ProfessorContactSheet
       professor={contactProf}
@@ -248,9 +229,15 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
 
   // Lista memoizada de profesores con datos de asesoría o cubículo para el modal
   const professorsWithAdvisories = useMemo(
-    () => professors.filter((p) => p.office || p.notes),
+    () =>
+      professors
+        .filter((p) => p.office?.trim() || p.notes?.trim())
+        .sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' })),
     [professors]
   );
+
+  // Qué cambia al eliminarlo: sus materias siguen, sin docente
+  const leftAlone = profToDelete ? subjectsOf(profToDelete) : [];
 
   // Confirmación de borrado: se usa en el directorio y en la ficha
   const deleteModal = (
@@ -261,7 +248,9 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
       onConfirm={confirmDelete}
       onCancel={() => setProfToDelete(null)}
     >
-      Se eliminará <strong>{profToDelete?.name}</strong> de tus docentes. Sus materias y apuntes no cambian.
+      Se eliminará <strong>{profToDelete?.name}</strong> con sus datos de contacto.
+      {leftAlone.length === 1 && ` ${leftAlone[0].name} se queda sin docente.`}
+      {leftAlone.length > 1 && ` Sus ${leftAlone.length} materias se quedan sin docente.`}
     </ConfirmDialog>
   );
 
@@ -274,7 +263,10 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
           onReset={() => setIsModalOpen(false)}
         >
           <ProfessorForm
+            key={editingProfessor?.id ?? 'new-professor'}
             initialData={editingProfessor}
+            initialSubjectIds={editingProfessor && subjectsOf(editingProfessor).map((s) => s.id)}
+            defaultColor={freeColor(PROFESSOR_PRESET_COLORS, professors)}
             onSubmit={handleSubmit}
             onCancel={() => setIsModalOpen(false)}
           />
@@ -300,7 +292,6 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
           onEdit={() => handleOpenEdit(selectedProfessor)}
           onDelete={() => setProfToDelete(selectedProfessor)}
           onShareAgcontact={() => void handleShareAgcontact(selectedProfessor)}
-          onShareText={() => void handleShareProfessor(selectedProfessor)}
           onOpenContact={() => setContactProf(selectedProfessor)}
           onSelectSubject={
             onOpenSubjectDetail
@@ -314,16 +305,16 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
         />
         {deleteModal}
         {contactSheet}
-        <ContextualToast message={toast?.text ?? null} bottomOffset="compact" onClose={() => setToast(null)} />
+        <ContextualToast message={toast?.text ?? null} action={toast?.action} bottomOffset="compact" onClose={() => setToast(null)} />
       </>
     );
   }
 
-  const taughtSubjects = new Set(professors.flatMap((prof) => (prof.subjectIds ?? []).filter((id) => subjectMap.has(id)))).size;
+  const taughtSubjects = new Set(professors.flatMap((prof) => subjectsOf(prof).map((s) => s.id))).size;
 
   return (
     <div className="glass-legible space-y-3.5 w-full">
-      <ContextualToast message={toast?.text ?? null} bottomOffset="nav" onClose={() => setToast(null)} />
+      <ContextualToast message={toast?.text ?? null} action={toast?.action} bottomOffset="nav" onClose={() => setToast(null)} />
       {/* 1. CABECERA COMÚN (ADR 020). «Asesorías» deja de ser una fila propia y pasa a acción
           secundaria: lo primero bajo la cabecera es buscar y la lista (Pareto) */}
       <input {...agcontactPicker.inputProps} />
@@ -338,10 +329,12 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
         secondaryOnPhone
         secondary={
           <>
-            <button type="button" onClick={() => setIsAdvisoriesModalOpen(true)} className={SECTION_SECONDARY_BUTTON}>
-              <CalendarCheck aria-hidden="true" />
-              Asesorías
-            </button>
+            {professors.length > 0 && (
+              <button type="button" onClick={() => setIsAdvisoriesModalOpen(true)} className={SECTION_SECONDARY_BUTTON}>
+                <CalendarCheck aria-hidden="true" />
+                Asesorías
+              </button>
+            )}
             <button type="button" onClick={agcontactPicker.open} className={SECTION_SECONDARY_BUTTON} aria-label="Importar un docente">
               <Import aria-hidden="true" />
               Importar
@@ -351,14 +344,15 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
         primary={{ label: 'Nuevo docente', icon: <UserPlus aria-hidden="true" />, onClick: handleOpenCreate, color: AREA_COLOR.professors }}
       />
 
-      {/* 3. Barra de Búsqueda: se queda fija bajo el Navbar al hacer scroll */}
+      {/* 3. Barra de búsqueda: fija bajo el Navbar al desplazarse. Sin docentes no hay nada que buscar */}
+      {professors.length > 0 && (
       <StickyToolbar className="lg:max-w-3xl">
         {/* La misma barra de Apuntes y Archivos: buscar y, al lado, el orden (similitud) */}
         <div className="flex items-center gap-2">
           <SearchField
             value={searchQuery}
             onChange={setSearchQuery}
-            placeholder="Buscar docentes…"
+            placeholder="Buscar docentes o materias…"
             ariaLabel="Buscar docentes por nombre, materia, cubículo o correo"
             className="min-w-0 flex-1"
             shape="square"
@@ -375,17 +369,18 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
           />
         </div>
       </StickyToolbar>
+      )}
       <h3 className="sr-only">{searchQuery ? 'Resultados' : 'Directorio de docentes'}</h3>
 
       {/* Lista de Contactos (Material Design 3 High-Density Cards) */}
       {isLoading ? null : filteredProfessors.length === 0 ? (
         <EmptyState
           icon={<Users />}
-          title={searchQuery ? 'No se encontraron docentes' : 'Aún no tienes docentes'}
+          title={searchQuery ? 'No se encontraron docentes' : 'Agrega a tus docentes'}
           description={
             searchQuery
-              ? `No hay coincidencias para "${searchQuery}". Intenta con otro término.`
-              : 'Registra a tus docentes para tener a mano sus contactos y horarios de asesoría.'
+              ? `Nada coincide con «${searchQuery.trim()}». Prueba con su nombre, una materia o el cubículo.`
+              : 'Ten a mano cómo contactarlos, dónde está su cubículo y cuándo dan asesorías.'
           }
           action={
             searchQuery ? (
@@ -394,18 +389,17 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                 onClick={() => setSearchQuery('')}
                 className="hit-44 inline-flex h-9 items-center rounded-full bg-[var(--color-md-secondary-container)] px-3.5 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 hover:brightness-[0.97] active:scale-95"
               >
-                Borrar filtro
+                Borrar búsqueda
               </button>
             ) : (
-            <Button
-              variant="primary"
-              size="md"
-              icon={<Plus className="w-4 h-4 stroke-[2.5]" />}
-              onClick={handleOpenCreate}
-              className="shadow-sm"
-            >
-              Registrar mi primer docente
-            </Button>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button variant="secondary" size="sm" icon={<UserPlus className="h-4 w-4" />} onClick={handleOpenCreate} className="min-h-10">
+                  Agregar mi primer docente
+                </Button>
+                <Button variant="outline" size="sm" icon={<Import className="h-4 w-4" />} onClick={agcontactPicker.open} className="min-h-10">
+                  Importar un docente
+                </Button>
+              </div>
             )
           }
         />
@@ -417,18 +411,15 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
             // WhatsApp, Telegram o guardarlo). La principal va rellena; la otra, tonal.
             const hasEmail = Boolean(prof.email?.trim());
             const hasPhone = Boolean(prof.phone?.trim());
-            const assignedSubjects = (prof.subjectIds || []).flatMap((sid) => {
-              const sub = subjectMap.get(sid);
-              return sub ? [sub] : [];
-            });
+            const assignedSubjects = subjectsOf(prof);
 
             return (
             <Card
               key={prof.id}
-              padding="compact"
-              tint={prof.color}
+              padding="none"
               interactive
-              className="content-auto flex flex-col gap-2.5 group"
+              // La misma tarjeta que las materias: papel neutro, el color solo en el avatar (ley de similitud)
+              className="content-auto flex flex-col gap-2.5 rounded-[24px]! p-4 group"
             >
               {/* Cabecera: nombre del docente protagonista y, debajo, las materias que imparte */}
               <div className="flex items-start gap-3">
@@ -442,7 +433,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                 />
 
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-sm sm:text-base font-extrabold text-[var(--color-md-on-surface)] leading-tight break-words group-hover:text-[var(--color-md-primary)] transition-colors duration-150">
+                  <h3 className="text-[17px] font-semibold text-[var(--color-md-on-surface)] leading-snug break-words group-hover:text-[var(--color-md-primary)] transition-colors duration-150">
                     {/* Toda la tarjeta abre la ficha de contacto */}
                     <button type="button" onClick={() => detail.open(prof.id)} className={STRETCHED_CARD_BUTTON_CLASS}>
                       {prof.name}
@@ -471,22 +462,22 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                 {/* Acciones secundarias y de gestión agrupadas en el menú ⋮ */}
                 <M3KebabMenu
                   title={prof.name}
-                  subtitle={prof.email?.trim() || 'Docente'}
-                  accent={AREA_COLOR.professors}
+                  subtitle={assignedSubjects.map((s) => s.name).join(' · ') || 'Docente'}
+                  accent={prof.color ?? AREA_COLOR.professors}
                   size="md"
                   className={ABOVE_STRETCHED_CLASS}
                   items={[
                     {
-                      id: 'share-agcontact',
-                      label: 'Compartir',
-                      icon: <Share2 className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
-                      onClick: () => handleShareAgcontact(prof),
-                    },
-                    {
                       id: 'edit',
                       label: 'Editar docente',
-                      icon: <Edit2 className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
+                      icon: <Edit2 className={MENU_ICON} />,
                       onClick: () => handleOpenEdit(prof),
+                    },
+                    {
+                      id: 'share-agcontact',
+                      label: 'Compartir docente',
+                      icon: <Share2 className={MENU_ICON} />,
+                      onClick: () => handleShareAgcontact(prof),
                     },
                     {
                       id: 'delete',
@@ -524,7 +515,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
               )}
 
               {/* Pie anclado abajo, sin línea divisoria (ADR 021): el contacto en la zona del pulgar */}
-              {(hasEmail || hasPhone) && (
+              {hasEmail || hasPhone ? (
                 <div className="mt-auto flex items-center justify-end gap-3 pt-1">
                   {hasPhone && (
                     <button
@@ -551,6 +542,19 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                     </a>
                   )}
                 </div>
+              ) : (
+                <div className="mt-auto flex items-center justify-between gap-2">
+                  <p className="text-13px text-[var(--color-md-on-surface-variant)]">Sin teléfono ni correo</p>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenEdit(prof)}
+                    aria-label={`Agregar el contacto de ${prof.name}`}
+                    className={`${CHIP_TEXT_BUTTON_CLASS} -my-1 -mr-2 z-10 shrink-0`}
+                  >
+                    <Phone className="h-4 w-4" aria-hidden="true" />
+                    Agregar
+                  </button>
+                </div>
               )}
             </Card>
             );
@@ -560,59 +564,52 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
 
       {contactSheet}
 
-      {/* Modal Directorio de Asesorías y Cubículos */}
-      <Modal
-        isOpen={isAdvisoriesModalOpen}
-        onClose={() => setIsAdvisoriesModalOpen(false)}
-        title="Directorio de Asesorías y Cubículos"
-        maxWidth="md"
-      >
-        {/* Cada docente es un bloque (ADR 021); solo tokens del tema, sin grises ni verdes fijos */}
-        <p className="text-xs text-[var(--color-md-on-surface-variant)]">
-          Horarios de atención fuera de clase y ubicación física de los docentes en el campus.
-        </p>
-        <ul className="mt-3 max-h-[60vh] space-y-1.5 overflow-y-auto pr-1">
-          {professorsWithAdvisories.length === 0 ? (
-            <li className="rounded-3xl bg-[var(--color-md-surface-container-high)] px-4 py-6 text-center text-xs text-[var(--color-md-on-surface-variant)] soft:bg-[var(--md-card-surface)]">
-              No hay docentes con información de cubículo o asesorías registrada.
-            </li>
-          ) : (
-            professorsWithAdvisories.map((p) => (
-              <li
-                key={p.id}
-                className="flex items-start gap-3 rounded-3xl bg-[var(--color-md-surface-container-high)] px-3 py-2.5 soft:bg-[var(--md-card-surface)]"
-              >
-                <ProfessorAvatar name={p.name} icon={p.icon} color={p.color} size="sm" shape="circle" className="mt-0.5 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold text-[var(--color-md-on-surface)]">{p.name}</p>
-                  {p.office && (
-                    <span className="mt-1 inline-flex max-w-full items-center gap-1 rounded-full bg-[var(--color-md-on-surface)]/[0.07] px-2 py-0.5 text-11px font-semibold text-[var(--color-md-on-surface-variant)]">
-                      <MapPin className="h-3 w-3 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
-                      <span className="truncate">
-                        <span className="sr-only">Cubículo: </span>
-                        {p.office}
+      {/* Asesorías de un vistazo: tocar a un docente abre su ficha */}
+      <Modal isOpen={isAdvisoriesModalOpen} onClose={() => setIsAdvisoriesModalOpen(false)} title="Asesorías y cubículos" maxWidth="md" dismissOnBackdrop>
+        {professorsWithAdvisories.length === 0 ? (
+          <p className="py-4 text-center text-13px leading-relaxed text-[var(--color-md-on-surface-variant)]">
+            Ningún docente tiene todavía su cubículo ni su horario. Agrégalos al editar a cada uno, en «Asesorías y cubículo».
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {professorsWithAdvisories.map((p) => (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsAdvisoriesModalOpen(false);
+                    detail.open(p.id);
+                  }}
+                  className="flex w-full items-center gap-3 rounded-3xl bg-[var(--color-md-on-surface)]/[0.05] px-3 py-2.5 text-left transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-on-surface)]/[0.09] active:scale-[0.98]"
+                >
+                  <ProfessorAvatar name={p.name} icon={p.icon} color={p.color} size="contact" shape="circle" className="shrink-0" />
+                  <span className="min-w-0 flex-1 space-y-0.5">
+                    <span className="block text-sm font-bold text-[var(--color-md-on-surface)]">{p.name}</span>
+                    {p.notes?.trim() && (
+                      <span className="flex items-start gap-1.5 text-xs text-[var(--color-md-on-surface)]">
+                        <CalendarCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
+                        <span className="min-w-0 whitespace-pre-line break-words">
+                          <span className="sr-only">Asesorías: </span>
+                          {p.notes.trim()}
+                        </span>
                       </span>
-                    </span>
-                  )}
-                  {p.notes && (
-                    <p className="mt-1 flex items-start gap-1.5 text-xs text-[var(--color-md-on-surface-variant)]">
-                      <CalendarCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
-                      <span className="min-w-0 whitespace-pre-line">
-                        <span className="font-semibold text-[var(--color-md-on-surface)]">Asesorías: </span>
-                        {p.notes}
+                    )}
+                    {p.office?.trim() && (
+                      <span className="flex items-start gap-1.5 text-xs text-[var(--color-md-on-surface-variant)]">
+                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
+                        <span className="min-w-0 break-words">
+                          <span className="sr-only">Cubículo: </span>
+                          {p.office.trim()}
+                        </span>
                       </span>
-                    </p>
-                  )}
-                </div>
+                    )}
+                  </span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
+                </button>
               </li>
-            ))
-          )}
-        </ul>
-        <ModalActions>
-          <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={() => setIsAdvisoriesModalOpen(false)}>
-            Cerrar
-          </Button>
-        </ModalActions>
+            ))}
+          </ul>
+        )}
       </Modal>
 
       {deleteModal}

@@ -3,7 +3,6 @@ import { nextClassLabel } from '../utils/nextClassLabel';
 import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
 import type { NotesIntent } from '../../notes/types/notesRequest';
 import {
-  Plus,
   Edit2,
   Trash2,
   BookOpen,
@@ -16,6 +15,8 @@ import {
   Share2,
   Archive,
   ArchiveRestore,
+  CalendarPlus,
+  Timer,
 } from 'lucide-react';
 import { SegmentedControl } from '../../../shared/components/form';
 import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
@@ -30,6 +31,14 @@ import {
 } from '../services/subjectShareService';
 import { ImportSubjectModal } from './ImportSubjectModal';
 import { useSubjects } from '../hooks/useSubjects';
+import { pendingOfSubject } from '../utils/subjectPending';
+import { sortActiveSubjects, sortArchivedSubjects } from '../utils/subjectOrder';
+import { SUBJECT_PRESET_COLORS } from './subjectIcons';
+import { freeColor } from '../../../shared/utils/freeColor';
+import { useMinuteNow } from '../../../shared/hooks/useMinuteNow';
+import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
+import { useAgenda } from '../../agenda/hooks/useAgenda';
+import { studyTimer } from '../../study/state/studyTimerStore';
 import { useProfessors } from '../../professors/hooks/useProfessors';
 import { useSchedule } from '../../schedule/hooks/useSchedule';
 import { useNotes } from '../../notes/hooks/useNotes';
@@ -48,7 +57,7 @@ import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { Button, Card } from '../../../shared/components/atoms';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import type { Subject, CreateSubjectDTO } from '../types';
-import { ABOVE_STRETCHED_CLASS, CARD_GRID_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
+import { ABOVE_STRETCHED_CLASS, CARD_GRID_CLASS, CHIP_TEXT_BUTTON_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
 import { useDetailSelection, type DetailRequest, type DetailReturn } from '../../../shared/navigation/detailNavigation';
 import { SubjectDetailView } from './SubjectDetailView';
 import { ScheduleSlotForm } from '../../schedule/components/ScheduleSlotForm';
@@ -60,6 +69,17 @@ import { scheduleWeekday } from '../../agenda/utils/agendaDates';
 
 type CatalogTab = 'active' | 'archived';
 
+const MENU_ICON = 'w-3.5 h-3.5 text-[var(--color-md-primary)]';
+
+/** «1 apunte», «3 apuntes»; con cero, nada (sin «0 archivos»). */
+const quantity = (count: number, one: string, many: string) => (count > 0 ? `${count} ${count === 1 ? one : many}` : '');
+
+/** «2 clases, 1 apunte y 3 archivos». */
+const joinList = (parts: string[]) => {
+  const items = parts.filter(Boolean);
+  return items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`;
+};
+
 interface SubjectsViewProps {
   onNavigateToNotes?: (subjectId?: string, intent?: NotesIntent) => void;
   onEditorActiveChange?: (isActive: boolean) => void;
@@ -69,6 +89,8 @@ interface SubjectsViewProps {
   onOpenProfessorDetail?: (professorId: string, from?: DetailReturn) => void;
   /** Al cerrar una ficha a la que se llegó desde otra pestaña: volver ahí. */
   onReturnFromDetail?: (to: DetailReturn) => void;
+  /** Abrir un pendiente en la Agenda; al cerrar su ficha se vuelve a la de la materia. */
+  onOpenAgendaEvent?: (eventId: string, from?: DetailReturn) => void;
 }
 
 export const SubjectsView: React.FC<SubjectsViewProps> = ({
@@ -77,6 +99,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
   detailRequest,
   onOpenProfessorDetail,
   onReturnFromDetail,
+  onOpenAgendaEvent,
 }) => {
   const { subjects, isLoading, addSubject, updateSubject, removeSubject } = useSubjects();
   const { professors } = useProfessors();
@@ -87,7 +110,12 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
   const { notes } = useNotes();
   const { settings } = useAppSettings();
   // Día de hoy para la semana de cada tarjeta (se actualiza a medianoche)
-  const todayWeekday = scheduleWeekday(useTodayKey());
+  const todayKey = useTodayKey();
+  const todayWeekday = scheduleWeekday(todayKey);
+  // La hora, para que «Próxima clase» esté al día aunque la pantalla lleve rato abierta
+  const now = useMinuteNow();
+  const formatter = useTimeFormatter();
+  const { events } = useAgenda();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingSubject, setEditingSubject] = useState<Subject | undefined>(undefined);
@@ -102,7 +130,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
     professors.find((p) => p.id === subject.professorId || (p.subjectIds || []).includes(subject.id));
 
   // Formulario o ficha a pantalla completa: App oculta el Navbar y la barra inferior
-  const isFullScreen = isModalOpen || selectedSubject !== undefined;
+  const isFullScreen = isModalOpen || slotEditor !== null || selectedSubject !== undefined;
   useEffect(() => {
     onEditorActiveChange?.(isFullScreen);
     return () => {
@@ -111,8 +139,8 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
   }, [isFullScreen, onEditorActiveChange]);
 
   // Materias en curso y las de semestres anteriores (archivadas desde Ajustes → Finalizar semestre)
-  const activeSubjects = useMemo(() => subjects.filter((s) => !s.isArchived), [subjects]);
-  const archivedSubjects = useMemo(() => subjects.filter((s) => s.isArchived), [subjects]);
+  const activeSubjects = useMemo(() => sortActiveSubjects(subjects), [subjects]);
+  const archivedSubjects = useMemo(() => sortArchivedSubjects(subjects), [subjects]);
   const [catalogTab, setCatalogTab] = useState<CatalogTab>('active');
   const visibleSubjects = catalogTab === 'archived' ? archivedSubjects : activeSubjects;
 
@@ -121,7 +149,10 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
     () => activeSubjects.reduce((sum, s) => sum + (s.credits || 0), 0),
     [activeSubjects]
   );
-  const totalSlotsCount = slots.length;
+  const totalSlotsCount = useMemo(() => {
+    const ids = new Set(activeSubjects.map((s) => s.id));
+    return slots.filter((slot) => ids.has(slot.subjectId)).length;
+  }, [activeSubjects, slots]);
   // Resumen de la cabecera: «5 en curso · 16 créditos · 8 clases por semana»
   const subjectsSummary =
     activeSubjects.length === 0
@@ -147,25 +178,33 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
   const handleSubmit = async (dto: CreateSubjectDTO) => {
     if (editingSubject) {
       await updateSubject(editingSubject.id, dto);
+      showToast('Materia actualizada.');
     } else {
-      await addSubject(dto);
+      const created = await addSubject(dto);
+      setCatalogTab('active');
+      // El paso que suele seguir, a un toque (ley del gradiente de objetivo)
+      showToast('Materia agregada.', { label: 'Programar clases', onClick: () => setSlotEditor({ subject: created }) });
     }
     setIsModalOpen(false);
   };
 
   const confirmDelete = async () => {
     if (subjectToDelete) {
-      await removeSubject(subjectToDelete.id);
+      const undo = await removeSubject(subjectToDelete.id);
       // Si se eliminó desde su ficha, la ficha ya no tiene qué mostrar: se vuelve al catálogo
       if (subjectToDelete.id === detail.selectedId) detail.dismiss();
       setSubjectToDelete(null);
+      showToast(`${subjectToDelete.name} se eliminó.`, undo && { label: 'Deshacer', onClick: () => void undo() });
     }
   };
 
   // Deshacer un archivado: la materia vuelve a "en curso" (conserva el semestre en que se cursó)
   const handleUnarchive = async (subject: Subject) => {
     await updateSubject(subject.id, { isArchived: false });
-    showToast(`${subject.name} volvió a tus materias en curso.`);
+    showToast(`${subject.name} volvió a tus materias en curso.`, {
+      label: 'Deshacer',
+      onClick: () => void updateSubject(subject.id, { isArchived: true }),
+    });
   };
 
   // Avisos breves (descarga del .agclass, errores, importación terminada)
@@ -220,6 +259,20 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
     />
   );
 
+  // Qué se va y qué se queda al eliminar, con cantidades: así se decide sabiendo (heurística de Nielsen)
+  const deletedParts = subjectToDelete
+    ? joinList([
+        quantity(slots.filter((s) => s.subjectId === subjectToDelete.id).length, 'clase del horario', 'clases del horario'),
+        quantity(notes.filter((n) => n.subjectId === subjectToDelete.id).length, 'apunte', 'apuntes'),
+      ])
+    : '';
+  const keptParts = subjectToDelete
+    ? joinList([
+        quantity(events.filter((e) => e.subjectId === subjectToDelete.id).length, 'actividad de la agenda', 'actividades de la agenda'),
+        quantity(getDocumentCountForSubject(subjectToDelete.id), 'archivo', 'archivos'),
+      ])
+    : '';
+
   // Diálogos y avisos que se usan tanto en el catálogo como en la ficha
   const sharedOverlays = (
     <>
@@ -232,7 +285,8 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
         onConfirm={confirmDelete}
         onCancel={() => setSubjectToDelete(null)}
       >
-        Se eliminará <strong>{subjectToDelete?.name}</strong> junto con sus clases del horario y sus apuntes. No se puede deshacer.
+        Se eliminará <strong>{subjectToDelete?.name}</strong>
+        {deletedParts && ` con ${deletedParts}`}.{keptParts && ` Se conservan, sin materia: ${keptParts}.`}
       </ConfirmDialog>
 
       {/* Modal Documentos y Recursos de la Asignatura */}
@@ -262,6 +316,8 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
           <SubjectForm
             key={editingSubject?.id || 'new-subject'}
             initialData={editingSubject}
+            initialProfessorId={editingSubject && professorOf(editingSubject)?.id}
+            defaultColor={freeColor(SUBJECT_PRESET_COLORS, activeSubjects)}
             onSubmit={handleSubmit}
             onCancel={() => setIsModalOpen(false)}
           />
@@ -295,7 +351,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
               setSlotEditor(null);
             }}
             onCancel={() => setSlotEditor(null)}
-            backLabel="Volver a la ficha de la materia"
+            backLabel={selectedSubject ? 'Volver a la ficha de la materia' : 'Volver a materias'}
             onDelete={slot ? () => setSlotToDelete(slot) : undefined}
           />
         </ErrorBoundary>
@@ -319,11 +375,22 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
           onEdit={() => handleOpenEdit(selectedSubject)}
           onDelete={() => setSubjectToDelete(selectedSubject)}
           onShareAgclass={() => void handleShareAgclass(selectedSubject)}
-          onNavigateToNotes={(subjectId) => {
+          onNavigateToNotes={(subjectId, intent) => {
             // Se sale de la ficha: en Apuntes vuelve a verse el Navbar
             detail.dismiss();
-            onNavigateToNotes?.(subjectId, 'browse');
+            onNavigateToNotes?.(subjectId, intent);
           }}
+          onUnarchive={() => void handleUnarchive(selectedSubject)}
+          onNotify={showToast}
+          onOpenEvent={
+            onOpenAgendaEvent
+              ? (event) => {
+                  const from = detail.returnPoint('subjects');
+                  detail.dismiss();
+                  onOpenAgendaEvent(event.id, from);
+                }
+              : undefined
+          }
           onNavigateToDocs={(subject) => setSelectedSubjectForDocs(subject)}
           onEditSlot={(slot) => setSlotEditor({ subject: selectedSubject, slot })}
           onAddSlot={() => setSlotEditor({ subject: selectedSubject })}
@@ -361,7 +428,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
             icon={<Share2 />}
             triggerClassName={SECTION_SECONDARY_BUTTON}
             items={[
-              { id: 'share-plan', label: 'Compartir el plan de materias', icon: <Share2 className="h-4 w-4" />, onClick: () => void handleSharePlan() },
+              { id: 'share-plan', label: 'Compartir mi plan', icon: <Share2 className="h-4 w-4" />, onClick: () => void handleSharePlan() },
               { id: 'import-subject', label: 'Importar una materia', icon: <Import className="h-4 w-4" />, onClick: agclassPicker.open },
             ]}
           />
@@ -396,46 +463,30 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
       )}
 
       {/* 3. CATÁLOGO DE ASIGNATURAS */}
-      {subjects.length > 0 && visibleSubjects.length === 0 ? (
+      {isLoading ? null : visibleSubjects.length === 0 ? (
         <EmptyState
           icon={catalogTab === 'archived' ? <Archive /> : <BookOpen />}
-          title={catalogTab === 'archived' ? 'Aún no hay materias archivadas' : 'No tienes materias en curso'}
+          title={
+            catalogTab === 'archived' ? 'Aún no hay materias archivadas' : subjects.length === 0 ? 'Agrega tus materias' : 'No tienes materias en curso'
+          }
           description={
             catalogTab === 'archived'
               ? 'Cuando finalices un semestre desde Ajustes, sus materias aparecerán aquí con todos sus apuntes y archivos.'
-              : 'Inscribe las materias de este semestre. Las anteriores siguen en el historial con sus apuntes.'
+              : subjects.length === 0
+                ? 'Con el nombre basta para empezar: cada una reúne sus clases, sus apuntes, sus archivos y su docente.'
+                : 'Agrega las de este semestre. Las anteriores siguen en el historial con sus apuntes.'
           }
           action={
             catalogTab === 'active' && (
-              <Button
-                variant="primary"
-                size="sm"
-                icon={<Plus className="w-4 h-4 stroke-[2.5]" />}
-                onClick={handleOpenCreate}
-                style={{ backgroundColor: AREA_COLOR.subjects, color: '#ffffff' }}
-                className="shadow-xs"
-              >
-                Nueva materia
-              </Button>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button variant="secondary" size="sm" icon={<BookPlus className="h-4 w-4" />} onClick={handleOpenCreate} className="min-h-10">
+                  {subjects.length === 0 ? 'Agregar mi primera materia' : 'Nueva materia'}
+                </Button>
+                <Button variant="outline" size="sm" icon={<Import className="h-4 w-4" />} onClick={agclassPicker.open} className="min-h-10">
+                  Importar una materia
+                </Button>
+              </div>
             )
-          }
-        />
-      ) : isLoading ? null : subjects.length === 0 ? (
-        <EmptyState
-          icon={<BookOpen />}
-          title="Aún no tienes materias"
-          description="Registra tus materias del ciclo universitario para estructurar horarios y apuntes."
-          action={
-            <Button
-              variant="primary"
-              size="sm"
-              icon={<Plus className="w-4 h-4 stroke-[2.5]" />}
-              onClick={handleOpenCreate}
-              style={{ backgroundColor: AREA_COLOR.subjects, color: '#ffffff' }}
-              className="shadow-xs"
-            >
-              Agregar mi primera materia
-            </Button>
           }
         />
       ) : (
@@ -445,9 +496,9 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
             const subjectSlots = slots.filter((s) => s.subjectId === subject.id);
             const noteCount = notes.filter((n) => n.subjectId === subject.id).length;
             const docCount = getDocumentCountForSubject(subject.id);
-            const prof = professors.find(
-              (p) => p.id === subject.professorId || (p.subjectIds || []).includes(subject.id)
-            );
+            const prof = professorOf(subject);
+            const pendingCount = subject.isArchived ? 0 : pendingOfSubject(events, subject.id, todayKey).length;
+            const nextClass = subject.isArchived ? null : nextClassLabel(subjectSlots, now, formatter.time);
 
             return (
               <Card
@@ -496,43 +547,49 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                     size="md"
                     className={ABOVE_STRETCHED_CLASS}
                     items={[
-                      {
-                        id: 'docs',
-                        label: `Archivos vinculados (${docCount})`,
-                        icon: <FolderOpen className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
-                        onClick: () => setSelectedSubjectForDocs(subject),
-                      },
                       ...(onNavigateToNotes
                         ? [
                             {
                               id: 'notes',
-                              label: `Ver apuntes (${noteCount})`,
-                              icon: <BookOpen className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
+                              label: noteCount > 0 ? `Ver apuntes (${noteCount})` : 'Ver apuntes',
+                              icon: <BookOpen className={MENU_ICON} />,
                               onClick: () => onNavigateToNotes(subject.id, 'browse'),
                             },
                           ]
                         : []),
+                      {
+                        id: 'docs',
+                        label: docCount > 0 ? `Ver archivos (${docCount})` : 'Ver archivos',
+                        icon: <FolderOpen className={MENU_ICON} />,
+                        onClick: () => setSelectedSubjectForDocs(subject),
+                      },
+                      {
+                        id: 'study',
+                        label: 'Estudiar',
+                        icon: <Timer className={MENU_ICON} />,
+                        onClick: () => studyTimer.open(subject.id),
+                      },
                       ...(subject.isArchived
                         ? [
                             {
                               id: 'unarchive',
                               label: 'Mover a en curso',
-                              icon: <ArchiveRestore className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
+                              icon: <ArchiveRestore className={MENU_ICON} />,
                               onClick: () => void handleUnarchive(subject),
                             },
                           ]
                         : []),
                       {
-                        id: 'share-agclass',
-                        label: 'Compartir materia',
-                        icon: <Share2 className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
-                        onClick: () => void handleShareAgclass(subject),
-                      },
-                      {
                         id: 'edit',
                         label: 'Editar materia',
-                        icon: <Edit2 className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
+                        icon: <Edit2 className={MENU_ICON} />,
                         onClick: () => handleOpenEdit(subject),
+                      },
+                      {
+                        id: 'share-agclass',
+                        label: 'Compartir materia',
+                        icon: <Share2 className={MENU_ICON} />,
+                        onClick: () => void handleShareAgclass(subject),
                       },
                       {
                         id: 'delete',
@@ -582,11 +639,28 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                 )}
 
                 {/* Nivel 4 · La semana de la materia en píldoras, como la tira del Horario (ADR 021) */}
-                <SubjectWeekStrip slots={subjectSlots} color={subject.color} todayWeekday={todayWeekday} />
-
-                {/* «Próxima clase: lun 08:00», como la nativa (las archivadas no tienen) */}
-                {!subject.isArchived && nextClassLabel(subjectSlots) && (
-                  <p className="text-13px font-semibold text-[var(--color-md-on-surface)]">{nextClassLabel(subjectSlots)}</p>
+                {/* Sin clases, siete píldoras vacías no decían nada: en su lugar, qué falta y cómo resolverlo */}
+                {subjectSlots.length > 0 ? (
+                  <>
+                    <SubjectWeekStrip slots={subjectSlots} color={subject.color} todayWeekday={todayWeekday} />
+                    {/* «Próxima clase: lun 08:00», como la nativa (las archivadas no tienen) */}
+                    {nextClass && <p className="text-13px font-semibold text-[var(--color-md-on-surface)]">{nextClass}</p>}
+                  </>
+                ) : (
+                  !subject.isArchived && (
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-13px text-[var(--color-md-on-surface-variant)]">Sin clases en el horario</p>
+                      <button
+                        type="button"
+                        onClick={() => setSlotEditor({ subject })}
+                        aria-label={`Programar clases de ${subject.name}`}
+                        className={`${CHIP_TEXT_BUTTON_CLASS} -my-1 -mr-2 z-10 shrink-0`}
+                      >
+                        <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+                        Programar
+                      </button>
+                    </div>
+                  )
                 )}
 
                 {/* Nivel 5 · Pie anclado abajo, sin línea divisoria: apuntes y archivos (solo los que
@@ -595,10 +669,13 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                 <div className="mt-auto flex items-center justify-between gap-1.5 border-t border-[var(--color-md-outline-variant)] pt-3 text-xs">
                   <p className="min-w-0 text-11px font-medium leading-snug text-[var(--color-md-on-surface-variant)]">
                     {[
-                      noteCount > 0 ? `${noteCount} ${noteCount === 1 ? 'apunte' : 'apuntes'}` : '',
-                      docCount > 0 ? `${docCount} ${docCount === 1 ? 'archivo' : 'archivos'}` : '',
+                      quantity(pendingCount, 'pendiente', 'pendientes'),
+                      quantity(noteCount, 'apunte', 'apuntes'),
+                      quantity(docCount, 'archivo', 'archivos'),
                     ]
                       .filter(Boolean)
+                      // Espacio duro: al pasar de renglón no se separa «1» de «archivo»
+                      .map((part) => part.replace(' ', '\u00a0'))
                       .join(' · ')}
                   </p>
 

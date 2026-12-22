@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, CalendarCheck, Edit2, Mail, MapPin, Phone, Share2, Trash2, UserRound } from 'lucide-react';
+import { BookOpen, BookPlus, CalendarCheck, CalendarPlus, Edit2, Mail, MapPin, Phone, Share2, Trash2, UserRound } from 'lucide-react';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { PAGE_HEADER_SECONDARY_BUTTON } from '../../../shared/components/PageHeader';
 import {
@@ -18,6 +18,7 @@ import { SHORT_DAY_NAMES, type DayOfWeek, type ScheduleSlot } from '../../schedu
 import { SubjectWeekStrip } from '../../subjects/components/SubjectWeekStrip';
 import { useTodayKey } from '../../agenda/hooks/useTodayKey';
 import { scheduleWeekday } from '../../agenda/utils/agendaDates';
+import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { ProfessorAvatar } from './ProfessorAvatar';
 
 interface ProfessorDetailViewProps {
@@ -30,19 +31,20 @@ interface ProfessorDetailViewProps {
   onEdit: () => void;
   onDelete: () => void;
   onShareAgcontact: () => void;
-  /** Compartir la ficha como texto (WhatsApp sin la app instalada, portapapeles…). */
-  onShareText?: () => void;
   /** Abre "Contacto": llamar, WhatsApp, Telegram o guardarlo en la app que elija el estudiante. */
   onOpenContact: () => void;
   onSelectSubject?: (subject: Subject) => void;
 }
 
 const ROW_ICON = 'h-[18px] w-[18px]';
+/** Lo que falta, con su botón: el mismo de «Programar clases» en la ficha de la materia. */
+const EMPTY_ACTION_CLASS =
+  'hit-44 inline-flex h-10 items-center gap-2 rounded-full bg-[var(--color-md-secondary-container)] px-4 text-sm font-medium text-[var(--color-md-on-secondary-container)] transition-colors hover:brightness-95';
 
 /**
  * Ficha de un catedrático (mismo patrón que las demás fichas): lo que más se hace es contactarlo,
  * así que «Contacto» (llamar, WhatsApp, Telegram o guardar) y «Correo» van destacados debajo de
- * su nombre; luego su atención estudiantil y las materias que imparte.
+ * su nombre; luego sus asesorías y las materias que imparte.
  */
 export const ProfessorDetailView: React.FC<ProfessorDetailViewProps> = ({
   professor,
@@ -82,6 +84,9 @@ export const ProfessorDetailView: React.FC<ProfessorDetailViewProps> = ({
           </button>
           <M3KebabMenu
             ariaLabel="Más opciones del docente"
+            title={professor.name}
+            subtitle={subjects.map((s) => s.name).join(' · ') || 'Docente'}
+            accent={tint}
             items={[
               {
                 id: 'share',
@@ -143,7 +148,7 @@ export const ProfessorDetailView: React.FC<ProfessorDetailViewProps> = ({
         </DetailSection>
       )}
 
-      <DetailSection icon={<CalendarCheck className="h-4 w-4" />} title="Atención estudiantil">
+      <DetailSection icon={<CalendarCheck className="h-4 w-4" />} title="Asesorías y cubículo">
         {professor.office || professor.notes ? (
           <DetailRows>
             {professor.office && <DetailRow icon={<MapPin className={ROW_ICON} />} label="Cubículo u oficina" value={professor.office} />}
@@ -152,19 +157,31 @@ export const ProfessorDetailView: React.FC<ProfessorDetailViewProps> = ({
             )}
           </DetailRows>
         ) : (
-          <p className="text-xs text-[var(--color-md-on-surface-variant)]">Sin cubículo ni horarios de asesoría guardados.</p>
+          <div className="space-y-3">
+            <p className="text-xs text-[var(--color-md-on-surface-variant)]">Aún no guardaste su cubículo ni cuándo da asesorías.</p>
+            <button type="button" onClick={onEdit} className={EMPTY_ACTION_CLASS}>
+              <CalendarPlus className={ROW_ICON} aria-hidden="true" />
+              Agregar asesorías
+            </button>
+          </div>
         )}
       </DetailSection>
 
       <DetailSection icon={<BookOpen className="h-4 w-4" />} title="Materias que imparte">
         {subjects.length === 0 ? (
-          <p className="text-xs text-[var(--color-md-on-surface-variant)]">Todavía no está vinculado a ninguna materia.</p>
+          <div className="space-y-3">
+            <p className="text-xs text-[var(--color-md-on-surface-variant)]">Todavía no tiene ninguna de tus materias.</p>
+            <button type="button" onClick={onEdit} className={EMPTY_ACTION_CLASS}>
+              <BookPlus className={ROW_ICON} aria-hidden="true" />
+              Elegir materias
+            </button>
+          </div>
         ) : (
           <div className="space-y-3">
           {/* Cuándo lo ves en clase: la misma tira de la semana de Materias, en su color (ADR 021) */}
           {slots.length > 0 && (
             <div className="max-w-sm">
-              <SubjectWeekStrip slots={slots} color={tint ?? '#00639B'} todayWeekday={todayWeekday} />
+              <SubjectWeekStrip slots={slots} color={tint ?? AREA_COLOR.professors} todayWeekday={todayWeekday} />
             </div>
           )}
           <DetailRows>

@@ -14,9 +14,13 @@ const minutesOf = (time: string): number => {
 
 /**
  * «Próxima clase: hoy 18:30», «Próxima clase: mié 08:00» o «En clase ahora, hasta las 10:00»
- * (nextClassLabel de la versión nativa). Sin clases en el horario, null.
+ * (nextClassLabel de la versión nativa). La hora, en el formato elegido en Ajustes. Sin clases, null.
  */
-export function nextClassLabel(slots: SlotTime[], now: Date = new Date()): string | null {
+export function nextClassLabel(
+  slots: readonly SlotTime[],
+  now: Date = new Date(),
+  formatTime: (time: string) => string = (time) => time
+): string | null {
   if (slots.length === 0) return null;
   const today = ((now.getDay() + 6) % 7) + 1;
   // Minutos desde el lunes 00:00: la próxima es la primera que empieza después de ahora (o la que está en curso)
@@ -28,7 +32,7 @@ export function nextClassLabel(slots: SlotTime[], now: Date = new Date()): strin
     return start >= nowWeek ? start - nowWeek : start + 7 * 1440 - nowWeek;
   };
   const next = slots.reduce((best, slot) => (distance(slot) < distance(best) ? slot : best));
-  if (distance(next) === -1) return `En clase ahora, hasta las ${next.endTime}`;
+  if (distance(next) === -1) return `En clase ahora, hasta las ${formatTime(next.endTime)}`;
   const when = next.dayOfWeek === today && distance(next) < 1440 ? 'hoy' : next.dayOfWeek === (today % 7) + 1 ? 'mañana' : DAY_SHORT[next.dayOfWeek - 1];
-  return `Próxima clase: ${when} ${next.startTime}`;
+  return `Próxima clase: ${when} ${formatTime(next.startTime)}`;
 }

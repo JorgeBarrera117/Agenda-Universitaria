@@ -73,7 +73,7 @@ export const ProfessorContactSheet: React.FC<ProfessorContactSheetProps> = ({ pr
       id: 'save',
       icon: <UserPlus className="h-5 w-5" />,
       label: 'Guardar en contactos',
-      detail: isNative ? 'Elige la app de contactos y la cuenta' : 'Descarga la tarjeta .vcf (Outlook, Contactos…)',
+      detail: isNative ? 'Elige la app de contactos y la cuenta' : 'Descarga su tarjeta de contacto (.vcf)',
       run: async () => {
         const result = await saveProfessorToContacts(professor, subjectNames);
         if (result === 'downloaded') onNotify('Se descargó la tarjeta de contacto (.vcf).');
@@ -122,7 +122,7 @@ export const ProfessorContactSheet: React.FC<ProfessorContactSheetProps> = ({ pr
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-bold text-[var(--color-md-on-surface)]">{option.label}</span>
-                <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">{option.detail}</span>
+                <span className="block text-xs text-[var(--color-md-on-surface-variant)]">{option.detail}</span>
               </span>
             </button>
           </li>

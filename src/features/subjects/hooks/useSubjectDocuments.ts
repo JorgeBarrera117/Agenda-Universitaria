@@ -209,9 +209,17 @@ export function useSubjectDocuments(subjectId?: string) {
     return 'downloaded';
   };
 
-  const deleteDocument = async (docId: string) => {
+  /** Elimina el archivo o el enlace. Devuelve cómo deshacerlo (undefined si su contenido no se pudo leer). */
+  const deleteDocument = async (docId: string): Promise<(() => Promise<void>) | undefined> => {
+    const record = await documentRepository.getById(docId);
+    const blob = record?.isExternalLink ? null : await getBlob(docId).catch(() => null);
     await deleteBlob(docId);
     await documentRepository.delete(docId);
+    if (!record || (!record.isExternalLink && !blob)) return undefined;
+    return async () => {
+      if (blob) await saveBlob(docId, blob);
+      await documentRepository.put(record);
+    };
   };
 
   const getDocumentCountForSubject = useCallback(

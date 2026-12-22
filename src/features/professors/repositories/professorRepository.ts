@@ -1,12 +1,21 @@
 import { db } from '../../../shared/db/AppDatabase';
 import type { Professor, CreateProfessorDTO, UpdateProfessorDTO } from '../types';
 
+/** Un docente eliminado y las clases y materias que tenían su nombre. */
+export interface RemovedProfessor {
+  professor: Professor;
+  slotIds: string[];
+  subjectIds: string[];
+}
+
 export interface IProfessorRepository {
   getAll(): Promise<Professor[]>;
   getById(id: string): Promise<Professor | undefined>;
   create(data: CreateProfessorDTO): Promise<Professor>;
   update(id: string, data: UpdateProfessorDTO): Promise<void>;
   delete(id: string): Promise<void>;
+  /** Elimina y devuelve lo necesario para `restore`, o undefined si no existe. */
+  remove(id: string): Promise<RemovedProfessor | undefined>;
   /** Vuelve a guardar un docente borrado y su vínculo con clases y materias (Deshacer). */
   restore(professor: Professor, slotIds: string[], subjectIds: string[]): Promise<void>;
 }
@@ -88,6 +97,17 @@ export class DexieProfessorRepository implements IProfessorRepository {
       await db.scheduleSlots.where('professorId').equals(id).modify({ professorId: undefined });
       await db.subjects.where('professorId').equals(id).modify({ professorId: undefined });
       await db.professors.delete(id);
+    });
+  }
+
+  async remove(id: string): Promise<RemovedProfessor | undefined> {
+    return db.transaction('rw', [db.professors, db.scheduleSlots, db.subjects], async () => {
+      const professor = await db.professors.get(id);
+      if (!professor) return undefined;
+      const slotIds = (await db.scheduleSlots.where('professorId').equals(id).primaryKeys()) as string[];
+      const subjectIds = (await db.subjects.where('professorId').equals(id).primaryKeys()) as string[];
+      await this.delete(id);
+      return { professor, slotIds, subjectIds };
     });
   }
 

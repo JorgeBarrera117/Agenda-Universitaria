@@ -124,3 +124,32 @@ Comprobado en PC (1366 × 768) y teléfono (390 × 844), en claro y oscuro, con 
 | «Próximos en tu agenda» (Horario) | Completar por error no tenía vuelta atrás | «Deshacer», como en la Agenda | Pico y final |
 
 **Quedan igual a propósito:** «Añadida: hoy», y hoy siempre arriba aunque haya cosas vencidas (la cabecera lleva a ellas con un toque).
+
+## Apartado por apartado: Materias y Docentes (22 dic 2026)
+Comprobado en PC (1366 × 768) y teléfono (390 × 844), en claro y oscuro, con datos de prueba: listas, menús, fichas, formularios, archivos, historial y pantallas vacías. Además, 31 comprobaciones de uso: eliminar y deshacer dejando los datos idénticos, lo escrito a medias, cambio de docente, búsqueda y volver desde la Agenda. No se probó en la app de Windows.
+
+| Dónde | Antes | Ahora | Ley |
+|---|---|---|---|
+| Orden de las materias | El de su identificador interno | Alfabético; el historial, del semestre más reciente al más antiguo | Jacob, Posición serial |
+| Tarjeta de materia | No decía si había algo pendiente | «2 pendientes · 2 apuntes · 1 archivo» | Zeigarnik |
+| Materia sin clases | Siete píldoras vacías | «Sin clases en el horario» y «Programar» | Occam, Gradiente de objetivo |
+| «Próxima clase» | Se quedaba atrás con la pantalla abierta y no seguía el formato de 12 horas | Al minuto y en el formato elegido; también en la ficha | Pareto |
+| Eliminar materia o docente | «No se puede deshacer» | Dice cuántas clases y apuntes se van y qué se conserva, y se puede deshacer | Pico y final |
+| Menú ⋮ | Archivos, apuntes, compartir, editar | Usar (apuntes, archivos, estudiar), editar, compartir y, al final, eliminar; con su nombre arriba también en las fichas | Posición serial, Similitud |
+| Ficha: pendientes | Debajo del horario, sin poder abrirse; al completar uno desaparecía sin más | Lo primero; se abren en la Agenda y se vuelve a la ficha; completar se deshace | Zeigarnik, Fitts |
+| Ficha: «Apuntes (0)» | Llevaba a una lista vacía | «Tomar apunte» | Gradiente de objetivo |
+| Ficha archivada | Solo se recuperaba desde la tarjeta | «Mover a en curso» también en su menú | Similitud |
+| Archivos de la materia | Dos botones por fila; la papelera borraba al tocarla, sin preguntar | Tocar abre, el resto en ⋮, eliminar se confirma y se deshace; varios a la vez; enlace sin nombre | Jacob, Fitts, Postel |
+| Formularios: orden | Datos curriculares antes que el docente; el cubículo lejos de las asesorías | Lo obligatorio, con quién y, al final, lo opcional; cubículo junto a asesorías | Región común, Proximidad |
+| Formularios: a medias | El docente, la materia o el horario escritos sin tocar su botón se perdían | Se guardan | Postel |
+| Formularios: avisos | Nada decía que la materia ya existía o ya tenía docente | Lo advierte al escribir, sin impedirlo | Postel |
+| Color de lo nuevo | Siempre el primero de la paleta: todas iguales | El primero que nadie usa | von Restorff |
+| Docente sin materias que elegir | «Primero registra materias en la pestaña Materias» | Se crea ahí mismo con el nombre | Gradiente de objetivo |
+| Días de asesoría | Círculos con la inicial, llenos de tinta | Las casillas de «Nueva clase», con ✓ | Similitud |
+| Tarjeta de docente | Otro tamaño de letra, relleno y esquina que la de materia | La misma tarjeta | Similitud |
+| Docente sin contacto | Tarjeta sin ninguna acción | «Sin teléfono ni correo» y «Agregar» | Zeigarnik |
+| Buscar docentes | «garcia» no encontraba a «García» | Sin tildes, por materia y por teléfono con o sin espacios | Postel |
+| Asesorías | Una lista que solo se leía, con dos formas de cerrar | Cada docente abre su ficha | Fitts, Occam |
+| Pantallas vacías | Un botón | Agregar o importar; sin docentes no hay buscador | Hick |
+
+Error encontrado: al elegir «Sin docente asignado», la materia seguía en la lista del docente anterior y su tarjeta lo seguía mostrando. Corregido en `subjectRepository.update`.
