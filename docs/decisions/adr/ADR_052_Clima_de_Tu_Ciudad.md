@@ -22,12 +22,12 @@ madurez: semilla
 ## Decisión
 
 ### 1. De dónde sale el pronóstico
-- **Open-Meteo** (`api.open-meteo.com/v1/forecast` y `geocoding-api.open-meteo.com/v1/search`): gratis para uso no comercial, sin cuenta ni clave, con un límite holgado (unas 10 000 llamadas al día por dirección IP). Se cita «Open-Meteo.com» en Ajustes → Clima, como pide su licencia (CC BY 4.0).
+- **Open-Meteo** (`api.open-meteo.com/v1/forecast` y `geocoding-api.open-meteo.com/v1/search`): gratis para uso no comercial, sin cuenta ni clave, con un límite holgado (unas 10 000 llamadas al día por dirección IP). Se cita «Open-Meteo.com» en la página del clima, como pide su licencia (CC BY 4.0).
 - Se pide el tiempo actual, por horas (temperatura, probabilidad de lluvia, código) y por día (máxima, mínima, probabilidad, código) para 4 días, con `timezone=auto`.
 - Si algún día la app pasa a ser comercial, habría que cambiar de plan o de servicio: la lectura (`parseOpenMeteoForecast`) está aislada en el código común para eso.
 
 ### 2. Dónde está el estudiante
-Dos caminos, y él elige en Ajustes → Clima:
+Dos caminos, y él elige en la página del clima (que se abre desde el Horario o desde Ajustes → Clima):
 - **«Usar mi ubicación»**: permiso `ACCESS_COARSE_LOCATION` (solo la **aproximada**; la app nunca pide la exacta). Se toma la última ubicación conocida si tiene menos de 30 minutos; si no, una nueva con `LocationManager` (fused en Android 12+, luego red y GPS), con 20 segundos como máximo. El nombre de la ciudad lo pone el `Geocoder` del teléfono, si sabe.
 - **Escribir la ciudad**: el buscador de Open-Meteo devuelve las coincidencias («Medellín, Antioquia, Colombia») y el estudiante toca la suya. No hace falta ningún permiso.
 - En ambos casos solo se manda al servicio la latitud y longitud **redondeadas a 2 decimales** (cerca de 1 km). La agenda, las clases y los datos del estudiante nunca salen del teléfono.
@@ -37,17 +37,17 @@ Dos caminos, y él elige en Ajustes → Clima:
 - Se renueva al abrir la app si tiene más de 3 horas, y con un trabajo de WorkManager (`WeatherWorker`) cada 6 horas cuando hay conexión. Un pronóstico de más de 2 días no se usa para avisar.
 
 ### 4. Dónde se ve
-- En la **cabecera de la Agenda**: «13° · Nublado» y, si la probabilidad de lluvia del día llega al 30 %, el paraguas con el porcentaje.
-- **Tocar ese clima** abre la página «Clima» (pedido del dueño: «información completa» y accesible): el tiempo de ahora con la hora más calurosa y la franja de lluvia del día, las **próximas 24 horas** (temperatura y probabilidad de lluvia, en una fila que se desliza), el clima a la hora de **cada clase de hoy** con el aviso de paraguas, y los próximos días. Cada hora y cada clase tienen su descripción para TalkBack.
+- En el **hueco de la cabecera del Horario**, la primera pantalla de la app, la que todos ven al abrirla (decisión del dueño, 2026-12-21, que lo movió desde la cabecera de la Agenda): «26° · Nublado» o, si la lluvia del día llega al 50 %, «26° · lluvia 80 %». Apagado dice «Ver el clima»; sin lugar elegido, «Elige tu ciudad». Para dejarle el hueco, Semana | Día pasa a la fila de botones junto a «Compartir», en el lugar del chip del semestre, y el semestre va en la línea de ayuda.
+- **Tocar esa pieza** abre la página «Clima» (pedido del dueño: «información completa» y accesible): el tiempo de ahora con la hora más calurosa y la franja de lluvia del día, las **próximas 24 horas** (temperatura y probabilidad de lluvia, en una fila que se desliza), el clima a la hora de **cada clase de hoy** con el aviso de paraguas, y los próximos días. Cada hora y cada clase tienen su descripción para TalkBack.
 - En la tarjeta del **día elegido**: el pronóstico de ese día.
-- En **Ajustes → Clima**: el tiempo actual y los próximos días, con la hora de la última actualización y el botón «Actualizar».
+- Esa misma página tiene debajo la configuración: «Dónde» (usar la ubicación o buscar la ciudad), el aviso de paraguas y el interruptor para apagar el clima. **Ajustes → Clima** abre la misma página. Así la ubicación se cambia desde donde se ve el clima.
 - Ningún texto queda suelto sobre el papel tapiz: el crédito de Open-Meteo va dentro de su tarjeta.
 - Íconos de Lucide (`cloud`, `cloudSun`, `cloudRain`, `cloudDrizzle`, `cloudLightning`, `cloudSnow`, `cloudFog`, `umbrella`, `locateFixed`). Sin emojis.
 
 ### 5. El aviso de paraguas
 - `planReminders(data, settings, now, weather, adviseRain)` recibe el pronóstico. El **resumen del día** añade «Clima: Lluvia, de 14° a 22°, lo más caluroso hacia las 14:00. Lluvia probable de 13:00 a 17:00.» (o «todo el día») y, si va a llover en una clase, «Puede llover hacia las 14:00, cuando tienes Cálculo: lleva paraguas.».
 - «Va a llover» = probabilidad de al menos 50 % (o código de lluvia con al menos 30 %) en alguna hora desde **una hora antes** de una clase **presencial** hasta su final: el camino de ida y la clase. Las clases virtuales no cuentan.
-- Si el estudiante no tiene activo el resumen del día, el aviso «Hoy lleva paraguas» llega solo, a la misma hora del resumen. Se puede apagar en Ajustes → Clima.
+- Si el estudiante no tiene activo el resumen del día, el aviso «Hoy lleva paraguas» llega solo, a la misma hora del resumen. Se puede apagar en la página del clima.
 - Cada pronóstico nuevo rehace los avisos programados. La campana de avisos usa el mismo plan, así que muestra lo mismo que llegará.
 
 ## Alternativas consideradas
