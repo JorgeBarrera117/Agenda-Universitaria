@@ -1,12 +1,12 @@
 {
   "applicationId": "com.agenda.universitaria",
-  "latestVersion": "2.0.0",
-  "versionCode": 200000,
-  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v2.0.0/Agenda-Universitaria-v2.0.0.apk",
-  "apkSha256": "d35b082ad60fe7c7b608c06518b9253c738786a9b9c9aa02bd92b8554a886c31",
+  "latestVersion": "2.0.1",
+  "versionCode": 200001,
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v2.0.1/Agenda-Universitaria-v2.0.1.apk",
+  "apkSha256": "243cfc30cc09e2472dc79a8bacc230c8dfd617d783544ae4b94e135e4530484e",
   "highlights": [
-    "La Agenda Universitaria se renovó por dentro: ahora es una app propia de Android, más fluida y hecha para tu teléfono.",
-    "Tus materias, horario, agenda, apuntes, archivos, ajustes, papel tapiz y widgets pasan solos desde la versión anterior.",
-    "Por seguridad, la conexión con tu campus no se copia: vuelve a conectarlo una vez desde Agenda → Campus."
+    "Graba tu voz para el aviso de una actividad: suena cuando llega el aviso, en vez del tono.",
+    "El clima de tu ciudad, arriba en el Horario: temperatura y lluvia hora por hora, y aviso de paraguas para tus clases.",
+    "Las actualizaciones se descargan mientras usas la agenda y te avisan cuando están listas."
   ]
 }
