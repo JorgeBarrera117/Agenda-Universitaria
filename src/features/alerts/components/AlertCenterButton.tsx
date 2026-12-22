@@ -1,13 +1,17 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Bell, BellOff, ChevronRight, Settings } from 'lucide-react';
+import { Bell, BellOff, Settings } from 'lucide-react';
 import { M3Switch } from '../../settings/components/SettingsPrimitives';
 import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
 import { useAlertCenter } from '../hooks/useAlertCenter';
-import { alertTarget, type AlertTarget } from '../utils/alertCenter';
+import type { AlertTarget } from '../utils/alertCenter';
+import { alertsSubtitle } from '../utils/alertsSubtitle';
+import { ContextualToast } from '../../../shared/components/ContextualToast';
+import { BrowserAlertsNote, NotificationPermissionNotice } from '../../settings/components/NotificationPermissionNotice';
 import { UpdateAlertCard } from './UpdateAlertCard';
-import { AlertRow, CampusNewsRow, PendingRow, PermissionWarning } from './AlertRows';
+import { CampusNewsRow } from './AlertRows';
+import { PendingList, UpcomingDays } from './AlertSections';
 
 interface AlertCenterButtonProps {
   /** Teléfono: abre la pantalla «Avisos». */
@@ -36,10 +40,11 @@ export const AlertCenterButton: React.FC<AlertCenterButtonProps> = ({ onOpenScre
   const [open, setOpen] = useState(false);
   const center = useAlertCenter(open);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const muted = !center.notificationsEnabled || center.hasPermission === false;
+  const { status } = center.permission;
+  const muted = !center.notificationsEnabled || (status !== null && status !== 'granted');
   const Icon = muted ? BellOff : Bell;
   const showDot = center.unseen && !open;
-  const label = `Avisos${muted ? ' (notificaciones apagadas)' : ''}${showDot ? ', hay algo pendiente' : ''}`;
+  const label = `Avisos${muted ? ` (${center.notificationsEnabled ? 'sin permiso para avisar' : 'notificaciones apagadas'})` : ''}${showDot ? ', hay algo pendiente' : ''}`;
 
   const close = useCallback(() => setOpen(false), []);
   useBackButton(close, BACK_PRIORITY.MODAL, open);
@@ -92,6 +97,8 @@ export const AlertCenterButton: React.FC<AlertCenterButtonProps> = ({ onOpenScre
           onOpenSettings={() => go(onOpenNotificationSettings)}
         />
       )}
+      {/* Aquí y no en el menú: si se cierra, «Deshacer» sigue a mano */}
+      <ContextualToast key={center.notice?.id} message={center.notice?.text ?? null} action={center.notice?.action} variant="success" onClose={center.closeNotice} />
     </div>
   );
 };
@@ -105,7 +112,6 @@ const DesktopMenu: React.FC<{
   onOpenSettings: () => void;
 }> = ({ anchorRef, center, onClose, onOpenTarget, onOpenSettings }) => {
   const panelRef = useRef<HTMLDivElement>(null);
-  const [denied, setDenied] = useState(false);
   // Va en un portal: dentro de la barra superior heredaría sus colores (texto claro para su fondo
   // oscuro) y la tarjeta se vería deslavada. Se coloca bajo la campana, alineado a su borde derecho.
   const [place, setPlace] = useState<{ top: number; right: number } | null>(null);
@@ -127,6 +133,8 @@ const DesktopMenu: React.FC<{
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node;
       if (panelRef.current?.contains(target) || anchorRef.current?.contains(target)) return;
+      // «Deshacer» va en un aviso flotante, fuera del menú: tocarlo no lo cierra
+      if (target instanceof Element && target.closest('[data-toast]')) return;
       onClose();
     };
     const onKeyDown = (e: KeyboardEvent) => {
@@ -143,9 +151,8 @@ const DesktopMenu: React.FC<{
     };
   }, [anchorRef, onClose]);
 
-  const total = center.groups.reduce((sum, group) => sum + group.alerts.length, 0);
-  const toggle = async (enabled: boolean) => setDenied((await center.setNotificationsEnabled(enabled)) === 'denied');
-  const sectionTitle = 'mb-1 px-2 text-xs font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]';
+  const sectionTitle = 'mb-0.5 px-2.5 text-xs font-bold text-[var(--color-md-on-surface-variant)]';
+  const { status } = center.permission;
 
   // El foco entra al menú en cuanto aparece (ya colocado)
   const placed = place !== null;
@@ -163,9 +170,12 @@ const DesktopMenu: React.FC<{
       style={{ top: place.top, right: place.right }}
       className="m3-menu-enter md-card fixed z-50 flex max-h-[min(78vh,680px)] w-[400px] max-w-[calc(100vw-2rem)] origin-top-right flex-col overflow-hidden rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)] shadow-[0_2px_6px_rgb(0_0_0/0.08),0_18px_48px_-12px_rgb(0_0_0/0.35)] focus:outline-none"
     >
-      <div className="flex items-center gap-2 px-4 pb-2 pt-3.5">
-        <h2 className="min-w-0 flex-1 text-lg font-bold">Avisos</h2>
-        <M3Switch checked={center.notificationsEnabled} onChange={(value) => void toggle(value)} label="Notificaciones" />
+      <div className="flex items-center gap-2 px-4 pb-2.5 pt-3.5">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-lg font-bold leading-tight">Avisos</h2>
+          <p className="truncate text-13px text-[var(--color-md-on-surface-variant)]">{alertsSubtitle(center)}</p>
+        </div>
+        <M3Switch checked={center.notificationsEnabled} onChange={(value) => void center.setNotificationsEnabled(value)} label="Notificaciones" />
         <button type="button" onClick={onOpenSettings} aria-label="Ajustes de notificaciones" title="Ajustes de notificaciones" className={ICON_BUTTON}>
           <Settings className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -173,22 +183,16 @@ const DesktopMenu: React.FC<{
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-2 pb-3">
         {center.update && <UpdateAlertCard info={center.update} />}
 
-        {center.notificationsEnabled && (center.hasPermission === false || denied) && (
+        {center.notificationsEnabled && status !== null && status !== 'granted' && (
           <div className="px-2">
-            <PermissionWarning onRequest={() => void center.requestPermission().then((granted) => setDenied(!granted))} />
+            <NotificationPermissionNotice status={status} onRequest={() => void center.permission.request()} onOpenSettings={center.permission.openSettings} />
           </div>
         )}
 
         {center.pending.length > 0 && (
           <section aria-label="Pendiente">
             <h3 className={sectionTitle}>Pendiente</h3>
-            <ul>
-              {center.pending.map((item) => (
-                <li key={item.id}>
-                  <PendingRow item={item} onOpen={() => onOpenTarget({ kind: 'event', id: item.eventId })} />
-                </li>
-              ))}
-            </ul>
+            <PendingList center={center} onOpenTarget={onOpenTarget} />
           </section>
         )}
 
@@ -200,36 +204,24 @@ const DesktopMenu: React.FC<{
         )}
 
         <section aria-label="Lo que viene">
-          {!center.notificationsEnabled ? (
-            <p className="px-2 py-2 text-sm text-[var(--color-md-on-surface-variant)]">Notificaciones apagadas: actívalas para ver lo que te avisará.</p>
-          ) : total === 0 ? (
-            <p className="px-2 py-2 text-sm text-[var(--color-md-on-surface-variant)]">No hay avisos en los próximos 7 días.</p>
-          ) : (
-            <div className="space-y-3">
-              {center.groups.map((group) => (
-                <div key={group.dateKey}>
-                  <h3 className={sectionTitle}>{group.label}</h3>
-                  <ul>
-                    {group.alerts.map((alert) => (
-                      <li key={alert.id}>
-                        <AlertRow alert={alert} timeFormat={center.timeFormat} onOpen={() => onOpenTarget(alertTarget(alert))} />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          )}
+          <UpcomingDays
+            center={center}
+            onOpenTarget={onOpenTarget}
+            onOpenSettings={onOpenSettings}
+            renderDay={(group, rows) => (
+              <div>
+                <h3 className={sectionTitle}>{group.label}</h3>
+                {rows}
+              </div>
+            )}
+          />
         </section>
 
-        <button
-          type="button"
-          onClick={onOpenSettings}
-          className="flex w-full cursor-pointer items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-sm font-semibold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-on-surface)]/[0.06]"
-        >
-          <span className="min-w-0 flex-1">Ajustes de notificaciones</span>
-          <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-        </button>
+        {center.notificationsEnabled && status === 'granted' && !center.canSchedule && (
+          <div className="px-2">
+            <BrowserAlertsNote />
+          </div>
+        )}
       </div>
     </div>,
     document.body

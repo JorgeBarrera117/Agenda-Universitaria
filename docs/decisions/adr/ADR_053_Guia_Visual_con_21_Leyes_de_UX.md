@@ -79,6 +79,14 @@ El 22 de diciembre el dueño pidió repetir el trabajo a fondo, apartado por apa
 - Los enlaces de los mensajes se detectan solo si empiezan por `http://` o `https://` y se abren con `openExternalUrl`; el texto nunca se interpreta como HTML.
 - Los textos con cantidades, la lectura de invitaciones y los grupos de la conversación están en `roomText.ts` y `roomThread.ts` (`npm run test:sala`).
 
+**Notificaciones (hecho):**
+- La campana no copia el texto de la notificación. La notificación se lee cuando suena («Es mañana»); la campana, hoy. `alertRowText` escribe cada fila con la fecha vista desde hoy.
+- Los avisos de una misma clase se juntan solo al mostrarlos (`groupAlertsByDay`). Se siguen programando por separado.
+- El menú de PC y la pantalla del teléfono comparten sus listas (`AlertSections.tsx`); solo cambia el marco.
+- El permiso se consulta con `useNotificationPermission`, que distingue pedirlo, bloqueado por el navegador y negado en el sistema. Cada caso tiene su salida (`NotificationPermissionNotice`).
+- `NotificationService.canSchedule()` dice si el equipo avisa a su hora. En el navegador es falso y la interfaz lo reconoce en vez de prometerlo.
+- Elegir un tono también lo hace sonar, como en los ajustes del teléfono.
+
 ## Alternativas descartadas
 - **Rediseñar las pantallas desde cero:** el dueño pidió concordancia con el estilo actual, no otro estilo.
 - **Quitar «Añadida: hoy», el botón flotante del historial de Estudio o los datos de las fichas de materia:** el dueño los quiso así o no hay decisión que lo respalde. Se consulta antes de quitar.

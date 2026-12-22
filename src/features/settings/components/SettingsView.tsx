@@ -66,7 +66,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     return () => window.removeEventListener(UPDATE_CHECK_EVENT, onChecked);
   }, []);
   const {
-    hasPermission,
+    permissionStatus,
+    openPermissionSettings,
     isTestingNotification,
     handleToggleNotifications,
     handleToggleSpecificNotification,
@@ -267,7 +268,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             {activeSubView === 'notifications' && (
               <NotificationSettings
                 settings={settings}
-                hasPermission={hasPermission}
+                subjects={subjects}
+                slots={slots}
+                permissionStatus={permissionStatus}
+                onOpenPermissionSettings={openPermissionSettings}
                 isTesting={isTestingNotification}
                 onToggleNotifications={(enabled) => void handleToggleNotifications(enabled)}
                 onToggleSpecific={(key) => void handleToggleSpecificNotification(key)}

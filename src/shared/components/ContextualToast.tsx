@@ -167,6 +167,7 @@ export const ContextualToast: React.FC<ContextualToastProps> = ({
     <div
       // Los errores se anuncian al momento (alert); lo demás, cuando el lector termina (status)
       role={resolvedVariant === 'error' ? 'alert' : 'status'}
+      data-toast=""
       aria-live={resolvedVariant === 'error' ? 'assertive' : 'polite'}
       className={`fixed inset-x-0 z-[100] flex justify-center px-4 pointer-events-none ${
         bottomOffset === 'compact'

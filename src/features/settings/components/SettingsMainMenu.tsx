@@ -21,6 +21,7 @@ import type { UpdateCheckResult } from '../../../shared/services/updateService';
 import { paletteDisplayName } from '../../../shared/utils/theme';
 import { useWeather } from '../../weather/state/weatherStore';
 import { shortPlaceName } from '../../weather/utils/weatherSummary';
+import { useNotificationPermission } from '../hooks/useNotificationPermission';
 import type { AppSettings } from '../types';
 import type { SettingsCategory } from '../utils/settingsMeta';
 import { SettingsGroup, SettingsRow } from './SettingsPrimitives';
@@ -52,6 +53,8 @@ export const SettingsMainMenu: React.FC<SettingsMainMenuProps> = ({
   onOpenSubView,
 }) => {
   const weather = useWeather();
+  const { status: notificationStatus } = useNotificationPermission();
+  const notificationsAllowed = notificationStatus === null || notificationStatus === 'granted';
   // Etiqueta legible de tema
   const themeLabel =
     settings.theme === 'dark' ? 'Oscuro' : settings.theme === 'light' ? 'Claro' : 'Automático';
@@ -92,9 +95,9 @@ export const SettingsMainMenu: React.FC<SettingsMainMenuProps> = ({
           <SettingsRow
             icon={<BellRing className="h-4 w-4" />}
             title="Notificaciones y avisos"
-            subtitle="Recordatorios de tus clases"
-            value={settings.notificationsEnabled ? 'Activas' : 'Desactivadas'}
-            valueTone={settings.notificationsEnabled ? 'active' : 'neutral'}
+            subtitle="Clases, agenda y resumen del día"
+            value={!settings.notificationsEnabled ? 'Apagadas' : notificationsAllowed ? 'Encendidas' : 'Sin permiso'}
+            valueTone={!settings.notificationsEnabled ? 'neutral' : notificationsAllowed ? 'active' : 'attention'}
             onClick={() => onOpenSubView('notifications')}
           />
           <SettingsRow

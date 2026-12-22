@@ -14,11 +14,12 @@ import {
 } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { sectionTones } from '../../../shared/services/notificationService';
-import { notificationToneUrl, resolveNotificationTone } from '../notificationTones';
+import { notificationToneUrl, resolveNotificationTone, type StudySoundStage } from '../notificationTones';
+import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
 import { NotificationTonePicker } from './NotificationTonePicker';
 import type { AppSettings, NotificationSoundTone } from '../types';
 
-type ToneKey = 'notificationTone' | 'agendaTone' | 'studyStartTone' | 'studyBreakTone' | 'studyResumeTone' | 'studyLongResumeTone';
+export type ToneKey = 'notificationTone' | 'agendaTone' | 'studyStartTone' | 'studyBreakTone' | 'studyResumeTone' | 'studyLongResumeTone';
 
 interface ToneSlot {
   key: ToneKey;
@@ -27,6 +28,8 @@ interface ToneSlot {
   label: string;
   description: string;
   icon: React.ReactNode;
+  /** Momento de Estudio: sus tonos sugeridos se marcan y van primero. */
+  stage?: StudySoundStage;
 }
 
 const SECTIONS: { title: string; slots: ToneSlot[] }[] = [
@@ -40,10 +43,10 @@ const SECTIONS: { title: string; slots: ToneSlot[] }[] = [
   {
     title: 'Estudio',
     slots: [
-      { key: 'studyStartTone', name: 'Inicio', label: 'Al empezar a estudiar', description: 'Cuando inicias una sesión de concentración', icon: <Timer className="h-5 w-5" /> },
-      { key: 'studyBreakTone', name: 'Fin de enfoque', label: 'Fin de enfoque', description: 'Cuando termina la sesión y toca descansar', icon: <Coffee className="h-5 w-5" /> },
-      { key: 'studyResumeTone', name: 'Fin de descanso', label: 'Fin de descanso corto', description: 'Cuando termina una pausa corta y vuelves a estudiar', icon: <Repeat className="h-5 w-5" /> },
-      { key: 'studyLongResumeTone', name: 'Cierre de ciclo', label: 'Fin de descanso largo', description: 'Cierre de ciclo: termina el descanso largo y empieza otro ciclo', icon: <RefreshCcw className="h-5 w-5" /> },
+      { key: 'studyStartTone', name: 'Inicio', label: 'Al empezar a estudiar', description: 'Cuando inicias una sesión de concentración', icon: <Timer className="h-5 w-5" />, stage: 'start' },
+      { key: 'studyBreakTone', name: 'Fin de enfoque', label: 'Fin de enfoque', description: 'Cuando termina la sesión y toca descansar', icon: <Coffee className="h-5 w-5" />, stage: 'focusEnd' },
+      { key: 'studyResumeTone', name: 'Fin de descanso', label: 'Fin de descanso corto', description: 'Cuando termina una pausa corta y vuelves a estudiar', icon: <Repeat className="h-5 w-5" />, stage: 'shortBreakEnd' },
+      { key: 'studyLongResumeTone', name: 'Cierre de ciclo', label: 'Fin de descanso largo', description: 'Cierre de ciclo: termina el descanso largo y empieza otro ciclo', icon: <RefreshCcw className="h-5 w-5" />, stage: 'longBreakEnd' },
     ],
   },
 ];
@@ -57,6 +60,8 @@ interface SoundsSheetProps {
   onUpdate: (partial: Partial<AppSettings>) => void;
   /** Abierta desde Estudio: sus sonidos van primero. */
   studyFirst?: boolean;
+  /** Abre directo la lista de tonos de esa sección (se cambia con otra `key`). */
+  initialKey?: ToneKey;
 }
 
 /**
@@ -64,8 +69,9 @@ interface SoundsSheetProps {
  * para escucharlo) y al tocar una fila, el catálogo de tonos. Ninguna sección repite tono: si el
  * elegido ya lo usa otra, se intercambian, así cada aviso se reconoce por su sonido.
  */
-export const SoundsSheet: React.FC<SoundsSheetProps> = ({ isOpen, onClose, settings, onUpdate, studyFirst = false }) => {
-  const [editing, setEditing] = useState<ToneSlot | null>(null);
+export const SoundsSheet: React.FC<SoundsSheetProps> = ({ isOpen, onClose, settings, onUpdate, studyFirst = false, initialKey }) => {
+  const [editing, setEditing] = useState<ToneSlot | null>(() => ALL_SLOTS.find((slot) => slot.key === initialKey) ?? null);
+  const [notice, setNotice] = useState<{ id: number; text: string; action: ToastAction } | null>(null);
   const [playing, setPlaying] = useState<ToneKey | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const tones = sectionTones(settings);
@@ -109,6 +115,13 @@ export const SoundsSheet: React.FC<SoundsSheetProps> = ({ isOpen, onClose, setti
     const owner = ALL_SLOTS.find((s) => s.key !== slot.key && current[s.key] === tone);
     // Sin repetidos: si otra sección tenía ese tono, se queda con el que esta tenía
     onUpdate(owner ? { [slot.key]: tone, [owner.key]: previous } : { [slot.key]: tone });
+    if (!owner) return;
+    // El intercambio cambia algo que no se está viendo: se dice y se puede deshacer
+    setNotice((prev) => ({
+      id: (prev?.id ?? 0) + 1,
+      text: `${owner.label} ahora suena con «${resolveNotificationTone(previous).label}».`,
+      action: { label: 'Deshacer', onClick: () => onUpdate({ [slot.key]: previous, [owner.key]: tone }) },
+    }));
   };
 
   const usedBy = (slot: ToneSlot): Partial<Record<NotificationSoundTone, string>> => {
@@ -124,7 +137,7 @@ export const SoundsSheet: React.FC<SoundsSheetProps> = ({ isOpen, onClose, setti
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={close} title={editing ? editing.label : 'Sonidos'} maxWidth="lg">
+    <Modal isOpen={isOpen} onClose={close} title={editing ? `Sonido · ${editing.label}` : 'Sonidos'} maxWidth="lg">
       {editing ? (
         <div className="space-y-3">
           {/* Volver: botón tonal claro (el título del modal ya dice qué sonido se elige) */}
@@ -139,10 +152,10 @@ export const SoundsSheet: React.FC<SoundsSheetProps> = ({ isOpen, onClose, setti
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Todos los sonidos
           </button>
-          <p className="text-xs text-[var(--color-md-on-surface-variant)]">
-            {editing.description}. Si eliges un tono que ya usa otra sección, se intercambian.
+          <p className="text-13px text-[var(--color-md-on-surface-variant)]">
+            {editing.description}. Al tocar un tono se elige y suena; si ya lo usa otra sección, se intercambian.
           </p>
-          <NotificationTonePicker value={current[editing.key]} onSelect={(tone) => choose(editing, tone)} usedBy={usedBy(editing)} />
+          <NotificationTonePicker key={editing.key} value={current[editing.key]} onSelect={(tone) => choose(editing, tone)} usedBy={usedBy(editing)} stage={editing.stage} />
         </div>
       ) : (
         <div className="space-y-4">
@@ -210,7 +223,7 @@ export const SoundsSheet: React.FC<SoundsSheetProps> = ({ isOpen, onClose, setti
               </ul>
             </section>
           ))}
-          <p className="text-11px text-[var(--color-md-on-surface-variant)]">Cada sección tiene su propio tono, así reconoces el aviso sin mirar el teléfono.</p>
+          <p className="text-xs text-[var(--color-md-on-surface-variant)]">Cada sección tiene su propio tono, así reconoces el aviso sin mirar la pantalla.</p>
         </div>
       )}
       <ModalActions>
@@ -222,6 +235,7 @@ export const SoundsSheet: React.FC<SoundsSheetProps> = ({ isOpen, onClose, setti
           Listo
         </button>
       </ModalActions>
+      <ContextualToast key={notice?.id} message={notice?.text ?? null} action={notice?.action} variant="success" bottomOffset="composer" onClose={() => setNotice(null)} />
     </Modal>
   );
 };

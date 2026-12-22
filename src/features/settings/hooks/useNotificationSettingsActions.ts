@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { NotificationService } from '../../../shared/services/notificationService';
+import { useAgenda } from '../../agenda/hooks/useAgenda';
+import { forReminders, useWeather } from '../../weather/state/weatherStore';
 import type { ScheduleSlot } from '../../schedule/types';
 import type { Subject } from '../../subjects/types';
 import type { AppSettings } from '../types';
+import { useNotificationPermission } from './useNotificationPermission';
 
 interface UseNotificationSettingsActionsParams {
   settings: AppSettings;
@@ -22,74 +25,48 @@ export function useNotificationSettingsActions({
   updateSettings,
   onShowToast,
 }: UseNotificationSettingsActionsParams) {
-  const [hasPermission, setHasPermission] = useState<boolean | null>(null);
+  const { events } = useAgenda();
+  const weather = useWeather();
+  const permission = useNotificationPermission();
   const [isTestingNotification, setIsTestingNotification] = useState(false);
 
-  useEffect(() => {
-    void NotificationService.checkPermissions().then(setHasPermission);
-  }, []);
+  // La lista completa: sin la agenda ni el clima, el equipo se quedaba un momento sin esos avisos
+  const sync = (updated: AppSettings) => NotificationService.syncScheduleNotifications(slots, subjects, updated, events, forReminders(weather));
 
-  // Manejador de switch de notificaciones
   const handleToggleNotifications = async (enabled: boolean) => {
     const updated = { ...settings, notificationsEnabled: enabled };
-    updateSettings(updated);
-
-    if (enabled) {
-      const granted = await NotificationService.checkPermissions();
-      if (!granted) {
-        const req = await NotificationService.requestPermissions();
-        setHasPermission(req);
-        if (!req) {
-          onShowToast('Permisos de notificación no otorgados en el sistema.');
-          return;
-        }
-      }
-      const res = await NotificationService.syncScheduleNotifications(slots, subjects, updated);
-      onShowToast(res.scheduledCount > 0 ? `${res.scheduledCount} recordatorios programados en este dispositivo.` : 'Recordatorios activados.');
-    } else {
-      await NotificationService.syncScheduleNotifications(slots, subjects, updated);
-      onShowToast('Recordatorios desactivados.');
-    }
+    updateSettings({ notificationsEnabled: enabled });
+    // Sin permiso, la propia pantalla dice qué falta: no hace falta otro aviso encima
+    if (enabled && (await permission.refresh()) !== 'granted' && !(await permission.request())) return;
+    await sync(updated);
+    onShowToast(enabled ? 'Notificaciones encendidas.' : 'Notificaciones apagadas.');
   };
 
-  // Alternar opciones específicas de notificación
   const handleToggleSpecificNotification = async (key: 'notify15MinBefore' | 'notifyAtClassStart' | 'notificationSound') => {
     const updated = { ...settings, [key]: !settings[key] };
-    updateSettings(updated);
-    if (updated.notificationsEnabled) {
-      await NotificationService.syncScheduleNotifications(slots, subjects, updated);
-    }
+    updateSettings({ [key]: updated[key] });
+    if (updated.notificationsEnabled) await sync(updated);
   };
 
-  // Solicitar permisos de notificación
-  const handleRequestPermission = async () => {
-    const granted = await NotificationService.requestPermissions();
-    setHasPermission(granted);
-    if (granted) {
-      onShowToast('¡Permisos concedidos con éxito!');
-      await NotificationService.sendTestNotification(settings);
-    } else {
-      onShowToast('Permiso de notificaciones denegado en el sistema.');
-    }
-  };
-
-  // Probar notificación
   const handleTestNotification = async () => {
     setIsTestingNotification(true);
     try {
       const sent = await NotificationService.sendTestNotification(settings);
-      if (sent) {
-        onShowToast('Notificación de prueba enviada a tu dispositivo.');
-      } else {
-        onShowToast('Debes conceder permisos de notificación en este dispositivo.');
-      }
+      await permission.refresh();
+      onShowToast(sent ? 'Aviso de prueba mostrado: así se verán.' : 'No se pudo mostrar el aviso de prueba.');
     } finally {
       setIsTestingNotification(false);
     }
   };
 
+  /** Al dar el permiso llega un aviso de prueba: se comprueba al momento que funciona. */
+  const handleRequestPermission = async () => {
+    if (await permission.request()) await handleTestNotification();
+  };
+
   return {
-    hasPermission,
+    permissionStatus: permission.status,
+    openPermissionSettings: permission.openSettings,
     isTestingNotification,
     handleToggleNotifications,
     handleToggleSpecificNotification,

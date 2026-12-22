@@ -5,13 +5,6 @@ export type NotificationToneGroup = 'study' | 'school' | 'campus' | 'calm' | 'in
 /** Fase del Estudio para la que un sonido es ideal (solo una sugerencia: cualquiera sirve en cualquiera). */
 export type StudySoundStage = 'start' | 'focusEnd' | 'shortBreakEnd' | 'longBreakEnd';
 
-export const STUDY_STAGE_SUGGESTION: Record<StudySoundStage, string> = {
-  start: 'Sugerido para empezar',
-  focusEnd: 'Sugerido para fin de enfoque',
-  shortBreakEnd: 'Ideal para descanso corto',
-  longBreakEnd: 'Recomendado para cierre de ciclo',
-};
-
 export interface NotificationToneInfo {
   id: NotificationSoundTone;
   label: string;

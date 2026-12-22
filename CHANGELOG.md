@@ -37,6 +37,9 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 - **Mejora:** Sala Local, a fondo: quien quiere entrar aparece primero, invitas con un solo mensaje y, al pegarlo, se llenan la dirección y el PIN.
 - **Mejora:** Al crear una sala te sugiere el nombre de la clase que tienes ahora y recuerda tus opciones. Si retiras a alguien por error, puedes dejar que vuelva.
 - **Mejora:** En la conversación, los mensajes seguidos van juntos, los enlaces se abren al tocarlos y un botón te avisa de los nuevos. Lo que estabas escribiendo no se pierde si sales a mirar tu agenda.
+- **Mejora:** Avisos, a fondo: la campana dice cuándo suena el próximo, junta los avisos de cada clase en una fila y te deja marcar como hecha una tarea vencida o pasarla a mañana ahí mismo.
+- **Mejora:** En Ajustes ves cómo te llegará el aviso de una clase tuya mientras eliges cuándo, y al tocar un tono lo escuchas.
+- **Mejora:** Si falta el permiso para avisar, la agenda te explica cómo darlo. En el navegador te dice qué avisos no pueden sonar.
 - **Mejora:** Si eliminas por error una clase, algo de la agenda, una materia, un docente, un apunte, una foto, un archivo o una sesión de estudio, toca «Deshacer» y vuelve tal como estaba.
 - **Mejora:** Un repaso visual de toda la app: lo que eliges se ve igual en todas partes, con su ✓ y su borde, y los íconos de las materias se leen bien sobre cualquier color.
 - **Mejora:** Las cabeceras muestran datos útiles, como tus clases por semana o cuánto ocupan tus archivos, y Docentes, Apuntes y Archivos comparten la misma barra para buscar y ordenar.
@@ -47,6 +50,8 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 - **Corrección:** Si dejas una materia «Sin docente asignado», ya no sigue apareciendo con el docente anterior.
 - **Corrección:** Buscar una #etiqueta en Apuntes ya la encuentra, y «Copiar texto» conserva los párrafos y las listas.
 - **Corrección:** En el teléfono, el chat privado de la Sala Local ya no se sale de la pantalla, y tocar a un compañero guardado encuentra su sala en la misma red.
+- **Corrección:** En la campana, las fechas de tus actividades se leen desde hoy: ya no dice «mañana» en un aviso de otro día.
+- **Corrección:** El aviso de prueba ya respeta con cuánta anticipación elegiste que te avise.
 
 ## [1.7.11.33] - 2026-12-21
 

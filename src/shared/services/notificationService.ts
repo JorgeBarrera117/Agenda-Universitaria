@@ -8,7 +8,7 @@ import { DEFAULT_SETTINGS } from '../../features/settings/types';
 import type { ElectronReminder } from '../../electron';
 import { androidSubjectLargeIcon } from '../../features/subjects/utils/subjectIconResource';
 import type { WeatherForReminders } from '../../features/weather/types';
-import { buildDailySummaries, buildWeatherSummaries, describeSlot, leadMinutes } from './notificationTexts';
+import { buildDailySummaries, buildWeatherSummaries, describeSlot, leadMinutes, testNotificationBody } from './notificationTexts';
 import type { AgendaEvent } from '../../features/agenda/types';
 import {
   buildAgendaReminders,
@@ -22,7 +22,7 @@ import { agendaSoundRepository } from '../../features/agenda/repositories/agenda
 import { toDateKey } from '../../features/agenda/utils/agendaDates';
 
 /** Título de la notificación de prueba: el nombre de la app ya lo muestra el sistema. */
-const TEST_TITLE = 'Notificaciones activas';
+const TEST_TITLE = 'Aviso de prueba';
 /** Color de la app para los avisos que no son de una materia. */
 const APP_COLOR = '#00639B';
 
@@ -279,6 +279,14 @@ export class NotificationService {
   }
 
   /**
+   * ¿Este equipo avisa a su hora? Android y Windows sí. Un navegador no puede: los avisos de clase y de
+   * la agenda solo se ven en la campana (los del temporizador de Estudio sí suenan, con la página abierta).
+   */
+  static canSchedule(): boolean {
+    return Capacitor.isNativePlatform() || Boolean(desktopApi()?.syncReminders);
+  }
+
+  /**
    * Verifica si los permisos de notificación están concedidos
    */
   static async checkPermissions(): Promise<boolean> {
@@ -317,7 +325,7 @@ export class NotificationService {
   /**
    * Envía una notificación de prueba inmediata
    */
-  static async sendTestNotification(settings: ToneSettings): Promise<boolean> {
+  static async sendTestNotification(settings: AppSettings): Promise<boolean> {
     const hasPermission = await this.checkPermissions();
     if (!hasPermission) {
       const granted = await this.requestPermissions();
@@ -325,6 +333,7 @@ export class NotificationService {
     }
 
     const { channelId, sound } = resolveChannel(settings);
+    const body = testNotificationBody(settings, this.canSchedule());
 
     try {
       if (Capacitor.isNativePlatform()) {
@@ -334,7 +343,7 @@ export class NotificationService {
             {
               id: 999999,
               title: TEST_TITLE,
-              body: '¡Todo listo! Recibirás avisos 15 minutos antes y al momento exacto de iniciar tus clases.',
+              body,
               channelId,
               smallIcon: 'ic_stat_agenda',
               largeIcon: 'ic_notification_large',
@@ -349,7 +358,7 @@ export class NotificationService {
         const toneFile = settings.notificationSound ? resolveNotificationTone(settings.notificationTone).file : null;
         const shown = await desktopApi()!.showNotification({
           title: TEST_TITLE,
-          body: '¡Todo listo! Recibirás avisos 15 minutos antes y al momento exacto de iniciar tus clases.',
+          body,
           silent: toneFile !== null || !settings.notificationSound,
         });
         if (shown) this.playTone(settings);
@@ -358,7 +367,7 @@ export class NotificationService {
         // La API web no admite sonidos propios: se silencia el aviso y se reproduce el tono elegido
         const toneFile = settings.notificationSound ? resolveNotificationTone(settings.notificationTone).file : null;
         new Notification(TEST_TITLE, {
-          body: '¡Todo listo! Recibirás avisos 15 minutos antes y al momento exacto de iniciar tus clases.',
+          body,
           icon: './app-icon-claro.svg',
           silent: toneFile !== null || !settings.notificationSound,
         });
@@ -414,7 +423,7 @@ export class NotificationService {
     }
 
     // Fingerprint guard para evitar cancelar y re-programar alarmas en Android si nada relevante cambió
-    const currentHash = `v7_${settings.agendaTone ?? ''}_${settings.reminderLeadMinutes ?? 15}_${settings.dailySummaryEnabled ? settings.dailySummaryTime : 'no'}_${settings.timeFormat ?? '24h'}_${settings.notificationsEnabled}_${settings.notify15MinBefore}_${settings.notifyAtClassStart}_${settings.notificationSound}_${settings.notificationTone}_${slots.length}:${slots.map((s) => `${s.id}_${s.dayOfWeek}_${s.startTime}_${s.endTime}_${s.subjectId}`).join(',')}|${subjects.length}:${subjects.map((s) => `${s.id}_${s.code}_${s.icon}_${s.color}`).join(',')}|ev:${toDateKey(new Date())}:${events.map((e) => `${e.id}_${e.updatedAt}`).join(',')}`;
+    const currentHash = `v8_${settings.agendaTone ?? ''}_${settings.reminderLeadMinutes ?? 15}_${settings.dailySummaryEnabled ? settings.dailySummaryTime : 'no'}_${settings.timeFormat ?? '24h'}_${settings.notificationsEnabled}_${settings.notify15MinBefore}_${settings.notifyAtClassStart}_${settings.notificationSound}_${settings.notificationTone}_${slots.length}:${slots.map((s) => `${s.id}_${s.dayOfWeek}_${s.startTime}_${s.endTime}_${s.subjectId}`).join(',')}|${subjects.length}:${subjects.map((s) => `${s.id}_${s.code}_${s.icon}_${s.color}`).join(',')}|ev:${toDateKey(new Date())}:${events.map((e) => `${e.id}_${e.updatedAt}`).join(',')}`;
     if (currentHash === this.lastNotificationHash) {
       return { scheduledCount: 0 };
     }

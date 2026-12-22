@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { ToastAction } from '../../../shared/components/ContextualToast';
+import type { AgendaEvent } from '../../agenda/types';
+import { completionWords } from '../../agenda/utils/agendaCompletion';
+import { useNotificationPermission } from '../../settings/hooks/useNotificationPermission';
 import { useSchedule } from '../../schedule/hooks/useSchedule';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { useAgenda } from '../../agenda/hooks/useAgenda';
 import { useCampusInbox } from '../../campus/hooks/useCampusInbox';
 import { useTodayKey } from '../../agenda/hooks/useTodayKey';
-import { longDayLabel } from '../../agenda/utils/agendaDates';
+import { addDaysToKey, longDayLabel } from '../../agenda/utils/agendaDates';
 import { forReminders, useWeather } from '../../weather/state/weatherStore';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { useAvailableUpdate, useInAppUpdate } from '../../../shared/hooks/useInAppUpdate';
@@ -30,27 +34,28 @@ function readSeen(): Set<string> {
  * @param open el panel está abierto: entonces la hora se actualiza cada minuto y se mira el permiso.
  */
 export function useAlertCenter(open: boolean) {
-  const { slots } = useSchedule();
+  const { slots, isLoading: slotsLoading } = useSchedule();
   const { subjects } = useSubjects();
-  const { events } = useAgenda();
+  const { events, isLoading: eventsLoading, setDone, updateEvent } = useAgenda();
   const { settings, updateSettings } = useAppSettings();
   const todayKey = useTodayKey();
   const campus = useCampusInbox();
   const weather = useWeather();
   const [now, setNow] = useState(() => new Date());
   const [seen, setSeen] = useState(readSeen);
-  // null: todavía no se sabe
-  const [hasPermission, setHasPermission] = useState<boolean | null>(null);
+  const [notice, setNotice] = useState<{ id: number; text: string; action?: ToastAction } | null>(null);
+  const permission = useNotificationPermission();
+  const { refresh: refreshPermission, request: requestPermission } = permission;
 
-  // El permiso se mira al montar (para tachar la campana) y cada vez que se abre el panel
+  // El permiso se vuelve a mirar cada vez que se abre el panel
   useEffect(() => {
-    void NotificationService.checkPermissions().then(setHasPermission);
     if (!open) return;
+    void refreshPermission();
     const tick = () => setNow(new Date());
     tick();
     const timer = window.setInterval(tick, 60_000);
     return () => window.clearInterval(timer);
-  }, [open]);
+  }, [open, refreshPermission]);
 
   const pending = useMemo(() => buildPendingItems(events, subjects, todayKey), [events, subjects, todayKey]);
   const groups = useMemo(
@@ -77,28 +82,40 @@ export function useAlertCenter(open: boolean) {
     }
   }, [pending, campusMark, updateMark]);
 
+  const showNotice = useCallback((text: string, action?: ToastAction) => setNotice((prev) => ({ id: (prev?.id ?? 0) + 1, text, action })), []);
+  const closeNotice = useCallback(() => setNotice(null), []);
+
+  /** Tarea vencida que ya se hizo, sin salir del panel; se puede deshacer. */
+  const completeEvent = useCallback(
+    (event: AgendaEvent) => {
+      void setDone(event.id, true).then(() =>
+        showNotice(`${event.title} ${completionWords(event.type)?.marked ?? 'marcada como hecha'}.`, { label: 'Deshacer', onClick: () => void setDone(event.id, false) })
+      );
+    },
+    [setDone, showNotice]
+  );
+  const postponeEvent = useCallback(
+    (event: AgendaEvent) => {
+      void updateEvent(event.id, { date: addDaysToKey(todayKey, 1) }).then(() =>
+        showNotice(`${event.title} pasó a mañana.`, { label: 'Deshacer', onClick: () => void updateEvent(event.id, { date: event.date }) })
+      );
+    },
+    [updateEvent, showNotice, todayKey]
+  );
+
   /** Activa o desactiva todas las notificaciones (igual que Ajustes → Notificaciones). */
   const setNotificationsEnabled = useCallback(
-    async (enabled: boolean): Promise<'ok' | 'denied'> => {
+    async (enabled: boolean): Promise<void> => {
       const updated = { ...settings, notificationsEnabled: enabled };
       updateSettings({ notificationsEnabled: enabled });
       if (enabled) {
-        let granted = await NotificationService.checkPermissions();
-        if (!granted) granted = await NotificationService.requestPermissions();
-        setHasPermission(granted);
-        if (!granted) return 'denied';
+        // Sin permiso, el panel lo dice en su propio aviso
+        if ((await refreshPermission()) !== 'granted' && !(await requestPermission())) return;
       }
       await NotificationService.syncScheduleNotifications(slots, subjects, updated, events, forReminders(weather));
-      return 'ok';
     },
-    [settings, updateSettings, slots, subjects, events, weather]
+    [settings, updateSettings, slots, subjects, events, weather, refreshPermission, requestPermission]
   );
-
-  const requestPermission = useCallback(async () => {
-    const granted = await NotificationService.requestPermissions();
-    setHasPermission(granted);
-    return granted;
-  }, []);
 
   return {
     /** Versión nueva por descargar, instalar o abrir; null si está al día. */
@@ -110,9 +127,19 @@ export function useAlertCenter(open: boolean) {
     unseen,
     markSeen,
     notificationsEnabled: settings.notificationsEnabled,
-    hasPermission,
+    permission,
+    /** Este equipo avisa a su hora (un navegador no puede). */
+    canSchedule: NotificationService.canSchedule(),
     setNotificationsEnabled,
-    requestPermission,
-    timeFormat: settings.timeFormat,
+    completeEvent,
+    postponeEvent,
+    notice,
+    closeNotice,
+    /** Aún no se leyeron las clases o la agenda. */
+    isLoading: slotsLoading || eventsLoading,
+    /** Hay algo de lo que avisar: distingue «no hay nada cargado» de «no toca nada estos días». */
+    hasContent: slots.length > 0 || events.length > 0,
+    settings,
+    todayKey,
   };
 }

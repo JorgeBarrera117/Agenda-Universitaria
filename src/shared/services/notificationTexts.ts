@@ -3,6 +3,7 @@ import type { Subject } from '../../features/subjects/types';
 import type { AppSettings } from '../../features/settings/types';
 import type { WeatherForReminders } from '../../features/weather/types';
 import { daySummaryWeather } from '../../features/weather/utils/weather.ts';
+import { describeSlotLocation, isSlotVirtual } from '../../features/schedule/utils/slotModality.ts';
 import { addDaysToKey, scheduleWeekday, toDateKey } from '../../features/agenda/utils/agendaDates.ts';
 import { formatClockTime, formatTimeRange } from '../utils/timeFormat.ts';
 
@@ -14,6 +15,11 @@ import { formatClockTime, formatTimeRange } from '../utils/timeFormat.ts';
 /** Minutos de anticipación del aviso «antes de la clase» (Ajustes → Notificaciones). */
 export function leadMinutes(settings: Pick<AppSettings, 'reminderLeadMinutes'>): number {
   return settings.reminderLeadMinutes ?? 15;
+}
+
+/** «15 min» o «1 h», como en las fichas de «¿Cuánto antes?». */
+export function leadLabel(minutes: number): string {
+  return minutes === 60 ? '1 h' : `${minutes} min`;
 }
 
 /** Ids de los resúmenes del día: por encima de los de las clases (máx. 999 992), uno por día. */
@@ -91,25 +97,36 @@ export function buildWeatherSummaries(
   return summaries;
 }
 
-/** Textos comunes de los recordatorios de una clase (Android y escritorio). */
+/** Textos comunes de los recordatorios de una clase: primero la hora y el aula, que es lo que se busca al recibirlos. */
 export function describeSlot(slot: ScheduleSlot, subjects: Subject[], settings: AppSettings) {
   const subject = subjects.find((s) => s.id === slot.subjectId);
   const subjectName = subject?.name || 'Clase';
-  const codeTag = subject?.code ? `[${subject.code}] ` : '';
-  const locationText =
-    slot.modality === 'virtual'
-      ? `Modalidad Virtual (${slot.classroom || 'En Línea'})`
-      : `Aula: ${slot.classroom || 'Sin asignar'}${slot.building ? ` • ${slot.building}` : ''}`;
+  // Lo que no se llenó (aula, código) no se menciona: «Sin asignar» no ayuda a llegar a la clase
+  const place = describeSlotLocation(slot) ?? (isSlotVirtual(slot) ? 'Virtual' : null);
+  const body = (when: string) => [when, place, subject?.code].filter(Boolean).join(' · ');
   return {
     subject,
     before: {
-      title: `En ${leadMinutes(settings)} min: ${subjectName}`,
-      body: `${codeTag}Tu clase comienza a las ${formatClockTime(slot.startTime, settings.timeFormat)}. ${locationText}`,
+      title: `En ${leadLabel(leadMinutes(settings))}: ${subjectName}`,
+      body: body(`Empieza a las ${formatClockTime(slot.startTime, settings.timeFormat)}`),
     },
     start: {
-      title: `¡Comienza la clase de ${subjectName}!`,
-      body: `${codeTag}Horario: ${formatTimeRange(slot.startTime, slot.endTime, settings.timeFormat, ' a ')}. ${locationText}`,
+      title: `Empieza ${subjectName}`,
+      body: body(formatTimeRange(slot.startTime, slot.endTime, settings.timeFormat)),
     },
   };
 }
 
+/** «15 min antes de cada clase y al empezar»; vacío si no avisa de las clases. */
+export function classMomentsSentence(settings: Pick<AppSettings, 'notify15MinBefore' | 'notifyAtClassStart' | 'reminderLeadMinutes'>): string {
+  const before = settings.notify15MinBefore ? `${leadLabel(leadMinutes(settings))} antes de cada clase` : '';
+  if (!settings.notifyAtClassStart) return before;
+  return before ? `${before} y al empezar` : 'al empezar cada clase';
+}
+
+/** Texto del aviso de prueba: dice los momentos que de verdad están elegidos. */
+export function testNotificationBody(settings: AppSettings, scheduled: boolean): string {
+  if (!scheduled) return 'Así se ven los avisos en este navegador.';
+  const moments = classMomentsSentence(settings);
+  return moments ? `Todo listo: te avisará ${moments}.` : 'Todo listo: así llegarán los avisos de tu agenda.';
+}

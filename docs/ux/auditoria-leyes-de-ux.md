@@ -219,3 +219,29 @@ Comprobado en PC (1366 × 768) y teléfono (390 × 844), en claro y oscuro, con 
 | Cerrar o salir | Un texto general | Cuántas personas salen y cuántos elementos no guardaste | Pico y final |
 | Final de la sala | «La sala terminó» casi siempre, también si salías tú | Dice el motivo; si se perdió la conexión, «Volver a entrar»; si sales tú, vuelves directo | Pico y final |
 | Iniciales de las personas | Contraste de 3,98 en algunos colores | 4,5 o más en los ocho | Estética y usabilidad |
+
+## Apartado por apartado: Notificaciones (22 dic 2026)
+La campana (menú en PC, pantalla en el teléfono), Ajustes → Notificaciones y avisos, y los sonidos. Comprobado en PC (1366 × 768) y teléfono (390 × 844), en claro y oscuro, en el navegador de desarrollo: permiso concedido, por pedir y bloqueado, encender y apagar, resolver pendientes y deshacer, formato de 12 horas, sin datos y cambio de tonos. En la app de escritorio (modo desarrollo, perfil temporal), el aviso de prueba y el de una clase salieron a su hora. **Sin probar todavía con el `.exe` compilado.**
+
+| Dónde | Antes | Ahora | Ley |
+|---|---|---|---|
+| Lo que viene | Cada clase ocupaba dos filas («En 15 min…» y «¡Comienza la clase…!») | Una fila por clase, que dice «15 min antes y al empezar» | Miller, Proximidad |
+| Texto de cada fila | Frases largas cortadas con «…» | Hora, aula y materia, enteras | Prägnanz, Occam |
+| Fechas | «Es mañana» debajo de «Viernes 25»: hablaba desde el día del aviso | La fecha, vista desde hoy: «Examen: jue 24 dic, 08:00» | Postel |
+| Siete días de avisos | Todos seguidos | Los dos días más cercanos y «Ver 2 días más · 4 avisos» | Hick, Pareto |
+| Tarea vencida | Había que abrir su ficha para resolverla | «Hecha» y «Pasar a mañana» en la misma fila, con «Deshacer» | Zeigarnik, Fitts |
+| Cabecera | «Próximos 7 días», siempre igual | «Próximo aviso: mañana, 07:00», apagadas o sin permiso | Pareto |
+| Menú de PC | El engranaje y, abajo, otro enlace al mismo sitio | Solo el engranaje | Occam |
+| Notificaciones apagadas | «Actívalas para ver lo que te avisará» | Cuántos avisos no te llegarán y el botón para encenderlas | Fitts |
+| Sin nada que avisar | «No hay avisos en los próximos 7 días» en cualquier caso | Dice qué falta (clases, actividades o elegir cuándo) y te lleva | Tesler |
+| Permiso bloqueado | «Pedir permiso», que no hacía nada si el navegador ya lo había bloqueado | Explica que se cambia en el candado; al volver con el permiso, el aviso se quita solo | Postel |
+| Avisos en el navegador | Prometía avisar antes de cada clase, y un navegador no puede | Lo dice y remite a la app de Windows o de Android | Jakob |
+| Interruptor general | Se llamaba «Recordatorios de clases» y apagaba también los de la agenda | «Notificaciones» | Similitud |
+| Cuándo avisarte | «Sonido» mezclado con los momentos | Los momentos por un lado y «Sonido» en su tarjeta, con su interruptor | Región común |
+| Efecto de cada opción | Había que esperar a la próxima clase | «Así te avisará», con una clase tuya, cambia al momento | Doherty |
+| Aviso de prueba | Decía siempre «15 minutos antes» | Dice lo que elegiste | Postel |
+| Elegir un tono | Tres pasos desde Ajustes; tocar uno no lo hacía sonar | Horario y Agenda abren su lista directo, en el tono puesto, y al elegirlo suena | Fitts, Jakob |
+| Lista de tonos | Nombres cortados en PC y sugerencias para Estudio aunque eligieras el del Horario | Nombres enteros; «Sugerido» solo donde toca y los timbres primero | Hick, Posición serial |
+| Dos secciones con el mismo tono | Se intercambiaban sin decirlo después | Un aviso dice cuál cambió y se puede deshacer | Pico y final |
+| Menú de Ajustes | «Activas» aunque faltara el permiso | «Sin permiso», resaltado | von Restorff |
+| Guardar en Ajustes (Windows) | Enviaba por un momento la lista sin los avisos de la agenda | Siempre la lista completa | — |

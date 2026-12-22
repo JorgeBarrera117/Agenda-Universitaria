@@ -7,6 +7,7 @@ import {
   BellRing,
   Bubbles,
   Castle,
+  Check,
   Church,
   Clock4,
   Droplet,
@@ -31,12 +32,13 @@ import {
 import {
   NOTIFICATION_TONE_GROUPS,
   NOTIFICATION_TONES,
-  STUDY_STAGE_SUGGESTION,
   notificationToneUrl,
   resolveNotificationTone,
   type NotificationToneInfo,
+  type StudySoundStage,
 } from '../notificationTones';
 import type { NotificationSoundTone } from '../types';
+import { optionCardClass } from '../../../shared/styles/surfaces';
 
 /** Ícono característico de cada tono (Record: un tono nuevo sin ícono no compila). */
 const TONE_ICONS: Record<NotificationSoundTone, LucideIcon> = {
@@ -68,19 +70,23 @@ const TONE_ICONS: Record<NotificationSoundTone, LucideIcon> = {
   default: Smartphone,
 };
 
+const TAG_CLASS = 'rounded-full bg-current/10 px-2 py-px text-xs font-semibold';
+
 interface NotificationTonePickerProps {
   value: NotificationSoundTone;
   onSelect: (tone: NotificationSoundTone) => void;
   /** Tonos que ya usa otra sección (se muestra «En …»; elegirlo los intercambia). */
   usedBy?: Partial<Record<NotificationSoundTone, string>>;
+  /** Momento de Estudio que se está eligiendo; sin él, es un aviso de Horario o Agenda. */
+  stage?: StudySoundStage;
 }
 
 /**
- * Catálogo de tonos M3 agrupado por familia. Cada ficha es una opción seleccionable (role="radio")
- * con un botón hermano de preescucha; solo suena un tono a la vez y el audio se detiene al
+ * Catálogo de tonos M3 agrupado por familia. Cada tarjeta es una opción (role="radio") que al
+ * elegirse suena, con un botón hermano para solo escucharla; solo suena un tono a la vez y el audio se detiene al
  * desmontar la sección. La descripción solo se muestra en el tono elegido para mantener la lista corta.
  */
-export const NotificationTonePicker: React.FC<NotificationTonePickerProps> = ({ value, onSelect, usedBy }) => {
+export const NotificationTonePicker: React.FC<NotificationTonePickerProps> = ({ value, onSelect, usedBy, stage }) => {
   const selected = resolveNotificationTone(value).id;
   const [playing, setPlaying] = useState<NotificationSoundTone | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -99,8 +105,10 @@ export const NotificationTonePicker: React.FC<NotificationTonePickerProps> = ({ 
   const togglePreview = (tone: NotificationSoundTone, file: string) => {
     const wasPlaying = playing === tone;
     stopPreview();
-    if (wasPlaying) return;
+    if (!wasPlaying) play(tone, file);
+  };
 
+  const play = (tone: NotificationSoundTone, file: string) => {
     const audio = new Audio(notificationToneUrl(file));
     audio.onended = () => {
       if (audioRef.current === audio) {
@@ -132,74 +140,52 @@ export const NotificationTonePicker: React.FC<NotificationTonePickerProps> = ({ 
     []
   );
 
+  // Elegir también lo hace sonar, como en los tonos del teléfono: se oye lo que se eligió
+  const select = (tone: NotificationToneInfo) => {
+    stopPreview();
+    if (tone.file) play(tone.id, tone.file);
+    if (tone.id !== selected) onSelect(tone.id);
+  };
+
+  // Son 26 tonos: la lista se abre en el que está puesto
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    listRef.current?.querySelector('[aria-checked="true"]')?.scrollIntoView({ block: 'center' });
+  }, []);
+
+  // Lo que se busca, primero: para Estudio, sus tonos; para un aviso, los timbres y campanas
+  const groups = stage ? NOTIFICATION_TONE_GROUPS : [...NOTIFICATION_TONE_GROUPS.filter((g) => g.id !== 'study'), ...NOTIFICATION_TONE_GROUPS.filter((g) => g.id === 'study')];
+
   const renderTone = (tone: NotificationToneInfo) => {
     const isSelected = tone.id === selected;
     const isPlaying = playing === tone.id;
     const ToneIcon = TONE_ICONS[tone.id];
+    const suggested = stage !== undefined && tone.suggestedFor === stage;
     const usedLabel = !isSelected ? usedBy?.[tone.id] : undefined;
     return (
       <div
         key={tone.id}
-        className={`flex items-center gap-2 rounded-2xl pr-2 transition-[background-color,border-color,box-shadow] duration-150 ease-out ${
-          isSelected
-            ? 'border-2 border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)]'
-            : 'border-2 border-[var(--color-md-outline-variant)]/70 bg-[var(--color-md-surface)] hover:border-[var(--color-md-outline)] hover:bg-[var(--color-md-surface-container)]'
-        }`}
+        className={`flex items-center gap-1 pr-2 ${optionCardClass(isSelected)}`}
       >
         {/* Toda la parte izquierda elige el tono */}
         <button
           type="button"
           role="radio"
           aria-checked={isSelected}
-          aria-label={`${tone.label}, ${tone.badge}${usedLabel ? `, ahora en ${usedLabel}` : ''}`}
-          onClick={() => onSelect(tone.id)}
-          className="flex min-h-[60px] min-w-0 flex-1 items-center gap-3 rounded-2xl py-2 pl-3 text-left transition-transform duration-150 ease-out active:scale-[0.98]"
+          aria-label={`${tone.label}, ${tone.badge}${suggested ? ', sugerido' : ''}${usedLabel ? `, ahora en ${usedLabel}` : ''}`}
+          onClick={() => select(tone)}
+          className="flex min-h-[60px] min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-2xl py-2 pl-3.5 text-left"
         >
-          {/* Radio M3: anillo exterior y punto interior al seleccionarse */}
-          <span
-            aria-hidden="true"
-            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-150 ${
-              isSelected ? 'border-[var(--color-md-primary)]' : 'border-[var(--color-md-outline)]'
-            }`}
-          >
-            <span
-              className={`h-2.5 w-2.5 rounded-full bg-[var(--color-md-primary)] transition-transform duration-150 ease-out ${
-                isSelected ? 'scale-100' : 'scale-0'
-              }`}
-            />
-          </span>
+          {isSelected ? <Check className="h-5 w-5 shrink-0" aria-hidden="true" /> : <ToneIcon className="h-5 w-5 shrink-0 opacity-75" aria-hidden="true" />}
           <span className="min-w-0 flex-1">
-            <span
-              className={`block truncate text-sm font-bold ${
-                isSelected ? 'text-[var(--color-md-on-primary-container)]' : 'text-[var(--color-md-on-surface)]'
-              }`}
-            >
-              {tone.label}
-            </span>
-            {/* Origen como texto secundario (no parece un botón) */}
-            <span
-              className={`mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-xs ${
-                isSelected ? 'text-[var(--color-md-on-primary-container)]/80' : 'text-[var(--color-md-on-surface-variant)]'
-              }`}
-            >
-              <ToneIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
-              <span className="min-w-0 truncate">{tone.badge}</span>
-              {/* Para qué fase del Estudio es ideal (solo sugerencia) */}
-              {tone.suggestedFor && (
-                <span className="shrink-0 rounded-md bg-[var(--color-md-primary)]/10 px-1.5 py-px text-11px font-semibold text-[var(--color-md-primary)]">
-                  {STUDY_STAGE_SUGGESTION[tone.suggestedFor]}
-                </span>
-              )}
-              {/* Si otra sección ya lo usa (plana, sin relieve), junto al origen */}
-              {usedLabel && (
-                <span className="shrink-0 rounded-md bg-[var(--color-md-secondary-container)]/70 px-1.5 py-px text-11px font-semibold text-[var(--color-md-on-secondary-container)]">
-                  En {usedLabel}
-                </span>
-              )}
-            </span>
-            {/* Al elegirlo, su descripción en una línea propia que se ajusta al ancho */}
-            {isSelected && (
-              <span className="mt-0.5 block text-xs leading-snug text-[var(--color-md-on-primary-container)]/80">{tone.description}</span>
+            <span className="block text-sm font-bold leading-snug">{tone.label}</span>
+            {/* Al elegirlo, qué se oye; en los demás, de dónde viene */}
+            <span className="block text-xs leading-snug opacity-80">{isSelected ? tone.description : tone.badge}</span>
+            {(suggested || usedLabel) && (
+              <span className="mt-1 flex flex-wrap gap-1">
+                {suggested && <span className={TAG_CLASS}>Sugerido</span>}
+                {usedLabel && <span className={TAG_CLASS}>En {usedLabel}</span>}
+              </span>
             )}
           </span>
         </button>
@@ -230,7 +216,7 @@ export const NotificationTonePicker: React.FC<NotificationTonePickerProps> = ({ 
           </button>
         ) : (
           // El tono del sistema no se puede reproducir desde la app
-          <span className="w-11 shrink-0 text-center text-11px font-semibold leading-tight text-[var(--color-md-on-surface-variant)]">
+          <span className="w-11 shrink-0 text-center text-xs font-semibold leading-tight text-[var(--color-md-on-surface-variant)]">
             Del sistema
           </span>
         )}
@@ -239,13 +225,13 @@ export const NotificationTonePicker: React.FC<NotificationTonePickerProps> = ({ 
   };
 
   return (
-    <div role="radiogroup" aria-label="Tono de notificación" className="space-y-3">
-      {NOTIFICATION_TONE_GROUPS.map((group) => {
+    <div ref={listRef} role="radiogroup" aria-label="Tono de notificación" className="space-y-3">
+      {groups.map((group) => {
         const tones = NOTIFICATION_TONES.filter((t) => t.group === group.id);
         if (tones.length === 0) return null;
         return (
           <div key={group.id} className="space-y-1.5">
-            <p className="px-1 text-11px font-bold text-[var(--color-md-on-surface-variant)]">{group.label}</p>
+            <p className="px-1 text-xs font-bold text-[var(--color-md-on-surface-variant)]">{group.label}</p>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{tones.map(renderTone)}</div>
           </div>
         );
