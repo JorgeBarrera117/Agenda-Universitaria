@@ -38,12 +38,14 @@ Dos caminos, y él elige en Ajustes → Clima:
 
 ### 4. Dónde se ve
 - En la **cabecera de la Agenda**: «13° · Nublado» y, si la probabilidad de lluvia del día llega al 30 %, el paraguas con el porcentaje.
+- **Tocar ese clima** abre la página «Clima» (pedido del dueño: «información completa» y accesible): el tiempo de ahora con la hora más calurosa y la franja de lluvia del día, las **próximas 24 horas** (temperatura y probabilidad de lluvia, en una fila que se desliza), el clima a la hora de **cada clase de hoy** con el aviso de paraguas, y los próximos días. Cada hora y cada clase tienen su descripción para TalkBack.
 - En la tarjeta del **día elegido**: el pronóstico de ese día.
 - En **Ajustes → Clima**: el tiempo actual y los próximos días, con la hora de la última actualización y el botón «Actualizar».
+- Ningún texto queda suelto sobre el papel tapiz: el crédito de Open-Meteo va dentro de su tarjeta.
 - Íconos de Lucide (`cloud`, `cloudSun`, `cloudRain`, `cloudDrizzle`, `cloudLightning`, `cloudSnow`, `cloudFog`, `umbrella`, `locateFixed`). Sin emojis.
 
 ### 5. El aviso de paraguas
-- `planReminders(data, settings, now, weather, adviseRain)` recibe el pronóstico. El **resumen del día** añade «Clima: Lluvia, de 14° a 22°.» y, si va a llover en una clase, «Puede llover hacia las 14:00, cuando tienes Cálculo: lleva paraguas.».
+- `planReminders(data, settings, now, weather, adviseRain)` recibe el pronóstico. El **resumen del día** añade «Clima: Lluvia, de 14° a 22°, lo más caluroso hacia las 14:00. Lluvia probable de 13:00 a 17:00.» (o «todo el día») y, si va a llover en una clase, «Puede llover hacia las 14:00, cuando tienes Cálculo: lleva paraguas.».
 - «Va a llover» = probabilidad de al menos 50 % (o código de lluvia con al menos 30 %) en alguna hora desde **una hora antes** de una clase **presencial** hasta su final: el camino de ida y la clase. Las clases virtuales no cuentan.
 - Si el estudiante no tiene activo el resumen del día, el aviso «Hoy lleva paraguas» llega solo, a la misma hora del resumen. Se puede apagar en Ajustes → Clima.
 - Cada pronóstico nuevo rehace los avisos programados. La campana de avisos usa el mismo plan, así que muestra lo mismo que llegará.
