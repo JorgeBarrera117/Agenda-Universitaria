@@ -37,7 +37,9 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 - **Mejora:** Sala Local, a fondo: quien quiere entrar aparece primero, invitas con un solo mensaje y, al pegarlo, se llenan la dirección y el PIN.
 - **Mejora:** Al crear una sala te sugiere el nombre de la clase que tienes ahora y recuerda tus opciones. Si retiras a alguien por error, puedes dejar que vuelva.
 - **Mejora:** En la conversación, los mensajes seguidos van juntos, los enlaces se abren al tocarlos y un botón te avisa de los nuevos. Lo que estabas escribiendo no se pierde si sales a mirar tu agenda.
-- **Mejora:** Avisos, a fondo: la campana dice cuándo suena el próximo, junta los avisos de cada clase en una fila y te deja marcar como hecha una tarea vencida o pasarla a mañana ahí mismo.
+- **Mejora:** La campana ahora se llena a medida que llegan los avisos de tus clases, tu agenda y el campus. Los de otros días quedan en «Historial» durante 30 días.
+- **Mejora:** Toca «Resumen de hoy» y verás todo tu día junto: qué te queda, el clima, tus clases, tu agenda, lo vencido, el campus, lo que estudiaste y lo de mañana. Su aviso ahora también cuenta tus actividades.
+- **Mejora:** Desde la campana marcas como hecha una tarea vencida o la pasas a mañana.
 - **Mejora:** En Ajustes ves cómo te llegará el aviso de una clase tuya mientras eliges cuándo, y al tocar un tono lo escuchas.
 - **Mejora:** Si falta el permiso para avisar, la agenda te explica cómo darlo. En el navegador te dice qué avisos no pueden sonar.
 - **Mejora:** Si eliminas por error una clase, algo de la agenda, una materia, un docente, un apunte, una foto, un archivo o una sesión de estudio, toca «Deshacer» y vuelve tal como estaba.

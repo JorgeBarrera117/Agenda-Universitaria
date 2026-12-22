@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import type { ToastAction } from '../../../shared/components/ContextualToast';
 import type { AgendaEvent } from '../../agenda/types';
 import { completionWords } from '../../agenda/utils/agendaCompletion';
@@ -6,31 +7,26 @@ import { useNotificationPermission } from '../../settings/hooks/useNotificationP
 import { useSchedule } from '../../schedule/hooks/useSchedule';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { useAgenda } from '../../agenda/hooks/useAgenda';
-import { useCampusInbox } from '../../campus/hooks/useCampusInbox';
+import { campusRepository } from '../../campus/repositories/campusRepository';
+import type { CampusNews } from '../../campus/types';
 import { useTodayKey } from '../../agenda/hooks/useTodayKey';
-import { addDaysToKey, longDayLabel } from '../../agenda/utils/agendaDates';
+import { addDaysToKey } from '../../agenda/utils/agendaDates';
 import { forReminders, useWeather } from '../../weather/state/weatherStore';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { useAvailableUpdate, useInAppUpdate } from '../../../shared/hooks/useInAppUpdate';
 import { NotificationService } from '../../../shared/services/notificationService';
-import { ALERT_CENTER_DAYS, buildPendingItems, buildUpcomingAlerts, groupAlertsByDay, hasUnseenPending } from '../utils/alertCenter';
+import { alertLogRepository } from '../repositories/alertLogRepository';
+import { alertSeenStore, useAlertSeen } from '../state/alertSeen';
+import type { AlertLogEntry } from '../types';
+import { ALERT_CENTER_DAYS, alertTarget, buildPendingItems, buildUpcomingAlerts, hasUnseenPending, type AlertTarget } from '../utils/alertCenter';
+import { buildInbox, type InboxRow } from '../utils/alertLog';
 
-/** Lo «Pendiente» que ya se vio al abrir la campana (solo en este equipo; es un detalle de pantalla). */
-const SEEN_KEY = 'alertCenter.seenPending';
-
-function readSeen(): Set<string> {
-  try {
-    const raw = localStorage.getItem(SEEN_KEY);
-    const list: unknown = raw ? JSON.parse(raw) : [];
-    return new Set(Array.isArray(list) ? list.filter((id): id is string => typeof id === 'string') : []);
-  } catch {
-    return new Set();
-  }
-}
+const NO_LOG: AlertLogEntry[] = [];
+const NO_NEWS: CampusNews[] = [];
 
 /**
- * Datos del panel de la campana (ADR 044): lo que va a sonar en 7 días, lo pendiente, si hay algo
- * sin ver y el estado de las notificaciones.
+ * Datos de la campana (ADR 044 y 054): lo que ya llegó (hoy y días anteriores), lo pendiente, cuándo
+ * llega el próximo aviso, si hay algo sin ver y el estado de las notificaciones.
  * @param open el panel está abierto: entonces la hora se actualiza cada minuto y se mira el permiso.
  */
 export function useAlertCenter(open: boolean) {
@@ -39,10 +35,11 @@ export function useAlertCenter(open: boolean) {
   const { events, isLoading: eventsLoading, setDone, updateEvent } = useAgenda();
   const { settings, updateSettings } = useAppSettings();
   const todayKey = useTodayKey();
-  const campus = useCampusInbox();
+  const log = useLiveQuery(() => alertLogRepository.getAll(), [], NO_LOG);
+  const news = useLiveQuery(() => campusRepository.getNews(), [], NO_NEWS);
   const weather = useWeather();
   const [now, setNow] = useState(() => new Date());
-  const [seen, setSeen] = useState(readSeen);
+  const seen = useAlertSeen();
   const [notice, setNotice] = useState<{ id: number; text: string; action?: ToastAction } | null>(null);
   const permission = useNotificationPermission();
   const { refresh: refreshPermission, request: requestPermission } = permission;
@@ -57,30 +54,35 @@ export function useAlertCenter(open: boolean) {
     return () => window.clearInterval(timer);
   }, [open, refreshPermission]);
 
-  const pending = useMemo(() => buildPendingItems(events, subjects, todayKey), [events, subjects, todayKey]);
-  const groups = useMemo(
-    () => (open ? groupAlertsByDay(buildUpcomingAlerts(slots, subjects, events, settings, now, ALERT_CENTER_DAYS, forReminders(weather)), todayKey, longDayLabel) : []),
-    [open, slots, subjects, events, settings, now, todayKey, weather]
+  const inbox = useMemo(() => buildInbox(log, news, subjects, events, todayKey), [log, news, subjects, events, todayKey]);
+  const pending = useMemo(() => {
+    // El cumpleaños que ya avisó hoy está en su propia fila: no se repite en «Pendiente»
+    const arrived = new Set(inbox.today.map((row) => (row.type === 'alert' ? row.alert.eventId : undefined)));
+    return buildPendingItems(events, subjects, todayKey).filter((item) => item.kind !== 'birthday' || !arrived.has(item.eventId));
+  }, [events, subjects, todayKey, inbox]);
+  const upcoming = useMemo(
+    () => (open ? buildUpcomingAlerts(slots, subjects, events, settings, now, ALERT_CENTER_DAYS, forReminders(weather)) : []),
+    [open, slots, subjects, events, settings, now, weather]
   );
-  // Novedades del campus (ADR 048): enciende el punto solo si llegó algo después de abrir la campana
-  const campusMark = campus.latestUnreadAt ? `campus-${campus.latestUnreadAt}` : null;
   // Versión nueva: el punto se enciende al salir y otra vez cuando ya está lista para instalar
   const update = useAvailableUpdate();
   const { state: updateState } = useInAppUpdate();
   const updateReady = updateState.phase === 'ready' && updateState.version === update?.latestVersion;
   const updateMark = update ? `update-${updateReady ? 'ready-' : ''}${update.latestVersion}` : null;
-  const unseen = hasUnseenPending(pending, seen) || [campusMark, updateMark].some((mark) => mark !== null && !seen.has(mark));
+  const newest = inbox.today[0]?.at.toISOString() ?? '';
+  const unseen = newest > seen.at || hasUnseenPending(pending, seen.ids) || (updateMark !== null && !seen.ids.has(updateMark));
 
-  /** Al abrir el panel, lo pendiente cuenta como visto (se guarda solo lo que sigue pendiente). */
-  const markSeen = useCallback(() => {
-    const ids = new Set([...pending.map((item) => item.id), ...(campusMark ? [campusMark] : []), ...(updateMark ? [updateMark] : [])]);
-    setSeen(ids);
-    try {
-      localStorage.setItem(SEEN_KEY, JSON.stringify([...ids]));
-    } catch {
-      // Sin almacenamiento: el punto vuelve a aparecer al reiniciar
-    }
-  }, [pending, campusMark, updateMark]);
+  /** Al abrir la campana, todo cuenta como visto (de lo pendiente se guarda solo lo que sigue pendiente). */
+  const markSeen = useCallback(() => alertSeenStore.open([...pending.map((item) => item.id), ...(updateMark ? [updateMark] : [])]), [pending, updateMark]);
+  const isNew = useCallback((row: InboxRow) => row.at.toISOString() > seen.previousAt, [seen.previousAt]);
+
+  /** A dónde lleva una fila. Una novedad del campus queda leída al abrirla. */
+  const openRow = useCallback((row: InboxRow): AlertTarget => {
+    if (row.type === 'alert') return alertTarget(row.alert);
+    if (row.type === 'campusMany') return { kind: 'campus' };
+    void campusRepository.setNewsRead([row.news.id], true);
+    return row.event ? { kind: 'event', id: row.event.id } : { kind: 'campus' };
+  }, []);
 
   const showNotice = useCallback((text: string, action?: ToastAction) => setNotice((prev) => ({ id: (prev?.id ?? 0) + 1, text, action })), []);
   const closeNotice = useCallback(() => setNotice(null), []);
@@ -120,12 +122,15 @@ export function useAlertCenter(open: boolean) {
   return {
     /** Versión nueva por descargar, instalar o abrir; null si está al día. */
     update,
-    groups,
+    inbox,
     pending,
-    /** Novedades del campus sin leer. */
-    campusUnread: campus.unread,
+    /** Avisos por llegar en los próximos 7 días (solo con la campana abierta). */
+    upcoming,
+    hasUpcoming: upcoming.length > 0,
     unseen,
     markSeen,
+    isNew,
+    openRow,
     notificationsEnabled: settings.notificationsEnabled,
     permission,
     /** Este equipo avisa a su hora (un navegador no puede). */
@@ -137,7 +142,7 @@ export function useAlertCenter(open: boolean) {
     closeNotice,
     /** Aún no se leyeron las clases o la agenda. */
     isLoading: slotsLoading || eventsLoading,
-    /** Hay algo de lo que avisar: distingue «no hay nada cargado» de «no toca nada estos días». */
+    /** Hay algo de lo que avisar: distingue «no hay nada cargado» de «hoy no ha llegado nada». */
     hasContent: slots.length > 0 || events.length > 0,
     settings,
     todayKey,

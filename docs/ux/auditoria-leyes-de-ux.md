@@ -225,14 +225,16 @@ La campana (menú en PC, pantalla en el teléfono), Ajustes → Notificaciones y
 
 | Dónde | Antes | Ahora | Ley |
 |---|---|---|---|
-| Lo que viene | Cada clase ocupaba dos filas («En 15 min…» y «¡Comienza la clase…!») | Una fila por clase, que dice «15 min antes y al empezar» | Miller, Proximidad |
+| Qué se ve al abrir | De golpe, todo lo que iba a sonar en 7 días | Los avisos de hoy, según van llegando; los de otros días, en «Historial» ([ADR 054](../decisions/adr/ADR_054_Avisos_que_Llegan_e_Historial.md)) | Jakob, Hick |
+| Avisos de clase | Cada clase ocupaba dos filas («En 15 min…» y «¡Comienza la clase…!») | Una fila por clase, que se actualiza al empezar | Miller, Proximidad |
+| Resumen del día | Contaba solo las clases y llevaba al Horario | Cuenta también la agenda y abre una hoja con todo el día: qué queda, clima, clases, agenda, vencidas, campus, estudio y mañana | Tesler, Región común |
 | Texto de cada fila | Frases largas cortadas con «…» | Hora, aula y materia, enteras | Prägnanz, Occam |
 | Fechas | «Es mañana» debajo de «Viernes 25»: hablaba desde el día del aviso | La fecha, vista desde hoy: «Examen: jue 24 dic, 08:00» | Postel |
-| Siete días de avisos | Todos seguidos | Los dos días más cercanos y «Ver 2 días más · 4 avisos» | Hick, Pareto |
+| Historial | No había | Los tres días más recientes y «Ver N días más»; se guarda 30 días | Hick, Pareto |
 | Tarea vencida | Había que abrir su ficha para resolverla | «Hecha» y «Pasar a mañana» en la misma fila, con «Deshacer» | Zeigarnik, Fitts |
 | Cabecera | «Próximos 7 días», siempre igual | «Próximo aviso: mañana, 07:00», apagadas o sin permiso | Pareto |
 | Menú de PC | El engranaje y, abajo, otro enlace al mismo sitio | Solo el engranaje | Occam |
-| Notificaciones apagadas | «Actívalas para ver lo que te avisará» | Cuántos avisos no te llegarán y el botón para encenderlas | Fitts |
+| Notificaciones apagadas | «Actívalas para ver lo que te avisará» | Dice que no llegará nada nuevo y da el botón para encenderlas | Fitts |
 | Sin nada que avisar | «No hay avisos en los próximos 7 días» en cualquier caso | Dice qué falta (clases, actividades o elegir cuándo) y te lleva | Tesler |
 | Permiso bloqueado | «Pedir permiso», que no hacía nada si el navegador ya lo había bloqueado | Explica que se cambia en el candado; al volver con el permiso, el aviso se quita solo | Postel |
 | Avisos en el navegador | Prometía avisar antes de cada clase, y un navegador no puede | Lo dice y remite a la app de Windows o de Android | Jakob |

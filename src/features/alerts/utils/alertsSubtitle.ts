@@ -6,5 +6,5 @@ export function alertsSubtitle(center: ReturnType<typeof useAlertCenter>): strin
   const { status } = center.permission;
   if (!center.notificationsEnabled) return 'Notificaciones apagadas';
   if (status !== null && status !== 'granted') return 'Falta el permiso para avisar';
-  return center.isLoading ? 'Próximos 7 días' : nextAlertLabel(center.groups, center.todayKey, center.settings.timeFormat);
+  return center.isLoading ? '' : nextAlertLabel(center.upcoming, center.todayKey, center.settings.timeFormat);
 }

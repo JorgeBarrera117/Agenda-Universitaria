@@ -2,34 +2,31 @@ import type { ScheduleSlot } from '../../schedule/types';
 import type { Subject } from '../../subjects/types';
 import type { AppSettings } from '../../settings/types';
 import type { AgendaEvent } from '../../agenda/types';
+import type { AlertKind } from '../types';
 import { buildAgendaReminders, momentOn } from '../../agenda/services/agendaNotifications.ts';
 import { effectiveDate } from '../../agenda/utils/agendaAlerts.ts';
 import { AGENDA_TYPE_LABEL } from '../../agenda/types/index.ts';
 import { describeSlotLocation, isSlotVirtual } from '../../schedule/utils/slotModality.ts';
 import { formatClockTime, formatTimeRange } from '../../../shared/utils/timeFormat.ts';
-import { addDaysToKey, fromDateKey, holidayKeysBetween, relativeDayLabel, scheduleWeekday, toDateKey } from '../../agenda/utils/agendaDates.ts';
+import { addDaysToKey, fromDateKey, holidayKeysBetween, longDayLabel, relativeDayLabel, scheduleWeekday, toDateKey } from '../../agenda/utils/agendaDates.ts';
 import type { WeatherForReminders } from '../../weather/types';
-import { buildDailySummaries, buildWeatherSummaries, describeSlot, leadLabel, leadMinutes } from '../../../shared/services/notificationTexts.ts';
+import { buildDailySummaries, buildDatedSummaries, describeSlot, leadMinutes } from '../../../shared/services/notificationTexts.ts';
 
 /**
- * Centro de avisos de la campana (ADR 044). Solo funciones puras que reciben los datos y la hora:
- * - «Lo que viene»: los mismos avisos que programa el servicio de notificaciones, de hoy a 7 días.
+ * Centro de avisos de la campana (ADR 044 y 054). Solo funciones puras que reciben los datos y la hora:
+ * - Los avisos que programa el servicio de notificaciones, de hoy a 7 días: de aquí sale cuándo llega
+ *   el próximo y, cuando pasa su hora, lo que se guarda en la campana (alertLog.ts).
  * - «Pendiente»: tareas vencidas sin hacer y cumpleaños de hoy.
  */
 
-/** Días hacia adelante que muestra «Lo que viene» (hoy cuenta). */
+/** Días hacia adelante en que se busca el próximo aviso (hoy cuenta). */
 export const ALERT_CENTER_DAYS = 7;
-
-export type UpcomingAlertKind = 'class' | 'summary' | 'agenda';
-
-/** «Antes de empezar» o «al empezar» (Ajustes → Notificaciones). */
-export type ClassMoment = 'before' | 'start';
 
 export interface UpcomingAlert {
   /** Estable entre dibujos (para la lista y para «visto»). */
   id: string;
   at: Date;
-  kind: UpcomingAlertKind;
+  kind: AlertKind;
   title: string;
   body: string;
   /** Evento de la agenda que abre al tocarlo. */
@@ -43,8 +40,6 @@ export interface UpcomingAlert {
   eventPlace?: string;
   /** Clase del horario (avisos de clase). */
   slotId?: string;
-  /** Momentos en que avisa de esa clase. Al agrupar, los dos van en una sola fila. */
-  moments?: ClassMoment[];
   startTime?: string;
   endTime?: string;
   /** Aula o plataforma de la clase, si la tiene. */
@@ -82,15 +77,15 @@ export function buildUpcomingAlerts(
   const alerts: UpcomingAlert[] = [];
   const holidays = holidayKeysBetween(events, todayKey, lastKey);
   const summaries = buildDailySummaries([...slots], [...subjects], settings);
-  // Con el clima activo, el resumen dice lo mismo que la notificación (ADR 052)
-  const weatherSummaries = buildWeatherSummaries([...slots], [...subjects], settings, weather, now);
+  // Con clima o actividades ese día, el resumen dice lo mismo que la notificación (ADR 052 y 054)
+  const datedSummaries = buildDatedSummaries([...slots], [...subjects], events, settings, weather, now);
 
   for (let offset = 0; offset < days; offset += 1) {
     const dateKey = addDaysToKey(todayKey, offset);
     // Un día libre no avisa de clases ni del resumen (igual que el servicio de notificaciones)
     if (holidays.has(dateKey)) continue;
     const weekday = scheduleWeekday(dateKey);
-    const summary = weatherSummaries.find((item) => item.dateKey === dateKey) ?? summaries.find((item) => item.weekday === weekday);
+    const summary = datedSummaries.find((item) => item.dateKey === dateKey) ?? summaries.find((item) => item.weekday === weekday);
     if (summary) {
       const time = `${String(summary.hour).padStart(2, '0')}:${String(summary.minute).padStart(2, '0')}`;
       alerts.push({ id: `summary:${dateKey}`, at: fromDateKey(dateKey, time), kind: 'summary', title: summary.title, body: summary.body, dateKey });
@@ -114,11 +109,10 @@ export function buildUpcomingAlerts(
           at: momentOn(dateKey, slot.startTime || '08:00', leadMinutes(settings)),
           ...shared,
           ...before,
-          moments: ['before'],
         });
       }
       if (settings.notifyAtClassStart) {
-        alerts.push({ id: `class:${slot.id}:${dateKey}:start`, at: momentOn(dateKey, slot.startTime || '08:00'), ...shared, ...start, moments: ['start'] });
+        alerts.push({ id: `class:${slot.id}:${dateKey}:start`, at: momentOn(dateKey, slot.startTime || '08:00'), ...shared, ...start });
       }
     }
   }
@@ -183,91 +177,55 @@ export function hasUnseenPending(items: readonly PendingItem[], seenIds: Readonl
   return items.some((item) => !seenIds.has(item.id));
 }
 
-export interface AlertDayGroup {
-  /** «Hoy», «Mañana» o «Jueves 18 de diciembre». */
-  label: string;
-  dateKey: string;
-  alerts: UpcomingAlert[];
-}
+/** A dónde lleva tocar un aviso: la ficha del evento, la de la materia (clase) o el resumen de ese día. */
+export type AlertTarget = { kind: 'event' | 'subject'; id: string } | { kind: 'summary'; dateKey: string } | { kind: 'schedule' | 'agenda' | 'campus' | 'study' };
 
-/**
- * Una fila por clase: el aviso de antes y el de «al empezar» hablan de lo mismo, así que se juntan
- * (proximidad y Miller: la mitad de filas que leer). Queda en el lugar del que suena primero.
- */
-function joinClassAlerts(alerts: readonly UpcomingAlert[]): UpcomingAlert[] {
-  const rows: UpcomingAlert[] = [];
-  for (const alert of alerts) {
-    const same = alert.kind === 'class' ? rows.find((row) => row.kind === 'class' && row.slotId === alert.slotId && row.dateKey === alert.dateKey) : undefined;
-    if (same) same.moments = [...(same.moments ?? []), ...(alert.moments ?? [])];
-    else rows.push({ ...alert });
-  }
-  return rows;
-}
-
-/** Agrupa «Lo que viene» por día, con cada clase en una sola fila. */
-export function groupAlertsByDay(alerts: readonly UpcomingAlert[], todayKey: string, longLabel: (key: string) => string): AlertDayGroup[] {
-  const groups: AlertDayGroup[] = [];
-  for (const alert of joinClassAlerts(alerts)) {
-    const dateKey = toDateKey(alert.at);
-    let group = groups.find((g) => g.dateKey === dateKey);
-    if (!group) {
-      const relative = relativeDayLabel(dateKey, todayKey);
-      group = { dateKey, label: relative === 'Hoy' || relative === 'Mañana' ? relative : longLabel(dateKey), alerts: [] };
-      groups.push(group);
-    }
-    group.alerts.push(alert);
-  }
-  return groups;
-}
-
-/** A dónde lleva tocar un aviso: la ficha del evento, la de la materia (clase) o el Horario (resumen). */
-export type AlertTarget = { kind: 'event'; id: string } | { kind: 'subject'; id: string } | { kind: 'schedule' } | { kind: 'agenda' } | { kind: 'campus' };
-
-export function alertTarget(alert: Pick<UpcomingAlert, 'eventId' | 'subject' | 'kind'>): AlertTarget {
+export function alertTarget(alert: Pick<UpcomingAlert, 'eventId' | 'subject' | 'kind' | 'dateKey'>): AlertTarget {
   if (alert.eventId) return { kind: 'event', id: alert.eventId };
   if (alert.kind === 'class' && alert.subject) return { kind: 'subject', id: alert.subject.id };
+  if (alert.kind === 'summary' && alert.dateKey) return { kind: 'summary', dateKey: alert.dateKey };
   return { kind: 'schedule' };
 }
 
-/** «15 min antes y al empezar»: cuándo avisa de una clase. */
-export function classMomentsLabel(moments: readonly ClassMoment[], lead: number): string {
-  const parts = [moments.includes('before') && `${leadLabel(lead)} antes`, moments.includes('start') && 'al empezar'].filter(Boolean);
-  const text = parts.join(' y ');
-  return text.charAt(0).toUpperCase() + text.slice(1);
+/** «Resumen de hoy», «Resumen de ayer» o «Resumen del lunes 21 de diciembre». */
+export function summaryTitle(dateKey: string, todayKey: string): string {
+  const day = relativeDayLabel(dateKey, todayKey);
+  if (day === 'Hoy' || day === 'Ayer') return `Resumen de ${day.toLowerCase()}`;
+  return `Resumen del ${longDayLabel(dateKey).toLowerCase()}`;
 }
 
 export interface AlertRowText {
   title: string;
   detail: string;
-  /** Segunda línea: cuándo avisa de la clase, o la materia y el aula de la actividad. */
+  /** Segunda línea: la materia y el aula de la actividad, o el clima del resumen. */
   extra: string;
 }
 
 /**
- * Lo que dice una fila del panel. No repite el texto de la notificación, que habla desde el momento en
- * que suena («Hoy tienes…», «Es mañana»): aquí se lee hoy, bajo el título de otro día, y confundía.
+ * Lo que dice una fila de la campana. No repite el texto de la notificación, que habla desde el momento
+ * en que suena («En 15 min…», «Es mañana»): aquí se lee después, quizá otro día, y confundía.
  */
-export function alertRowText(alert: UpcomingAlert, todayKey: string, settings: Pick<AppSettings, 'timeFormat' | 'reminderLeadMinutes'>): AlertRowText {
+export function alertRowText(alert: UpcomingAlert, todayKey: string, settings: Pick<AppSettings, 'timeFormat'>): AlertRowText {
   const format = settings.timeFormat;
   if (alert.kind === 'class') {
     const range = alert.startTime && alert.endTime ? formatTimeRange(alert.startTime, alert.endTime, format) : '';
     return {
       title: alert.subject?.name ?? 'Clase',
       detail: [range, alert.place].filter(Boolean).join(' · '),
-      extra: classMomentsLabel(alert.moments ?? [], leadMinutes(settings)),
+      extra: '',
     };
   }
   if (alert.kind === 'summary') {
-    const title = alert.title.replace(/^Hoy (tienes )?/, '');
-    // Las clases no se repiten: están en las filas de abajo. El clima solo lo dice el resumen (ADR 052)
-    const climate = alert.body.includes('\n') ? alert.body.slice(alert.body.indexOf('\n') + 1) : /clase/.test(title) ? '' : alert.body;
-    return { title: title.charAt(0).toUpperCase() + title.slice(1), detail: 'Resumen del día', extra: climate };
+    const counts = alert.title.replace(/^Hoy (tienes )?/, '');
+    // El clima va en la última línea de la notificación; las clases y actividades se ven al abrirlo
+    const climate = /^Clima: (.+?)(?:, lo más|\.)/m.exec(alert.body)?.[1];
+    return { title: summaryTitle(alert.dateKey ?? todayKey, todayKey), detail: counts.charAt(0).toUpperCase() + counts.slice(1), extra: climate ?? '' };
   }
   const type = alert.eventType ? AGENDA_TYPE_LABEL[alert.eventType] : 'Evento';
   // «Repasa para: …» se conserva: no es el examen, es el aviso para estudiar
   const review = alert.title.startsWith('Repasa para');
   const when = alert.eventDate
-    ? `${type}: ${alert.eventType === 'task' ? 'vence ' : ''}${relativeDayLabel(alert.eventDate, todayKey).toLowerCase()}${alert.eventTime ? `, ${formatClockTime(alert.eventTime, format)}` : ''}`
+    ? `${type}: ${alert.eventType !== 'task' ? '' : alert.eventDate < todayKey ? 'venció ' : 'vence '}${relativeDayLabel(alert.eventDate, todayKey).toLowerCase()}${alert.eventTime ? `, ${formatClockTime(alert.eventTime, format)}` : ''}`
     : alert.body;
   return {
     title: review ? alert.title : alert.eventTitle ?? alert.title,
@@ -277,18 +235,9 @@ export function alertRowText(alert: UpcomingAlert, todayKey: string, settings: P
 }
 
 /** «Próximo aviso: hoy, 07:45», para la cabecera del panel. */
-export function nextAlertLabel(groups: readonly AlertDayGroup[], todayKey: string, format: AppSettings['timeFormat']): string {
-  const next = groups[0]?.alerts[0];
+export function nextAlertLabel(upcoming: readonly UpcomingAlert[], todayKey: string, format: AppSettings['timeFormat']): string {
+  const next = upcoming[0];
   if (!next) return 'Sin avisos en 7 días';
   const time = `${String(next.at.getHours()).padStart(2, '0')}:${String(next.at.getMinutes()).padStart(2, '0')}`;
-  return `Próximo aviso: ${relativeDayLabel(groups[0].dateKey, todayKey).toLowerCase()}, ${formatClockTime(time, format)}`;
-}
-
-/** Días que se ven sin pedir más: hoy o mañana es lo que importa (Pareto); el resto, con un botón. */
-const DAYS_AT_FIRST = 2;
-
-/** Parte la lista en lo que se ve al abrir y lo que queda tras «Ver los otros días». Un solo día de más no se esconde. */
-export function splitDays(groups: readonly AlertDayGroup[]): { first: AlertDayGroup[]; rest: AlertDayGroup[] } {
-  if (groups.length <= DAYS_AT_FIRST + 1) return { first: [...groups], rest: [] };
-  return { first: groups.slice(0, DAYS_AT_FIRST), rest: groups.slice(DAYS_AT_FIRST) };
+  return `Próximo aviso: ${relativeDayLabel(toDateKey(next.at), todayKey).toLowerCase()}, ${formatClockTime(time, format)}`;
 }

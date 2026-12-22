@@ -40,6 +40,9 @@ import { useWidgetOpen } from './shared/hooks/useWidgetOpen';
 import { DETAIL_TAB, type DetailRequest, type DetailReturn, type DetailTarget } from './shared/navigation/detailNavigation';
 import { AlertCenterView } from './features/alerts/components/AlertCenterView';
 import type { AlertTarget } from './features/alerts/utils/alertCenter';
+import { DaySummarySheet } from './features/alerts/components/DaySummarySheet';
+import { toDateKey } from './shared/utils/calendarDates';
+import { DAY_SUMMARY_LINK } from './shared/services/notificationTexts';
 import {
   NAV_TAB_OF,
   SECTION_ORDER,
@@ -140,6 +143,8 @@ export function App() {
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useNavState(false);
   const [isAlertsOpen, setIsAlertsOpen] = useNavState(false);
+  /** Día del resumen abierto («Resumen de hoy» de la campana o su notificación); null, cerrado. */
+  const [daySummaryKey, setDaySummaryKey] = useState<string | null>(null);
   const isScreenOpen = isSettingsOpen || isAlertsOpen;
   const [notesRequest, setNotesRequest, setNotesRequestNow] = useNavState<NotesRequest | null>(null);
   const [settingsInitialView, setSettingsInitialView] = useState<SettingsCategory | undefined>(undefined);
@@ -401,6 +406,10 @@ export function App() {
   );
   const openAgendaEventFromNotification = useCallback(
     (eventId: string) => {
+      if (eventId === DAY_SUMMARY_LINK) {
+        setDaySummaryKey(toDateKey(new Date()));
+        return;
+      }
       setIsSettingsOpen(false);
       setIsAlertsOpen(false);
       agendaBackRef.current = 'alerts';
@@ -532,6 +541,11 @@ export function App() {
   const closeAlertsScreen = useCallback(() => setIsAlertsOpen(false), [setIsAlertsOpen]);
   const openAlertTarget = useCallback(
     (target: AlertTarget) => {
+      // El resumen se abre encima, sin salir de donde se está
+      if (target.kind === 'summary') {
+        setDaySummaryKey(target.dateKey);
+        return;
+      }
       setIsAlertsOpen(false);
       if (target.kind === 'event') openAgendaEvent(target.id);
       else if (target.kind === 'subject') openSubjectDetailFromSchedule(target.id);
@@ -541,6 +555,11 @@ export function App() {
   );
   const openAlertTargetFromScreen = useCallback(
     (target: AlertTarget) => {
+      // El resumen se abre encima, sin salir de donde se está
+      if (target.kind === 'summary') {
+        setDaySummaryKey(target.dateKey);
+        return;
+      }
       setIsAlertsOpen(false);
       if (target.kind === 'event') {
         agendaBackRef.current = 'alerts';
@@ -550,6 +569,15 @@ export function App() {
       else handleTabChange(target.kind);
     },
     [setAgendaFocus, setIsAlertsOpen, openDetail, handleTabChange]
+  );
+
+  const openTargetFromSummary = useCallback(
+    (target: AlertTarget) => {
+      setDaySummaryKey(null);
+      if (isAlertsOpen) openAlertTargetFromScreen(target);
+      else openAlertTarget(target);
+    },
+    [isAlertsOpen, openAlertTarget, openAlertTargetFromScreen]
   );
 
   useLayoutEffect(() => setVisibleTab(activeTab), [activeTab]);
@@ -597,6 +625,7 @@ export function App() {
       )}
 
       <StudyTimerHost />
+      <DaySummarySheet dateKey={daySummaryKey} onClose={() => setDaySummaryKey(null)} onOpenTarget={openTargetFromSummary} />
 
       <AppGlobalModals
         showPermissionsIntro={startupPrompts.showPermissionsIntro}

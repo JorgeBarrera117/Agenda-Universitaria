@@ -8,10 +8,9 @@ import { useAlertCenter } from '../hooks/useAlertCenter';
 import type { AlertTarget } from '../utils/alertCenter';
 import { alertsSubtitle } from '../utils/alertsSubtitle';
 import { ContextualToast } from '../../../shared/components/ContextualToast';
-import { BrowserAlertsNote, NotificationPermissionNotice } from '../../settings/components/NotificationPermissionNotice';
-import { UpdateAlertCard } from './UpdateAlertCard';
-import { CampusNewsRow } from './AlertRows';
-import { PendingList, UpcomingDays } from './AlertSections';
+import { alertSeenStore } from '../state/alertSeen';
+import { AlertHistory, TodayAlerts } from './AlertSections';
+import { AlertTabs, type AlertTab } from './AlertTabs';
 
 interface AlertCenterButtonProps {
   /** Teléfono: abre la pantalla «Avisos». */
@@ -29,10 +28,11 @@ const ICON_BUTTON =
 const DESKTOP_QUERY = '(min-width: 768px)';
 
 /**
- * Campana de la barra superior (ADR 044).
+ * Campana de la barra superior (ADR 044 y 054): los avisos de hoy van llegando a su hora y los de los
+ * días anteriores quedan en «Historial».
  * - PC: menú desplegable bajo la campana, como el de notificaciones de una red social.
  * - Teléfono: pantalla «Avisos» (AlertCenterView), como una subvista de Ajustes.
- * Tocar un aviso abre directamente su ficha. Punto: hay algo pendiente sin ver.
+ * Tocar un aviso abre directamente su ficha. Punto: llegó algo sin ver.
  * Tachada: las notificaciones están apagadas o sin permiso.
  */
 export const AlertCenterButton: React.FC<AlertCenterButtonProps> = ({ onOpenScreen, onOpenTarget, onOpenNotificationSettings }) => {
@@ -44,9 +44,13 @@ export const AlertCenterButton: React.FC<AlertCenterButtonProps> = ({ onOpenScre
   const muted = !center.notificationsEnabled || (status !== null && status !== 'granted');
   const Icon = muted ? BellOff : Bell;
   const showDot = center.unseen && !open;
-  const label = `Avisos${muted ? ` (${center.notificationsEnabled ? 'sin permiso para avisar' : 'notificaciones apagadas'})` : ''}${showDot ? ', hay algo pendiente' : ''}`;
+  const label = `Avisos${muted ? ` (${center.notificationsEnabled ? 'sin permiso para avisar' : 'notificaciones apagadas'})` : ''}${showDot ? ', hay algo sin ver' : ''}`;
 
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => {
+    setOpen(false);
+    // Lo que llegó con el menú abierto también se vio
+    alertSeenStore.close();
+  }, []);
   useBackButton(close, BACK_PRIORITY.MODAL, open);
 
   const onClick = () => {
@@ -151,8 +155,7 @@ const DesktopMenu: React.FC<{
     };
   }, [anchorRef, onClose]);
 
-  const sectionTitle = 'mb-0.5 px-2.5 text-xs font-bold text-[var(--color-md-on-surface-variant)]';
-  const { status } = center.permission;
+  const [tab, setTab] = useState<AlertTab>('today');
 
   // El foco entra al menú en cuanto aparece (ya colocado)
   const placed = place !== null;
@@ -168,60 +171,23 @@ const DesktopMenu: React.FC<{
       aria-label="Avisos"
       tabIndex={-1}
       style={{ top: place.top, right: place.right }}
-      className="m3-menu-enter md-card fixed z-50 flex max-h-[min(78vh,680px)] w-[400px] max-w-[calc(100vw-2rem)] origin-top-right flex-col overflow-hidden rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)] shadow-[0_2px_6px_rgb(0_0_0/0.08),0_18px_48px_-12px_rgb(0_0_0/0.35)] focus:outline-none"
+      className="m3-menu-enter fixed z-50 flex max-h-[min(78vh,680px)] w-[400px] max-w-[calc(100vw-2rem)] origin-top-right flex-col overflow-hidden rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--folder-fill)] text-[var(--color-md-on-surface)] shadow-[0_2px_6px_rgb(0_0_0/0.08),0_18px_48px_-12px_rgb(0_0_0/0.35)] focus:outline-none"
     >
-      <div className="flex items-center gap-2 px-4 pb-2.5 pt-3.5">
+      {/* La franja de las pestañas va un tono más oscura: la activa se une al papel de la lista */}
+      <div className="flex items-end gap-1 bg-[color-mix(in_srgb,var(--color-md-on-surface)_9%,var(--folder-fill))] pt-2">
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-bold leading-tight">Avisos</h2>
-          <p className="truncate text-13px text-[var(--color-md-on-surface-variant)]">{alertsSubtitle(center)}</p>
+          <AlertTabs value={tab} onChange={setTab} inMenu />
         </div>
-        <M3Switch checked={center.notificationsEnabled} onChange={(value) => void center.setNotificationsEnabled(value)} label="Notificaciones" />
-        <button type="button" onClick={onOpenSettings} aria-label="Ajustes de notificaciones" title="Ajustes de notificaciones" className={ICON_BUTTON}>
-          <Settings className="h-5 w-5" aria-hidden="true" />
-        </button>
+        <div className="flex shrink-0 items-center gap-1 self-center pb-1 pr-2">
+          <M3Switch checked={center.notificationsEnabled} onChange={(value) => void center.setNotificationsEnabled(value)} label="Notificaciones" />
+          <button type="button" onClick={onOpenSettings} aria-label="Ajustes de notificaciones" title="Ajustes de notificaciones" className={ICON_BUTTON}>
+            <Settings className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
       </div>
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-2 pb-3">
-        {center.update && <UpdateAlertCard info={center.update} />}
-
-        {center.notificationsEnabled && status !== null && status !== 'granted' && (
-          <div className="px-2">
-            <NotificationPermissionNotice status={status} onRequest={() => void center.permission.request()} onOpenSettings={center.permission.openSettings} />
-          </div>
-        )}
-
-        {center.pending.length > 0 && (
-          <section aria-label="Pendiente">
-            <h3 className={sectionTitle}>Pendiente</h3>
-            <PendingList center={center} onOpenTarget={onOpenTarget} />
-          </section>
-        )}
-
-        {center.campusUnread > 0 && (
-          <section aria-label="Del campus">
-            <h3 className={sectionTitle}>Del campus</h3>
-            <CampusNewsRow count={center.campusUnread} onOpen={() => onOpenTarget({ kind: 'campus' })} />
-          </section>
-        )}
-
-        <section aria-label="Lo que viene">
-          <UpcomingDays
-            center={center}
-            onOpenTarget={onOpenTarget}
-            onOpenSettings={onOpenSettings}
-            renderDay={(group, rows) => (
-              <div>
-                <h3 className={sectionTitle}>{group.label}</h3>
-                {rows}
-              </div>
-            )}
-          />
-        </section>
-
-        {center.notificationsEnabled && status === 'granted' && !center.canSchedule && (
-          <div className="px-2">
-            <BrowserAlertsNote />
-          </div>
-        )}
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3 pt-3">
+        <p className="px-2.5 pb-3 text-13px text-[var(--color-md-on-surface-variant)]">{tab === 'today' ? alertsSubtitle(center) : 'Avisos de los últimos 30 días'}</p>
+        {tab === 'today' ? <TodayAlerts center={center} onOpenTarget={onOpenTarget} onOpenSettings={onOpenSettings} /> : <AlertHistory center={center} onOpenTarget={onOpenTarget} />}
       </div>
     </div>,
     document.body

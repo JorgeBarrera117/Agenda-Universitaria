@@ -6,7 +6,10 @@ process.env.TZ = 'America/Guayaquil';
 const { test } = await import('node:test');
 const assert = (await import('node:assert/strict')).default;
 const center = await import('../src/features/alerts/utils/alertCenter.ts');
-const { fromDateKey, toDateKey, longDayLabel } = await import('../src/features/agenda/utils/agendaDates.ts');
+const inboxLog = await import('../src/features/alerts/utils/alertLog.ts');
+const { buildDaySummary } = await import('../src/features/alerts/utils/daySummary.ts');
+const { buildDatedSummaries } = await import('../src/shared/services/notificationTexts.ts');
+const { fromDateKey, toDateKey } = await import('../src/features/agenda/utils/agendaDates.ts');
 
 const settings = {
   notificationsEnabled: true,
@@ -35,8 +38,8 @@ const stamp = (a) => `${toDateKey(a.at)} ${String(a.at.getHours()).padStart(2, '
 test('lo que viene: clase, resumen y agenda de los próximos 7 días, en orden', () => {
   const events = [task('t1', '2026-12-18', { time: '23:59' }), task('t2', '2027-01-30')];
   const alerts = center.buildUpcomingAlerts([slot], [subject], events, settings, fromDateKey('2026-12-16', '06:00'));
-  // El miércoles 23 ya queda fuera (hoy + 6 días); la tarea de 2027, también
-  assert.deepEqual(alerts.map(stamp), ['2026-12-16 07:00 summary', '2026-12-16 09:45 class', '2026-12-17 23:59 agenda']);
+  // El miércoles 23 ya queda fuera (hoy + 6 días); la tarea de 2027, también. El viernes no hay clases, pero sí una tarea
+  assert.deepEqual(alerts.map(stamp), ['2026-12-16 07:00 summary', '2026-12-16 09:45 class', '2026-12-17 23:59 agenda', '2026-12-18 07:00 summary']);
 });
 
 test('un día libre no muestra clases ni resumen', () => {
@@ -48,11 +51,6 @@ test('un día libre no muestra clases ni resumen', () => {
 test('lo que ya sonó no aparece y el día 7 sí', () => {
   const alerts = center.buildUpcomingAlerts([slot], [subject], [], settings, fromDateKey('2026-12-16', '12:00'), 8);
   assert.deepEqual(alerts.map(stamp), ['2026-12-23 07:00 summary', '2026-12-23 09:45 class']);
-});
-
-test('una fecha larga para el resto de los días', () => {
-  const alerts = center.buildUpcomingAlerts([{ ...slot, dayOfWeek: 6 }], [subject], [], settings, fromDateKey('2026-12-16', '12:00'));
-  assert.deepEqual(center.groupAlertsByDay(alerts, '2026-12-16', longDayLabel).map((g) => g.label), ['Sábado 19 de diciembre']);
 });
 
 test('pendiente: cumpleaños de hoy y vencidas sin hacer, de la más reciente a la más vieja', () => {
@@ -83,40 +81,10 @@ test('el punto: solo con algo pendiente que no se vio', () => {
   assert.equal(center.hasUnseenPending(moved, new Set(items.map((i) => i.id))), true);
 });
 
-test('agrupar por día: Hoy, Mañana y la fecha larga', () => {
-  const alerts = center.buildUpcomingAlerts([slot], [subject], [task('t1', '2026-12-18', { time: '23:59' })], settings, fromDateKey('2026-12-16', '06:00'));
-  const groups = center.groupAlertsByDay(alerts, '2026-12-16', longDayLabel);
-  assert.deepEqual(
-    groups.map((g) => [g.label, g.alerts.length]),
-    [
-      ['Hoy', 2],
-      ['Mañana', 1],
-    ]
-  );
-});
-
 test('a dónde lleva tocar un aviso', () => {
   assert.deepEqual(center.alertTarget({ kind: 'agenda', eventId: 'e1' }), { kind: 'event', id: 'e1' });
   assert.deepEqual(center.alertTarget({ kind: 'class', subject }), { kind: 'subject', id: 's1' });
-  assert.deepEqual(center.alertTarget({ kind: 'summary' }), { kind: 'schedule' });
-});
-
-test('una clase con dos momentos es una sola fila, en el sitio del primero que suena', () => {
-  const both = { ...settings, notifyAtClassStart: true, dailySummaryEnabled: false };
-  const alerts = center.buildUpcomingAlerts([slot], [subject], [], both, fromDateKey('2026-12-16', '06:00'));
-  assert.equal(alerts.length, 2);
-  const [group] = center.groupAlertsByDay(alerts, '2026-12-16', longDayLabel);
-  assert.equal(group.alerts.length, 1);
-  assert.deepEqual(center.alertRowText(group.alerts[0], '2026-12-16', both), {
-    title: 'Cálculo (prueba)',
-    detail: '10:00 – 12:00 · A1',
-    extra: '15 min antes y al empezar',
-  });
-  // Agrupar dos veces no acumula momentos: la lista original no cambia
-  assert.deepEqual(center.groupAlertsByDay(alerts, '2026-12-16', longDayLabel)[0].alerts[0].moments, ['before', 'start']);
-  // Ya sonó el de antes: queda solo el de «al empezar»
-  const later = center.groupAlertsByDay(center.buildUpcomingAlerts([slot], [subject], [], both, fromDateKey('2026-12-16', '09:50')), '2026-12-16', longDayLabel);
-  assert.equal(center.alertRowText(later[0].alerts[0], '2026-12-16', both).extra, 'Al empezar');
+  assert.deepEqual(center.alertTarget({ kind: 'summary', dateKey: '2026-12-16' }), { kind: 'summary', dateKey: '2026-12-16' });
 });
 
 test('las filas hablan desde hoy, no desde el día en que suena el aviso', () => {
@@ -125,20 +93,14 @@ test('las filas hablan desde hoy, no desde el día en que suena el aviso', () =>
   const rows = alerts.map((alert) => center.alertRowText(alert, '2026-12-16', settings));
   // Suena el sábado 19 («Vence mañana» en la notificación); en el panel, la fecha
   assert.deepEqual(rows.find((row) => row.title === 'Tarea t1 (prueba)'), { title: 'Tarea t1 (prueba)', detail: 'Tarea: vence dom 20 dic, 23:59', extra: 'Cálculo (prueba)' });
-  assert.equal(rows.find((row) => row.detail === 'Resumen del día').title, '1 clase');
+  assert.equal(rows.find((row) => row.title.startsWith('Resumen')).detail, '1 clase');
 });
 
 test('la cabecera dice el próximo aviso', () => {
   const alerts = center.buildUpcomingAlerts([slot], [subject], [], settings, fromDateKey('2026-12-15', '12:00'));
-  const groups = center.groupAlertsByDay(alerts, '2026-12-15', longDayLabel);
-  assert.equal(center.nextAlertLabel(groups, '2026-12-15', '24h'), 'Próximo aviso: mañana, 07:00');
-  assert.equal(center.nextAlertLabel(groups, '2026-12-15', '12h'), 'Próximo aviso: mañana, 7:00 a. m.');
+  assert.equal(center.nextAlertLabel(alerts, '2026-12-15', '24h'), 'Próximo aviso: mañana, 07:00');
+  assert.equal(center.nextAlertLabel(alerts, '2026-12-15', '12h'), 'Próximo aviso: mañana, 7:00 a. m.');
   assert.equal(center.nextAlertLabel([], '2026-12-15', '24h'), 'Sin avisos en 7 días');
-});
-
-test('se abren dos días y el resto queda a un toque; un solo día de más no se esconde', () => {
-  const days = (n) => Array.from({ length: n }, (_, i) => ({ label: `d${i}`, dateKey: `2026-12-1${i}`, alerts: [] }));
-  assert.deepEqual([3, 4, 7].map((n) => [center.splitDays(days(n)).first.length, center.splitDays(days(n)).rest.length]), [[3, 0], [2, 2], [2, 5]]);
 });
 
 test('los textos de la notificación: hora y aula primero, sin huecos', async () => {
@@ -151,4 +113,88 @@ test('los textos de la notificación: hora y aula primero, sin huecos', async ()
   assert.equal(describeSlot({ ...slot, modality: 'virtual', classroom: '' }, [subject], settings).start.body, '10:00 – 12:00 · Virtual · MAT-1');
   assert.equal(testNotificationBody({ ...settings, notifyAtClassStart: true, reminderLeadMinutes: 30 }, true), 'Todo listo: te avisará 30 min antes de cada clase y al empezar.');
   assert.match(testNotificationBody(settings, false), /navegador/);
+});
+
+/* Avisos que llegan (ADR 054). Miércoles 16 de diciembre de 2026. */
+const both = { ...settings, notifyAtClassStart: true };
+const DAY = '2026-12-16';
+const arrived = (from, to, events = [], slots = [slot]) => inboxLog.arrivedAlerts(slots, [subject], events, both, fromDateKey(DAY, from), fromDateKey(DAY, to));
+
+test('los avisos llegan uno a uno, cada uno a su hora', () => {
+  assert.deepEqual(arrived('00:00', '06:59'), []);
+  assert.deepEqual(arrived('06:59', '07:00').map((row) => row.id), ['summary:2026-12-16']);
+  assert.deepEqual(arrived('07:00', '09:44'), []);
+  assert.deepEqual(arrived('09:44', '09:45').map((row) => row.id), ['class:c1:2026-12-16']);
+  // «Al empezar» actualiza la misma fila
+  const [start] = arrived('09:45', '10:00');
+  assert.equal(start.id, 'class:c1:2026-12-16');
+  assert.equal(new Date(start.at).getHours(), 10);
+  // Con la app cerrada, al abrirla se anotan los que tocaron: la clase, una vez
+  assert.deepEqual(arrived('00:00', '23:00').map((row) => row.id), ['summary:2026-12-16', 'class:c1:2026-12-16']);
+});
+
+test('lo que se creó después de su hora no llegó a avisar', () => {
+  const late = { ...slot, createdAt: fromDateKey(DAY, '09:50').toISOString() };
+  const [row] = arrived('09:00', '09:58', [], [late]);
+  assert.equal(row, undefined);
+  assert.equal(arrived('09:00', '10:01', [], [late]).length, 1);
+});
+
+test('desde cuándo se revisa: hoy la primera vez, una semana como mucho', () => {
+  const now = fromDateKey(DAY, '12:00');
+  const start = (last) => `${toDateKey(inboxLog.deliveryStart(last, now))} ${inboxLog.deliveryStart(last, now).getHours()}`;
+  assert.equal(start(null), '2026-12-16 0');
+  assert.equal(start('nada'), '2026-12-16 0');
+  assert.equal(start(fromDateKey(DAY, '08:00').toISOString()), '2026-12-16 8');
+  assert.equal(start(fromDateKey('2026-11-01').toISOString()), '2026-12-10 0');
+  assert.equal(start(fromDateKey('2026-12-20').toISOString()), '2026-12-16 12');
+});
+
+test('hoy en «Avisos» y los demás días en el historial, lo último primero', () => {
+  const event = task('t1', '2026-12-17', { subjectId: 's1' });
+  const log = [
+    ...inboxLog.arrivedAlerts([{ ...slot, dayOfWeek: 1 }], [subject], [], both, fromDateKey('2026-12-14'), fromDateKey('2026-12-14', '12:00')),
+    ...arrived('00:00', '12:00', [event]),
+  ];
+  const news = [1, 2, 3, 4].map((n) => ({ id: `n${n}`, kind: 'new', eventId: `x${n}`, course: 'c', title: `Foro ${n}`, type: 'forum', moment: { date: '2026-12-20' }, at: fromDateKey(DAY, '11:00').toISOString() }));
+  const inbox = inboxLog.buildInbox(log, [...news, { ...news[0], id: 'n5', at: fromDateKey(DAY, '11:30').toISOString() }], [subject], [event], DAY);
+  assert.deepEqual(inbox.today.map((row) => row.id.split(':')[0] + (row.type === 'campusMany' ? row.count : '')), ['campus', 'campus4', 'class', 'agenda', 'summary']);
+  assert.deepEqual(inbox.history.map((day) => [day.dateKey, day.rows.length]), [['2026-12-14', 2]]);
+  assert.equal(center.alertRowText(inbox.history[0].rows[1].alert, DAY, settings).title, 'Resumen del lunes 14 de diciembre');
+  // La actividad se borró después: la fila se lee, pero ya no abre nada
+  const without = inboxLog.buildInbox(log, [], [subject], [], DAY).today.find((row) => row.alert.kind === 'agenda');
+  assert.equal(without.gone, true);
+  assert.equal(center.alertRowText(without.alert, DAY, settings).title, 'Tarea t1 (prueba)');
+});
+
+test('el resumen cuenta también la agenda, y sale aunque no haya clases', () => {
+  const events = [task('t1', DAY, { time: '23:59' }), { ...task('e1', DAY), type: 'exam' }, { ...task('t2', '2026-12-18'), type: 'exam' }, task('t3', DAY, { done: true })];
+  const rows = buildDatedSummaries([slot], [subject], events, settings, null, fromDateKey(DAY, '06:00'));
+  assert.deepEqual(rows.map((row) => [row.dateKey, row.title]), [
+    [DAY, 'Hoy tienes 1 clase, 1 examen y 1 tarea'],
+    ['2026-12-18', 'Hoy tienes 1 examen'],
+  ]);
+  assert.equal(rows[0].body, '10:00 Cálculo (prueba)\nTarea: Tarea t1 (prueba) (23:59) · Examen: Tarea e1 (prueba)');
+  assert.deepEqual(buildDatedSummaries([slot], [subject], events, { ...settings, dailySummaryEnabled: false }, null, fromDateKey(DAY, '06:00')), []);
+});
+
+test('el resumen de hoy junta todo y dice qué queda', () => {
+  const data = {
+    slots: [slot, { ...slot, id: 'c2', startTime: '14:00', endTime: '15:00' }, { ...slot, id: 'c3', dayOfWeek: 4, startTime: '08:00' }],
+    subjects: [subject],
+    professors: [],
+    events: [task('hoy', DAY), task('vieja', '2026-12-10'), task('mañana', '2026-12-17')],
+    news: [],
+    sessions: [{ id: 's', startedAt: fromDateKey(DAY, '09:00').toISOString(), minutes: 25 }],
+  };
+  const summary = buildDaySummary(data, DAY, fromDateKey(DAY, '12:30'));
+  assert.deepEqual(summary.classes.map((item) => item.state), ['done', 'next']);
+  assert.equal(summary.headline, 'Te quedan 1 clase y 1 tarea.');
+  assert.deepEqual([summary.overdue.length, summary.studyMinutes, summary.tomorrow.counts, summary.tomorrow.firstClass], [1, 25, '1 clase y 1 tarea', '08:00']);
+  assert.equal(buildDaySummary({ ...data, events: [] }, DAY, fromDateKey(DAY, '12:30')).headline, 'Te queda 1 clase.');
+  assert.equal(buildDaySummary({ ...data, events: [] }, DAY, fromDateKey(DAY, '20:00')).headline, 'Ya terminaste todo lo de hoy.');
+  // Un día pasado: cómo fue, sin «queda» ni «mañana»
+  const past = buildDaySummary(data, DAY, fromDateKey('2026-12-18', '09:00'));
+  assert.equal(past.headline, 'Hubo 2 clases y 1 tarea.');
+  assert.deepEqual([past.classes[0].state, past.tomorrow, past.overdue.length], [null, undefined, 0]);
 });

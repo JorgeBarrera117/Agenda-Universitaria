@@ -112,19 +112,19 @@ test('un pronóstico de más de dos días ya no sirve para avisar', () => {
 });
 
 test('el resumen del día lleva el clima y el paraguas', async () => {
-  const { buildWeatherSummaries } = await import('../src/shared/services/notificationTexts.ts');
+  const { buildDatedSummaries } = await import('../src/shared/services/notificationTexts.ts');
   const { buildUpcomingAlerts } = await import('../src/features/alerts/utils/alertCenter.ts');
   const now = new Date(2026, 11, 22, 6, 0);
   const settings = { notificationsEnabled: true, dailySummaryEnabled: true, dailySummaryTime: '07:00', timeFormat: '24h' };
   const rainy = { forecast: forecast({ '15:00': 60 }), adviseRain: true };
-  const [summary] = buildWeatherSummaries([slot('1', 'c')], subjects, settings, rainy, now);
+  const [summary] = buildDatedSummaries([slot('1', 'c')], subjects, [], settings, rainy, now);
   assert.equal(summary.title, 'Hoy tienes 1 clase');
   assert.match(summary.body, /^14:00 Cálculo\nClima: Lluvia, .* lleva paraguas\.$/);
   // Sin el resumen del día, el paraguas llega solo; con el aviso apagado, nada
   const off = { ...settings, dailySummaryEnabled: false };
-  assert.equal(buildWeatherSummaries([slot('1', 'c')], subjects, off, rainy, now)[0].title, 'Hoy lleva paraguas');
-  assert.deepEqual(buildWeatherSummaries([slot('1', 'c')], subjects, off, { ...rainy, adviseRain: false }, now), []);
-  assert.deepEqual(buildWeatherSummaries([slot('1', 'c')], subjects, settings, null, now), []);
+  assert.equal(buildDatedSummaries([slot('1', 'c')], subjects, [], off, rainy, now)[0].title, 'Hoy lleva paraguas');
+  assert.deepEqual(buildDatedSummaries([slot('1', 'c')], subjects, [], off, { ...rainy, adviseRain: false }, now), []);
+  assert.deepEqual(buildDatedSummaries([slot('1', 'c')], subjects, [], settings, null, now), []);
   // La campana muestra el mismo texto, y un solo resumen por día
   const alerts = buildUpcomingAlerts([slot('1', 'c')], subjects, [], settings, now, 7, rainy).filter((a) => a.kind === 'summary');
   assert.deepEqual(alerts.map((a) => a.body), [summary.body]);

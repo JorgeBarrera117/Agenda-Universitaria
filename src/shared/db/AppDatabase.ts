@@ -7,6 +7,7 @@ import type { Note, NoteAudio, NoteImage } from '../../features/notes/types';
 import type { AgendaEvent, AgendaSound } from '../../features/agenda/types';
 import type { StudySession } from '../../features/study/types';
 import type { RoomContact } from '../../features/localRoom/types/room';
+import type { AlertLogEntry } from '../../features/alerts/types';
 import type { CampusConnection, CampusCourse, CampusEvent, CampusNews } from '../../features/campus/types';
 
 export class AppDatabase extends Dexie {
@@ -35,6 +36,8 @@ export class AppDatabase extends Dexie {
   campusNews!: Table<CampusNews, string>;
   /** Biblioteca: metadatos de archivos y enlaces de cada materia (ADR 049; blobs en AgendaDocsCacheDB). */
   subjectDocuments!: Table<SubjectDocumentRecord, string>;
+  /** Campana: avisos que ya llegaron a este equipo (no van en copias ni transferencias; ADR 054). */
+  alertLog!: Table<AlertLogEntry, string>;
 
   constructor() {
     super('AgendaUniversitariaDB');
@@ -83,6 +86,10 @@ export class AppDatabase extends Dexie {
     // Grabaciones para los avisos de la agenda (tabla nueva, ADR 051): las existentes no cambian
     this.version(11).stores({
       agendaSounds: 'id, createdAt',
+    });
+    // Historial de avisos (tabla nueva, ADR 054): las existentes no cambian
+    this.version(12).stores({
+      alertLog: 'id, at',
     });
   }
 }

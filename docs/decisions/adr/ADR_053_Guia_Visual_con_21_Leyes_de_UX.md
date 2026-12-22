@@ -81,7 +81,7 @@ El 22 de diciembre el dueño pidió repetir el trabajo a fondo, apartado por apa
 
 **Notificaciones (hecho):**
 - La campana no copia el texto de la notificación. La notificación se lee cuando suena («Es mañana»); la campana, hoy. `alertRowText` escribe cada fila con la fecha vista desde hoy.
-- Los avisos de una misma clase se juntan solo al mostrarlos (`groupAlertsByDay`). Se siguen programando por separado.
+- Los avisos de una misma clase comparten fila. Se siguen programando por separado. Qué llega y cuándo, en el [ADR 054](ADR_054_Avisos_que_Llegan_e_Historial.md).
 - El menú de PC y la pantalla del teléfono comparten sus listas (`AlertSections.tsx`); solo cambia el marco.
 - El permiso se consulta con `useNotificationPermission`, que distingue pedirlo, bloqueado por el navegador y negado en el sistema. Cada caso tiene su salida (`NotificationPermissionNotice`).
 - `NotificationService.canSchedule()` dice si el equipo avisa a su hora. En el navegador es falso y la interfaz lo reconoce en vez de prometerlo.

@@ -335,7 +335,7 @@ export async function restoreFromRawJson(rawText: string): Promise<void> {
   const rawData = (parsed as { data?: { settings?: unknown; wallpaperImage?: unknown } }).data;
   const personal = parseSettingsBackup(rawData?.settings, rawData?.wallpaperImage);
 
-  await db.transaction('rw', [db.subjects, db.professors, db.scheduleSlots, db.notes, db.noteImages, db.noteAudios, db.agendaEvents, db.agendaSounds, db.studySessions, db.campusCourses, db.campusEvents, db.campusNews], async () => {
+  await db.transaction('rw', [db.subjects, db.professors, db.scheduleSlots, db.notes, db.noteImages, db.noteAudios, db.agendaEvents, db.agendaSounds, db.studySessions, db.campusCourses, db.campusEvents, db.campusNews, db.alertLog], async () => {
     await db.subjects.clear();
     await db.professors.clear();
     await db.scheduleSlots.clear();
@@ -359,6 +359,8 @@ export async function restoreFromRawJson(rawText: string): Promise<void> {
       if (backup.campusEvents.length) await db.campusEvents.bulkPut(backup.campusEvents);
       // Las novedades hablan de la agenda que se acaba de reemplazar: la bandeja empieza de nuevo
       await db.campusNews.clear();
+      // Y el historial de la campana, que apunta a las clases y actividades de antes
+      await db.alertLog.clear();
     }
     if (backup.agendaSounds) {
       await db.agendaSounds.clear();

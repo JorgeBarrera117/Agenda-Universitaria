@@ -5,6 +5,8 @@ import type { WeatherForReminders } from '../../features/weather/types';
 import { daySummaryWeather } from '../../features/weather/utils/weather.ts';
 import { describeSlotLocation, isSlotVirtual } from '../../features/schedule/utils/slotModality.ts';
 import { addDaysToKey, scheduleWeekday, toDateKey } from '../../features/agenda/utils/agendaDates.ts';
+import { effectiveDate } from '../../features/agenda/utils/agendaAlerts.ts';
+import { AGENDA_TYPE_LABEL, type AgendaEvent, type AgendaEventType } from '../../features/agenda/types/index.ts';
 import { formatClockTime, formatTimeRange } from '../utils/timeFormat.ts';
 
 /**
@@ -24,6 +26,9 @@ export function leadLabel(minutes: number): string {
 
 /** Ids de los resúmenes del día: por encima de los de las clases (máx. 999 992), uno por día. */
 const DAILY_SUMMARY_ID_BASE = 1_000_000;
+
+/** Lo que lleva el aviso del resumen en vez del id de una actividad: al tocarlo se abre el resumen de hoy. */
+export const DAY_SUMMARY_LINK = 'resumen:hoy';
 
 /** Resumen del día: un aviso por cada día con clases, a la hora elegida (Android y escritorio). */
 export function buildDailySummaries(
@@ -55,6 +60,33 @@ export function buildDailySummaries(
   return summaries;
 }
 
+/** Cómo se cuenta cada tipo en «2 clases, 1 examen y 1 tarea». */
+const TYPE_COUNT: Record<Exclude<AgendaEventType, 'holiday'>, [string, string]> = {
+  exam: ['examen', 'exámenes'],
+  lesson: ['lección', 'lecciones'],
+  forum: ['foro', 'foros'],
+  task: ['tarea', 'tareas'],
+  reminder: ['recordatorio', 'recordatorios'],
+  birthday: ['cumpleaños', 'cumpleaños'],
+};
+
+/** «2 clases, 1 examen y 1 tarea»; vacío si no hay nada. */
+export function dayCounts(classes: number, events: readonly AgendaEvent[]): string {
+  const parts = classes > 0 ? [`${classes} ${classes === 1 ? 'clase' : 'clases'}`] : [];
+  for (const [type, [one, many]] of Object.entries(TYPE_COUNT)) {
+    const count = events.filter((event) => event.type === type).length;
+    if (count > 0) parts.push(`${count} ${count === 1 ? one : many}`);
+  }
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} y ${parts[parts.length - 1]}` : parts.join('');
+}
+
+/** Lo de la agenda que cae ese día, por hora (lo que no tiene hora, al final). Los días libres no cuentan. */
+export function agendaOfDay(events: readonly AgendaEvent[], dateKey: string): AgendaEvent[] {
+  return events
+    .filter((event) => event.type !== 'holiday' && effectiveDate(event, dateKey) === dateKey)
+    .sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99') || a.title.localeCompare(b.title));
+}
+
 export interface DatedSummary {
   /** El mismo id que el resumen semanal de ese día: si uno ya salió hoy, el otro no se repite. */
   id: number;
@@ -67,18 +99,19 @@ export interface DatedSummary {
 }
 
 /**
- * Los resúmenes de los días con pronóstico (ADR 052): el resumen de siempre más el clima y, si va a
- * llover a la hora de una clase presencial, el paraguas. Sin el resumen del día activo, el paraguas
- * llega solo, a la misma hora. Los días libres los descarta quien llama.
+ * Los resúmenes con fecha: los de los días con actividades en la agenda (ADR 054) o con pronóstico
+ * (ADR 052). Al resumen de siempre le suman lo de la agenda, el clima y, si va a llover a la hora de una
+ * clase presencial, el paraguas. Un día sin clases pero con actividades también tiene el suyo. Sin el
+ * resumen del día activo, el paraguas llega solo, a la misma hora. Los días libres los descarta quien llama.
  */
-export function buildWeatherSummaries(
+export function buildDatedSummaries(
   slots: ScheduleSlot[],
   subjects: Subject[],
+  events: readonly AgendaEvent[],
   settings: AppSettings,
   weather: WeatherForReminders | null,
   now: Date
 ): DatedSummary[] {
-  if (!weather) return [];
   const [hour, minute] = (settings.dailySummaryTime || '07:00').split(':').map(Number);
   const weekly = buildDailySummaries(slots, subjects, settings);
   const today = toDateKey(now);
@@ -86,13 +119,20 @@ export function buildWeatherSummaries(
   for (let offset = 0; offset < 7; offset += 1) {
     const dateKey = addDaysToKey(today, offset);
     const weekday = scheduleWeekday(dateKey);
-    if (!slots.some((slot) => slot.dayOfWeek === weekday)) continue;
-    const { line, umbrella } = daySummaryWeather(slots, subjects, dateKey, weather.forecast, weather.adviseRain, settings.timeFormat);
+    const classes = slots.filter((slot) => slot.dayOfWeek === weekday).length;
+    const agenda = settings.dailySummaryEnabled ? agendaOfDay(events, dateKey).filter((event) => !event.done) : [];
+    if (classes === 0 && agenda.length === 0) continue;
+    const { line, umbrella } = weather
+      ? daySummaryWeather(slots, subjects, dateKey, weather.forecast, weather.adviseRain, settings.timeFormat)
+      : { line: null, umbrella: null };
     const base = { id: DAILY_SUMMARY_ID_BASE + weekday, dateKey, weekday, hour, minute };
     const summary = weekly.find((item) => item.weekday === weekday);
     const climate = [line, umbrella].filter(Boolean).join(' ');
-    if (summary && climate) summaries.push({ ...base, title: summary.title, body: `${summary.body}\n${climate}` });
-    else if (!summary && umbrella) summaries.push({ ...base, title: 'Hoy lleva paraguas', body: umbrella });
+    const shown = agenda.slice(0, 3).map((event) => `${AGENDA_TYPE_LABEL[event.type]}: ${event.title}${event.time ? ` (${formatClockTime(event.time, settings.timeFormat)})` : ''}`);
+    const agendaLine = `${shown.join(' · ')}${agenda.length > 3 ? ` y ${agenda.length - 3} más` : ''}`;
+    if (settings.dailySummaryEnabled && (agendaLine || climate)) {
+      summaries.push({ ...base, title: `Hoy tienes ${dayCounts(classes, agenda)}`, body: [summary?.body, agendaLine, climate].filter(Boolean).join('\n') });
+    } else if (!summary && umbrella) summaries.push({ ...base, title: 'Hoy lleva paraguas', body: umbrella });
   }
   return summaries;
 }

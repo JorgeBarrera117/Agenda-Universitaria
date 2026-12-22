@@ -31,7 +31,7 @@ export interface ElectronReminder {
   date?: string;
   /** Días ("YYYY-MM-DD") en que un aviso semanal no sale: días libres de la agenda. */
   skipDates?: string[];
-  /** Evento de la agenda: hacer clic en el aviso abre su ficha. */
+  /** Evento de la agenda: hacer clic en el aviso abre su ficha. En el resumen del día, 'resumen:hoy'. */
   eventId?: string;
 }
 

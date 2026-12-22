@@ -11,6 +11,7 @@ import { useAppSettings } from '../../features/settings/hooks/useAppSettings';
 import type { NotificationSoundTone } from '../../features/settings/types';
 import { NotificationService } from '../services/notificationService';
 import { forReminders, startWeatherUpdates, useWeather } from '../../features/weather/state/weatherStore';
+import { useAlertDelivery } from '../../features/alerts/hooks/useAlertDelivery';
 import { WidgetSyncService } from '../services/widgetSyncService';
 
 const SYNC_DEBOUNCE_MS = 600;
@@ -21,11 +22,11 @@ const SYNC_DEBOUNCE_MS = 600;
  * null) y no el layout ni las pestañas.
  */
 export function BackgroundSyncManager(): null {
-  const { subjects } = useSubjects();
-  const { slots } = useSchedule();
+  const { subjects, isLoading: subjectsLoading } = useSubjects();
+  const { slots, isLoading: slotsLoading } = useSchedule();
   const { professors } = useProfessors();
   const { notes } = useNotes();
-  const { events } = useAgenda();
+  const { events, isLoading: eventsLoading } = useAgenda();
   const { settings } = useAppSettings();
 
   // El pronóstico que usan los avisos (ADR 052): solo cambia al descargar otro o al cambiar sus ajustes
@@ -33,6 +34,9 @@ export function BackgroundSyncManager(): null {
   const { enabled: weatherOn, forecast, rainAdvice } = weatherState;
   const weather = useMemo(() => forReminders({ enabled: weatherOn, forecast, rainAdvice }), [weatherOn, forecast, rainAdvice]);
   useEffect(() => startWeatherUpdates(), []);
+
+  // La campana recibe cada aviso cuando llega su hora (ADR 054)
+  useAlertDelivery({ slots, subjects, events, settings, weather, ready: !subjectsLoading && !slotsLoading && !eventsLoading });
 
   // Windows: el clima de ahora en el ícono junto al reloj, como el widget del teléfono (ADR 052)
   useEffect(() => {

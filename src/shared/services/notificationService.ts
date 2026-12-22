@@ -8,7 +8,7 @@ import { DEFAULT_SETTINGS } from '../../features/settings/types';
 import type { ElectronReminder } from '../../electron';
 import { androidSubjectLargeIcon } from '../../features/subjects/utils/subjectIconResource';
 import type { WeatherForReminders } from '../../features/weather/types';
-import { buildDailySummaries, buildWeatherSummaries, describeSlot, leadMinutes, testNotificationBody } from './notificationTexts';
+import { buildDailySummaries, buildDatedSummaries, DAY_SUMMARY_LINK, describeSlot, leadMinutes, testNotificationBody } from './notificationTexts';
 import type { AgendaEvent } from '../../features/agenda/types';
 import {
   buildAgendaReminders,
@@ -169,14 +169,14 @@ async function buildDesktopReminders(
       reminders.push({ id: generateNotificationId(slot.id, 2), weekday: slot.dayOfWeek, hour: startH, minute: startM, ...texts.start, playTone, tone: tones.schedule, icon, skipDates });
     }
   }
-  // Los días con pronóstico llevan su propio resumen, con el clima (ADR 052); el semanal se los salta
-  const weatherSummaries = buildWeatherSummaries(slots, subjects, settings, weather, now).filter(({ dateKey }) => !skipDates.includes(dateKey));
-  const weatherDates = weatherSummaries.map(({ dateKey }) => dateKey);
+  // Los días con actividades o pronóstico llevan su propio resumen (ADR 052 y 054); el semanal se los salta
+  const datedSummaries = buildDatedSummaries(slots, subjects, events, settings, weather, now).filter(({ dateKey }) => !skipDates.includes(dateKey));
+  const datedKeys = datedSummaries.map(({ dateKey }) => dateKey);
   for (const summary of buildDailySummaries(slots, subjects, settings)) {
-    reminders.push({ ...summary, playTone, tone: tones.schedule, skipDates: [...skipDates, ...weatherDates] });
+    reminders.push({ ...summary, playTone, tone: tones.schedule, skipDates: [...skipDates, ...datedKeys], eventId: DAY_SUMMARY_LINK });
   }
-  for (const { dateKey, ...summary } of weatherSummaries) {
-    reminders.push({ ...summary, date: dateKey, playTone, tone: tones.schedule });
+  for (const { dateKey, ...summary } of datedSummaries) {
+    reminders.push({ ...summary, date: dateKey, playTone, tone: tones.schedule, eventId: DAY_SUMMARY_LINK });
   }
   for (const spec of buildAgendaReminders(events, subjects, now)) {
     const day = spec.at.getDay();

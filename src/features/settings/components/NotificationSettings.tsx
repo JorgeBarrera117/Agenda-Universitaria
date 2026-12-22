@@ -173,7 +173,7 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({
       <SettingsPaperBlock
         icon={<Sunrise />}
         title="Resumen del día"
-        subtitle={enabled && settings.dailySummaryEnabled ? `Los días con clases, a las ${time(summaryTime)}.` : 'Un solo aviso con todas las clases del día.'}
+        subtitle={enabled && settings.dailySummaryEnabled ? `Los días con clases o actividades, a las ${time(summaryTime)}.` : 'Un solo aviso con las clases y actividades del día.'}
         aside={
           <M3Switch checked={Boolean(settings.dailySummaryEnabled)} disabled={!enabled} onChange={(on) => onUpdate({ dailySummaryEnabled: on })} label="Resumen del día" />
         }
