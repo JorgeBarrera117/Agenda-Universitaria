@@ -1,12 +1,12 @@
 {
   "applicationId": "com.agenda.universitaria",
-  "latestVersion": "2.0.1",
-  "versionCode": 200001,
-  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v2.0.1/Agenda-Universitaria-v2.0.1.apk",
-  "apkSha256": "243cfc30cc09e2472dc79a8bacc230c8dfd617d783544ae4b94e135e4530484e",
+  "latestVersion": "2.0.2",
+  "versionCode": 200002,
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v2.0.2/Agenda-Universitaria-v2.0.2.apk",
+  "apkSha256": "4f68eab2e1b62ef833a3e253592cba889ff1e2e954b06bb7206953968c033b40",
   "highlights": [
-    "Graba tu voz para el aviso de una actividad: suena cuando llega el aviso, en vez del tono.",
-    "El clima de tu ciudad, arriba en el Horario: temperatura y lluvia hora por hora, y aviso de paraguas para tus clases.",
-    "Las actualizaciones se descargan mientras usas la agenda y te avisan cuando están listas."
+    "Widget del clima: la temperatura de ahora, si hace falta paraguas y las próximas horas, sin abrir la app.",
+    "Al salir una versión nueva, una ventana te muestra sus novedades para descargarla; también queda fijada en la campana.",
+    "Graba tu voz para los avisos y mira el clima de tu ciudad en el Horario."
   ]
 }

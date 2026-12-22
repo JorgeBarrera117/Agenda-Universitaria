@@ -11,15 +11,15 @@
     "En Android, la Agenda ya reconoce la nueva app nativa que viene en camino: cuando se publique, te avisará y la instalará encima, sin que pierdas tus datos ni tus ajustes."
   ],
   "android": {
-    "latestVersion": "2.0.1",
+    "latestVersion": "2.0.2",
     "releaseDate": "2026-12-21",
-    "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/tag/v2.0.1",
-    "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v2.0.1/Agenda-Universitaria-v2.0.1.apk",
-    "apkSha256": "243cfc30cc09e2472dc79a8bacc230c8dfd617d783544ae4b94e135e4530484e",
+    "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/tag/v2.0.2",
+    "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v2.0.2/Agenda-Universitaria-v2.0.2.apk",
+    "apkSha256": "4f68eab2e1b62ef833a3e253592cba889ff1e2e954b06bb7206953968c033b40",
     "highlights": [
       "La Agenda Universitaria se renovó por dentro: ahora es una app propia de Android, más fluida y hecha para tu teléfono.",
       "Tus datos, ajustes y widgets pasan solos; solo la conexión con tu campus hay que volver a hacerla una vez desde Agenda → Campus.",
-      "Novedades: graba tu voz para los avisos y mira el clima de tu ciudad en el Horario."
+      "Novedades: el clima de tu ciudad en el Horario y en un widget, y tu voz para los avisos."
     ]
   }
 }
