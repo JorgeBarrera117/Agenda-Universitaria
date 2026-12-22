@@ -32,6 +32,16 @@ export const CHANGE_GROUP_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.35',
+    date: '2026-12-22',
+    title: 'La agenda va más ligera en la computadora',
+    changes: [
+      { kind: 'mejora', text: 'La nieve de Navidad y los fuegos de Año Nuevo se ven igual, pero ya casi no cargan la computadora. Si notabas lenta la agenda en estas fechas, era por eso.' },
+      { kind: 'mejora', text: 'La decoración de temporada se detiene cuando usas otra ventana o hay algo abierto encima, y no aparece mientras escribes un apunte.' },
+      { kind: 'mejora', text: 'En computadoras con pocos recursos, el Modo Ultra Fluidez se activa solo y te avisa una vez. Puedes apagarlo en Ajustes → Apariencia.' },
+    ],
+  },
+  {
     version: '1.7.11.34',
     date: '2026-12-22',
     title: 'El clima en tu Horario y tu voz en los avisos',

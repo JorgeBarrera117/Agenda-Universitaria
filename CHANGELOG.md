@@ -10,6 +10,14 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [1.7.11.35] - 2026-12-22
+
+**La agenda va más ligera en la computadora**
+
+- **Mejora:** La nieve de Navidad y los fuegos de Año Nuevo se ven igual, pero ya casi no cargan la computadora. Si notabas lenta la agenda en estas fechas, era por eso.
+- **Mejora:** La decoración de temporada se detiene cuando usas otra ventana o hay algo abierto encima, y no aparece mientras escribes un apunte.
+- **Mejora:** En computadoras con pocos recursos, el Modo Ultra Fluidez se activa solo y te avisa una vez. Puedes apagarlo en Ajustes → Apariencia.
+
 ## [1.7.11.34] - 2026-12-22
 
 **El clima en tu Horario y tu voz en los avisos**
