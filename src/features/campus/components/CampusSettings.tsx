@@ -1,12 +1,12 @@
 import React, { useRef, useState } from 'react';
 import { optionCardClass } from '../../../shared/styles/surfaces';
 import { Capacitor } from '@capacitor/core';
-import { FileUp, GraduationCap, Link2, RefreshCw, Unlink, ListPlus, MoveRight } from 'lucide-react';
-import { Button } from '../../../shared/components/atoms';
+import { Check, FileUp, GraduationCap, Library, Link2, RefreshCw, Unlink, ListPlus, MoveRight } from 'lucide-react';
+import { AlertBanner, Button } from '../../../shared/components/atoms';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { formInputClass } from '../../../shared/components/form/formStyles';
-import { SettingsBlock, SettingsCard } from '../../settings/components/SettingsPrimitives';
+import { SettingsFieldLabel, SettingsPaperBlock } from '../../settings/components/SettingsPrimitives';
 import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
 import { mediumDateLabel, toDateKey } from '../../../shared/utils/calendarDates';
 import { useCampus, type CampusPreview } from '../hooks/useCampus';
@@ -45,6 +45,8 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
   const lastImportLabel = lastImport
     ? `${mediumDateLabel(toDateKey(lastImport))}, ${formatTime(`${String(lastImport.getHours()).padStart(2, '0')}:${String(lastImport.getMinutes()).padStart(2, '0')}`)}`
     : null;
+
+  const activities = campus.courses.reduce((total, course) => total + course.activities.length, 0);
 
   const save = async (calendar: CampusPreview, choices: ReadonlyMap<string, CampusCourseChoice>) => {
     const { created, updated } = await campus.importPreview(calendar, choices);
@@ -106,16 +108,19 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
 
   return (
     <>
-      <SettingsCard>
-        <SettingsBlock
-          title="Campus virtual (Moodle)"
-          icon={<GraduationCap className="h-4 w-4" aria-hidden="true" />}
-          description="Trae a tu agenda las tareas, exámenes y lecciones con fecha que publican tus profesores."
-        >
-          {lastImportLabel && <p className="text-xs font-medium text-[var(--color-md-on-surface)]">Última actualización: {lastImportLabel}</p>}
-        </SettingsBlock>
-
-        <SettingsBlock title="Cómo se conecta">
+      <SettingsPaperBlock
+        icon={<GraduationCap />}
+        title="Campus virtual (Moodle)"
+        subtitle="Trae a tu agenda las tareas, exámenes y lecciones con fecha que publican tus profesores."
+      >
+        {lastImportLabel && (
+          <AlertBanner tone="success">
+            Última actualización: {lastImportLabel}
+            {activities > 0 && ` · ${plural(activities, 'actividad', 'actividades')} en tu agenda`}
+          </AlertBanner>
+        )}
+        <div className="space-y-2">
+          <SettingsFieldLabel label="Cómo se conecta" />
           {linkSupported ? (
             <div role="radiogroup" aria-label="Cómo se conecta" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <MethodCard
@@ -147,9 +152,7 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
                 </p>
                 {/* Un enlace de moodle.org guardado antes de este aviso: se explica y se ofrece quitarlo */}
                 {campusLinkWarning(connection.url) && (
-                  <p role="alert" className="rounded-xl bg-[var(--color-md-error-container)] p-3 text-xs font-medium text-[var(--color-md-on-error-container)]">
-                    {campusLinkWarning(connection.url)} Quita este enlace y pega el nuevo.
-                  </p>
+                  <AlertBanner tone="error">{campusLinkWarning(connection.url)} Quita este enlace y pega el nuevo.</AlertBanner>
                 )}
                 <div className="flex flex-wrap gap-2">
                   <Button
@@ -221,16 +224,13 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
           )}
 
           {error && (
-            <p role="alert" className="rounded-xl bg-[var(--color-md-error-container)] px-3 py-2 text-xs font-medium text-[var(--color-md-on-error-container)]">
-              {error}
-            </p>
+            <AlertBanner tone="error">{error}</AlertBanner>
           )}
-        </SettingsBlock>
-      </SettingsCard>
+        </div>
+      </SettingsPaperBlock>
 
       {(connection?.lastImportAt || campus.courses.length > 0) && (
-        <SettingsCard>
-          <SettingsBlock title="Materias y cursos" description="Lo que elijas aquí manda siempre sobre las sugerencias de la app.">
+        <SettingsPaperBlock icon={<Library />} title="Materias y cursos" subtitle="Lo que elijas aquí manda siempre sobre las sugerencias de la app.">
             <CampusPairing
               courses={campus.courses}
               subjects={campus.subjects}
@@ -243,8 +243,7 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
                 })
               }
             />
-          </SettingsBlock>
-        </SettingsCard>
+        </SettingsPaperBlock>
       )}
 
       {preview && (
@@ -291,11 +290,20 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
   );
 };
 
+/** Los pasos en el campus, numerados y con aire: se siguen mirando otra pantalla. */
 const HowTo: React.FC<{ last: string }> = ({ last }) => (
-  <ol className="list-decimal space-y-0.5 pl-4 text-xs text-[var(--color-md-on-surface-variant)]">
-    <li>En tu campus abre Calendario → Importar o exportar calendarios → Exportar.</li>
-    <li>Elige «Todos los eventos» y «60 días recientes y próximos».</li>
-    <li>{last}</li>
+  <ol className="space-y-2 py-1 text-13px leading-snug text-[var(--color-md-on-surface)]">
+    {['En tu campus abre Calendario → Importar o exportar calendarios → Exportar.', 'Elige «Todos los eventos» y «60 días recientes y próximos».', last].map((text, index) => (
+      <li key={text} className="flex items-start gap-2.5">
+        <span
+          aria-hidden="true"
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-secondary-container)] text-xs font-bold text-[var(--color-md-on-secondary-container)]"
+        >
+          {index + 1}
+        </span>
+        <span className="min-w-0 pt-0.5">{text}</span>
+      </li>
+    ))}
   </ol>
 );
 
@@ -315,9 +323,10 @@ const MethodCard: React.FC<MethodCardProps> = ({ selected, onSelect, icon, title
     onClick={onSelect}
     className={`p-3 text-left ${optionCardClass(selected)}`}
   >
-    <span className="flex items-center gap-2 text-sm font-bold">
+    <span className="flex items-center gap-2 text-sm font-semibold">
       {icon}
-      {title}
+      <span className="flex-1">{title}</span>
+      {selected && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
     </span>
     <span className="mt-1 block text-xs">{description}</span>
   </button>

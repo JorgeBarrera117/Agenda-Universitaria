@@ -7,30 +7,45 @@ import {
   CloudSun,
   Database,
   GraduationCap,
+  Image as ImageIcon,
   Info,
+  Layers,
   LockKeyhole,
   Monitor,
   Moon,
+  Palette,
+  PanelTop,
+  SearchX,
   ShieldCheck,
   Sparkles,
   Sun,
+  UserRound,
+  X,
+  type LucideIcon,
 } from 'lucide-react';
+import { Button } from '../../../shared/components/atoms';
+import { EmptyState } from '../../../shared/components/EmptyState';
 import { PageHeader } from '../../../shared/components/PageHeader';
+import { SearchField } from '../../../shared/components/SearchField';
 import { APP_INFO } from '../../../shared/constants/appInfo';
+import { BACKUP_REMINDER_AFTER_DAYS, daysSince, describeDaysAgo, getLastBackupAt } from '../../../shared/services/backupScheduleService';
 import type { UpdateCheckResult } from '../../../shared/services/updateService';
 import { paletteDisplayName } from '../../../shared/utils/theme';
+import { useCampusConnection } from '../../campus/hooks/useCampusConnection';
 import { useWeather } from '../../weather/state/weatherStore';
 import { shortPlaceName } from '../../weather/utils/weatherSummary';
 import { useNotificationPermission } from '../hooks/useNotificationPermission';
 import type { AppSettings } from '../types';
-import type { SettingsCategory } from '../utils/settingsMeta';
+import { APPEARANCE_CHILDREN, SUBVIEW_TITLES, type SettingsCategory } from '../utils/settingsMeta';
+import { searchSettings } from '../utils/settingsSearch';
 import { SettingsGroup, SettingsRow } from './SettingsPrimitives';
 import { StudentCredential } from './StudentCredential';
-import { formatBytes } from '../../../shared/utils/formatBytes';
 
 interface SettingsMainMenuProps {
   settings: AppSettings;
-  storageUsedMB?: number;
+  /** Lo escrito en el buscador: se conserva al volver de una página encontrada. */
+  query: string;
+  onQueryChange: (query: string) => void;
   lockActive: boolean;
   permissionsLoaded: boolean;
   pendingPermissionsCount: number;
@@ -39,12 +54,33 @@ interface SettingsMainMenuProps {
   onOpenSubView: (view: SettingsCategory) => void;
 }
 
+const VIEW_ICONS: Record<SettingsCategory, LucideIcon> = {
+  profile: UserRound,
+  schedule: Calendar,
+  notifications: BellRing,
+  campus: GraduationCap,
+  weather: CloudSun,
+  appearance: Monitor,
+  colors: Palette,
+  wallpaper: ImageIcon,
+  cards: Layers,
+  menus: PanelTop,
+  general: Clock,
+  media: Camera,
+  backup: Database,
+  security: LockKeyhole,
+  permissions: ShieldCheck,
+  about: Info,
+  changelog: Info,
+};
+
 /**
- * Menú principal de Ajustes: cabecera fija, tarjeta de perfil y los cuatro grupos temáticos.
+ * Menú principal de Ajustes: cabecera fija, buscador, tarjeta de perfil y los cuatro grupos temáticos.
  */
 export const SettingsMainMenu: React.FC<SettingsMainMenuProps> = ({
   settings,
-  storageUsedMB,
+  query,
+  onQueryChange,
   lockActive,
   permissionsLoaded,
   pendingPermissionsCount,
@@ -58,6 +94,13 @@ export const SettingsMainMenu: React.FC<SettingsMainMenuProps> = ({
   // Etiqueta legible de tema
   const themeLabel =
     settings.theme === 'dark' ? 'Oscuro' : settings.theme === 'light' ? 'Claro' : 'Automático';
+
+  const campus = useCampusConnection();
+  // Los datos viven solo aquí: sin copia (o con una vieja) la fila lo dice, sin tener que entrar
+  const lastBackup = getLastBackupAt();
+  const backupIsOld = !lastBackup || daysSince(lastBackup) > BACKUP_REMINDER_AFTER_DAYS;
+  const results = searchSettings(query, { desktop: Boolean(window.electronAPI) });
+  const isSearching = query.trim() !== '';
 
   const visibleDaysLabel =
     settings.visibleDays === 'mon-fri' ? 'Lun - Vie' : settings.visibleDays === 'mon-sat' ? 'Lun - Sáb' : 'Toda la semana';
@@ -73,12 +116,43 @@ export const SettingsMainMenu: React.FC<SettingsMainMenuProps> = ({
         backLabel="Volver"
       />
 
+      <SearchField value={query} onChange={onQueryChange} placeholder="Buscar en Ajustes" className="lg:max-w-md" />
+
+      {isSearching &&
+        (results.length > 0 ? (
+          <div className="mx-auto max-w-3xl lg:mx-0" aria-live="polite">
+            <SettingsGroup title={results.length === 1 ? '1 opción' : `${results.length} opciones`}>
+              {results.map((item) => {
+                const Icon = VIEW_ICONS[item.view];
+                return (
+                  <SettingsRow
+                    key={item.title}
+                    icon={<Icon className="h-4 w-4" />}
+                    title={item.title}
+                    subtitle={`En ${APPEARANCE_CHILDREN.has(item.view) ? `${SUBVIEW_TITLES.appearance} › ` : ''}${SUBVIEW_TITLES[item.view]}`}
+                    onClick={() => onOpenSubView(item.view)}
+                  />
+                );
+              })}
+            </SettingsGroup>
+          </div>
+        ) : (
+          <EmptyState
+            icon={<SearchX />}
+            title={`No hay opciones con «${query.trim()}»`}
+            description="Prueba con otra palabra, como «letra», «fondo» o «copia»."
+            action={
+              <Button variant="secondary" size="sm" icon={<X className="h-4 w-4" aria-hidden="true" />} onClick={() => onQueryChange('')}>
+                Borrar la búsqueda
+              </Button>
+            }
+          />
+        ))}
+
+      {!isSearching && (
+        <>
       {/* Tarjeta "Mi perfil": abre el perfil (foto, nombre, carrera, meta y estado) */}
-      <StudentCredential
-        settings={settings}
-        appVersion={APP_INFO.version}
-        onEdit={() => onOpenSubView('profile')}
-      />
+      <StudentCredential settings={settings} onEdit={() => onOpenSubView('profile')} />
 
       {/* Grupos por lo que el estudiante quiere hacer (región común); lo más usado arriba en cada
           uno (Pareto) y el resumen de cada fila dice su estado actual (reconocer, no recordar).
@@ -103,7 +177,9 @@ export const SettingsMainMenu: React.FC<SettingsMainMenuProps> = ({
           <SettingsRow
             icon={<GraduationCap className="h-4 w-4" />}
             title="Campus virtual"
-            subtitle="Tareas y exámenes de Moodle"
+            subtitle={campus?.lastImportAt ? `Actualizado ${describeDaysAgo(new Date(campus.lastImportAt))}` : 'Tareas y exámenes de Moodle'}
+            value={campus && (campus.connected ? 'Conectado' : 'Sin conectar')}
+            valueTone={campus?.connected ? 'active' : 'neutral'}
             onClick={() => onOpenSubView('campus')}
           />
           <SettingsRow
@@ -143,8 +219,9 @@ export const SettingsMainMenu: React.FC<SettingsMainMenuProps> = ({
           <SettingsRow
             icon={<Database className="h-4 w-4" />}
             title="Datos y copias de seguridad"
-            subtitle="Respaldo y pasar a otro dispositivo"
-            value={typeof storageUsedMB === 'number' ? formatBytes(storageUsedMB * 1024 * 1024) : 'Local'}
+            subtitle={lastBackup ? `Última copia: ${describeDaysAgo(lastBackup)}` : 'Aún no has guardado ninguna copia'}
+            value={!lastBackup ? 'Sin copia' : backupIsOld ? 'Toca otra copia' : 'Al día'}
+            valueTone={backupIsOld ? 'attention' : 'active'}
             onClick={() => onOpenSubView('backup')}
           />
           <SettingsRow
@@ -183,6 +260,8 @@ export const SettingsMainMenu: React.FC<SettingsMainMenuProps> = ({
           />
         </SettingsGroup>
       </div>
+        </>
+      )}
     </div>
   );
 };

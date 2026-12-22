@@ -59,18 +59,6 @@ export const SettingsStack: React.FC<{ children: React.ReactNode }> = ({ childre
   <div className="space-y-3 soft:space-y-4">{children}</div>
 );
 
-/**
- * Título de sección dentro de una sub-página (p. ej. «Menú superior»). Va sobre una placa de la
- * superficie de las tarjetas: suelto sobre el papel tapiz se confundiría con el dibujo o la foto.
- */
-export const SettingsSectionTitle: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
-  <h2
-    className={`inline-flex rounded-full bg-[var(--md-card-surface)] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[var(--color-md-primary)] shadow-2xs ring-1 ring-[var(--color-md-outline-variant)] ${className}`}
-  >
-    {children}
-  </h2>
-);
-
 /** Zona dentro de un bloque (estado del permiso, una fila con interruptor): un velo, sin borde con Suave. */
 export const SettingsVeil: React.FC<{ className?: string; children: React.ReactNode }> = ({ className = '', children }) => (
   <div
@@ -80,46 +68,69 @@ export const SettingsVeil: React.FC<{ className?: string; children: React.ReactN
   </div>
 );
 
+interface SettingsSwitchRowProps {
+  icon?: React.ReactNode;
+  title: string;
+  description?: React.ReactNode;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  disabled?: boolean;
+}
+
+/** Fila con interruptor dentro de un bloque: la misma en todas las páginas de Ajustes (ley de similitud). */
+export const SettingsSwitchRow: React.FC<SettingsSwitchRowProps> = ({ icon, title, description, checked, onChange, disabled }) => (
+  <SettingsVeil className="flex items-center gap-3">
+    {icon && (
+      <span aria-hidden="true" className="flex shrink-0 text-[var(--color-md-primary)] [&>svg]:h-[18px] [&>svg]:w-[18px]">
+        {icon}
+      </span>
+    )}
+    <div className="min-w-0 flex-1">
+      <p className="text-sm font-semibold text-[var(--color-md-on-surface)]">{title}</p>
+      {description && <p className="text-xs leading-snug text-[var(--color-md-on-surface-variant)]">{description}</p>}
+    </div>
+    <M3Switch checked={checked} onChange={onChange} disabled={disabled} label={title} />
+  </SettingsVeil>
+);
+
+interface SettingsActionTileProps {
+  icon: React.ReactNode;
+  title: string;
+  subtitle: string;
+  onClick: () => void;
+  disabled?: boolean;
+}
+
+/**
+ * Acción secundaria con su explicación (guardar como…, enviar al teléfono). Neutra a propósito: con el
+ * color principal parecía una opción ya elegida. La flecha dice que se toca.
+ */
+export const SettingsActionTile: React.FC<SettingsActionTileProps> = ({ icon, title, subtitle, onClick, disabled = false }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    disabled={disabled}
+    className="group flex min-h-14 w-full items-center gap-3 rounded-2xl border border-[var(--color-md-outline-variant)] px-3 py-2.5 text-left text-[var(--color-md-on-surface)] transition-[transform,background-color] duration-150 ease-out hover:bg-[var(--color-md-on-surface)]/[0.06] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 soft:rounded-3xl soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05] soft:hover:bg-[var(--color-md-on-surface)]/[0.09]"
+  >
+    <span aria-hidden="true" className="flex shrink-0 text-[var(--color-md-primary)] [&>svg]:h-[18px] [&>svg]:w-[18px]">
+      {icon}
+    </span>
+    <span className="min-w-0 flex-1">
+      <span className="block text-sm font-semibold">{title}</span>
+      <span className="block text-xs leading-snug text-[var(--color-md-on-surface-variant)]">{subtitle}</span>
+    </span>
+    <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-md-outline)] transition-transform duration-150 ease-out group-hover:translate-x-0.5" aria-hidden="true" />
+  </button>
+);
+
 /** Etiqueta de un grupo de opciones dentro de un bloque, con una ayuda opcional debajo. */
 export const SettingsFieldLabel: React.FC<{ id?: string; label: string; help?: string }> = ({ id, label, help }) => (
   <div>
-    <p id={id} className="text-xs font-bold text-[var(--color-md-on-surface)]">
+    <p id={id} className="text-13px font-bold text-[var(--color-md-on-surface)]">
       {label}
     </p>
     {help && <p className="text-11px leading-snug text-[var(--color-md-on-surface-variant)]">{help}</p>}
   </div>
-);
-
-/** Bloque con título en Sentence case y descripción opcional, separado por un divisor del anterior. */
-export const SettingsBlock: React.FC<{
-  title: string;
-  description?: string;
-  icon?: React.ReactNode;
-  children: React.ReactNode;
-}> = ({ title, description, icon, children }) => (
-  <section className="space-y-2 border-t border-[var(--color-md-outline-variant)] pt-4 first:border-t-0 first:pt-0 soft:border-transparent">
-    {icon ? (
-      // Con ícono, la misma cabecera de los bloques de papel (SettingsPaperBlock): se reconoce igual en toda la app
-      <div className="flex items-start gap-3 pb-1">
-        <span
-          aria-hidden="true"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] [&>svg]:h-[18px] [&>svg]:w-[18px]"
-        >
-          {icon}
-        </span>
-        <div className="min-w-0 flex-1 pt-0.5">
-          <h3 className="text-base font-bold leading-[21px] text-[var(--color-md-on-surface)]">{title}</h3>
-          {description && <p className="text-13px leading-[18px] text-[var(--color-md-on-surface-variant)]">{description}</p>}
-        </div>
-      </div>
-    ) : (
-      <div>
-        <h3 className="text-sm font-bold text-[var(--color-md-on-surface)]">{title}</h3>
-        {description && <p className="mt-0.5 text-xs text-[var(--color-md-on-surface-variant)]">{description}</p>}
-      </div>
-    )}
-    {children}
-  </section>
 );
 
 /**

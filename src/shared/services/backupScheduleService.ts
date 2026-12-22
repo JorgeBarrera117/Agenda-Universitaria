@@ -46,9 +46,10 @@ export function daysSince(date: Date, now = new Date()): number {
   return Math.max(0, Math.floor((now.getTime() - date.getTime()) / DAY_MS));
 }
 
-/** «hoy», «ayer», «hace 5 días». */
-export function describeDaysAgo(date: Date): string {
-  const days = daysSince(date);
+/** «hoy», «ayer», «hace 5 días», por día de calendario: lo de anoche es «ayer», no «hoy». */
+export function describeDaysAgo(date: Date, now = new Date()): string {
+  const midnight = (value: Date) => new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime();
+  const days = Math.max(0, Math.round((midnight(now) - midnight(date)) / DAY_MS));
   if (days === 0) return 'hoy';
   if (days === 1) return 'ayer';
   return `hace ${days} días`;

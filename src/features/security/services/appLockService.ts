@@ -4,7 +4,7 @@
  *
  * - El PIN nunca se guarda: se guarda su derivación PBKDF2-SHA-256 (150 000 iteraciones) con una sal
  *   aleatoria, y se compara en tiempo constante.
- * - Al activarlo se genera un código de recuperación (se muestra una sola vez) por si se olvida el PIN.
+ * - Al activarlo se genera un código de recuperación (se muestra una sola vez) por si se olvida el PIN; con el PIN se puede cambiar por otro.
  * - Tras 5 intentos fallidos hay que esperar 30 s (crece con cada nueva tanda de fallos).
  * - Se guarda aparte de los ajustes (no viaja en las copias de seguridad ni a otro dispositivo).
  */
@@ -128,6 +128,16 @@ export async function changePin(newPin: string): Promise<void> {
   if (!isValidPin(newPin)) throw new Error('El PIN debe tener de 4 a 6 números.');
   const pinSalt = randomSalt();
   saveConfig({ ...config, pinHash: await derive(newPin, pinSalt), pinSalt: toBase64(pinSalt), pinLength: newPin.length });
+}
+
+/** Cambia el código de recuperación (el anterior deja de servir). Se pide el PIN antes; se muestra una sola vez. */
+export async function renewRecoveryCode(): Promise<string> {
+  const config = getLockConfig();
+  if (!config) throw new Error('El bloqueo no está activo.');
+  const recoveryCode = generateRecoveryCode();
+  const recoverySalt = randomSalt();
+  saveConfig({ ...config, recoveryHash: await derive(normalizeRecovery(recoveryCode), recoverySalt), recoverySalt: toBase64(recoverySalt) });
+  return recoveryCode;
 }
 
 export function disableLock(): void {

@@ -247,3 +247,28 @@ La campana (menú en PC, pantalla en el teléfono), Ajustes → Notificaciones y
 | Dos secciones con el mismo tono | Se intercambiaban sin decirlo después | Un aviso dice cuál cambió y se puede deshacer | Pico y final |
 | Menú de Ajustes | «Activas» aunque faltara el permiso | «Sin permiso», resaltado | von Restorff |
 | Guardar en Ajustes (Windows) | Enviaba por un momento la lista sin los avisos de la agenda | Siempre la lista completa | — |
+
+## Apartado por apartado: Ajustes (22 dic 2026)
+El menú y sus 15 páginas (Notificaciones tiene su propia sección, arriba). Comprobado en PC (1366 × 768) y teléfono (390 × 844), en claro y oscuro, en el navegador de desarrollo: buscar, restaurar un archivo dañado, uno ajeno y volver con la copia previa, activar, cambiar y quitar el PIN, deshacer colores y papel tapiz, y cerrar el semestre hasta el nombre. En la app de escritorio (modo desarrollo, perfil temporal) se revisaron Campus, General, Datos, Bloqueo y Permisos. **Sin probar todavía:** restaurar desde la app de Windows (guardaría en la carpeta real de copias) y el `.exe` compilado.
+
+| Dónde | Antes | Ahora | Ley |
+|---|---|---|---|
+| Restaurar una copia | Reemplazaba todo nada más elegir el archivo | Compara la copia con lo que tienes, guarda antes una copia de lo actual y pide confirmar | Postel, Pico y final |
+| Código de recuperación del PIN | «Atrás» lo cerraba y se perdía para siempre | Pregunta antes de cerrarse; con el PIN se crea otro | Postel |
+| Pasos del PIN | Ocupaban la página y «Atrás» salía de ella | En una ventana: «Atrás» cierra el paso. Tras varios fallos cuenta los segundos | Jakob |
+| Encontrar una opción | Había que saber en qué página estaba | Buscador con sinónimos («letra», «fondo», «huella») | Hick |
+| Filas del menú | «51 KB» en Datos y nada en Campus | «Sin copia», «Última copia: ayer», «Sin conectar» | Pareto, von Restorff |
+| Cambiar colores o fondo | Un toque y se perdía lo tuyo, también la foto | «Deshacer» en el aviso | Postel |
+| Menús | Cuatro tarjetas y dos rótulos, sin ver el resultado | Dos bloques, cada uno con su vista previa al momento | Doherty, Región común |
+| Nombre del color elegido | Una etiqueta en la cabecera dejaba la explicación en cinco líneas estrechas | Debajo de los círculos | Proximidad |
+| Opciones elegidas | Cinco formas distintas de marcarlas | La ficha común, con ✓ y borde | Similitud |
+| Restablecer papel tapiz | Siempre visible | Solo si cambiaste algo | Occam |
+| Semestre | «Guardar» apagado junto al campo | Aparece al cambiar el nombre | von Restorff |
+| Cerrar el semestre | «Finalizar», «Iniciar ciclo lectivo» y escribir el nombre | Un solo verbo, cuántas materias se archivan y el nombre que sigue a un toque | Tesler, Miller |
+| Días visibles | Una regla general | Dice qué día con clases queda fuera del rango | Pareto |
+| Campus | Pasos en una lista apretada | Pasos numerados y, conectado, cuántas actividades trajo | Prägnanz |
+| Fotografías | Había que elegir para leer qué hacía cada calidad | Las dos, explicadas a la vista | Hick |
+| Datos | «Código JSON copiado», «Unexpected end of JSON input» | Frases que dicen qué pasó y qué hacer | Postel |
+| Pasar al teléfono | Todos los botones con el color de «elegido» | Neutros, con flecha | Similitud |
+| Permisos | El botón estrechaba la explicación en el teléfono | El botón va debajo y lo que falta, primero | Fitts, Posición serial |
+| Novedades | Una etiqueta en cada línea y texto suelto sobre el papel tapiz | Agrupadas por tipo; se ven cinco versiones y el resto al pedirlas | Miller, Región común |

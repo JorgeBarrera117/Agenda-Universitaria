@@ -24,10 +24,10 @@ export interface ChangelogEntry {
   changes: ChangeItem[];
 }
 
-export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
+export const CHANGE_GROUP_LABELS: Record<ChangeKind, string> = {
   nuevo: 'Nuevo',
-  mejora: 'Mejora',
-  correccion: 'Corrección',
+  mejora: 'Mejoras',
+  correccion: 'Correcciones',
 };
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
@@ -64,6 +64,10 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
       { kind: 'mejora', text: 'Desde la campana marcas como hecha una tarea vencida o la pasas a mañana.' },
       { kind: 'mejora', text: 'En Ajustes ves cómo te llegará el aviso de una clase tuya mientras eliges cuándo, y al tocar un tono lo escuchas.' },
       { kind: 'mejora', text: 'Si falta el permiso para avisar, la agenda te explica cómo darlo. En el navegador te dice qué avisos no pueden sonar.' },
+      { kind: 'mejora', text: 'Ajustes, a fondo: un buscador encuentra cualquier opción aunque la llames de otra forma («letra», «fondo», «huella»), y el menú te dice si te falta una copia o si tu campus está conectado.' },
+      { kind: 'mejora', text: 'Al elegir el color y la forma de los menús ves cómo quedan en el momento. Si no te gusta un perfil de colores o quitas tu foto de fondo, toca «Deshacer».' },
+      { kind: 'mejora', text: 'Al cerrar el semestre te propone el nombre del que sigue, y si perdiste el código de recuperación de tu PIN puedes crear otro.' },
+      { kind: 'mejora', text: 'Las novedades de cada versión van agrupadas: lo nuevo, las mejoras y las correcciones.' },
       { kind: 'mejora', text: 'Si eliminas por error una clase, algo de la agenda, una materia, un docente, un apunte, una foto, un archivo o una sesión de estudio, toca «Deshacer» y vuelve tal como estaba.' },
       { kind: 'mejora', text: 'Un repaso visual de toda la app: lo que eliges se ve igual en todas partes, con su ✓ y su borde, y los íconos de las materias se leen bien sobre cualquier color.' },
       { kind: 'mejora', text: 'Las cabeceras muestran datos útiles, como tus clases por semana o cuánto ocupan tus archivos, y Docentes, Apuntes y Archivos comparten la misma barra para buscar y ordenar.' },
@@ -75,6 +79,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
       { kind: 'correccion', text: 'Buscar una #etiqueta en Apuntes ya la encuentra, y «Copiar texto» conserva los párrafos y las listas.' },
       { kind: 'correccion', text: 'En el teléfono, el chat privado de la Sala Local ya no se sale de la pantalla, y tocar a un compañero guardado encuentra su sala en la misma red.' },
       { kind: 'correccion', text: 'En la campana, las fechas de tus actividades se leen desde hoy: ya no dice «mañana» en un aviso de otro día.' },
+      { kind: 'correccion', text: 'Restaurar una copia ya no reemplaza tus datos sin preguntar: antes ves qué trae la copia y qué tienes ahora, y se guarda una copia de lo actual por si te equivocas de archivo.' },
+      { kind: 'correccion', text: 'El código de recuperación del PIN ya no se pierde si tocas «Atrás» mientras se muestra.' },
       { kind: 'correccion', text: 'El aviso de prueba ya respeta con cuánta anticipación elegiste que te avise.' },
     ],
   },

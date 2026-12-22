@@ -1,6 +1,6 @@
 import React from 'react';
 import { Sparkles, TrendingUp, Wrench } from 'lucide-react';
-import { CHANGE_KIND_LABELS, type ChangeKind, type ChangelogEntry } from '../constants/changelog';
+import { CHANGE_GROUP_LABELS, type ChangeKind, type ChangelogEntry } from '../constants/changelog';
 
 const KIND_STYLES: Record<ChangeKind, { icon: React.ReactNode; className: string }> = {
   nuevo: {
@@ -17,6 +17,8 @@ const KIND_STYLES: Record<ChangeKind, { icon: React.ReactNode; className: string
   },
 };
 
+const KIND_ORDER: readonly ChangeKind[] = ['nuevo', 'mejora', 'correccion'];
+
 const formatDate = (isoDate: string) =>
   new Date(`${isoDate}T12:00:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -28,7 +30,7 @@ interface ChangelogEntryCardProps {
   plain?: boolean;
 }
 
-/** Una versión del historial: número, fecha, tema y cada cambio con su tipo (Nuevo, Mejora, Corrección). */
+/** Una versión del historial: número, fecha, tema y los cambios agrupados (lo nuevo, las mejoras y las correcciones). */
 export const ChangelogEntryCard: React.FC<ChangelogEntryCardProps> = ({ entry, isCurrent = false, plain = false }) => (
   <article
     aria-label={`Versión ${entry.version}`}
@@ -49,19 +51,24 @@ export const ChangelogEntryCard: React.FC<ChangelogEntryCardProps> = ({ entry, i
       )}
       <span className="text-11px text-[var(--color-md-on-surface-variant)]">{formatDate(entry.date)}</span>
     </header>
-    <p className="text-xs font-bold text-[var(--color-md-on-surface)]">{entry.title}</p>
-    <ul className="space-y-1.5">
-      {entry.changes.map((change, index) => (
-        <li key={index} className="flex items-start gap-2 text-xs leading-relaxed text-[var(--color-md-on-surface)]">
-          <span
-            className={`mt-0.5 inline-flex shrink-0 items-center gap-0.5 rounded px-1 py-px text-11px font-semibold ${KIND_STYLES[change.kind].className}`}
-          >
-            {KIND_STYLES[change.kind].icon}
-            {CHANGE_KIND_LABELS[change.kind]}
-          </span>
-          <span className="min-w-0">{change.text}</span>
-        </li>
-      ))}
-    </ul>
+    <p className="text-sm font-bold text-[var(--color-md-on-surface)]">{entry.title}</p>
+    {/* Por grupos, con el tipo dicho una sola vez: una etiqueta en cada línea era más ruido que ayuda */}
+    {KIND_ORDER.map((kind) => {
+      const changes = entry.changes.filter((change) => change.kind === kind);
+      if (changes.length === 0) return null;
+      return (
+        <section key={kind} className="space-y-1.5">
+          <h4 className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${KIND_STYLES[kind].className}`}>
+            {KIND_STYLES[kind].icon}
+            {CHANGE_GROUP_LABELS[kind]}
+          </h4>
+          <ul className="list-disc space-y-1 pl-5 text-13px leading-relaxed text-[var(--color-md-on-surface)] marker:text-[var(--color-md-outline)]">
+            {changes.map((change) => (
+              <li key={change.text}>{change.text}</li>
+            ))}
+          </ul>
+        </section>
+      );
+    })}
   </article>
 );

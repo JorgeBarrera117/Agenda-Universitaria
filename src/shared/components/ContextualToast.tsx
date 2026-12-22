@@ -46,6 +46,9 @@ export interface ToastAction {
   onClick: () => void;
 }
 
+/** Mostrar un aviso, con «Deshacer» u otra acción si hace falta. */
+export type ShowToast = (message: string, action?: ToastAction) => void;
+
 /** Tiempo de lectura según la importancia: los errores se quedan un poco más. */
 const DEFAULT_DURATION_MS: Record<ToastVariant, number> = {
   success: 3500,

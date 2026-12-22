@@ -19,6 +19,7 @@
     "test:horario": "node --test scripts/horario.test.mjs",
     "test:materias": "node --test scripts/materias.test.mjs",
     "test:estudio": "node --test scripts/estudio.test.mjs",
+    "test:ajustes": "node --test scripts/ajustes.test.mjs",
     "test:sala": "node --test scripts/sala.test.mjs",
     "test:clima": "node --test scripts/clima.test.mjs",
     "test:actualizaciones": "node --test scripts/actualizaciones.test.mjs",

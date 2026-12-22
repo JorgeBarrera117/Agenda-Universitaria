@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ALargeSmall, Check, Clock, Monitor } from 'lucide-react';
-import { M3Switch, SettingsPaperBlock, SettingsStack, SettingsVeil } from './SettingsPrimitives';
+import { SettingsPaperBlock, SettingsStack, SettingsSwitchRow, SettingsVeil } from './SettingsPrimitives';
 import { useAppSettings } from '../hooks/useAppSettings';
 import { TEXT_SCALE_FACTORS, type TextScale, type TimeFormat } from '../types';
 import { McpIntegrationSettings } from '../../mcp/components/McpIntegrationSettings';
@@ -61,7 +61,7 @@ export const GeneralSettings: React.FC = () => {
                 <span aria-hidden="true" className="font-display font-medium leading-none" style={{ fontSize: `${Math.round(20 * TEXT_SCALE_FACTORS[option.id])}px` }}>
                   Aa
                 </span>
-                <span className="text-xs font-medium">{option.label}</span>
+                <span className="text-13px font-medium">{option.label}</span>
                 {selected && <Check className="absolute right-2 top-2 h-4 w-4" aria-hidden="true" />}
               </button>
             );
@@ -72,7 +72,7 @@ export const GeneralSettings: React.FC = () => {
         </SettingsVeil>
       </SettingsPaperBlock>
 
-      <SettingsPaperBlock icon={<Clock />} title="Formato de hora" subtitle="Cómo se ven las horas en el horario, avisos y widgets.">
+      <SettingsPaperBlock icon={<Clock />} title="Formato de hora" subtitle="Cómo se ven las horas en el horario, la agenda y los avisos.">
         <div role="radiogroup" aria-label="Formato de hora" className="grid grid-cols-2 gap-2">
           {TIME_FORMATS.map((option) => {
             const selected = current === option.id;
@@ -87,7 +87,7 @@ export const GeneralSettings: React.FC = () => {
               >
                 <span className="block text-sm font-medium">{option.label}</span>
                 {selected && <Check className="absolute right-3 top-3 h-4 w-4" aria-hidden="true" />}
-                <span className="block font-mono text-xs opacity-80">{option.example}</span>
+                <span className="block text-13px tabular-nums opacity-80">{option.example}</span>
               </button>
             );
           })}
@@ -100,18 +100,13 @@ export const GeneralSettings: React.FC = () => {
           title="Esta computadora"
           subtitle="Al cerrar la ventana, la agenda sigue en la bandeja del sistema (junto al reloj) para avisarte."
         >
-          <SettingsVeil className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-[var(--color-md-on-surface)]">Iniciar con Windows</p>
-              <p className="text-11px text-[var(--color-md-on-surface-variant)]">Se abre oculta al encender la computadora.</p>
-            </div>
-            <M3Switch
-              checked={launchAtLogin ?? false}
-              disabled={launchAtLogin === null}
-              onChange={(enabled) => void desktop.setLaunchAtLogin(enabled).then(setLaunchAtLogin)}
-              label="Iniciar con Windows"
-            />
-          </SettingsVeil>
+          <SettingsSwitchRow
+            title="Iniciar con Windows"
+            description="Se abre oculta al encender la computadora."
+            checked={launchAtLogin ?? false}
+            disabled={launchAtLogin === null}
+            onChange={(enabled) => void desktop.setLaunchAtLogin(enabled).then(setLaunchAtLogin)}
+          />
         </SettingsPaperBlock>
       )}
 

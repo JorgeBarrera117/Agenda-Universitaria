@@ -3,7 +3,8 @@ import { db } from '../db/AppDatabase';
 import { WidgetBridge } from '../plugins/widgetBridge';
 import { sanitizeNoteHtml } from './sanitizeHtml';
 import { blobToDataUrl, dataUrlToBlob } from './dataUrl';
-import { parseBackupPayload } from './backupSchema';
+import { parseBackupPayload, type ParsedBackup } from './backupSchema';
+import { describeBackup, safetyCopyName, type BackupCounts, type BackupPreview } from './backupSummary';
 import { exportDocuments, prepareDocuments, replaceAllDocuments } from '../../features/subjects/services/documentStorage';
 import { applySettingsBackup, collectSettingsForBackup, parseSettingsBackup } from '../../features/settings/services/settingsBackup';
 import { readStoredSettings } from '../../features/settings/hooks/useAppSettings';
@@ -139,21 +140,15 @@ export async function saveBackupToDownloads(): Promise<{ success: boolean; fileN
     }
   }
 
-  // Fallback para navegador web
-  const blob = new Blob([jsonString], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  URL.revokeObjectURL(url);
+  // En el navegador, una descarga normal
+  downloadJson(jsonString, fileName);
   return { success: true, fileName };
 }
 
 /**
  * 2. Compartir respaldo mediante la hoja nativa de Android (WhatsApp, Drive, Gmail, etc.)
  */
-export async function shareBackup(): Promise<{ success: boolean; canceled?: boolean }> {
+export async function shareBackup(): Promise<{ success: boolean; canceled?: boolean; copied?: boolean }> {
   const { jsonString, fileName } = await generateBackupData();
 
   if (Capacitor.isNativePlatform()) {
@@ -189,8 +184,7 @@ export async function shareBackup(): Promise<{ success: boolean; canceled?: bool
   }
 
   // Si no se puede compartir, copiar al portapapeles como respaldo seguro
-  await copyBackupToClipboard();
-  return { success: true };
+  return { success: await copyBackupToClipboard(), copied: true };
 }
 
 /**
@@ -228,7 +222,7 @@ export async function saveBackupWithPicker(): Promise<ExportResult> {
         suggestedName: fileName,
         types: [
           {
-            description: 'Archivo de Respaldo JSON',
+            description: 'Copia de la agenda',
             accept: { 'application/json': ['.json'] },
           },
         ],
@@ -299,10 +293,59 @@ export async function exportDatabaseBackup(): Promise<ExportResult> {
   return saveBackupWithPicker();
 }
 
-/**
- * Restaura toda la base de datos a partir de una cadena JSON en texto crudo
- */
+export interface PreparedRestore {
+  /** Qué trae la copia, para confirmarlo antes de reemplazar nada. */
+  preview: BackupPreview;
+  /** Reemplaza los datos actuales por los de la copia. */
+  apply: () => Promise<void>;
+}
+
+/** Lo que hay ahora en este dispositivo, para compararlo con una copia. */
+export async function countCurrentData(): Promise<BackupCounts> {
+  const [subjects, scheduleSlots, notes, professors, agendaEvents, studySessions, documents] = await Promise.all([
+    db.subjects.count(),
+    db.scheduleSlots.count(),
+    db.notes.count(),
+    db.professors.count(),
+    db.agendaEvents.count(),
+    db.studySessions.count(),
+    db.subjectDocuments.count(),
+  ]);
+  return { subjects, scheduleSlots, notes, professors, agendaEvents, studySessions, documents };
+}
+
+/** Copia completa de lo actual antes de restaurar otra encima. Devuelve dónde quedó. */
+export async function saveSafetyCopy(now = new Date()): Promise<string> {
+  const { jsonString } = await generateBackupData({ scope: 'full' });
+  const fileName = safetyCopyName(now);
+  if (Capacitor.isNativePlatform()) {
+    await WidgetBridge.saveToDownloads({ content: jsonString, fileName });
+    return 'Descargas';
+  }
+  if (window.electronAPI?.saveBackupFile) {
+    await window.electronAPI.saveBackupFile({ fileName, content: jsonString });
+    return 'Documentos › Agenda Universitaria › Respaldos';
+  }
+  downloadJson(jsonString, fileName);
+  return 'Descargas';
+}
+
+function downloadJson(jsonString: string, fileName: string): void {
+  const url = URL.createObjectURL(new Blob([jsonString], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+/** Restaura de una vez, sin preguntar: solo si quien llama ya lo confirmó. */
 export async function restoreFromRawJson(rawText: string): Promise<void> {
+  await (await prepareRestore(rawText)).apply();
+}
+
+/** Lee y valida la copia sin tocar nada todavía: si está dañada, falla aquí y los datos siguen igual. */
+export async function prepareRestore(rawText: string): Promise<PreparedRestore> {
   let cleanText = (rawText || '').trim();
 
   // Eliminar Byte Order Mark (BOM) UTF-8 si está presente al inicio del archivo
@@ -312,7 +355,7 @@ export async function restoreFromRawJson(rawText: string): Promise<void> {
 
   if (!cleanText || cleanText.length === 0) {
     throw new Error(
-      'El archivo de respaldo seleccionado está completamente vacío (0 bytes). Verifica que seleccionaste el archivo correcto o usa la opción "Restaurar Pegando Texto".'
+      'Esa copia está vacía. Revisa que sea el archivo correcto.'
     );
   }
 
@@ -322,7 +365,7 @@ export async function restoreFromRawJson(rawText: string): Promise<void> {
   } catch (err: unknown) {
     if (err instanceof SyntaxError) {
       throw new Error(
-        'El archivo seleccionado no tiene un formato JSON válido o está incompleto (Unexpected end of JSON input). Si guardaste el respaldo recientemente, asegúrate de que se descargó completo o prueba la opción "Restaurar Pegando Texto".'
+        'No es una copia de la agenda, o está incompleta. Tus datos no cambiaron. Si la descargaste, comprueba que terminó de bajar.'
       );
     }
     throw err;
@@ -335,6 +378,17 @@ export async function restoreFromRawJson(rawText: string): Promise<void> {
   const rawData = (parsed as { data?: { settings?: unknown; wallpaperImage?: unknown } }).data;
   const personal = parseSettingsBackup(rawData?.settings, rawData?.wallpaperImage);
 
+  return {
+    preview: describeBackup(parsed, backup, documents?.metadata.length ?? null, personal !== null),
+    apply: () => replaceAllData(backup, documents, personal),
+  };
+}
+
+async function replaceAllData(
+  backup: ParsedBackup,
+  documents: ReturnType<typeof prepareDocuments> | null,
+  personal: ReturnType<typeof parseSettingsBackup>
+): Promise<void> {
   await db.transaction('rw', [db.subjects, db.professors, db.scheduleSlots, db.notes, db.noteImages, db.noteAudios, db.agendaEvents, db.agendaSounds, db.studySessions, db.campusCourses, db.campusEvents, db.campusNews, db.alertLog], async () => {
     await db.subjects.clear();
     await db.professors.clear();
@@ -380,32 +434,14 @@ export async function restoreFromRawJson(rawText: string): Promise<void> {
   if (personal) applySettingsBackup(personal);
 }
 
-/**
- * 5. Restaura toda la base de datos de forma nativa e infalible en Android mediante SAF (Storage Access Framework)
- */
-export async function pickAndRestoreBackup(): Promise<{ success: boolean; canceled?: boolean }> {
-  if (Capacitor.isNativePlatform()) {
-    try {
-      const res = await WidgetBridge.pickAndReadJsonFile();
-      if (res.canceled) {
-        return { success: false, canceled: true };
-      }
-      if (res.content) {
-        await restoreFromRawJson(res.content);
-        return { success: true, canceled: false };
-      }
-    } catch (e) {
-      console.warn('Fallo en selector nativo pickAndReadJsonFile:', e);
-      throw e;
-    }
-  }
-  return { success: false, canceled: false };
+/** Elige la copia con el selector de Android y devuelve su texto; null si se canceló. */
+export async function pickBackupText(): Promise<string | null> {
+  const res = await WidgetBridge.pickAndReadJsonFile();
+  return res.canceled ? null : (res.content ?? '');
 }
 
-/**
- * Restaura toda la base de datos a partir de un archivo File (.json) en navegadores web
- */
-export async function importDatabaseBackup(file: File): Promise<void> {
+/** El texto de una copia elegida como archivo (.json) en el navegador o en Windows. */
+export async function readBackupFile(file: File): Promise<string> {
   let text = '';
   try {
     text = await file.text();
@@ -423,9 +459,5 @@ export async function importDatabaseBackup(file: File): Promise<void> {
     });
   }
 
-  if (!text || text.trim() === '') {
-    throw new Error('El archivo seleccionado está vacío (0 bytes). Verifica que elegiste la copia de seguridad correcta.');
-  }
-
-  await restoreFromRawJson(text);
+  return text;
 }

@@ -6,16 +6,26 @@ import { PALETTE_AREA_TONES } from '../../../shared/utils/areaTones';
 import { applyTheme, isValidCustomPalette } from '../../../shared/utils/theme';
 import { getCustomWallpaperDataUrl, saveCustomWallpaperDataUrl } from '../../../shared/wallpapers/customWallpaper';
 import { getPatternMask, isPatternWallpaper, patternMaskSize } from '../../../shared/wallpapers/wallpaperPatterns';
+import type { ShowToast } from '../../../shared/components/ContextualToast';
 import type { AppSettings } from '../types';
-import { M3Switch, SettingsPaperBlock, SettingsStack } from './SettingsPrimitives';
+import { M3Switch, SettingsPaperBlock, SettingsStack, SettingsSwitchRow } from './SettingsPrimitives';
 import { WallpaperPicker } from './WallpaperPicker';
 import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
 
 interface WallpaperSettingsSectionProps {
   settings: AppSettings;
   updateSettings: (next: Partial<AppSettings>) => void;
-  onShowToast: (message: string) => void;
+  onShowToast: ShowToast;
 }
+
+/** El papel tapiz de fábrica: el dibujo del campus, tenue. */
+const DEFAULT_WALLPAPER = {
+  wallpaperStyle: 'campus',
+  wallpaperOpacity: 16,
+  wallpaperScale: 100,
+  wallpaperBlur: 0,
+  wallpaperTintWithTheme: true,
+} satisfies Partial<AppSettings>;
 
 /**
  * Sub-página «Papel tapiz» de Ajustes: galería, foto propia, colores de la foto,
@@ -30,6 +40,10 @@ export const WallpaperSettingsSection: React.FC<WallpaperSettingsSectionProps> =
   const [wallpaperTuneOpen, setWallpaperTuneOpen] = useState(false);
   const [customWallpaperPreview, setCustomWallpaperPreview] = useState<string | null>(() =>
     getCustomWallpaperDataUrl()
+  );
+  // «Restablecer» solo aparece si hay algo que devolver a su sitio
+  const isDefault = (Object.keys(DEFAULT_WALLPAPER) as (keyof typeof DEFAULT_WALLPAPER)[]).every(
+    (key) => (settings[key] ?? DEFAULT_WALLPAPER[key]) === DEFAULT_WALLPAPER[key]
   );
   const wallpaperInputRef = useRef<HTMLInputElement>(null);
 
@@ -76,7 +90,7 @@ export const WallpaperSettingsSection: React.FC<WallpaperSettingsSectionProps> =
             wallpaperStyle: 'custom',
             wallpaperOpacity: Math.max(25, settings.wallpaperOpacity ?? 35),
           });
-          onShowToast('Foto de papel tapiz aplicada con éxito');
+          onShowToast('Tu foto ya es el papel tapiz.');
         }
         canvas.width = 0;
         canvas.height = 0;
@@ -87,10 +101,19 @@ export const WallpaperSettingsSection: React.FC<WallpaperSettingsSectionProps> =
   };
 
   const handleRemoveCustomWallpaper = () => {
+    const photo = customWallpaperPreview;
+    const { wallpaperStyle, wallpaperOpacity } = settings;
     saveCustomWallpaperDataUrl(null);
     setCustomWallpaperPreview(null);
-    updateSettings({ ...settings, wallpaperStyle: 'campus', wallpaperOpacity: 16 });
-    onShowToast('Foto eliminada. Papel tapiz universitario restaurado.');
+    updateSettings({ wallpaperStyle: 'campus', wallpaperOpacity: 16 });
+    onShowToast('Foto quitada: volvió el dibujo del campus.', {
+      label: 'Deshacer',
+      onClick: () => {
+        saveCustomWallpaperDataUrl(photo);
+        setCustomWallpaperPreview(photo);
+        updateSettings({ wallpaperStyle, wallpaperOpacity });
+      },
+    });
   };
 
   // Colores de la foto de fondo (ADR 021): Material You toma el color principal de la foto y con él
@@ -132,18 +155,15 @@ export const WallpaperSettingsSection: React.FC<WallpaperSettingsSectionProps> =
           title="Dibujo o foto"
           subtitle="El dibujo o la foto que va detrás de toda tu agenda."
           aside={
-            <button
+            isDefault ? undefined : <button
               type="button"
               onClick={() => {
-                updateSettings({
-                  ...settings,
-                  wallpaperStyle: 'campus',
-                  wallpaperOpacity: 16,
-                  wallpaperScale: 100,
-                  wallpaperBlur: 0,
-                  wallpaperTintWithTheme: true,
+                const { wallpaperStyle, wallpaperOpacity, wallpaperScale, wallpaperBlur, wallpaperTintWithTheme } = settings;
+                updateSettings(DEFAULT_WALLPAPER);
+                onShowToast('Papel tapiz como al principio.', {
+                  label: 'Deshacer',
+                  onClick: () => updateSettings({ wallpaperStyle, wallpaperOpacity, wallpaperScale, wallpaperBlur, wallpaperTintWithTheme }),
                 });
-                onShowToast('Papel tapiz restablecido a valores por defecto');
               }}
               className="hit-44 inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/10"
             >
@@ -178,22 +198,13 @@ export const WallpaperSettingsSection: React.FC<WallpaperSettingsSectionProps> =
           />
 
           {/* Decoración de temporada: Navidad (1–30 dic) y Año Nuevo (31 dic–31 ene), ver shared/seasons */}
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] px-3 py-2.5 soft:rounded-3xl soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
-            <span className="flex min-w-0 items-center gap-2.5">
-              <Snowflake className="h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
-              <span className="min-w-0">
-                <span className="block text-sm font-bold text-[var(--color-md-on-surface)]">Decoración de temporada</span>
-                <span className="block text-xs leading-snug text-[var(--color-md-on-surface-variant)]">
-                  Nieve en Navidad y fuegos artificiales en Año Nuevo.
-                </span>
-              </span>
-            </span>
-            <M3Switch
-              checked={settings.seasonalDecorations !== false}
-              onChange={(seasonalDecorations) => updateSettings({ ...settings, seasonalDecorations })}
-              label="Decoración de temporada"
-            />
-          </div>
+          <SettingsSwitchRow
+            icon={<Snowflake />}
+            title="Decoración de temporada"
+            description="Nieve en Navidad y fuegos artificiales en Año Nuevo."
+            checked={settings.seasonalDecorations !== false}
+            onChange={(seasonalDecorations) => updateSettings({ ...settings, seasonalDecorations })}
+          />
 
           {/* Controles de Opacidad, Tamaño y Desenfoque */}
           {(settings.wallpaperStyle || 'campus') !== 'none' && (
@@ -334,16 +345,16 @@ export const WallpaperSettingsSection: React.FC<WallpaperSettingsSectionProps> =
                 <div className="flex items-center justify-between pt-1.5 border-t border-[var(--color-md-outline-variant)]/60 soft:border-transparent">
                   <div>
                     <span className="text-xs font-bold text-[var(--color-md-on-surface)] block">
-                      Fusionar foto con tema
+                      Teñir la foto con tu tema
                     </span>
                     <span className="text-11px text-[var(--color-md-on-surface-variant)]">
-                      Aplica matiz armónico sobre tu imagen
+                      Le da un matiz de los colores de la app.
                     </span>
                   </div>
                   <M3Switch
                     checked={settings.wallpaperTintWithTheme ?? true}
                     onChange={(checked) => updateSettings({ ...settings, wallpaperTintWithTheme: checked })}
-                    label="Fusionar foto con el tema"
+                    label="Teñir la foto con tu tema"
                   />
                 </div>
               )}
@@ -351,7 +362,7 @@ export const WallpaperSettingsSection: React.FC<WallpaperSettingsSectionProps> =
               {/* 5. Ventana de Previsualización en Vivo */}
               <div className="pt-1">
                 <span className="text-xs font-semibold text-[var(--color-md-on-surface-variant)] block mb-1">
-                  Vista previa en tiempo real
+                  Así se verá
                 </span>
                 <div className="relative h-20 sm:h-22 rounded-xl bg-[var(--color-md-surface)] border border-[var(--color-md-outline-variant)] overflow-hidden flex items-center justify-center p-2.5 shadow-inner">
                   {/* Fondo simulado en vivo */}

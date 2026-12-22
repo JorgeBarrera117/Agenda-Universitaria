@@ -4,7 +4,6 @@ import {
   Layers,
   Monitor,
   Moon,
-  MousePointerClick,
   Palette,
   PanelBottom,
   Pipette,
@@ -25,7 +24,7 @@ import {
   paletteDisplayName,
   type ThemeTokenSet,
 } from '../../../shared/utils/theme';
-import { M3Switch, SettingsPaperBlock } from './SettingsPrimitives';
+import { M3Switch, SettingsFieldLabel, SettingsPaperBlock } from './SettingsPrimitives';
 import { CustomPaletteCreator } from './CustomPaletteCreator';
 import { CardSurfacePicker } from './CardSurfacePicker';
 import { isPerformanceModeAuto, isPerformanceModeOn } from '../../../shared/utils/deviceProfile';
@@ -48,6 +47,14 @@ const THEME_OPTIONS: SegmentedOption<ThemeMode>[] = [
 ];
 
 const PRESET_KEYS = Object.keys(MATERIAL_COLOR_PALETTES) as PresetPalette[];
+
+/** Nombre de lo elegido en una fila de círculos de color, que por sí solos no dicen cuál es. */
+const SwatchName: React.FC<{ name: string; detail?: string }> = ({ name, detail }) => (
+  <p className="text-13px text-[var(--color-md-on-surface-variant)]" aria-live="polite">
+    <span className="font-bold text-[var(--color-md-on-surface)]">{name}</span>
+    {detail && ` · ${detail}`}
+  </p>
+);
 
 interface ThemeModeSectionProps {
   value: ThemeMode;
@@ -125,12 +132,6 @@ export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
         icon={<Palette />}
         title="Paleta"
         subtitle="Los colores de fondo, tarjetas y botones de toda la app. Con «+» creas la tuya."
-        aside={
-          <span className="inline-flex min-w-0 max-w-[9rem] items-center gap-1.5 rounded-full bg-[var(--color-md-primary-container)] px-2.5 py-1 text-11px font-bold text-[var(--color-md-on-primary-container)] sm:max-w-none">
-            <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--color-md-primary)]" aria-hidden="true" />
-            <span className="truncate">{paletteDisplayName(currentPalette)}</span>
-          </span>
-        }
       >
         {/* Teléfono: fila deslizable, «+» fijo al inicio y un degradado que avisa que hay más. Desde tableta, todas a la vista */}
         <div className="-mx-1 flex items-center gap-2 sm:items-start">
@@ -200,11 +201,8 @@ export const ThemeColorSection: React.FC<ThemeColorSectionProps> = ({
           </ScrollRow>
         </div>
 
-        {activeSubtitle && (
-          <p className="text-11px text-[var(--color-md-on-surface-variant)]" aria-live="polite">
-            {activeSubtitle}
-          </p>
-        )}
+        {/* El nombre, junto a los círculos (proximidad): en la cabecera le quitaba el ancho a la explicación */}
+        <SwatchName name={paletteDisplayName(currentPalette)} detail={activeSubtitle} />
       </SettingsPaperBlock>
 
       {/* "Crea tu paleta": su propio bloque, para que la vista previa y los colores tengan aire */}
@@ -272,10 +270,10 @@ export const CardFinishSection: React.FC<Omit<CardStyleSectionProps, 'onPerforma
 export const PerformanceModeSection: React.FC<Omit<CardStyleSectionProps, 'onCardSurfaceChange'>> = ({ settings, onPerformanceModeChange }) => (
     <SettingsPaperBlock
       icon={<Zap />}
-      title="Modo Ultra Fluidez (Bajo consumo)"
+      title="Modo Ultra Fluidez"
       subtitle={
         <>
-          Desactiva desenfoques pesados y sombras para máxima velocidad y ahorro de batería.
+          Quita desenfoques y sombras: la app va más rápida y gasta menos batería.
           {isPerformanceModeAuto(settings) && (
             <span className="mt-1 block font-semibold text-[var(--color-md-primary)]">
               Activado automáticamente: este equipo tiene poca memoria. Puedes apagarlo si quieres.
@@ -283,7 +281,7 @@ export const PerformanceModeSection: React.FC<Omit<CardStyleSectionProps, 'onCar
           )}
         </>
       }
-      aside={<M3Switch checked={isPerformanceModeOn(settings)} onChange={onPerformanceModeChange} label="Modo Ultra Fluidez (Bajo consumo)" />}
+      aside={<M3Switch checked={isPerformanceModeOn(settings)} onChange={onPerformanceModeChange} label="Modo Ultra Fluidez" />}
     />
 );
 
@@ -329,37 +327,37 @@ const NAV_ACTION_OPTIONS: SegmentedOption<'floating' | 'inBar'>[] = [
   { icon: <Menu className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'inBar', label: 'Dentro del menú' },
 ];
 
-/**
- * Barra de abajo (ADR 021, decisión 64): «Paleta» (la de siempre) o un color propio, de los sugeridos o
- * de «Otro color». El texto y la píldora activa se eligen solos para que se lean sobre el color.
- */
-/**
- * Menú inferior (Ajustes → Apariencia → Menú inferior): su forma y dónde va el botón de crear, cada
- * uno en su bloque (en pantallas anchas no hay menú abajo y el botón sigue flotando).
- */
+/** Menú inferior: su forma y dónde va el botón de crear (en pantallas anchas no hay menú abajo). */
 export const NavBarLayoutSection: React.FC<NavBarLayoutSectionProps> = ({ shape, onShapeChange, actionInBar, onActionInBarChange }) => (
   <>
-    <SettingsPaperBlock icon={<PanelBottom />} title="Forma del menú" subtitle="En cápsula flota con aire alrededor; acoplado va pegado al borde de abajo.">
-      <SegmentedControl value={shape} onChange={onShapeChange} options={NAV_SHAPE_OPTIONS} ariaLabel="Forma del menú de abajo" />
-    </SettingsPaperBlock>
-    <SettingsPaperBlock icon={<MousePointerClick />} title="Botón de crear" subtitle="El botón de cada apartado para añadir algo nuevo.">
+    <div className="space-y-2">
+      <SettingsFieldLabel label="Forma" help="En cápsula flota con aire alrededor; acoplado va pegado al borde." />
+      <SegmentedControl value={shape} onChange={onShapeChange} options={NAV_SHAPE_OPTIONS} ariaLabel="Forma del menú inferior" tone="tonal" />
+    </div>
+    <div className="space-y-2">
+      <SettingsFieldLabel label="Botón de crear" help="El que añade una clase, una tarea o un apunte." />
       <SegmentedControl
         value={actionInBar ? 'inBar' : 'floating'}
         onChange={(next) => onActionInBarChange(next === 'inBar')}
         options={NAV_ACTION_OPTIONS}
         ariaLabel="Lugar del botón de crear"
+        tone="tonal"
       />
-    </SettingsPaperBlock>
+    </div>
   </>
 );
 
+/**
+ * Color de una barra (ADR 021, decisión 64): automático, uno sugerido u «Otro color». La tinta y la
+ * píldora activa se eligen solas para que se lean encima.
+ */
 export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({
   value,
   onChange,
   title = 'Color',
-  subtitle = 'El mismo en claro y en oscuro. «Automático» usa un tono de tu paleta que resalta sobre el fondo.',
-  ariaLabel = 'Color de la barra de abajo',
-  pickerTitle = 'Color de la barra de abajo',
+  subtitle = '«Automático» sale de tu paleta. Uno propio es el mismo en claro y en oscuro.',
+  ariaLabel = 'Color del menú inferior',
+  pickerTitle = 'Color del menú inferior',
 }) => {
   const [pickerOpen, setPickerOpen] = useState(false);
   const current = value?.toUpperCase();
@@ -394,21 +392,8 @@ export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({
     }`;
 
   return (
-    <SettingsPaperBlock
-      icon={<Palette />}
-      title={title}
-      subtitle={subtitle}
-      aside={
-        <span className="inline-flex min-w-0 max-w-[8rem] items-center gap-1.5 rounded-full bg-[var(--color-md-primary-container)] px-2.5 py-1 text-11px font-bold text-[var(--color-md-on-primary-container)] sm:max-w-none">
-          <span
-            className="h-2 w-2 shrink-0 rounded-full ring-1 ring-[var(--color-md-outline-variant)]"
-            style={{ backgroundColor: current ?? 'var(--md-card-surface)' }}
-            aria-hidden="true"
-          />
-          <span className="truncate">{currentName}</span>
-        </span>
-      }
-    >
+    <div className="space-y-2">
+      <SettingsFieldLabel label={title} help={subtitle} />
       <ScrollRow
         role="radiogroup"
         aria-label={ariaLabel}
@@ -477,6 +462,7 @@ export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({
           <Pipette className="h-4 w-4" aria-hidden="true" />
         </button>
       </ScrollRow>
+      <SwatchName name={currentName} />
 
       <M3ColorPickerModal
         isOpen={pickerOpen}
@@ -489,6 +475,6 @@ export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({
         title={pickerTitle}
         showIconContrastHint={false}
       />
-    </SettingsPaperBlock>
+    </div>
   );
 };

@@ -3,6 +3,7 @@ import { Image as ImageIcon, Layers, Palette, PanelTop } from 'lucide-react';
 import { PALETTE_AREA_TONES, areaTonesName, type AreaToneSet } from '../../../shared/utils/areaTones';
 import { applyTheme, paletteDisplayName } from '../../../shared/utils/theme';
 import { withColorProfile, type ColorProfile } from '../colorProfiles';
+import type { ShowToast, ToastAction } from '../../../shared/components/ContextualToast';
 import type { AppSettings, CardSurfaceStyle, CustomPaletteSettings, MaterialColorTheme } from '../types';
 import { CARD_SURFACE_OPTIONS, getWallpaperSummary, type SettingsCategory } from '../utils/settingsMeta';
 import { AreaTonesSection, ColorProfileSection } from './ColorProfileSection';
@@ -14,7 +15,7 @@ interface AppearanceSettingsSectionProps {
   settings: AppSettings;
   updateSettings: (next: Partial<AppSettings>) => void;
   onOpenSubView: (view: SettingsCategory) => void;
-  onShowToast: (message: string) => void;
+  onShowToast: ShowToast;
 }
 
 /**
@@ -34,19 +35,29 @@ export const AppearanceSettingsSection: React.FC<AppearanceSettingsSectionProps>
     onShowToast(`Tema cambiado a: ${newTheme === 'dark' ? 'Oscuro' : newTheme === 'light' ? 'Claro' : 'Automático'}`);
   };
 
+  // Un perfil o una paleta cambian varios colores de golpe: «Deshacer» los devuelve todos juntos
+  const undoColors: ToastAction = {
+    label: 'Deshacer',
+    onClick: () => {
+      const { colorPalette, customPalette, areaTones, navBarColor, topBarColor } = settings;
+      applyTheme(settings.theme, colorPalette, customPalette);
+      updateSettings({ colorPalette, customPalette, areaTones, navBarColor, topBarColor });
+    },
+  };
+
   // Manejador de cambio de paleta dinámica Material You
   const handleColorPaletteChange = (newPalette: MaterialColorTheme) => {
     applyTheme(settings.theme, newPalette, settings.customPalette);
     // Elegir una paleta suelta pinta también los apartados con ella (ADR 041)
     updateSettings({ ...settings, colorPalette: newPalette, areaTones: PALETTE_AREA_TONES });
-    onShowToast(`Paleta ${paletteDisplayName(newPalette)}: los apartados toman su color`);
+    onShowToast(`Paleta ${paletteDisplayName(newPalette)}: los apartados toman su color`, undoColors);
   };
 
   // Paleta propia creada en Temas: se guarda ya calculada y queda seleccionada
   const handleCustomPaletteApply = (customPalette: CustomPaletteSettings) => {
     applyTheme(settings.theme, 'custom', customPalette);
     updateSettings({ colorPalette: 'custom', customPalette, areaTones: PALETTE_AREA_TONES });
-    onShowToast('Tu paleta está aplicada.');
+    onShowToast('Tu paleta está aplicada.', undoColors);
   };
 
   // Resumen del papel tapiz para su fila en Apariencia
@@ -61,7 +72,7 @@ export const AppearanceSettingsSection: React.FC<AppearanceSettingsSectionProps>
   const handleColorProfileChange = (profile: ColorProfile) => {
     applyTheme(settings.theme, profile.palette, settings.customPalette);
     updateSettings(withColorProfile(settings, profile));
-    onShowToast(`Perfil de colores: ${profile.name}`);
+    onShowToast(`Perfil de colores: ${profile.name}`, undoColors);
   };
 
   const handleAreaTonesChange = (areaTones: AreaToneSet) => {
@@ -111,7 +122,7 @@ export const AppearanceSettingsSection: React.FC<AppearanceSettingsSectionProps>
           <SettingsRow
             icon={<PanelTop className="h-4 w-4" />}
             title="Menús"
-            subtitle={`Superior: ${settings.topBarColor ? 'color propio' : 'automático'} · inferior: ${settings.navBarShape === 'docked' ? 'acoplado' : 'en cápsula'}, botón ${settings.navActionInBar ? 'dentro' : 'flotante'}`}
+            subtitle={`Color ${settings.topBarColor || settings.navBarColor ? 'propio' : 'automático'} · ${settings.navBarShape === 'docked' ? 'acoplado abajo' : 'en cápsula'}`}
             onClick={() => onOpenSubView('menus')}
           />
         </SettingsGroup>

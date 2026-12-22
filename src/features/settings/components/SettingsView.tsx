@@ -24,7 +24,9 @@ import { PageHeader, PAGE_HEADER_PRIMARY_BUTTON } from '../../../shared/componen
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { StudentProfileForm, type ProfileFields } from './StudentProfileForm';
 import type { AppSettings } from '../types';
+import type { ShowToast } from '../../../shared/components/ContextualToast';
 import { WeatherPanels } from '../../weather/components/WeatherPanels';
+import { formatBytes } from '../../../shared/utils/formatBytes';
 import { useNavState } from '../../../shared/hooks/useNavState';
 import {
   APPEARANCE_CHILDREN,
@@ -41,7 +43,7 @@ export type { SettingsCategory } from '../utils/settingsMeta';
 
 interface SettingsViewProps {
   onBack: () => void;
-  onShowToast: (message: string) => void;
+  onShowToast: ShowToast;
   /** Sub-página con la que abrir Ajustes (p. ej. las novedades desde el aviso "Lo nuevo"). */
   initialSubView?: SettingsCategory;
 }
@@ -57,6 +59,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const { subjects } = useSubjects();
   const { slots } = useSchedule();
 
+  const [query, setQuery] = useState('');
   const [activeSubView, setActiveSubView, setActiveSubViewNow] = useNavState<SettingsCategory | null>(initialSubView ?? null);
   // Último resultado de la comprobación de versiones (la del arranque o la manual de la subvista)
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(() => getLastUpdateCheck());
@@ -124,6 +127,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       backFromSubView();
       return true;
     }
+    // Con una búsqueda escrita, Atrás la borra antes de salir de Ajustes
+    if (query) {
+      setQuery('');
+      return true;
+    }
     onBack();
     return true;
   }, BACK_PRIORITY.SETTINGS);
@@ -140,19 +148,19 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const handleSaveSemester = () => {
     const trimmed = semesterInput.trim() || 'Semestre Actual';
     updateSettings({ ...settings, semesterName: trimmed });
-    onShowToast('Periodo académico actualizado.');
+    onShowToast(`Semestre: ${trimmed}`);
   };
 
   // Manejador de vista inicial de horario
   const handleViewModeChange = (defaultView: AppSettings['defaultScheduleView']) => {
     updateSettings({ ...settings, defaultScheduleView: defaultView });
-    onShowToast(`Vista inicial de horario: ${defaultView === 'weekly' ? 'Semanal' : 'Por día'}`);
+    onShowToast(`El horario se abrirá: ${defaultView === 'weekly' ? 'por semana' : defaultView === 'daily' ? 'por día' : 'según el tamaño de la pantalla'}`);
   };
 
   // Manejador de días lectivos visibles
   const handleVisibleDaysChange = (visibleDays: AppSettings['visibleDays']) => {
     updateSettings({ ...settings, visibleDays });
-    onShowToast('Días de cursada actualizados.');
+    onShowToast(`Días visibles: ${visibleDays === 'mon-fri' ? 'lunes a viernes' : visibleDays === 'mon-sat' ? 'lunes a sábado' : 'toda la semana'}`);
   };
 
   // Manejador de calidad de imagen
@@ -177,7 +185,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         {activeSubView === null ? (
           <SettingsMainMenu
             settings={settings}
-            storageUsedMB={storageEstimate.usedMB}
+            query={query}
+            onQueryChange={setQuery}
             lockActive={lockActive}
             permissionsLoaded={permissions.loaded}
             pendingPermissionsCount={permissions.pendingCount}
@@ -255,6 +264,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             {activeSubView === 'schedule' && (
               <ScheduleSettings
                 settings={settings}
+                slots={slots}
+                activeSubjects={subjects.filter((subject) => !subject.isArchived).length}
                 semesterInput={semesterInput}
                 onSemesterInputChange={setSemesterInput}
                 onSaveSemester={handleSaveSemester}
@@ -297,11 +308,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
             {/* Datos: primero el estado de tus copias (posición serial), después guardar y restaurar,
                 y al final pasar los datos a otro dispositivo */}
-            {activeSubView === 'backup' && <BackupScheduleSettings />}
+            {activeSubView === 'backup' && (
+              <BackupScheduleSettings
+                usedLabel={typeof storageEstimate.usedMB === 'number' ? formatBytes(storageEstimate.usedMB * 1024 * 1024) : undefined}
+              />
+            )}
             {activeSubView === 'backup' && (
               <BackupSection
                 onShowToast={onShowToast}
-                storageEstimate={storageEstimate}
                 refreshStorageEstimate={refreshStorageEstimate}
               />
             )}
@@ -322,11 +336,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
             {/* Menús (ADR 040): el de arriba y el de abajo en una sola página, cada uno con su título */}
             {activeSubView === 'menus' && (
-              <MenusSettingsSection
-                settings={settings}
-                updateSettings={updateSettings}
-                onShowToast={onShowToast}
-              />
+              <MenusSettingsSection settings={settings} updateSettings={updateSettings} />
             )}
           </div>
         )}

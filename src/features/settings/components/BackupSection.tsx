@@ -7,10 +7,9 @@ import {
   ClipboardPaste,
   RefreshCw,
   FolderDown,
-  ShieldCheck,
   Check,
+  Eye,
   FileCode,
-  ChevronRight,
   Layers,
   Database,
   ArchiveRestore,
@@ -22,10 +21,13 @@ import {
   shareBackup,
   saveBackupWithPicker,
   copyBackupToClipboard,
-  importDatabaseBackup,
-  restoreFromRawJson,
-  pickAndRestoreBackup,
+  countCurrentData,
+  pickBackupText,
+  prepareRestore,
+  readBackupFile,
+  type PreparedRestore,
 } from '../../../shared/utils/backup';
+import type { BackupCounts } from '../../../shared/utils/backupSummary';
 import { markBackupDone } from '../../../shared/services/backupScheduleService';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { AlertBanner, Button } from '../../../shared/components/atoms';
@@ -33,8 +35,8 @@ import { formInputClass } from '../../../shared/components/form';
 import { useAppSettings } from '../hooks/useAppSettings';
 import { Disclosure } from '../../../shared/components/Disclosure';
 import type { BackupScope } from '../types';
-import { formatBytes } from '../../../shared/utils/formatBytes';
-import { SettingsPaperBlock, SettingsStack } from './SettingsPrimitives';
+import { RestoreBackupDialog } from './RestoreBackupDialog';
+import { SettingsActionTile, SettingsPaperBlock, SettingsStack } from './SettingsPrimitives';
 import { optionCardClass } from '../../../shared/styles/surfaces';
 
 const SCOPE_OPTIONS: { id: BackupScope; title: string; description: string; icon: React.ReactNode }[] = [
@@ -52,22 +54,25 @@ const SCOPE_OPTIONS: { id: BackupScope; title: string; description: string; icon
   },
 ];
 
+const errorText = (error: unknown): string => (error instanceof Error ? error.message : 'No se pudo leer esa copia. Tus datos no cambiaron.');
+
 interface BackupSectionProps {
   onShowToast: (message: string) => void;
-  storageEstimate: { usedMB: number | string; quotaMB: number | string };
   refreshStorageEstimate?: () => Promise<void>;
 }
 
 export const BackupSection: React.FC<BackupSectionProps> = ({
   onShowToast,
-  storageEstimate,
   refreshStorageEstimate,
 }) => {
   const [isExporting, setIsExporting] = useState(false);
   // Qué guarda la copia (también la automática semanal); de fábrica, la completa
   const { settings, updateSettings } = useAppSettings();
   const scope: BackupScope = settings.backupScope ?? 'full';
-  const [isImporting, setIsImporting] = useState(false);
+  const [isReading, setIsReading] = useState(false);
+  const [restoreError, setRestoreError] = useState<string | null>(null);
+  /** La copia leída, a la espera de que se confirme. */
+  const [review, setReview] = useState<{ restore: PreparedRestore; current: BackupCounts } | null>(null);
   const [copiedRecently, setCopiedRecently] = useState(false);
   const [isPasteModalOpen, setIsPasteModalOpen] = useState(false);
   const [pastedJson, setPastedJson] = useState('');
@@ -92,9 +97,9 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
     try {
       const res = await saveBackupToDownloads();
       markBackupDone();
-      onShowToast(`Archivo guardado en Descargas: ${res.fileName}`);
+      onShowToast(`Copia guardada en Descargas: ${res.fileName}`);
     } catch {
-      onShowToast('No se pudo guardar en Descargas. Intenta con "Compartir" o "Copiar Texto".');
+      onShowToast('No se pudo guardar en Descargas. Prueba con «Compartir la copia».');
     } finally {
       setIsExporting(false);
     }
@@ -106,10 +111,11 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
     try {
       const res = await shareBackup();
       if (res.canceled) return;
+      if (!res.success) throw new Error('share');
       markBackupDone();
-      onShowToast('Copia lista para compartir o enviarse por WhatsApp/Drive.');
+      onShowToast(res.copied ? 'Aquí no se puede compartir: el texto de la copia quedó copiado para pegarlo.' : 'Copia compartida.');
     } catch {
-      onShowToast('Error al compartir. Prueba "Copiar Texto JSON".');
+      onShowToast('No se pudo compartir. Prueba con «Guardar en Descargas».');
     } finally {
       setIsExporting(false);
     }
@@ -122,15 +128,15 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
       const res = await saveBackupWithPicker();
       if (res.canceled) return;
       markBackupDone();
-      onShowToast('Copia de seguridad guardada con éxito.');
+      onShowToast('Copia guardada.');
     } catch {
-      onShowToast('Error al guardar archivo.');
+      onShowToast('No se pudo guardar la copia. Prueba con «Guardar en Descargas».');
     } finally {
       setIsExporting(false);
     }
   };
 
-  // 4. Copiar texto JSON al portapapeles
+  // 4. Copiar el texto de la copia al portapapeles
   const handleCopyClipboard = async () => {
     setIsExporting(true);
     try {
@@ -140,95 +146,73 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
         setCopiedRecently(true);
         if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
         copiedTimerRef.current = setTimeout(() => setCopiedRecently(false), 2500);
-        onShowToast('¡Código JSON copiado al portapapeles! Pégalo en WhatsApp o un bloc de notas.');
+        onShowToast('Texto de la copia copiado. Pégalo en una nota o en un mensaje para ti.');
       } else {
-        onShowToast('No se pudo copiar automáticamente.');
+        onShowToast('No se pudo copiar. Prueba con «Guardar en Descargas».');
       }
     } catch {
-      onShowToast('Error al copiar al portapapeles.');
+      onShowToast('No se pudo copiar. Prueba con «Guardar en Descargas».');
     } finally {
       setIsExporting(false);
     }
   };
 
-  // 5. Iniciar selección y restauración de archivo (Nativo en Android / Fallback en Web)
+  /** Lee y valida la copia y pide confirmarla: hasta ahí no cambia nada. */
+  const reviewCopy = async (text: string) => {
+    const [restore, current] = await Promise.all([prepareRestore(text), countCurrentData()]);
+    setReview({ restore, current });
+  };
+
   const handleRestoreFromFile = async () => {
-    if (Capacitor.isNativePlatform()) {
-      setIsImporting(true);
-      try {
-        const res = await pickAndRestoreBackup();
-        if (res.canceled) return;
-        if (res.success) {
-          onShowToast('¡Datos del semestre restaurados correctamente!');
-          if (refreshStorageEstimate) await refreshStorageEstimate();
-          return;
-        }
-      } catch (err: unknown) {
-        if (err instanceof Error) {
-          onShowToast(err.message);
-        } else {
-          onShowToast('Error al restaurar los datos desde el archivo.');
-        }
-        return;
-      } finally {
-        setIsImporting(false);
-      }
-    }
-
-    // Fallback para navegador web
-    fileInputRef.current?.click();
-  };
-
-  // 5.1 Fallback para navegador Web mediante input HTML
-  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setIsImporting(true);
-    try {
-      await importDatabaseBackup(file);
-      onShowToast('¡Datos del semestre restaurados correctamente!');
-      if (refreshStorageEstimate) await refreshStorageEstimate();
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        onShowToast(err.message);
-      } else {
-        onShowToast('Error al restaurar los datos desde el archivo.');
-      }
-    } finally {
-      setIsImporting(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
-    }
-  };
-
-  // 6. Restaurar desde texto JSON pegado
-  const handleRestoreFromPaste = async () => {
-    if (!pastedJson.trim()) {
-      setPasteError('Pega aquí el texto de tu copia.');
+    // En el navegador y en Windows, el selector de archivos normal
+    if (!Capacitor.isNativePlatform()) {
+      fileInputRef.current?.click();
       return;
     }
-    setPasteError(null);
-    setIsImporting(true);
+    setIsReading(true);
+    setRestoreError(null);
     try {
-      await restoreFromRawJson(pastedJson.trim());
+      const text = await pickBackupText();
+      if (text !== null) await reviewCopy(text);
+    } catch (err: unknown) {
+      setRestoreError(errorText(err));
+    } finally {
+      setIsReading(false);
+    }
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setIsReading(true);
+    setRestoreError(null);
+    try {
+      await reviewCopy(await readBackupFile(file));
+    } catch (err: unknown) {
+      setRestoreError(errorText(err));
+    } finally {
+      setIsReading(false);
+    }
+  };
+
+  const handleReviewPasted = async () => {
+    setPasteError(null);
+    setIsReading(true);
+    try {
+      await reviewCopy(pastedJson);
       setIsPasteModalOpen(false);
       setPastedJson('');
-      onShowToast('¡Datos del semestre restaurados con éxito desde el texto pegado!');
-      if (refreshStorageEstimate) await refreshStorageEstimate();
     } catch (err: unknown) {
-      if (err instanceof Error) {
-        setPasteError(err.message);
-      } else {
-        setPasteError('El texto no corresponde a un formato JSON válido de Agenda Universitaria.');
-      }
+      setPasteError(errorText(err));
     } finally {
-      setIsImporting(false);
+      setIsReading(false);
     }
   };
 
   return (
     <SettingsStack>
-      <SettingsPaperBlock icon={<FolderDown />} title="Guardar una copia" subtitle="Un archivo .json con lo que elijas, para guardarlo o enviarlo.">
+      <SettingsPaperBlock icon={<FolderDown />} title="Guardar una copia" subtitle="Un archivo con lo que elijas, para guardarlo o enviártelo.">
         <div role="radiogroup" aria-label="Qué guarda la copia" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {SCOPE_OPTIONS.map((option) => {
             const selected = scope === option.id;
@@ -250,11 +234,11 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
                   {option.icon}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-1.5 text-xs font-bold">
+                  <span className="flex items-center gap-1.5 text-sm font-semibold">
                     {option.title}
-                    {selected && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+                    {selected && <Check className="h-4 w-4" aria-hidden="true" />}
                   </span>
-                  <span className="mt-0.5 block text-11px leading-snug opacity-80">{option.description}</span>
+                  <span className="mt-0.5 block text-xs leading-snug opacity-85">{option.description}</span>
                 </span>
               </button>
             );
@@ -277,16 +261,16 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
           onToggle={() => setMoreSaveOpen((value) => !value)}
         >
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <ActionTile
+            <SettingsActionTile
               icon={<Download className="h-4 w-4" />}
               title="Guardar como…"
               subtitle="Elegir carpeta de destino"
               onClick={handleSaveWithPicker}
               disabled={isExporting}
             />
-            <ActionTile
+            <SettingsActionTile
               icon={copiedRecently ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-              title={copiedRecently ? '¡Copiado!' : 'Copiar el texto de la copia'}
+              title={copiedRecently ? 'Copiado' : 'Copiar el texto de la copia'}
               subtitle="Para pegarlo en tus notas"
               onClick={handleCopyClipboard}
               disabled={isExporting}
@@ -298,17 +282,18 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
       <SettingsPaperBlock
         icon={<ArchiveRestore />}
         title="Restaurar una copia"
-        subtitle="Reemplaza tus datos actuales por los de la copia. Una copia completa también trae tu perfil, tu foto y tus colores."
+        subtitle="Vuelve a lo que guardaste. Antes de cambiar nada verás qué trae la copia y qué tienes ahora."
       >
         <Button
           variant="outline"
-          icon={isImporting ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+          icon={isReading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
           onClick={handleRestoreFromFile}
-          disabled={isImporting}
+          disabled={isReading}
           className="min-h-11 w-full sm:w-auto"
         >
-          Restaurar desde un archivo
+          Elegir el archivo de la copia
         </Button>
+        {restoreError && <AlertBanner tone="error">{restoreError}</AlertBanner>}
         <Disclosure
           title="Más formas de restaurar"
           summary="Pegar el texto de una copia"
@@ -316,26 +301,15 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
           open={moreRestoreOpen}
           onToggle={() => setMoreRestoreOpen((value) => !value)}
         >
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <ActionTile
-              icon={<ClipboardPaste className="h-4 w-4" />}
-              title="Restaurar pegando texto"
-              subtitle="Pega el texto de la copia"
-              onClick={() => setIsPasteModalOpen(true)}
-              disabled={isImporting}
-            />
-          </div>
+          <SettingsActionTile
+            icon={<ClipboardPaste />}
+            title="Pegar el texto de la copia"
+            subtitle="Si la guardaste como texto en una nota o un mensaje"
+            onClick={() => setIsPasteModalOpen(true)}
+            disabled={isReading}
+          />
         </Disclosure>
         <input ref={fileInputRef} type="file" accept=".json" onChange={handleImportFile} className="hidden" />
-      <footer className="flex items-center justify-between gap-2 border-t border-[var(--color-md-outline-variant)] soft:border-transparent pt-3 text-xs text-[var(--color-md-on-surface-variant)]">
-        <span className="flex items-center gap-1.5 font-medium">
-          <ShieldCheck className="h-4 w-4 text-[var(--color-md-primary)]" aria-hidden="true" />
-          Tus datos viven solo en este dispositivo
-        </span>
-        <span className="shrink-0 whitespace-nowrap font-bold text-[var(--color-md-on-surface)]">
-          {typeof storageEstimate.usedMB === 'number' ? formatBytes(storageEstimate.usedMB * 1024 * 1024) : `${storageEstimate.usedMB} MB`} usados
-        </span>
-      </footer>
       </SettingsPaperBlock>
 
       <Modal
@@ -344,17 +318,17 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
           setIsPasteModalOpen(false);
           setPasteError(null);
         }}
-        title="Restaurar pegando texto"
+        title="Pegar el texto de la copia"
         maxWidth="lg"
       >
         <div className="space-y-3">
           <p className="flex items-start gap-2 rounded-xl bg-[var(--color-md-surface-container-high)] p-3 text-xs text-[var(--color-md-on-surface)]">
             <FileCode className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
-            Pega el texto completo de tu copia. Se reemplazarán las materias, docentes, horarios y apuntes.
+            Pega el texto completo, desde la primera llave hasta la última. Después verás qué trae antes de restaurar.
           </p>
 
           <label htmlFor="backup-paste" className="sr-only">
-            Contenido JSON del respaldo
+            Texto de la copia
           </label>
           <textarea
             id="backup-paste"
@@ -386,45 +360,25 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
             >
               Cancelar
             </Button>
-            <Button icon={<ArchiveRestore className="h-4 w-4" aria-hidden="true" />} variant="primary" size="sm" onClick={handleRestoreFromPaste} disabled={isImporting || !pastedJson.trim()}>
-              {isImporting ? 'Restaurando…' : 'Restaurar datos'}
+            <Button icon={<Eye className="h-4 w-4" aria-hidden="true" />} variant="primary" size="sm" onClick={() => void handleReviewPasted()} isLoading={isReading} disabled={!pastedJson.trim()}>
+              Ver qué trae
             </Button>
           </ModalActions>
         </div>
       </Modal>
+
+      {review && (
+        <RestoreBackupDialog
+          restore={review.restore}
+          current={review.current}
+          onClose={() => setReview(null)}
+          onRestored={(safetyLocation) => {
+            setReview(null);
+            onShowToast(safetyLocation ? `Copia restaurada. Lo de antes quedó en ${safetyLocation}.` : 'Copia restaurada.');
+            void refreshStorageEstimate?.();
+          }}
+        />
+      )}
     </SettingsStack>
   );
 };
-
-interface ActionTileProps {
-  icon: React.ReactNode;
-  title: string;
-  subtitle: string;
-  onClick: () => void;
-  disabled?: boolean;
-}
-
-const ActionTile: React.FC<ActionTileProps> = ({ icon, title, subtitle, onClick, disabled = false }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    disabled={disabled}
-    className="group flex min-h-[52px] items-center gap-3 rounded-xl border px-3 py-2 text-left shadow-2xs transition-[transform,box-shadow,border-color,background-color,filter] duration-150 ease-out hover:shadow-xs active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 border-[var(--color-md-outline)]/60 bg-[var(--color-md-card-bg)] text-[var(--color-md-on-surface)] hover:border-[var(--color-md-outline)] hover:bg-[var(--color-md-surface-container)]"
-  >
-    <span
-      aria-hidden="true"
-      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-md-surface-container-high)] text-[var(--color-md-primary)]"
-    >
-      {icon}
-    </span>
-    <span className="min-w-0 flex-1">
-      <span className="block truncate text-xs font-bold">{title}</span>
-      <span className="block truncate text-11px opacity-80">{subtitle}</span>
-    </span>
-    {/* Chevron: lo distingue de los avisos informativos */}
-    <ChevronRight
-      className="h-4 w-4 shrink-0 opacity-60 transition-transform duration-150 ease-out group-hover:translate-x-0.5"
-      aria-hidden="true"
-    />
-  </button>
-);

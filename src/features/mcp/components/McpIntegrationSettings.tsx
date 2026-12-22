@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Bot, Check, ChevronDown, Copy, Eye, EyeOff, RefreshCw, Save, X } from 'lucide-react';
-import { M3Switch, SettingsPaperBlock } from '../../settings/components/SettingsPrimitives';
+import { M3Switch, SettingsPaperBlock, SettingsSwitchRow } from '../../settings/components/SettingsPrimitives';
 import { formInputClass } from '../../../shared/components/form/formStyles';
 import { M3Select } from '../../../shared/components/M3Select';
 import type { ElectronMcpArea, ElectronMcpStatus } from '../../../electron';
@@ -128,13 +128,12 @@ export const McpIntegrationSettings: React.FC = () => {
       subtitle="Permite que un asistente de IA (Antigravity, Claude…) consulte y, si lo permites, cambie tu horario, agenda, materias, apuntes, estudio y ajustes. Solo en esta computadora."
       icon={<Bot />}
     >
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-bold text-[var(--color-md-on-surface)]">Activar servidor MCP</p>
-          <p className="text-11px text-[var(--color-md-on-surface-variant)]">La agenda debe estar abierta (o en la bandeja) para responder. Se recuerda al reiniciar.</p>
-        </div>
-        <M3Switch checked={status.enabled} onChange={(enabled) => void desktop.mcpSetEnabled(enabled).then(update)} label="Activar servidor MCP" />
-      </div>
+      <SettingsSwitchRow
+        title="Activar servidor MCP"
+        description="La agenda debe estar abierta (o en la bandeja) para responder. Se recuerda al reiniciar."
+        checked={status.enabled}
+        onChange={(enabled) => void desktop.mcpSetEnabled(enabled).then(update)}
+      />
 
       {status.enabled && (
         <div className="mt-3 space-y-3 rounded-2xl bg-[var(--color-md-surface-container-high)] p-3">

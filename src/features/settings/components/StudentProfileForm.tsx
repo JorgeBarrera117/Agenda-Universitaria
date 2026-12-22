@@ -7,6 +7,7 @@ import { AvatarCropModal } from './AvatarCropModal';
 import { StudentAvatar } from './StudentAvatar';
 import type { AppSettings, StudentStatusMode } from '../types';
 import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
+import { SettingsPaperBlock } from './SettingsPrimitives';
 
 export type ProfileFields = Pick<
   AppSettings,
@@ -29,29 +30,11 @@ const STATUS_MODE_OPTIONS: SegmentedOption<StudentStatusMode>[] = [
   { value: 'custom', label: 'Frase de estudio', icon: <MessageSquareText className="h-4 w-4 shrink-0" aria-hidden="true" /> },
 ];
 
-/** Cada bloque del perfil es una tarjeta; con Suave, de papel con su sombra y esquinas amplias (ADR 021). */
+/** La tarjeta de la foto, sin título: con el mismo papel que los demás bloques. */
 const CARD_CLASS =
-  'md-card rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-4 shadow-2xs sm:p-5 soft:rounded-3xl';
+  'md-card rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-4 shadow-2xs soft:rounded-[24px]';
 const LABEL_CLASS = 'text-xs font-bold text-[var(--color-md-on-surface)]';
 const HELP_CLASS = 'text-11px text-[var(--color-md-on-surface-variant)]';
-
-/** Título de bloque: ícono en un círculo tonal, título y una línea de ayuda. */
-const BlockTitle: React.FC<{ id: string; icon: React.ReactNode; title: string; subtitle: string }> = ({ id, icon, title, subtitle }) => (
-  <div className="flex items-start gap-3">
-    <span
-      aria-hidden="true"
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] [&>svg]:h-4 [&>svg]:w-4"
-    >
-      {icon}
-    </span>
-    <div className="min-w-0">
-      <h3 id={id} className="text-sm font-black text-[var(--color-md-on-surface)]">
-        {title}
-      </h3>
-      <p className={HELP_CLASS}>{subtitle}</p>
-    </div>
-  </div>
-);
 
 const secondaryButtonClass =
   'hit-44 inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--color-md-outline)] px-3.5 text-xs font-bold text-[var(--color-md-primary)] transition-[transform,background-color] duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-[0.98] disabled:opacity-40';
@@ -153,7 +136,7 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
                 {firstName ? `Hola, ${firstName}` : 'Agenda Universitaria'}
               </p>
               <p className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-medium text-[var(--color-md-on-surface-variant)] sm:justify-start">
-                <span className="capitalize">{previewDate}</span>
+                <span>{previewDate}</span>
                 <span aria-hidden="true">•</span>
                 {previewStatus && PreviewStatusIcon ? (
                   <span className="inline-flex max-w-[220px] items-center gap-1 rounded-full bg-[var(--color-md-primary-container)] px-2 py-px font-semibold text-[var(--color-md-on-primary-container)]">
@@ -168,7 +151,7 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
                 ) : (
                   <span className="inline-flex items-center gap-1 font-semibold text-[var(--color-md-warning)]">
                     <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
-                    Offline
+                    Sin conexión
                   </span>
                 )}
               </p>
@@ -177,7 +160,7 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
             <div className="flex flex-wrap justify-center gap-1.5 sm:justify-start">
               <button type="button" onClick={() => fileInputRef.current?.click()} className={secondaryButtonClass}>
                 <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
-                {avatarUrl ? 'Cambiar foto' : 'Elegir foto de galería'}
+                {avatarUrl ? 'Cambiar foto' : 'Elegir foto'}
               </button>
               {avatarUrl && (
                 <button
@@ -199,8 +182,7 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
       </section>
 
       {/* 2. Datos */}
-      <section aria-labelledby="profile-data-title" className={`${CARD_CLASS} space-y-4`}>
-        <BlockTitle id="profile-data-title" icon={<IdCard />} title="Tus datos" subtitle="Solo se guardan en este dispositivo." />
+      <SettingsPaperBlock icon={<IdCard />} title="Tus datos" subtitle="Solo se guardan en este dispositivo.">
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
@@ -255,16 +237,14 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
             className={`${formInputClass} resize-none`}
           />
         </div>
-      </section>
+      </SettingsPaperBlock>
 
       {/* 3. Estado junto a la fecha en la barra superior */}
-      <section aria-labelledby="profile-status-title" className={`${CARD_CLASS} space-y-3`}>
-        <BlockTitle
-          id="profile-status-title"
-          icon={<MessageSquareText />}
-          title="Estado en la barra superior"
-          subtitle="Se muestra junto a la fecha. El punto de tu foto siempre indica si estás en línea."
-        />
+      <SettingsPaperBlock
+        icon={<MessageSquareText />}
+        title="Estado en la barra superior"
+        subtitle="Se muestra junto a la fecha. El punto de tu foto siempre indica si estás en línea."
+      >
         <SegmentedControl value={statusMode} onChange={setStatusMode} options={STATUS_MODE_OPTIONS} ariaLabel="Estado en la barra superior" />
 
         {statusMode === 'custom' && (
@@ -307,7 +287,7 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
             </div>
           </div>
         )}
-      </section>
+      </SettingsPaperBlock>
 
       {/* El botón Guardar está en la barra superior (Ajustes → Mi perfil) */}
 

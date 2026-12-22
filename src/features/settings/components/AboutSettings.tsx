@@ -86,7 +86,7 @@ export const AboutSettings: React.FC<AboutSettingsProps> = ({ updateResult, onUp
           <p className="flex items-center gap-2 text-xs text-[var(--color-md-on-surface-variant)]">
             <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
             <span>
-              <span className="font-bold text-[var(--color-md-on-surface)]">Offline-first y privada:</span> tus datos se quedan en este dispositivo, sin cuenta ni internet.
+              <span className="font-bold text-[var(--color-md-on-surface)]">Privada y sin conexión:</span> tus datos se quedan en este dispositivo, sin cuenta ni internet.
             </span>
           </p>
         </div>

@@ -44,7 +44,7 @@ const RULES: Partial<Record<keyof AppSettings, Rule>> = {
   semesterName: { kind: 'text', max: 60 },
   studentName: { kind: 'text', max: 60 },
   careerName: { kind: 'text', max: 80 },
-  semesterGoal: { kind: 'text', max: 120 },
+  semesterGoal: { kind: 'text', max: 140 },
   studentAvatarUrl: { kind: 'image' },
   studentStatusMode: { kind: 'enum', values: ['network', 'custom'] },
   studentCustomStatus: { kind: 'text', max: 35 },

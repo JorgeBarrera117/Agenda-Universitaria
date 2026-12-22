@@ -10,13 +10,20 @@ import {
   Briefcase,
   CalendarDays,
 } from 'lucide-react';
+import { Button } from '../../../shared/components/atoms';
 import { SegmentedControl, formInputClass, type SegmentedOption } from '../../../shared/components/form';
 import { SettingsFieldLabel, SettingsPaperBlock, SettingsStack } from './SettingsPrimitives';
+import { WEEKDAYS_LONG } from '../../../shared/utils/calendarDates';
+import { getDisplayedDays } from '../../schedule/utils/visibleDays';
+import type { ScheduleSlot } from '../../schedule/types';
 import type { AppSettings } from '../types';
 import { NewSemesterWizardModal } from './NewSemesterWizardModal';
 
 interface ScheduleSettingsProps {
   settings: AppSettings;
+  slots: readonly ScheduleSlot[];
+  /** Materias en curso: lo que se archiva al cerrar el semestre. */
+  activeSubjects: number;
   semesterInput: string;
   onSemesterInputChange: (value: string) => void;
   onSaveSemester: () => void;
@@ -39,6 +46,8 @@ const DAY_RANGE_OPTIONS: SegmentedOption<AppSettings['visibleDays']>[] = [
 
 export const ScheduleSettings: React.FC<ScheduleSettingsProps> = ({
   settings,
+  slots,
+  activeSubjects,
   semesterInput,
   onSemesterInputChange,
   onSaveSemester,
@@ -47,6 +56,11 @@ export const ScheduleSettings: React.FC<ScheduleSettingsProps> = ({
   onShowToast,
 }) => {
   const [isWizardOpen, setIsWizardOpen] = useState(false);
+  // Días con clases fuera del rango elegido: se dicen por su nombre, porque el horario los muestra igual
+  const inRange = getDisplayedDays(settings.visibleDays, []);
+  const extraDays = getDisplayedDays(settings.visibleDays, slots.map((slot) => slot.dayOfWeek))
+    .filter((day) => !inRange.includes(day))
+    .map((day) => WEEKDAYS_LONG[day % 7].toLowerCase());
   const hasChanges = semesterInput.trim() !== '' && semesterInput.trim() !== settings.semesterName;
 
   return (
@@ -54,8 +68,8 @@ export const ScheduleSettings: React.FC<ScheduleSettingsProps> = ({
       {/* 1. El nombre del periodo: un solo campo con su botón, en su propia tarjeta */}
       <SettingsPaperBlock
         icon={<CalendarRange />}
-        title="Periodo lectivo actual"
-        subtitle="Aparece en tu credencial y en la cabecera del horario."
+        title="Semestre actual"
+        subtitle="Su nombre aparece en tu perfil y en la cabecera del horario."
       >
         <form
           className="flex gap-2"
@@ -65,7 +79,7 @@ export const ScheduleSettings: React.FC<ScheduleSettingsProps> = ({
           }}
         >
           <label htmlFor="settings-semester" className="sr-only">
-            Periodo lectivo actual
+            Nombre del semestre
           </label>
           {/* Campo editable: borde inferior marcado y lápiz, para no confundirlo con el botón Guardar */}
           <div className="relative min-w-0 flex-1">
@@ -82,14 +96,12 @@ export const ScheduleSettings: React.FC<ScheduleSettingsProps> = ({
               aria-hidden="true"
             />
           </div>
-          <button
-            type="submit"
-            disabled={!hasChanges}
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-md-primary)] px-4 text-xs font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-hover)] active:scale-95 disabled:pointer-events-none disabled:opacity-40"
-          >
-            <Save className="h-4 w-4" aria-hidden="true" />
-            Guardar
-          </button>
+          {/* Solo cuando hay algo que guardar: apagado al lado del campo parecía roto (von Restorff) */}
+          {hasChanges && (
+            <Button type="submit" variant="primary" icon={<Save className="h-4 w-4" aria-hidden="true" />} className="min-h-11 shrink-0">
+              Guardar
+            </Button>
+          )}
         </form>
       </SettingsPaperBlock>
 
@@ -99,7 +111,7 @@ export const ScheduleSettings: React.FC<ScheduleSettingsProps> = ({
           <SettingsFieldLabel
             id="settings-view-label"
             label="Vista predeterminada"
-            help="Automática: Día en el celular y Semana en la PC."
+            help="Automática: por día en el teléfono y por semana en la computadora."
           />
           <SegmentedControl
             value={settings.defaultScheduleView}
@@ -113,7 +125,11 @@ export const ScheduleSettings: React.FC<ScheduleSettingsProps> = ({
           <SettingsFieldLabel
             id="settings-days-label"
             label="Días visibles"
-            help="Los días con clases se muestran siempre, aunque queden fuera del rango."
+            help={
+              extraDays.length > 0
+                ? `Tienes clases el ${extraDays.join(' y el ')}: se muestra igual.`
+                : 'Si un día tiene clases, se muestra aunque quede fuera.'
+            }
           />
           <SegmentedControl
             value={settings.visibleDays}
@@ -129,16 +145,18 @@ export const ScheduleSettings: React.FC<ScheduleSettingsProps> = ({
       <SettingsPaperBlock
         icon={<GraduationCap />}
         title="Cerrar el semestre"
-        subtitle="¿Terminaste el semestre? Archiva las materias cursadas, conserva todos tus apuntes y prepara tu horario para el nuevo período."
+        subtitle={`${
+          activeSubjects > 0 ? `Archiva ${activeSubjects === 1 ? 'tu materia' : `tus ${activeSubjects} materias`} y deja` : 'Deja'
+        } listo el horario para el siguiente. Tus apuntes, archivos y docentes se quedan, y antes se guarda una copia.`}
       >
-        <button
-          type="button"
+        <Button
+          variant="outline"
+          icon={<GraduationCap className="h-4 w-4" aria-hidden="true" />}
           onClick={() => setIsWizardOpen(true)}
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-bold text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary)]/[0.08] active:scale-[0.98] sm:w-auto"
+          className="min-h-11 w-full sm:w-auto"
         >
-          <GraduationCap className="h-4 w-4" aria-hidden="true" />
-          Finalizar semestre actual
-        </button>
+          Cerrar {settings.semesterName || 'el semestre'}…
+        </Button>
       </SettingsPaperBlock>
 
       {/* Se monta solo al abrirse: cada vez empieza desde el paso 1 */}
@@ -148,7 +166,7 @@ export const ScheduleSettings: React.FC<ScheduleSettingsProps> = ({
           onClose={() => setIsWizardOpen(false)}
           onCompleted={() => {
             setIsWizardOpen(false);
-            onShowToast('¡Bienvenido al nuevo ciclo lectivo! Tu horario está listo.');
+            onShowToast('Listo: empezó tu nuevo semestre.');
           }}
         />
       )}

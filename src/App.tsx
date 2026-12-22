@@ -12,7 +12,7 @@ import { StudyTimerHost } from './features/study/components/StudyTimerHost';
 import { STUDY_OPEN_EVENT, useStudyTimer } from './features/study/state/studyTimerStore';
 import { Navbar, type TabType } from './shared/components/Navbar';
 import { BottomNav } from './shared/components/BottomNav';
-import { ContextualToast } from './shared/components/ContextualToast';
+import { ContextualToast, type ToastAction } from './shared/components/ContextualToast';
 import { AppWallpaper } from './shared/components/AppWallpaper';
 import { TopScrollShield } from './shared/components/TopScrollShield';
 import { CONTENT_MAX_WIDTH_CLASS } from './shared/styles/surfaces';
@@ -139,7 +139,7 @@ function preloadSecondaryViewsWhenIdle(): () => void {
 export function App() {
   const [activeTab, setActiveTab] = useNavState<TabType>('schedule', { style: 'fade' });
   const [tabDirection, setTabDirection] = useState<'right' | 'left'>('right');
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; action?: ToastAction } | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useNavState(false);
   const [isAlertsOpen, setIsAlertsOpen] = useNavState(false);
@@ -190,13 +190,14 @@ export function App() {
 
   useAppThemeEffects(settings);
 
-  const showToast = useCallback((message: string) => {
+  const showToast = useCallback((message: string, action?: ToastAction) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    setToastMessage(message);
+    setToast({ message, action });
+    // Con «Deshacer», el tiempo de leer y alcanzar el botón
     toastTimerRef.current = setTimeout(() => {
-      setToastMessage(null);
+      setToast(null);
       toastTimerRef.current = null;
-    }, 3500);
+    }, action ? 7000 : 3500);
   }, []);
 
   useEffect(() => {
@@ -652,9 +653,10 @@ export function App() {
       />
 
       <ContextualToast
-        message={toastMessage}
+        message={toast?.message ?? null}
+        action={toast?.action}
         bottomOffset={isAnyEditorActive || isScreenOpen ? 'compact' : 'nav'}
-        onClose={() => setToastMessage(null)}
+        onClose={() => setToast(null)}
       />
 
       <main

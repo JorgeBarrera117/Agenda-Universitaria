@@ -2,6 +2,7 @@ import React from 'react';
 import { Check, Paintbrush, SwatchBook } from 'lucide-react';
 import { MATERIAL_COLOR_PALETTES, paletteDisplayName, paletteLightTokens } from '../../../shared/utils/theme';
 import { AREA_KEYS, AREA_TONE_SETS, DEFAULT_AREA_TONES, PALETTE_AREA_TONES, paletteDeepTone, type AreaToneSet, type PresetAreaToneSet } from '../../../shared/utils/areaTones';
+import { optionCardClass } from '../../../shared/styles/surfaces';
 import { COLOR_PROFILES, activeColorProfile, type ColorProfile } from '../colorProfiles';
 import { SettingsPaperBlock } from './SettingsPrimitives';
 import type { AppSettings } from '../types';
@@ -71,12 +72,7 @@ export const ColorProfileSection: React.FC<ColorProfileSectionProps> = ({ settin
         subtitle={
           active
             ? `${active.description} Cambia paleta, apartados y menús; el papel tapiz no se toca.`
-            : 'Cambiaste parte de los colores. Elige un perfil para volver a uno completo; el papel tapiz no se toca.'
-        }
-        aside={
-          <span className="rounded-full bg-[var(--color-md-primary-container)] px-2.5 py-1 text-11px font-bold text-[var(--color-md-on-primary-container)]">
-            {active?.name ?? 'Personalizado'}
-          </span>
+            : 'Ahora: personalizado, con partes que cambiaste tú. Elige un perfil para volver a uno completo; el papel tapiz no se toca.'
         }
       >
         <div role="radiogroup" aria-label="Perfil de colores" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -90,22 +86,12 @@ export const ColorProfileSection: React.FC<ColorProfileSectionProps> = ({ settin
                 aria-checked={selected}
                 onClick={() => onProfileChange(profile)}
                 aria-label={`${profile.name}: ${profile.description}`}
-                className={`group flex flex-col gap-1.5 rounded-2xl p-1 pb-1.5 text-left transition-all duration-150 ease-out active:scale-[0.98] ${
-                  selected
-                    ? 'bg-[var(--color-md-primary-container)] ring-2 ring-[var(--color-md-primary)]'
-                    : 'bg-[var(--color-md-on-surface)]/[0.04] ring-1 ring-[var(--color-md-outline-variant)] hover:bg-[var(--color-md-on-surface)]/[0.07]'
-                }`}
+                className={`flex flex-col gap-1.5 p-1.5 text-left ${optionCardClass(selected)}`}
               >
                 <ProfilePreview profile={profile} isDark={isDark} />
-                <span className="flex items-center gap-1 px-1">
-                  <span
-                    className={`min-w-0 flex-1 truncate text-xs font-bold ${
-                      selected ? 'text-[var(--color-md-on-primary-container)]' : 'text-[var(--color-md-on-surface)]'
-                    }`}
-                  >
-                    {profile.name}
-                  </span>
-                  {selected && <Check className="h-3.5 w-3.5 shrink-0 stroke-[3] text-[var(--color-md-on-primary-container)]" aria-hidden="true" />}
+                <span className="flex items-center gap-1 px-1 pb-0.5 text-13px font-semibold">
+                  <span className="min-w-0 flex-1 truncate">{profile.name}</span>
+                  {selected && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
                 </span>
               </button>
             );
@@ -140,18 +126,14 @@ export const AreaTonesSection: React.FC<AreaTonesSectionProps> = ({ settings, on
             role="radio"
             aria-checked={fromPalette}
             onClick={() => onAreaTonesChange(PALETTE_AREA_TONES)}
-            className={`col-span-2 flex min-h-14 flex-col items-start justify-center gap-1.5 rounded-2xl px-3 py-2 text-left transition-all duration-150 ease-out active:scale-[0.98] sm:col-span-4 ${
-              fromPalette
-                ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] ring-2 ring-[var(--color-md-primary)]'
-                : 'bg-[var(--color-md-on-surface)]/[0.04] text-[var(--color-md-on-surface)] ring-1 ring-[var(--color-md-outline-variant)] hover:bg-[var(--color-md-on-surface)]/[0.07]'
-            }`}
+            className={`col-span-2 flex min-h-14 flex-col items-start justify-center gap-1.5 px-3.5 py-2.5 text-left sm:col-span-4 ${optionCardClass(fromPalette)}`}
           >
             <span className="flex w-full items-center gap-1">
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-13px font-bold">De la paleta</span>
                 <span className="truncate text-xs opacity-80">Todos con el color de {paletteName}</span>
               </span>
-              {fromPalette && <Check className="h-3.5 w-3.5 shrink-0 stroke-[3]" aria-hidden="true" />}
+              {fromPalette && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
             </span>
             {/* Su orden: el principal hondo, el principal y sus contenedores */}
             <ToneDots colors={[paletteDeepTone(light.primary), light.primary, light.primaryContainer, light.secondaryContainer]} size="md" />
@@ -165,15 +147,11 @@ export const AreaTonesSection: React.FC<AreaTonesSectionProps> = ({ settings, on
                 role="radio"
                 aria-checked={selected}
                 onClick={() => onAreaTonesChange(key)}
-                className={`flex min-h-14 flex-col items-start justify-center gap-1.5 rounded-2xl px-3 py-2 text-left transition-all duration-150 ease-out active:scale-[0.98] ${
-                  selected
-                    ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] ring-2 ring-[var(--color-md-primary)]'
-                    : 'bg-[var(--color-md-on-surface)]/[0.04] text-[var(--color-md-on-surface)] ring-1 ring-[var(--color-md-outline-variant)] hover:bg-[var(--color-md-on-surface)]/[0.07]'
-                }`}
+                className={`flex min-h-14 flex-col items-start justify-center gap-1.5 px-3.5 py-2.5 text-left ${optionCardClass(selected)}`}
               >
                 <span className="flex w-full items-center gap-1 text-13px font-bold">
                   <span className="flex-1">{AREA_TONE_SETS[key].name}</span>
-                  {selected && <Check className="h-3.5 w-3.5 shrink-0 stroke-[3]" aria-hidden="true" />}
+                  {selected && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
                 </span>
                 <ToneDots colors={toneColors(key)} size="md" />
               </button>

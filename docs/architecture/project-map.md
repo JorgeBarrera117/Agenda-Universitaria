@@ -121,7 +121,7 @@ configuración vive en `src/shared/navigation/sections.ts`. Las pestañas no se 
 | `hooks/` | `useBackButton` (pila LIFO del botón Atrás), `useInAppUpdate`, `useSwipeNavigation`, `useMediaQuery`… |
 | `services/` | `updateService.ts` (lee version.json), `notificationService.ts`, `widgetSyncService.ts`, `backupScheduleService.ts`, `whatsNewService.ts` |
 | `plugins/` | Envoltorios TypeScript de los plugins nativos de Android (`widgetBridge.ts`, `localRoom.ts`) |
-| `utils/` | `backup.ts` y `backupSchema.ts` (formato de respaldo v2 y su validación pura, probado con `npm run test:backup`), `uiPreferences.ts` (acceso seguro a preferencias visuales en `localStorage`), `keyboardNav.ts` (navegación roving tabindex con flechas/Home/End), `sanitizeHtml.ts` (DOMPurify), `theme.ts` y `paletteGenerator.ts` (Material You), `calendarDates.ts`, `version.ts` |
+| `utils/` | `backup.ts` y `backupSchema.ts` (formato de respaldo v2 y su validación pura, probado con `npm run test:backup`), `backupSummary.ts` (comparar una copia con lo actual antes de restaurarla), `uiPreferences.ts` (acceso seguro a preferencias visuales en `localStorage`), `keyboardNav.ts` (navegación roving tabindex con flechas/Home/End), `sanitizeHtml.ts` (DOMPurify), `theme.ts` y `paletteGenerator.ts` (Material You), `calendarDates.ts`, `version.ts` |
 | `styles/`, `theme/` | Clases de superficie comunes y tokens |
 | `seasons/`, `wallpapers/` | Efectos de temporada y patrones del papel tapiz |
 

@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Check } from 'lucide-react';
 import type { CardSurfaceStyle, WallpaperStyle } from '../types';
+import { optionCardClass } from '../../../shared/styles/surfaces';
 import { getPatternMask, isPatternWallpaper, patternMaskSize } from '../../../shared/wallpapers/wallpaperPatterns';
 
 interface CardSurfacePickerProps {
@@ -66,14 +67,10 @@ export const CardSurfacePicker: React.FC<CardSurfacePickerProps> = ({ value, onC
               role="radio"
               aria-checked={selected}
               onClick={() => onChange(option.value)}
-              className={`flex flex-col gap-1.5 rounded-2xl border-2 p-1.5 text-center transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] ${
-                selected
-                  ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)]/40'
-                  : 'border-[var(--color-md-outline-variant)] hover:border-[var(--color-md-outline)]'
-              }`}
+              className={`flex flex-col gap-1.5 p-1.5 text-center ${optionCardClass(selected)}`}
             >
               {/* Fondo de muestra: el papel tapiz con algo más de intensidad para que se aprecie */}
-              <span className="relative flex h-20 items-center justify-center overflow-hidden rounded-xl bg-[var(--color-md-surface)]" aria-hidden="true">
+              <span className="relative flex h-20 items-center justify-center overflow-hidden rounded-xl soft:rounded-[18px] bg-[var(--color-md-surface)]" aria-hidden="true">
                 <span
                   className="absolute inset-0"
                   style={{
@@ -90,13 +87,11 @@ export const CardSurfacePicker: React.FC<CardSurfacePickerProps> = ({ value, onC
                   <span className="block h-1.5 w-1/2 rounded-full bg-[var(--color-md-on-surface-variant)]/50" />
                   <span className="block h-2.5 w-6 rounded-full bg-[var(--color-md-primary)]" />
                 </span>
-                {selected && (
-                  <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]">
-                    <Check className="h-3 w-3 stroke-[3]" />
-                  </span>
-                )}
               </span>
-              <span className="text-xs font-semibold text-[var(--color-md-on-surface)]">{option.label}</span>
+              <span className="flex items-center justify-center gap-1 pb-0.5 text-13px font-semibold">
+                {option.label}
+                {selected && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
+              </span>
             </button>
           );
         })}

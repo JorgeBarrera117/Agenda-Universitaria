@@ -13,7 +13,7 @@ import {
   type WallpaperCategory,
 } from '../../../shared/wallpapers/wallpaperPatterns';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
-import { optionChipClass } from '../../../shared/styles/surfaces';
+import { optionCardClass, optionChipClass } from '../../../shared/styles/surfaces';
 
 type CategoryId = WallpaperCategory | 'personal';
 
@@ -318,21 +318,15 @@ const WallpaperTile: React.FC<{ label: string; selected: boolean; onSelect: () =
     role="radio"
     aria-checked={selected}
     onClick={onSelect}
-    className={`group flex flex-col gap-1.5 rounded-2xl border-2 p-1.5 text-center transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] ${
-      selected
-        ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)]/40'
-        : 'border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)] hover:border-[var(--color-md-outline)]'
-    }`}
+    className={`flex flex-col gap-1.5 p-1.5 text-center ${optionCardClass(selected)}`}
   >
-    <span className="relative flex h-16 w-full items-center justify-center overflow-hidden rounded-xl border border-[var(--color-md-outline-variant)]/60 bg-[var(--color-md-surface)]">
+    <span className="relative flex h-16 w-full items-center justify-center overflow-hidden rounded-xl border border-[var(--color-md-outline-variant)]/60 bg-[var(--color-md-surface)] soft:rounded-[18px]">
       {children}
-      {selected && (
-        <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] shadow-2xs">
-          <Check className="h-3 w-3 stroke-[3]" aria-hidden="true" />
-        </span>
-      )}
     </span>
-    <span className="block truncate px-0.5 text-xs font-semibold text-[var(--color-md-on-surface)]">{label}</span>
+    <span className="flex min-w-0 items-center justify-center gap-1 px-0.5 pb-0.5 text-xs font-semibold">
+      <span className="truncate">{label}</span>
+      {selected && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+    </span>
   </button>
 );
 

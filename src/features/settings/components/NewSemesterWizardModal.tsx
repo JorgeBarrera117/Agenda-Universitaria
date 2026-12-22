@@ -24,6 +24,8 @@ import { isFinishedAgendaEvent, startNewAcademicCycle, type NewCycleResult } fro
 import { useAgenda } from '../../agenda/hooks/useAgenda';
 import { useTodayKey } from '../../agenda/hooks/useTodayKey';
 import { useAppSettings } from '../hooks/useAppSettings';
+import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
+import { nextSemesterName } from '../utils/semesterName';
 import { M3Switch } from './SettingsPrimitives';
 
 interface NewSemesterWizardModalProps {
@@ -33,7 +35,7 @@ interface NewSemesterWizardModalProps {
 }
 
 type WizardStep = 0 | 1 | 2;
-const STEP_LABELS = ['Respaldo', 'Nombre', 'Opciones'] as const;
+const STEP_LABELS = ['Copia', 'Nombre', 'Opciones'] as const;
 
 type BackupState = { status: 'idle' } | { status: 'saving' } | { status: 'done'; fileName: string } | { status: 'error'; message: string };
 
@@ -85,6 +87,7 @@ export const NewSemesterWizardModal: React.FC<NewSemesterWizardModalProps> = ({ 
 
   const currentName = settings.semesterName;
   const trimmedName = newName.trim();
+  const suggestedName = nextSemesterName(currentName);
   const nameError = trimmedName && trimmedName === currentName ? 'Es el mismo nombre del semestre actual.' : null;
   const activeSubjects = subjects.filter((s) => !s.isArchived);
   const finishedAgenda = events.filter((event) => isFinishedAgendaEvent(event, todayKey)).length;
@@ -97,7 +100,7 @@ export const NewSemesterWizardModal: React.FC<NewSemesterWizardModalProps> = ({ 
       setBackup({ status: 'done', fileName });
       return true;
     } catch (err) {
-      setBackup({ status: 'error', message: err instanceof Error ? err.message : 'No se pudo guardar el respaldo.' });
+      setBackup({ status: 'error', message: err instanceof Error ? err.message : 'No se pudo guardar la copia.' });
       return false;
     }
   };
@@ -112,7 +115,7 @@ export const NewSemesterWizardModal: React.FC<NewSemesterWizardModalProps> = ({ 
     setError(null);
     // Respaldo preventivo: sin copia guardada no se toca nada
     if (backup.status !== 'done' && !(await runBackup())) {
-      setError('No se pudo guardar el respaldo, así que no se cambió nada. Inténtalo de nuevo.');
+      setError('No se pudo guardar la copia, así que no se cambió nada. Inténtalo de nuevo.');
       setIsApplying(false);
       return;
     }
@@ -135,7 +138,7 @@ export const NewSemesterWizardModal: React.FC<NewSemesterWizardModalProps> = ({ 
   const canGoNext = step === 0 ? backup.status !== 'saving' : step === 1 ? trimmedName !== '' && !nameError : true;
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title="Finalizar semestre" maxWidth="md">
+    <Modal isOpen={isOpen} onClose={handleClose} title="Cerrar el semestre" maxWidth="md">
       <div className="space-y-4">
         {/* Indicador de pasos */}
         <ol className="flex items-center gap-2" aria-label="Pasos del asistente">
@@ -171,8 +174,8 @@ export const NewSemesterWizardModal: React.FC<NewSemesterWizardModalProps> = ({ 
             <div className="flex items-start gap-3">
               <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
               <p className="text-xs leading-relaxed text-[var(--color-md-on-surface)]">
-                Antes de cerrar <strong>{currentName}</strong>, guarda una copia de seguridad con tus materias, horario,
-                docentes, apuntes y fotos. Si no la descargas ahora, se descargará sola al final.
+                Antes de cerrar <strong>{currentName}</strong>, guarda una copia con tus materias, horario, docentes,
+                apuntes y fotos. Si no la guardas ahora, se guardará sola al final.
               </p>
             </div>
             <button
@@ -186,11 +189,11 @@ export const NewSemesterWizardModal: React.FC<NewSemesterWizardModalProps> = ({ 
               ) : (
                 <Download className="h-4 w-4" aria-hidden="true" />
               )}
-              {backup.status === 'done' ? 'Descargar otra copia' : 'Descargar copia de seguridad'}
+              {backup.status === 'done' ? 'Guardar otra copia' : 'Guardar una copia ahora'}
             </button>
             <div aria-live="polite">
               {backup.status === 'done' && (
-                <AlertBanner tone="success">Respaldo guardado: {backup.fileName}</AlertBanner>
+                <AlertBanner tone="success">Copia guardada: {backup.fileName}</AlertBanner>
               )}
               {backup.status === 'error' && (
                 <AlertBanner tone="error">
@@ -217,8 +220,14 @@ export const NewSemesterWizardModal: React.FC<NewSemesterWizardModalProps> = ({ 
               className={formInputClass}
               autoFocus
             />
+            {/* El que sigue ya va escrito: un toque en vez de teclearlo (Tesler) */}
+            {suggestedName && (
+              <ChoiceChip on="card" selected={trimmedName === suggestedName} onClick={() => setNewName(suggestedName)}>
+                {suggestedName}
+              </ChoiceChip>
+            )}
             <p className={`text-11px ${nameError ? 'font-semibold text-[var(--color-md-error)]' : 'text-[var(--color-md-on-surface-variant)]'}`}>
-              {nameError ?? `Termina: ${currentName}. Aparecerá en tu credencial y en el horario.`}
+              {nameError ?? `Termina: ${currentName}. Aparecerá en tu perfil y en el horario.`}
             </p>
           </section>
         )}
@@ -266,7 +275,7 @@ export const NewSemesterWizardModal: React.FC<NewSemesterWizardModalProps> = ({ 
             <p className="flex items-start gap-2 text-11px leading-relaxed text-[var(--color-md-on-surface-variant)]">
               <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
               {plural(notes.length, 'apunte', 'apuntes')}, sus fotos y tus archivos no se borran.
-              {backup.status !== 'done' && ' Antes de aplicar se descargará la copia de seguridad.'}
+              {backup.status !== 'done' && ' Antes de aplicar se guardará la copia.'}
             </p>
           </section>
         )}
@@ -298,7 +307,7 @@ export const NewSemesterWizardModal: React.FC<NewSemesterWizardModalProps> = ({ 
               isLoading={isApplying}
               onClick={() => void handleStart()}
             >
-              Iniciar nuevo ciclo lectivo
+              Cerrar y empezar
             </Button>
           )}
         </ModalActions>

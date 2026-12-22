@@ -87,6 +87,15 @@ El 22 de diciembre el dueño pidió repetir el trabajo a fondo, apartado por apa
 - `NotificationService.canSchedule()` dice si el equipo avisa a su hora. En el navegador es falso y la interfaz lo reconoce en vez de prometerlo.
 - Elegir un tono también lo hace sonar, como en los ajustes del teléfono.
 
+**Ajustes (hecho):**
+- Leer una copia y aplicarla son dos pasos: `prepareRestore` valida y resume, y solo `apply` toca la base de datos. `RestoreBackupDialog` compara la copia con lo actual. La transferencia por wifi sigue con `restoreFromRawJson`, porque ya confirma por su cuenta.
+- La copia previa a restaurar lleva la hora en el nombre (`safetyCopyName`). En Windows, un archivo con el mismo nombre se sobrescribe, y la copia de hoy puede ser la que se está restaurando. Si no se puede guardar, no se restaura.
+- Los pasos del bloqueo van en una ventana, no en la página: así «Atrás» cierra el paso. El código de recuperación pregunta antes de cerrarse y se puede cambiar por otro con el PIN (`renewRecoveryCode`).
+- El buscador recorre una lista escrita a mano (`settingsSearch.ts`), con sinónimos. Una opción nueva en Ajustes se añade también ahí.
+- `showToast` acepta una acción. «Deshacer» repone solo lo que ese cambio tocó.
+- La vista previa de los menús usa las mismas variables de color que las barras reales y va junto a sus opciones.
+- `SettingsSwitchRow` y `SettingsActionTile` son las únicas filas con interruptor y de acción de Ajustes.
+
 ## Alternativas descartadas
 - **Rediseñar las pantallas desde cero:** el dueño pidió concordancia con el estilo actual, no otro estilo.
 - **Quitar «Añadida: hoy», el botón flotante del historial de Estudio o los datos de las fichas de materia:** el dueño los quiso así o no hay decisión que lo respalde. Se consulta antes de quitar.

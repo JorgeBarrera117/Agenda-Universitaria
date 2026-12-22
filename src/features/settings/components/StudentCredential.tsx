@@ -7,8 +7,6 @@ import { WallpaperEchoLayer } from '../../../shared/components/WallpaperEchoLaye
 
 interface StudentCredentialProps {
   settings: AppSettings;
-  /** Se conserva por compatibilidad; la versión se ve en "Acerca de la agenda". */
-  appVersion?: string;
   onEdit: () => void;
 }
 

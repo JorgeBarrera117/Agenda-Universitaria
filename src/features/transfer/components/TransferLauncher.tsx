@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useState } from 'react';
 import { Download, ScanQrCode, Send } from 'lucide-react';
 import { Modal } from '../../../shared/components/Modal';
-import { TransferTile } from './TransferTile';
+import { SettingsActionTile } from '../../settings/components/SettingsPrimitives';
 import { canScanTransfer, hostKind } from '../services/transferAvailability';
 import type { TransferDirection, TransferInvite } from '../services/transferProtocol';
 
@@ -62,20 +62,20 @@ export const TransferLauncher: React.FC<TransferLauncherProps> = ({
         </p>
 
         {isPhone && (
-          <TransferTile
+          <SettingsActionTile
             icon={<ScanQrCode className="h-4 w-4" />}
             title="Escanear un código"
             subtitle="El que muestra la PC u otro teléfono"
             onClick={() => setAction('scan')}
           />
         )}
-        <TransferTile
+        <SettingsActionTile
           icon={<Send className="h-4 w-4" />}
           title={isPhone ? 'Enviar a otro teléfono' : 'Enviar al teléfono'}
           subtitle={isPhone ? 'Este teléfono muestra un código' : 'Lleva al teléfono los datos de aquí'}
           onClick={() => setAction('to-phone')}
         />
-        <TransferTile
+        <SettingsActionTile
           icon={<Download className="h-4 w-4" />}
           title={isPhone ? 'Recibir de otro teléfono' : 'Recibir del teléfono'}
           subtitle={isPhone ? 'Este teléfono muestra un código' : 'Trae aquí los datos del teléfono'}
