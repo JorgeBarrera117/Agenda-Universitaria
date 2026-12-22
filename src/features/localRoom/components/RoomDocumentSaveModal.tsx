@@ -3,11 +3,13 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { CopyPlus, FileText, LoaderCircle, Save, Check, X } from 'lucide-react';
 import { AlertBanner } from '../../../shared/components/atoms';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
+import { M3Select } from '../../../shared/components/M3Select';
+import { sortActiveSubjects } from '../../subjects/utils/subjectOrder';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { documentRepository } from '../../subjects/repositories/documentRepository';
 import { formatRoomBytes, saveRoomDocument, suggestDocumentSubject } from '../services/roomItems';
 import type { RoomReceivedItem } from '../types/room';
-import { ROOM_FILLED_BUTTON, ROOM_INPUT, ROOM_TONAL_BUTTON } from './roomStyles';
+import { ROOM_FILLED_BUTTON, ROOM_TONAL_BUTTON } from './roomStyles';
 
 interface RoomDocumentSaveModalProps {
   item: RoomReceivedItem;
@@ -23,7 +25,7 @@ interface RoomDocumentSaveModalProps {
 export const RoomDocumentSaveModal: React.FC<RoomDocumentSaveModalProps> = ({ item, onClose, onSaved }) => {
   const payload = item.meta;
   const { subjects } = useSubjects();
-  const current = useMemo(() => subjects.filter((s) => !s.isArchived), [subjects]);
+  const current = useMemo(() => sortActiveSubjects(subjects), [subjects]);
   const [subjectId, setSubjectId] = useState<string>('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -73,19 +75,16 @@ export const RoomDocumentSaveModal: React.FC<RoomDocumentSaveModalProps> = ({ it
       </div>
 
       {current.length === 0 ? (
-        <p className="mt-4 text-sm text-[var(--color-md-on-surface-variant)]">Los archivos de la Biblioteca se guardan dentro de una materia. Crea una materia primero y vuelve a intentarlo.</p>
+        <p className="mt-4 text-sm text-[var(--color-md-on-surface-variant)]">Los archivos se guardan dentro de una materia y aún no tienes ninguna. Crea una en Materias: el archivo sigue aquí mientras la sala esté abierta.</p>
       ) : (
         <>
-          <label htmlFor="room-doc-subject" className="mt-4 block text-xs font-bold text-[var(--color-md-on-surface-variant)]">
-            Guardar en la materia
-          </label>
-          <select id="room-doc-subject" value={selectedId} onChange={(e) => setSubjectId(e.target.value)} className={`${ROOM_INPUT} mt-1`}>
-            {current.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
+          <M3Select
+            className="mt-4"
+            label="Materia"
+            value={selectedId}
+            onChange={setSubjectId}
+            options={current.map((s) => ({ value: s.id, label: s.name, color: s.color }))}
+          />
 
           {duplicate && (
             <AlertBanner tone="warning" className="mt-3">

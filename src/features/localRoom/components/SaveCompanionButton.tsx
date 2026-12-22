@@ -1,62 +1,40 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Check, UserPlus } from 'lucide-react';
-import { roomContactRepository } from '../repositories/roomContactRepository';
+import { useCompanionActions } from '../hooks/useCompanionActions';
 import type { RoomMember } from '../types/room';
+import type { RoomToast } from '../types/toast';
 
 interface SaveCompanionButtonProps {
   member: RoomMember;
   photo?: string;
   saved: boolean;
-  onShowToast: (message: string) => void;
-  /** compact: solo ícono (filas estrechas). */
-  compact?: boolean;
+  onShowToast: RoomToast;
 }
 
 /**
- * «Guardar compañero» → «Guardado». Volver a tocarlo lo quita de los compañeros guardados.
- * Solo se ofrece si el participante firmó su entrada (tiene huella verificada).
+ * «Guardar compañero» → «Guardado», en la cabecera del chat privado (en el teléfono, solo el ícono).
+ * Volver a tocarlo lo quita, con «Deshacer». Solo se ofrece si la persona firmó su entrada (tiene
+ * huella verificada).
  */
-export const SaveCompanionButton: React.FC<SaveCompanionButtonProps> = ({ member, photo, saved, onShowToast, compact = false }) => {
-  const [busy, setBusy] = useState(false);
+export const SaveCompanionButton: React.FC<SaveCompanionButtonProps> = ({ member, photo, saved, onShowToast }) => {
+  const { toggle } = useCompanionActions(onShowToast);
   if (!member.peerId) return null;
-  const first = member.name.split(/\s+/)[0];
-
-  const toggle = async () => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      if (saved) {
-        await roomContactRepository.remove(member.peerId as string);
-        onShowToast(`${first} ya no está en tus compañeros.`);
-      } else {
-        await roomContactRepository.saveMember(member, photo);
-        onShowToast(`${first} quedó en tus compañeros guardados.`);
-      }
-    } catch (err) {
-      onShowToast(err instanceof Error ? err.message : 'No se pudo guardar.');
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <button
       type="button"
-      onClick={() => void toggle()}
-      disabled={busy}
+      onClick={() => void toggle(member, photo, saved)}
       aria-pressed={saved}
-      aria-label={saved ? `${member.name} está guardado como compañero (tocar para quitar)` : `Guardar a ${member.name} como compañero`}
+      aria-label={saved ? `${member.name} está en tus compañeros (tocar para quitar)` : `Guardar a ${member.name} como compañero`}
       title={saved ? 'Guardado (tocar para quitar)' : 'Guardar compañero'}
-      className={`hit-44 inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full text-xs font-bold transition-all active:scale-95 disabled:opacity-40 [&>svg]:h-4 [&>svg]:w-4 ${
-        compact ? 'h-10 w-10' : 'min-h-9 px-3'
-      } ${
+      className={`hit-44 inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 rounded-full text-sm font-bold transition-[background-color,transform] active:scale-95 sm:w-auto sm:px-4 [&>svg]:h-4 [&>svg]:w-4 ${
         saved
           ? 'bg-[var(--color-md-success-container)] text-[var(--color-md-on-success-container)]'
           : 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] hover:brightness-95'
       }`}
     >
       {saved ? <Check aria-hidden="true" /> : <UserPlus aria-hidden="true" />}
-      {!compact && (saved ? 'Guardado' : 'Guardar compañero')}
+      <span className="hidden sm:inline">{saved ? 'Guardado' : 'Guardar compañero'}</span>
     </button>
   );
 };

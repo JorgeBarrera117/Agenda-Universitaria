@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bluetooth, BluetoothSearching, ChevronLeft, KeyRound, LoaderCircle, Radar, Square } from 'lucide-react';
+import { Bluetooth, BluetoothSearching, ChevronRight, Radar, Square } from 'lucide-react';
 import { startNearbyDiscovery, type NearbyRoom } from '../services/nearbyTransports';
-import { ROOM_FILLED_BUTTON, ROOM_INPUT_INLINE, ROOM_TEXT_BUTTON } from './roomStyles';
+import type { RoomToast } from '../types/toast';
+import { PinForm } from './PinForm';
+import { ROOM_TEXT_BUTTON, ROOM_TONAL_BUTTON } from './roomStyles';
 
 interface NearbyRoomsCardProps {
   /** null = comprobando; false = este teléfono no tiene los servicios de Google Play. */
@@ -15,7 +17,7 @@ interface NearbyRoomsCardProps {
   /** Explica y pide los permisos para buscar (dispositivos cercanos y ubicación precisa). true = concedidos. */
   ensurePermission: () => Promise<boolean>;
   onJoin: (room: NearbyRoom, pin: string) => Promise<void>;
-  onShowToast: (message: string) => void;
+  onShowToast: RoomToast;
   /** Salas que se ven ahora (para marcar «cerca» a los compañeros guardados). */
   onRoomsChange: (rooms: NearbyRoom[]) => void;
   /** Elegir desde fuera una sala encontrada (tocar a un compañero que está cerca). */
@@ -44,7 +46,6 @@ export const NearbyRoomsCard: React.FC<NearbyRoomsCardProps> = ({
   const [searching, setSearching] = useState(false);
   const [rooms, setRooms] = useState<NearbyRoom[]>([]);
   const [selected, setSelected] = useState<NearbyRoom | null>(null);
-  const [pin, setPin] = useState('');
   const stopRef = useRef<(() => void) | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoStarted = useRef(false);
@@ -60,7 +61,6 @@ export const NearbyRoomsCard: React.FC<NearbyRoomsCardProps> = ({
     const room = rooms.find((r) => r.endpointId === selectRequest.endpointId);
     if (room) {
       setSelected(room);
-      setPin('');
     }
   }
 
@@ -111,16 +111,6 @@ export const NearbyRoomsCard: React.FC<NearbyRoomsCardProps> = ({
     []
   );
 
-  const join = async () => {
-    if (!selected || !/^(\d{4}|\d{6})$/.test(pin)) return;
-    stop();
-    try {
-      await onJoin(selected, pin);
-    } catch {
-      // El error lo muestra la recepción; se puede volver a buscar
-    }
-  };
-
   if (available === false) {
     return (
       <p className="flex items-start gap-2 rounded-2xl bg-[var(--color-md-surface-container-high)] px-3 py-2.5 text-xs text-[var(--color-md-on-surface-variant)]">
@@ -130,88 +120,75 @@ export const NearbyRoomsCard: React.FC<NearbyRoomsCardProps> = ({
     );
   }
 
+  if (selected) {
+    return (
+      <PinForm
+        key={selected.endpointId}
+        roomName={selected.roomName}
+        hostName={selected.hostName}
+        disabled={disabled}
+        joining={joining}
+        onJoin={(pin) => {
+          stop();
+          return onJoin(selected, pin);
+        }}
+        onBack={() => setSelected(null)}
+      />
+    );
+  }
+
   return (
-    <div className="rounded-2xl bg-[var(--color-md-surface-container-high)] p-3" aria-label="Salas cercanas por Bluetooth">
-      {selected ? (
-        <>
-          <div className="flex items-center gap-1">
-            <button type="button" className={`${ROOM_TEXT_BUTTON} -ml-2 min-h-9 px-2`} onClick={() => setSelected(null)} aria-label="Volver a las salas cercanas">
-              <ChevronLeft aria-hidden="true" />
-            </button>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-bold text-[var(--color-md-on-surface)]">{selected.roomName}</span>
-              {selected.hostName && <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">Anfitrión: {selected.hostName}</span>}
-            </span>
-          </div>
-          <div className="mt-2 flex gap-2">
-            <input
-              value={pin}
-              onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              placeholder="PIN"
-              aria-label="PIN de la sala cercana"
-              inputMode="numeric"
-              autoComplete="off"
-              className={`${ROOM_INPUT_INLINE} min-w-0 flex-1 py-2.5 font-mono tracking-[0.3em]`}
-            />
-            <button type="button" className={`${ROOM_FILLED_BUTTON} shrink-0 px-4`} disabled={disabled || joining || pin.length < 4} onClick={() => void join()}>
-              {joining ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <KeyRound aria-hidden="true" />}
-              Entrar
-            </button>
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]">
-              {searching ? <Radar className="h-4 w-4 animate-pulse motion-reduce:animate-none" aria-hidden="true" /> : <Bluetooth className="h-4 w-4" aria-hidden="true" />}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold text-[var(--color-md-on-surface)]">Salas cercanas</span>
-              <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]" role="status">
-                {searching ? (rooms.length > 0 ? `${rooms.length} cerca · buscando…` : 'Buscando por Bluetooth…') : 'Sin wifi, por Bluetooth (Android)'}
-              </span>
-            </span>
-            {searching ? (
-              <button type="button" className={`inline-flex items-center justify-center gap-1.5 ${ROOM_TEXT_BUTTON} min-h-9`} onClick={stop}><Square className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Detener
-              </button>
-            ) : (
+    <section className="rounded-2xl bg-[var(--color-md-surface-container-high)] p-3" aria-label="Salas cercanas por Bluetooth">
+      <div className="flex items-center gap-2.5">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]">
+          {searching ? <Radar className="h-4 w-4 animate-pulse motion-reduce:animate-none" aria-hidden="true" /> : <Bluetooth className="h-4 w-4" aria-hidden="true" />}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-bold text-[var(--color-md-on-surface)]">Salas cercanas</span>
+          <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]" role="status">
+            {searching ? (rooms.length > 0 ? `${rooms.length} cerca · buscando…` : 'Buscando por Bluetooth…') : 'Sin wifi, por Bluetooth (Android)'}
+          </span>
+        </span>
+        {searching ? (
+          <button type="button" className={`${ROOM_TEXT_BUTTON} shrink-0`} onClick={stop}>
+            <Square aria-hidden="true" />
+            Detener
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={`hit-44 ${ROOM_TONAL_BUTTON} min-h-10 shrink-0`}
+            disabled={disabled || available === null}
+            onClick={() => void search()}
+          >
+            <BluetoothSearching aria-hidden="true" />
+            Buscar
+          </button>
+        )}
+      </div>
+      {rooms.length > 0 && (
+        <ul className="mt-2 space-y-1" aria-label="Salas encontradas">
+          {rooms.map((room) => (
+            <li key={room.endpointId}>
               <button
                 type="button"
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-3 text-sm font-bold text-[var(--color-md-on-secondary-container)] disabled:opacity-40 [&>svg]:h-4 [&>svg]:w-4"
-                disabled={disabled || available === null}
-                onClick={() => void search()}
+                onClick={() => setSelected(room)}
+                disabled={disabled}
+                className="flex min-h-14 w-full items-center gap-3 rounded-xl px-1 py-2 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/5 active:scale-[0.98] disabled:opacity-40"
               >
-                <BluetoothSearching aria-hidden="true" />
-                Buscar
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-bold text-[var(--color-md-on-surface)]">{room.roomName}</span>
+                  {room.hostName && <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">De {room.hostName}</span>}
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-[var(--color-md-primary)]">
+                  Entrar
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </span>
               </button>
-            )}
-          </div>
-          {rooms.length > 0 && (
-            <ul className="mt-2 space-y-1" aria-label="Salas encontradas">
-              {rooms.map((room) => (
-                <li key={room.endpointId}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelected(room);
-                      setPin('');
-                    }}
-                    disabled={disabled}
-                    className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/5 active:scale-[0.98] disabled:opacity-40"
-                  >
-                    <Bluetooth className="h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-bold text-[var(--color-md-on-surface)]">{room.roomName}</span>
-                      {room.hostName && <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">Anfitrión: {room.hostName}</span>}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
+            </li>
+          ))}
+        </ul>
       )}
-    </div>
+    </section>
   );
 };

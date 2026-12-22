@@ -19,29 +19,38 @@ import { AlertBanner } from '../../../shared/components/atoms';
 import { CARD_SURFACE_CLASS } from '../../../shared/styles/surfaces';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { SegmentedControl } from '../../../shared/components/form';
-import { M3Switch } from '../../settings/components/SettingsPrimitives';
+import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
 import { canScanTransfer, hostKind } from '../../transfer/services/transferAvailability';
 import { parseManualInvite, parseRoomInviteText } from '../services/roomProtocol';
-import { ROOM_DEFAULT_NAME, ROOM_PROFILE_COLORS, createRoom, joinNearbyRoom, joinRoom, rejoinRoom, saveRoomProfile } from '../services/roomStore';
-import { isLanDiscoveryAvailable } from '../services/roomLan';
-import type { RejoinEntry } from '../services/roomRejoin';
+import { ROOM_COLOR_NAMES, ROOM_DEFAULT_NAME, ROOM_PROFILE_COLORS, createRoom, joinNearbyRoom, joinRoom, rejoinRoom, saveRoomProfile } from '../services/roomStore';
+import { isLanDiscoveryAvailable, watchLanRooms } from '../services/roomLan';
+import { findRejoinable, type RejoinEntry } from '../services/roomRejoin';
 import { NEARBY_TAG_LENGTH, getNearbyStatus, isNearbyPlatform, requestNearbyPermission, type NearbyRoom, type NearbyStatus } from '../services/nearbyTransports';
 import { makeAvatarThumb } from '../services/roomAvatar';
 import { useRoomContacts } from '../hooks/useRoomContacts';
-import type { LanRoom, RoomContact, RoomInvite, RoomProfile } from '../types/room';
+import { useRoomNameIdeas } from '../hooks/useRoomNameIdeas';
+import type { LanRoom, RoomContact, RoomInvite, RoomItemDraft, RoomProfile } from '../types/room';
+import type { RoomToast } from '../types/toast';
+import { firstName, optionsSummary, parseRoomOptions, readInvitation, type RoomOptions } from '../utils/roomText';
 import { ROOM_FILLED_BUTTON, ROOM_INPUT, ROOM_INPUT_INLINE, ROOM_TEXT_BUTTON, ROOM_TONAL_BUTTON } from './roomStyles';
 import { RoomAvatar } from './RoomAvatar';
 import { NearbyPermissionDialog } from './NearbyPermissionDialog';
 import { NearbyRoomsCard } from './NearbyRoomsCard';
 import { LanRoomsCard } from './LanRoomsCard';
+import { PendingShareNotice } from './RoomNotices';
 import { SavedCompanionsRow } from './SavedCompanionsRow';
+import { SwitchGroup, SwitchRow } from './SwitchRow';
 import { Disclosure } from '../../../shared/components/Disclosure';
 import { echoSurface, useWallpaperEcho } from '../../../shared/wallpapers/useWallpaperEcho';
 import { WallpaperEchoLayer } from '../../../shared/components/WallpaperEchoLayer';
 import { fillWithInk } from '../../../shared/utils/ink';
+import { getStringPref, setStringPref } from '../../../shared/utils/uiPreferences';
 
 const QrScanner = lazy(() => import('../../transfer/components/QrScanner').then((m) => ({ default: m.QrScanner })));
 const TransferLauncher = lazy(() => import('../../transfer/components/TransferLauncher').then((m) => ({ default: m.TransferLauncher })));
+
+/** Opciones de la última sala abierta: la próxima empieza igual (ley de Tesler). */
+const OPTIONS_KEY = 'agenda_room_options_v1';
 
 interface RoomLobbyProps {
   initialProfile: RoomProfile;
@@ -50,12 +59,15 @@ interface RoomLobbyProps {
   /** Foto de Mi perfil (data URL); se envía como miniatura de 96 px. */
   studentPhoto?: string;
   busy: 'host' | 'guest' | null;
-  onShowToast: (message: string) => void;
+  onShowToast: RoomToast;
   /** Abre Ajustes → Mi perfil (para cambiar el nombre y la foto). */
   onOpenProfile: () => void;
   /** Invitación pre-escaneada desde el Escáner QR Universal. */
   pendingInvite?: RoomInvite | null;
   onConsumeInvite?: () => void;
+  /** Lo elegido en «Compartir → Sala Local», a la espera de una sala. */
+  pendingShareDraft: RoomItemDraft | null;
+  onDiscardShare: () => void;
 }
 
 type LobbyTab = 'join' | 'create';
@@ -73,6 +85,8 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
   onOpenProfile,
   pendingInvite,
   onConsumeInvite,
+  pendingShareDraft,
+  onDiscardShare,
 }) => {
   const [profile, setProfile] = useState<RoomProfile>(initialProfile);
   const [photo, setPhoto] = useState<string | undefined>(undefined);
@@ -81,12 +95,20 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
   // Tu nombre en la sala es el de Ajustes → Mi perfil (el mismo usuario en toda la app)
   const hasProfileName = studentName.trim().length > 0;
   const displayName = studentName.trim().slice(0, 40) || ROOM_DEFAULT_NAME;
-  const [roomName, setRoomName] = useState(() => `Sala de ${hasProfileName ? displayName.split(/\s+/)[0] : 'clase'}`);
-  const [pinLength, setPinLength] = useState<4 | 6>(4);
-  const [waitingRoom, setWaitingRoom] = useState(true);
+  const [ownRoomName] = useState(() => `Sala de ${hasProfileName ? firstName(displayName) : 'clase'}`);
+  const [roomName, setRoomName] = useState(ownRoomName);
+  const nameIdeas = [ownRoomName, ...useRoomNameIdeas()];
+  const [options, setOptions] = useState<RoomOptions>(() => parseRoomOptions(getStringPref(OPTIONS_KEY)));
+  const changeOptions = (patch: Partial<RoomOptions>) => {
+    const next = { ...options, ...patch };
+    setOptions(next);
+    setStringPref(OPTIONS_KEY, JSON.stringify(next));
+  };
   // Salas en esta red: anunciar la sala propia y buscar las de los demás (wifi, sin permisos)
   const [lanAvailable] = useState(isLanDiscoveryAvailable);
-  const [lanHost, setLanHost] = useState(true);
+  const [lanRooms, setLanRooms] = useState<LanRoom[]>([]);
+  const [lanSelected, setLanSelected] = useState<string | null>(null);
+  useEffect(() => (lanAvailable ? watchLanRooms(setLanRooms) : undefined), [lanAvailable]);
   const [address, setAddress] = useState('');
   const [pin, setPin] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -102,7 +124,6 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
   // Por cercanía (solo Android): disponibilidad, permisos y la explicación previa al permiso
   const [nearbyPlatform] = useState(isNearbyPlatform);
   const [nearbyStatus, setNearbyStatus] = useState<NearbyStatus | null>(null);
-  const [nearbyHost, setNearbyHost] = useState(true);
   const [permissionAsk, setPermissionAsk] = useState<{ denied: boolean; purpose: 'host' | 'guest'; resolve: (proceed: boolean) => void } | null>(null);
   const [nearbyRooms, setNearbyRooms] = useState<NearbyRoom[]>([]);
   const [selectRequest, setSelectRequest] = useState<{ endpointId: string; nonce: number } | null>(null);
@@ -126,15 +147,15 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
   const profileReady = displayName.length > 0;
   const fullProfile: RoomProfile = { ...profile, name: displayName, avatar: photo };
 
-  /** Compañeros con una sala abierta cerca (su huella empieza con la etiqueta anunciada). */
-  const nearbyIds = useMemo(() => {
+  /** Compañeros con una sala a la vista, en la red o por Bluetooth (su huella empieza con la etiqueta anunciada). */
+  const openIds = useMemo(() => {
     const ids = new Set<string>();
-    for (const room of nearbyRooms) {
-      if (!room.hostTag || room.hostTag.length < NEARBY_TAG_LENGTH) continue;
-      for (const contact of contacts) if (contact.deviceId.startsWith(room.hostTag)) ids.add(contact.deviceId);
+    for (const { hostTag } of [...lanRooms, ...nearbyRooms]) {
+      if (!hostTag || hostTag.length < NEARBY_TAG_LENGTH) continue;
+      for (const contact of contacts) if (contact.deviceId.startsWith(hostTag)) ids.add(contact.deviceId);
     }
     return ids;
-  }, [nearbyRooms, contacts]);
+  }, [lanRooms, nearbyRooms, contacts]);
 
   const updateProfile = (next: RoomProfile) => {
     setProfile(next);
@@ -162,8 +183,8 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
     setError(null);
     try {
       // Por cercanía solo si el teléfono puede y el estudiante da el permiso; si no, solo por wifi
-      const nearby = nearbyAvailable === true && nearbyHost ? await ensureNearbyPermission('host') : false;
-      await createRoom({ roomName, pinLength, profile: fullProfile, rules: { waitingRoom }, nearby, lan: lanHost });
+      const nearby = nearbyAvailable === true && options.nearby ? await ensureNearbyPermission('host') : false;
+      await createRoom({ roomName, pinLength: options.pinLength, profile: fullProfile, rules: { waitingRoom: options.waitingRoom }, nearby, lan: options.lan });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo abrir la sala.');
     }
@@ -199,30 +220,22 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
     }
   };
 
-  const joinLan = async (room: LanRoom, roomPin: string) => {
+  const joinLan = (room: LanRoom, roomPin: string) => {
     setError(null);
-    try {
-      await joinRoom({ hosts: room.hosts, port: room.port, pin: roomPin, name: room.roomName }, fullProfile);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo entrar a la sala.');
-      throw err;
-    }
+    return joinRoom({ hosts: room.hosts, port: room.port, pin: roomPin, name: room.roomName }, fullProfile);
   };
 
-  const joinNearby = async (room: NearbyRoom, roomPin: string) => {
+  const joinNearby = (room: NearbyRoom, roomPin: string) => {
     setError(null);
-    try {
-      await joinNearbyRoom(room, roomPin, fullProfile);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo entrar a la sala cercana.');
-      throw err;
-    }
+    return joinNearbyRoom(room, roomPin, fullProfile);
   };
 
-  const joinManual = () => {
+  const joinManual = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (disabled) return;
     const invite = parseManualInvite(address, pin);
     if (!invite) {
-      setError('Escribe la dirección tal como la muestra el anfitrión (por ejemplo 192.168.1.20:43210) y su PIN de 4 o 6 cifras.');
+      setError('Copia la dirección como la ve el anfitrión, con los dos puntos (192.168.1.20:43210), y su PIN de 4 o 6 cifras.');
       return;
     }
     void join(invite);
@@ -239,31 +252,88 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
     return true;
   };
 
+  /** Dirección pegada con la invitación entera: se reparte en sus dos campos. */
+  const changeAddress = (value: string) => {
+    const found = readInvitation(value);
+    setAddress(found.address ?? value.replace(/[^\d.:]/g, '').slice(0, 21));
+    if (found.address && found.pin) setPin(found.pin);
+  };
+
   const pickCompanion = (contact: RoomContact) => {
+    const inLan = lanRooms.find((r) => r.hostTag && contact.deviceId.startsWith(r.hostTag));
+    if (inLan) {
+      setTab('join');
+      const rejoin = findRejoinable(inLan.tag);
+      if (inLan.locked) onShowToast(`${firstName(contact.name)} cerró la entrada a su sala.`);
+      else if (rejoin && busy === null) void rejoinLan(rejoin, inLan).catch(() => undefined);
+      else setLanSelected(inLan.tag);
+      return;
+    }
     const room = nearbyRooms.find((r) => r.hostTag && contact.deviceId.startsWith(r.hostTag));
     if (room) {
       setTab('join');
       setSelectRequest({ endpointId: room.endpointId, nonce: Date.now() });
       return;
     }
-    onShowToast(`${contact.name.split(/\s+/)[0]} no tiene una sala cerca ahora. Pídele su código QR, o su dirección y PIN.`);
+    onShowToast(`No se ve ninguna sala de ${firstName(contact.name)}. Pídele que la abra o que te pase la invitación.`);
   };
 
   const disabled = !profileReady || busy !== null;
-  // Resumen de las opciones plegadas: lo elegido se reconoce sin abrirlas
-  const optionsSummary = [
-    `PIN de ${pinLength} cifras`,
-    waitingRoom ? 'con sala de espera' : 'sin sala de espera',
-    lanAvailable ? (lanHost ? 'visible en esta red' : 'oculta en esta red') : '',
-    nearbyAvailable === true && nearbyHost ? 'también por cercanía' : '',
-  ]
-    .filter(Boolean)
-    .join(' · ');
-  // Con cámara, el QR es la forma principal y la dirección y el PIN quedan plegados
-  const manualVisible = !canScan || manualOpen;
+  const canHostNearby = nearbyAvailable === true;
+  // La dirección a mano es el último recurso: plegada si hay lista de salas o cámara
+  const manualFolds = canScan || lanAvailable;
   // Suave (ADR 021): la tarjeta de identidad repite el papel tapiz, como la tarjeta del día del Horario
   const echo = useWallpaperEcho();
   const identitySurface = echoSurface(echo, `${CARD_SURFACE_CLASS} p-3`);
+
+  const manualForm = (
+    <form onSubmit={joinManual} className="space-y-3 pt-1">
+      <div className="flex gap-2">
+        <div className="min-w-0 flex-1">
+          <label htmlFor="room-address" className="block text-xs font-bold text-[var(--color-md-on-surface-variant)]">
+            Dirección
+          </label>
+          <input
+            id="room-address"
+            value={address}
+            onChange={(e) => changeAddress(e.target.value)}
+            onPaste={(e) => {
+              // El navegador quita los saltos de línea al pegar: se lee la invitación tal como venía
+              const text = e.clipboardData.getData('text');
+              if (!readInvitation(text).address) return;
+              e.preventDefault();
+              changeAddress(text);
+            }}
+            placeholder="Ej.: 192.168.1.20:43210"
+            inputMode="decimal"
+            enterKeyHint="next"
+            autoComplete="off"
+            className={`${ROOM_INPUT} mt-1 px-3 py-2.5`}
+          />
+        </div>
+        <div className="w-28 shrink-0">
+          <label htmlFor="room-pin" className="block text-xs font-bold text-[var(--color-md-on-surface-variant)]">
+            PIN
+          </label>
+          <input
+            id="room-pin"
+            value={pin}
+            onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            placeholder="Ej.: 4821"
+            inputMode="numeric"
+            enterKeyHint="go"
+            autoComplete="off"
+            className={`${ROOM_INPUT_INLINE} mt-1 w-full px-3 py-2.5 font-mono placeholder:font-sans`}
+          />
+        </div>
+      </div>
+      <p className="text-xs text-[var(--color-md-on-surface-variant)]">El anfitrión los ve en «Invitar». También puedes pegar aquí su invitación completa.</p>
+      <button type="submit" className={`${canScan ? ROOM_TONAL_BUTTON : ROOM_FILLED_BUTTON} w-full`} disabled={disabled || !address || pin.length < 4}>
+        {busy === 'guest' ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <LogIn aria-hidden="true" />}
+        {busy === 'guest' ? 'Entrando…' : 'Entrar'}
+      </button>
+    </form>
+  );
 
   return (
     <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-3 px-4 pb-6 pt-3 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-5 lg:gap-y-3 lg:pt-5">
@@ -281,7 +351,7 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
           <RoomAvatar name={displayName} color={profile.color} photo={photo} size="lg" />
           <span className="min-w-0 flex-1">
             {echo && <span className="block text-11px font-bold uppercase tracking-wide opacity-80">Así te verán</span>}
-            <span className={`block truncate font-bold ${echo ? 'text-lg leading-tight' : 'text-base text-[var(--color-md-on-surface)]'}`}>
+            <span className={`line-clamp-2 break-words font-bold ${echo ? 'text-lg leading-tight' : 'text-base text-[var(--color-md-on-surface)]'}`}>
               {displayName}
             </span>
             <span className={`block text-xs leading-snug ${echo ? 'opacity-85' : 'text-[var(--color-md-on-surface-variant)]'}`}>
@@ -294,12 +364,11 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
           </button>
         </section>
 
-        {contacts.length > 0 && (
-          <div className={`${CARD_SURFACE_CLASS} p-3`}>
-            <SavedCompanionsRow contacts={contacts} nearbyIds={nearbyIds} onPick={pickCompanion} onShowToast={onShowToast} />
-          </div>
-        )}
+        {pendingShareDraft && <PendingShareNotice draft={pendingShareDraft} onDiscard={onDiscardShare} />}
 
+        <div className={`${CARD_SURFACE_CLASS} p-3 empty:hidden`}>
+          <SavedCompanionsRow contacts={contacts} openIds={openIds} onPick={pickCompanion} onShowToast={onShowToast} />
+        </div>
       </div>
 
       {/* Acciones (PC: derecha) */}
@@ -308,7 +377,10 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
           tone="tonal"
           ariaLabel="Unirse o crear una sala"
           value={tab}
-          onChange={setTab}
+          onChange={(next) => {
+            setTab(next);
+            setError(null);
+          }}
           options={[
             { value: 'join', label: 'Unirse a sala', icon: <LogIn className="h-4 w-4" /> },
             { value: 'create', label: 'Crear sala', icon: <DoorOpen className="h-4 w-4" /> },
@@ -317,7 +389,19 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
 
         {tab === 'join' ? (
           <div className="mt-3 space-y-3">
-            {lanAvailable && <LanRoomsCard disabled={disabled} joining={busy === 'guest'} contacts={contacts} onRejoin={rejoinLan} onJoin={joinLan} />}
+            {lanAvailable && (
+              <LanRoomsCard
+                rooms={lanRooms}
+                selectedTag={lanSelected}
+                onSelect={setLanSelected}
+                disabled={disabled}
+                joining={busy === 'guest'}
+                contacts={contacts}
+                onRejoin={rejoinLan}
+                onJoin={joinLan}
+                onCreate={() => setTab('create')}
+              />
+            )}
             {nearbyPlatform && (
               <NearbyRoomsCard
                 available={nearbyAvailable}
@@ -338,92 +422,81 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
                 Escanear código QR
               </button>
             )}
-            {canScan && !manualOpen && (
-              <button type="button" className={`${ROOM_TEXT_BUTTON} w-full`} onClick={() => setManualOpen(true)}>
-                <KeyRound aria-hidden="true" />
-                Escribir la dirección y el PIN
-              </button>
-            )}
-            {manualVisible && (
-              <div>
-                <p className="text-xs font-bold text-[var(--color-md-on-surface-variant)]">Dirección y PIN del anfitrión</p>
-                <div className="mt-1 flex gap-2">
-                  <input
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value.replace(/[^\d.:]/g, '').slice(0, 21))}
-                    placeholder="192.168.1.20:43210"
-                    aria-label="Dirección del anfitrión"
-                    inputMode="decimal"
-                    autoComplete="off"
-                    className={`${ROOM_INPUT_INLINE} min-w-0 flex-1 py-2.5 font-mono`}
-                  />
-                  <input
-                    value={pin}
-                    onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    placeholder="PIN"
-                    aria-label="PIN"
-                    inputMode="numeric"
-                    autoComplete="off"
-                    className={`${ROOM_INPUT_INLINE} w-24 shrink-0 py-2.5 font-mono tracking-[0.2em]`}
-                  />
-                </div>
-                <button
-                  type="button"
-                  className={`${canScan ? ROOM_TONAL_BUTTON : ROOM_FILLED_BUTTON} mt-2 w-full`}
-                  disabled={disabled || !address || pin.length < 4}
-                  onClick={joinManual}
-                >
-                  {busy === 'guest' ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <KeyRound aria-hidden="true" />}
-                  {busy === 'guest' ? 'Entrando…' : 'Entrar con PIN'}
-                </button>
-              </div>
+            {manualFolds ? (
+              <Disclosure title="Escribir la dirección y el PIN" summary="Si no ves la sala en la lista" icon={<KeyRound />} open={manualOpen} onToggle={() => setManualOpen((value) => !value)} className="bg-[var(--color-md-surface-container-high)]">
+                {manualForm}
+              </Disclosure>
+            ) : (
+              manualForm
             )}
           </div>
         ) : (
-          <div className="mt-3 space-y-2.5">
+          <form
+            className="mt-3 space-y-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!disabled) void create();
+            }}
+          >
             <div>
               <label className="block text-xs font-bold text-[var(--color-md-on-surface-variant)]" htmlFor="room-name">
                 Nombre de la sala
               </label>
-              <input id="room-name" value={roomName} onChange={(e) => setRoomName(e.target.value.slice(0, 60))} className={`${ROOM_INPUT} mt-1 py-2.5`} />
+              <input
+                id="room-name"
+                value={roomName}
+                onChange={(e) => setRoomName(e.target.value.slice(0, 60))}
+                placeholder="Ej.: Cálculo, grupo B"
+                enterKeyHint="go"
+                autoComplete="off"
+                className={`${ROOM_INPUT} mt-1 py-2.5`}
+              />
+              {/* Con clases hoy, un toque le pone el nombre de la materia */}
+              {nameIdeas.length > 1 && (
+                <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Nombres sugeridos">
+                  {nameIdeas.map((idea) => (
+                    <ChoiceChip key={idea} on="card" role="radio" selected={roomName.trim() === idea} onClick={() => setRoomName(idea)}>
+                      {idea}
+                    </ChoiceChip>
+                  ))}
+                </div>
+              )}
             </div>
             <Disclosure
               title="Opciones de la sala"
-              summary={optionsSummary}
+              summary={optionsSummary(options, { lan: lanAvailable, nearby: canHostNearby })}
               icon={<SlidersHorizontal />}
               open={optionsOpen}
               onToggle={() => setOptionsOpen((value) => !value)}
-              className="-mx-1 bg-[var(--color-md-surface-container-high)]"
+              className="bg-[var(--color-md-surface-container-high)]"
             >
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-3 px-1">
-                  <span className="text-xs font-bold text-[var(--color-md-on-surface-variant)]">PIN de acceso</span>
-                  <SegmentedControl
-                    className="w-44"
-                    tone="tonal"
-                    ariaLabel="Largo del PIN"
-                    value={pinLength}
-                    onChange={setPinLength}
-                    options={[
-                      { icon: <KeyRound className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 4, label: '4 cifras' },
-                      { icon: <KeyRound className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 6, label: '6 cifras' },
-                    ]}
-                  />
+              <div className="px-1">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-[var(--color-md-outline-variant)]/40 py-2">
+                  <span className="text-sm font-bold text-[var(--color-md-on-surface)]">PIN de entrada</span>
+                  <div className="flex gap-2" role="radiogroup" aria-label="Largo del PIN">
+                    {([4, 6] as const).map((length) => (
+                      <ChoiceChip key={length} on="card" role="radio" selected={options.pinLength === length} onClick={() => changeOptions({ pinLength: length })}>
+                        {length} cifras
+                      </ChoiceChip>
+                    ))}
+                  </div>
                 </div>
-                <ToggleRow title="Sala de espera" description="Apruebas a cada persona antes de que entre" checked={waitingRoom} onChange={setWaitingRoom} />
-                {lanAvailable && (
-                  <ToggleRow title="Visible en esta red" description="Aparece en «Salas en esta red» y quien salió puede pedir volver" checked={lanHost} onChange={setLanHost} />
-                )}
-                {nearbyAvailable === true && (
-                  <ToggleRow title="También por cercanía" description="Bluetooth, para teléfonos Android sin tu wifi" checked={nearbyHost} onChange={setNearbyHost} />
-                )}
+                <SwitchGroup>
+                  <SwitchRow title="Sala de espera" description="Apruebas a cada persona antes de que entre" checked={options.waitingRoom} onChange={(waitingRoom) => changeOptions({ waitingRoom })} />
+                  {lanAvailable && (
+                    <SwitchRow title="Visible en esta red" description="Aparece en la lista de salas de quien está en tu wifi" checked={options.lan} onChange={(lan) => changeOptions({ lan })} />
+                  )}
+                  {canHostNearby && (
+                    <SwitchRow title="También por cercanía" description="Bluetooth, para teléfonos Android sin tu wifi" checked={options.nearby} onChange={(nearby) => changeOptions({ nearby })} />
+                  )}
+                </SwitchGroup>
               </div>
             </Disclosure>
-            <button type="button" className={`${ROOM_FILLED_BUTTON} w-full`} disabled={disabled} onClick={() => void create()}>
+            <button type="submit" className={`${ROOM_FILLED_BUTTON} w-full`} disabled={disabled}>
               {busy === 'host' ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <DoorOpen aria-hidden="true" />}
               {busy === 'host' ? 'Abriendo la sala…' : 'Abrir sala'}
             </button>
-          </div>
+          </form>
         )}
 
         {error && (
@@ -434,7 +507,7 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
 
         <p className="mt-3 flex items-start gap-2 px-1 text-xs text-[var(--color-md-on-surface-variant)]">
           <Wifi className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          Todos en la misma red wifi o en el punto de acceso del anfitrión. Todo viaja cifrado con el PIN de la sala.
+          Todos en la misma red wifi, o conectados al punto de acceso del anfitrión. Lo que comparten viaja cifrado.
         </p>
       </section>
 
@@ -497,16 +570,6 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
   );
 };
 
-const ToggleRow: React.FC<{ title: string; description: string; checked: boolean; onChange: (value: boolean) => void }> = ({ title, description, checked, onChange }) => (
-  <div className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--color-md-surface-container-high)] px-3 py-2.5">
-    <span className="min-w-0">
-      <span className="block text-sm font-bold text-[var(--color-md-on-surface)]">{title}</span>
-      <span className="block text-xs text-[var(--color-md-on-surface-variant)]">{description}</span>
-    </span>
-    <M3Switch checked={checked} onChange={onChange} label={title} />
-  </div>
-);
-
 interface IdentityEditorProps {
   profile: RoomProfile;
   /** Nombre de Mi perfil (o el predeterminado si aún no hay). */
@@ -529,7 +592,7 @@ const IdentityEditor: React.FC<IdentityEditorProps> = ({ profile, name, hasProfi
       <div className="flex items-center gap-3">
         <RoomAvatar name={name} color={color} photo={photo} size="lg" />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-base font-bold text-[var(--color-md-on-surface)]">{name}</span>
+          <span className="line-clamp-2 break-words text-base font-bold text-[var(--color-md-on-surface)]">{name}</span>
           <span className="block text-xs text-[var(--color-md-on-surface-variant)]">{hasProfileName ? 'De Ajustes, en Mi perfil' : 'Aún no pusiste tu nombre en Mi perfil'}</span>
         </span>
       </div>
@@ -538,16 +601,17 @@ const IdentityEditor: React.FC<IdentityEditorProps> = ({ profile, name, hasProfi
         Cambiar nombre y foto en Mi perfil
       </button>
       <p className="mt-3 text-xs font-bold text-[var(--color-md-on-surface-variant)]">{photo ? 'Color del borde' : 'Color'}</p>
-      <div className="mt-1 grid max-w-sm grid-cols-8 gap-1.5" role="radiogroup" aria-label="Color de tu avatar">
+      <div className="mt-1 grid max-w-sm grid-cols-4 gap-2 sm:grid-cols-8" role="radiogroup" aria-label="Color de tu avatar">
         {ROOM_PROFILE_COLORS.map((option) => (
           <button
             key={option}
             type="button"
             role="radio"
             aria-checked={color === option}
-            aria-label={`Color ${option}`}
+            aria-label={ROOM_COLOR_NAMES[option]}
+            title={ROOM_COLOR_NAMES[option]}
             onClick={() => setColor(option)}
-            className="flex aspect-square w-full max-w-9 items-center justify-center justify-self-center rounded-full ring-offset-2 ring-offset-[var(--color-md-surface-container)] transition-transform active:scale-95 aria-checked:ring-2 aria-checked:ring-[var(--color-md-primary)]"
+            className="flex h-11 w-full max-w-11 items-center justify-center justify-self-center rounded-full ring-offset-2 ring-offset-[var(--color-md-surface-container)] transition-transform active:scale-95 aria-checked:ring-2 aria-checked:ring-[var(--color-md-primary)]"
             style={fillWithInk(option)}
           >
             {color === option && <Check className="h-4 w-4" aria-hidden="true" />}

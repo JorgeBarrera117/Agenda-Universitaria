@@ -27,8 +27,8 @@ export type ToastVariant = 'info' | 'success' | 'warning' | 'error' | 'exit';
 export interface ContextualToastProps {
   message: string | null;
   variant?: ToastVariant;
-  /** 'nav' deja espacio sobre la barra inferior en móvil; 'compact' se posiciona más cerca del borde inferior */
-  bottomOffset?: 'nav' | 'compact';
+  /** 'nav' deja espacio sobre la barra inferior en móvil; 'compact' se posiciona más cerca del borde inferior; 'composer', sobre la caja de escribir (también en PC) */
+  bottomOffset?: 'nav' | 'compact' | 'composer';
   onClose?: () => void;
   /**
    * Milisegundos visible antes de ocultarse solo (llama a onClose). Por defecto según la variante;
@@ -171,7 +171,9 @@ export const ContextualToast: React.FC<ContextualToastProps> = ({
       className={`fixed inset-x-0 z-[100] flex justify-center px-4 pointer-events-none ${
         bottomOffset === 'compact'
           ? 'bottom-[max(1.5rem,calc(env(safe-area-inset-bottom,0px)+1rem))]'
-          : 'bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:bottom-8'
+          : bottomOffset === 'composer'
+            ? 'bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))]'
+            : 'bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:bottom-8'
       }`}
     >
       <div

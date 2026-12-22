@@ -31,7 +31,7 @@ export const Disclosure: React.FC<DisclosureProps> = ({ title, summary, icon, op
         {icon && <span className="flex shrink-0 text-[var(--color-md-primary)] [&>svg]:h-4 [&>svg]:w-4">{icon}</span>}
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-bold text-[var(--color-md-on-surface)]">{title}</span>
-          {summary && <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">{summary}</span>}
+          {summary && <span className="line-clamp-2 text-xs text-[var(--color-md-on-surface-variant)]">{summary}</span>}
         </span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)] transition-transform duration-200 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>

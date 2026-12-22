@@ -21,8 +21,15 @@ export const roomContactRepository = {
     await db.roomContacts.put({ deviceId: member.peerId, name: member.name, color: member.color, avatarThumb: avatar, lastSeen: Date.now() });
   },
 
-  remove(peerId: string): Promise<void> {
-    return db.roomContacts.delete(peerId);
+  /** Lo quita y devuelve lo guardado, para poder deshacerlo. */
+  async remove(peerId: string): Promise<RoomContact | undefined> {
+    const contact = await db.roomContacts.get(peerId);
+    await db.roomContacts.delete(peerId);
+    return contact;
+  },
+
+  async restore(contact: RoomContact): Promise<void> {
+    await db.roomContacts.put(contact);
   },
 
   /** Al coincidir en una sala se actualizan nombre, foto y «visto por última vez» de los guardados. */

@@ -23,7 +23,7 @@
 | Posición serial | ✅ | Navegación: Horario primero y Ajustes al final; en el teléfono, las cinco secciones abajo y Ajustes arriba a la derecha. |
 | Reconocer en vez de recordar | ✅ | Los botones de icono tienen nombre accesible y la mayoría también texto; las materias se eligen por nombre, color e ícono. |
 | Ley de Parkinson | ✅ | Formularios cortos con «Guardar» siempre visible arriba; repetir semanalmente y las subtareas no obligan a nada. |
-| Región común | ✅ | Tarjetas por grupo en Ajustes, en las fichas y en los formularios. (Ver «Pendientes» sobre Sala Local.) |
+| Región común | ✅ | Tarjetas por grupo en Ajustes, en las fichas y en los formularios. |
 | Efecto por defecto | ✅ | Tipo «Tarea», aviso «1 día antes», ritmo «Clásico» y «Restaurar valores por defecto» en Estudio. |
 | Paradoja del usuario activo | ✅ | Estados vacíos con la acción a mano; la explicación larga queda en textos secundarios que no hace falta leer para usar la pantalla. |
 | Conexión uniforme | ✅ | Navegación y fichas con el mismo patrón en todas las secciones; los selectores de sección comparten forma. |
@@ -37,7 +37,7 @@
 
 ## Pendientes (no se cambiaron)
 - **Botones flotantes del teléfono:** en Horario, «Compartir» flota en magenta junto al botón de agregar. Va así por la cápsula de ADR 016 §7; cambiarlo requiere revisar esa decisión.
-- **Sala Local:** «Pasar todos mis datos a otro dispositivo» va suelto al pie, sin tarjeta. Es discreto a propósito; se podría agrupar en una tarjeta si se quiere más región común.
+- **Sala Local:** resuelto. «Pasar todos mis datos a otro dispositivo» ya va en su propia tarjeta.
 - **Saludo de temporada** («¡Felices fiestas!»): ocupa el primer lugar de Horario en diciembre. Se puede cerrar por hoy; no se tocó.
 
 ## Rediseño profundo (ADR 020)
@@ -194,3 +194,28 @@ Comprobado en PC (1366 × 768) y teléfono (390 × 844), en claro y oscuro, con 
 | Fila del registro | «Concentración» en todas y siempre en 24 h | De qué hora a qué hora, según tu formato de 12 o 24 h | Occam |
 | Materia eliminada | Sus sesiones salían en otro renglón «Sin materia» | Un solo «Sin materia» | Prägnanz |
 | Sonidos | Primero Horario y Agenda; si estaba apagado, mandaba a otro menú | Abierto desde Estudio, van primero los suyos; «Activar» ahí mismo | Posición serial, Fitts |
+
+## Apartado por apartado: Sala Local (22 dic 2026)
+Comprobado en PC (1366 × 768) y teléfono (390 × 844), en claro y oscuro, con salas simuladas en el navegador de desarrollo: entrar con y sin PIN correcto, esperar, volver sin PIN, perder la conexión, retirar a alguien y dejar que vuelva, enviar algo elegido antes, borradores, chat privado y cierre. **Sin probar todavía entre dispositivos reales** (wifi, Bluetooth y código QR): el transporte no cambió.
+
+| Dónde | Antes | Ahora | Ley |
+|---|---|---|---|
+| Salas en esta red | «Buscando en tu wifi…» sin fin si no había ninguna; solo el botón «Entrar» respondía | A los pocos segundos dice qué hacer; toda la fila entra | Fitts, Doherty |
+| Compañeros guardados | Con su sala en la red, decía «no tiene una sala cerca» | El punto verde y el toque reconocen salas en la red y por Bluetooth | Jakob |
+| PIN | El error salía lejos, al final de la tarjeta | Justo debajo del campo, que ya tiene el foco; Intro entra | Proximidad, Doherty |
+| Dirección a mano | Siempre desplegada en el PC | Plegada; al pegar la invitación entera se llenan la dirección y el PIN | Hick, Postel |
+| Crear sala | Nombre fijo y opciones que había que repetir | Sugiere la materia que tienes ahora y recuerda tus opciones | Tesler, Parkinson |
+| Lo elegido para compartir | Al llegar a la recepción no se decía nada | «Se envía cuando entres a una sala» y, dentro, «Enviar» | Zeigarnik |
+| Quien espera para entrar | Debajo del código QR, con nombres cortados; en el teléfono, solo un número | Va primero, con «Aceptar a las 2 personas»; en el teléfono, un aviso sobre la conversación | Posición serial, von Restorff |
+| Invitar | Solo se podía copiar la dirección, sin el PIN | Código y PIN juntos, y «Copiar invitación» lleva todo | Occam, Pareto |
+| Participantes | Hasta tres botones por persona | Tocar la fila escribe en privado; lo demás, en ⋮ | Hick, Similitud |
+| Retirar a alguien | No había vuelta atrás mientras la sala siguiera abierta | El aviso trae «Dejar que vuelva» | Pico y final |
+| Controles del anfitrión | Seis interruptores seguidos | En dos grupos, «Entrada» y «Conversación»; se apagan los que no aplican | Miller, Región común |
+| Conversación | Nombres y horas sueltos sobre el papel tapiz, repetidos en cada mensaje | Todo dentro de la burbuja; los mensajes seguidos se agrupan | Región común, Proximidad |
+| Mensajes nuevos al leer arriba | No se notaban | Botón «2 nuevos» para bajar | Zeigarnik, Fitts |
+| Escribir | Salir de la pantalla borraba lo escrito; los enlaces no se podían tocar | El borrador se conserva mientras dure la sala y los enlaces se abren | Tesler, Jakob |
+| Chat privado en el teléfono | Se salía por la derecha y cortaba el botón de enviar | Cabe entero | Prägnanz |
+| Compartir algo | Tipos vacíos que llevaban a una lista vacía; fechas «2026-12-24» | Dice cuántos tienes; los vacíos, apagados con su motivo; «jue 24 dic», primero lo que viene | Hick, Posición serial |
+| Cerrar o salir | Un texto general | Cuántas personas salen y cuántos elementos no guardaste | Pico y final |
+| Final de la sala | «La sala terminó» casi siempre, también si salías tú | Dice el motivo; si se perdió la conexión, «Volver a entrar»; si sales tú, vuelves directo | Pico y final |
+| Iniciales de las personas | Contraste de 3,98 en algunos colores | 4,5 o más en los ocho | Estética y usabilidad |

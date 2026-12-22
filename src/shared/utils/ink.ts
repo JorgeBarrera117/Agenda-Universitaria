@@ -22,5 +22,21 @@ export function inkFor(color: string | undefined): string {
   return (0.913 + 0.05) / (l + 0.05) >= (l + 0.05) / (0.0117 + 0.05) ? LIGHT_INK : '#1C1B1F';
 }
 
+/**
+ * Para iniciales pequeñas: si con ninguna tinta el color llega a 4,5:1 (los tonos medios, como un verde o
+ * un naranja), lo oscurece lo justo para que la clara sí llegue.
+ */
+export function fillForSmallText(color: string): { backgroundColor: string; color: string } {
+  if (!/^#[0-9a-f]{6}$/i.test(color)) return { backgroundColor: color, color: LIGHT_INK };
+  let fill = color;
+  for (let step = 0; step < 12; step += 1) {
+    const l = hexLuminance(fill);
+    if (0.963 / (l + 0.05) >= 4.5) return { backgroundColor: fill, color: LIGHT_INK };
+    if (inkFor(fill) !== LIGHT_INK && (l + 0.05) / 0.0617 >= 4.5) return { backgroundColor: fill, color: inkFor(fill) };
+    fill = `#${[1, 3, 5].map((at) => Math.round(parseInt(fill.slice(at, at + 2), 16) * 0.95).toString(16).padStart(2, '0')).join('')}`;
+  }
+  return fillWithInk(fill);
+}
+
 /** Fondo de un color y su tinta legible, para `style`. */
 export const fillWithInk = (color: string): { backgroundColor: string; color: string } => ({ backgroundColor: color, color: inkFor(color) });

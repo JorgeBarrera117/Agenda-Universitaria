@@ -71,6 +71,14 @@ El 22 de diciembre el dueño pidió repetir el trabajo a fondo, apartado por apa
 - `STUDY_THEME` reúne la paleta del apartado para los controles compartidos.
 - La lógica del resumen y del registro vive en `studyStats.ts`, sin React, para poder probarla.
 
+**Sala Local (hecho):**
+- La recepción es la única que busca salas en la red (`RoomLobby`). Así la lista y los compañeros guardados parten de los mismos datos y no se contradicen.
+- Quien retira a alguien puede dejar que vuelva (`allowBack`), pero esa persona tiene que pedir entrar otra vez: no se la mete de nuevo sin preguntarle.
+- Los borradores viven en memoria y se borran al terminar la sala. No se guardan en el dispositivo porque la conversación tampoco se guarda.
+- Al salir por decisión propia no hay pantalla de cierre. Solo aparece cuando la sala termina por otra causa, con su motivo.
+- Los enlaces de los mensajes se detectan solo si empiezan por `http://` o `https://` y se abren con `openExternalUrl`; el texto nunca se interpreta como HTML.
+- Los textos con cantidades, la lectura de invitaciones y los grupos de la conversación están en `roomText.ts` y `roomThread.ts` (`npm run test:sala`).
+
 ## Alternativas descartadas
 - **Rediseñar las pantallas desde cero:** el dueño pidió concordancia con el estilo actual, no otro estilo.
 - **Quitar «Añadida: hoy», el botón flotante del historial de Estudio o los datos de las fichas de materia:** el dueño los quiso así o no hay decisión que lo respalde. Se consulta antes de quitar.

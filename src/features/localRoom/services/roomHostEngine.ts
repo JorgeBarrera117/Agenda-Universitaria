@@ -167,6 +167,8 @@ export class RoomHostEngine {
   private readonly members = new Map<string, HostMember>();
   private readonly streamOwner = new Map<string, string>();
   private readonly blockedDevices = new Set<string>();
+  /** Dispositivo de cada persona retirada, para poder dejarla volver. */
+  private readonly kickedDevices = new Map<string, string>();
   /** Dispositivos que salieron por su cuenta: si vuelven, el anfitrión lo ve («Ya estuvo en la sala»). */
   private readonly formerDevices = new Set<string>();
   /** Etiqueta pública de esta sesión (para el anuncio en la red wifi). */
@@ -668,8 +670,17 @@ export class RoomHostEngine {
     const member = this.members.get(memberId);
     if (!member) return;
     this.blockedDevices.add(member.deviceId);
+    this.kickedDevices.set(memberId, member.deviceId);
     await this.pushTo(member, { type: 'end', reason: 'kicked' });
     this.removeMember(member, `${member.name} ya no está en la sala`);
+  }
+
+  /** Quita el bloqueo a alguien que se retiró: podrá volver a entrar con el PIN. */
+  allowBack(memberId: string): void {
+    const deviceId = this.kickedDevices.get(memberId);
+    if (!deviceId) return;
+    this.kickedDevices.delete(memberId);
+    this.blockedDevices.delete(deviceId);
   }
 
   setRules(patch: Partial<RoomRules>): void {

@@ -34,6 +34,9 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 - **Mejora:** Estudio, a fondo: el reloj dice a qué hora terminas y cuántas sesiones faltan para el descanso largo. Si cortas una sesión o reinicias el ciclo por error, toca «Deshacer».
 - **Mejora:** Al terminar una sesión empiezas el descanso desde el mismo aviso, estés donde estés. Si tienes otra ventana delante, en Windows y en el navegador te llega también un aviso del sistema.
 - **Mejora:** En el registro de estudio puedes agregar lo que estudiaste sin el temporizador y corregir la materia, la hora o los minutos de una sesión.
+- **Mejora:** Sala Local, a fondo: quien quiere entrar aparece primero, invitas con un solo mensaje y, al pegarlo, se llenan la dirección y el PIN.
+- **Mejora:** Al crear una sala te sugiere el nombre de la clase que tienes ahora y recuerda tus opciones. Si retiras a alguien por error, puedes dejar que vuelva.
+- **Mejora:** En la conversación, los mensajes seguidos van juntos, los enlaces se abren al tocarlos y un botón te avisa de los nuevos. Lo que estabas escribiendo no se pierde si sales a mirar tu agenda.
 - **Mejora:** Si eliminas por error una clase, algo de la agenda, una materia, un docente, un apunte, una foto, un archivo o una sesión de estudio, toca «Deshacer» y vuelve tal como estaba.
 - **Mejora:** Un repaso visual de toda la app: lo que eliges se ve igual en todas partes, con su ✓ y su borde, y los íconos de las materias se leen bien sobre cualquier color.
 - **Mejora:** Las cabeceras muestran datos útiles, como tus clases por semana o cuánto ocupan tus archivos, y Docentes, Apuntes y Archivos comparten la misma barra para buscar y ordenar.
@@ -43,6 +46,7 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 - **Corrección:** Un paso escrito en una tarea ya no se pierde si guardas sin tocar «+», y las tarjetas de la agenda respetan el formato de 12 horas.
 - **Corrección:** Si dejas una materia «Sin docente asignado», ya no sigue apareciendo con el docente anterior.
 - **Corrección:** Buscar una #etiqueta en Apuntes ya la encuentra, y «Copiar texto» conserva los párrafos y las listas.
+- **Corrección:** En el teléfono, el chat privado de la Sala Local ya no se sale de la pantalla, y tocar a un compañero guardado encuentra su sala en la misma red.
 
 ## [1.7.11.33] - 2026-12-21
 

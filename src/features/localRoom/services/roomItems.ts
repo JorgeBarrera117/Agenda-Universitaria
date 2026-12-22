@@ -10,6 +10,7 @@ import { getBlob, saveBlob } from '../../subjects/services/documentStorage';
 import { documentRepository } from '../../subjects/repositories/documentRepository';
 import { parseSharedFileContent, type IncomingSharedFile } from '../../../shared/hooks/useIncomingSharedFile';
 import { ROOM_ITEM_MAX_BYTES, type RoomItemDraft, type RoomItemKind, type RoomReceivedItem } from '../types/room';
+import { mediumDateLabel } from '../../../shared/utils/calendarDates';
 import { formatBytes } from '../../../shared/utils/formatBytes';
 
 /**
@@ -126,7 +127,7 @@ export function buildEventRoomItem(event: AgendaEvent, subjectName: string | und
   return {
     kind: 'agenda_event',
     title: event.title,
-    subtitle: [event.date, timeText, subjectName].filter(Boolean).join(' · '),
+    subtitle: [mediumDateLabel(event.date), timeText, subjectName].filter(Boolean).join(' · '),
     blob: new Blob([json], { type: 'application/json' }),
   };
 }

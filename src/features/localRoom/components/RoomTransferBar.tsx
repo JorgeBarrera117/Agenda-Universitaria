@@ -23,12 +23,12 @@ export const RoomTransferBar: React.FC<RoomTransferBarProps> = ({ transfer, onCa
         className="mt-3"
         actions={
           <div className="mt-2 flex justify-end gap-1">
-            <button type="button" onClick={onCancel} className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold hover:bg-[var(--color-md-on-error-container)]/10 [&>svg]:h-3.5 [&>svg]:w-3.5">
+            <button type="button" onClick={onCancel} className="hit-44 inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold hover:bg-[var(--color-md-on-error-container)]/10 [&>svg]:h-3.5 [&>svg]:w-3.5">
               <X aria-hidden="true" />
               Descartar
             </button>
             {onRetry && (
-              <button type="button" onClick={onRetry} className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-3 text-xs font-bold text-[var(--color-md-on-secondary-container)] [&>svg]:h-3.5 [&>svg]:w-3.5">
+              <button type="button" onClick={onRetry} className="hit-44 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-3 text-xs font-bold text-[var(--color-md-on-secondary-container)] [&>svg]:h-3.5 [&>svg]:w-3.5">
                 <RotateCcw aria-hidden="true" />
                 Reintentar
               </button>

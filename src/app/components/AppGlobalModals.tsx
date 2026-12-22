@@ -230,7 +230,6 @@ export const AppGlobalModals: React.FC<AppGlobalModalsProps> = ({
         <LocalRoomScreen
           studentName={settings.studentName}
           studentPhoto={settings.studentAvatarUrl}
-          onShowToast={onShowToast}
           onOpenProfile={() => {
             setRoomScreenOpen(false);
             onOpenProfile();

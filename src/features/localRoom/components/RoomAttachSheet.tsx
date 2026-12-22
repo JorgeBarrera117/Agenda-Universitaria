@@ -1,6 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, LoaderCircle, Search, SendHorizontal } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LoaderCircle, SendHorizontal } from 'lucide-react';
 import { Modal } from '../../../shared/components/Modal';
+import { SearchField } from '../../../shared/components/SearchField';
+import { BACK_PRIORITY, useBackButton } from '../../../shared/hooks/useBackButton';
+import { comparableName } from '../../../shared/utils/comparableName';
+import { useTodayKey } from '../../agenda/hooks/useTodayKey';
+import { relativeDayLabel } from '../../agenda/utils/agendaDates';
+import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
+import { sortActiveSubjects } from '../../subjects/utils/subjectOrder';
 import { useAgenda } from '../../agenda/hooks/useAgenda';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { useSchedule } from '../../schedule/hooks/useSchedule';
@@ -20,6 +27,7 @@ import {
   buildSubjectRoomItem,
   formatRoomBytes,
 } from '../services/roomItems';
+import type { RoomToast } from '../types/toast';
 import { ROOM_ITEM_KINDS, ROOM_ITEM_MAX_BYTES, ROOM_TEXT_MAX, type RoomItemDraft, type RoomItemKind } from '../types/room';
 import { ROOM_FILLED_BUTTON, ROOM_INPUT, ROOM_ITEM_ICON, ROOM_TEXT_BUTTON } from './roomStyles';
 
@@ -29,7 +37,7 @@ interface RoomAttachSheetProps {
   /** Chat privado: destinatario (sin él, va al hilo de la sala). */
   to?: string;
   onClose: () => void;
-  onShowToast: (message: string) => void;
+  onShowToast: RoomToast;
 }
 
 const KIND_DESCRIPTION: Record<RoomItemKind, string> = {
@@ -41,6 +49,28 @@ const KIND_DESCRIPTION: Record<RoomItemKind, string> = {
   document: 'Un archivo de la Biblioteca (hasta 300 MB)',
 };
 
+/** Cómo se dice que no hay nada de ese tipo. */
+const KIND_EMPTY: Record<RoomItemKind, string> = {
+  schedule: 'Aún no tienes clases en tu horario',
+  agenda_event: 'Aún no tienes nada en tu agenda',
+  subject: 'Aún no tienes materias',
+  contact: 'Aún no tienes docentes',
+  note: 'Aún no tienes apuntes',
+  document: 'Aún no tienes archivos',
+};
+
+const KIND_SEARCH: Record<RoomItemKind, string> = {
+  schedule: '',
+  agenda_event: 'Buscar en tu agenda',
+  subject: 'Buscar materia',
+  contact: 'Buscar docente',
+  note: 'Buscar apunte',
+  document: 'Buscar archivo',
+};
+
+/** Con pocos elementos se ven todos de un vistazo: el buscador solo estorbaría. */
+const SEARCH_FROM = 7;
+
 interface PickOption {
   id: string;
   title: string;
@@ -49,7 +79,7 @@ interface PickOption {
   build: () => Promise<RoomItemDraft>;
 }
 
-/** Selector de adjuntos: los cinco tipos académicos y, después, el elemento concreto. */
+/** Selector de adjuntos: los seis tipos académicos y, después, el elemento concreto. */
 export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, to, onClose, onShowToast }) => {
   const [kind, setKind] = useState<RoomItemKind | null>(null);
   const [query, setQuery] = useState('');
@@ -64,6 +94,18 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
   const { notes } = useNotes();
   const { documents } = useSubjectDocuments();
   const { settings } = useAppSettings();
+  const todayKey = useTodayKey();
+  const formatter = useTimeFormatter();
+  const active = useMemo(() => sortActiveSubjects(subjects), [subjects]);
+  const files = useMemo(() => documents.filter((d) => !d.isExternalLink), [documents]);
+  const totals: Record<RoomItemKind, number> = {
+    schedule: slots.length,
+    agenda_event: events.length,
+    subject: active.length,
+    contact: professors.length,
+    note: notes.length,
+    document: files.length,
+  };
 
   const subjectName = useMemo(() => {
     const map = new Map(subjects.map((s) => [s.id, s.name]));
@@ -73,20 +115,25 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
   const options: PickOption[] = useMemo(() => {
     switch (kind) {
       case 'agenda_event':
+        // Primero lo que viene, de lo más cercano a lo más lejano; después lo pasado, de lo más reciente
         return [...events]
-          .sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '').localeCompare(b.time ?? ''))
+          .sort((a, b) => {
+            const past = Number(a.date < todayKey) - Number(b.date < todayKey);
+            const order = a.date.localeCompare(b.date) || (a.time ?? '').localeCompare(b.time ?? '');
+            return past || (a.date < todayKey ? -order : order);
+          })
           .map((ev) => ({
             id: ev.id,
             title: ev.title,
-            subtitle: [ev.date, ev.time, ev.subjectId ? subjectName(ev.subjectId) : undefined].filter(Boolean).join(' · '),
+            subtitle: [relativeDayLabel(ev.date, todayKey), ev.time && formatter.time(ev.time), ev.subjectId ? subjectName(ev.subjectId) : undefined].filter(Boolean).join(' · '),
             build: async () => buildEventRoomItem(ev, ev.subjectId ? subjectName(ev.subjectId) : undefined, settings.timeFormat),
           }));
       case 'subject':
-        return subjects
-          .filter((s) => !s.isArchived)
-          .map((s) => ({ id: s.id, title: s.name, subtitle: s.code, build: () => buildSubjectRoomItem(s, slots, professors) }));
+        return active.map((s) => ({ id: s.id, title: s.name, subtitle: s.code, build: () => buildSubjectRoomItem(s, slots, professors) }));
       case 'contact':
-        return professors.map((p) => ({ id: p.id, title: p.name, subtitle: p.email, build: () => buildContactRoomItem(p, subjects) }));
+        return [...professors]
+          .sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }))
+          .map((p) => ({ id: p.id, title: p.name, subtitle: p.email, build: () => buildContactRoomItem(p, subjects) }));
       case 'note':
         return [...notes]
           .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
@@ -95,9 +142,7 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
             return { id: n.id, title: n.title.trim() || 'Apunte sin título', subtitle: subject?.name ?? 'Personal', build: () => buildNoteRoomItem(n, subject) };
           });
       case 'document':
-        return documents
-          .filter((d) => !d.isExternalLink)
-          .map((d) => {
+        return files.map((d) => {
             const tooBig = (d.sizeBytes ?? 0) > ROOM_ITEM_MAX_BYTES;
             return {
               id: d.id,
@@ -110,11 +155,11 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
       default:
         return [];
     }
-  }, [kind, events, subjects, slots, professors, notes, documents, subjectName, settings.timeFormat]);
+  }, [kind, events, active, subjects, slots, professors, notes, files, subjectName, settings.timeFormat, todayKey, formatter]);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return q ? options.filter((o) => o.title.toLowerCase().includes(q) || o.subtitle?.toLowerCase().includes(q)) : options;
+    const q = comparableName(query);
+    return q ? options.filter((o) => comparableName(`${o.title} ${o.subtitle ?? ''}`).includes(q)) : options;
   }, [options, query]);
 
   const pickKind = (next: RoomItemKind) => {
@@ -138,6 +183,9 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
     }
   };
 
+  // Atrás (Android) retrocede un paso; en el primero, cierra la hoja
+  useBackButton(back, BACK_PRIORITY.MODAL + 1, kind !== null);
+
   const share = async () => {
     if (!chosen || sending) return;
     setSending(true);
@@ -155,12 +203,12 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
   };
 
   const shareLabel = to ? 'Enviar en privado' : 'Compartir en la sala';
-  const title = chosen ? shareLabel : kind ? ROOM_ITEM_LABEL[kind] : 'Adjuntar';
+  const title = chosen ? shareLabel : kind ? `Elige: ${ROOM_ITEM_LABEL[kind].toLowerCase()}` : 'Compartir algo';
 
   return (
     <Modal isOpen onClose={onClose} title={title} maxWidth="md">
       {kind && (
-        <button type="button" className={`${ROOM_TEXT_BUTTON} -ml-3 -mt-2 mb-2`} onClick={back}>
+        <button type="button" className={`${ROOM_TEXT_BUTTON} mb-3`} onClick={back}>
           <ChevronLeft aria-hidden="true" />
           Volver
         </button>
@@ -173,16 +221,18 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
               <button
                 type="button"
                 onClick={() => pickKind(k)}
-                className="flex min-h-16 w-full items-center gap-3.5 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-[var(--color-md-surface-container-high)] active:scale-[0.98]"
+                disabled={totals[k] === 0}
+                className="flex min-h-16 w-full items-center gap-3.5 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-[var(--color-md-surface-container-high)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
               >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] [&>svg]:h-5 [&>svg]:w-5">
                   {ROOM_ITEM_ICON[k]}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-bold text-[var(--color-md-on-surface)]">{ROOM_ITEM_LABEL[k]}</span>
-                  <span className="block text-xs text-[var(--color-md-on-surface-variant)]">{KIND_DESCRIPTION[k]}</span>
+                  <span className="block text-xs text-[var(--color-md-on-surface-variant)]">{totals[k] === 0 ? KIND_EMPTY[k] : KIND_DESCRIPTION[k]}</span>
                 </span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
+                {totals[k] > 0 && k !== 'schedule' && <span className="shrink-0 text-sm font-semibold tabular-nums text-[var(--color-md-on-surface-variant)]">{totals[k]}</span>}
+                {totals[k] > 0 && <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />}
               </button>
             </li>
           ))}
@@ -191,12 +241,9 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
 
       {kind && !chosen && (
         <>
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar" aria-label="Buscar" className={`${ROOM_INPUT} pl-10`} />
-          </div>
+          {options.length >= SEARCH_FROM && <SearchField value={query} onChange={setQuery} placeholder={KIND_SEARCH[kind]} />}
           {filtered.length === 0 ? (
-            <p className="py-8 text-center text-sm text-[var(--color-md-on-surface-variant)]">{options.length === 0 ? 'No tienes nada de este tipo todavía.' : 'Sin resultados.'}</p>
+            <p className="py-8 text-center text-sm text-[var(--color-md-on-surface-variant)]">{options.length === 0 ? KIND_EMPTY[kind] : `Nada coincide con «${query.trim()}».`}</p>
           ) : (
             <ul className="-mx-2 mt-2 space-y-0.5">
               {filtered.map((option) => (
@@ -211,7 +258,7 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
                       {ROOM_ITEM_ICON[kind]}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-bold text-[var(--color-md-on-surface)]">{option.title}</span>
+                      <span className="line-clamp-2 break-words text-sm font-bold leading-snug text-[var(--color-md-on-surface)]">{option.title}</span>
                       {option.subtitle && <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">{option.subtitle}</span>}
                     </span>
                   </button>
@@ -229,7 +276,7 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
               {ROOM_ITEM_ICON[kind]}
             </span>
             <span className="min-w-0">
-              <span className="block text-11px font-bold uppercase tracking-wide text-[var(--color-md-primary)]">{ROOM_ITEM_LABEL[kind]}</span>
+              <span className="block text-11px font-bold text-[var(--color-md-primary)]">{ROOM_ITEM_LABEL[kind]}</span>
               <span className="block break-words text-sm font-bold text-[var(--color-md-on-surface)]">{chosen.title}</span>
               {chosen.subtitle && <span className="block break-words text-xs text-[var(--color-md-on-surface-variant)]">{chosen.subtitle}</span>}
             </span>
@@ -244,12 +291,14 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
                 value={text}
                 onChange={(e) => setText(e.target.value.slice(0, ROOM_TEXT_MAX))}
                 rows={2}
-                placeholder="Por ejemplo: el apunte de hoy"
+                placeholder="Ej.: es para el parcial del viernes"
                 className={`${ROOM_INPUT} mt-1 resize-none`}
               />
-              <p className="mt-0.5 text-right text-11px font-semibold text-[var(--color-md-on-surface-variant)]">
-                {text.length}/{ROOM_TEXT_MAX}
-              </p>
+              {text.length > ROOM_TEXT_MAX - 50 && (
+                <p className="mt-0.5 text-right text-11px font-semibold text-[var(--color-md-on-surface-variant)]">
+                  {text.length}/{ROOM_TEXT_MAX}
+                </p>
+              )}
             </div>
           )}
           <button type="button" className={`${ROOM_FILLED_BUTTON} w-full`} onClick={() => void share()} disabled={sending}>

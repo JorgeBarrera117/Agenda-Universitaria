@@ -1,8 +1,7 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Ban,
-  Bluetooth,
-  Copy,
+  Check,
   Crown,
   Eye,
   LockKeyhole,
@@ -11,66 +10,51 @@ import {
   MessageSquareOff,
   Power,
   SlidersHorizontal,
+  UserMinus,
+  UserPlus,
   UserRoundCheck,
   UserRoundX,
   UsersRound,
 } from 'lucide-react';
 import { CARD_SURFACE_CLASS } from '../../../shared/styles/surfaces';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
-import { M3Switch } from '../../settings/components/SettingsPrimitives';
-import { buildRoomInviteText } from '../services/roomProtocol';
+import { M3KebabMenu, type KebabMenuItem } from '../../../shared/components/M3KebabMenu';
 import { roomModeration } from '../services/roomStore';
-import type { RoomInvite, RoomMember, RoomRules, RoomSnapshot } from '../types/room';
-import { ROOM_DANGER_BUTTON, ROOM_ICON_BUTTON, ROOM_SECTION_TITLE, ROOM_TEXT_BUTTON } from './roomStyles';
+import type { RoomInvite, RoomMember, RoomSnapshot } from '../types/room';
+import type { RoomToast } from '../types/toast';
+import { firstName, leaveText, rulesSummary, unsavedItems } from '../utils/roomText';
+import { ROOM_DANGER_BUTTON, ROOM_FILLED_BUTTON, ROOM_ICON_BUTTON, ROOM_SECTION_TITLE, ROOM_TONAL_BUTTON } from './roomStyles';
 import { RoomAvatar } from './RoomAvatar';
 import { CompanionTag } from './CompanionTag';
-import { SaveCompanionButton } from './SaveCompanionButton';
+import { RoomInviteCard } from './RoomInviteCard';
+import { SwitchGroup, SwitchRow } from './SwitchRow';
+import { useCompanionActions } from '../hooks/useCompanionActions';
 import { useRoomContacts } from '../hooks/useRoomContacts';
 import { Disclosure } from '../../../shared/components/Disclosure';
-
-const QrCodeSvg = lazy(() => import('../../transfer/components/QrCodeSvg').then((m) => ({ default: m.QrCodeSvg })));
 
 interface RoomSidebarProps {
   snapshot: RoomSnapshot;
   /** Solo el anfitrión: datos para invitar. */
   invite?: RoomInvite;
   onLeave: () => void;
-  onShowToast: (message: string) => void;
+  /** Elementos que este dispositivo ya guardó. */
+  saved: ReadonlySet<string>;
+  onShowToast: RoomToast;
   /** Mensajes privados sin leer por compañero (insignia sobre su avatar). */
   privateUnread: Readonly<Record<string, number>>;
   /** Tocar a un participante abre el chat privado con él. */
   onOpenChat: (memberId: string) => void;
-}
-
-const RULE_ROWS: { key: keyof RoomRules; title: string; description: string }[] = [
-  { key: 'waitingRoom', title: 'Sala de espera', description: 'Apruebas a cada persona antes de que entre' },
-  { key: 'locked', title: 'Bloquear la entrada', description: 'Nadie más puede unirse' },
-  { key: 'readOnly', title: 'Solo lectura', description: 'Solo tú publicas; los demás miran y guardan' },
-  { key: 'textEnabled', title: 'Permitir texto', description: 'Si lo apagas, solo se comparten elementos' },
-  { key: 'privateChat', title: 'Chats privados', description: 'Los participantes pueden escribirse 1 a 1' },
-  { key: 'trustedAutoAdmit', title: 'Admitir compañeros guardados sin espera', description: 'Tus compañeros guardados entran directo, sin aprobarlos' },
-];
-
-/** Resumen de los controles plegados: solo lo que se aparta de una sala abierta y sin límites. */
-function rulesSummary(rules: RoomRules): string {
-  const parts = [
-    rules.locked ? 'entrada cerrada' : '',
-    rules.waitingRoom ? 'sala de espera' : '',
-    rules.readOnly ? 'solo lectura' : '',
-    rules.textEnabled ? '' : 'sin texto',
-    rules.privateChat ? 'chats privados' : 'sin chats privados',
-    rules.trustedAutoAdmit ? 'compañeros sin espera' : '',
-  ].filter(Boolean);
-  const text = parts.join(' · ');
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  /** Chat privado que se está viendo (PC): su fila va marcada. */
+  activeChat: string | null;
 }
 
 /**
- * Columna izquierda en la PC (y hoja de «Participantes» en el teléfono): datos para invitar,
- * participantes, sala de espera y controles del anfitrión.
+ * Columna izquierda en la PC (y hoja de «Participantes» en el teléfono). De lo urgente a lo ocasional:
+ * quien espera en la puerta, los datos para invitar, los participantes y los controles del anfitrión.
  */
-export const RoomSidebar: React.FC<RoomSidebarProps> = ({ snapshot, invite, onLeave, onShowToast, privateUnread, onOpenChat }) => {
+export const RoomSidebar: React.FC<RoomSidebarProps> = ({ snapshot, invite, saved, onLeave, onShowToast, privateUnread, onOpenChat, activeChat }) => {
   const { savedIds } = useRoomContacts();
+  const { toggle } = useCompanionActions(onShowToast);
   const isSaved = (member: RoomMember) => Boolean(member.peerId && savedIds.has(member.peerId));
   const isHost = Boolean(invite);
   const [toKick, setToKick] = useState<RoomMember | null>(null);
@@ -83,103 +67,69 @@ export const RoomSidebar: React.FC<RoomSidebarProps> = ({ snapshot, invite, onLe
   // El anfitrión siempre puede escribir en privado; los demás, si lo permite
   const canChat = isHost || rules.privateChat;
 
-  const addresses = invite ? invite.hosts.filter((h) => h !== 'dev').map((h) => `${h}:${invite.port}`) : [];
+  const setRules = roomModeration.setRules;
 
-  const copyAddress = async (value: string) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      onShowToast('Dirección copiada.');
-    } catch {
-      onShowToast(value);
+  const memberMenu = (member: RoomMember): KebabMenuItem[] => {
+    const items: KebabMenuItem[] = [];
+    if (canChat) items.push({ id: 'chat', label: 'Escribir en privado', icon: <MessageCircle className="h-4 w-4" />, onClick: () => onOpenChat(member.id) });
+    if (member.peerId) {
+      const known = isSaved(member);
+      items.push({
+        id: 'companion',
+        label: known ? 'Quitar de compañeros' : 'Guardar compañero',
+        icon: known ? <UserMinus className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />,
+        onClick: () => void toggle(member, snapshot.avatars[member.id], known),
+      });
     }
+    if (isHost && !member.isHost) {
+      items.push({ id: 'kick', label: 'Retirar de la sala', icon: <Ban className="h-4 w-4" />, variant: 'destructive', onClick: () => setToKick(member) });
+    }
+    return items;
   };
 
   return (
     <div className="space-y-4">
-      {/* Invitar */}
-      {invite && (
-        <section className={`${CARD_SURFACE_CLASS} p-4`} aria-labelledby="room-invite-title">
-          <h3 id="room-invite-title" className={ROOM_SECTION_TITLE}>
-            Invitar
-          </h3>
-          <div className="mt-3 flex flex-col items-center gap-3">
-            {/* Sin red local (solo cercanía) no hay QR ni dirección: se entra desde «Salas cercanas» */}
-            {invite.hosts.length > 0 && (
-              <div className="rounded-2xl bg-white p-2 shadow-2xs">
-                <Suspense fallback={<div className="h-[148px] w-[148px]" />}>
-                  <QrCodeSvg value={buildRoomInviteText(invite)} size={148} label="Código QR para unirse a la sala" />
-                </Suspense>
-              </div>
-            )}
-            <div className="w-full min-w-0 text-center">
-              <p className="text-xs font-bold text-[var(--color-md-on-surface-variant)]">PIN</p>
-              <p className="font-mono text-3xl font-extrabold tracking-[0.25em] text-[var(--color-md-on-surface)]" aria-label={`PIN ${invite.pin.split('').join(' ')}`}>
-                {invite.pin}
-              </p>
-              {addresses.length > 0 && (
-                <>
-                  <p className="mt-2 text-xs font-bold text-[var(--color-md-on-surface-variant)]">Dirección (para entrar sin cámara)</p>
-                  <ul className="mt-1 space-y-1">
-                    {addresses.map((value) => (
-                      <li key={value}>
-                        <button type="button" className={`${ROOM_TEXT_BUTTON} max-w-full font-mono`} onClick={() => void copyAddress(value)} aria-label={`Copiar dirección ${value}`}>
-                          {value}
-                          <Copy aria-hidden="true" />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {invite?.nearby && (
-        <p className="flex items-start gap-2 rounded-2xl bg-[var(--color-md-primary-container)]/60 px-3 py-2.5 text-xs font-semibold text-[var(--color-md-on-primary-container)]">
-          <Bluetooth className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          {invite.hosts.length > 0
-            ? 'También visible por cercanía: los teléfonos Android sin tu wifi la encuentran en Salas cercanas y entran con el PIN.'
-            : 'Sin wifi: los teléfonos Android cercanos la encuentran en Salas cercanas (Bluetooth) y entran con el PIN.'}
-        </p>
-      )}
-
-      {/* Sala de espera */}
+      {/* Sala de espera: primero, porque alguien está esperando una respuesta */}
       {isHost && pending.length > 0 && (
         <section className={`${CARD_SURFACE_CLASS} p-4`} aria-labelledby="room-pending-title">
           <h3 id="room-pending-title" className={ROOM_SECTION_TITLE}>
-            Esperando para entrar · {pending.length}
+            Esperan para entrar · {pending.length}
           </h3>
-          <ul className="mt-2 space-y-2">
+          <ul className="mt-1 divide-y divide-[var(--color-md-outline-variant)]/40">
             {pending.map((member) => (
-              <li key={member.id} className="flex items-center gap-3 rounded-2xl bg-[var(--color-md-surface-container-high)] p-2 pl-3">
-                <RoomAvatar name={member.name} color={member.color} photo={snapshot.avatars[member.id]} size="sm" online={member.online} />
+              <li key={member.id} className="flex min-h-14 items-center gap-2.5 py-2">
+                <RoomAvatar name={member.name} color={member.color} photo={snapshot.avatars[member.id]} online={member.online} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-bold text-[var(--color-md-on-surface)]">
-                    {member.name}
-                    {isSaved(member) && <CompanionTag />}
-                  </span>
+                  <span className="line-clamp-2 break-words text-sm font-bold leading-snug text-[var(--color-md-on-surface)]">{member.name}</span>
+                  {isSaved(member) && <CompanionTag standalone />}
                   {/* Salió y pidió volver desde «Salas en esta red» */}
-                  {member.returning && <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">Ya estuvo en la sala</span>}
+                  {member.returning && <span className="block text-xs text-[var(--color-md-on-surface-variant)]">Ya estuvo en la sala</span>}
                 </span>
                 <button type="button" className={ROOM_ICON_BUTTON} onClick={() => roomModeration.reject(member.id)} aria-label={`Rechazar a ${member.name}`} title="Rechazar">
                   <UserRoundX aria-hidden="true" />
                 </button>
                 <button
                   type="button"
-                  className="hit-44 inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--color-md-primary)] px-3 text-sm font-bold text-[var(--color-md-on-primary)] active:scale-95 [&>svg]:h-4 [&>svg]:w-4"
+                  className={`hit-44 ${pending.length > 1 ? ROOM_TONAL_BUTTON : ROOM_FILLED_BUTTON} min-h-10 shrink-0 px-3.5 [&>svg]:hidden sm:[&>svg]:block`}
                   onClick={() => roomModeration.approve(member.id)}
                   aria-label={`Aceptar a ${member.name}`}
                 >
-                  <UserRoundCheck aria-hidden="true" />
+                  <Check aria-hidden="true" />
                   Aceptar
                 </button>
               </li>
             ))}
           </ul>
+          {pending.length > 1 && (
+            <button type="button" className={`${ROOM_FILLED_BUTTON} mt-2 w-full`} onClick={() => pending.forEach((member) => roomModeration.approve(member.id))}>
+              <UserRoundCheck aria-hidden="true" />
+              Aceptar a las {pending.length} personas
+            </button>
+          )}
         </section>
       )}
+
+      {invite && <RoomInviteCard invite={invite} onShowToast={onShowToast} />}
 
       {/* Participantes */}
       <section className={`${CARD_SURFACE_CLASS} p-4`} aria-labelledby="room-members-title">
@@ -187,31 +137,37 @@ export const RoomSidebar: React.FC<RoomSidebarProps> = ({ snapshot, invite, onLe
           <UsersRound className="h-3.5 w-3.5" aria-hidden="true" />
           Participantes · {active.length}
         </h3>
-        <ul className="mt-2 divide-y divide-[var(--color-md-outline-variant)]/40">
+        <ul className="mt-1 divide-y divide-[var(--color-md-outline-variant)]/40">
           {active.map((member) => {
             const self = member.id === snapshot.selfId;
             const unread = privateUnread[member.id] ?? 0;
             const chatEnabled = !self && (canChat || unread > 0);
+            const menu = self ? [] : memberMenu(member);
+            const viewing = member.id === activeChat;
             const content = (
               <>
                 <span className="relative shrink-0">
-                  <RoomAvatar name={member.name} color={member.color} photo={snapshot.avatars[member.id]} size="sm" online={member.online} />
+                  <RoomAvatar name={member.name} color={member.color} photo={snapshot.avatars[member.id]} online={member.online} />
                   {unread > 0 && (
-                    <span className="absolute -right-1.5 -top-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[var(--color-md-badge)] px-1 text-11px font-bold text-[var(--color-md-on-badge)]" aria-hidden="true">
+                    <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--color-md-badge)] px-1 text-11px font-bold text-[var(--color-md-on-badge)]" aria-hidden="true">
                       {unread > 9 ? '9+' : unread}
                     </span>
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-bold text-[var(--color-md-on-surface)]">
+                  <span className="line-clamp-2 break-words text-sm font-bold leading-snug text-[var(--color-md-on-surface)]">
                     {member.name}
                     {self && <span className="font-medium text-[var(--color-md-on-surface-variant)]"> (tú)</span>}
-                    {!self && isSaved(member) && <CompanionTag />}
                   </span>
-                  {member.isHost && (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-md-primary)]">
-                      <Crown className="h-3 w-3" aria-hidden="true" />
-                      Anfitrión
+                  {(member.isHost || (!self && isSaved(member))) && (
+                    <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      {member.isHost && (
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-md-primary)]">
+                          <Crown className="h-3 w-3" aria-hidden="true" />
+                          Anfitrión
+                        </span>
+                      )}
+                      {!self && isSaved(member) && <CompanionTag standalone />}
                     </span>
                   )}
                   {!member.isHost && !member.online && <span className="block text-xs text-[var(--color-md-on-surface-variant)]">Reconectando…</span>}
@@ -220,47 +176,66 @@ export const RoomSidebar: React.FC<RoomSidebarProps> = ({ snapshot, invite, onLe
               </>
             );
             return (
-            <li key={member.id} className="flex min-h-12 items-center gap-1 py-1">
+            <li key={member.id} className="flex min-h-14 items-center gap-2 py-1">
               {chatEnabled ? (
                 <button
                   type="button"
                   onClick={() => onOpenChat(member.id)}
                   aria-label={`Chat privado con ${member.name}${unread > 0 ? `, ${unread} sin leer` : ''}`}
-                  className="-mx-2 flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/5 active:scale-[0.98]"
+                  aria-current={viewing || undefined}
+                  className={`-ml-2 flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 py-1 text-left transition-colors active:scale-[0.98] ${
+                    viewing ? 'bg-[var(--color-md-primary-container)]' : 'hover:bg-[var(--color-md-on-surface)]/5'
+                  }`}
                 >
                   {content}
                 </button>
               ) : (
                 <div className="flex min-h-12 min-w-0 flex-1 items-center gap-3">{content}</div>
               )}
-              {!self && <SaveCompanionButton member={member} photo={snapshot.avatars[member.id]} saved={isSaved(member)} onShowToast={onShowToast} compact />}
-              {isHost && !member.isHost && (
-                <button type="button" className={ROOM_ICON_BUTTON} onClick={() => setToKick(member)} aria-label={`Retirar a ${member.name}`} title="Retirar y bloquear">
-                  <Ban aria-hidden="true" />
-                </button>
+              {menu.length > 0 && (
+                <M3KebabMenu
+                  items={menu}
+                  ariaLabel={`Opciones de ${member.name}`}
+                  title={member.name}
+                  subtitle={member.isHost ? 'Anfitrión' : isSaved(member) ? 'Compañero guardado' : 'En la sala'}
+                  accent={member.color}
+                />
               )}
             </li>
             );
           })}
         </ul>
-        {canChat && active.length > 1 && <p className="mt-2 text-xs text-[var(--color-md-on-surface-variant)]">Toca a alguien para escribirle en privado.</p>}
+        {canChat && active.length > 1 && <p className="mt-2 text-xs text-[var(--color-md-on-surface-variant)]">Toca a una persona para escribirle en privado.</p>}
       </section>
 
       {/* Reglas */}
       {isHost ? (
         <section className={`${CARD_SURFACE_CLASS} p-2`} aria-label="Controles del anfitrión">
           <Disclosure title="Controles del anfitrión" summary={rulesSummary(rules)} icon={<SlidersHorizontal />} open={rulesOpen} onToggle={() => setRulesOpen((value) => !value)}>
-            <ul className="space-y-1 px-2 pb-1">
-              {RULE_ROWS.map((row) => (
-                <li key={row.key} className="flex items-center justify-between gap-3 py-1.5">
-                  <span className="min-w-0">
-                    <span className="block text-sm font-bold text-[var(--color-md-on-surface)]">{row.title}</span>
-                    <span className="block text-xs text-[var(--color-md-on-surface-variant)]">{row.description}</span>
-                  </span>
-                  <M3Switch checked={rules[row.key]} onChange={(value) => roomModeration.setRules({ [row.key]: value })} label={row.title} />
-                </li>
-              ))}
-            </ul>
+            <div className="space-y-2 px-2 pb-1">
+              <SwitchGroup title="Entrada">
+                <SwitchRow title="Sala de espera" description="Apruebas a cada persona antes de que entre" checked={rules.waitingRoom} onChange={(waitingRoom) => setRules({ waitingRoom })} />
+                <SwitchRow
+                  title="Compañeros sin espera"
+                  description={rules.waitingRoom ? 'Los que guardaste entran sin que los apruebes' : 'Sin sala de espera, ya entran todos'}
+                  checked={rules.trustedAutoAdmit}
+                  onChange={(trustedAutoAdmit) => setRules({ trustedAutoAdmit })}
+                  disabled={!rules.waitingRoom}
+                />
+                <SwitchRow title="Cerrar la entrada" description="Nadie más puede unirse" checked={rules.locked} onChange={(locked) => setRules({ locked })} />
+              </SwitchGroup>
+              <SwitchGroup title="Conversación">
+                <SwitchRow title="Solo lectura" description="Solo tú publicas; los demás miran y guardan" checked={rules.readOnly} onChange={(readOnly) => setRules({ readOnly })} />
+                <SwitchRow
+                  title="Mensajes de texto"
+                  description={rules.readOnly ? 'En solo lectura, solo escribes tú' : 'Si lo apagas, solo se comparten elementos'}
+                  checked={rules.textEnabled}
+                  onChange={(textEnabled) => setRules({ textEnabled })}
+                  disabled={rules.readOnly}
+                />
+                <SwitchRow title="Chats privados" description="Pueden escribirse de uno a uno" checked={rules.privateChat} onChange={(privateChat) => setRules({ privateChat })} />
+              </SwitchGroup>
+            </div>
           </Disclosure>
         </section>
       ) : (
@@ -286,12 +261,14 @@ export const RoomSidebar: React.FC<RoomSidebarProps> = ({ snapshot, invite, onLe
           confirmLabel="Retirar"
           confirmIcon={<Ban className="h-4 w-4" aria-hidden="true" />}
           onConfirm={() => {
-            roomModeration.kick(toKick.id);
+            const { id, name } = toKick;
+            roomModeration.kick(id);
             setToKick(null);
+            onShowToast(`${firstName(name)} salió de la sala.`, { label: 'Dejar que vuelva', onClick: () => roomModeration.allowBack(id) });
           }}
           onCancel={() => setToKick(null)}
         >
-          Sale de la sala y no podrá volver a entrar mientras siga abierta.
+          Sale ahora y no podrá volver a entrar mientras la sala siga abierta. Lo que ya guardó se queda en su agenda.
         </ConfirmDialog>
       )}
 
@@ -307,9 +284,7 @@ export const RoomSidebar: React.FC<RoomSidebarProps> = ({ snapshot, invite, onLe
           }}
           onCancel={() => setConfirmLeave(false)}
         >
-          {isHost
-            ? 'La sala desaparece para todos. Lo que cada uno ya guardó se queda en su agenda.'
-            : 'Dejarás de ver el hilo. Lo que ya guardaste se queda en tu agenda.'}
+          {leaveText(isHost, active.length - 1, unsavedItems(snapshot.messages, snapshot.selfId, saved))}
         </ConfirmDialog>
       )}
     </div>

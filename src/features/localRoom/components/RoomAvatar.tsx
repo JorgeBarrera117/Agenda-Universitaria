@@ -1,14 +1,8 @@
 import React from 'react';
-import { fillWithInk } from '../../../shared/utils/ink';
-
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '?';
-  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
-}
+import { fillForSmallText } from '../../../shared/utils/ink';
+import { avatarInitials } from '../utils/roomText';
 
 const SIZE_CLASS = {
-  xs: 'h-7 w-7 text-10px',
   sm: 'h-8 w-8 text-xs',
   md: 'h-10 w-10 text-sm',
   lg: 'h-12 w-12 text-base',
@@ -37,8 +31,8 @@ export const RoomAvatar: React.FC<RoomAvatarProps> = ({ name, color, photo, size
         style={{ ['--tw-ring-color' as string]: color } as React.CSSProperties}
       />
     ) : (
-      <span className={`inline-flex items-center justify-center rounded-full font-bold ${SIZE_CLASS[size]}`} style={fillWithInk(color)} aria-hidden="true">
-        {initials(name)}
+      <span className={`inline-flex items-center justify-center rounded-full font-bold ${SIZE_CLASS[size]}`} style={fillForSmallText(color)} aria-hidden="true">
+        {avatarInitials(name)}
       </span>
     )}
     {online !== undefined && (

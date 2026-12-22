@@ -1,8 +1,9 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { roomContactRepository } from '../repositories/roomContactRepository';
-import { Hourglass, LoaderCircle, LogOut, Radio, UsersRound, Check } from 'lucide-react';
+import { Check, History, Hourglass, LoaderCircle, LogOut, Radio, UserRoundX, UsersRound, WifiOff } from 'lucide-react';
 import { Modal } from '../../../shared/components/Modal';
 import { PageHeader } from '../../../shared/components/PageHeader';
+import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
 import { AppWallpaper } from '../../../shared/components/AppWallpaper';
 import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
 import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
@@ -19,6 +20,8 @@ import {
   leaveRoom,
   loadRoomProfile,
   markRoomItemSaved,
+  rejoinRoom,
+  roomModeration,
   setActiveChat,
   setPendingRoomInvite,
   setPendingShareDraft,
@@ -26,10 +29,15 @@ import {
   shareItem,
   totalPrivateUnread,
 } from '../services/roomStore';
-import { ROOM_ITEM_LABEL, parseRoomPackage } from '../services/roomItems';
-import type { RoomMessage, RoomReceivedItem } from '../types/room';
+import { makeAvatarThumb } from '../services/roomAvatar';
+import { parseRoomPackage } from '../services/roomItems';
+import type { RejoinEntry } from '../services/roomRejoin';
+import type { RoomEndReason, RoomMessage, RoomReceivedItem } from '../types/room';
 import { PrivateChat } from './PrivateChat';
+import { RoomInviteCard } from './RoomInviteCard';
 import { RoomLobby } from './RoomLobby';
+import { PendingShareNotice, RoomNotices } from './RoomNotices';
+import { RoomStatusCard } from './RoomStatusCard';
 import { RoomSidebar } from './RoomSidebar';
 import { RoomThread } from './RoomThread';
 import { ROOM_FILLED_BUTTON, ROOM_TONAL_BUTTON } from './roomStyles';
@@ -47,25 +55,37 @@ interface LocalRoomScreenProps {
   studentName?: string;
   /** Foto de Mi perfil (se comparte como miniatura de 96 px). */
   studentPhoto?: string;
-  onShowToast: (message: string) => void;
   /** Abre Ajustes → Mi perfil (cierra esta pantalla; la sala no estaba abierta). */
   onOpenProfile: () => void;
 }
 
 type SaveTarget = { itemId: string } & ({ kind: 'package'; parsed: IncomingSharedFile } | { kind: 'document'; item: RoomReceivedItem });
 
+/** Cómo terminó la sala, dicho con su motivo. */
+const END_TITLE: Record<RoomEndReason, string> = {
+  closed: 'La sala se cerró',
+  kicked: 'Ya no estás en la sala',
+  rejected: 'No te aceptaron en la sala',
+  left: 'Saliste de la sala',
+  lost: 'Se perdió la conexión',
+  error: 'La sala se cerró',
+};
+
 /**
  * Pantalla de la Sala de Intercambio Local (encima de la app; la sala sigue abierta al volver).
  * - PC: dos columnas (invitar, participantes y controles | hilo o chat privado).
  * - Teléfono: cabecera compacta e hilo a pantalla completa; los participantes en una hoja.
  */
-export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, studentPhoto, onShowToast, onOpenProfile }) => {
+export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, studentPhoto, onOpenProfile }) => {
   const { session, saved, transfers, activeChat, privateUnread, unread, pendingShareDraft, pendingInvite } = useLocalRoom();
   const isWide = useMediaQuery('(min-width: 1024px)');
   const [membersOpen, setMembersOpen] = useState(false);
   const [attachOpen, setAttachOpen] = useState(false);
   const [saveTarget, setSaveTarget] = useState<SaveTarget | null>(null);
   const [profile] = useState(() => loadRoomProfile(studentName ?? ''));
+  // Avisos propios de la sala: pueden traer «Deshacer» y no tapan la caja de escribir
+  const [notice, setNotice] = useState<{ id: number; text: string; action?: ToastAction } | null>(null);
+  const onShowToast = useCallback((text: string, action?: ToastAction) => setNotice((previous) => ({ id: (previous?.id ?? 0) + 1, text, action })), []);
 
   // Atrás: primero sale del chat privado; después cierra la pantalla (la sala sigue abierta)
   const back = useCallback(() => {
@@ -119,7 +139,20 @@ export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, s
   };
 
   const leave = () => {
-    void leaveRoom().catch((err: unknown) => onShowToast(err instanceof Error ? err.message : 'No se pudo salir.'));
+    const text = isHost ? 'Cerraste la sala. Lo que guardaste sigue en tu agenda.' : 'Saliste de la sala. Lo que guardaste sigue en tu agenda.';
+    // Quien sale por su cuenta ya sabe por qué terminó: vuelve a la recepción sin otra pantalla que cerrar
+    void leaveRoom()
+      .then(() => {
+        dismissRoomEnd();
+        onShowToast(text);
+      })
+      .catch((err: unknown) => onShowToast(err instanceof Error ? err.message : 'No se pudo salir.'));
+  };
+
+  const rejoin = (entry: RejoinEntry) => {
+    void makeAvatarThumb(studentPhoto)
+      .then((avatar) => rejoinRoom(entry, { ...loadRoomProfile(studentName ?? ''), avatar }))
+      .catch((err: unknown) => onShowToast(err instanceof Error ? err.message : 'No se pudo volver a la sala.'));
   };
 
   const openChat = (memberId: string) => {
@@ -132,11 +165,14 @@ export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, s
   const invite = active && active.role === 'host' ? active.invite : undefined;
   const snapshot = active?.snapshot;
   const activeMembers = snapshot ? snapshot.members.filter((m) => m.status === 'active').length : 0;
-  const pendingCount = snapshot && isHost ? snapshot.members.filter((m) => m.status === 'pending').length : 0;
+  const pending = snapshot && isHost ? snapshot.members.filter((m) => m.status === 'pending') : [];
+  const pendingCount = pending.length;
   const privateCount = totalPrivateUnread(privateUnread);
   const roomMessages = useMemo(() => snapshot?.messages.filter((m) => !m.to) ?? [], [snapshot?.messages]);
   const reconnecting = active?.connection === 'reconnecting';
   const chatOpen = Boolean(active && activeChat);
+  // Quien escribió en privado y aún no se leyó
+  const privateMember = snapshot?.members.find((m) => m.status === 'active' && m.id !== activeChat && (privateUnread[m.id] ?? 0) > 0);
 
   // Coincidir en una sala actualiza nombre, foto y «visto por última vez» de los compañeros guardados
   const membersKey = snapshot ? snapshot.members.map((m) => `${m.id}:${m.name}:${m.status}:${snapshot.avatars[m.id]?.length ?? 0}`).join('|') : '';
@@ -204,68 +240,63 @@ export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, s
             onOpenProfile={onOpenProfile}
             pendingInvite={pendingInvite}
             onConsumeInvite={() => setPendingRoomInvite(null)}
+            pendingShareDraft={pendingShareDraft}
+            onDiscardShare={() => setPendingShareDraft(null)}
           />
         </div>
       )}
 
       {session.phase === 'waiting' && (
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]">
-            {session.connection === 'online' ? <Hourglass className="h-7 w-7" aria-hidden="true" /> : <LoaderCircle className="h-7 w-7 animate-spin" aria-hidden="true" />}
-          </span>
-          <div>
-            <p className="text-lg font-bold">Esperando a que {session.info.hostName} te acepte</p>
-            <p className="mt-1 text-sm text-[var(--color-md-on-surface-variant)]">Entrarás a «{session.info.name}» en cuanto el anfitrión lo apruebe.</p>
-          </div>
-          <button type="button" className={ROOM_TONAL_BUTTON} onClick={leave}>
-            <LogOut aria-hidden="true" />
-            Cancelar
-          </button>
-        </div>
-      )}
-
-      {active && snapshot && pendingShareDraft && (
-        <div className="mx-3 mt-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--color-md-outline-variant)]/60 bg-[var(--color-md-primary-container)] px-3.5 py-2.5 text-[var(--color-md-on-primary-container)] sm:mx-5">
-          <div className="min-w-0 flex-1">
-            <p className="text-11px font-bold uppercase tracking-wide opacity-80">
-              Listo para enviar · {ROOM_ITEM_LABEL[pendingShareDraft.kind]}
-            </p>
-            <p className="truncate text-sm font-bold">{pendingShareDraft.title}</p>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setPendingShareDraft(null)}
-              className="inline-flex min-h-9 items-center rounded-full px-3 text-xs font-semibold hover:bg-black/10"
-            >
-              Descartar
+        <RoomStatusCard
+          icon={session.connection === 'online' ? <Hourglass aria-hidden="true" /> : <LoaderCircle className="animate-spin" aria-hidden="true" />}
+          title={`Esperando a ${session.info.hostName}`}
+          actions={
+            <button type="button" className={ROOM_TONAL_BUTTON} onClick={leave}>
+              <LogOut aria-hidden="true" />
+              Dejar de esperar
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                const draft = pendingShareDraft;
-                setPendingShareDraft(null);
-                try {
-                  shareItem(draft, { to: activeChat ?? undefined });
-                  onShowToast(`«${draft.title}» enviado a la sala.`);
-                } catch (err) {
-                  onShowToast(err instanceof Error ? err.message : 'No se pudo enviar a la sala.');
-                }
-              }}
-              className="inline-flex min-h-9 items-center rounded-full bg-[var(--color-md-primary)] px-4 text-xs font-bold text-[var(--color-md-on-primary)] transition-transform active:scale-95"
-            >
-              Enviar ahora
-            </button>
-          </div>
-        </div>
+          }
+        >
+          <p>Entrarás a «{session.info.name}» en cuanto te acepte.</p>
+          <p>{session.connection === 'online' ? 'Mientras tanto puedes volver a tu agenda: la sala te espera aquí.' : 'Reconectando con el anfitrión…'}</p>
+        </RoomStatusCard>
       )}
 
       {active && snapshot && (
-        <div className="flex min-h-0 flex-1">
+        <div className="flex min-h-0 min-w-0 flex-1">
           {isWide && (
             <aside className="custom-scrollbar w-[360px] shrink-0 overflow-y-auto overflow-x-hidden border-r border-[var(--color-md-outline-variant)]/50 p-4 xl:w-[400px]" aria-label="Datos de la sala">
-              <RoomSidebar snapshot={snapshot} invite={invite} onLeave={leave} onShowToast={onShowToast} privateUnread={privateUnread} onOpenChat={openChat} />
+              <RoomSidebar snapshot={snapshot} invite={invite} saved={saved} onLeave={leave} onShowToast={onShowToast} privateUnread={privateUnread} onOpenChat={openChat} activeChat={activeChat} />
             </aside>
+          )}
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          {(pendingShareDraft || (!isWide && (pendingCount > 0 || privateMember))) && (
+            <div className="shrink-0 space-y-2 px-3 pt-2 sm:px-5">
+              {pendingShareDraft && (
+                <PendingShareNotice
+                  draft={pendingShareDraft}
+                  onDiscard={() => setPendingShareDraft(null)}
+                  onSend={() => {
+                    try {
+                      shareItem(pendingShareDraft, { to: activeChat ?? undefined });
+                      setPendingShareDraft(null);
+                    } catch (err) {
+                      onShowToast(err instanceof Error ? err.message : 'No se pudo enviar a la sala.');
+                    }
+                  }}
+                />
+              )}
+              {!isWide && (
+                <RoomNotices
+                  pending={pending}
+                  avatars={snapshot.avatars}
+                  onApprove={roomModeration.approve}
+                  onSeeMembers={() => setMembersOpen(true)}
+                  privateFrom={privateMember && { member: privateMember, count: privateUnread[privateMember.id] ?? 0 }}
+                  onOpenChat={openChat}
+                />
+              )}
+            </div>
           )}
           {chatOpen && activeChat ? (
             <PrivateChat
@@ -290,12 +321,15 @@ export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, s
               canPost={isHost || !snapshot.rules.readOnly}
               blockedNote="Solo lectura: solo el anfitrión publica."
               textAllowed={isHost || snapshot.rules.textEnabled}
-              emptyTitle="Todavía no hay nada en la sala"
+              emptyTitle={isHost && activeMembers === 1 ? 'Tu sala está abierta' : 'Todavía no hay nada'}
               emptyText={
-                isHost || !snapshot.rules.readOnly
-                  ? 'Comparte tu horario, una materia, un contacto, un apunte o un archivo.'
-                  : 'Aquí verás lo que comparta el anfitrión.'
+                isHost && activeMembers === 1
+                  ? 'Invita a tu clase. Lo que compartas antes también lo verán al entrar.'
+                  : isHost || !snapshot.rules.readOnly
+                    ? 'Escribe un mensaje o comparte tu horario, una materia, un apunte o un archivo.'
+                    : 'Aquí verás lo que comparta el anfitrión.'
               }
+              emptyExtra={invite && !isWide && activeMembers === 1 ? <RoomInviteCard invite={invite} onShowToast={onShowToast} /> : undefined}
               reconnecting={reconnecting}
               saved={saved}
               transfers={transfers}
@@ -305,23 +339,32 @@ export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, s
               onShowToast={onShowToast}
             />
           )}
+          </div>
         </div>
       )}
 
       {session.phase === 'ended' && (
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-md-surface-container-high)] text-[var(--color-md-primary)]">
-            <Radio className="h-7 w-7" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-lg font-bold">{session.reason === 'closed' ? 'La sala se ha cerrado' : 'La sala terminó'}</p>
-            <p className="mt-1 text-sm text-[var(--color-md-on-surface-variant)]">{session.message}</p>
-            <p className="mt-1 text-sm text-[var(--color-md-on-surface-variant)]">Lo que guardaste sigue en tu agenda.</p>
-          </div>
-          <button type="button" className={ROOM_FILLED_BUTTON} onClick={dismissRoomEnd}><Check className="h-4 w-4 shrink-0" aria-hidden="true" />
-            Entendido
-          </button>
-        </div>
+        <RoomStatusCard
+          icon={session.reason === 'lost' ? <WifiOff aria-hidden="true" /> : session.reason === 'kicked' || session.reason === 'rejected' ? <UserRoundX aria-hidden="true" /> : <Radio aria-hidden="true" />}
+          title={END_TITLE[session.reason]}
+          actions={
+            <>
+              {session.rejoin && (
+                <button type="button" className={ROOM_FILLED_BUTTON} onClick={() => session.rejoin && rejoin(session.rejoin)}>
+                  <History aria-hidden="true" />
+                  Volver a entrar
+                </button>
+              )}
+              <button type="button" className={session.rejoin ? ROOM_TONAL_BUTTON : ROOM_FILLED_BUTTON} onClick={dismissRoomEnd}>
+                <Check aria-hidden="true" />
+                Entendido
+              </button>
+            </>
+          }
+        >
+          <p>{session.message}</p>
+          <p>Lo que guardaste sigue en tu agenda.</p>
+        </RoomStatusCard>
       )}
 
       {/* Hojas */}
@@ -335,8 +378,10 @@ export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, s
               leave();
             }}
             onShowToast={onShowToast}
+            saved={saved}
             privateUnread={privateUnread}
             onOpenChat={openChat}
+            activeChat={activeChat}
           />
         </Modal>
       )}
@@ -401,6 +446,7 @@ export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, s
           )}
         </Suspense>
       )}
+      <ContextualToast key={notice?.id} message={notice?.text ?? null} action={notice?.action} bottomOffset="composer" onClose={() => setNotice(null)} />
     </div>
   );
 };

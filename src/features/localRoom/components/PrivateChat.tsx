@@ -1,6 +1,8 @@
 import React, { useMemo } from 'react';
 import { ArrowLeft, LockKeyhole } from 'lucide-react';
 import type { RoomMember, RoomMessage, RoomSnapshot, RoomTransfer } from '../types/room';
+import type { RoomToast } from '../types/toast';
+import { firstName } from '../utils/roomText';
 import { RoomAvatar } from './RoomAvatar';
 import { SaveCompanionButton } from './SaveCompanionButton';
 import { useRoomContacts } from '../hooks/useRoomContacts';
@@ -19,7 +21,7 @@ interface PrivateChatProps {
   onBack: () => void;
   onSave: (message: RoomMessage) => void;
   onAttach: () => void;
-  onShowToast: (message: string) => void;
+  onShowToast: RoomToast;
 }
 
 /**
@@ -41,33 +43,34 @@ export const PrivateChat: React.FC<PrivateChatProps> = ({ peerId, snapshot, isHo
   const present = Boolean(peer && peer.status === 'active');
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col" aria-label={`Chat privado con ${peerName}`}>
-      <div className="flex min-h-14 shrink-0 items-center gap-2 border-b border-[var(--color-md-outline-variant)]/50 bg-[var(--color-md-surface-container)]/70 px-2 sm:px-4">
-        <button type="button" className={`${ROOM_ICON_BUTTON} relative`} onClick={onBack} aria-label={roomUnread > 0 ? `Volver a la sala (${roomUnread} mensajes nuevos)` : 'Volver a la sala'} title="Volver a la sala">
+    <section className="flex min-h-0 min-w-0 flex-1 flex-col" aria-label={`Chat privado con ${peerName}`}>
+      <div className="flex min-h-14 shrink-0 items-center gap-2.5 border-b border-[var(--color-md-outline-variant)]/50 bg-[var(--color-md-surface-container)] px-3 py-2 sm:px-5">
+        <button type="button" className={ROOM_ICON_BUTTON} onClick={onBack} aria-label={roomUnread > 0 ? `Volver a la sala (${roomUnread} mensajes nuevos)` : 'Volver a la sala'} title="Volver a la sala">
           <ArrowLeft aria-hidden="true" />
-          {roomUnread > 0 && <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-[var(--color-md-badge)]" aria-hidden="true" />}
+          {roomUnread > 0 && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-[var(--color-md-badge)]" aria-hidden="true" />}
         </button>
-        <RoomAvatar name={peerName} color={peerColor} photo={snapshot.avatars[peerId]} size="sm" online={present ? peer?.online : undefined} />
+        <RoomAvatar name={peerName} color={peerColor} photo={snapshot.avatars[peerId]} online={present ? peer?.online : undefined} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold text-[var(--color-md-on-surface)]">{peerName}</p>
           <p className="flex items-center gap-1 text-xs text-[var(--color-md-on-surface-variant)]">
             <LockKeyhole className="h-3 w-3 shrink-0" aria-hidden="true" />
-            <span className="truncate">Chat privado · solo ustedes dos lo ven</span>
+            <span className="truncate">Solo lo ven ustedes dos</span>
           </p>
         </div>
         {peer && <SaveCompanionButton member={peer} photo={snapshot.avatars[peerId]} saved={Boolean(peer.peerId && savedIds.has(peer.peerId))} onShowToast={onShowToast} />}
       </div>
       <RoomThread
+        key={peerId}
         messages={messages}
         members={snapshot.members}
         avatars={snapshot.avatars}
         selfId={selfId}
         postTo={peerId}
         canPost={allowed && present}
-        blockedNote={!present ? `${peerName} ya no está en la sala.` : 'El anfitrión desactivó los chats privados.'}
+        blockedNote={!present ? `${firstName(peerName)} ya no está en la sala.` : 'El anfitrión desactivó los chats privados.'}
         textAllowed
-        emptyTitle={`Escríbele a ${peerName}`}
-        emptyText="Lo que envíes aquí, texto o elementos, solo lo recibe esta persona."
+        emptyTitle={`Escríbele a ${firstName(peerName)}`}
+        emptyText="Lo que envíes aquí solo lo recibe esta persona. El resto de la sala no lo ve."
         reconnecting={reconnecting}
         saved={saved}
         transfers={transfers}

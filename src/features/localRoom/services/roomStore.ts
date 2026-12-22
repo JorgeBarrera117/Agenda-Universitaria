@@ -23,7 +23,7 @@ import { createGuestTransport, createHostTransport } from './roomTransports';
 import { combineHostTransports } from './nearbyLink';
 import { createNearbyGuestTransport, createNearbyHostTransport, type NearbyRoom } from './nearbyTransports';
 import { setLanBeacon } from './roomLan';
-import { forgetRoom, rejoinInvite, rememberRoom, type RejoinEntry } from './roomRejoin';
+import { findRejoinable, forgetRoom, rejoinInvite, rememberRoom, type RejoinEntry } from './roomRejoin';
 import { ROOM_ERROR_MESSAGES } from './roomProtocol';
 
 /**
@@ -38,7 +38,8 @@ export type RoomSession =
   | { phase: 'waiting'; info: RoomInfo; connection: 'online' | 'reconnecting' }
   | { phase: 'active'; role: 'host'; snapshot: RoomSnapshot; invite: RoomInvite; connection: 'online' }
   | { phase: 'active'; role: 'guest'; snapshot: RoomSnapshot; connection: 'online' | 'reconnecting' }
-  | { phase: 'ended'; reason: RoomEndReason; message: string };
+  /** rejoin: sala a la que se puede volver sin el PIN (se cortó la red o saliste). */
+  | { phase: 'ended'; reason: RoomEndReason; message: string; rejoin?: RejoinEntry };
 
 export interface RoomStoreState {
   session: RoomSession;
@@ -66,6 +67,16 @@ export const ROOM_DEFAULT_NAME = 'Estudiante';
 /** Cada cuánto se repinta una barra de progreso (no en cada bloque). */
 const PROGRESS_THROTTLE_MS = 150;
 export const ROOM_PROFILE_COLORS = ['#1e6bd6', '#0f8a6d', '#b3261e', '#8e44ad', '#c76a00', '#00838f', '#6d4c41', '#3f51b5'] as const;
+export const ROOM_COLOR_NAMES: Record<(typeof ROOM_PROFILE_COLORS)[number], string> = {
+  '#1e6bd6': 'Azul',
+  '#0f8a6d': 'Verde',
+  '#b3261e': 'Rojo',
+  '#8e44ad': 'Morado',
+  '#c76a00': 'Naranja',
+  '#00838f': 'Turquesa',
+  '#6d4c41': 'Café',
+  '#3f51b5': 'Índigo',
+};
 
 const INITIAL: RoomStoreState = {
   session: { phase: 'idle' },
@@ -87,6 +98,8 @@ let detach: (() => void) | null = null;
 /** Mensajes ya contados (para no volver a sumarlos como no leídos). null = aún no llegó el primer estado. */
 let seenMessages: Set<string> | null = null;
 const controllers = new Map<string, AbortController>();
+/** Lo escrito y sin enviar en cada hilo ('' = la sala): no se pierde al cambiar de chat o cerrar la pantalla. */
+const textDrafts = new Map<string, string>();
 /** Compañeros guardados del anfitrión (entran sin sala de espera si la regla lo permite). */
 let trustedPeers = new Set<string>();
 let trustedWatch: { unsubscribe: () => void } | null = null;
@@ -261,6 +274,7 @@ function listenToNotifications(): void {
 function resetRoomState(): Partial<RoomStoreState> {
   for (const controller of controllers.values()) controller.abort();
   controllers.clear();
+  textDrafts.clear();
   seenMessages = null;
   return { unread: 0, privateUnread: {}, activeChat: null, saved: new Set(), transfers: {} };
 }
@@ -276,6 +290,7 @@ function ended(reason: RoomEndReason, message: string): void {
   // Ya no se puede volver: la sala terminó, te retiraron o no te aceptaron. Si saliste por tu
   // cuenta o se cortó la red, se recuerda para pedir volver a entrar.
   if (guestRoomTag && (reason === 'closed' || reason === 'kicked' || reason === 'rejected')) forgetRoom(guestRoomTag);
+  const rejoin = guestRoomTag ? findRejoinable(guestRoomTag) : undefined;
   guestRoomTag = null;
   endRoomPresence(wasHost ? undefined : END_NOTICES[reason]);
   detach?.();
@@ -284,7 +299,7 @@ function ended(reason: RoomEndReason, message: string): void {
   trustedWatch = null;
   engine = null;
   client = null;
-  emit({ session: { phase: 'ended', reason, message }, ...resetRoomState() });
+  emit({ session: { phase: 'ended', reason, message, rejoin }, ...resetRoomState() });
 }
 
 /* ------------------------------------------------------------------ Entrar y salir */
@@ -409,6 +424,15 @@ export async function postToRoom(draft: RoomPostDraft): Promise<void> {
   if (engine) return engine.postText(draft);
   if (client) return client.post(draft);
   throw new Error('No estás en una sala.');
+}
+
+export function getTextDraft(chat: string | undefined): string {
+  return textDrafts.get(chat ?? '') ?? '';
+}
+
+export function setTextDraft(chat: string | undefined, text: string): void {
+  if (text) textDrafts.set(chat ?? '', text);
+  else textDrafts.delete(chat ?? '');
 }
 
 /* ------------------------------------------------------------------ Transferencias */
@@ -546,5 +570,6 @@ export const roomModeration = {
   approve: (memberId: string) => void engine?.approve(memberId),
   reject: (memberId: string) => void engine?.reject(memberId),
   kick: (memberId: string) => void engine?.kick(memberId),
+  allowBack: (memberId: string) => engine?.allowBack(memberId),
   setRules: (patch: Partial<RoomRules>) => engine?.setRules(patch),
 };
