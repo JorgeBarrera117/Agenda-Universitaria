@@ -1,8 +1,8 @@
 import React from 'react';
-import { BookOpen, Camera, Clock, Edit2, Mic, Share2, TextCursorInput, Trash2 } from 'lucide-react';
+import { BookOpen, Camera, Clock, Edit2, Mic, Share2, Tags, Trash2 } from 'lucide-react';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
-import { CARD_INTERACTIVE_CLASS, CARD_SURFACE_CLASS } from '../../../shared/styles/surfaces';
+import { ABOVE_STRETCHED_CLASS, CARD_INTERACTIVE_CLASS, CARD_SURFACE_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
 import type { Note } from '../types';
 import type { NotePreviewData } from '../utils/notePreview';
 import type { NoteCategory } from '../utils/personalNotes';
@@ -14,9 +14,12 @@ interface NoteCardProps {
   imageCount: number;
   audioCount: number;
   layout: 'grid' | 'list';
+  /** Fecha por la que está ordenada la lista (creación o edición), ya en palabras: «Hoy», «3 nov». */
+  dateLabel: string;
   onRead: (note: Note) => void;
   onEdit: (note: Note) => void;
-  onRename: (note: Note) => void;
+  /** Nombre, materia y etiquetas, sin abrir el apunte. */
+  onEditDetails: (note: Note) => void;
   onShare: (note: Note) => void;
   onDelete: (note: Note) => void;
 }
@@ -31,16 +34,20 @@ export const NoteCard: React.FC<NoteCardProps> = ({
   imageCount,
   audioCount,
   layout,
+  dateLabel,
   onRead,
   onEdit,
-  onRename,
+  onEditDetails,
   onShare,
   onDelete,
 }) => {
-  const dateFormatted = new Date(note.updatedAt).toLocaleDateString('es-ES', {
-    day: 'numeric',
-    month: 'short',
-  });
+  const title = note.title || 'Apunte sin título';
+  // Toda la tarjeta abre el apunte, también con el teclado
+  const titleButton = (
+    <button type="button" onClick={() => onRead(note)} className={`${STRETCHED_CARD_BUTTON_CLASS} line-clamp-2 [overflow-wrap:anywhere]`}>
+      {title}
+    </button>
+  );
 
   const menuItems = [
     {
@@ -57,10 +64,10 @@ export const NoteCard: React.FC<NoteCardProps> = ({
       onClick: () => onEdit(note),
     },
     {
-      id: 'rename',
-      label: 'Cambiar nombre',
-      icon: <TextCursorInput className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
-      onClick: () => onRename(note),
+      id: 'details',
+      label: 'Nombre y materia',
+      icon: <Tags className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
+      onClick: () => onEditDetails(note),
     },
     {
       id: 'share',
@@ -81,18 +88,17 @@ export const NoteCard: React.FC<NoteCardProps> = ({
     const tags = (note.tags ?? []).slice(0, 4);
     return (
       <div
-        onClick={() => onRead(note)}
-        className={`${CARD_SURFACE_CLASS} ${CARD_INTERACTIVE_CLASS} content-auto [contain-intrinsic-size:auto_96px] flex cursor-pointer items-start gap-3 py-3.5 pl-4 pr-1 group`}
+        className={`${CARD_SURFACE_CLASS} ${CARD_INTERACTIVE_CLASS} content-auto [contain-intrinsic-size:auto_96px] flex items-start gap-3 py-3.5 pl-4 pr-1 group`}
       >
         <SubjectBadge icon={category.icon} color={category.color} size="lg" />
 
         <div className="min-w-0 flex-1 space-y-1">
-          <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug text-[var(--color-md-on-surface)]">
-            {note.title || 'Apunte sin título'}
+          <h3 className="text-[17px] font-semibold leading-snug text-[var(--color-md-on-surface)] transition-colors group-hover:text-[var(--color-md-primary)]">
+            {titleButton}
           </h3>
           <div className="flex items-center gap-1.5 text-13px text-[var(--color-md-on-surface-variant)]">
             <span className="min-w-0 truncate">
-              {category.name} · {dateFormatted}
+              {category.name} · {dateLabel}
             </span>
             {imageCount > 0 && (
               <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-md-surface-container-high)] px-1.5 py-0.5 text-xs font-semibold">
@@ -123,23 +129,21 @@ export const NoteCard: React.FC<NoteCardProps> = ({
           )}
         </div>
 
-        <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
-          <M3KebabMenu
-            title={note.title || 'Apunte'}
-            subtitle={category.name}
-            accent={category.color}
-            size="md"
-            items={menuItems}
-          />
-        </div>
+        <M3KebabMenu
+          ariaLabel={`Opciones de ${title}`}
+          title={title}
+          subtitle={category.name}
+          accent={category.color}
+          className={`shrink-0 ${ABOVE_STRETCHED_CLASS}`}
+          items={menuItems}
+        />
       </div>
     );
   }
 
   return (
     <div
-      onClick={() => onRead(note)}
-      className={`${CARD_SURFACE_CLASS} ${CARD_INTERACTIVE_CLASS} content-auto flex cursor-pointer flex-col gap-1.5 pb-3 pl-3 pr-1 pt-2 group`}
+      className={`${CARD_SURFACE_CLASS} ${CARD_INTERACTIVE_CLASS} content-auto flex flex-col gap-1.5 pb-3 pl-3 pr-1 pt-2 group`}
     >
       <div className="flex items-center gap-1.5">
         <SubjectBadge icon={category.icon} color={category.color} size={26} />
@@ -148,16 +152,17 @@ export const NoteCard: React.FC<NoteCardProps> = ({
         </span>
 
         <M3KebabMenu
-          title={note.title || 'Apunte'}
+          ariaLabel={`Opciones de ${title}`}
+          title={title}
           subtitle={category.name}
           accent={category.color}
-          size="md"
+          className={ABOVE_STRETCHED_CLASS}
           items={menuItems}
         />
       </div>
 
-      <h3 title={note.title || 'Apunte'} className="mr-2 min-h-[2.5rem] text-base font-semibold leading-5 text-[var(--color-md-on-surface)] line-clamp-2 [overflow-wrap:anywhere] group-hover:text-[var(--color-md-primary)] transition-colors">
-        {note.title || 'Apunte'}
+      <h3 title={title} className="mr-2 min-h-[2.5rem] text-base font-semibold leading-5 text-[var(--color-md-on-surface)] group-hover:text-[var(--color-md-primary)] transition-colors">
+        {titleButton}
       </h3>
 
       {preview.coverImageUrl ? (
@@ -175,6 +180,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
               <span className="inline-flex items-center gap-0.5 text-11px font-bold text-[var(--color-md-on-secondary-container)] bg-[var(--color-md-secondary-container)] px-1 py-0.5 rounded shadow-2xs">
                 <Camera className="w-2.5 h-2.5" aria-hidden="true" />
                 <span>{imageCount}</span>
+                <span className="sr-only">fotos</span>
               </span>
             )}
             {audioCount > 0 && (
@@ -194,9 +200,13 @@ export const NoteCard: React.FC<NoteCardProps> = ({
           )}
         </div>
       ) : (
-        <div className="mr-2 flex aspect-[4/3] select-none flex-col gap-1 overflow-hidden rounded-xl bg-[var(--color-md-surface-container)] p-2.5">
+        // En PC, 4:3 dejaba un recuadro casi vacío: ahí mide lo que sus cuatro renglones
+        <div className="mr-2 flex aspect-[4/3] select-none flex-col sm:aspect-auto sm:min-h-[92px] sm:flex-1 gap-1 overflow-hidden rounded-xl bg-[var(--color-md-surface-container)] p-2.5">
           <p
-            className={`min-h-0 text-13px leading-[18px] text-[var(--color-md-on-surface-variant)] line-clamp-4 ${preview.hasText ? '' : 'italic'}`}
+            className={`min-h-0 text-13px leading-[18px] text-[var(--color-md-on-surface-variant)] ${
+              // Con fotos o notas de voz, un renglón menos: el cuarto quedaba cortado a la mitad
+              imageCount > 0 || audioCount > 0 ? 'line-clamp-3' : 'line-clamp-4'
+            } ${preview.hasText ? '' : 'italic'}`}
           >
             {preview.cleanText}
           </p>
@@ -206,6 +216,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                 <span className="inline-flex items-center gap-0.5 rounded-md bg-[var(--color-md-surface-container-high)] px-1.5 py-0.5 text-11px text-[var(--color-md-on-surface)]">
                   <Camera className="h-2.5 w-2.5" aria-hidden="true" />
                   <span>{imageCount}</span>
+                  <span className="sr-only">fotos</span>
                 </span>
               )}
               {audioCount > 0 && (
@@ -231,7 +242,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
       )}
       <div className="mt-auto flex items-center gap-1 text-xs text-[var(--color-md-on-surface-variant)]">
         <Clock className="h-[13px] w-[13px] shrink-0" aria-hidden="true" />
-        <span className="truncate tabular-nums">{dateFormatted}</span>
+        <span className="truncate tabular-nums">{dateLabel}</span>
       </div>
     </div>
   );

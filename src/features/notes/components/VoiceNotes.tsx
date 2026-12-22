@@ -503,9 +503,11 @@ interface DeleteVoiceNoteDialogProps {
   audio: NoteAudio | null;
   onClose: () => void;
   onConfirm: (audio: NoteAudio) => Promise<void>;
+  /** Quien la elimina ofrece «Deshacer» después (el lector). En el editor no: su propio deshacer es el del texto. */
+  canUndo?: boolean;
 }
 
-const DeleteVoiceNoteDialog: React.FC<DeleteVoiceNoteDialogProps> = ({ audio, onClose, onConfirm }) => (
+const DeleteVoiceNoteDialog: React.FC<DeleteVoiceNoteDialogProps> = ({ audio, onClose, onConfirm, canUndo = false }) => (
   <ConfirmDialog
     isOpen={audio !== null}
     title="¿Eliminar la nota de voz?"
@@ -516,7 +518,7 @@ const DeleteVoiceNoteDialog: React.FC<DeleteVoiceNoteDialogProps> = ({ audio, on
     }}
     onCancel={onClose}
   >
-    Se borrará {audio?.name} de este apunte. No se puede deshacer.
+    Se eliminará <strong>{audio?.name}</strong> de este apunte.{!canUndo && ' No se puede deshacer.'}
   </ConfirmDialog>
 );
 
@@ -533,6 +535,8 @@ interface VoiceNoteEmbedProps {
    * «grabación no disponible». Sin él (lector de solo vista) no se ofrece quitarlo.
    */
   onRemoved?: () => void;
+  /** Elimina la grabación y la quita del texto, con opción de deshacer. Sin él, lo hace el propio reproductor. */
+  onDelete?: (audio: NoteAudio) => Promise<void>;
 }
 
 /**
@@ -540,7 +544,7 @@ interface VoiceNoteEmbedProps {
  * renombra en otra parte, se actualiza). Si la grabación ya no existe (p. ej. se deshizo un borrado
  * o el apunte llegó de un respaldo sin audios), lo dice en vez de quedar como un hueco.
  */
-export const VoiceNoteEmbed: React.FC<VoiceNoteEmbedProps> = ({ audioId, fallbackName, onRemoved }) => {
+export const VoiceNoteEmbed: React.FC<VoiceNoteEmbedProps> = ({ audioId, fallbackName, onRemoved, onDelete }) => {
   const { audio, renameAudio, removeAudio } = useNoteAudio(audioId);
   const [renaming, setRenaming] = useState<NoteAudio | null>(null);
   const [deleting, setDeleting] = useState<NoteAudio | null>(null);
@@ -580,7 +584,9 @@ export const VoiceNoteEmbed: React.FC<VoiceNoteEmbedProps> = ({ audioId, fallbac
       <DeleteVoiceNoteDialog
         audio={deleting}
         onClose={() => setDeleting(null)}
-        onConfirm={async () => {
+        canUndo={onDelete !== undefined}
+        onConfirm={async (target) => {
+          if (onDelete) return onDelete(target);
           // Primero se quita del texto: así el reproductor no llega a mostrarse como «no disponible»
           onRemoved?.();
           await removeAudio();
@@ -598,7 +604,9 @@ interface VoiceNotesSectionProps {
   audios: NoteAudio[];
   onRecord: () => void;
   onRename: (id: string, name: string) => Promise<void>;
-  onDelete: (id: string) => Promise<void>;
+  onDelete: (audio: NoteAudio) => Promise<void>;
+  /** `onDelete` ofrece «Deshacer» después. */
+  canUndoDelete?: boolean;
   /** Si existe, el menú de cada grabación ofrece ponerla en el texto (en el cursor). */
   onInsert?: (audio: NoteAudio) => void;
   /** Título de la sección (en el editor: las que aún no están en el texto). */
@@ -611,6 +619,7 @@ export const VoiceNotesSection: React.FC<VoiceNotesSectionProps> = ({
   onRecord,
   onRename,
   onDelete,
+  canUndoDelete = false,
   onInsert,
   title = 'Notas de voz',
   className = '',
@@ -660,7 +669,7 @@ export const VoiceNotesSection: React.FC<VoiceNotesSectionProps> = ({
       </div>
 
       <RenameVoiceNoteDialog audio={renaming} onClose={() => setRenaming(null)} onRename={onRename} />
-      <DeleteVoiceNoteDialog audio={deleting} onClose={() => setDeleting(null)} onConfirm={(audio) => onDelete(audio.id)} />
+      <DeleteVoiceNoteDialog audio={deleting} onClose={() => setDeleting(null)} onConfirm={onDelete} canUndo={canUndoDelete} />
     </section>
   );
 };

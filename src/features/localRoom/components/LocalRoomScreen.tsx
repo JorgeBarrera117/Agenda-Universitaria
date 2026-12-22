@@ -365,7 +365,7 @@ export const LocalRoomScreen: React.FC<LocalRoomScreenProps> = ({ studentName, s
             <ImportNoteModal
               sharePackage={saveTarget.parsed.sharePackage}
               onClose={() => setSaveTarget(null)}
-              onImported={({ title: noteTitle, subjectName }) => finishSave(`«${noteTitle}» se guardó en ${subjectName}.`)}
+              onImported={({ note, subjectName }) => finishSave(`«${note.title}» se guardó en ${subjectName}.`)}
             />
           )}
           {saveTarget.kind === 'package' && saveTarget.parsed.kind === 'contact' && (

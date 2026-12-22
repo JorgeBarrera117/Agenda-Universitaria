@@ -6,9 +6,11 @@ import { M3Select, type M3SelectOption } from '../../../shared/components/M3Sele
 import { formInputClass } from '../../../shared/components/form';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
+import { sortActiveSubjects } from '../../subjects/utils/subjectOrder';
 import { SUBJECT_PRESET_COLORS } from '../../subjects/components/subjectIcons';
 import { PERSONAL_CHOICE, PERSONAL_COLOR, PERSONAL_ICON, PERSONAL_LABEL } from '../utils/personalNotes';
 import { parseNotePreview } from '../utils/notePreview';
+import type { Note } from '../types';
 import {
   findMatchingSubject,
   importAgnotePackage,
@@ -22,7 +24,7 @@ interface ImportNoteModalProps {
   /** Paquete ya validado y sanitizado por parseAgnoteContent. */
   sharePackage: NoteSharePackage;
   onClose: () => void;
-  onImported: (result: { title: string; subjectName: string }) => void;
+  onImported: (result: { note: Note; subjectName: string }) => void;
 }
 
 /**
@@ -57,13 +59,14 @@ export const ImportNoteModal: React.FC<ImportNoteModalProps> = ({ sharePackage, 
       value: PERSONAL_CHOICE,
       label: PERSONAL_LABEL,
       color: PERSONAL_COLOR,
-      icon: <SubjectBadge icon={PERSONAL_ICON} color={PERSONAL_COLOR} size="sm" />,
+      icon: <SubjectBadge icon={PERSONAL_ICON} color={PERSONAL_COLOR} size="select" />,
     },
-    ...subjects.map((s) => ({
+    ...sortActiveSubjects(subjects).map((s) => ({
       value: s.id,
       label: s.name,
       sublabel: s.code,
       color: s.color,
+      icon: <SubjectBadge icon={s.icon} color={s.color} size="select" />,
     })),
     {
       value: NEW_SUBJECT,
@@ -86,7 +89,7 @@ export const ImportNoteModal: React.FC<ImportNoteModalProps> = ({ sharePackage, 
     setIsSaving(true);
     setError(null);
     try {
-      await importAgnotePackage(
+      const { note } = await importAgnotePackage(
         sharePackage,
         isNew
           ? { kind: 'create', name, code: origin?.code, color: newSubjectColor }
@@ -96,7 +99,7 @@ export const ImportNoteModal: React.FC<ImportNoteModalProps> = ({ sharePackage, 
         tags
       );
       onImported({
-        title: sharePackage.note.title,
+        note,
         subjectName: isNew
           ? name
           : isPersonal
@@ -240,7 +243,7 @@ export const ImportNoteModal: React.FC<ImportNoteModalProps> = ({ sharePackage, 
             isLoading={isSaving}
             onClick={() => void handleSave()}
           >
-            Guardar en mis apuntes
+            Guardar
           </Button>
         </ModalActions>
       </div>

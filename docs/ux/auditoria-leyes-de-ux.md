@@ -153,3 +153,23 @@ Comprobado en PC (1366 × 768) y teléfono (390 × 844), en claro y oscuro, con 
 | Pantallas vacías | Un botón | Agregar o importar; sin docentes no hay buscador | Hick |
 
 Error encontrado: al elegir «Sin docente asignado», la materia seguía en la lista del docente anterior y su tarjeta lo seguía mostrando. Corregido en `subjectRepository.update`.
+
+## Apartado por apartado: Biblioteca (22 dic 2026)
+Comprobado en PC (1366 × 768) y teléfono (390 × 844), en claro y oscuro, con datos de prueba: buscar, filtrar, ordenar, cambiar nombre y materia, eliminar y deshacer un apunte con fotos y notas de voz, agregar varios archivos, enlaces y listas vacías. No se probó en la app de Windows.
+
+| Dónde | Antes | Ahora | Ley |
+|---|---|---|---|
+| Buscar «#etiqueta» | El campo lo sugería, pero no encontraba nada | Busca en las etiquetas y, al escribir «#», las propone | Postel, Gradiente de objetivo |
+| Buscar apuntes | Miraba el código interno («strong» los encontraba todos) y exigía tildes | Busca en lo que se lee, en la materia y sin tildes | Postel |
+| Filtros | Todas las materias, también las vacías | Solo las que tienen apuntes o archivos, por orden alfabético; en Archivos, también «Fotos», «Otros» y «Sin materia» | Hick |
+| Orden y vista | Se perdían al cerrar; «Modificación», «Fecha» | Se recuerdan; «Editados hace poco», «Creados hace poco» | Tesler, Jacob |
+| Eliminar | «No se puede deshacer» en apuntes, fotos y archivos | El diálogo dice qué se va («con 2 fotos y 2 notas de voz») y se puede deshacer | Pico y final |
+| Menú ⋮ del apunte | Solo cambiaba el nombre | Nombre, materia y etiquetas sin abrirlo, con «Deshacer» | Pareto |
+| Menú ⋮ del archivo | Sin cambiar nombre; un enlace se «quitaba» sin preguntar | «Cambiar nombre» conserva la terminación; un solo verbo, «Eliminar» | Similitud, Tesler |
+| Tarjeta del archivo | Nombre a 12 px y una etiqueta que repetía el tipo | Nombre legible, «PDF · 825 KB · Hoy» en un renglón, y la tarjeta entera lo abre | Occam, Fitts |
+| Tarjeta del apunte en PC | Un recuadro casi vacío | La altura de su texto | Prägnanz |
+| Agregar archivo | De uno en uno, en la primera materia de la lista | Varios a la vez, en la materia del filtro o la que se elija; «Sin materia» también vale | Tesler, Postel |
+| Agregar enlace | Nombre obligatorio y atajos que escribían media dirección | Basta la dirección; los atajos abren Google Drive, OneDrive, Notion o Dropbox para copiarla | Postel |
+| Ficha del archivo | Rutas de Android también en Windows y en el navegador | Solo en Android | Occam |
+| Copiar texto de un apunte | Todo en un renglón | Con sus párrafos, viñetas y casillas | Postel |
+| Listas vacías | Buscador y filtros sin nada que buscar | Un mensaje y el botón para empezar | Hick |

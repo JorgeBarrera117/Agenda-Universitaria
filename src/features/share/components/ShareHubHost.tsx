@@ -598,10 +598,10 @@ export const ShareHubHost: React.FC<ShareHubHostProps> = ({
           <ImportNoteModal
             sharePackage={hub.pendingImport.sharePackage}
             onClose={() => shareHub.setPendingImport(null)}
-            onImported={({ title, subjectName }) => {
+            onImported={({ note, subjectName }) => {
               shareHub.setPendingImport(null);
               onNavigateTab('notes');
-              onShowToast(`${title} se guardó en ${subjectName}.`);
+              onShowToast(`${note.title} se guardó en ${subjectName}.`);
             }}
           />
         </Suspense>

@@ -12,8 +12,11 @@ export function useNoteImages(noteId?: string) {
     return noteImageRepository.addFromFile(noteId, file);
   };
 
-  const removeImage = async (id: string) => {
-    return noteImageRepository.delete(id);
+  /** Elimina la foto. Devuelve cómo deshacerlo. */
+  const removeImage = async (id: string): Promise<(() => Promise<void>) | undefined> => {
+    const image = await noteImageRepository.getById(id);
+    await noteImageRepository.delete(id);
+    return image && (() => noteImageRepository.restore(image));
   };
 
   return {

@@ -87,6 +87,12 @@ export const documentRepository = {
     emitChanged();
   },
 
+  async rename(id: string, name: string): Promise<void> {
+    await ensureDocumentsMigrated();
+    await db.subjectDocuments.update(id, { name });
+    emitChanged();
+  },
+
   async delete(id: string): Promise<void> {
     await ensureDocumentsMigrated();
     await db.subjectDocuments.delete(id);

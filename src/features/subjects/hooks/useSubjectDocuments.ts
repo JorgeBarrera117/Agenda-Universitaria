@@ -8,6 +8,7 @@ import {
   documentRepository,
 } from '../repositories/documentRepository';
 import type { SubjectDocumentRecord } from '../types/document';
+import { extensionOf } from '../../documents/utils/fileNames';
 import {
   deleteBlob,
   getBlob,
@@ -78,7 +79,7 @@ export function useSubjectDocuments(subjectId?: string) {
     targetSubjectId: string,
     file: File
   ): Promise<SubjectDocumentItem> => {
-    const ext = file.name.split('.').pop()?.toLowerCase() || 'bin';
+    const ext = extensionOf(file.name);
     const newDoc: SubjectDocumentItem = {
       id: `doc-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
       subjectId: targetSubjectId,
@@ -121,14 +122,14 @@ export function useSubjectDocuments(subjectId?: string) {
   const openDocument = async (doc: SubjectDocumentItem) => {
     if (doc.isExternalLink && doc.externalUrl) {
       const webUrl = normalizeWebUrl(doc.externalUrl);
-      if (!webUrl) throw new Error('Este enlace no tiene una dirección web válida. Bórralo y vuélvelo a vincular.');
+      if (!webUrl) throw new Error('Este enlace no tiene una dirección web válida. Elimínalo y vuelve a agregarlo.');
       window.open(webUrl, '_blank', 'noopener,noreferrer');
       return;
     }
 
     const blob = await getBlob(doc.id);
     if (!blob) {
-      throw new Error('El archivo no está disponible en la caché local.');
+      throw new Error('Este dispositivo ya no tiene el contenido del archivo. Elimínalo y vuelve a agregarlo.');
     }
 
     if (Capacitor.isNativePlatform()) {
@@ -176,7 +177,7 @@ export function useSubjectDocuments(subjectId?: string) {
 
     const blob = await getBlob(doc.id);
     if (!blob) {
-      throw new Error('El archivo no está disponible en la caché local.');
+      throw new Error('Este dispositivo ya no tiene el contenido del archivo. Elimínalo y vuelve a agregarlo.');
     }
     const fileName = shareFileName(doc);
     const mimeType = doc.mimeType || blob.type || 'application/octet-stream';
@@ -231,6 +232,8 @@ export function useSubjectDocuments(subjectId?: string) {
     await documentRepository.updateSubject(docId, newSubjectId);
   };
 
+  const renameDocument = (docId: string, name: string) => documentRepository.rename(docId, name);
+
   const getTotalDocumentsCount = useCallback((): number => allDocuments.length, [allDocuments]);
 
   return {
@@ -242,6 +245,7 @@ export function useSubjectDocuments(subjectId?: string) {
     shareDocument,
     deleteDocument,
     reassignSubject,
+    renameDocument,
     getDocumentCountForSubject,
     getTotalDocumentsCount,
     reload: loadDocuments,

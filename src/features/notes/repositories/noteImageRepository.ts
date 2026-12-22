@@ -10,6 +10,8 @@ export interface INoteImageRepository {
   addFromFile(noteId: string, file: File): Promise<NoteImage>;
   addBlob(noteId: string, name: string, blob: Blob, mimeType: string): Promise<NoteImage>;
   delete(id: string): Promise<void>;
+  /** Vuelve a guardar una foto eliminada, con su id (Deshacer). */
+  restore(image: NoteImage): Promise<void>;
   deleteByNoteId(noteId: string): Promise<void>;
 }
 
@@ -51,6 +53,10 @@ export class DexieNoteImageRepository implements INoteImageRepository {
 
   async delete(id: string): Promise<void> {
     await db.noteImages.delete(id);
+  }
+
+  async restore(image: NoteImage): Promise<void> {
+    await db.noteImages.put(image);
   }
 
   async deleteByNoteId(noteId: string): Promise<void> {

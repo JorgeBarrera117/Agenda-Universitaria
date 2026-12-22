@@ -1,6 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../../shared/db/AppDatabase';
 import { noteRepository } from '../repositories/noteRepository';
+import { noteImageRepository } from '../repositories/noteImageRepository';
+import { noteAudioRepository } from '../repositories/noteAudioRepository';
 import type { CreateNoteDTO, Note, UpdateNoteDTO } from '../types';
 import { choiceToSubjectId, subjectIdToChoice } from '../utils/personalNotes';
 
@@ -10,7 +12,7 @@ const LOADING: Note[] = [];
 /** Un apunte por id (estable: se puede usar en dependencias de efectos). */
 const getNote = (id: string) => noteRepository.getById(id);
 
-export function useNotes(subjectFilterId?: string, searchQuery?: string) {
+export function useNotes(subjectFilterId?: string) {
   const notes = useLiveQuery(
     async () => {
       let queryCollection = db.notes.toCollection();
@@ -20,21 +22,10 @@ export function useNotes(subjectFilterId?: string, searchQuery?: string) {
         queryCollection = db.notes.where('subjectId').equals(choiceToSubjectId(subjectFilterId));
       }
 
-      let result = await queryCollection.toArray();
-
-      if (searchQuery && searchQuery.trim().length > 0) {
-        const clean = searchQuery.toLowerCase().trim();
-        result = result.filter(
-          (n) =>
-            n.title.toLowerCase().includes(clean) ||
-            n.content.toLowerCase().includes(clean) ||
-            n.tags.some((t) => t.toLowerCase().includes(clean))
-        );
-      }
-
+      const result = await queryCollection.toArray();
       return result.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     },
-    [subjectFilterId, searchQuery],
+    [subjectFilterId],
     LOADING
   );
 
@@ -46,8 +37,15 @@ export function useNotes(subjectFilterId?: string, searchQuery?: string) {
     return noteRepository.update(id, dto);
   };
 
-  const removeNote = async (id: string) => {
-    return noteRepository.delete(id);
+  /** Elimina el apunte con sus fotos y notas de voz. Devuelve cómo deshacerlo. */
+  const removeNote = async (id: string): Promise<(() => Promise<void>) | undefined> => {
+    const [note, images, audios] = await Promise.all([
+      noteRepository.getById(id),
+      noteImageRepository.getByNoteId(id),
+      noteAudioRepository.getByNoteId(id),
+    ]);
+    await noteRepository.delete(id);
+    return note && (() => noteRepository.restore(note, images, audios));
   };
 
   return {

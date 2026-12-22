@@ -6,24 +6,20 @@ import {
   ChevronDown,
   Copy,
   Database,
-  File,
   FileText,
   FolderSync,
   HardDrive,
   Info,
+  PencilLine,
   Link as LinkIcon,
-  Presentation,
   Share2,
-  Table,
   Tag,
   Trash2,
-  FolderInput,
 } from 'lucide-react';
 import type { SubjectDocumentItem } from '../../subjects/hooks/useSubjectDocuments';
 import type { Subject } from '../../subjects/types';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
-import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import {
   DetailAction,
   DetailActions,
@@ -35,43 +31,25 @@ import {
   DetailScreen,
   DetailSection,
 } from '../../../shared/components/detail/DetailKit';
+import { Capacitor } from '@capacitor/core';
 import { formatBytes } from '../../../shared/utils/formatBytes';
+import { CHIP_TEXT_BUTTON_CLASS } from '../../../shared/styles/surfaces';
+import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
+import { fileFormatOf } from '../utils/fileFormats';
 
 export interface DocumentDetailViewProps {
   document: SubjectDocumentItem;
   subject?: Subject;
   onBack: () => void;
   onOpen: (doc: SubjectDocumentItem) => Promise<void>;
-  onShare: (doc: SubjectDocumentItem) => Promise<void>;
+  onShare: (doc: SubjectDocumentItem) => void;
+  onRequestRename: (doc: SubjectDocumentItem) => void;
   onRequestReassign: (doc: SubjectDocumentItem) => void;
-  onDelete: (doc: SubjectDocumentItem) => void;
+  onRequestDelete: (doc: SubjectDocumentItem) => void;
   onShowToast: (msg: string) => void;
 }
 
 const ROW_ICON = 'h-[18px] w-[18px]';
-
-/** Color (el de cada formato, para reconocerlo de un vistazo), ícono y nombre del tipo. */
-function formatVisuals(ext: string, isLink?: boolean): { color: string; icon: React.ReactNode; label: string } {
-  const icon = (Glyph: typeof File) => <Glyph className="h-7 w-7 stroke-[2.2]" />;
-  if (isLink) return { color: '#00639B', icon: icon(LinkIcon), label: 'Enlace web' };
-  const clean = ext.toLowerCase();
-  switch (clean) {
-    case 'pdf':
-      return { color: '#D9381E', icon: icon(FileText), label: 'Documento PDF' };
-    case 'ppt':
-    case 'pptx':
-      return { color: '#D04423', icon: icon(Presentation), label: 'Presentación' };
-    case 'doc':
-    case 'docx':
-      return { color: '#185ABD', icon: icon(FileText), label: 'Documento de Word' };
-    case 'xls':
-    case 'xlsx':
-      return { color: '#107C41', icon: icon(Table), label: 'Hoja de cálculo' };
-    default:
-      return { color: '#5E6B7A', icon: icon(File), label: clean ? `Archivo ${clean.toUpperCase()}` : 'Documento' };
-  }
-}
-
 
 /**
  * Ficha de un archivo o enlace (mismo patrón que las demás fichas): lo principal es abrirlo, así que
@@ -84,14 +62,13 @@ export const DocumentDetailView: React.FC<DocumentDetailViewProps> = ({
   onBack,
   onOpen,
   onShare,
+  onRequestRename,
   onRequestReassign,
-  onDelete,
+  onRequestDelete,
   onShowToast,
 }) => {
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [isOpening, setIsOpening] = useState(false);
-  const [isSharing, setIsSharing] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(
@@ -105,24 +82,27 @@ export const DocumentDetailView: React.FC<DocumentDetailViewProps> = ({
     void navigator.clipboard.writeText(text).then(
       () => {
         setCopiedField(fieldKey);
-        onShowToast('Copiado al portapapeles');
+        onShowToast('Copiado.');
         if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
         copyTimerRef.current = setTimeout(() => setCopiedField(null), 2000);
       },
-      () => onShowToast('No se pudo copiar')
+      () => onShowToast('No se pudo copiar.')
     );
   };
 
-  const run = async (action: (d: SubjectDocumentItem) => Promise<void>, setBusy: (v: boolean) => void) => {
-    setBusy(true);
+  const open = async () => {
+    setIsOpening(true);
     try {
-      await action(doc);
+      await onOpen(doc);
     } finally {
-      setBusy(false);
+      setIsOpening(false);
     }
   };
 
-  const visuals = formatVisuals(doc.fileExtension, doc.isExternalLink);
+  const { color, Icon, label } = fileFormatOf(doc.fileExtension, doc.isExternalLink);
+  const formatter = useTimeFormatter();
+  const added = new Date(doc.createdAt);
+  const addedTime = formatter.time(`${String(added.getHours()).padStart(2, '0')}:${String(added.getMinutes()).padStart(2, '0')}`);
   const size = doc.sizeBytes ? formatBytes(doc.sizeBytes) : null;
   const isLink = Boolean(doc.isExternalLink);
   const androidInternalPath = `/data/user/0/com.agenda.universitaria/files/documents/${doc.id}.${doc.fileExtension || 'bin'}`;
@@ -149,10 +129,19 @@ export const DocumentDetailView: React.FC<DocumentDetailViewProps> = ({
       actions={
         <M3KebabMenu
           ariaLabel="Más opciones"
+          title={doc.name}
+          subtitle={subject?.name ?? 'Sin materia'}
+          accent={subject?.color}
           items={[
             {
+              id: 'rename',
+              label: 'Cambiar nombre',
+              icon: <PencilLine className="h-3.5 w-3.5 text-[var(--color-md-primary)]" />,
+              onClick: () => onRequestRename(doc),
+            },
+            {
               id: 'reassign',
-              label: 'Cambiar de materia',
+              label: subject ? 'Cambiar de materia' : 'Elegir materia',
               icon: <FolderSync className="h-3.5 w-3.5 text-[var(--color-md-primary)]" />,
               onClick: () => onRequestReassign(doc),
             },
@@ -161,7 +150,7 @@ export const DocumentDetailView: React.FC<DocumentDetailViewProps> = ({
               label: 'Eliminar',
               icon: <Trash2 className="h-3.5 w-3.5" />,
               variant: 'destructive' as const,
-              onClick: () => setConfirmDelete(true),
+              onClick: () => onRequestDelete(doc),
             },
           ]}
         />
@@ -170,29 +159,27 @@ export const DocumentDetailView: React.FC<DocumentDetailViewProps> = ({
       <DetailHero
         color={subject?.color}
         titleId="document-detail-title"
-        leading={<DetailIconTile color={visuals.color}>{visuals.icon}</DetailIconTile>}
-        kicker={visuals.label}
-        title={doc.name}
-        chips={
-          <>
-            {doc.fileExtension && !isLink && <DetailChip tone="mono">{doc.fileExtension.toUpperCase()}</DetailChip>}
-            {size && <DetailChip icon={<HardDrive className="h-3 w-3 shrink-0" aria-hidden="true" />}>{size}</DetailChip>}
-          </>
+        leading={
+          <DetailIconTile color={color}>
+            <Icon className="h-7 w-7 stroke-[2.2]" />
+          </DetailIconTile>
         }
+        kicker={label}
+        title={doc.name}
+        chips={size ? <DetailChip icon={<HardDrive className="h-3 w-3 shrink-0" aria-hidden="true" />}>{size}</DetailChip> : undefined}
         actions={
           <DetailActions>
             <DetailAction
               variant="primary"
               icon={<ArrowUpRight className="h-4 w-4 stroke-[2.4]" aria-hidden="true" />}
-              label={isOpening ? 'Abriendo…' : isLink ? 'Abrir enlace' : 'Abrir'}
+              label={isOpening ? 'Abriendo…' : 'Abrir'}
               busy={isOpening}
-              onClick={() => void run(onOpen, setIsOpening)}
+              onClick={() => void open()}
             />
             <DetailAction
               icon={<Share2 className="h-4 w-4" aria-hidden="true" />}
               label="Compartir"
-              busy={isSharing}
-              onClick={() => void run(onShare, setIsSharing)}
+              onClick={() => onShare(doc)}
             />
           </DetailActions>
         }
@@ -206,28 +193,21 @@ export const DocumentDetailView: React.FC<DocumentDetailViewProps> = ({
             label="Materia"
             value={
               subject ? (
-                <>
-                  <span className="font-bold">{subject.name}</span>
-                  {subject.code && <span className="whitespace-nowrap text-[var(--color-md-on-surface-variant)]"> · {subject.code}</span>}
-                </>
+                <span className="font-bold">{subject.name}</span>
               ) : (
                 'Sin materia'
               )
             }
             trailing={
-              <button
-                type="button"
-                onClick={() => onRequestReassign(doc)}
-                className="inline-flex items-center justify-center gap-1.5 hit-44 h-9 shrink-0 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/10"
-              ><FolderInput className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Cambiar
+              <button type="button" onClick={() => onRequestReassign(doc)} className={`${CHIP_TEXT_BUTTON_CLASS} shrink-0`}>
+                {subject ? 'Cambiar' : 'Elegir'}
               </button>
             }
           />
           <DetailRow
             icon={<CalendarDays className={ROW_ICON} />}
             label="Agregado"
-            value={new Date(doc.createdAt).toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' })}
+            value={`${added.toLocaleDateString('es-ES', { dateStyle: 'long' })}, ${addedTime}`}
           />
           {isLink && doc.externalUrl && (
             <DetailRow
@@ -257,44 +237,36 @@ export const DocumentDetailView: React.FC<DocumentDetailViewProps> = ({
             <DetailRows>
               <DetailRow
                 icon={<FileText className={ROW_ICON} />}
-                label="Tipo MIME"
+                label="Tipo de archivo"
                 value={<span className="font-mono text-xs">{doc.mimeType}</span>}
-                trailing={copyButton(doc.mimeType, 'mime', 'el tipo MIME')}
+                trailing={copyButton(doc.mimeType, 'mime', 'el tipo de archivo')}
               />
               <DetailRow
                 icon={<Database className={ROW_ICON} />}
-                label="Guardado en este dispositivo"
-                value={<span className="font-mono text-xs">IndexedDB · AgendaDocsCacheDB · blobs · {doc.id}</span>}
+                label="Dónde está guardado"
+                value="En este dispositivo, dentro de la app"
               />
-              <DetailRow
-                icon={<HardDrive className={ROW_ICON} />}
-                label="Ruta en Android"
-                value={<span className="break-all font-mono text-xs">{androidInternalPath}</span>}
-                trailing={copyButton(androidInternalPath, 'path', 'la ruta')}
-              />
-              <DetailRow
-                icon={<LinkIcon className={ROW_ICON} />}
-                label="URI de FileProvider"
-                value={<span className="break-all font-mono text-xs">{androidContentUri}</span>}
-                trailing={copyButton(androidContentUri, 'uri', 'la URI')}
-              />
+              {/* Rutas propias de Android: en el navegador y en Windows no existen */}
+              {Capacitor.isNativePlatform() && (
+                <>
+                  <DetailRow
+                    icon={<HardDrive className={ROW_ICON} />}
+                    label="Ruta en Android"
+                    value={<span className="break-all font-mono text-xs">{androidInternalPath}</span>}
+                    trailing={copyButton(androidInternalPath, 'path', 'la ruta')}
+                  />
+                  <DetailRow
+                    icon={<LinkIcon className={ROW_ICON} />}
+                    label="URI de FileProvider"
+                    value={<span className="break-all font-mono text-xs">{androidContentUri}</span>}
+                    trailing={copyButton(androidContentUri, 'uri', 'la URI')}
+                  />
+                </>
+              )}
             </DetailRows>
           </div>
         </details>
       )}
-
-      <ConfirmDialog
-        isOpen={confirmDelete}
-        title={isLink ? '¿Eliminar el enlace?' : '¿Eliminar el archivo?'}
-        confirmLabel="Eliminar"
-        onConfirm={() => {
-          setConfirmDelete(false);
-          onDelete(doc);
-        }}
-        onCancel={() => setConfirmDelete(false)}
-      >
-        Se eliminará {doc.name} de la app. No se puede deshacer.
-      </ConfirmDialog>
     </DetailScreen>
   );
 };

@@ -103,7 +103,7 @@ export function buildPrintHtml(title: string, html: string, meta: string, option
   parsed.querySelectorAll(`[${VOICE_NOTE_ATTR}]`).forEach((element) => {
     const line = parsed.createElement('p');
     line.className = 'voice-note-print';
-    line.textContent = `🎤 Nota de voz: ${element.getAttribute('data-name') || 'grabación'}`;
+    line.textContent = `Nota de voz: ${element.getAttribute('data-name') || 'grabación'}`;
     element.replaceWith(line);
   });
   // Fórmulas: en papel van como MathML, que el navegador dibuja sin las fuentes de KaTeX

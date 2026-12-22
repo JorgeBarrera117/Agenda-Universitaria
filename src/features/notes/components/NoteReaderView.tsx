@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Camera, Copy, Edit2, Image as ImageIcon, Info, Loader2, Mic, Share2, Trash2, X } from 'lucide-react';
+import { Camera, Copy, Edit2, Image as ImageIcon, Info, Loader2, Mic, Share2, Tags, Trash2, X } from 'lucide-react';
 import { IMAGE_ACCEPT } from '../../../shared/utils/imageFormats';
 import { SubjectBadge, SubjectIcon } from '../../subjects/components/SubjectIcon';
 import { VoiceNoteEmbed, VoiceNotesSection, VoiceRecorderModal } from './VoiceNotes';
@@ -15,14 +15,15 @@ import { DetailAction, DetailActions, DetailChip, DetailHero, DetailIconTile } f
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { ImageZoomModal } from '../../../shared/components/ImageZoomModal';
 import { useObjectUrl } from '../../../shared/hooks/useObjectUrl';
-import { ContextualToast } from '../../../shared/components/ContextualToast';
+import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
 import { Button } from '../../../shared/components/atoms';
 import { sanitizeNoteHtml } from '../../../shared/utils/sanitizeHtml';
 import { isWebUrl, openExternalUrl } from '../../../shared/utils/openExternalUrl';
-import { notePlainText } from '../utils/notePreview';
+import { noteTextLines } from '../utils/notePreview';
+import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
 import { formatNoteDate, getNoteStats } from '../utils/noteListHelpers';
 import type { NoteCategory } from '../utils/personalNotes';
-import type { Note, NoteImage, UpdateNoteDTO } from '../types';
+import type { Note, NoteAudio, NoteImage, UpdateNoteDTO } from '../types';
 
 interface NoteReaderViewProps {
   note: Note;
@@ -30,18 +31,19 @@ interface NoteReaderViewProps {
   isClosing: boolean;
   backButton: React.ReactNode;
   today: Date;
-  toastMessage: string | null;
+  toast: { text: string; action?: ToastAction } | null;
   onClearToast: () => void;
-  onShowToast: (message: string) => void;
+  onShowToast: (message: string, action?: ToastAction) => void;
   onBack: () => void;
   onEdit: (note: Note) => void;
   onShare: (note: Note) => void;
+  /** Nombre, materia y etiquetas, sin abrir el editor. */
+  onEditDetails: (note: Note) => void;
   onRequestDelete: (note: Note) => void;
   onUpdateNote: (id: string, dto: UpdateNoteDTO) => Promise<Note>;
   onNoteUpdated: (note: Note) => void;
-  noteToDelete: Note | null;
-  onConfirmDelete: () => Promise<void>;
-  onCancelDelete: () => void;
+  /** Diálogos compartidos con la lista (detalles y eliminar). */
+  dialogs: React.ReactNode;
 }
 
 /**
@@ -54,18 +56,17 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
   isClosing,
   backButton,
   today,
-  toastMessage,
+  toast,
   onClearToast,
   onShowToast,
   onBack,
   onEdit,
   onShare,
+  onEditDetails,
   onRequestDelete,
   onUpdateNote,
   onNoteUpdated,
-  noteToDelete,
-  onConfirmDelete,
-  onCancelDelete,
+  dialogs,
 }) => {
   const [zoomedImage, setZoomedImage] = useState<NoteImage | null>(null);
   const [zoomedInlineImage, setZoomedInlineImage] = useState<{ src: string; alt?: string } | null>(null);
@@ -87,6 +88,7 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
     addAudio: addAudioToReadingNote,
     renameAudio: renameReadingNoteAudio,
     removeAudio: removeReadingNoteAudio,
+    restoreAudio: restoreReadingNoteAudio,
   } = useNoteAudios(note.id);
 
   const readingNoteHtml = useMemo(() => sanitizeNoteHtml(note.content), [note.content]);
@@ -116,13 +118,36 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
     return readingNoteAudios.filter((audio) => !embedded.has(audio.id));
   }, [readingNoteAudios, readingNoteHtml]);
 
-  const handleReaderVoiceEmbedRemoved = async (audioId: string) => {
+  const saveContent = async (content: string) => {
     try {
-      const saved = await onUpdateNote(note.id, { content: removeVoiceNoteEmbed(note.content, audioId) });
-      onNoteUpdated(saved);
+      onNoteUpdated(await onUpdateNote(note.id, { content }));
     } catch {
       onShowToast('No se pudo actualizar el apunte. Vuelve a intentarlo.');
     }
+  };
+
+  // El apunte tal como está ahora: al deshacer pudo cambiar (una casilla marcada, por ejemplo)
+  const contentRef = useRef(note.content);
+  useEffect(() => {
+    contentRef.current = note.content;
+  }, [note.content]);
+
+  /** Elimina una nota de voz; si estaba dentro del texto, deshacer la devuelve a su sitio. */
+  const handleDeleteVoice = async (audio: NoteAudio, embedded: boolean) => {
+    const before = contentRef.current;
+    const without = embedded ? removeVoiceNoteEmbed(before, audio.id) : before;
+    // Primero se quita del texto: así el reproductor no llega a mostrarse como «no disponible»
+    if (embedded) await saveContent(without);
+    await removeReadingNoteAudio(audio.id);
+    onShowToast('Nota de voz eliminada.', {
+      label: 'Deshacer',
+      onClick: () => {
+        void restoreReadingNoteAudio(audio).then(() => {
+          // Si el texto cambió entretanto no se pisa: la grabación queda en «Notas de voz», debajo
+          if (embedded && contentRef.current === without) return saveContent(before);
+        });
+      },
+    });
   };
 
   const handleReaderTaskToggle = async (container: HTMLElement, item: Element | null) => {
@@ -156,7 +181,7 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
         await addImageToReadingNote(files[i]);
       }
     } catch (err: unknown) {
-      onShowToast(err instanceof Error ? err.message : 'Error al adjuntar imagen.');
+      onShowToast(err instanceof Error ? err.message : 'No se pudo agregar la foto.');
     } finally {
       setIsUploadingInReader(false);
       if (e.target) e.target.value = '';
@@ -165,15 +190,18 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
 
   const handleCopyText = async () => {
     try {
-      const clean = notePlainText(note.content);
+      const clean = noteTextLines(note.content);
       const textToCopy = clean ? `${note.title}\n\n${clean}` : note.title;
       await navigator.clipboard.writeText(textToCopy);
-      onShowToast('Contenido copiado al portapapeles');
+      onShowToast('Texto copiado.');
     } catch (e) {
       console.warn('Error al copiar al portapapeles:', e);
+      onShowToast('No se pudo copiar el texto.');
     }
   };
 
+  const formatter = useTimeFormatter();
+  const dateOf = (iso: string) => formatNoteDate(iso, today, formatter.time);
   const stats = getNoteStats(note);
   const wasEdited = note.updatedAt !== note.createdAt;
 
@@ -198,7 +226,7 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
               <span>Editar</span>
             </button>
             <M3KebabMenu
-              title={note.title || 'Apunte'}
+              title={note.title || 'Apunte sin título'}
               subtitle={category.name}
               accent={category.color}
               size="md"
@@ -206,14 +234,14 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
               items={[
                 {
                   id: 'camera',
-                  label: 'Foto de clase',
+                  label: 'Tomar foto',
                   icon: <Camera className="h-4 w-4 text-[var(--color-md-primary)]" />,
                   onClick: () => readerCameraInputRef.current?.click(),
                   disabled: isUploadingInReader,
                 },
                 {
                   id: 'gallery',
-                  label: 'Subir de galería',
+                  label: 'Agregar de la galería',
                   icon: <ImageIcon className="h-4 w-4 text-[var(--color-md-primary)]" />,
                   onClick: () => readerGalleryInputRef.current?.click(),
                   disabled: isUploadingInReader,
@@ -231,8 +259,14 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
                   onClick: () => void handleCopyText(),
                 },
                 {
+                  id: 'edit-details',
+                  label: 'Nombre y materia',
+                  icon: <Tags className="h-4 w-4 text-[var(--color-md-primary)]" />,
+                  onClick: () => onEditDetails(note),
+                },
+                {
                   id: 'details',
-                  label: 'Detalles',
+                  label: 'Información',
                   icon: <Info className="h-4 w-4 text-[var(--color-md-primary)]" />,
                   onClick: () => setIsDetailsModalOpen(true),
                 },
@@ -286,8 +320,8 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
             <>
               <DetailChip>
                 <time dateTime={note.createdAt}>
-                  {formatNoteDate(note.createdAt, today)}
-                  {wasEdited ? ` · editado ${formatNoteDate(note.updatedAt, today).toLowerCase()}` : ''}
+                  {dateOf(note.createdAt)}
+                  {wasEdited ? ` · editado ${dateOf(note.updatedAt).toLowerCase()}` : ''}
                 </time>
               </DetailChip>
               {note.tags.map((t) => (
@@ -339,7 +373,8 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
               <VoiceNoteEmbed
                 audioId={slot.audioId}
                 fallbackName={slot.name}
-                onRemoved={() => void handleReaderVoiceEmbedRemoved(slot.audioId)}
+                onRemoved={() => void saveContent(removeVoiceNoteEmbed(note.content, slot.audioId))}
+                onDelete={(audio) => handleDeleteVoice(audio, true)}
               />,
               slot.element,
               `${slot.audioId}-${index}`
@@ -349,7 +384,7 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
           {isUploadingInReader && (
             <p role="status" className="flex items-center gap-2 text-xs font-semibold text-[var(--color-md-on-surface-variant)]">
               <Loader2 className="h-4 w-4 animate-spin text-[var(--color-md-primary)]" aria-hidden="true" />
-              Adjuntando fotografías…
+              Agregando fotos…
             </p>
           )}
 
@@ -379,7 +414,7 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
                     type="button"
                     disabled={isUploadingInReader}
                     onClick={() => readerGalleryInputRef.current?.click()}
-                    aria-label="Añadir desde la galería"
+                    aria-label="Agregar fotos de la galería"
                     className="hit-44 flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:opacity-40"
                   >
                     <ImageIcon className="h-4 w-4" aria-hidden="true" />
@@ -403,7 +438,8 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
             audios={readerLooseAudios}
             onRecord={() => setIsRecorderOpen(true)}
             onRename={renameReadingNoteAudio}
-            onDelete={removeReadingNoteAudio}
+            onDelete={(audio) => handleDeleteVoice(audio, false)}
+            canUndoDelete
             className="border-t border-[var(--color-md-outline-variant)] pt-5 soft:rounded-3xl soft:border-t-0 soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-4"
           />
         </article>
@@ -423,21 +459,21 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
           } catch {
             // La grabación ya está guardada: si falla, se ve en «Notas de voz», debajo
           }
-          onShowToast('Nota de voz añadida al final del apunte.');
+          onShowToast('Nota de voz agregada al final del apunte.');
         }}
       />
 
-      <ContextualToast message={toastMessage} bottomOffset="compact" onClose={onClearToast} />
+      <ContextualToast message={toast?.text ?? null} action={toast?.action} bottomOffset="compact" onClose={onClearToast} />
 
-      <Modal isOpen={isDetailsModalOpen} onClose={() => setIsDetailsModalOpen(false)} title="Detalles del apunte" maxWidth="sm">
+      <Modal isOpen={isDetailsModalOpen} onClose={() => setIsDetailsModalOpen(false)} title="Información del apunte" maxWidth="sm">
         <dl className="divide-y divide-[var(--color-md-outline-variant)] text-sm soft:space-y-1.5 soft:divide-y-0">
           {[
             ['Palabras', String(stats.words)],
             ['Caracteres', String(stats.chars)],
             ['Fotos del pizarrón', String(readingNoteImages.length)],
             ['Notas de voz', String(readingNoteAudios.length)],
-            ['Creado', new Date(note.createdAt).toLocaleString('es-ES')],
-            ['Última edición', new Date(note.updatedAt).toLocaleString('es-ES')],
+            ['Creado', dateOf(note.createdAt)],
+            ['Última edición', dateOf(note.updatedAt)],
           ].map(([term, value]) => (
             <div
               key={term}
@@ -455,29 +491,22 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
         </ModalActions>
       </Modal>
 
-      <ConfirmDialog
-        isOpen={noteToDelete !== null}
-        title="¿Eliminar apunte?"
-        confirmLabel="Eliminar"
-        onConfirm={onConfirmDelete}
-        onCancel={onCancelDelete}
-      >
-        Se eliminará <strong>{noteToDelete?.title}</strong> junto con sus fotos. No se puede deshacer.
-      </ConfirmDialog>
+      {dialogs}
 
       <ConfirmDialog
         isOpen={imageToDelete !== null}
-        title="¿Eliminar fotografía?"
+        title="¿Eliminar la foto?"
         confirmLabel="Eliminar"
         onConfirm={async () => {
           if (imageToDelete) {
-            await removeImageFromReadingNote(imageToDelete.id);
+            const undo = await removeImageFromReadingNote(imageToDelete.id);
             setImageToDelete(null);
+            onShowToast('Foto eliminada.', undo && { label: 'Deshacer', onClick: () => void undo() });
           }
         }}
         onCancel={() => setImageToDelete(null)}
       >
-        Se quitará esta foto del pizarrón del apunte. No se puede deshacer.
+        Se quitará de este apunte. Si la tienes en tu galería, ahí no cambia.
       </ConfirmDialog>
 
       {zoomedImage && <LightboxModal image={zoomedImage} onClose={() => setZoomedImage(null)} />}
@@ -511,28 +540,21 @@ const ThumbnailCard: React.FC<ThumbnailCardProps> = ({ image, onZoom, onDelete }
   if (!objectUrl) return null;
 
   return (
-    <div
-      onClick={onZoom}
-      className="relative group rounded-xl overflow-hidden border border-slate-200/90 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 aspect-square shadow-2xs hover:shadow-sm transition-all cursor-zoom-in active:scale-95 select-none"
-      title="Tocar para ampliar"
-    >
-      <img
-        src={objectUrl}
-        alt={image.name || 'Foto del pizarrón'}
-        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 pointer-events-none"
-      />
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onDelete();
-        }}
-        className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/75 hover:bg-[var(--color-md-badge)] text-white flex items-center justify-center shadow-md active:scale-95 transition-all z-10 cursor-pointer"
-        title="Eliminar foto"
-        aria-label="Eliminar fotografía"
-      >
-        <Trash2 className="w-3 h-3 text-white" />
+    <div className="relative aspect-square select-none overflow-hidden rounded-2xl bg-[var(--color-md-surface-container-high)]">
+      <button type="button" onClick={onZoom} aria-label={`Ampliar ${image.name || 'la foto'}`} className="group h-full w-full cursor-zoom-in transition-transform duration-150 active:scale-[0.98]">
+        <img src={objectUrl} alt="" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
       </button>
+      <span className="absolute right-1.5 top-1.5">
+        <button
+          type="button"
+          onClick={onDelete}
+          aria-label="Eliminar foto"
+          title="Eliminar foto"
+          className="hit-44 flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-md-card-bg)]/90 text-[var(--color-md-error)] shadow-md transition-transform duration-150 active:scale-95"
+        >
+          <Trash2 className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </span>
     </div>
   );
 };

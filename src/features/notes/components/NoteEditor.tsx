@@ -803,7 +803,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
           title="Notas de voz fuera del texto"
           onRecord={() => void handleRecordVoice()}
           onRename={renameAudio}
-          onDelete={removeAudio}
+          onDelete={(audio) => removeAudio(audio.id)}
           onInsert={insertVoiceNote}
           className="mb-4 shrink-0"
         />

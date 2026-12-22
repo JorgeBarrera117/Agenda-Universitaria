@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { ArrowUpRight, FilePlus2, FolderOpen, Link as LinkIcon, Loader2, Save, Share2, Trash2, X } from 'lucide-react';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
-import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
+import { DeleteDocumentDialog } from '../../documents/components/DocumentDialogs';
 import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { Button } from '../../../shared/components/atoms';
@@ -9,6 +9,7 @@ import { FormField, formInputClass } from '../../../shared/components/form';
 import { formatBytes } from '../../../shared/utils/formatBytes';
 import { fillWithInk } from '../../../shared/utils/ink';
 import { fileFormatOf } from '../../documents/utils/fileFormats';
+import { siteNameOf } from '../../documents/utils/fileNames';
 import { SubjectBadge } from './SubjectIcon';
 import { normalizeWebUrl, useSubjectDocuments, type SubjectDocumentItem } from '../hooks/useSubjectDocuments';
 import type { Subject } from '../types';
@@ -84,8 +85,8 @@ export const SubjectDocumentsModal: React.FC<SubjectDocumentsModalProps> = ({ su
       return;
     }
     try {
-      // Sin nombre sirve el del sitio (ley de Postel): «drive.google.com»
-      await addExternalLink(subject.id, linkName.trim() || new URL(url).hostname.replace(/^www\./, ''), url);
+      // Sin nombre sirve el del sitio (ley de Postel): «Google Drive»
+      await addExternalLink(subject.id, linkName.trim() || siteNameOf(url), url);
       closeLinkForm(); // Sin aviso: el enlace nuevo ya se ve, arriba de la lista
     } catch (error) {
       setUrlError(messageOf(error, 'No se pudo guardar el enlace.'));
@@ -256,23 +257,7 @@ export const SubjectDocumentsModal: React.FC<SubjectDocumentsModalProps> = ({ su
         </ModalActions>
       </div>
 
-      <ConfirmDialog
-        isOpen={toDelete !== null}
-        title={toDelete?.isExternalLink ? '¿Eliminar el enlace?' : '¿Eliminar el archivo?'}
-        confirmLabel="Eliminar"
-        onConfirm={() => (toDelete ? handleDelete(toDelete) : undefined)}
-        onCancel={() => setToDelete(null)}
-      >
-        {toDelete?.isExternalLink ? (
-          <>
-            Se quitará <strong>{toDelete.name}</strong> de esta materia. La página web no cambia.
-          </>
-        ) : (
-          <>
-            Se quitará <strong>{toDelete?.name}</strong> de la app. Si lo tienes guardado en el dispositivo, ahí no cambia.
-          </>
-        )}
-      </ConfirmDialog>
+      <DeleteDocumentDialog document={toDelete} onConfirm={handleDelete} onCancel={() => setToDelete(null)} />
 
       <ContextualToast
         message={notice?.text ?? null}

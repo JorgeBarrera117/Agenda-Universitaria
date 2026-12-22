@@ -140,7 +140,7 @@ export const M3Select = <T extends string | number = string>({
     const spaceAbove = rect.top - MENU_GAP - VIEWPORT_MARGIN;
     const wanted = Math.min(MENU_MAX_HEIGHT, options.length * 52 + 16);
     const up = spaceBelow < Math.min(wanted, 220) && spaceAbove > spaceBelow;
-    const width = Math.min(isPill ? Math.max(rect.width, 210) : rect.width, vw - VIEWPORT_MARGIN * 2);
+    const width = Math.min(isPill ? Math.max(rect.width, isIcon ? 252 : 210) : rect.width, vw - VIEWPORT_MARGIN * 2);
     const preferredLeft = isPill && menuAlign === 'right' ? rect.right - width : rect.left;
     const left = Math.min(Math.max(preferredLeft, VIEWPORT_MARGIN), vw - width - VIEWPORT_MARGIN);
     setOpenDirection(up ? 'up' : 'down');
@@ -151,7 +151,7 @@ export const M3Select = <T extends string | number = string>({
       maxHeight: Math.max(140, Math.min(MENU_MAX_HEIGHT, up ? spaceAbove : spaceBelow)),
       ...(up ? { bottom: vh - rect.top + MENU_GAP } : { top: rect.bottom + MENU_GAP }),
     });
-  }, [closeMenu, isPill, menuAlign, options.length]);
+  }, [closeMenu, isIcon, isPill, menuAlign, options.length]);
 
   useLayoutEffect(() => {
     if (!isOpen || presentation !== 'menu') return;

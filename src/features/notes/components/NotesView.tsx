@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FileDown, FilePlus2, FileText, Plus } from 'lucide-react';
+import { FileDown, FilePlus2, FileText, Layers, X } from 'lucide-react';
 import { TabBackButton, WhenTabVisible } from '../../../shared/navigation/ActiveTab';
 import { useNoteCounts, useNotes } from '../hooks/useNotes';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
@@ -7,14 +7,14 @@ import { useNoteImageCounts } from '../hooks/useNoteImages';
 import { useNoteAudioCounts } from '../hooks/useNoteAudios';
 import { NoteEditor } from './NoteEditor';
 import { NoteReaderView } from './NoteReaderView';
-import { NoteDetailsModal } from './NoteDetailsModal';
+import { NoteDetailsModal, type NoteDetails } from './NoteDetailsModal';
 import { NotesFilterBar, type NotesGalleryLayout, type NotesSortBy } from './NotesFilterBar';
 import { NoteCard } from './NoteCard';
 import { ImportNoteModal } from './ImportNoteModal';
-import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
+import { DeleteNoteDialog } from './DeleteNoteDialog';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
-import { ContextualToast } from '../../../shared/components/ContextualToast';
+import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
 import { Button } from '../../../shared/components/atoms';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
@@ -30,10 +30,30 @@ import {
 } from '../services/noteShareService';
 import { parseNotePreview, type NotePreviewData } from '../utils/notePreview';
 import { forgetOpenNote } from '../utils/openNoteMemory';
-import { PERSONAL_CHOICE, getNoteCategory, subjectIdToChoice } from '../utils/personalNotes';
+import { shortNoteDate } from '../utils/noteListHelpers';
+import { completeTag, matchesNote, suggestTags, toSearchable } from '../utils/noteSearch';
+import {
+  PERSONAL_CATEGORY,
+  PERSONAL_CHOICE,
+  PERSONAL_LABEL,
+  choiceToSubjectId,
+  getNoteCategory,
+  subjectIdToChoice,
+} from '../utils/personalNotes';
+import { SubjectBadge } from '../../subjects/components/SubjectIcon';
+import { sortActiveSubjects, sortArchivedSubjects } from '../../subjects/utils/subjectOrder';
+import type { M3SelectOption } from '../../../shared/components/M3Select';
+import { getStringPref, setStringPref } from '../../../shared/utils/uiPreferences';
+import { useTodayKey } from '../../agenda/hooks/useTodayKey';
+import { fromDateKey } from '../../../shared/utils/calendarDates';
 import type { CreateNoteDTO, Note } from '../types';
 import type { NotesRequest } from '../types/notesRequest';
 import type { DetailReturn } from '../../../shared/navigation/detailNavigation';
+
+// La vista y el orden elegidos se recuerdan: son gusto de cada quien, no de cada visita
+const LAYOUT_KEY = 'agenda_notes_layout';
+const SORT_KEY = 'agenda_notes_sort';
+const SORTS: readonly NotesSortBy[] = ['updatedAt', 'createdAt', 'title'];
 
 interface NotesViewProps {
   /** Pedido de otra pestaña: escribir un apunte de una materia o ver sus apuntes. */
@@ -52,15 +72,13 @@ export const NotesView: React.FC<NotesViewProps> = ({
     request?.subjectId ? subjectIdToChoice(request.subjectId) : 'all'
   );
   const [searchQuery, setSearchQuery] = useState('');
-  const [galleryLayout, setGalleryLayout] = useState<NotesGalleryLayout>('grid');
-  const [sortBy, setSortBy] = useState<NotesSortBy>('updatedAt');
+  const [galleryLayout, setGalleryLayout] = useState<NotesGalleryLayout>(() => (getStringPref(LAYOUT_KEY) === 'list' ? 'list' : 'grid'));
+  const [sortBy, setSortBy] = useState<NotesSortBy>(() => SORTS.find((sort) => sort === getStringPref(SORT_KEY)) ?? 'updatedAt');
 
-  const { notes, isLoading, addNote, updateNote, removeNote, getNote } = useNotes(
-    selectedSubjectId,
-    searchQuery
-  );
+  const { notes, isLoading, addNote, updateNote, removeNote, getNote } = useNotes(selectedSubjectId);
   const noteCounts = useNoteCounts();
-  const { subjects } = useSubjects();
+  const { subjects: allSubjects } = useSubjects();
+  const subjects = useMemo(() => [...sortActiveSubjects(allSubjects), ...sortArchivedSubjects(allSubjects)], [allSubjects]);
   const subjectMap = useMemo(() => new Map(subjects.map((s) => [s.id, s])), [subjects]);
   const subjectsWithNotes = [...noteCounts.byChoice.keys()].filter((id) => subjectMap.has(id)).length;
   const imageCounts = useNoteImageCounts();
@@ -70,9 +88,10 @@ export const NotesView: React.FC<NotesViewProps> = ({
   const [editingNote, setEditingNote] = useState<Note | undefined>(undefined);
   const [readingNote, setReadingNote] = useState<Note | null>(null);
   const [noteToDelete, setNoteToDelete] = useState<Note | null>(null);
-  const [noteToRename, setNoteToRename] = useState<Note | null>(null);
-  const [today] = useState(() => new Date());
-  const [readerToast, setReaderToast] = useState<string | null>(null);
+  const [noteForDetails, setNoteForDetails] = useState<Note | null>(null);
+  const todayKey = useTodayKey();
+  const today = useMemo(() => fromDateKey(todayKey), [todayKey]);
+  const [toast, setToast] = useState<{ text: string; action?: ToastAction } | null>(null);
   const [importPackage, setImportPackage] = useState<NoteSharePackage | null>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
 
@@ -126,10 +145,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
     };
   }, [setViewMode, resumeNoteId, getNote]);
 
-  const showReaderToast = (msg: string) => {
-    setReaderToast(msg);
-    setTimeout(() => setReaderToast(null), 3000);
-  };
+  const showToast = (text: string, action?: ToastAction) => setToast({ text, action });
 
   const handleShareNote = (note: Note) => {
     shareHub.openNote({ note });
@@ -142,7 +158,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
     try {
       setImportPackage(parseAgnoteContent(await file.text()));
     } catch (err) {
-      showReaderToast(err instanceof Error ? err.message : 'No se pudo abrir el archivo.');
+      showToast(err instanceof Error ? err.message : 'No se pudo abrir el archivo.');
     }
   };
 
@@ -221,12 +237,62 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
   const confirmDelete = async () => {
     if (!noteToDelete) return;
-    await removeNote(noteToDelete.id);
+    const undo = await removeNote(noteToDelete.id);
     if (readingNote?.id === noteToDelete.id) {
       setReadingNote(null);
       setViewMode('list');
     }
     setNoteToDelete(null);
+    showToast('Apunte eliminado.', undo && { label: 'Deshacer', onClick: () => void undo() });
+  };
+
+  /** «Personal» y las materias, para mover un apunte sin abrirlo. */
+  const subjectOptions = useMemo<M3SelectOption[]>(
+    () => [
+      {
+        value: PERSONAL_CHOICE,
+        label: PERSONAL_LABEL,
+        color: PERSONAL_CATEGORY.color,
+        icon: <SubjectBadge icon={PERSONAL_CATEGORY.icon} color={PERSONAL_CATEGORY.color} size="select" />,
+      },
+      ...subjects.map((s) => ({
+        value: s.id,
+        label: s.name,
+        sublabel: s.isArchived ? 'Archivada' : s.code,
+        color: s.color,
+        icon: <SubjectBadge icon={s.icon} color={s.color} size="select" />,
+      })),
+    ],
+    [subjects]
+  );
+
+  const saveDetails = async (details: NoteDetails) => {
+    const target = noteForDetails;
+    setNoteForDetails(null);
+    if (!target) return;
+    const next = {
+      title: details.title || target.title,
+      subjectId: details.subjectChoice ? choiceToSubjectId(details.subjectChoice) : target.subjectId,
+      tags: details.tags,
+    };
+    const moved = next.subjectId !== target.subjectId;
+    // Sin cambios no se guarda: así no salta al principio de «Editados hace poco»
+    if (!moved && next.title === target.title && next.tags.join() === (target.tags ?? []).join()) return;
+    try {
+      const saved = await updateNote(target.id, next);
+      if (readingNote?.id === saved.id) setReadingNote(saved);
+      const { title, subjectId, tags } = target;
+      showToast(moved ? `Apunte cambiado a ${getNoteCategory(saved, subjectMap).name}.` : 'Apunte actualizado.', {
+        label: 'Deshacer',
+        onClick: () =>
+          void updateNote(target.id, { title, subjectId, tags }).then((restored) =>
+            // Si el lector sigue abierto en este apunte, también vuelve atrás
+            setReadingNote((current) => (current?.id === restored.id ? restored : current))
+          ),
+      });
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'No se pudo guardar el cambio.');
+    }
   };
 
   const previewsById = useMemo(() => {
@@ -235,8 +301,16 @@ export const NotesView: React.FC<NotesViewProps> = ({
     return map;
   }, [notes]);
 
+  // El texto de cada apunte se prepara una sola vez por búsqueda, no con cada letra
+  const isSearching = searchQuery.trim() !== '';
+  const searchable = useMemo(
+    () => (isSearching ? notes.map((note) => toSearchable(note, getNoteCategory(note, subjectMap).name)) : []),
+    [isSearching, notes, subjectMap]
+  );
+  const suggestedTags = useMemo(() => suggestTags(notes, searchQuery), [notes, searchQuery]);
+
   const sortedNotes = useMemo(() => {
-    const list = [...notes];
+    const list = isSearching ? searchable.filter((item) => matchesNote(item, searchQuery)).map((item) => item.note) : [...notes];
     if (sortBy === 'title') {
       return list.sort((a, b) => a.title.localeCompare(b.title, 'es', { sensitivity: 'base' }));
     }
@@ -244,7 +318,9 @@ export const NotesView: React.FC<NotesViewProps> = ({
       return list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     }
     return list.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
-  }, [notes, sortBy]);
+  }, [notes, sortBy, isSearching, searchable, searchQuery]);
+
+  const selectedName = selectedSubjectId === PERSONAL_CHOICE ? PERSONAL_LABEL : (subjectMap.get(selectedSubjectId)?.name ?? 'esta materia');
 
   if (viewMode === 'editor') {
     return (
@@ -254,12 +330,37 @@ export const NotesView: React.FC<NotesViewProps> = ({
           initialData={editingNote}
           defaultSubjectChoice={selectedSubjectId === 'all' ? undefined : selectedSubjectId}
           onSubmit={handleSubmit}
-          onDiscardEmpty={removeNote}
+          onDiscardEmpty={async (id) => void (await removeNote(id))}
           onCancel={handleBackToList}
         />
       </>
     );
   }
+
+  // Los mismos diálogos en la lista y en el lector
+  const dialogs = (
+    <>
+      <NoteDetailsModal
+        isOpen={noteForDetails !== null}
+        mode="edit"
+        initial={{
+          title: noteForDetails?.title ?? '',
+          subjectChoice: subjectIdToChoice(noteForDetails?.subjectId ?? ''),
+          tags: noteForDetails?.tags ?? [],
+        }}
+        subjectOptions={subjectOptions}
+        onConfirm={(details) => void saveDetails(details)}
+        onClose={() => setNoteForDetails(null)}
+      />
+      <DeleteNoteDialog
+        note={noteToDelete}
+        photos={noteToDelete ? (imageCounts?.[noteToDelete.id] ?? 0) : 0}
+        voices={noteToDelete ? (audioCounts[noteToDelete.id] ?? 0) : 0}
+        onConfirm={confirmDelete}
+        onCancel={() => setNoteToDelete(null)}
+      />
+    </>
+  );
 
   if (viewMode === 'reader' && readingNote) {
     return (
@@ -269,33 +370,32 @@ export const NotesView: React.FC<NotesViewProps> = ({
         isClosing={readerExit.isClosing}
         backButton={backButton}
         today={today}
-        toastMessage={readerToast}
-        onClearToast={() => setReaderToast(null)}
-        onShowToast={showReaderToast}
+        toast={toast}
+        onClearToast={() => setToast(null)}
+        onShowToast={showToast}
         onBack={closeReader}
         onEdit={handleOpenEdit}
         onShare={handleShareNote}
+        onEditDetails={setNoteForDetails}
         onRequestDelete={setNoteToDelete}
         onUpdateNote={updateNote}
         onNoteUpdated={setReadingNote}
-        noteToDelete={noteToDelete}
-        onConfirmDelete={confirmDelete}
-        onCancelDelete={() => setNoteToDelete(null)}
+        dialogs={dialogs}
       />
     );
   }
 
   return (
     <div className="glass-legible space-y-3.5 w-full m3-view-enter">
-      <ContextualToast message={readerToast} bottomOffset="nav" onClose={() => setReaderToast(null)} />
+      <ContextualToast message={toast?.text ?? null} action={toast?.action} bottomOffset="nav" onClose={() => setToast(null)} />
       {importPackage && (
         <ImportNoteModal
           key={`${importPackage.exportedAt}-${importPackage.note.title}`}
           sharePackage={importPackage}
           onClose={() => setImportPackage(null)}
-          onImported={({ title, subjectName }) => {
+          onImported={({ note, subjectName }) => {
             setImportPackage(null);
-            showReaderToast(`${title} se guardó en ${subjectName}.`);
+            showToast(`Apunte guardado en ${subjectName}.`, { label: 'Abrir', onClick: () => handleOpenRead(note) });
           }}
         />
       )}
@@ -324,43 +424,93 @@ export const NotesView: React.FC<NotesViewProps> = ({
         primary={{ label: 'Nuevo apunte', icon: <FilePlus2 aria-hidden="true" />, onClick: handleOpenCreate, color: AREA_COLOR.notes }}
       />
 
-      <NotesFilterBar
+      {/* Sin ningún apunte, buscar, ordenar y filtrar no sirven: queda el estado vacío con sus botones */}
+      {noteCounts.total > 0 && (
+        <NotesFilterBar
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         sortBy={sortBy}
-        onSortChange={setSortBy}
+        onSortChange={(sort) => {
+          setSortBy(sort);
+          setStringPref(SORT_KEY, sort);
+        }}
         galleryLayout={galleryLayout}
-        onToggleLayout={() => setGalleryLayout(galleryLayout === 'grid' ? 'list' : 'grid')}
+        onToggleLayout={() => {
+          const next = galleryLayout === 'grid' ? 'list' : 'grid';
+          setGalleryLayout(next);
+          setStringPref(LAYOUT_KEY, next);
+        }}
         selectedSubjectId={selectedSubjectId}
         onSelectSubject={setSelectedSubjectId}
         notesCount={noteCounts.total}
         countsBySubject={noteCounts.byChoice}
         subjects={subjects}
+        suggestedTags={suggestedTags}
+        onPickTag={(tag) => setSearchQuery(completeTag(searchQuery, tag))}
       />
+      )}
 
       {isLoading ? null : sortedNotes.length === 0 ? (
-        <EmptyState
-          icon={<FileText />}
-          title={
-            searchQuery
-              ? 'No se encontraron apuntes'
-              : selectedSubjectId === PERSONAL_CHOICE
-                ? 'Aún no tienes apuntes personales'
-                : 'No hay apuntes registrados'
-          }
-          description={
-            searchQuery
-              ? 'Intenta con otro término de búsqueda o selecciona otra materia.'
-              : selectedSubjectId === PERSONAL_CHOICE
+        isSearching ? (
+          <EmptyState
+            icon={<FileText />}
+            title="No se encontraron apuntes"
+            description={
+              <>
+                Nada coincide con «{searchQuery.trim()}»
+                {selectedSubjectId !== 'all' && ` en ${selectedName}`}. Se busca en el título, el texto y las etiquetas.
+              </>
+            }
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button variant="secondary" size="sm" icon={<X className="h-4 w-4" aria-hidden="true" />} onClick={() => setSearchQuery('')} className="min-h-10">
+                  Borrar búsqueda
+                </Button>
+                {selectedSubjectId !== 'all' && (
+                  <Button variant="outline" size="sm" icon={<Layers className="h-4 w-4" aria-hidden="true" />} onClick={() => setSelectedSubjectId('all')} className="min-h-10">
+                    Buscar en todos
+                  </Button>
+                )}
+              </div>
+            }
+          />
+        ) : noteCounts.total > 0 ? (
+          <EmptyState
+            icon={<FileText />}
+            title={selectedSubjectId === PERSONAL_CHOICE ? 'Aún no tienes apuntes personales' : `Aún no hay apuntes de ${selectedName}`}
+            description={
+              selectedSubjectId === PERSONAL_CHOICE
                 ? 'Guarda ideas, pendientes o notas que no son de ninguna materia.'
-                : 'Redacta tu primer apunte con formato enriquecido o adjunta fotos del pizarrón.'
-          }
-          action={
-            <Button variant="primary" size="md" icon={<Plus className="w-4 h-4 stroke-[2.5]" />} onClick={handleOpenCreate} className="shadow-sm">
-              Crear mi primer apunte
-            </Button>
-          }
-        />
+                : 'El que escribas ahora quedará en esta materia.'
+            }
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button variant="secondary" size="sm" icon={<FilePlus2 className="h-4 w-4" aria-hidden="true" />} onClick={handleOpenCreate} className="min-h-10">
+                  Nuevo apunte
+                </Button>
+                <Button variant="outline" size="sm" icon={<Layers className="h-4 w-4" aria-hidden="true" />} onClick={() => setSelectedSubjectId('all')} className="min-h-10">
+                  Ver todos
+                </Button>
+              </div>
+            }
+          />
+        ) : (
+          <EmptyState
+            icon={<FileText />}
+            title="Escribe tus apuntes"
+            description="De una clase o personales, con fotos del pizarrón, fórmulas y notas de voz. Se guardan en este dispositivo, también sin internet."
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button variant="secondary" size="sm" icon={<FilePlus2 className="h-4 w-4" aria-hidden="true" />} onClick={handleOpenCreate} className="min-h-10">
+                  Escribir mi primer apunte
+                </Button>
+                <Button variant="outline" size="sm" icon={<FileDown className="h-4 w-4" aria-hidden="true" />} onClick={() => importInputRef.current?.click()} className="min-h-10">
+                  Importar un apunte
+                </Button>
+              </div>
+            }
+          />
+        )
       ) : (
         <div
           className={
@@ -378,9 +528,10 @@ export const NotesView: React.FC<NotesViewProps> = ({
               imageCount={imageCounts?.[note.id] || 0}
               audioCount={audioCounts[note.id] || 0}
               layout={galleryLayout}
+              dateLabel={shortNoteDate(sortBy === 'createdAt' ? note.createdAt : note.updatedAt, today)}
               onRead={handleOpenRead}
               onEdit={handleOpenEdit}
-              onRename={setNoteToRename}
+              onEditDetails={setNoteForDetails}
               onShare={handleShareNote}
               onDelete={setNoteToDelete}
             />
@@ -388,27 +539,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
         </div>
       )}
 
-      <NoteDetailsModal
-        isOpen={noteToRename !== null}
-        mode="rename"
-        initial={{ title: noteToRename?.title ?? '', subjectChoice: '', tags: [] }}
-        onConfirm={({ title: newTitle }) => {
-          const target = noteToRename;
-          setNoteToRename(null);
-          if (target && newTitle && newTitle !== target.title) void updateNote(target.id, { title: newTitle });
-        }}
-        onClose={() => setNoteToRename(null)}
-      />
-
-      <ConfirmDialog
-        isOpen={noteToDelete !== null}
-        title="¿Eliminar apunte?"
-        confirmLabel="Eliminar"
-        onConfirm={confirmDelete}
-        onCancel={() => setNoteToDelete(null)}
-      >
-        Se eliminará <strong>{noteToDelete?.title}</strong> junto con sus fotos. No se puede deshacer.
-      </ConfirmDialog>
+      {dialogs}
 
       {backButton}
       <WhenTabVisible tab="notes">

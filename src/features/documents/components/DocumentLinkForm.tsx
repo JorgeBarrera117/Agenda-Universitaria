@@ -1,21 +1,8 @@
-import React, { useState, useRef } from 'react';
-import {
-  HardDrive,
-  Link as LinkIcon,
-  UploadCloud,
-  FileCheck,
-  FileText,
-  Table,
-  Presentation,
-  Image as ImageIcon,
-  File,
-  X,
-  Globe,
-  LogOut,
-  Paperclip,
-} from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { FileText, Globe, HardDrive, Link as LinkIcon, LogOut, Plus, SquareArrowOutUpRight, Unlink, UploadCloud, X } from 'lucide-react';
 import type { Subject } from '../../subjects/types';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
+import { normalizeWebUrl } from '../../subjects/hooks/useSubjectDocuments';
 import { DetailChip, DetailHero, DetailIconTile } from '../../../shared/components/detail/DetailKit';
 import { M3Select, type M3SelectOption } from '../../../shared/components/M3Select';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
@@ -30,181 +17,176 @@ import {
   type FormSheetHandle,
 } from '../../../shared/components/form';
 import { formatBytes } from '../../../shared/utils/formatBytes';
-import { optionChipClass } from '../../../shared/styles/surfaces';
+import { fillWithInk } from '../../../shared/utils/ink';
+import { openExternalUrl } from '../../../shared/utils/openExternalUrl';
+import { CHIP_TEXT_BUTTON_CLASS, optionChipClass } from '../../../shared/styles/surfaces';
+import { NO_SUBJECT } from '../utils/documentList';
+import { fileFormatOf } from '../utils/fileFormats';
+import { extensionOf, siteNameOf } from '../utils/fileNames';
 
 export interface DocumentLinkFormProps {
+  /** En curso primero y, después, las del historial. */
   subjects: Subject[];
+  /** Materia del filtro puesto (o NO_SUBJECT): lo nuevo se propone ahí. */
   initialSubjectId?: string;
-  onSubmitLocalFile: (subjectId: string, file: File) => Promise<void>;
-  onSubmitExternalLink: (subjectId: string, name: string, url: string) => Promise<void>;
+  onAddFile: (subjectId: string, file: File) => Promise<unknown>;
+  onAddLink: (subjectId: string, name: string, url: string) => Promise<unknown>;
+  onDone: (result: { count: number; subjectId: string; isLink: boolean }) => void;
   onCancel: () => void;
 }
 
 type AddMode = 'file' | 'link';
 
 const MODE_OPTIONS: SegmentedOption<AddMode>[] = [
-  { value: 'file', label: 'Archivo local', icon: <HardDrive className="h-4 w-4 shrink-0" aria-hidden="true" /> },
+  { value: 'file', label: 'Archivos', icon: <HardDrive className="h-4 w-4 shrink-0" aria-hidden="true" /> },
   { value: 'link', label: 'Enlace web', icon: <LinkIcon className="h-4 w-4 shrink-0" aria-hidden="true" /> },
 ];
 
 const ACCEPTED_FILES = '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,image/*';
-const ACCEPTED_LABELS = ['PDF', 'Word', 'PowerPoint', 'Excel', 'TXT', 'Fotos'];
+const ACCEPTED_LABELS = ['PDF', 'Word', 'PowerPoint', 'Excel', 'Texto', 'Fotos'];
 
-const CLOUD_PRESETS = [
-  { label: 'Google Drive', urlPrefix: 'https://drive.google.com/' },
-  { label: 'OneDrive', urlPrefix: 'https://onedrive.live.com/' },
-  { label: 'Notion', urlPrefix: 'https://notion.so/' },
-  { label: 'Dropbox', urlPrefix: 'https://dropbox.com/' },
+/** Dónde suelen estar los enlaces de la universidad: se abre el sitio para copiar ahí la dirección. */
+const CLOUD_SITES = [
+  { label: 'Google Drive', url: 'https://drive.google.com/' },
+  { label: 'OneDrive', url: 'https://onedrive.live.com/' },
+  { label: 'Notion', url: 'https://notion.so/' },
+  { label: 'Dropbox', url: 'https://dropbox.com/' },
 ];
 
+const URL_ERROR = 'Esa dirección no es un enlace web. Cópiala desde el navegador.';
 
-/** Ícono y etiqueta legible según la extensión del archivo. */
-function describeFileType(fileName: string): { Icon: React.ComponentType<{ className?: string }>; label: string } {
-  const ext = fileName.split('.').pop()?.toLowerCase() || '';
-  if (ext === 'pdf') return { Icon: FileText, label: 'PDF' };
-  if (ext === 'ppt' || ext === 'pptx') return { Icon: Presentation, label: 'Presentación' };
-  if (ext === 'doc' || ext === 'docx') return { Icon: FileText, label: 'Documento Word' };
-  if (ext === 'xls' || ext === 'xlsx') return { Icon: Table, label: 'Hoja de cálculo' };
-  if (['jpg', 'jpeg', 'png', 'webp', 'gif', 'heic', 'bmp'].includes(ext)) return { Icon: ImageIcon, label: 'Imagen' };
-  return { Icon: File, label: ext ? ext.toUpperCase() : 'Archivo' };
-}
+/** Dos veces el mismo archivo en la misma tanda no sirve de nada. */
+const fileKey = (file: File) => `${file.name}|${file.size}|${file.lastModified}`;
 
-
-export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
-  subjects,
-  initialSubjectId,
-  onSubmitLocalFile,
-  onSubmitExternalLink,
-  onCancel,
-}) => {
-  const [selectedSubjectId, setSelectedSubjectId] = useState<string>(initialSubjectId || subjects[0]?.id || '');
+export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({ subjects, initialSubjectId, onAddFile, onAddLink, onDone, onCancel }) => {
+  // Con varias materias no se adivina: guardarlo en la que no es cuesta más que elegirla
+  const [subjectChoice, setSubjectChoice] = useState(
+    () => initialSubjectId ?? (subjects.length === 0 ? NO_SUBJECT : subjects.length === 1 ? subjects[0].id : '')
+  );
+  const [subjectError, setSubjectError] = useState<string | null>(null);
   const [addMode, setAddMode] = useState<AddMode>('file');
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [linkName, setLinkName] = useState('');
   const [linkUrl, setLinkUrl] = useState('');
+  const [urlError, setUrlError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showDiscardModal, setShowDiscardModal] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const hasUnsavedInput = selectedFile !== null || linkName.trim() !== '' || linkUrl.trim() !== '';
-
+  const urlRef = useRef<HTMLInputElement>(null);
   const sheetRef = useRef<FormSheetHandle>(null);
 
-  // Guarda de salida: solo se pide confirmación si hay algo que perder; si no, FormSheet sale animado
+  const hasUnsavedInput = files.length > 0 || linkName.trim() !== '' || linkUrl.trim() !== '';
+
+  // Solo se pide confirmación si hay algo que perder; si no, FormSheet sale animado
   const handleRequestBack = (): boolean => {
     if (showDiscardModal) {
       setShowDiscardModal(false);
       return false;
     }
-    if (hasUnsavedInput) {
-      setShowDiscardModal(true);
-      return false;
-    }
-    return true;
+    if (hasUnsavedInput) setShowDiscardModal(true);
+    return !hasUnsavedInput;
   };
 
-  const subjectOptions: M3SelectOption[] = subjects.map((s) => ({
-    value: s.id,
-    label: s.name,
-    sublabel: s.code || undefined,
-    color: s.color,
-    icon: <SubjectBadge icon={s.icon} color={s.color} size="select" />,
-  }));
+  const subjectOptions: M3SelectOption[] = [
+    ...subjects.map((s) => ({
+      value: s.id,
+      label: s.name,
+      sublabel: s.isArchived ? 'Archivada' : s.code || undefined,
+      color: s.color,
+      icon: <SubjectBadge icon={s.icon} color={s.color} size="select" />,
+    })),
+    { value: NO_SUBJECT, label: 'Sin materia', icon: <Unlink className="h-4 w-4 shrink-0" aria-hidden="true" /> },
+  ];
+  const subject = subjects.find((s) => s.id === subjectChoice);
 
-  const currentSubject = subjects.find((s) => s.id === selectedSubjectId);
-
-  const pickFile = (file: File | undefined) => {
-    if (!file) return;
-    setSelectedFile(file);
+  const addFiles = (picked: FileList | null | undefined) => {
+    if (!picked || picked.length === 0) return;
+    const incoming = [...picked];
+    setFiles((current) => {
+      const known = new Set(current.map(fileKey));
+      return [...current, ...incoming.filter((file) => !known.has(fileKey(file)))];
+    });
     setErrorMessage(null);
   };
 
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDraggingOver(true);
+  const dragProps = {
+    onDragOver: (e: React.DragEvent) => {
+      e.preventDefault();
+      setIsDraggingOver(true);
+    },
+    onDragLeave: () => setIsDraggingOver(false),
+    onDrop: (e: React.DragEvent) => {
+      e.preventDefault();
+      setIsDraggingOver(false);
+      addFiles(e.dataTransfer.files);
+    },
   };
 
-  const handleDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDraggingOver(false);
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDraggingOver(false);
-    pickFile(e.dataTransfer.files?.[0]);
-  };
+  const webUrl = normalizeWebUrl(linkUrl);
+  const suggestedName = webUrl ? siteNameOf(webUrl) : '';
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!selectedSubjectId) {
-      setErrorMessage('Selecciona la materia de destino.');
+    if (addMode === 'link' && !webUrl) {
+      setUrlError(linkUrl.trim() ? URL_ERROR : 'Pega la dirección del enlace.');
+      urlRef.current?.focus();
       return;
     }
-    if (addMode === 'file' && !selectedFile) {
-      setErrorMessage('Selecciona un archivo de tu dispositivo.');
+    if (!subjectChoice) {
+      setSubjectError('Elige su materia, o «Sin materia».');
       return;
     }
-    if (addMode === 'link' && (!linkName.trim() || !linkUrl.trim())) {
-      setErrorMessage('Completa el nombre y la dirección del enlace.');
-      return;
-    }
-
+    const subjectId = subjectChoice === NO_SUBJECT ? '' : subjectChoice;
     setIsSubmitting(true);
     setErrorMessage(null);
+    let saved = 0;
     try {
-      if (addMode === 'file' && selectedFile) {
-        await onSubmitLocalFile(selectedSubjectId, selectedFile);
+      if (addMode === 'link' && webUrl) {
+        await onAddLink(subjectId, linkName.trim() || suggestedName, webUrl);
+        saved = 1;
       } else {
-        await onSubmitExternalLink(selectedSubjectId, linkName.trim(), linkUrl.trim());
+        for (const file of files) {
+          await onAddFile(subjectId, file);
+          saved += 1;
+        }
       }
+      onDone({ count: saved, subjectId, isLink: addMode === 'link' });
     } catch (err: unknown) {
-      setErrorMessage(err instanceof Error ? err.message : 'No se pudo vincular el archivo.');
+      // Los que ya se guardaron salen de la lista: al reintentar no se repiten
+      setFiles((current) => current.slice(saved));
+      const reason = err instanceof Error && err.name !== 'QuotaExceededError' ? err.message : 'No queda espacio en el dispositivo.';
+      setErrorMessage(saved > 0 ? `Se ${saved === 1 ? 'guardó 1 archivo' : `guardaron ${saved} archivos`}; el resto no. ${reason}` : reason);
       setIsSubmitting(false);
     }
   };
 
-  const fileType = selectedFile ? describeFileType(selectedFile.name) : null;
-
-  // Vista previa (como en los demás formularios): cómo se verá en Archivos, con el color de su materia
-  const previewColor = currentSubject?.color ?? '#5E6B7A';
-  const PreviewIcon = addMode === 'file' ? (fileType?.Icon ?? UploadCloud) : LinkIcon;
-  const previewTitle = addMode === 'file' ? selectedFile?.name : linkName.trim();
-  let previewHost = '';
-  if (addMode === 'link' && linkUrl.trim()) {
-    try {
-      previewHost = new URL(linkUrl.trim()).hostname.replace(/^www\./, '');
-    } catch {
-      previewHost = '';
-    }
-  }
+  // Vista previa: el mismo cuadro de color que tendrá en la lista
+  const isLink = addMode === 'link';
+  const first = files[0];
+  const format = isLink ? fileFormatOf('url', true) : first ? fileFormatOf(extensionOf(first.name)) : null;
+  const PreviewIcon = format?.Icon ?? UploadCloud;
+  const previewTitle = isLink ? linkName.trim() || suggestedName : files.length > 1 ? `${files.length} archivos` : first?.name;
+  const totalSize = files.reduce((sum, file) => sum + file.size, 0);
   const preview = (
     <DetailHero
       compact
-      color={currentSubject?.color}
+      color={subject?.color}
       leading={
-        <DetailIconTile color={previewColor} size="md">
+        <DetailIconTile color={format?.color ?? '#5E6B7A'} size="md">
           <PreviewIcon className="h-6 w-6" />
         </DetailIconTile>
       }
-      kicker={`${addMode === 'file' ? (fileType?.label ?? 'Archivo') : 'Enlace web'} · ${currentSubject?.name ?? 'Sin materia'}`}
-      title={
-        previewTitle || (
-          <span className="text-[var(--color-md-on-surface-variant)]">{addMode === 'file' ? 'Elige un archivo' : 'Nombre del enlace'}</span>
-        )
-      }
+      kicker={subject?.name ?? (subjectChoice === NO_SUBJECT ? 'Sin materia' : isLink ? 'Enlace' : 'Archivo')}
+      title={previewTitle || <span className="text-[var(--color-md-on-surface-variant)]">{isLink ? 'Pega un enlace' : 'Elige un archivo'}</span>}
       chips={
-        addMode === 'file' && selectedFile ? (
-          <DetailChip icon={<HardDrive className="h-3 w-3 shrink-0" aria-hidden="true" />}>{formatBytes(selectedFile.size)}</DetailChip>
-        ) : previewHost ? (
-          <DetailChip icon={<Globe className="h-3 w-3 shrink-0" aria-hidden="true" />}>{previewHost}</DetailChip>
-        ) : undefined
+        isLink ? (
+          webUrl && <DetailChip icon={<Globe className="h-3 w-3 shrink-0" aria-hidden="true" />}>{new URL(webUrl).hostname.replace(/^www\./, '')}</DetailChip>
+        ) : (
+          first && <DetailChip icon={<HardDrive className="h-3 w-3 shrink-0" aria-hidden="true" />}>{formatBytes(totalSize)}</DetailChip>
+        )
       }
     />
   );
@@ -214,33 +196,20 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
       <FormSheet
         preview={preview}
         title="Agregar archivo"
-        subtitle={currentSubject ? `Para ${currentSubject.name}` : 'Guías, diapositivas y enlaces por materia'}
+        subtitle="Desde tu dispositivo o con un enlace"
         onBack={onCancel}
         onRequestBack={handleRequestBack}
         sheetRef={sheetRef}
         backLabel="Volver a los archivos"
         backPriority={BACK_PRIORITY.SUBVIEW}
-        onSubmit={handleSubmit}
-        submitLabel={addMode === 'file' ? 'Agregar' : 'Guardar enlace'}
+        onSubmit={(e) => void handleSubmit(e)}
+        submitLabel={!isLink && files.length > 1 ? `Agregar ${files.length}` : 'Agregar'}
         isSubmitting={isSubmitting}
-        submitDisabled={addMode === 'file' && !selectedFile}
+        submitDisabled={!isLink && files.length === 0}
         error={errorMessage}
         onDismissError={() => setErrorMessage(null)}
       >
-        <FormSection title="Materia">
-          <M3Select
-            value={selectedSubjectId}
-            onChange={(val) => {
-              setSelectedSubjectId(val);
-              setErrorMessage(null);
-            }}
-            options={subjectOptions}
-            placeholder="Selecciona una materia"
-            required
-          />
-        </FormSection>
-
-        <FormSection title="Origen del archivo">
+        <FormSection title="Qué quieres guardar">
           <SegmentedControl
             value={addMode}
             onChange={(mode) => {
@@ -248,15 +217,16 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
               setErrorMessage(null);
             }}
             options={MODE_OPTIONS}
-            ariaLabel="Origen del archivo"
+            ariaLabel="Qué quieres guardar"
           />
 
           <input
             ref={fileInputRef}
             type="file"
+            multiple
             accept={ACCEPTED_FILES}
             onChange={(e) => {
-              pickFile(e.target.files?.[0]);
+              addFiles(e.target.files);
               e.target.value = '';
             }}
             className="hidden"
@@ -264,124 +234,133 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
             aria-hidden="true"
           />
 
-          {addMode === 'file' ? (
-            selectedFile && fileType ? (
-              <div className="flex items-start gap-3 rounded-2xl border border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] p-3 text-[var(--color-md-on-primary-container)] animate-in zoom-in-95 duration-150">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]">
-                  <fileType.Icon className="h-6 w-6" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="break-all text-sm font-bold leading-snug line-clamp-2">{selectedFile.name}</p>
-                  <p className="text-xs font-medium opacity-80">
-                    {fileType.label} · {formatBytes(selectedFile.size)}
-                  </p>
-                  <p className="mt-1 flex items-center gap-1 text-11px font-bold">
-                    <FileCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span className="truncate">Listo para vincular{currentSubject ? ` a ${currentSubject.name}` : ''}</span>
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center justify-center gap-1.5 hit-44 -ml-2 mt-1 h-8 rounded-full px-2 text-xs font-bold underline-offset-2 transition-all duration-150 ease-out hover:bg-[var(--color-md-card-bg)] hover:underline active:scale-95"
-                  ><Paperclip className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    Cambiar archivo
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedFile(null)}
-                  aria-label="Quitar archivo seleccionado"
-                  className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-150 ease-out hover:bg-[var(--color-md-card-bg)] active:scale-95"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
+          {!isLink ? (
+            files.length > 0 ? (
+              <div {...dragProps} className="space-y-2">
+                <ul className="space-y-2">
+                  {files.map((file) => {
+                    const { color, Icon, label } = fileFormatOf(extensionOf(file.name));
+                    return (
+                      <li key={fileKey(file)} className="flex items-center gap-3 rounded-3xl bg-[var(--color-md-on-surface)]/[0.05] p-2">
+                        <span aria-hidden="true" style={fillWithInk(color)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl">
+                          <Icon className="h-5 w-5" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="line-clamp-2 break-words text-sm font-bold leading-snug text-[var(--color-md-on-surface)]">{file.name}</span>
+                          <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">
+                            {label} · {formatBytes(file.size)}
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setFiles((current) => current.filter((item) => item !== file))}
+                          aria-label={`Quitar ${file.name}`}
+                          className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-on-surface)]/[0.08] active:scale-95"
+                        >
+                          <X className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <button type="button" onClick={() => fileInputRef.current?.click()} className={CHIP_TEXT_BUTTON_CLASS}>
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  Agregar otro
                 </button>
               </div>
             ) : (
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                onDragOver={handleDragOver}
-                onDragEnter={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
-                className={`flex w-full flex-col items-center gap-3 rounded-2xl border-2 border-dashed p-6 text-center transition-all duration-150 ease-out active:scale-[0.98] sm:p-8 ${
+                {...dragProps}
+                className={`flex w-full flex-col items-center gap-3 rounded-3xl border-2 border-dashed p-6 text-center transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] sm:p-8 ${
                   isDraggingOver
                     ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)]'
-                    : 'border-[var(--color-md-outline)] hover:border-[var(--color-md-primary)] hover:bg-[var(--color-md-surface-container)]'
+                    : 'border-[var(--color-md-outline)] hover:border-[var(--color-md-primary)] hover:bg-[var(--color-md-on-surface)]/[0.04]'
                 }`}
               >
                 <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]">
                   <UploadCloud className="h-7 w-7" aria-hidden="true" />
                 </span>
                 <span className="text-sm font-bold text-[var(--color-md-on-surface)]">
-                  {isDraggingOver ? 'Suelta el archivo aquí' : 'Toca para elegir un archivo o arrástralo aquí'}
+                  {isDraggingOver ? (
+                    'Suéltalos aquí'
+                  ) : (
+                    <>
+                      Toca para elegir uno o varios
+                      <span className="hidden lg:inline">, o arrástralos aquí</span>
+                    </>
+                  )}
                 </span>
-                <span className="flex flex-wrap justify-center gap-1.5">
-                  {ACCEPTED_LABELS.map((label) => (
-                    <span
-                      key={label}
-                      className="rounded-md bg-[var(--color-md-surface-container-high)] px-2 py-0.5 text-11px font-semibold text-[var(--color-md-on-surface-variant)]"
-                    >
-                      {label}
-                    </span>
-                  ))}
-                </span>
+                <span className="text-xs text-[var(--color-md-on-surface-variant)]">{ACCEPTED_LABELS.join(' · ')}</span>
               </button>
             )
           ) : (
             <div className="space-y-3 animate-in fade-in duration-150">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs font-semibold text-[var(--color-md-on-surface-variant)]">Atajos:</span>
-                {CLOUD_PRESETS.map((preset) => (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    onClick={() => {
-                      if (!linkUrl) setLinkUrl(preset.urlPrefix);
-                      if (!linkName) setLinkName(`Carpeta en ${preset.label}`);
-                    }}
-                    className={optionChipClass(false)}
-                  >
-                    + {preset.label}
-                  </button>
-                ))}
+              <FormField htmlFor="doc-link-url" label="Dirección del enlace" required error={urlError}>
+                <input
+                  ref={urlRef}
+                  id="doc-link-url"
+                  type="url"
+                  inputMode="url"
+                  autoFocus
+                  value={linkUrl}
+                  aria-invalid={urlError ? true : undefined}
+                  aria-describedby={urlError ? 'doc-link-url-error' : undefined}
+                  onChange={(e) => {
+                    setLinkUrl(e.target.value);
+                    setUrlError(null);
+                  }}
+                  onBlur={() => linkUrl.trim() && !webUrl && setUrlError(URL_ERROR)}
+                  placeholder="Ej.: https://drive.google.com/…"
+                  className={formInputClass}
+                />
+              </FormField>
+
+              <FormField htmlFor="doc-link-name" label="Nombre" hint={suggestedName ? undefined : 'Si lo dejas vacío, se usa el nombre del sitio.'}>
+                <input
+                  id="doc-link-name"
+                  type="text"
+                  value={linkName}
+                  onChange={(e) => setLinkName(e.target.value)}
+                  placeholder={suggestedName || 'Ej.: Diapositivas unidad 3'}
+                  className={formInputClass}
+                />
+              </FormField>
+
+              <div className="space-y-1.5">
+                <p className="text-xs text-[var(--color-md-on-surface-variant)]">¿Aún no lo tienes? Abre el sitio y copia ahí la dirección:</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {CLOUD_SITES.map((site) => (
+                    <button key={site.label} type="button" onClick={() => void openExternalUrl(site.url)} className={optionChipClass(false)}>
+                      <SquareArrowOutUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      {site.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-
-              <FormField htmlFor="doc-link-name" label="Nombre del recurso" required>
-                <div className="relative">
-                  <FileText className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
-                  <input
-                    id="doc-link-name"
-                    type="text"
-                    value={linkName}
-                    onChange={(e) => {
-                      setLinkName(e.target.value);
-                      setErrorMessage(null);
-                    }}
-                    placeholder="Ej.: Diapositivas unidad 3"
-                    className={`${formInputClass} pl-9`}
-                  />
-                </div>
-              </FormField>
-
-              <FormField htmlFor="doc-link-url" label="Dirección del enlace" required>
-                <div className="relative">
-                  <Globe className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
-                  <input
-                    id="doc-link-url"
-                    type="url"
-                    inputMode="url"
-                    value={linkUrl}
-                    onChange={(e) => {
-                      setLinkUrl(e.target.value);
-                      setErrorMessage(null);
-                    }}
-                    placeholder="https://drive.google.com/…"
-                    className={`${formInputClass} pl-9 font-mono text-xs`}
-                  />
-                </div>
-              </FormField>
             </div>
+          )}
+        </FormSection>
+
+        <FormSection title="Materia" description={subjects.length === 0 ? 'Aún no tienes materias. Podrás elegirla después, en ⋮.' : undefined}>
+          {subjects.length === 0 ? (
+            <p className="flex items-center gap-2 text-sm font-semibold text-[var(--color-md-on-surface)]">
+              <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Se guardará sin materia
+            </p>
+          ) : (
+            <M3Select
+              value={subjectChoice}
+              onChange={(value) => {
+                setSubjectChoice(value);
+                setSubjectError(null);
+              }}
+              options={subjectOptions}
+              placeholder="Elige una materia"
+              error={subjectError}
+              required
+            />
           )}
         </FormSection>
       </FormSheet>
@@ -399,9 +378,11 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
         }}
         onCancel={() => setShowDiscardModal(false)}
       >
-        {selectedFile
-          ? `El archivo «${selectedFile.name}» no se vinculará a la materia.`
-          : `Se perderán los datos del enlace «${linkName.trim() || 'nuevo'}».`}
+        {files.length > 0
+          ? files.length === 1
+            ? `«${files[0].name}» no se agregará.`
+            : `Los ${files.length} archivos elegidos no se agregarán.`
+          : 'Se perderá el enlace que escribiste.'}
       </ConfirmDialog>
     </>
   );

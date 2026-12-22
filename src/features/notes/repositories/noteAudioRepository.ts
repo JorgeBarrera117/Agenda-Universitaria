@@ -7,6 +7,8 @@ export interface INoteAudioRepository {
   add(noteId: string, name: string, blob: Blob, mimeType: string, durationMs: number): Promise<NoteAudio>;
   rename(id: string, name: string): Promise<void>;
   delete(id: string): Promise<void>;
+  /** Vuelve a guardar una grabación eliminada, con su id (Deshacer). */
+  restore(audio: NoteAudio): Promise<void>;
   deleteByNoteId(noteId: string): Promise<void>;
 }
 
@@ -45,6 +47,10 @@ export class DexieNoteAudioRepository implements INoteAudioRepository {
 
   async delete(id: string): Promise<void> {
     await db.noteAudios.delete(id);
+  }
+
+  async restore(audio: NoteAudio): Promise<void> {
+    await db.noteAudios.put(audio);
   }
 
   async deleteByNoteId(noteId: string): Promise<void> {

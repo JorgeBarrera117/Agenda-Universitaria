@@ -133,10 +133,10 @@ export const AppGlobalModals: React.FC<AppGlobalModalsProps> = ({
           key={`${incoming.sharePackage.exportedAt}-${incoming.sharePackage.note.title}`}
           sharePackage={incoming.sharePackage}
           onClose={onClearIncoming}
-          onImported={({ title, subjectName }) => {
+          onImported={({ note, subjectName }) => {
             onClearIncoming();
             onNavigateTab('notes');
-            onShowToast(`${title} se guardó en ${subjectName}.`);
+            onShowToast(`${note.title} se guardó en ${subjectName}.`);
           }}
         />
       </Suspense>

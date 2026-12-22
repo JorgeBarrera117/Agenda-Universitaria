@@ -55,7 +55,7 @@ function specialBlockMarkdown(node: HTMLElement): string | null {
   // Notas de voz: el audio no viaja en Markdown; queda una línea que dice que existía
   const latex = node.getAttribute?.('data-latex');
   if (latex !== null && latex !== undefined) return node.getAttribute('data-type') === 'block-math' ? `\n\n$$\n${latex}\n$$\n\n` : `$${latex}$`;
-  if (node.hasAttribute?.(VOICE_NOTE_ATTR)) return `\n\n> 🎤 Nota de voz: ${node.getAttribute('data-name') || 'grabación'} (no incluida)\n\n`;
+  if (node.hasAttribute?.(VOICE_NOTE_ATTR)) return `\n\n> Nota de voz: ${node.getAttribute('data-name') || 'grabación'} (no incluida)\n\n`;
   return null;
 }
 
@@ -449,7 +449,7 @@ function blocksToDocx(nodes: JSONContent[] | undefined, ctx: DocxContext, style:
         break;
       }
       case 'voiceNote':
-        out.push(new Paragraph({ children: [new TextRun({ text: `🎤 Nota de voz: ${str(attrs.name) ?? 'grabación'} (no incluida)`, italics: true, color: '666666' })] }));
+        out.push(new Paragraph({ children: [new TextRun({ text: `Nota de voz: ${str(attrs.name) ?? 'grabación'} (no incluida)`, italics: true, color: '666666' })] }));
         break;
       case 'table': {
         const rows = (node.content ?? []).map(

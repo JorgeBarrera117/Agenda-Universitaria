@@ -64,6 +64,23 @@ export function notePlainText(rawContent: string): string {
   return decodeEntities(stripped).replace(/\s+/g, ' ').trim();
 }
 
+/** Fin de renglón temporal: `notePlainText` junta los espacios, así que cada renglón se limpia por separado. */
+const LINE = '\u0001';
+
+/** El apunte como texto para copiar: con sus párrafos, viñetas y casillas en renglones aparte. */
+export function noteTextLines(rawContent: string): string {
+  return rawContent
+    .replace(/<li\b[^>]*data-checked="true"[^>]*>/gi, `${LINE}[x] `)
+    .replace(/<li\b[^>]*data-checked="false"[^>]*>/gi, `${LINE}[ ] `)
+    .replace(/<li\b[^>]*>/gi, `${LINE}• `)
+    .replace(/<br\s*\/?>|<\/(?:p|h[1-6]|li|tr|div|blockquote|pre)>|\n/gi, LINE)
+    .replace(/<\/t[dh]>\s*(?=<t[dh])/gi, ' | ')
+    .split(LINE)
+    .map(notePlainText)
+    .filter(Boolean)
+    .join('\n');
+}
+
 /** Portada y extracto para la tarjeta de un apunte. */
 export function parseNotePreview(rawContent: string): NotePreviewData {
   if (!rawContent) {
@@ -75,7 +92,8 @@ export function parseNotePreview(rawContent: string): NotePreviewData {
   const coverImageUrl = src && SAFE_IMAGE_SRC.test(src) ? src : null;
 
   // Se trunca una vez que ya es texto plano
-  const text = notePlainText(rawContent);
+  // «Definición: La derivada…»: el título no se pega con la frase que le sigue
+  const text = notePlainText(rawContent.replace(/([^\s.:;?!])\s*(<\/h[1-6]>)/gi, '$1:$2')).replace(/:$/, '');
   if (!text) {
     return { coverImageUrl, cleanText: coverImageUrl ? PHOTO_ONLY_TEXT : EMPTY_NOTE_TEXT, hasText: false };
   }

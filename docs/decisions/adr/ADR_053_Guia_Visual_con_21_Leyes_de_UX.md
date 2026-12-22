@@ -54,7 +54,15 @@ El 22 de diciembre el dueño pidió repetir el trabajo a fondo, apartado por apa
 - Las materias de un docente se calculan igual en todas partes: su lista más las que lo tienen de titular.
 - Los avisos de nombre repetido o de cambio de docente advierten; no bloquean.
 - Un pendiente abierto desde la ficha guarda a dónde volver (`DetailReturn`), como ya hacían las fichas de docente.
-- `fileFormats.ts` reúne el color, el ícono y el nombre de cada tipo de archivo. Biblioteca pasará a usarlo en su repaso.
+- `fileFormats.ts` reúne el color, el ícono y el nombre de cada tipo de archivo.
+
+**Biblioteca (hecho):**
+- La búsqueda de apuntes compara el texto que se lee (`noteSearch.ts`), no el HTML. Ese texto se prepara una vez por búsqueda, no con cada letra. Las palabras con «#» miran solo las etiquetas.
+- `removeNote` y `removeImage` devuelven la función que deshace; las notas de voz se deshacen desde el lector. En el editor no cambia nada: ahí el deshacer es el del texto.
+- Al deshacer una nota de voz que estaba dentro del texto, el texto solo se repone si nadie lo cambió entretanto. Si cambió, la grabación queda al final, en «Notas de voz».
+- Un archivo puede quedar sin materia. Con varias materias la app no elige por el estudiante: guardarlo en la equivocada cuesta más que un toque.
+- Cambiar el nombre de un archivo conserva su terminación: sin ella, el sistema no sabría con qué abrirlo.
+- `fileFormats.ts` queda como única fuente de color, ícono, nombre y grupo de cada tipo de archivo.
 
 ## Alternativas descartadas
 - **Rediseñar las pantallas desde cero:** el dueño pidió concordancia con el estilo actual, no otro estilo.

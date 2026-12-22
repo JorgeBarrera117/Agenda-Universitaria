@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../../shared/db/AppDatabase';
 import { noteAudioRepository } from '../repositories/noteAudioRepository';
+import type { NoteAudio } from '../types';
 
 /** Notas de voz de un apunte, en vivo (se actualiza solo al grabar, renombrar o borrar). */
 export function useNoteAudios(noteId?: string) {
@@ -22,6 +23,7 @@ export function useNoteAudios(noteId?: string) {
     isLoading: audios === undefined,
     addAudio,
     renameAudio: (id: string, name: string) => noteAudioRepository.rename(id, name),
+    restoreAudio: (audio: NoteAudio) => noteAudioRepository.restore(audio),
     removeAudio: (id: string) => noteAudioRepository.delete(id),
   };
 }

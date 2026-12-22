@@ -46,6 +46,10 @@ export function optionChipClass(selected: boolean): string {
   }`;
 }
 
+/** Fila de filtros sobre el papel tapiz, dentro de `ScrollRow`: se desliza en el teléfono y se parte en renglones en PC. */
+export const CHIP_ROW_CLASS =
+  '-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-0.5 pr-8 [scrollbar-width:none] select-none sm:flex-wrap sm:overflow-visible sm:pr-1';
+
 /** Botón de texto que acompaña a las fichas («Más opciones», «Otra fecha»). */
 export const CHIP_TEXT_BUTTON_CLASS =
   'hit-44 inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-13px font-bold text-[var(--color-md-primary)] transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--color-md-primary)]/[0.08] active:scale-95';

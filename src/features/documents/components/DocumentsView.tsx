@@ -1,674 +1,442 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
-import { shareHub } from '../../share/state/shareHubStore';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  FileText,
-  Table,
-  Presentation,
-  File,
-  Link as LinkIcon,
-  Trash2,
-  ArrowUpRight,
-  FolderOpen,
-  Plus,
-  Info,
-  ArrowUpDown,
-  RefreshCw,
-  FolderPlus,
-  Share2,
   ArrowDownAZ,
+  ArrowUpDown,
   Clock,
-  FileType,
+  File,
+  FileText,
+  FolderOpen,
+  FolderPlus,
   HardDrive,
   History,
+  Image as ImageIcon,
   Layers,
   Link2,
+  Presentation,
   Sheet,
+  Unlink,
+  X,
 } from 'lucide-react';
+import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
+import { shareHub } from '../../share/state/shareHubStore';
 import { useSubjectDocuments, type SubjectDocumentItem } from '../../subjects/hooks/useSubjectDocuments';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
+import { sortActiveSubjects, sortArchivedSubjects } from '../../subjects/utils/subjectOrder';
+import { useTodayKey } from '../../agenda/hooks/useTodayKey';
+import { shortNoteDate } from '../../notes/utils/noteListHelpers';
 import { M3Select } from '../../../shared/components/M3Select';
 import { StickyToolbar } from '../../../shared/components/StickyToolbar';
 import { SearchField } from '../../../shared/components/SearchField';
-import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
-import { ContextualToast } from '../../../shared/components/ContextualToast';
-import { DocumentLinkForm } from './DocumentLinkForm';
-import { DocumentDetailView } from './DocumentDetailView';
-import { DocumentReassignView } from './DocumentReassignView';
-import { CARD_GRID_CLASS, CARD_INTERACTIVE_CLASS, CARD_SURFACE_CLASS } from '../../../shared/styles/surfaces';
+import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
 import { SectionHeader } from '../../../shared/components/SectionHeader';
 import { EmptyState } from '../../../shared/components/EmptyState';
-import { useNavState } from '../../../shared/hooks/useNavState';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
-import { formatBytes } from '../../../shared/utils/formatBytes';
+import { Button } from '../../../shared/components/atoms';
 import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
+import { useNavState } from '../../../shared/hooks/useNavState';
+import { CARD_GRID_CLASS, CHIP_ROW_CLASS } from '../../../shared/styles/surfaces';
+import { fromDateKey } from '../../../shared/utils/calendarDates';
+import { formatBytes } from '../../../shared/utils/formatBytes';
+import { fillWithInk } from '../../../shared/utils/ink';
+import { getStringPref, setStringPref } from '../../../shared/utils/uiPreferences';
+import { NO_SUBJECT, listDocuments, type DocumentSort } from '../utils/documentList';
+import { fileFormatOf, type FileKind } from '../utils/fileFormats';
+import { DocumentCard } from './DocumentCard';
+import { DocumentDetailView } from './DocumentDetailView';
+import { DeleteDocumentDialog, RenameDocumentDialog } from './DocumentDialogs';
+import { DocumentLinkForm } from './DocumentLinkForm';
+import { DocumentReassignView } from './DocumentReassignView';
 
 interface DocumentsViewProps {
   onEditorActiveChange?: (isActive: boolean) => void;
 }
 
-type FormatFilterType = 'all' | 'pdf' | 'slides' | 'docs' | 'sheets' | 'links' | 'other';
-
-const FORMAT_FILTERS: readonly { id: FormatFilterType; label: string; icon: React.ReactNode }[] = [
-  { icon: <Layers className="h-4 w-4 shrink-0" aria-hidden="true" />, id: 'all', label: 'Todos los tipos' },
-  { icon: <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />, id: 'pdf', label: 'PDF' },
-  { icon: <Presentation className="h-4 w-4 shrink-0" aria-hidden="true" />, id: 'slides', label: 'Presentaciones' },
-  { icon: <FileType className="h-4 w-4 shrink-0" aria-hidden="true" />, id: 'docs', label: 'Word' },
-  { icon: <Sheet className="h-4 w-4 shrink-0" aria-hidden="true" />, id: 'sheets', label: 'Excel' },
-  { icon: <Link2 className="h-4 w-4 shrink-0" aria-hidden="true" />, id: 'links', label: 'Enlaces' },
-];
-type SortByType = 'newest' | 'oldest' | 'largest' | 'name';
+type KindFilter = FileKind | 'all';
 type DocumentsViewMode = 'list' | 'add' | 'details' | 'reassign';
 
-export const DocumentsView: React.FC<DocumentsViewProps> = ({
-  onEditorActiveChange,
-}) => {
-  const { documents, isLoading, addLocalDocument, addExternalLink, openDocument, deleteDocument, reassignSubject } =
-    useSubjectDocuments();
-  const { subjects } = useSubjects();
+interface Notice {
+  text: string;
+  variant?: 'error';
+  action?: ToastAction;
+}
 
-  // Modo de navegación: apartado principal de lista o apartados dedicados independientes a pantalla completa
+const CHIP_ICON = 'h-4 w-4 shrink-0';
+const KIND_FILTERS: readonly { id: KindFilter; label: string; icon: React.ReactNode }[] = [
+  { id: 'all', label: 'Todos los tipos', icon: <Layers className={CHIP_ICON} aria-hidden="true" /> },
+  { id: 'pdf', label: 'PDF', icon: <FileText className={CHIP_ICON} aria-hidden="true" /> },
+  { id: 'slides', label: 'Presentaciones', icon: <Presentation className={CHIP_ICON} aria-hidden="true" /> },
+  { id: 'docs', label: 'Word', icon: <FileText className={CHIP_ICON} aria-hidden="true" /> },
+  { id: 'sheets', label: 'Excel', icon: <Sheet className={CHIP_ICON} aria-hidden="true" /> },
+  { id: 'photos', label: 'Fotos', icon: <ImageIcon className={CHIP_ICON} aria-hidden="true" /> },
+  { id: 'links', label: 'Enlaces', icon: <Link2 className={CHIP_ICON} aria-hidden="true" /> },
+  { id: 'other', label: 'Otros', icon: <File className={CHIP_ICON} aria-hidden="true" /> },
+];
+
+const SORT_KEY = 'agenda_documents_sort';
+const SORT_OPTIONS: { value: DocumentSort; label: string; icon: React.ReactNode }[] = [
+  { value: 'newest', label: 'Más recientes', icon: <Clock className={CHIP_ICON} aria-hidden="true" /> },
+  { value: 'oldest', label: 'Más antiguos', icon: <History className={CHIP_ICON} aria-hidden="true" /> },
+  { value: 'largest', label: 'Mayor tamaño', icon: <HardDrive className={CHIP_ICON} aria-hidden="true" /> },
+  { value: 'name', label: 'Nombre A-Z', icon: <ArrowDownAZ className={CHIP_ICON} aria-hidden="true" /> },
+];
+
+/** Lo que se puede guardar, de un vistazo, cuando aún no hay nada. */
+const EMPTY_ART = (
+  <div className="mx-auto flex w-fit items-end justify-center gap-1.5" aria-hidden="true">
+    {(
+      [
+        ['pdf', false, '-rotate-6'],
+        ['docx', false, '-translate-y-1'],
+        ['pptx', false, '-translate-y-1'],
+        ['', true, 'rotate-6'],
+      ] as const
+    ).map(([ext, isLink, tilt]) => {
+      const { color, Icon, label } = fileFormatOf(ext, isLink);
+      return (
+        <span key={label} className={`flex h-10 w-10 items-center justify-center rounded-2xl shadow-2xs ${tilt}`} style={fillWithInk(color)}>
+          <Icon className="h-5 w-5" />
+        </span>
+      );
+    })}
+  </div>
+);
+
+const messageOf = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
+
+export const DocumentsView: React.FC<DocumentsViewProps> = ({ onEditorActiveChange }) => {
+  const { documents, isLoading, addLocalDocument, addExternalLink, openDocument, deleteDocument, reassignSubject, renameDocument } =
+    useSubjectDocuments();
+  const { subjects: allSubjects } = useSubjects();
+  const subjects = useMemo(() => [...sortActiveSubjects(allSubjects), ...sortArchivedSubjects(allSubjects)], [allSubjects]);
+  const subjectsMap = useMemo(() => new Map(subjects.map((subject) => [subject.id, subject])), [subjects]);
+
   const [viewMode, setViewMode] = useState<DocumentsViewMode>('list');
   // Desde dónde se abrió «Cambiar de materia»: al terminar o cancelar se vuelve ahí
   const [reassignReturn, setReassignReturn] = useState<'list' | 'details'>('list');
-  const [selectedDoc, setSelectedDoc] = useNavState<SubjectDocumentItem | null>(null);
+  const [openedDoc, setOpenedDoc] = useNavState<SubjectDocumentItem | null>(null);
+  // La ficha muestra siempre el archivo como está guardado ahora (nombre o materia recién cambiados)
+  const selectedDoc = openedDoc && (documents.find((doc) => doc.id === openedDoc.id) ?? openedDoc);
 
-  // Estados de Búsqueda, Filtros y Ordenamiento
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedSubjectFilter, setSelectedSubjectFilter] = useState<string>('all');
-  const [selectedFormatFilter, setSelectedFormatFilter] = useState<FormatFilterType>('all');
-  const [sortBy, setSortBy] = useState<SortByType>('newest');
+  const [subjectFilter, setSubjectFilter] = useState('all');
+  const [kindFilter, setKindFilter] = useState<KindFilter>('all');
+  const [sortBy, setSortBy] = useState<DocumentSort>(
+    () => SORT_OPTIONS.find((option) => option.value === getStringPref(SORT_KEY))?.value ?? 'newest'
+  );
 
-  // Estados interactivos
-  const [isOpeningId, setIsOpeningId] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
-  const [docToast, setDocToast] = useState<string | null>(null);
-  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [openingId, setOpeningId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [toDelete, setToDelete] = useState<SubjectDocumentItem | null>(null);
+  const [toRename, setToRename] = useState<SubjectDocumentItem | null>(null);
 
-  // Notificar al contenedor principal (App.tsx) para ocultar las barras superior e inferior en sub-apartados
+  const todayKey = useTodayKey();
+  const today = useMemo(() => fromDateKey(todayKey), [todayKey]);
+
+  // En las subvistas, App oculta las barras de arriba y de abajo
   useEffect(() => {
-    const isSubViewActive = viewMode !== 'list';
-    onEditorActiveChange?.(isSubViewActive);
-    return () => {
-      onEditorActiveChange?.(false);
-    };
+    onEditorActiveChange?.(viewMode !== 'list');
+    return () => onEditorActiveChange?.(false);
   }, [viewMode, onEditorActiveChange]);
-  useEffect(() => {
-    return () => {
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    };
-  }, []);
 
-  const showDocToast = (msg: string) => {
-    setDocToast(msg);
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setDocToast(null), 3000);
-  };
+  const totalBytes = useMemo(() => documents.reduce((sum, doc) => sum + (doc.sizeBytes ?? 0), 0), [documents]);
+  const visibleDocs = useMemo(
+    () => listDocuments(documents, { text: searchQuery, subject: subjectFilter, kind: kindFilter, sort: sortBy }, (id) => subjectsMap.get(id)),
+    [documents, searchQuery, subjectFilter, kindFilter, sortBy, subjectsMap]
+  );
 
-  // Helper para mapear formato a glifo y colores M3
-  const getFormatVisuals = (ext: string, isLink?: boolean) => {
-    if (isLink) {
-      return {
-        bg: '#00639B',
-        icon: <LinkIcon className="w-4.5 h-4.5 text-white" />,
-        label: 'ENLACE',
-        category: 'links' as FormatFilterType,
-      };
-    }
-
-    const clean = ext.toLowerCase();
-    switch (clean) {
-      case 'pdf':
-        return {
-          bg: '#D9381E',
-          icon: <FileText className="w-4.5 h-4.5 text-white" />,
-          label: 'PDF',
-          category: 'pdf' as FormatFilterType,
-        };
-      case 'ppt':
-      case 'pptx':
-        return {
-          bg: '#D04423',
-          icon: <Presentation className="w-4.5 h-4.5 text-white" />,
-          label: 'SLIDES',
-          category: 'slides' as FormatFilterType,
-        };
-      case 'doc':
-      case 'docx':
-        return {
-          bg: '#185ABD',
-          icon: <FileText className="w-4.5 h-4.5 text-white" />,
-          label: 'WORD',
-          category: 'docs' as FormatFilterType,
-        };
-      case 'xls':
-      case 'xlsx':
-        return {
-          bg: '#107C41',
-          icon: <Table className="w-4.5 h-4.5 text-white" />,
-          label: 'EXCEL',
-          category: 'sheets' as FormatFilterType,
-        };
-      default:
-        return {
-          bg: '#5E6B7A',
-          icon: <File className="w-4.5 h-4.5 text-white" />,
-          label: clean.toUpperCase(),
-          category: 'other' as FormatFilterType,
-        };
-    }
-  };
-
-  // Helper para formatear peso de bytes
-  
-  // Mapeo memoizado de materias por ID (Búsqueda O(1))
-  const subjectsMap = useMemo(() => {
-    const map = new Map<string, (typeof subjects)[0]>();
-    subjects.forEach((s) => map.set(s.id, s));
-    return map;
-  }, [subjects]);
-
-  // Conteo memoizado de documentos por materia (Búsqueda O(1) en las píldoras de filtro)
-  const subjectDocCounts = useMemo(() => {
+  // Solo los filtros que muestran algo (ley de Hick); el elegido se queda aunque ya no tenga archivos
+  const subjectChips = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const d of documents) {
-      if (d.subjectId) {
-        counts.set(d.subjectId, (counts.get(d.subjectId) || 0) + 1);
-      }
+    for (const doc of documents) {
+      const key = subjectsMap.has(doc.subjectId) ? doc.subjectId : NO_SUBJECT;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
     }
-    return counts;
-  }, [documents]);
+    return [
+      ...subjects.map((subject) => ({
+        id: subject.id,
+        name: subject.name,
+        icon: <SubjectBadge icon={subject.icon} color={subject.color} size="select" />,
+      })),
+      { id: NO_SUBJECT, name: 'Sin materia', icon: <Unlink className={CHIP_ICON} aria-hidden="true" /> },
+    ]
+      .map((chip) => ({ ...chip, count: counts.get(chip.id) }))
+      .filter((chip) => chip.count !== undefined || chip.id === subjectFilter);
+  }, [documents, subjects, subjectsMap, subjectFilter]);
 
-  // Cálculos de estadísticas globales
-  const stats = useMemo(() => {
-    let totalBytes = 0;
-    const subjectsWithDocs = new Set<string>();
+  const kindChips = useMemo(() => {
+    const present = new Set<KindFilter>(documents.map((doc) => fileFormatOf(doc.fileExtension, doc.isExternalLink).kind));
+    return KIND_FILTERS.filter((filter) => filter.id === 'all' || present.has(filter.id) || filter.id === kindFilter);
+  }, [documents, kindFilter]);
 
-    documents.forEach((d) => {
-      if (d.sizeBytes) totalBytes += d.sizeBytes;
-      if (d.subjectId) subjectsWithDocs.add(d.subjectId);
-    });
-
-    return {
-      totalCount: documents.length,
-      totalBytesFormatted: formatBytes(totalBytes),
-      totalBytesRaw: totalBytes,
-      subjectsCount: subjectsWithDocs.size,
-    };
-  }, [documents]);
-
-  // Filtrado y Ordenamiento
-  const filteredAndSortedDocs = useMemo(() => {
-    return documents
-      .filter((doc) => {
-        // Filtro de Búsqueda
-        if (searchQuery.trim()) {
-          const q = searchQuery.toLowerCase().trim();
-          const matchName = doc.name.toLowerCase().includes(q);
-          const subj = subjectsMap.get(doc.subjectId);
-          const matchSubj = subj
-            ? subj.name.toLowerCase().includes(q) || (subj.code && subj.code.toLowerCase().includes(q))
-            : false;
-          if (!matchName && !matchSubj) return false;
-        }
-
-        // Filtro de Materia
-        if (selectedSubjectFilter !== 'all' && doc.subjectId !== selectedSubjectFilter) {
-          return false;
-        }
-
-        // Filtro de Formato
-        if (selectedFormatFilter !== 'all') {
-          const visuals = getFormatVisuals(doc.fileExtension, doc.isExternalLink);
-          if (visuals.category !== selectedFormatFilter) return false;
-        }
-
-        return true;
-      })
-      .sort((a, b) => {
-        if (sortBy === 'newest') {
-          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-        }
-        if (sortBy === 'oldest') {
-          return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-        }
-        if (sortBy === 'largest') {
-          return (b.sizeBytes || 0) - (a.sizeBytes || 0);
-        }
-        if (sortBy === 'name') {
-          return a.name.localeCompare(b.name);
-        }
-        return 0;
-      });
-  }, [documents, searchQuery, selectedSubjectFilter, selectedFormatFilter, sortBy, subjectsMap]);
-
-  // Tipos para filtrar: «Todos» y solo los que tienen algún archivo (el elegido se queda aunque ya no haya)
-  const formatOptions = useMemo(() => {
-    const present = new Set(documents.map((doc) => getFormatVisuals(doc.fileExtension, doc.isExternalLink).category));
-    return FORMAT_FILTERS.filter((f) => f.id === 'all' || present.has(f.id) || f.id === selectedFormatFilter);
-  }, [documents, selectedFormatFilter]);
-
-  // Compartir documento o enlace: abre la hoja inferior unificada (ADR 046)
-  const handleShareDoc = async (doc: SubjectDocumentItem) => {
-    setActionError(null);
-    shareHub.openDocument(doc);
+  const clearFilters = () => {
+    setSearchQuery('');
+    setSubjectFilter('all');
+    setKindFilter('all');
   };
 
-  // Abrir documento con manejo de estados
-  const handleOpenDoc = async (doc: SubjectDocumentItem) => {
+  const handleOpen = async (doc: SubjectDocumentItem) => {
+    if (openingId) return;
+    setOpeningId(doc.id);
     try {
-      setIsOpeningId(doc.id);
-      setActionError(null);
       await openDocument(doc);
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setActionError(err.message);
-      } else {
-        setActionError('No se pudo abrir el archivo.');
-      }
+    } catch (error) {
+      setNotice({ text: messageOf(error, 'No se pudo abrir el archivo.'), variant: 'error' });
     } finally {
-      setIsOpeningId(null);
+      setOpeningId(null);
     }
   };
 
-  const handleOpenAdd = () => {
-    if (subjects.length === 0) {
-      setActionError('Debes registrar al menos una materia antes de vincular archivos.');
-      return;
-    }
-    setViewMode('add');
+  const handleDelete = async (doc: SubjectDocumentItem) => {
+    const undo = await deleteDocument(doc.id);
+    setToDelete(null);
+    setViewMode('list');
+    setOpenedDoc(null);
+    setNotice({
+      text: doc.isExternalLink ? 'Enlace eliminado.' : 'Archivo eliminado.',
+      action: undo && { label: 'Deshacer', onClick: () => void undo() },
+    });
   };
 
-  // 1. APARTADO INDEPENDIENTE A PANTALLA COMPLETA: VINCULAR DOCUMENTO
+  const handleRename = async (doc: SubjectDocumentItem, name: string) => {
+    setToRename(null);
+    if (name === doc.name) return;
+    try {
+      await renameDocument(doc.id, name);
+      setNotice({ text: 'Nombre actualizado.' });
+    } catch (error) {
+      setNotice({ text: messageOf(error, 'No se pudo cambiar el nombre.'), variant: 'error' });
+    }
+  };
+
+  const openReassign = (doc: SubjectDocumentItem, from: 'list' | 'details') => {
+    setOpenedDoc(doc);
+    setReassignReturn(from);
+    setViewMode('reassign');
+  };
+
+  const leaveReassign = () => {
+    if (reassignReturn === 'list') setOpenedDoc(null);
+    setViewMode(reassignReturn);
+  };
+
   if (viewMode === 'add') {
     return (
       <DocumentLinkForm
         subjects={subjects}
-        initialSubjectId={selectedSubjectFilter !== 'all' ? selectedSubjectFilter : undefined}
-        onSubmitLocalFile={async (subjectId, file) => {
-          await addLocalDocument(subjectId, file);
+        initialSubjectId={subjectFilter === 'all' ? undefined : subjectFilter}
+        onAddFile={addLocalDocument}
+        onAddLink={addExternalLink}
+        onDone={({ count, subjectId, isLink }) => {
           setViewMode('list');
-          showDocToast('Archivo vinculado correctamente');
-        }}
-        onSubmitExternalLink={async (subjectId, name, url) => {
-          await addExternalLink(subjectId, name, url);
-          setViewMode('list');
-          showDocToast('Enlace guardado correctamente');
+          // Lo recién agregado tiene que verse: si un filtro lo dejaría fuera, se quita
+          setSearchQuery('');
+          setKindFilter('all');
+          if (subjectFilter !== 'all' && subjectFilter !== (subjectId || NO_SUBJECT)) setSubjectFilter('all');
+          setNotice({ text: isLink ? 'Enlace agregado.' : count === 1 ? 'Archivo agregado.' : `Se agregaron ${count} archivos.` });
         }}
         onCancel={() => setViewMode('list')}
       />
     );
   }
 
-  // Aviso compartido por la lista y la ficha técnica (antes solo existía en la lista, así que los
-  // mensajes de la ficha —copiar, compartir— no se veían)
-  const docToastElement = (
-    <ContextualToast
-      message={docToast || actionError}
-      bottomOffset="nav"
-      onClose={() => {
-        setDocToast(null);
-        setActionError(null);
-      }}
-    />
+  // Los mismos avisos y diálogos en la lista y en la ficha
+  const overlays = (
+    <>
+      <ContextualToast
+        message={notice?.text ?? null}
+        variant={notice?.variant}
+        action={notice?.action}
+        bottomOffset={viewMode === 'list' ? 'nav' : 'compact'}
+        onClose={() => setNotice(null)}
+      />
+      <DeleteDocumentDialog document={toDelete} onConfirm={handleDelete} onCancel={() => setToDelete(null)} />
+      <RenameDocumentDialog document={toRename} onRename={(doc, name) => void handleRename(doc, name)} onClose={() => setToRename(null)} />
+    </>
   );
 
-  // 2. APARTADO INDEPENDIENTE A PANTALLA COMPLETA: FICHA TÉCNICA
   if (viewMode === 'details' && selectedDoc) {
-    const docSubject = subjectsMap.get(selectedDoc.subjectId);
     return (
       <>
-      {docToastElement}
-      <DocumentDetailView
-        document={selectedDoc}
-        subject={docSubject}
-        onBack={() => {
-          setViewMode('list');
-          setSelectedDoc(null);
-        }}
-        onOpen={async (doc) => {
-          await handleOpenDoc(doc);
-        }}
-        onShare={handleShareDoc}
-        onRequestReassign={(doc) => {
-          setSelectedDoc(doc);
-          setReassignReturn('details');
-          setViewMode('reassign');
-        }}
-        onDelete={(doc) => {
-          deleteDocument(doc.id);
-          setViewMode('list');
-          setSelectedDoc(null);
-          showDocToast('Archivo eliminado');
-        }}
-        onShowToast={showDocToast}
-      />
+        {overlays}
+        <DocumentDetailView
+          document={selectedDoc}
+          subject={subjectsMap.get(selectedDoc.subjectId)}
+          onBack={() => {
+            setViewMode('list');
+            setOpenedDoc(null);
+          }}
+          onOpen={handleOpen}
+          onShare={(doc) => shareHub.openDocument(doc)}
+          onRequestRename={setToRename}
+          onRequestReassign={(doc) => openReassign(doc, 'details')}
+          onRequestDelete={setToDelete}
+          onShowToast={(text) => setNotice({ text })}
+        />
       </>
     );
   }
 
-  // 3. APARTADO INDEPENDIENTE A PANTALLA COMPLETA: REASIGNAR MATERIA
   if (viewMode === 'reassign' && selectedDoc) {
-    const docSubject = subjectsMap.get(selectedDoc.subjectId);
     return (
       <DocumentReassignView
         document={selectedDoc}
-        currentSubject={docSubject}
+        currentSubject={subjectsMap.get(selectedDoc.subjectId)}
         subjects={subjects}
-        onConfirmReassign={async (docId, newSubjectId) => {
-          await reassignSubject(docId, newSubjectId);
-          // De vuelta a donde estaba (la ficha, ya con su nueva materia, o la lista)
-          setSelectedDoc(reassignReturn === 'details' ? { ...selectedDoc, subjectId: newSubjectId } : null);
-          setViewMode(reassignReturn);
-          showDocToast('Movido a la nueva materia');
+        backLabel={reassignReturn === 'details' ? 'Volver a la ficha' : 'Volver a los archivos'}
+        onConfirmReassign={async (doc, newSubjectId) => {
+          const previous = doc.subjectId;
+          await reassignSubject(doc.id, newSubjectId);
+          leaveReassign();
+          setNotice({
+            text: `Archivo cambiado a ${subjectsMap.get(newSubjectId)?.name ?? 'Sin materia'}.`,
+            action: { label: 'Deshacer', onClick: () => void reassignSubject(doc.id, previous) },
+          });
         }}
-        onCancel={() => {
-          if (reassignReturn === 'list') setSelectedDoc(null);
-          setViewMode(reassignReturn);
-        }}
+        onCancel={leaveReassign}
       />
     );
   }
 
-  // 4. APARTADO PRINCIPAL: CATÁLOGO Y LISTADO GENERAL
+  const isFiltered = searchQuery.trim() !== '' || subjectFilter !== 'all' || kindFilter !== 'all';
+
   return (
     <div className="glass-legible space-y-3.5 w-full animate-in fade-in duration-200">
-      {/* 1. CABECERA COMÚN (ADR 020): el total y el tamaño pasan a la línea de ayuda (antes una
-          insignia que competía con el título); «Agregar archivo», la única acción rellena */}
       <SectionHeader
         areaColor={AREA_COLOR.documents}
         title="Archivos"
         subtitle={
-          stats.totalCount === 0
-            ? 'Presentaciones, guías PDF, archivos Word y enlaces por materia.'
+          documents.length === 0
+            ? 'Guías, presentaciones, fotos y enlaces de tus materias.'
             : // Si solo hay enlaces no ocupan espacio: «0 B» no le dice nada a nadie
-              `${stats.totalCount} ${stats.totalCount === 1 ? 'archivo' : 'archivos'}${stats.totalBytesRaw > 0 ? ` · ${stats.totalBytesFormatted}` : ''}`
+              `${documents.length} ${documents.length === 1 ? 'archivo' : 'archivos'}${totalBytes > 0 ? ` · ${formatBytes(totalBytes)}` : ''}`
         }
-        primary={{ label: 'Agregar archivo', icon: <FolderPlus aria-hidden="true" />, onClick: handleOpenAdd, color: AREA_COLOR.documents }}
+        primary={{ label: 'Agregar archivo', icon: <FolderPlus aria-hidden="true" />, onClick: () => setViewMode('add'), color: AREA_COLOR.documents }}
       />
 
-      {/* Sin ningún archivo, buscar, ordenar y filtrar no sirven: solo queda el estado vacío con su
-          botón (bitácora de mejoras continuas, entrada 4) */}
+      {/* Sin ningún archivo, buscar, ordenar y filtrar no sirven: queda el estado vacío con su botón */}
       {documents.length > 0 && (
-      <>
-      {/* 2. Búsqueda y orden: fijos bajo el Navbar al hacer scroll. Van fuera del bloque de
-          filtros porque un elemento sticky solo se queda pegado mientras su contenedor esté visible */}
-      <StickyToolbar className="lg:max-w-3xl">
-        <div className="flex items-center gap-2">
-          {/* Campo de Búsqueda (mismo componente que Profesores y Apuntes) */}
-          <SearchField
-            value={searchQuery}
-            onChange={setSearchQuery}
-            placeholder="Buscar archivos…"
-            ariaLabel="Buscar archivos por nombre o por materia"
-            className="flex-1"
-            shape="square"
-          />
+        <>
+          {/* Fuera del bloque de filtros: un elemento sticky solo se queda pegado mientras su contenedor esté visible */}
+          <StickyToolbar className="lg:max-w-3xl">
+            <div className="flex items-center gap-2">
+              <SearchField
+                value={searchQuery}
+                onChange={setSearchQuery}
+                placeholder="Buscar archivos…"
+                ariaLabel="Buscar archivos por nombre, tipo o materia"
+                className="flex-1"
+                shape="square"
+              />
+              <M3Select<DocumentSort>
+                value={sortBy}
+                onChange={(sort) => {
+                  setSortBy(sort);
+                  setStringPref(SORT_KEY, sort);
+                }}
+                variant="icon"
+                placeholder="Ordenar archivos por"
+                leadingIcon={<ArrowUpDown aria-hidden="true" />}
+                menuAlign="right"
+                options={SORT_OPTIONS}
+              />
+            </div>
+          </StickyToolbar>
 
-          {/* Selector de Ordenamiento M3 */}
-          <M3Select<SortByType>
-            value={sortBy}
-            onChange={setSortBy}
-            variant="icon"
-            leadingIcon={<ArrowUpDown aria-hidden="true" />}
-            menuAlign="right"
-            options={[
-              { icon: <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'newest', label: 'Más recientes' },
-              { icon: <History className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'oldest', label: 'Más antiguos' },
-              { icon: <HardDrive className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'largest', label: 'Mayor tamaño' },
-              { icon: <ArrowDownAZ className="h-4 w-4 shrink-0" aria-hidden="true" />, value: 'name', label: 'Nombre A-Z' },
-            ]}
-          />
-        </div>
-      </StickyToolbar>
-
-      {/* Filtros por materia y por tipo con la píldora común de Agenda y Apuntes (similitud). Los
-          tipos solo aparecen si hay archivos de más de un tipo (divulgación progresiva, Hick) */}
-      <div className="space-y-2">
-        <ScrollRow
-          className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-0.5 pr-8 [scrollbar-width:none] select-none sm:flex-wrap sm:overflow-visible sm:pr-1"
-          role="group"
-          aria-label="Filtrar por materia"
-        >
-          <ChoiceChip selected={selectedSubjectFilter === 'all'} onClick={() => setSelectedSubjectFilter('all')} count={documents.length}>
-            Todos
-          </ChoiceChip>
-
-          {subjects.map((subj) => (
-            <ChoiceChip
-              key={subj.id}
-              selected={selectedSubjectFilter === subj.id}
-              onClick={() => setSelectedSubjectFilter(subj.id)}
-              icon={<SubjectBadge icon={subj.icon} color={subj.color} size="select" />}
-              count={subjectDocCounts.get(subj.id) || undefined}
-            >
-              {subj.name}
-            </ChoiceChip>
-          ))}
-        </ScrollRow>
-
-        {formatOptions.length > 2 && (
-          <ScrollRow
-            className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-0.5 pr-8 [scrollbar-width:none] select-none sm:flex-wrap sm:overflow-visible sm:pr-1"
-            role="group"
-            aria-label="Filtrar por tipo"
-          >
-            {formatOptions.map((f) => (
-              <ChoiceChip key={f.id} selected={selectedFormatFilter === f.id} onClick={() => setSelectedFormatFilter(f.id)} icon={f.icon}>
-                {f.label}
-              </ChoiceChip>
-            ))}
-          </ScrollRow>
-        )}
-      </div>
-      </>
+          <div className="space-y-2">
+            {/* Una sola materia o un solo tipo no filtran nada: la fila no sale */}
+            {(subjectChips.length > 1 || subjectFilter !== 'all') && (
+              <ScrollRow className={CHIP_ROW_CLASS} role="group" aria-label="Filtrar por materia">
+                <ChoiceChip selected={subjectFilter === 'all'} onClick={() => setSubjectFilter('all')} count={documents.length}>
+                  Todos
+                </ChoiceChip>
+                {subjectChips.map((chip) => (
+                  <ChoiceChip key={chip.id} selected={subjectFilter === chip.id} onClick={() => setSubjectFilter(chip.id)} icon={chip.icon} count={chip.count}>
+                    {chip.name}
+                  </ChoiceChip>
+                ))}
+              </ScrollRow>
+            )}
+            {kindChips.length > 2 && (
+              <ScrollRow className={CHIP_ROW_CLASS} role="group" aria-label="Filtrar por tipo">
+                {kindChips.map((filter) => (
+                  <ChoiceChip key={filter.id} selected={kindFilter === filter.id} onClick={() => setKindFilter(filter.id)} icon={filter.icon}>
+                    {filter.label}
+                  </ChoiceChip>
+                ))}
+              </ScrollRow>
+            )}
+          </div>
+        </>
       )}
 
-      {/* 3. Listado de Archivos en Rejilla M3 */}
-      {isLoading ? null : filteredAndSortedDocs.length === 0 ? (
-        <EmptyState
-          className="mb-28"
-          // Sin archivos: los formatos que admite, como fichas de colores (dicen qué se puede guardar)
-          icon={<FolderOpen />}
-          art={
-            documents.length === 0 ? (
-              <div className="mx-auto flex w-fit items-end justify-center gap-1.5" aria-hidden="true">
-                {(
-                  [
-                    ['pdf', false, '-rotate-6'],
-                    ['docx', false, '-translate-y-1'],
-                    ['pptx', false, '-translate-y-1'],
-                    ['', true, 'rotate-6'],
-                  ] as const
-                ).map(([ext, isLink, tilt]) => {
-                  const v = getFormatVisuals(ext, isLink);
-                  return (
-                    <span
-                      key={v.label}
-                      className={`flex h-10 w-10 items-center justify-center rounded-2xl shadow-2xs ${tilt}`}
-                      style={{ backgroundColor: v.bg }}
-                    >
-                      {v.icon}
-                    </span>
-                  );
-                })}
-              </div>
-            ) : undefined
-          }
-          title={documents.length === 0 ? 'Aún no tienes archivos' : 'No se encontraron archivos con los filtros actuales'}
-          description={
-            documents.length === 0
-              ? 'Agrega diapositivas, archivos Word, guías PDF o enlaces web para organizarlos por materia.'
-              : 'Prueba cambiando la materia seleccionada o borrando la búsqueda.'
-          }
-          action={
-            documents.length === 0 && (
-              <button
-                type="button"
-                onClick={handleOpenAdd}
-                style={{ backgroundColor: AREA_COLOR.documents }}
-                className="hit-44 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold text-white shadow-2xs transition-[filter,transform] duration-150 hover:brightness-110 active:scale-95"
-              >
-                <Plus className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
-                <span>Agregar mi primer archivo</span>
-              </button>
-            )
-          }
-        />
+      {isLoading ? null : visibleDocs.length === 0 ? (
+        documents.length === 0 ? (
+          <EmptyState
+            className="mb-28"
+            art={EMPTY_ART}
+            title="Guarda tus archivos"
+            description="PDF, Word, presentaciones, fotos o enlaces, ordenados por materia y a mano también sin internet."
+            action={
+              <Button variant="secondary" size="sm" icon={<FolderPlus className="h-4 w-4" aria-hidden="true" />} onClick={() => setViewMode('add')} className="min-h-10">
+                Agregar mi primer archivo
+              </Button>
+            }
+          />
+        ) : (
+          <EmptyState
+            className="mb-28"
+            icon={<FolderOpen />}
+            title="No se encontraron archivos"
+            description={
+              searchQuery.trim()
+                ? `Nada coincide con «${searchQuery.trim()}»${subjectFilter !== 'all' || kindFilter !== 'all' ? ' en lo que filtraste' : ''}. Se busca por nombre, tipo y materia.`
+                : 'No hay ninguno con esos filtros.'
+            }
+            action={
+              isFiltered && (
+                <Button variant="secondary" size="sm" icon={<X className="h-4 w-4" aria-hidden="true" />} onClick={clearFilters} className="min-h-10">
+                  Ver todos
+                </Button>
+              )
+            }
+          />
+        )
       ) : (
         // pb-28 en el teléfono: la última tarjeta queda libre de los botones flotantes
         <div className={`${CARD_GRID_CLASS} pb-28`}>
-          {filteredAndSortedDocs.map((doc) => {
-            const visuals = getFormatVisuals(doc.fileExtension, doc.isExternalLink);
-            const subj = subjectsMap.get(doc.subjectId);
-            const isOpening = isOpeningId === doc.id;
-
-            return (
-              <div
-                key={doc.id}
-                onClick={() => !isOpening && handleOpenDoc(doc)}
-                className={`${CARD_SURFACE_CLASS} ${CARD_INTERACTIVE_CLASS} content-auto p-2.5 sm:p-3.5 flex flex-col justify-between gap-2.5 cursor-pointer group select-none ${
-                  isOpening ? 'opacity-70 ring-2 ring-[var(--color-md-primary)]/40' : ''
-                }`}
-              >
-                {/* Parte Superior: Ícono, Título y Ficha Técnica */}
-                <div className="flex items-start gap-2.5">
-                  <div
-                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 shadow-2xs ring-1 ring-white/20 select-none"
-                    style={{ backgroundColor: visuals.bg }}
-                  >
-                    {visuals.icon}
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <h4 className="text-xs sm:text-sm font-bold text-[var(--color-md-on-surface)] truncate group-hover:text-[var(--color-md-primary)] transition-colors leading-snug">
-                      <span className="sr-only">{visuals.label}: </span>
-                      {doc.name}
-                    </h4>
-                    {/* Ficha técnica: el formato como chip con punto (ADR 021) y, al lado, tamaño y fecha */}
-                    <p className="mt-1 flex min-w-0 items-center gap-1.5 text-11px text-[var(--color-md-on-surface-variant)]">
-                      <span
-                        aria-hidden="true"
-                        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-md-on-surface)]/[0.07] py-0.5 pl-1.5 pr-2 text-11px font-bold tracking-wide"
-                      >
-                        <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: visuals.bg }} />
-                        {doc.isExternalLink ? 'ENLACE' : visuals.label}
-                      </span>
-                      <span className="min-w-0 truncate">
-                        {[
-                          !doc.isExternalLink && doc.sizeBytes ? formatBytes(doc.sizeBytes) : null,
-                          new Date(doc.createdAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }),
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </span>
-                    </p>
-                  </div>
-
-                  {/* Menú Contextual M3 (Kebab ⋮) para Descongestionar Tarjetas */}
-                  <M3KebabMenu
-                    title={doc.name}
-                    subtitle={subj?.name ?? 'Archivo'}
-                    accent={subj?.color}
-                    size="md"
-                    items={[
-                      {
-                        id: 'open',
-                        label: isOpening ? 'Abriendo...' : 'Abrir archivo / enlace',
-                        icon: <ArrowUpRight className="w-3.5 h-3.5" />,
-                        variant: 'primary',
-                        disabled: isOpening,
-                        onClick: () => handleOpenDoc(doc),
-                      },
-                      {
-                        id: 'share',
-                        label: 'Compartir archivo',
-                        icon: <Share2 className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
-                        onClick: () => void handleShareDoc(doc),
-                      },
-                      {
-                        id: 'details',
-                        label: 'Ver ficha',
-                        icon: <Info className="w-3.5 h-3.5 text-[#00639B] dark:text-[#92CCFF]" />,
-                        onClick: () => {
-                          setSelectedDoc(doc);
-                          setViewMode('details');
-                        },
-                      },
-                      {
-                        id: 'reassign',
-                        label: 'Cambiar de materia',
-                        icon: <RefreshCw className="w-3.5 h-3.5" />,
-                        onClick: () => {
-                          setSelectedDoc(doc);
-                          setReassignReturn('list');
-                          setViewMode('reassign');
-                        },
-                      },
-                      {
-                        id: 'delete',
-                        label: 'Quitar acceso directo',
-                        icon: <Trash2 className="w-3.5 h-3.5" />,
-                        variant: 'destructive',
-                        onClick: () => {
-                          deleteDocument(doc.id);
-                          showDocToast('Archivo eliminado');
-                        },
-                      },
-                    ]}
-                  />
-                </div>
-
-                {/* Parte Inferior: Materia asignada y Acción Primaria Descongestionada */}
-                {/* Sin línea divisoria (ADR 021): la materia va en píldora con su punto de color */}
-                <div className="flex items-center justify-between gap-1.5 pt-1 text-11px">
-                  <div className="flex min-w-0 flex-1 items-center">
-                    {subj ? (
-                      <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-[var(--color-md-on-surface)]/[0.07] py-1 pl-2 pr-2.5 font-bold text-[var(--color-md-on-surface-variant)]">
-                        <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: subj.color }} aria-hidden="true" />
-                        <span className="truncate" title={subj.name}>
-                          {subj.name}
-                        </span>
-                      </span>
-                    ) : (
-                      <span className="italic text-[var(--color-md-outline)]">Sin materia</span>
-                    )}
-                  </div>
-
-                  {/* Acción Primaria Canónica en Thumb Zone */}
-                  <button
-                    type="button"
-                    disabled={isOpening}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleOpenDoc(doc);
-                    }}
-                    className="hit-44 inline-flex h-9 items-center gap-1.5 px-3.5 rounded-full text-xs font-bold bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] hover:brightness-[0.97] hover:shadow-xs active:scale-95 transition-[filter,transform,box-shadow] duration-150 shadow-2xs cursor-pointer disabled:opacity-40 shrink-0"
-                  >
-                    <ArrowUpRight className={`h-4 w-4 ${isOpening ? 'animate-spin' : ''}`} />
-                    <span>{isOpening ? 'Abriendo...' : 'Abrir'}</span>
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+          {visibleDocs.map((doc) => (
+            <DocumentCard
+              key={doc.id}
+              document={doc}
+              subject={subjectsMap.get(doc.subjectId)}
+              dateLabel={shortNoteDate(doc.createdAt, today)}
+              isOpening={openingId === doc.id}
+              onOpen={() => void handleOpen(doc)}
+              onDetails={() => {
+                setOpenedDoc(doc);
+                setViewMode('details');
+              }}
+              onRename={() => setToRename(doc)}
+              onReassign={() => openReassign(doc, 'list')}
+              onShare={() => shareHub.openDocument(doc)}
+              onDelete={() => setToDelete(doc)}
+            />
+          ))}
         </div>
       )}
 
-      {/* Notificación Contextual */}
-      {docToastElement}
+      {overlays}
 
-      {/* Botón Flotante Compacto (visible solo en modo lista) */}
       <WhenTabVisible tab="documents" when={viewMode === 'list'}>
-      <DraggableFAB
-        colorScheme="documents"
-        onClick={handleOpenAdd}
-        label="Agregar archivo"
-        icon={<FolderPlus className="w-6 h-6 stroke-[2.2]" />}
-      />
+        <DraggableFAB
+          colorScheme="documents"
+          onClick={() => setViewMode('add')}
+          label="Agregar archivo"
+          icon={<FolderPlus className="w-6 h-6 stroke-[2.2]" />}
+        />
       </WhenTabVisible>
     </div>
   );
