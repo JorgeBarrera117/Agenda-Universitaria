@@ -179,7 +179,7 @@ export const NewSemesterWizardModal: React.FC<NewSemesterWizardModalProps> = ({ 
               type="button"
               onClick={() => void runBackup()}
               disabled={backup.status === 'saving'}
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-md-primary-container)] px-4 text-sm font-bold text-[var(--color-md-on-primary-container)] transition-all duration-150 active:scale-[0.98] disabled:opacity-60"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-md-primary-container)] px-4 text-sm font-bold text-[var(--color-md-on-primary-container)] transition-all duration-150 active:scale-[0.98] disabled:opacity-40"
             >
               {backup.status === 'saving' ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -213,7 +213,7 @@ export const NewSemesterWizardModal: React.FC<NewSemesterWizardModalProps> = ({ 
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               maxLength={60}
-              placeholder="ej. Semestre 2026-II o Sexto Semestre"
+              placeholder="Ej.: Semestre 2026-II o Sexto Semestre"
               className={formInputClass}
               autoFocus
             />

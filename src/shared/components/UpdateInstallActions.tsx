@@ -12,7 +12,7 @@ interface UpdateInstallActionsProps {
 }
 
 const primaryButton =
-  'inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-md-primary)] px-4 text-sm font-bold text-[var(--color-md-on-primary)] shadow-xs transition-[transform,background-color] duration-150 ease-out hover:bg-[var(--color-md-primary-hover)] active:scale-[0.98] disabled:opacity-60';
+  'inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-md-primary)] px-4 text-sm font-bold text-[var(--color-md-on-primary)] shadow-xs transition-[transform,background-color] duration-150 ease-out hover:bg-[var(--color-md-primary-hover)] active:scale-[0.98] disabled:opacity-40';
 const textButton =
   'inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-surface-container-high)]';
 

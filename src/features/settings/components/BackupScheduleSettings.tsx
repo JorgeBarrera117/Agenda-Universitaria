@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { AlertBanner } from '../../../shared/components/atoms';
 import { BellRing, CalendarClock, CloudOff, History } from 'lucide-react';
 import { M3Switch, SettingsCard } from './SettingsPrimitives';
 import { useAppSettings } from '../hooks/useAppSettings';
@@ -35,7 +36,7 @@ export const BackupScheduleSettings: React.FC = () => {
   ) => (
     <div className="flex items-center justify-between gap-3">
       <span className="flex min-w-0 items-start gap-3">
-        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)]">
+        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)]">
           {icon}
         </span>
         <span className="min-w-0">
@@ -49,20 +50,16 @@ export const BackupScheduleSettings: React.FC = () => {
 
   return (
     <SettingsCard>
-      <p
-        // Aviso informativo plano (sin relleno ni relieve): no compite con los botones de acción
-        className={`flex items-center gap-2 border-l-2 py-1 pl-3 text-xs font-semibold ${
-          lastBackup
-            ? 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)]'
-            : 'border-[var(--color-md-warning)] text-[var(--color-md-warning)]'
-        }`}
-        role="status"
+      {/* El aviso común de la app: sin copia es una advertencia; con copia, un dato tranquilo */}
+      <AlertBanner
+        tone={lastBackup ? 'info' : 'warning'}
+        icon={lastBackup ? <History aria-hidden="true" /> : <CloudOff aria-hidden="true" />}
+        className="font-semibold"
       >
-        {lastBackup ? <History className="h-4 w-4 shrink-0" aria-hidden="true" /> : <CloudOff className="h-4 w-4 shrink-0" aria-hidden="true" />}
         {lastBackup
-          ? `Último respaldo: ${describeDaysAgo(lastBackup)} (${lastBackup.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })})`
+          ? `Última copia: ${describeDaysAgo(lastBackup)} (${lastBackup.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })})`
           : 'Aún no has hecho ninguna copia de seguridad en este dispositivo.'}
-      </p>
+      </AlertBanner>
 
       {autoAvailable
         ? row(

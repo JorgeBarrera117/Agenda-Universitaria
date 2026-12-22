@@ -10,6 +10,7 @@ import { useStudyLog } from '../hooks/useStudyLog';
 import { formatSessions, formatStudyMinutes } from '../hooks/useStudyStats';
 import type { StudySession } from '../types';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
+import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
 
 /*
  * Registro de estudio (el mismo de la nativa, StudyLog.kt): cada sesión de concentración con su día, la
@@ -158,10 +159,6 @@ const StudyLogContent: React.FC<{
       value: shown.length ? formatStudyMinutes(longest) : '—',
     },
   ];
-  const pillClass = (selected: boolean) =>
-    `hit-44 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-13px font-bold transition-[background-color,transform] duration-150 active:scale-95 ${
-      selected ? 'text-white' : 'bg-[var(--color-md-surface-container-high)] text-[var(--color-md-on-surface)]'
-    }`;
 
   return (
     <div
@@ -171,6 +168,8 @@ const StudyLogContent: React.FC<{
         {
           '--color-md-primary': 'var(--study-accent)',
           '--color-md-on-primary': 'var(--study-on-accent)',
+          '--color-md-primary-container': 'color-mix(in srgb, var(--study-accent) 20%, var(--color-md-card-bg))',
+          '--color-md-on-primary-container': 'var(--color-md-on-surface)',
         } as React.CSSProperties
       }
     >
@@ -222,36 +221,28 @@ const StudyLogContent: React.FC<{
       {/* Filtro por materia, con los minutos de cada una en el periodo */}
       {(subjectTotals.length > 1 || subjectTotals.some(([id]) => id === NO_SUBJECT)) && (
         <ScrollRow className="custom-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Filtrar por materia">
-          <button
-            type="button"
-            aria-pressed={filter === ALL_SUBJECTS}
+          <ChoiceChip
+            on="card"
+            selected={filter === ALL_SUBJECTS}
             onClick={() => setSubjectFilter(ALL_SUBJECTS)}
-            className={pillClass(filter === ALL_SUBJECTS)}
-            style={filter === ALL_SUBJECTS ? { backgroundColor: 'var(--study-accent)' } : undefined}
+            icon={<LayoutGrid className="h-4 w-4" aria-hidden="true" />}
+            className="shrink-0"
           >
-            <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
             Todas
-          </button>
+          </ChoiceChip>
           {subjectTotals.map(([id, minutes]) => {
             const subject = id === NO_SUBJECT ? undefined : subjectById.get(id);
-            const color = subject?.color ?? 'var(--color-md-on-surface-variant)';
-            const selected = filter === id;
             return (
-              <button
+              <ChoiceChip
                 key={id}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => setSubjectFilter(selected ? ALL_SUBJECTS : id)}
-                className={pillClass(selected)}
-                style={selected ? { backgroundColor: color } : undefined}
+                on="card"
+                selected={filter === id}
+                onClick={() => setSubjectFilter(filter === id ? ALL_SUBJECTS : id)}
+                icon={subject ? <SubjectBadge icon={subject.icon} color={subject.color} size="sm" /> : <Timer className="h-4 w-4" aria-hidden="true" />}
+                className="shrink-0"
               >
-                {subject ? (
-                  <SubjectBadge icon={subject.icon} color={subject.color} size="sm" />
-                ) : (
-                  <Timer className="h-3.5 w-3.5" aria-hidden="true" style={selected ? undefined : { color }} />
-                )}
                 {subject?.name ?? 'Sin materia'} · {formatStudyMinutes(minutes)}
-              </button>
+              </ChoiceChip>
             );
           })}
         </ScrollRow>

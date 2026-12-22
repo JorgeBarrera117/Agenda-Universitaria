@@ -72,7 +72,7 @@ export const UpdateSettings: React.FC<UpdateSettingsProps> = ({ initialResult, o
           type="button"
           onClick={() => void handleCheck()}
           disabled={isChecking}
-          className="hit-44 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-4 text-xs font-bold text-[var(--color-md-on-secondary-container)] shadow-2xs transition-[transform,box-shadow,filter] duration-150 ease-out hover:shadow-xs hover:brightness-[0.97] active:scale-95 disabled:opacity-60"
+          className="hit-44 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-4 text-xs font-bold text-[var(--color-md-on-secondary-container)] shadow-2xs transition-[transform,box-shadow,filter] duration-150 ease-out hover:shadow-xs hover:brightness-[0.97] active:scale-95 disabled:opacity-40"
         >
           {/* Gira en sentido horario mientras consulta (el ícono apunta al revés) */}
           <RotateCcw className={`h-4 w-4 ${isChecking ? 'animate-spin [animation-direction:reverse]' : ''}`} aria-hidden="true" />

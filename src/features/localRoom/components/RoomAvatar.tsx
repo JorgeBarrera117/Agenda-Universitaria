@@ -1,4 +1,5 @@
 import React from 'react';
+import { fillWithInk } from '../../../shared/utils/ink';
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -36,7 +37,7 @@ export const RoomAvatar: React.FC<RoomAvatarProps> = ({ name, color, photo, size
         style={{ ['--tw-ring-color' as string]: color } as React.CSSProperties}
       />
     ) : (
-      <span className={`inline-flex items-center justify-center rounded-full font-bold text-white ${SIZE_CLASS[size]}`} style={{ backgroundColor: color }} aria-hidden="true">
+      <span className={`inline-flex items-center justify-center rounded-full font-bold ${SIZE_CLASS[size]}`} style={fillWithInk(color)} aria-hidden="true">
         {initials(name)}
       </span>
     )}

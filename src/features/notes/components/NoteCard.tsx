@@ -1,6 +1,6 @@
 import React from 'react';
 import { BookOpen, Camera, Clock, Edit2, Mic, Share2, TextCursorInput, Trash2 } from 'lucide-react';
-import { SubjectIcon } from '../../subjects/components/SubjectIcon';
+import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { CARD_INTERACTIVE_CLASS, CARD_SURFACE_CLASS } from '../../../shared/styles/surfaces';
 import type { Note } from '../types';
@@ -84,12 +84,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
         onClick={() => onRead(note)}
         className={`${CARD_SURFACE_CLASS} ${CARD_INTERACTIVE_CLASS} content-auto [contain-intrinsic-size:auto_96px] flex cursor-pointer items-start gap-3 py-3.5 pl-4 pr-1 group`}
       >
-        <div
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
-          style={{ backgroundColor: category.color }}
-        >
-          <SubjectIcon icon={category.icon} className="h-5 w-5 text-white" />
-        </div>
+        <SubjectBadge icon={category.icon} color={category.color} size="lg" />
 
         <div className="min-w-0 flex-1 space-y-1">
           <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug text-[var(--color-md-on-surface)]">
@@ -147,12 +142,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
       className={`${CARD_SURFACE_CLASS} ${CARD_INTERACTIVE_CLASS} content-auto flex cursor-pointer flex-col gap-1.5 pb-3 pl-3 pr-1 pt-2 group`}
     >
       <div className="flex items-center gap-1.5">
-        <div
-          className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[7px] text-white"
-          style={{ backgroundColor: category.color }}
-        >
-          <SubjectIcon icon={category.icon} className="h-[13px] w-[13px] text-white" />
-        </div>
+        <SubjectBadge icon={category.icon} color={category.color} size={26} />
         <span className="min-w-0 flex-1 truncate text-xs font-semibold text-[var(--color-md-on-surface-variant)]" title={category.name}>
           {category.name}
         </span>

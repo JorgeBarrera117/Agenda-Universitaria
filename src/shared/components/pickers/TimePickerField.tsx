@@ -61,7 +61,7 @@ export const TimePickerField: React.FC<TimePickerFieldProps> = ({
         aria-haspopup="dialog"
         aria-label={ariaLabel ? `${ariaLabel}: ${value ? formatClockTime(value, settings.timeFormat) : 'sin hora'}` : undefined}
         aria-invalid={invalid || undefined}
-        className={`${formInputClass} flex items-center justify-between gap-2 text-left disabled:cursor-not-allowed disabled:opacity-50 ${
+        className={`${formInputClass} flex items-center justify-between gap-2 text-left disabled:cursor-not-allowed disabled:opacity-40 ${
           invalid ? 'border-[var(--color-md-error)]' : ''
         } ${className}`}
       >

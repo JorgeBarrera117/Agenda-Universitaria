@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { FLOATING_SURFACE_SHADOW } from './floatingStyles';
 
 /**
  * Fila que se desliza de lado (filtros, paletas, categorías…) con flechas para moverse a la izquierda
@@ -87,20 +88,28 @@ export function ScrollRow({ as = 'div', wrapperClassName = '', scrollRef, classN
   );
 }
 
-/** Flecha redonda para deslizar una fila; va encima del borde que se desvanece. */
-export function ScrollArrow({ direction, onClick }: { direction: 'left' | 'right'; onClick: () => void }) {
+interface ScrollArrowProps {
+  direction: 'left' | 'right';
+  onClick: () => void;
+  label?: string;
+  /** Dónde va; por defecto, a media altura del borde. */
+  className?: string;
+}
+
+/** Flecha redonda para deslizar una fila; va encima del borde que se desvanece. Se toca en 44 px. */
+export function ScrollArrow({ direction, onClick, label, className }: ScrollArrowProps) {
   const Icon = direction === 'left' ? ChevronLeft : ChevronRight;
   return (
     <button
       type="button"
       onClick={onClick}
       data-no-swipe="true"
-      aria-label={direction === 'left' ? 'Ver lo anterior' : 'Ver más'}
-      className={`absolute top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface)] text-[var(--color-md-primary)] shadow-[0_2px_8px_rgba(0,0,0,0.2)] transition-transform duration-150 ease-out hover:brightness-95 active:scale-95 ${
-        direction === 'left' ? 'left-0' : 'right-0'
+      aria-label={label ?? (direction === 'left' ? 'Ver lo anterior' : 'Ver más')}
+      className={`absolute z-10 h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[var(--color-md-card-bg)] text-[var(--color-md-primary)] ${FLOATING_SURFACE_SHADOW} transition-transform duration-150 ease-out before:absolute before:-inset-1 before:content-[''] active:scale-95 ${
+        className ?? `top-1/2 flex -translate-y-1/2 ${direction === 'left' ? 'left-0' : 'right-0'}`
       }`}
     >
-      <Icon className="h-4 w-4" aria-hidden="true" />
+      <Icon className="h-5 w-5" aria-hidden="true" />
     </button>
   );
 }

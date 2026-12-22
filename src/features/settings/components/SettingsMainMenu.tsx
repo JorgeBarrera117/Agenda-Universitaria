@@ -25,6 +25,7 @@ import type { AppSettings } from '../types';
 import type { SettingsCategory } from '../utils/settingsMeta';
 import { SettingsGroup, SettingsRow } from './SettingsPrimitives';
 import { StudentCredential } from './StudentCredential';
+import { formatBytes } from '../../../shared/utils/formatBytes';
 
 interface SettingsMainMenuProps {
   settings: AppSettings;
@@ -140,7 +141,7 @@ export const SettingsMainMenu: React.FC<SettingsMainMenuProps> = ({
             icon={<Database className="h-4 w-4" />}
             title="Datos y copias de seguridad"
             subtitle="Respaldo y pasar a otro dispositivo"
-            value={typeof storageUsedMB === 'number' ? `${storageUsedMB.toFixed(1)} MB` : 'Local'}
+            value={typeof storageUsedMB === 'number' ? formatBytes(storageUsedMB * 1024 * 1024) : 'Local'}
             onClick={() => onOpenSubView('backup')}
           />
           <SettingsRow
@@ -151,6 +152,9 @@ export const SettingsMainMenu: React.FC<SettingsMainMenuProps> = ({
             valueTone={lockActive ? 'active' : 'neutral'}
             onClick={() => onOpenSubView('security')}
           />
+        </SettingsGroup>
+
+        <SettingsGroup title="La agenda">
           {/* Un permiso sin activar pide atención: se marca, no se deja como texto gris */}
           <SettingsRow
             icon={<ShieldCheck className="h-4 w-4" />}
@@ -160,9 +164,6 @@ export const SettingsMainMenu: React.FC<SettingsMainMenuProps> = ({
             valueTone={!permissionsLoaded ? 'neutral' : pendingPermissionsCount === 0 ? 'active' : 'attention'}
             onClick={() => onOpenSubView('permissions')}
           />
-        </SettingsGroup>
-
-        <SettingsGroup title="La agenda">
           {/* Las actualizaciones viven dentro de "Acerca de": si hay una versión nueva (p. ej.
               porque se pospuso el aviso), la fila lo indica con la insignia */}
           <SettingsRow

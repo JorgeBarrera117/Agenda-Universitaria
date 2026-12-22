@@ -38,6 +38,7 @@ import { SavedCompanionsRow } from './SavedCompanionsRow';
 import { Disclosure } from '../../../shared/components/Disclosure';
 import { echoSurface, useWallpaperEcho } from '../../../shared/wallpapers/useWallpaperEcho';
 import { WallpaperEchoLayer } from '../../../shared/components/WallpaperEchoLayer';
+import { fillWithInk } from '../../../shared/utils/ink';
 
 const QrScanner = lazy(() => import('../../transfer/components/QrScanner').then((m) => ({ default: m.QrScanner })));
 const TransferLauncher = lazy(() => import('../../transfer/components/TransferLauncher').then((m) => ({ default: m.TransferLauncher })));
@@ -546,8 +547,8 @@ const IdentityEditor: React.FC<IdentityEditorProps> = ({ profile, name, hasProfi
             aria-checked={color === option}
             aria-label={`Color ${option}`}
             onClick={() => setColor(option)}
-            className="flex aspect-square w-full max-w-9 items-center justify-center justify-self-center rounded-full text-white ring-offset-2 ring-offset-[var(--color-md-surface-container)] transition-transform active:scale-95 aria-checked:ring-2 aria-checked:ring-[var(--color-md-primary)]"
-            style={{ backgroundColor: option }}
+            className="flex aspect-square w-full max-w-9 items-center justify-center justify-self-center rounded-full ring-offset-2 ring-offset-[var(--color-md-surface-container)] transition-transform active:scale-95 aria-checked:ring-2 aria-checked:ring-[var(--color-md-primary)]"
+            style={fillWithInk(option)}
           >
             {color === option && <Check className="h-4 w-4" aria-hidden="true" />}
           </button>

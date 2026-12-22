@@ -29,6 +29,8 @@ import {
   type SegmentedOption,
   type FormSheetHandle,
 } from '../../../shared/components/form';
+import { formatBytes } from '../../../shared/utils/formatBytes';
+import { optionChipClass } from '../../../shared/styles/surfaces';
 
 export interface DocumentLinkFormProps {
   subjects: Subject[];
@@ -55,11 +57,6 @@ const CLOUD_PRESETS = [
   { label: 'Dropbox', urlPrefix: 'https://dropbox.com/' },
 ];
 
-function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
 
 /** Ícono y etiqueta legible según la extensión del archivo. */
 function describeFileType(fileName: string): { Icon: React.ComponentType<{ className?: string }>; label: string } {
@@ -72,11 +69,6 @@ function describeFileType(fileName: string): { Icon: React.ComponentType<{ class
   return { Icon: File, label: ext ? ext.toUpperCase() : 'Archivo' };
 }
 
-function formatPreviewSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
   subjects,
@@ -209,7 +201,7 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
       }
       chips={
         addMode === 'file' && selectedFile ? (
-          <DetailChip icon={<HardDrive className="h-3 w-3 shrink-0" aria-hidden="true" />}>{formatPreviewSize(selectedFile.size)}</DetailChip>
+          <DetailChip icon={<HardDrive className="h-3 w-3 shrink-0" aria-hidden="true" />}>{formatBytes(selectedFile.size)}</DetailChip>
         ) : previewHost ? (
           <DetailChip icon={<Globe className="h-3 w-3 shrink-0" aria-hidden="true" />}>{previewHost}</DetailChip>
         ) : undefined
@@ -221,7 +213,7 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
     <>
       <FormSheet
         preview={preview}
-        title="Vincular archivo"
+        title="Agregar archivo"
         subtitle={currentSubject ? `Para ${currentSubject.name}` : 'Guías, diapositivas y enlaces por materia'}
         onBack={onCancel}
         onRequestBack={handleRequestBack}
@@ -229,7 +221,7 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
         backLabel="Volver a los archivos"
         backPriority={BACK_PRIORITY.SUBVIEW}
         onSubmit={handleSubmit}
-        submitLabel={addMode === 'file' ? 'Vincular' : 'Guardar enlace'}
+        submitLabel={addMode === 'file' ? 'Agregar' : 'Guardar enlace'}
         isSubmitting={isSubmitting}
         submitDisabled={addMode === 'file' && !selectedFile}
         error={errorMessage}
@@ -281,7 +273,7 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
                 <div className="min-w-0 flex-1">
                   <p className="break-all text-sm font-bold leading-snug line-clamp-2">{selectedFile.name}</p>
                   <p className="text-xs font-medium opacity-80">
-                    {fileType.label} · {formatFileSize(selectedFile.size)}
+                    {fileType.label} · {formatBytes(selectedFile.size)}
                   </p>
                   <p className="mt-1 flex items-center gap-1 text-11px font-bold">
                     <FileCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -348,7 +340,7 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
                       if (!linkUrl) setLinkUrl(preset.urlPrefix);
                       if (!linkName) setLinkName(`Carpeta en ${preset.label}`);
                     }}
-                    className="hit-44 h-8 rounded-full border border-[var(--color-md-outline-variant)] px-3 text-xs font-bold text-[var(--color-md-on-surface-variant)] transition-all duration-150 ease-out hover:border-[var(--color-md-outline)] hover:text-[var(--color-md-on-surface)] active:scale-95"
+                    className={optionChipClass(false)}
                   >
                     + {preset.label}
                   </button>
@@ -366,7 +358,7 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({
                       setLinkName(e.target.value);
                       setErrorMessage(null);
                     }}
-                    placeholder="ej. Diapositivas unidad 3"
+                    placeholder="Ej.: Diapositivas unidad 3"
                     className={`${formInputClass} pl-9`}
                   />
                 </div>

@@ -277,7 +277,7 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
           color={category.color}
           leading={
             <DetailIconTile color={category.color}>
-              <SubjectIcon icon={category.icon} className="h-8 w-8 text-white" />
+              <SubjectIcon icon={category.icon} className="h-8 w-8" />
             </DetailIconTile>
           }
           kicker={category.code ? `${category.name} · ${category.code}` : category.name}
@@ -371,7 +371,7 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
                     disabled={isUploadingInReader}
                     onClick={() => readerCameraInputRef.current?.click()}
                     aria-label="Tomar otra foto"
-                    className="hit-44 flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:opacity-50"
+                    className="hit-44 flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:opacity-40"
                   >
                     <Camera className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -380,7 +380,7 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
                     disabled={isUploadingInReader}
                     onClick={() => readerGalleryInputRef.current?.click()}
                     aria-label="Añadir desde la galería"
-                    className="hit-44 flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:opacity-50"
+                    className="hit-44 flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:opacity-40"
                   >
                     <ImageIcon className="h-4 w-4" aria-hidden="true" />
                   </button>

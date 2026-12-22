@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { optionCardClass } from '../../../shared/styles/surfaces';
 import { Capacitor } from '@capacitor/core';
 import { FileUp, GraduationCap, Link2, RefreshCw, Unlink, ListPlus, MoveRight } from 'lucide-react';
 import { Button } from '../../../shared/components/atoms';
@@ -312,12 +313,7 @@ const MethodCard: React.FC<MethodCardProps> = ({ selected, onSelect, icon, title
     role="radio"
     aria-checked={selected}
     onClick={onSelect}
-    // Suave (ADR 021): bloques sin contorno; el elegido se distingue por el relleno
-    className={`rounded-2xl border p-3 text-left transition-colors duration-150 soft:rounded-3xl ${
-      selected
-        ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] soft:border-transparent'
-        : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface)] hover:border-[var(--color-md-outline)] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]'
-    }`}
+    className={`p-3 text-left ${optionCardClass(selected)}`}
   >
     <span className="flex items-center gap-2 text-sm font-bold">
       {icon}

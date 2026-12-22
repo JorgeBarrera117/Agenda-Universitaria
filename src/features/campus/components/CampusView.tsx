@@ -6,7 +6,7 @@ import { EmptyState } from '../../../shared/components/EmptyState';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
 import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
-import { filterChipClass, LIST_HEADER_CLASS, SECTION_SPLIT_CLASS } from '../../../shared/styles/surfaces';
+import { LIST_HEADER_CLASS, SECTION_SPLIT_CLASS } from '../../../shared/styles/surfaces';
 import { toDateKey } from '../../../shared/utils/calendarDates';
 import { useTodayKey } from '../../agenda/hooks/useTodayKey';
 import { relativeDayLabel } from '../../agenda/utils/agendaDates';
@@ -17,6 +17,7 @@ import { syncCampusNow } from '../hooks/useCampusAutoSync';
 import { updateCampusBackgroundWatch } from '../services/campusBackgroundWatch';
 import { isCampusLinkSupported } from '../services/campusDownload';
 import { CampusNewsCard } from './CampusNewsCard';
+import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
 
 interface CampusViewProps {
   /** Abre la ficha del evento en la Agenda; al volver, regresa aquí. */
@@ -190,17 +191,17 @@ export const CampusView: React.FC<CampusViewProps> = ({ onOpenEvent, onOpenSetti
           ) : (
             <>
               <ScrollRow className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5 pr-8 [scrollbar-width:none]" role="group" aria-label="Filtrar novedades">
-                {FILTERS.map(({ value, label, icon: Icon }) => {
-                  const selected = filter === value;
-                  return (
-                    <button key={value} type="button" aria-pressed={selected} onClick={() => setFilter(value)} className={filterChipClass(selected)}>
-                      <span className={selected ? undefined : 'text-[var(--color-md-primary)]'}>
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      {value === 'unread' && unread.length > 0 ? `${label} (${unread.length})` : label}
-                    </button>
-                  );
-                })}
+                {FILTERS.map(({ value, label, icon: Icon }) => (
+                  <ChoiceChip
+                    key={value}
+                    selected={filter === value}
+                    onClick={() => setFilter(value)}
+                    icon={<Icon className="h-4 w-4" aria-hidden="true" />}
+                    count={value === 'unread' && unread.length > 0 ? unread.length : undefined}
+                  >
+                    {label}
+                  </ChoiceChip>
+                ))}
               </ScrollRow>
 
               {days.length === 0 ? (

@@ -87,7 +87,7 @@ export const VoiceRecordDialog: React.FC<VoiceRecordDialogProps> = ({ onUse, onC
               onClick={isRecording ? stop : begin}
               disabled={status === 'requesting'}
               aria-label={isRecording ? 'Terminar la grabación' : 'Empezar a grabar'}
-              className={`flex h-[88px] w-[88px] items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-95 disabled:opacity-60 ${
+              className={`flex h-[88px] w-[88px] items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-95 disabled:opacity-40 ${
                 isRecording
                   ? 'bg-[var(--color-md-error)] text-[var(--color-md-on-error)]'
                   : 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'

@@ -3,6 +3,7 @@ import { ChevronRight, Loader2 } from 'lucide-react';
 import { PageHeader } from '../PageHeader';
 import { BACK_PRIORITY, useBackButton } from '../../hooks/useBackButton';
 import { MOTION_EXIT_MS, useExitTransition } from '../../hooks/useExitTransition';
+import { fillWithInk } from '../../utils/ink';
 
 /**
  * Piezas comunes de las fichas (materia, catedrático, archivo, evento de la agenda) para que
@@ -67,10 +68,10 @@ interface DetailIconTileProps {
 /** Cuadro de ícono con el color del elemento (materia, tipo de archivo o evento). */
 export const DetailIconTile: React.FC<DetailIconTileProps> = ({ color, children, size = 'lg' }) => (
   <div
-    className={`flex shrink-0 items-center justify-center rounded-2xl text-white shadow-xs ring-1 ring-white/20 ${
+    className={`flex shrink-0 items-center justify-center rounded-2xl shadow-xs ring-1 ring-white/20 ${
       size === 'lg' ? 'h-16 w-16' : 'h-12 w-12'
     }`}
-    style={{ backgroundColor: color }}
+    style={fillWithInk(color)}
     aria-hidden="true"
   >
     {children}
@@ -138,7 +139,7 @@ export const DetailChip: React.FC<DetailChipProps> = ({ icon, children, tone = '
       tone === 'tonal'
         ? 'bg-[var(--color-md-secondary-container)] font-semibold text-[var(--color-md-on-secondary-container)]'
         : tone === 'mono'
-          ? 'bg-black/[0.06] font-mono font-bold text-[var(--color-md-on-surface-variant)] dark:bg-white/10'
+          ? 'bg-black/[0.06] font-mono font-bold text-[var(--color-md-on-surface)] dark:bg-white/10'
           : 'bg-white/60 font-medium text-[var(--color-md-on-surface-variant)] dark:bg-black/20'
     } ${className}`}
   >
@@ -169,7 +170,7 @@ interface DetailActionProps {
 }
 
 export const DetailAction: React.FC<DetailActionProps> = ({ icon, label, onClick, href, variant = 'tonal', disabled, busy, ariaLabel }) => {
-  const className = `flex h-12 min-w-[140px] flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold soft:rounded-full transition-[transform,filter] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 ${
+  const className = `flex h-12 min-w-[140px] flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold soft:rounded-full transition-[transform,filter] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 ${
     variant === 'primary'
       ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] shadow-xs hover:brightness-110'
       : variant === 'outlined'

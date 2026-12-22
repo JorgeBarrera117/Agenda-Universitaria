@@ -75,7 +75,7 @@ export const SegmentedControl = <T extends string | number>({
                   : tone === 'tonal'
                     ? 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] shadow-2xs soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)]'
                     : 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] shadow-xs'
-                : 'text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)]'
+                : 'text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container-high)]'
             }`}
           >
             {option.icon}

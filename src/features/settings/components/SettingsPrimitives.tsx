@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 import { Check, ChevronRight } from 'lucide-react';
-import { settingsChipClass } from '../../../shared/styles/surfaces';
+import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
 
 /** Superficie de una subvista de Ajustes: respeta el acabado de tarjetas (solid/glass/bordered). */
 export const SettingsCard: React.FC<{ className?: string; children: React.ReactNode }> = ({ className = '', children }) => (
@@ -98,13 +98,26 @@ export const SettingsBlock: React.FC<{
   children: React.ReactNode;
 }> = ({ title, description, icon, children }) => (
   <section className="space-y-2 border-t border-[var(--color-md-outline-variant)] pt-4 first:border-t-0 first:pt-0 soft:border-transparent">
-    <div>
-      <h3 className="flex items-center gap-2 text-sm font-bold text-[var(--color-md-on-surface)]">
-        {icon && <span className="text-[var(--color-md-primary)]">{icon}</span>}
-        {title}
-      </h3>
-      {description && <p className="mt-0.5 text-xs text-[var(--color-md-on-surface-variant)]">{description}</p>}
-    </div>
+    {icon ? (
+      // Con ícono, la misma cabecera de los bloques de papel (SettingsPaperBlock): se reconoce igual en toda la app
+      <div className="flex items-start gap-3 pb-1">
+        <span
+          aria-hidden="true"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] [&>svg]:h-[18px] [&>svg]:w-[18px]"
+        >
+          {icon}
+        </span>
+        <div className="min-w-0 flex-1 pt-0.5">
+          <h3 className="text-base font-bold leading-[21px] text-[var(--color-md-on-surface)]">{title}</h3>
+          {description && <p className="text-13px leading-[18px] text-[var(--color-md-on-surface-variant)]">{description}</p>}
+        </div>
+      </div>
+    ) : (
+      <div>
+        <h3 className="text-sm font-bold text-[var(--color-md-on-surface)]">{title}</h3>
+        {description && <p className="mt-0.5 text-xs text-[var(--color-md-on-surface-variant)]">{description}</p>}
+      </div>
+    )}
     {children}
   </section>
 );
@@ -116,11 +129,12 @@ export const SettingsBlock: React.FC<{
 export const SettingsGroup: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <section
     aria-label={title}
-    className="md-card overflow-hidden rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] shadow-2xs sm:rounded-3xl soft:rounded-[24px]"
+    className="md-card flex flex-col overflow-hidden rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] shadow-2xs sm:rounded-3xl soft:rounded-[24px]"
   >
     <h2 className="px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-md-primary)]">{title}</h2>
     {/* Suave (ADR 021): filas como bloques separados por aire, sin divisores, como en las fichas */}
-    <div className="divide-y divide-[var(--color-md-outline-variant)] soft:space-y-1.5 soft:divide-y-0 soft:px-2 soft:pb-2 soft:pt-1">{children}</div>
+    {/* En PC las filas se reparten el alto: el grupo corto no deja media tarjeta en blanco junto al largo */}
+    <div className="flex flex-1 flex-col divide-y divide-[var(--color-md-outline-variant)] soft:space-y-1.5 soft:divide-y-0 soft:px-2 soft:pb-2 soft:pt-1">{children}</div>
   </section>
 );
 
@@ -140,7 +154,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({ icon, title, subtitle,
   <button
     type="button"
     onClick={onClick}
-    className="group flex min-h-[56px] w-full items-center gap-3 px-3 py-2.5 text-left transition-colors duration-150 ease-out hover:bg-[var(--color-md-surface-container)] active:bg-[var(--color-md-surface-container-high)] sm:px-4 soft:rounded-3xl soft:bg-[var(--color-md-surface-container)] soft:px-2.5 soft:hover:bg-[var(--color-md-surface-container-high)] sm:soft:px-3"
+    className="group flex min-h-[56px] w-full flex-1 items-center gap-3 px-3 py-2.5 text-left transition-colors duration-150 ease-out hover:bg-[var(--color-md-surface-container)] active:bg-[var(--color-md-surface-container-high)] sm:px-4 soft:rounded-3xl soft:bg-[var(--color-md-surface-container)] soft:px-2.5 soft:hover:bg-[var(--color-md-surface-container-high)] sm:soft:px-3"
   >
     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-secondary-container)] text-[var(--color-md-primary)] transition-transform duration-150 ease-out group-hover:scale-105 soft:bg-[var(--md-card-surface)] [&>svg]:h-[18px] [&>svg]:w-[18px]">
       {icon}
@@ -216,17 +230,9 @@ interface ToggleChipProps {
   disabled?: boolean;
 }
 
-/** Chip de filtro M3: alterna una opción independiente y muestra un check al estar activo.
- *  Usa la píldora común de 40 px de los filtros (ADR 020, similitud). */
+/** Opción independiente de Ajustes: la ficha común, dentro de su tarjeta. */
 export const ToggleChip: React.FC<ToggleChipProps> = ({ selected, onToggle, icon, label, disabled = false }) => (
-  <button
-    type="button"
-    aria-pressed={selected}
-    disabled={disabled}
-    onClick={onToggle}
-    className={`${settingsChipClass(selected)} disabled:pointer-events-none disabled:opacity-40 [&_svg]:h-4 [&_svg]:w-4`}
-  >
-    {selected ? <Check className="h-4 w-4 shrink-0" aria-hidden="true" /> : <span aria-hidden="true">{icon}</span>}
+  <ChoiceChip on="card" selected={selected} disabled={disabled} onClick={onToggle} icon={<span aria-hidden="true" className="[&_svg]:h-4 [&_svg]:w-4">{icon}</span>}>
     {label}
-  </button>
+  </ChoiceChip>
 );

@@ -127,7 +127,7 @@ export const LanRoomsCard: React.FC<LanRoomsCardProps> = ({ disabled, joining, c
               ) : (
                 <button
                   type="button"
-                  className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-3 text-sm font-bold text-[var(--color-md-on-secondary-container)] disabled:opacity-50 [&>svg]:h-4 [&>svg]:w-4"
+                  className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-3 text-sm font-bold text-[var(--color-md-on-secondary-container)] disabled:opacity-40 [&>svg]:h-4 [&>svg]:w-4"
                   disabled={disabled || joining}
                   onClick={() => {
                     setSelected(room);

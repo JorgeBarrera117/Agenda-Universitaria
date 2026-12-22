@@ -178,7 +178,7 @@ export const NearbyRoomsCard: React.FC<NearbyRoomsCardProps> = ({
             ) : (
               <button
                 type="button"
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-3 text-sm font-bold text-[var(--color-md-on-secondary-container)] disabled:opacity-50 [&>svg]:h-4 [&>svg]:w-4"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-3 text-sm font-bold text-[var(--color-md-on-secondary-container)] disabled:opacity-40 [&>svg]:h-4 [&>svg]:w-4"
                 disabled={disabled || available === null}
                 onClick={() => void search()}
               >
@@ -198,7 +198,7 @@ export const NearbyRoomsCard: React.FC<NearbyRoomsCardProps> = ({
                       setPin('');
                     }}
                     disabled={disabled}
-                    className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/5 active:scale-[0.98] disabled:opacity-50"
+                    className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/5 active:scale-[0.98] disabled:opacity-40"
                   >
                     <Bluetooth className="h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
                     <span className="min-w-0 flex-1">

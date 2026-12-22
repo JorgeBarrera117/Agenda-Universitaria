@@ -34,9 +34,9 @@ import { addDaysToKey, addMonthsToKey, isDateKey, isTimeValue, longDayLabel, rep
 import { alertFields, alertSummary, cleanDailyReminder, cleanRemindAt, eventAlertLeads } from '../utils/agendaAlerts';
 import { AgendaReminderFields } from './AgendaReminderFields';
 import { AgendaVoiceCard } from './AgendaVoiceCard';
-import { AGENDA_CHIP_CLASS, agendaChipTone } from './agendaChips';
 import { AgendaTypeIcon } from './AgendaTypeIcon';
 import { agendaEventColor } from './agendaVisuals';
+import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
 
 interface AgendaEventFormProps {
   initialData?: AgendaEvent;
@@ -499,21 +499,20 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
         >
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Se repite">
             {repeatOptions.map((choice) => (
-              <button
+              <ChoiceChip
                 key={choice}
-                type="button"
+                on="card"
                 role="radio"
-                aria-checked={repeatValue === choice}
+                selected={repeatValue === choice}
                 onClick={() => {
                   setRepeatChoice(choice);
                   setRepeatTouched(true);
                   // «Hasta» se ajusta a la repetición mientras el estudiante no lo elija
                   if (!untilTouched && isDateKey(date)) setRepeatUntil(defaultUntil(choice, date));
                 }}
-                className={`${AGENDA_CHIP_CLASS} ${agendaChipTone(repeatValue === choice)}`}
               >
                 {REPEAT_LABEL[choice]}
-              </button>
+              </ChoiceChip>
             ))}
           </div>
           {seriesRepeat && (

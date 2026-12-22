@@ -116,7 +116,7 @@ export const McpIntegrationSettings: React.FC = () => {
 
   const masked = `${status.token.slice(0, 4)}${'•'.repeat(20)}${status.token.slice(-4)}`;
   const buttonClass =
-    'hit-44 inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-bold transition-transform active:scale-[0.98] disabled:opacity-50';
+    'hit-44 inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-bold transition-transform active:scale-[0.98] disabled:opacity-40';
   const primaryButton = `${buttonClass} bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]`;
   const tonalButton = `${buttonClass} bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)]`;
   const iconButton =

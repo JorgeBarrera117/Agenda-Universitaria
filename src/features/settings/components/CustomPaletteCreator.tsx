@@ -6,6 +6,7 @@ import type { ThemeTokenSet } from '../../../shared/utils/theme';
 import type { BackgroundSource, BackgroundTint, CustomPaletteSettings, PaletteRecipe, PaletteStyle } from '../types';
 import { M3Switch } from './SettingsPrimitives';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
+import { optionChipClass } from '../../../shared/styles/surfaces';
 
 interface CustomPaletteCreatorProps {
   /** Receta con la que empieza (la de tu paleta guardada o una nueva desde la paleta activa). */
@@ -55,14 +56,6 @@ const PICKER_TITLES: Record<PickerTarget, string> = {
   textColor: 'Color del texto',
   backgroundColor: 'Tono del fondo',
 };
-
-/** Píldora de opción; con Suave la elegida va en tinta y las demás sobre un velo, sin borde (ADR 021). */
-const chipClass = (selected: boolean) =>
-  `inline-flex min-h-9 shrink-0 items-center justify-center gap-1 rounded-full border px-3.5 text-xs font-bold transition-colors duration-150 ${
-    selected
-      ? 'border-transparent bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)]'
-      : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-on-surface)]/[0.06] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05] soft:hover:bg-[var(--color-md-on-surface)]/[0.09]'
-  }`;
 
 /** Con Suave, cada fila de color es un velo suelto en lugar de una lista con divisores. */
 /**
@@ -322,7 +315,7 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
                   role="radio"
                   aria-checked={recipe.backgroundTint === option.value}
                   onClick={() => update({ backgroundTint: option.value })}
-                  className={chipClass(recipe.backgroundTint === option.value)}
+                  className={optionChipClass(recipe.backgroundTint === option.value)}
                 >
                   {recipe.backgroundTint === option.value && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
                   {option.label}
@@ -345,7 +338,7 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
                     });
                     if (option.value === 'custom') setPicker('backgroundColor');
                   }}
-                  className={chipClass(recipe.backgroundSource === option.value)}
+                  className={optionChipClass(recipe.backgroundSource === option.value)}
                 >
                   {recipe.backgroundSource === option.value && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
                   {option.label}
@@ -383,7 +376,7 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
               role="radio"
               aria-checked={recipe.style === option.value}
               onClick={() => update({ style: option.value })}
-              className={chipClass(recipe.style === option.value)}
+              className={optionChipClass(recipe.style === option.value)}
             >
               {recipe.style === option.value && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
               {option.label}
@@ -418,7 +411,7 @@ export const CustomPaletteCreator: React.FC<CustomPaletteCreatorProps> = ({ init
             onApply({ seed: recipe.seed, recipe, light: preview.light, dark: preview.dark });
             setAppliedKey(JSON.stringify(recipe));
           }}
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--color-md-primary)] px-4 text-sm font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-all duration-150 active:scale-[0.98] disabled:opacity-50 sm:min-h-10"
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--color-md-primary)] px-4 text-sm font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-all duration-150 active:scale-[0.98] disabled:opacity-40 sm:min-h-10"
         >
           {isApplied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Wand2 className="h-4 w-4" aria-hidden="true" />}
           {isApplied ? 'Tu paleta está en uso' : 'Usar esta paleta'}

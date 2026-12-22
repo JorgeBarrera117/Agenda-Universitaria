@@ -16,6 +16,7 @@ import { AGENDA_STATUS_CLASS, agendaStatus } from '../utils/agendaStatus';
 import { AgendaTypeIcon } from './AgendaTypeIcon';
 import { AgendaKicker } from './AgendaKicker';
 import { agendaPostedLabel, agendaWhenLabel } from '../utils/agendaCardLabels';
+import { fillWithInk } from '../../../shared/utils/ink';
 
 interface AgendaEventCardProps {
   event: AgendaEvent;
@@ -93,6 +94,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
   const completable = isCompletable(event.type);
   const overdue = isTask && !event.done && event.date < todayKey;
   const status = agendaStatus(event, todayKey);
+  const stepsDone = event.checklist?.filter((item) => item.done).length ?? 0;
   // El estado se marca solo cuando no es obvio por el grupo: hecha, vencida o ya pasó
   const showStatus = status.tone === 'done' || status.tone === 'danger' || status.tone === 'past';
 
@@ -105,10 +107,10 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
     <Card padding="compact" interactive className={`flex min-h-[60px] items-start gap-3 ${event.done && !inDone ? '[&>*]:opacity-75' : ''}`}>
       {/* En vista de día (sin columna de fecha) y si no es tarea, la insignia canónica se muestra también en móvil */}
       <div
-        className={`h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-2xs ${
+        className={`h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-2xs ${
           inDay && !dateColumn && !isTask ? 'flex' : dateColumn || inDay ? 'hidden sm:flex' : 'flex'
         }`}
-        style={{ backgroundColor: color }}
+        style={fillWithInk(color)}
         aria-hidden="true"
       >
         <AgendaTypeIcon type={event.type} className="h-[18px] w-[18px]" />
@@ -145,7 +147,14 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
             {event.checklist && event.checklist.length > 0 && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-md-surface-container-high)] px-2 py-0.5 text-11px font-bold text-[var(--color-md-on-surface-variant)]">
                 <ListChecks className="h-3 w-3" aria-hidden="true" />
-                {event.checklist.filter((item) => item.done).length}/{event.checklist.length}
+                <span className="sr-only">Subtareas: </span>
+                {stepsDone}/{event.checklist.length}
+                {/* Lo empezado se ve empezado (Zeigarnik) */}
+                {!event.done && (
+                  <span aria-hidden="true" className="ml-0.5 h-1.5 w-10 overflow-hidden rounded-full bg-[var(--color-md-on-surface)]/15">
+                    <span className="block h-full rounded-full bg-[var(--area-agenda)] transition-[width] duration-300 ease-out dark:bg-[var(--color-md-primary)]" style={{ width: `${(stepsDone / event.checklist.length) * 100}%` }} />
+                  </span>
+                )}
               </span>
             )}
             {event.seriesId && (

@@ -41,6 +41,11 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
       { kind: 'nuevo', text: 'Graba tu voz para el aviso de una actividad, por ejemplo un saludo de cumpleaños. En Windows suena al llegar el aviso; en el navegador puedes grabarla y llevarla en tu copia.' },
       { kind: 'nuevo', text: 'En Windows, el clima también aparece al pasar el ratón por el ícono de la agenda, junto al reloj.' },
       { kind: 'mejora', text: 'Las versiones nuevas quedan fijadas en la campana. En Windows se descargan mientras usas la agenda y te avisa cuando están listas para instalar.' },
+      { kind: 'mejora', text: 'Un repaso visual de toda la app: lo que eliges se ve igual en todas partes, con su ✓ y su borde, y los íconos de las materias se leen bien sobre cualquier color.' },
+      { kind: 'mejora', text: 'Las cabeceras muestran datos útiles, como tus clases por semana o cuánto ocupan tus archivos, y Docentes, Apuntes y Archivos comparten la misma barra para buscar y ordenar.' },
+      { kind: 'mejora', text: 'Ves cuánto avanzas: barra en las subtareas, lo que falta de la semana y un aviso cuando terminas todo lo de hoy.' },
+      { kind: 'mejora', text: 'En modo oscuro, los menús de arriba y de abajo se leen mejor. En Ajustes, las copias de seguridad y los permisos son más fáciles de entender.' },
+      { kind: 'correccion', text: 'En Apuntes, «Todos» muestra siempre el total, también con un filtro puesto.' },
     ],
   },
   {

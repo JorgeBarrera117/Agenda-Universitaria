@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../../shared/db/AppDatabase';
 import { noteRepository } from '../repositories/noteRepository';
 import type { CreateNoteDTO, Note, UpdateNoteDTO } from '../types';
-import { choiceToSubjectId } from '../utils/personalNotes';
+import { choiceToSubjectId, subjectIdToChoice } from '../utils/personalNotes';
 
 /** Valor mientras llega la primera lectura: así no se confunde «aún no se leyó» con «no hay nada». */
 const LOADING: Note[] = [];
@@ -58,4 +58,23 @@ export function useNotes(subjectFilterId?: string, searchQuery?: string) {
     removeNote,
     getNote,
   };
+}
+
+const NO_COUNTS: { total: number; byChoice: ReadonlyMap<string, number> } = { total: 0, byChoice: new Map() };
+
+/** Cuántos apuntes hay en total y por materia, sin depender del filtro ni de la búsqueda. */
+export function useNoteCounts() {
+  return useLiveQuery(
+    async () => {
+      const keys = await db.notes.orderBy('subjectId').keys();
+      const byChoice = new Map<string, number>();
+      keys.forEach((key) => {
+        const choice = subjectIdToChoice(String(key));
+        byChoice.set(choice, (byChoice.get(choice) ?? 0) + 1);
+      });
+      return { total: keys.length, byChoice };
+    },
+    [],
+    NO_COUNTS
+  );
 }

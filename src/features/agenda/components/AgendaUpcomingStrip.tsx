@@ -9,6 +9,7 @@ import { AgendaKicker } from './AgendaKicker';
 import { AgendaTypeIcon } from './AgendaTypeIcon';
 import { useCampusOpens } from '../../campus/hooks/useCampusOpens';
 import { agendaEventColor } from './agendaVisuals';
+import { fillWithInk } from '../../../shared/utils/ink';
 
 interface AgendaUpcomingStripProps {
   onOpenDay: (day: string) => void;
@@ -114,8 +115,8 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
                 ) : (
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center" aria-hidden="true">
                     <span
-                      className="flex h-9 w-9 items-center justify-center rounded-xl text-white"
-                      style={{ backgroundColor: agendaEventColor(event, subjects) }}
+                      className="flex h-9 w-9 items-center justify-center rounded-xl"
+                      style={fillWithInk(agendaEventColor(event, subjects))}
                     >
                       <AgendaTypeIcon type={event.type} className="h-[18px] w-[18px]" />
                     </span>

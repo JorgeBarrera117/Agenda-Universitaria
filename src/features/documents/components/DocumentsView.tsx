@@ -38,11 +38,13 @@ import { ContextualToast } from '../../../shared/components/ContextualToast';
 import { DocumentLinkForm } from './DocumentLinkForm';
 import { DocumentDetailView } from './DocumentDetailView';
 import { DocumentReassignView } from './DocumentReassignView';
-import { CARD_GRID_CLASS, CARD_INTERACTIVE_CLASS, CARD_SURFACE_CLASS, filterChipClass } from '../../../shared/styles/surfaces';
+import { CARD_GRID_CLASS, CARD_INTERACTIVE_CLASS, CARD_SURFACE_CLASS } from '../../../shared/styles/surfaces';
 import { SectionHeader } from '../../../shared/components/SectionHeader';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { useNavState } from '../../../shared/hooks/useNavState';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
+import { formatBytes } from '../../../shared/utils/formatBytes';
+import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
 
 interface DocumentsViewProps {
   onEditorActiveChange?: (isActive: boolean) => void;
@@ -161,13 +163,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
   };
 
   // Helper para formatear peso de bytes
-  const formatFileSize = (bytes?: number): string => {
-    if (!bytes) return '0 B';
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-  };
-
+  
   // Mapeo memoizado de materias por ID (Búsqueda O(1))
   const subjectsMap = useMemo(() => {
     const map = new Map<string, (typeof subjects)[0]>();
@@ -198,7 +194,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
 
     return {
       totalCount: documents.length,
-      totalBytesFormatted: formatFileSize(totalBytes),
+      totalBytesFormatted: formatBytes(totalBytes),
       totalBytesRaw: totalBytes,
       subjectsCount: subjectsWithDocs.size,
     };
@@ -389,7 +385,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
           stats.totalCount === 0
             ? 'Presentaciones, guías PDF, archivos Word y enlaces por materia.'
             : // Si solo hay enlaces no ocupan espacio: «0 B» no le dice nada a nadie
-              `${stats.totalCount} ${stats.totalCount === 1 ? 'archivo' : 'archivos'}${stats.totalBytesRaw > 0 ? ` · ${stats.totalBytesFormatted}` : ''} · PDF, presentaciones, Word y enlaces`
+              `${stats.totalCount} ${stats.totalCount === 1 ? 'archivo' : 'archivos'}${stats.totalBytesRaw > 0 ? ` · ${stats.totalBytesFormatted}` : ''}`
         }
         primary={{ label: 'Agregar archivo', icon: <FolderPlus aria-hidden="true" />, onClick: handleOpenAdd, color: AREA_COLOR.documents }}
       />
@@ -437,35 +433,21 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
           role="group"
           aria-label="Filtrar por materia"
         >
-          <button
-            type="button"
-            aria-pressed={selectedSubjectFilter === 'all'}
-            onClick={() => setSelectedSubjectFilter('all')}
-            className={filterChipClass(selectedSubjectFilter === 'all')}
-          >
-            Todas ({documents.length})
-          </button>
+          <ChoiceChip selected={selectedSubjectFilter === 'all'} onClick={() => setSelectedSubjectFilter('all')} count={documents.length}>
+            Todos
+          </ChoiceChip>
 
-          {subjects.map((subj) => {
-            const count = subjectDocCounts.get(subj.id) || 0;
-            const isSelected = selectedSubjectFilter === subj.id;
-
-            return (
-              <button
-                key={subj.id}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => setSelectedSubjectFilter(subj.id)}
-                className={`${filterChipClass(isSelected)} pl-2`}
-              >
-                <SubjectBadge icon={subj.icon} color={subj.color} size="sm" className="h-5 w-5 shrink-0 rounded-md ring-1 ring-white/20" />
-                <span className="max-w-[140px] truncate sm:max-w-none">{subj.name}</span>
-                {count > 0 && (
-                  <span className="rounded-full bg-[var(--color-md-surface-container-high)] px-1.5 text-11px">{count}</span>
-                )}
-              </button>
-            );
-          })}
+          {subjects.map((subj) => (
+            <ChoiceChip
+              key={subj.id}
+              selected={selectedSubjectFilter === subj.id}
+              onClick={() => setSelectedSubjectFilter(subj.id)}
+              icon={<SubjectBadge icon={subj.icon} color={subj.color} size="select" />}
+              count={subjectDocCounts.get(subj.id) || undefined}
+            >
+              {subj.name}
+            </ChoiceChip>
+          ))}
         </ScrollRow>
 
         {formatOptions.length > 2 && (
@@ -475,16 +457,9 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
             aria-label="Filtrar por tipo"
           >
             {formatOptions.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setSelectedFormatFilter(f.id)}
-                aria-pressed={selectedFormatFilter === f.id}
-                className={filterChipClass(selectedFormatFilter === f.id)}
-              >
-                {f.icon}
+              <ChoiceChip key={f.id} selected={selectedFormatFilter === f.id} onClick={() => setSelectedFormatFilter(f.id)} icon={f.icon}>
                 {f.label}
-              </button>
+              </ChoiceChip>
             ))}
           </ScrollRow>
         )}
@@ -523,10 +498,10 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
               </div>
             ) : undefined
           }
-          title={documents.length === 0 ? 'Aún no has vinculado ningún archivo' : 'No se encontraron archivos con los filtros actuales'}
+          title={documents.length === 0 ? 'Aún no tienes archivos' : 'No se encontraron archivos con los filtros actuales'}
           description={
             documents.length === 0
-              ? 'Vincula diapositivas, archivos Word, guías PDF o enlaces web para organizarlos por materia.'
+              ? 'Agrega diapositivas, archivos Word, guías PDF o enlaces web para organizarlos por materia.'
               : 'Prueba cambiando la materia seleccionada o borrando la búsqueda.'
           }
           action={
@@ -538,7 +513,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                 className="hit-44 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold text-white shadow-2xs transition-[filter,transform] duration-150 hover:brightness-110 active:scale-95"
               >
                 <Plus className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
-                <span>Vincular mi primer archivo</span>
+                <span>Agregar mi primer archivo</span>
               </button>
             )
           }
@@ -577,14 +552,14 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                     <p className="mt-1 flex min-w-0 items-center gap-1.5 text-11px text-[var(--color-md-on-surface-variant)]">
                       <span
                         aria-hidden="true"
-                        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-md-on-surface)]/[0.07] py-0.5 pl-1.5 pr-2 text-10px font-bold tracking-wide"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-md-on-surface)]/[0.07] py-0.5 pl-1.5 pr-2 text-11px font-bold tracking-wide"
                       >
                         <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: visuals.bg }} />
                         {doc.isExternalLink ? 'ENLACE' : visuals.label}
                       </span>
                       <span className="min-w-0 truncate">
                         {[
-                          !doc.isExternalLink && doc.sizeBytes ? formatFileSize(doc.sizeBytes) : null,
+                          !doc.isExternalLink && doc.sizeBytes ? formatBytes(doc.sizeBytes) : null,
                           new Date(doc.createdAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }),
                         ]
                           .filter(Boolean)
@@ -671,7 +646,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                       e.stopPropagation();
                       handleOpenDoc(doc);
                     }}
-                    className="hit-44 inline-flex h-9 items-center gap-1.5 px-3.5 rounded-full text-xs font-bold bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] hover:brightness-[0.97] hover:shadow-xs active:scale-95 transition-[filter,transform,box-shadow] duration-150 shadow-2xs cursor-pointer disabled:opacity-50 shrink-0"
+                    className="hit-44 inline-flex h-9 items-center gap-1.5 px-3.5 rounded-full text-xs font-bold bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] hover:brightness-[0.97] hover:shadow-xs active:scale-95 transition-[filter,transform,box-shadow] duration-150 shadow-2xs cursor-pointer disabled:opacity-40 shrink-0"
                   >
                     <ArrowUpRight className={`h-4 w-4 ${isOpening ? 'animate-spin' : ''}`} />
                     <span>{isOpening ? 'Abriendo...' : 'Abrir'}</span>

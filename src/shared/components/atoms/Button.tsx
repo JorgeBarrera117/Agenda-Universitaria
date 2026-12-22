@@ -44,7 +44,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const positioned = /(^|\s)(absolute|fixed|sticky)(\s|$)/.test(className);
     const baseStyles = `${positioned ? '' : 'hit-44'} ${
       isHidden ? '' : 'inline-flex'
-    } items-center justify-center font-bold transition-all duration-150 ease-out active:scale-[0.98] select-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-cove-sky/50 disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed`;
+    } items-center justify-center font-bold transition-all duration-150 ease-out active:scale-[0.98] select-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-cove-sky/50 disabled:opacity-40 disabled:pointer-events-none disabled:cursor-not-allowed`;
 
     // 2. Variantes visuales semánticas Material Design 3 (Adaptativas a la paleta Material You activa)
     const variantStyles: Record<ButtonVariant, string> = {

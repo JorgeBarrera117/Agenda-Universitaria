@@ -1,5 +1,6 @@
 import React from 'react';
 import { DAY_NAMES, type DayOfWeek, type ScheduleSlot } from '../../schedule/types';
+import { fillWithInk } from '../../../shared/utils/ink';
 
 const WEEK: readonly DayOfWeek[] = [1, 2, 3, 4, 5, 6, 7];
 /** Inicial de cada día, como en los calendarios en español (X = miércoles). */
@@ -41,11 +42,11 @@ export const SubjectWeekStrip: React.FC<SubjectWeekStripProps> = ({ slots, color
               key={day}
               className={`flex h-7 min-w-0 flex-1 items-center justify-center rounded-full text-11px font-bold ${
                 hasClass
-                  ? 'text-white shadow-2xs'
+                  ? 'shadow-2xs'
                   : // Velo del color del texto: se ve igual sobre la tarjeta teñida y sobre una blanca
                   'bg-[var(--color-md-on-surface)]/[0.07] text-[var(--color-md-on-surface-variant)]'
               } ${isToday ? 'ring-2 ring-[var(--color-md-primary)]' : ''}`}
-              style={hasClass ? { backgroundColor: color } : undefined}
+              style={hasClass ? fillWithInk(color) : undefined}
             >
               {DAY_INITIAL[day]}
             </span>

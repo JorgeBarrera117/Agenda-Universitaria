@@ -22,7 +22,6 @@ import { M3ColorPickerModal, SegmentedControl, type SegmentedOption } from '../.
 import {
   MATERIAL_COLOR_PALETTES,
   isValidCustomPalette,
-  navBarInkFor,
   paletteDisplayName,
   type ThemeTokenSet,
 } from '../../../shared/utils/theme';
@@ -40,6 +39,7 @@ import type {
   ThemeMode,
 } from '../types';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
+import { inkFor } from '../../../shared/utils/ink';
 
 const THEME_OPTIONS: SegmentedOption<ThemeMode>[] = [
   { value: 'light', label: 'Claro', icon: <Sun className="h-4 w-4 shrink-0" aria-hidden="true" /> },
@@ -451,7 +451,7 @@ export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({
               onClick={() => selectIndex(index)}
               onKeyDown={(e) => handleKeyDown(e, index)}
               className={swatchClass(selected)}
-              style={{ backgroundColor: preset.color, color: navBarInkFor(preset.color) }}
+              style={{ backgroundColor: preset.color, color: inkFor(preset.color) }}
             >
               {selected && <Check className="h-4 w-4 stroke-[3]" aria-hidden="true" />}
             </button>
@@ -472,7 +472,7 @@ export const NavBarColorSection: React.FC<NavBarColorSectionProps> = ({
           onClick={() => setPickerOpen(true)}
           onKeyDown={(e) => handleKeyDown(e, optionCount - 1)}
           className={`${swatchClass(selectedIndex === optionCount - 1)} ${current && !isPreset ? '' : 'border-2 border-dashed border-[var(--color-md-outline)] text-[var(--color-md-on-surface-variant)]'}`}
-          style={current && !isPreset ? { backgroundColor: current, color: navBarInkFor(current) } : undefined}
+          style={current && !isPreset ? { backgroundColor: current, color: inkFor(current) } : undefined}
         >
           <Pipette className="h-4 w-4" aria-hidden="true" />
         </button>

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useFormDirty } from '../../../shared/hooks/useFormDirty';
-import { Building2, Clock, Laptop, UserX, Timer, AlertCircle, Check, Trash2, CalendarPlus } from 'lucide-react';
+import { Building2, Clock, Laptop, UserX, Timer, AlertCircle, Trash2, CalendarPlus } from 'lucide-react';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { useProfessors } from '../../professors/hooks/useProfessors';
 import { SubjectBadge, SubjectIcon } from '../../subjects/components/SubjectIcon';
@@ -27,6 +27,7 @@ import {
   type DayOfWeek,
   type ClassModality,
 } from '../types';
+import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
 
 /** Clase nueva desde la ficha de una materia: la materia, su docente y su aula ya elegidos. */
 export interface ScheduleSlotPreset {
@@ -314,7 +315,7 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
       leading={
         <DetailIconTile color={previewColor} size="md">
           {selectedSubject ? (
-            <SubjectIcon icon={selectedSubject.icon} className="h-6 w-6 text-white" />
+            <SubjectIcon icon={selectedSubject.icon} className="h-6 w-6" />
           ) : (
             <CalendarPlus className="h-6 w-6" />
           )}
@@ -391,27 +392,12 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
         ) : (
           // Chips de filtro M3: selección múltiple, con check al estar marcados
           <div role="group" aria-label="Días de clase" className="flex flex-wrap gap-2">
-            {WEEK.map((day) => {
-              const selected = selectedDays.includes(day);
-              return (
-                <button
-                  key={day}
-                  type="button"
-                  onClick={() => toggleDay(day)}
-                  aria-pressed={selected}
-                  aria-label={DAY_NAMES[day]}
-                  className={`hit-44 inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors duration-150 ease-out ${
-                    selected
-                      ? 'border-transparent bg-[var(--color-md-secondary-container)] pl-2 text-[var(--color-md-on-secondary-container)]'
-                      : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-on-surface)]/[0.06]'
-                  }`}
-                >
-                  {selected && <Check className="h-4 w-4" aria-hidden="true" />}
-                  <span className="sm:hidden">{SHORT_DAY_NAMES[day]}</span>
-                  <span className="hidden sm:inline">{DAY_NAMES[day]}</span>
-                </button>
-              );
-            })}
+            {WEEK.map((day) => (
+              <ChoiceChip key={day} on="card" selected={selectedDays.includes(day)} onClick={() => toggleDay(day)} aria-label={DAY_NAMES[day]}>
+                <span className="sm:hidden">{SHORT_DAY_NAMES[day]}</span>
+                <span className="hidden sm:inline">{DAY_NAMES[day]}</span>
+              </ChoiceChip>
+            ))}
           </div>
         )}
 
@@ -510,7 +496,7 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
                 type="text"
                 value={classroom}
                 onChange={(e) => setClassroom(e.target.value)}
-                placeholder="ej. Aula 204"
+                placeholder="Ej.: Aula 204"
                 className={formInputClass}
               />
             </FormField>
@@ -520,7 +506,7 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
                 type="text"
                 value={building}
                 onChange={(e) => setBuilding(e.target.value)}
-                placeholder="ej. Edificio C"
+                placeholder="Ej.: Edificio C"
                 className={formInputClass}
               />
             </FormField>
@@ -529,31 +515,18 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
           <div key="virtual" className="space-y-3 animate-in fade-in duration-150">
             <FormField htmlFor="slot-platform" label="Plataforma">
               <div className="mb-2 flex flex-wrap gap-1.5">
-                {VIRTUAL_PRESETS.map((platform) => {
-                  const isSelected = virtualPlatform === platform;
-                  return (
-                    <button
-                      key={platform}
-                      type="button"
-                      onClick={() => setVirtualPlatform(platform)}
-                      aria-pressed={isSelected}
-                      className={`hit-44 h-8 rounded-full border px-3 text-xs font-bold transition-all duration-150 ease-out active:scale-95 ${
-                        isSelected
-                          ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
-                          : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:border-[var(--color-md-outline)]'
-                      }`}
-                    >
-                      {platform}
-                    </button>
-                  );
-                })}
+                {VIRTUAL_PRESETS.map((platform) => (
+                  <ChoiceChip key={platform} on="card" selected={virtualPlatform === platform} onClick={() => setVirtualPlatform(platform)}>
+                    {platform}
+                  </ChoiceChip>
+                ))}
               </div>
               <input
                 id="slot-platform"
                 type="text"
                 value={virtualPlatform}
                 onChange={(e) => setVirtualPlatform(e.target.value)}
-                placeholder="ej. Zoom"
+                placeholder="Ej.: Zoom"
                 className={formInputClass}
               />
             </FormField>

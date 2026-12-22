@@ -21,29 +21,45 @@ export const HEADER_SCRIM_CLASS =
 
 /** Chip tonal para etiquetas de sección (p. ej. "Directorio alfabético · 5 docentes"). */
 /**
- * Píldora de filtro común (Agenda, Apuntes y Archivos): 40 px de alto y la misma forma en toda la app
- * (ley de similitud, ADR 020). Elegida: tonal del tema; con `colored`, el color lo pone quien la usa
- * por `style` (el de la materia). Sin elegir: con el acabado de tarjeta, para leerse sobre una foto.
- * Con Suave la elegida va en tinta (relleno del color principal): el tonal claro se perdía entre las
- * blancas sin elegir (decisión 51).
- */
-/**
  * Píldora de filtro (FilterPill de la versión nativa): 44 px de alto; la elegida en el contenedor
- * primario, las demás en el papel de las tarjetas, sin borde. `colored` queda por compatibilidad:
- * la elegida ya no se rellena con el color de la materia (el color va en su cuadrito).
+ * primario, las demás en el papel de las tarjetas, sin borde. El color de la materia va en su cuadrito,
+ * no en el relleno. La usa `ChoiceChip`.
  */
-export function filterChipClass(selected: boolean, colored = false): string {
-  void colored;
+export function filterChipClass(selected: boolean): string {
   return `inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] ${
     selected
-      ? 'bg-[var(--color-md-primary-container)] font-semibold text-[var(--color-md-on-primary-container)] shadow-2xs'
+      ? // El contorno la separa del papel tapiz: con paletas claras, el tonal solo se perdía (von Restorff)
+        'bg-[var(--color-md-primary-container)] font-bold text-[var(--color-md-on-primary-container)] ring-[1.5px] ring-inset ring-[var(--color-md-primary)]'
       : 'bg-[var(--color-md-card-bg)] font-medium text-[var(--color-md-on-surface)] shadow-2xs soft:shadow-[var(--md-elevation-soft)] hover:bg-[var(--color-md-surface-container-high)]'
   }`;
 }
 
-/** Chip de opción de Ajustes: la misma píldora de filtro (con Suave, la elegida en tinta). */
-export function settingsChipClass(selected: boolean): string {
-  return filterChipClass(selected);
+/**
+ * Ficha de opción dentro de una tarjeta o un formulario (días, avisos, repeticiones, plataformas): la
+ * misma píldora, sin sombra porque ya está sobre papel. La usa `ChoiceChip` (ADR 053).
+ */
+export function optionChipClass(selected: boolean): string {
+  return `hit-44 inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-full px-3.5 text-13px transition-[background-color,transform] duration-150 ease-out active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${
+    selected
+      ? 'bg-[var(--color-md-primary-container)] font-bold text-[var(--color-md-on-primary-container)] ring-[1.5px] ring-inset ring-[var(--color-md-primary)]'
+      : 'bg-[var(--color-md-on-surface)]/[0.06] font-semibold text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-on-surface)]/[0.1]'
+  }`;
+}
+
+/** Botón de texto que acompaña a las fichas («Más opciones», «Otra fecha»). */
+export const CHIP_TEXT_BUTTON_CLASS =
+  'hit-44 inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-13px font-bold text-[var(--color-md-primary)] transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--color-md-primary)]/[0.08] active:scale-95';
+
+/**
+ * Tarjeta de opción (tamaño del texto, formato de hora, fondos): elegida, en el contenedor primario como
+ * las fichas; la tinta llena queda para las vistas (SegmentedControl) y la acción principal (ADR 053).
+ */
+export function optionCardClass(selected: boolean): string {
+  return `rounded-2xl border transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] soft:rounded-3xl soft:border-transparent ${
+    selected
+      ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] ring-[1.5px] ring-inset ring-[var(--color-md-primary)]'
+      : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-on-surface)]/[0.06] soft:bg-[var(--color-md-on-surface)]/[0.05] soft:hover:bg-[var(--color-md-on-surface)]/[0.09]'
+  }`;
 }
 
 export const TONAL_CHIP_CLASS =

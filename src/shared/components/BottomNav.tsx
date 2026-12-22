@@ -129,7 +129,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   className="group flex h-12 min-w-0 basis-0 cursor-pointer select-none items-center justify-center rounded-full px-[3px] py-[3px] transition-[flex-grow,transform] duration-200 ease-out active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-md-primary)] motion-reduce:transition-none"
                 >
                   <span
-                    className={`flex h-full w-full min-w-0 items-center justify-center gap-1 rounded-full px-1 transition-colors duration-200 ${
+                    className={`flex h-full w-full min-w-0 items-center justify-center rounded-full px-1 ${
+                      // Con globo, el nombre se aparta para que no lo tape
+                      badge && badge.count > 0 ? 'gap-3' : 'gap-1'
+                    } transition-colors duration-200 ${
                       isActive
                         ? // Como la nativa: relleno tonal de la paleta; con color propio, el de --nav-pill
                           'bg-[var(--nav-pill,var(--color-md-primary-container))]'
@@ -155,7 +158,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                       {badge && badge.count > 0 && (
                         <span
                           aria-hidden="true"
-                          className={`absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-11px font-bold shadow-xs ${badge.color}`}
+                          className={`absolute -right-2.5 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-11px font-bold shadow-xs ${badge.color}`}
                         >
                           {badge.count}
                         </span>

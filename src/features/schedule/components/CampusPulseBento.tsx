@@ -149,7 +149,7 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
   return (
     <section
       aria-label="Resumen de la jornada"
-      className="md-card rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-2 text-[var(--color-md-on-surface)] shadow-2xs sm:rounded-3xl sm:p-2.5"
+      className="md-card flex flex-col rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-2 text-[var(--color-md-on-surface)] shadow-2xs sm:rounded-3xl sm:p-2.5"
     >
       {/* Línea de estado + plegar/desplegar */}
       <div className="flex items-center gap-2 pl-2">
@@ -199,7 +199,8 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
         <div
           id={contentId}
           style={surface.style}
-          className={`relative isolate mt-1 flex min-w-0 flex-col gap-3 overflow-hidden ${
+          // En PC la tarjeta mide lo mismo que «Próximos en tu agenda»: el bloque llena el alto, sin dejar un hueco
+          className={`relative isolate mt-1 flex min-w-0 flex-1 flex-col justify-between gap-3 overflow-hidden ${
             echo ? 'rounded-3xl p-4 sm:p-4.5' : 'rounded-xl p-3 sm:rounded-2xl sm:p-3.5'
           } ${surface.className}`}
         >

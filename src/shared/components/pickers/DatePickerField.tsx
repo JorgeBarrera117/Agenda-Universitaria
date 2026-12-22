@@ -153,7 +153,7 @@ export const DatePickerDialog: React.FC<DatePickerDialogProps> = ({ initial, min
                 onClick={() => setDraft(cell.key)}
                 aria-pressed={selected}
                 aria-label={`${WEEKDAYS_SHORT[date.getDay()]} ${cell.day} de ${MONTHS_LONG[date.getMonth()].toLowerCase()}`}
-                className="flex h-11 items-center justify-center disabled:cursor-not-allowed disabled:opacity-30"
+                className="flex h-11 items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <span
                   className={`flex h-10 w-10 items-center justify-center rounded-full text-sm transition-colors ${

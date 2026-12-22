@@ -13,12 +13,12 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { M3Switch, SettingsFieldLabel, SettingsPaperBlock, SettingsStack, SettingsVeil, ToggleChip } from './SettingsPrimitives';
-import { settingsChipClass } from '../../../shared/styles/surfaces';
 import { SoundsSheet } from './SoundsSheet';
 import { resolveNotificationTone } from '../notificationTones';
 import { sectionTones } from '../../../shared/services/notificationService';
 import { REMINDER_LEAD_OPTIONS, type AppSettings, type NotificationSoundTone, type ReminderLeadMinutes } from '../types';
 import { TimePickerField } from '../../../shared/components/pickers/TimePickerField';
+import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
 
 type SpecificNotificationKey = 'notify15MinBefore' | 'notifyAtClassStart' | 'notificationSound';
 
@@ -142,7 +142,7 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({
               type="button"
               onClick={onTestNotification}
               disabled={isTesting}
-              className="hit-44 inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--color-md-outline)] bg-[var(--md-card-surface)] px-4 text-xs font-bold text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:opacity-50"
+              className="hit-44 inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--color-md-outline)] bg-[var(--md-card-surface)] px-4 text-xs font-bold text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:opacity-40"
             >
               {isTesting ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -181,16 +181,15 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({
               {REMINDER_LEAD_OPTIONS.map((minutes) => {
                 const selected = (settings.reminderLeadMinutes ?? 15) === minutes;
                 return (
-                  <button
+                  <ChoiceChip
                     key={minutes}
-                    type="button"
+                    on="card"
                     role="radio"
-                    aria-checked={selected}
+                    selected={selected}
                     onClick={() => onUpdate({ reminderLeadMinutes: minutes as ReminderLeadMinutes })}
-                    className={settingsChipClass(selected)}
                   >
                     {minutes === 60 ? '1 h' : `${minutes} min`}
-                  </button>
+                  </ChoiceChip>
                 );
               })}
             </div>

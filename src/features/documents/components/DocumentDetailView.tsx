@@ -35,6 +35,7 @@ import {
   DetailScreen,
   DetailSection,
 } from '../../../shared/components/detail/DetailKit';
+import { formatBytes } from '../../../shared/utils/formatBytes';
 
 export interface DocumentDetailViewProps {
   document: SubjectDocumentItem;
@@ -71,12 +72,6 @@ function formatVisuals(ext: string, isLink?: boolean): { color: string; icon: Re
   }
 }
 
-function formatFileSize(bytes?: number): string | null {
-  if (!bytes) return null;
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
 
 /**
  * Ficha de un archivo o enlace (mismo patrón que las demás fichas): lo principal es abrirlo, así que
@@ -128,7 +123,7 @@ export const DocumentDetailView: React.FC<DocumentDetailViewProps> = ({
   };
 
   const visuals = formatVisuals(doc.fileExtension, doc.isExternalLink);
-  const size = formatFileSize(doc.sizeBytes);
+  const size = doc.sizeBytes ? formatBytes(doc.sizeBytes) : null;
   const isLink = Boolean(doc.isExternalLink);
   const androidInternalPath = `/data/user/0/com.agenda.universitaria/files/documents/${doc.id}.${doc.fileExtension || 'bin'}`;
   const androidContentUri = `content://com.agenda.universitaria.fileprovider/external_files/${doc.name}`;

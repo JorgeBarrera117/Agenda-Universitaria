@@ -112,7 +112,7 @@ export const ProfessorContactSheet: React.FC<ProfessorContactSheetProps> = ({ pr
               type="button"
               disabled={option.disabled}
               onClick={() => void handle(option)}
-              className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-[var(--color-md-surface-container-high)] active:bg-[var(--color-md-surface-container-high)] disabled:cursor-not-allowed disabled:opacity-55 soft:rounded-3xl soft:bg-[var(--md-card-surface)] soft:px-3 soft:hover:brightness-[0.97]"
+              className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-[var(--color-md-surface-container-high)] active:bg-[var(--color-md-surface-container-high)] disabled:cursor-not-allowed disabled:opacity-40 soft:rounded-3xl soft:bg-[var(--md-card-surface)] soft:px-3 soft:hover:brightness-[0.97]"
             >
               <span
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]"

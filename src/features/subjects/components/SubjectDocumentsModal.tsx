@@ -19,6 +19,7 @@ import { ContextualToast } from '../../../shared/components/ContextualToast';
 import { SubjectBadge } from './SubjectIcon';
 import { useSubjectDocuments, type SubjectDocumentItem } from '../hooks/useSubjectDocuments';
 import type { Subject } from '../types';
+import { formatBytes } from '../../../shared/utils/formatBytes';
 
 interface SubjectDocumentsModalProps {
   subject: Subject | null;
@@ -99,13 +100,7 @@ export const SubjectDocumentsModal: React.FC<SubjectDocumentsModalProps> = ({
   };
 
   // Helper para formato de peso de archivo
-  const formatFileSize = (bytes?: number): string => {
-    if (!bytes) return '';
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  };
-
+  
   // Helper para glifo y color de formato
   const getFormatVisuals = (ext: string, isLink?: boolean) => {
     if (isLink) {
@@ -187,7 +182,7 @@ export const SubjectDocumentsModal: React.FC<SubjectDocumentsModalProps> = ({
         {/* Barra de Acciones para Vincular */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="text-xs font-bold text-[var(--color-md-on-surface-variant)]">
-            Archivos Vinculados ({documents.length})
+            Archivos vinculados ({documents.length})
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -198,7 +193,7 @@ export const SubjectDocumentsModal: React.FC<SubjectDocumentsModalProps> = ({
               className="inline-flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full text-xs sm:text-sm font-extrabold bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] hover:bg-[var(--color-md-primary-hover)] transition-all active:scale-95 shadow-sm cursor-pointer"
             >
               <HardDrive className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.3]" />
-              <span>Vincular Archivo</span>
+              <span>Agregar archivo</span>
             </button>
 
             {/* Botón Vincular Enlace (Drive / Web) */}
@@ -220,7 +215,7 @@ export const SubjectDocumentsModal: React.FC<SubjectDocumentsModalProps> = ({
             className="p-3.5 rounded-2xl bg-[var(--color-md-surface-container)] border border-[var(--color-md-primary)]/30 space-y-2.5 animate-in fade-in duration-150"
           >
             <div className="text-xs font-black text-[var(--color-md-on-surface)] flex items-center justify-between">
-              <span>Vincular Enlace (Google Drive / OneDrive / Web)</span>
+              <span>Agregar enlace (Google Drive, OneDrive o web)</span>
               <button
                 type="button"
                 onClick={() => setIsAddingLink(false)}
@@ -282,15 +277,15 @@ export const SubjectDocumentsModal: React.FC<SubjectDocumentsModalProps> = ({
               Sin archivos vinculados
             </h4>
             <p className="text-xs text-[var(--color-md-on-surface-variant)] max-w-sm mx-auto leading-relaxed">
-              Vincula guías en PDF, libros, informes de Word o presentaciones guardadas en tu celular para abrirlas en un toque desde la agenda.
+              Agrega guías en PDF, libros, informes de Word o presentaciones guardadas en tu celular para abrirlas en un toque desde la agenda.
             </p>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-full text-xs sm:text-sm font-extrabold bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] hover:bg-[var(--color-md-primary-hover)] transition-all cursor-pointer shadow-sm"
+              className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-full text-xs sm:text-sm font-extrabold bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] hover:brightness-[0.97] transition-all cursor-pointer shadow-sm"
             >
               <Plus className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
-              <span>Vincular mi primer archivo</span>
+              <span>Agregar mi primer archivo</span>
             </button>
           </div>
         ) : (
@@ -328,7 +323,7 @@ export const SubjectDocumentsModal: React.FC<SubjectDocumentsModalProps> = ({
                         {doc.sizeBytes && (
                           <>
                             <span>•</span>
-                            <span>{formatFileSize(doc.sizeBytes)}</span>
+                            <span>{doc.sizeBytes ? formatBytes(doc.sizeBytes) : ''}</span>
                           </>
                         )}
                         <span>•</span>
@@ -351,7 +346,7 @@ export const SubjectDocumentsModal: React.FC<SubjectDocumentsModalProps> = ({
                         e.stopPropagation();
                         handleOpenDoc(doc);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] hover:brightness-95 active:scale-95 transition-all shadow-2xs cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] hover:brightness-95 active:scale-95 transition-all shadow-2xs cursor-pointer disabled:opacity-40"
                       title="Abrir en la aplicación correspondiente"
                     >
                       <ArrowUpRight className={`w-3.5 h-3.5 ${isOpening ? 'animate-spin' : ''}`} />

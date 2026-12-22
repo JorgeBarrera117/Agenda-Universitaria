@@ -168,7 +168,7 @@ const RecorderBody: React.FC<Omit<VoiceRecorderModalProps, 'isOpen' | 'saveLabel
             }}
             disabled={status === 'requesting'}
             aria-label={status === 'recording' ? 'Pausar' : status === 'paused' ? 'Reanudar' : 'Empezar a grabar'}
-            className={`flex h-[72px] w-[72px] items-center justify-center rounded-[24px] shadow-md transition-all duration-150 ease-out active:scale-95 disabled:opacity-60 ${
+            className={`flex h-[72px] w-[72px] items-center justify-center rounded-[24px] shadow-md transition-all duration-150 ease-out active:scale-95 disabled:opacity-40 ${
               status === 'recording'
                 ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
                 : 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'

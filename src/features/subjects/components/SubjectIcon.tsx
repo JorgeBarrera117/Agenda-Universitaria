@@ -20,6 +20,7 @@ import {
   Sparkles,
   UserRound,
 } from 'lucide-react';
+import { fillWithInk } from '../../../shared/utils/ink';
 
 const renderSubjectGlyph = (
   iconId: string | undefined,
@@ -78,44 +79,32 @@ export const SubjectIcon: React.FC<SubjectIconProps> = ({ icon, className = 'w-4
   return <>{renderSubjectGlyph(icon, className)}</>;
 };
 
+/** Lado en px de cada tamaño con nombre. */
+const BADGE_SIZE = { xs: 16, sm: 20, select: 24, md: 32, lg: 40 } as const;
+
 export interface SubjectBadgeProps {
   icon?: string;
   color?: string;
-  /** xs (16px) para chips y subtítulos junto a texto pequeño. */
-  size?: 'xs' | 'select' | 'sm' | 'md' | 'lg';
+  /** xs (16 px) para chips y subtítulos junto a texto pequeño; un número, para un lado en px. */
+  size?: keyof typeof BADGE_SIZE | number;
   className?: string;
 }
 
 /**
- * Ícono personalizado de la materia sobre su color. Es decorativo (el nombre de la materia va
- * siempre al lado) y es un <span> para poder ir dentro de párrafos y chips.
+ * Ícono personalizado de la materia sobre su color: un cuadrado redondeado, igual en toda la app y en la
+ * versión nativa (el círculo es de las personas). El ícono va en la tinta que se lea sobre el color. Es
+ * decorativo (el nombre de la materia va siempre al lado) y es un <span> para poder ir en párrafos y chips.
  */
-export const SubjectBadge: React.FC<SubjectBadgeProps> = ({
-  icon,
-  color = '#00639B',
-  size = 'select',
-  className = '',
-}) => {
-  const sizeStyles = {
-    xs: { box: 'w-4 h-4', shape: 'rounded-[5px]', icon: 'w-2.5 h-2.5', depth: 'shadow-2xs' },
-    select: { box: 'w-6 h-6', shape: 'rounded-lg', icon: 'w-3.5 h-3.5', depth: 'shadow-md ring-2 ring-white/20' },
-    sm: { box: 'w-5 h-5', shape: 'rounded-lg', icon: 'w-3 h-3', depth: 'shadow-md ring-2 ring-white/20' },
-    md: { box: 'w-8 h-8', shape: 'rounded-xl', icon: 'w-4 h-4', depth: 'shadow-md ring-2 ring-white/20' },
-    lg: { box: 'w-10 h-10', shape: 'rounded-2xl', icon: 'w-5 h-5', depth: 'shadow-md ring-2 ring-white/20' },
-  }[size];
-
+export const SubjectBadge: React.FC<SubjectBadgeProps> = ({ icon, color = '#00639B', size = 'select', className = '' }) => {
+  const side = typeof size === 'number' ? size : BADGE_SIZE[size];
+  const glyph = Math.round(side * (side <= 20 ? 0.62 : 0.5));
   return (
     <span
-      style={{ backgroundColor: color }}
       aria-hidden="true"
-      // Con Suave (ADR 021), un círculo plano del color de la materia; en las tarjetas (md y lg), con un
-      // aro fino separado por un margen de papel
-      className={`${sizeStyles.box} ${sizeStyles.shape} ${sizeStyles.depth} text-white flex items-center justify-center shrink-0 select-none overflow-hidden soft:rounded-full soft:shadow-none! ${
-        size === 'md' || size === 'lg' ? 'soft:ring-1 soft:ring-[var(--color-md-outline-variant)] soft:ring-offset-2 soft:ring-offset-[var(--md-card-surface)]' : 'soft:ring-0'
-      } ${className}`}
+      style={{ ...fillWithInk(color), width: side, height: side, borderRadius: Math.round(side * 0.28), '--glyph': `${glyph}px` } as React.CSSProperties}
+      className={`flex shrink-0 select-none items-center justify-center overflow-hidden ${className}`}
     >
-      {renderSubjectGlyph(icon, sizeStyles.icon)}
+      {renderSubjectGlyph(icon, 'h-[var(--glyph)] w-[var(--glyph)]')}
     </span>
   );
 };
-

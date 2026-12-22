@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { ALargeSmall, Clock, Monitor } from 'lucide-react';
+import { ALargeSmall, Check, Clock, Monitor } from 'lucide-react';
 import { M3Switch, SettingsPaperBlock, SettingsStack, SettingsVeil } from './SettingsPrimitives';
 import { useAppSettings } from '../hooks/useAppSettings';
 import { TEXT_SCALE_FACTORS, type TextScale, type TimeFormat } from '../types';
 import { McpIntegrationSettings } from '../../mcp/components/McpIntegrationSettings';
+import { optionCardClass } from '../../../shared/styles/surfaces';
 
 const TIME_FORMATS: { id: TimeFormat; label: string; example: string }[] = [
   { id: '24h', label: '24 horas', example: '15:00' },
@@ -54,17 +55,14 @@ export const GeneralSettings: React.FC = () => {
                 role="radio"
                 aria-checked={selected}
                 onClick={() => updateSettings({ textScale: option.id })}
-                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-2xl border px-2 py-2 soft:rounded-3xl transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] ${
-                  selected
-                    ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] soft:border-transparent soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)] soft:shadow-2xs'
-                    : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-on-surface)]/[0.06] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05] soft:hover:bg-[var(--color-md-on-surface)]/[0.09]'
-                }`}
+                className={`relative flex min-h-16 flex-col items-center justify-center gap-0.5 px-2 py-2 ${optionCardClass(selected)}`}
               >
                 {/* Muestra fija (en px): enseña cómo se verá cada tamaño sin depender del actual */}
                 <span aria-hidden="true" className="font-display font-medium leading-none" style={{ fontSize: `${Math.round(20 * TEXT_SCALE_FACTORS[option.id])}px` }}>
                   Aa
                 </span>
                 <span className="text-xs font-medium">{option.label}</span>
+                {selected && <Check className="absolute right-2 top-2 h-4 w-4" aria-hidden="true" />}
               </button>
             );
           })}
@@ -85,13 +83,10 @@ export const GeneralSettings: React.FC = () => {
                 role="radio"
                 aria-checked={selected}
                 onClick={() => updateSettings({ timeFormat: option.id })}
-                className={`rounded-2xl border px-3 py-2.5 text-left soft:rounded-3xl transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] ${
-                  selected
-                    ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] soft:border-transparent soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)] soft:shadow-2xs'
-                    : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-on-surface)]/[0.06] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05] soft:hover:bg-[var(--color-md-on-surface)]/[0.09]'
-                }`}
+                className={`relative px-3.5 py-2.5 text-left ${optionCardClass(selected)}`}
               >
                 <span className="block text-sm font-medium">{option.label}</span>
+                {selected && <Check className="absolute right-3 top-3 h-4 w-4" aria-hidden="true" />}
                 <span className="block font-mono text-xs opacity-80">{option.example}</span>
               </button>
             );

@@ -233,7 +233,9 @@ body {
   --top-on-pill: var(--color-md-on-primary-container);
 }
 .dark:root {
-  --bar-auto-fill: color-mix(in srgb, var(--color-md-primary) 28%, #2e2c33);
+  /* 14 %: con un principal casi blanco (Papel y tinta) el 28 % daba un gris medio donde el texto no llegaba a 4,5:1 */
+  --bar-auto-fill: color-mix(in srgb, var(--color-md-primary) 14%, #2e2c33);
+  --bar-auto-ink-muted: color-mix(in srgb, var(--bar-auto-ink) 86%, var(--bar-auto-fill));
   --nav-pill: var(--color-md-primary);
   --nav-on-pill: var(--color-md-on-primary);
   --top-pill: var(--color-md-primary);
@@ -435,14 +437,14 @@ body {
 }
 .area-tonal {
   background-color: color-mix(in srgb, var(--area) 14%, var(--md-card-surface, var(--color-md-card-bg)));
-  color: color-mix(in srgb, var(--area) 82%, #000000);
+  color: color-mix(in srgb, var(--area) 50%, #000000);
   box-shadow: none;
 }
 .area-tonal:hover {
   background-color: color-mix(in srgb, var(--area) 22%, var(--md-card-surface, var(--color-md-card-bg)));
 }
 .area-text {
-  color: color-mix(in srgb, var(--area) 85%, #000000);
+  color: color-mix(in srgb, var(--area) 60%, #000000);
 }
 .dark .area-tonal {
   background-color: color-mix(in srgb, var(--area) 42%, var(--md-card-surface, var(--color-md-card-bg)));

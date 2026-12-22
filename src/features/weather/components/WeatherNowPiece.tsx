@@ -29,7 +29,7 @@ export const WeatherNowPiece: React.FC<WeatherNowPieceProps> = ({ color, todayKe
     );
   }
   return (
-    <button type="button" onClick={onOpen} aria-label={label} className="rounded-2xl transition-transform duration-150 active:scale-[0.97]">
+    <button type="button" onClick={onOpen} aria-label={label} className="rounded-2xl transition-transform duration-150 active:scale-[0.98]">
       <NotchPiece color={color} icon={<WeatherIcon code={code} />}>
         <span className="max-w-[10rem] truncate sm:max-w-none">{text}</span>
       </NotchPiece>

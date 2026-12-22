@@ -45,3 +45,32 @@ Siguiente paso tras esta auditoría: rediseñar cada apartado con las mismas ley
 La entrega 1 (`borrador/rediseno-1-horario-agenda`) añade la cabecera común `SectionHeader`, el color de
 Agenda y la regla «color del apartado = acciones, color del tema = selección». Detalle en
 [ADR 020](../decisions/adr/ADR_020_Rediseno_con_Leyes_de_UX.md).
+
+## Segunda pasada: 21 leyes (22 dic 2026, [ADR 053](../decisions/adr/ADR_053_Guia_Visual_con_21_Leyes_de_UX.md))
+**Versión revisada:** 1.7.11.34 sin publicar. Capturas y medición de contraste, áreas de toque y tamaño de letra: apartados, fichas y formularios, en PC (1366 × 768) y teléfono (390 × 844), en claro y oscuro. Las fichas y los formularios en oscuro solo se capturaron en PC.
+
+| Ley | Qué se hizo o se comprobó |
+|---|---|
+| 01 Jacob | Se mantiene lo conocido: pestañas, ⋮, deslizar, «Deshacer». |
+| 02 Estética y usabilidad | Una sola escala de letra, radios, sombras suaves y tinta sobre color. |
+| 03 Umbral de Doherty | Respuesta al pulsar en 150–200 ms; sin cambios en las esperas. |
+| 04 Fitts | Contacto, Correo y «Pedir permiso» con 44 px de toque; flechas de desplazar de 36 px con área de 44. |
+| 05 Hick | Los filtros de la Agenda muestran solo los tipos que hay, y desaparecen si no hacen falta. |
+| 06 Miller | Ajustes repartido en grupos de 4, 3, 2 y 2. |
+| 07 Gradiente de objetivo | Barra en las subtareas; «Faltan N» y «Solo falta 1» en la semana. |
+| 08 Región común | Datos, Campus y Fotografías con el mismo bloque de papel que el resto de Ajustes. |
+| 09 Proximidad | Buscar, ordenar y filtrar juntos, encima de la lista que cambian. |
+| 10 Conectividad uniforme | Materia = cuadrado redondeado con su color en fichas, filtros, horario y avisos. |
+| 11 Prägnanz | Un contorno por figura: cuadrado para cosas, círculo para personas. |
+| 12 Similitud | Un solo aspecto para «elegido» en toda la app. |
+| 13 Occam | La cabecera de Estudio ya no repite los minutos; fuera texto suelto en Docentes. |
+| 14 Pareto | Un botón lleno por bloque: la acción más usada. |
+| 15 Parkinson | Valores ya puestos y «Guardar» siempre a la vista; sin cambios. |
+| 16 Pico y final | Cierre propio al terminar lo de hoy y «Semana al día». |
+| 17 Postel | Sin cambios: fechas, códigos de país y etiquetas ya aceptan varias formas. |
+| 18 Posición serial | En Datos, primero el estado de la copia y al final pasar a otro equipo. |
+| 19 Tesler | Sin cambios: la app ya calcula avisos, emparejamientos y color de la tinta. |
+| 20 von Restorff | Solo destaca lo vencido y la próxima clase; «Activar» pasa a tonal. |
+| 21 Zeigarnik | Lo empezado se ve: subtareas 1/3 con barra y pendientes en la cabecera. |
+
+**Quedan igual a propósito:** «Añadida: hoy», el botón flotante del historial de Estudio y los ⋮ de 36 px (con área de toque de 44).

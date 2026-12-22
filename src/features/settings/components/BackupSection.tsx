@@ -33,6 +33,9 @@ import { formInputClass } from '../../../shared/components/form';
 import { useAppSettings } from '../hooks/useAppSettings';
 import { Disclosure } from '../../../shared/components/Disclosure';
 import type { BackupScope } from '../types';
+import { formatBytes } from '../../../shared/utils/formatBytes';
+import { SettingsPaperBlock, SettingsStack } from './SettingsPrimitives';
+import { optionCardClass } from '../../../shared/styles/surfaces';
 
 const SCOPE_OPTIONS: { id: BackupScope; title: string; description: string; icon: React.ReactNode }[] = [
   {
@@ -53,14 +56,12 @@ interface BackupSectionProps {
   onShowToast: (message: string) => void;
   storageEstimate: { usedMB: number | string; quotaMB: number | string };
   refreshStorageEstimate?: () => Promise<void>;
-  compact?: boolean;
 }
 
 export const BackupSection: React.FC<BackupSectionProps> = ({
   onShowToast,
   storageEstimate,
   refreshStorageEstimate,
-  compact = false,
 }) => {
   const [isExporting, setIsExporting] = useState(false);
   // Qué guarda la copia (también la automática semanal); de fábrica, la completa
@@ -203,7 +204,7 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
   // 6. Restaurar desde texto JSON pegado
   const handleRestoreFromPaste = async () => {
     if (!pastedJson.trim()) {
-      setPasteError('Por favor pega el código JSON de tu respaldo.');
+      setPasteError('Pega aquí el texto de tu copia.');
       return;
     }
     setPasteError(null);
@@ -226,13 +227,8 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
   };
 
   return (
-    <div
-      className={`md-card space-y-4 rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-4 text-[var(--color-md-on-surface)] shadow-2xs sm:rounded-3xl sm:p-5 ${
-        compact ? 'text-xs' : ''
-      }`}
-    >
-      <section className="space-y-2" aria-label="Guardar una copia">
-        <h4 className="text-sm font-bold">Guardar una copia</h4>
+    <SettingsStack>
+      <SettingsPaperBlock icon={<FolderDown />} title="Guardar una copia" subtitle="Un archivo .json con lo que elijas, para guardarlo o enviarlo.">
         <div role="radiogroup" aria-label="Qué guarda la copia" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {SCOPE_OPTIONS.map((option) => {
             const selected = scope === option.id;
@@ -243,11 +239,7 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
                 role="radio"
                 aria-checked={selected}
                 onClick={() => updateSettings({ backupScope: option.id })}
-                className={`flex items-start gap-3 rounded-xl border p-3 text-left transition-colors duration-150 ${
-                  selected
-                    ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
-                    : 'border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] text-[var(--color-md-on-surface)] hover:border-[var(--color-md-outline)]'
-                }`}
+                className={`flex items-start gap-3 p-3 text-left ${optionCardClass(selected)}`}
               >
                 <span
                   aria-hidden="true"
@@ -268,23 +260,14 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
             );
           })}
         </div>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <ActionTile
-            tone="primary"
-            icon={<FolderDown className="h-4 w-4" />}
-            title="Guardar en Descargas"
-            subtitle="Crea un archivo .json"
-            onClick={handleSaveToDownloads}
-            disabled={isExporting}
-          />
-          <ActionTile
-            tone="primary"
-            icon={<Share2 className="h-4 w-4" />}
-            title="Compartir respaldo"
-            subtitle="WhatsApp, Drive o Gmail"
-            onClick={handleShare}
-            disabled={isExporting}
-          />
+        {/* Botones, no tarjetas: junto a «Copia completa» parecían otra opción elegida. Una llena y una delineada */}
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button variant="primary" icon={<FolderDown className="h-4 w-4" />} onClick={handleSaveToDownloads} disabled={isExporting} className="min-h-11 flex-1">
+            Guardar en Descargas
+          </Button>
+          <Button variant="outline" icon={<Share2 className="h-4 w-4" />} onClick={handleShare} disabled={isExporting} className="min-h-11 flex-1">
+            Compartir la copia
+          </Button>
         </div>
         <Disclosure
           title="Más formas de guardar"
@@ -310,24 +293,22 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
             />
           </div>
         </Disclosure>
-      </section>
+      </SettingsPaperBlock>
 
-      <section className="space-y-2 border-t border-[var(--color-md-outline-variant)] soft:border-transparent pt-4" aria-label="Restaurar respaldo">
-        <div>
-          <h4 className="text-sm font-bold">Restaurar copia de seguridad</h4>
-          <p className="text-xs text-[var(--color-md-on-surface-variant)]">
-            Reemplaza tus datos actuales por los de la copia. Una copia completa también trae tu perfil, tu foto y tus colores.
-          </p>
-        </div>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <ActionTile
-            icon={isImporting ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-            title="Restaurar desde archivo"
-            subtitle="Selecciona tu archivo .json"
-            onClick={handleRestoreFromFile}
-            disabled={isImporting}
-          />
-        </div>
+      <SettingsPaperBlock
+        icon={<ArchiveRestore />}
+        title="Restaurar una copia"
+        subtitle="Reemplaza tus datos actuales por los de la copia. Una copia completa también trae tu perfil, tu foto y tus colores."
+      >
+        <Button
+          variant="outline"
+          icon={isImporting ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+          onClick={handleRestoreFromFile}
+          disabled={isImporting}
+          className="min-h-11 w-full sm:w-auto"
+        >
+          Restaurar desde un archivo
+        </Button>
         <Disclosure
           title="Más formas de restaurar"
           summary="Pegar el texto de una copia"
@@ -346,17 +327,16 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
           </div>
         </Disclosure>
         <input ref={fileInputRef} type="file" accept=".json" onChange={handleImportFile} className="hidden" />
-      </section>
-
       <footer className="flex items-center justify-between gap-2 border-t border-[var(--color-md-outline-variant)] soft:border-transparent pt-3 text-xs text-[var(--color-md-on-surface-variant)]">
         <span className="flex items-center gap-1.5 font-medium">
           <ShieldCheck className="h-4 w-4 text-[var(--color-md-primary)]" aria-hidden="true" />
           Tus datos viven solo en este dispositivo
         </span>
         <span className="shrink-0 whitespace-nowrap font-bold text-[var(--color-md-on-surface)]">
-          {storageEstimate.usedMB} MB usados
+          {typeof storageEstimate.usedMB === 'number' ? formatBytes(storageEstimate.usedMB * 1024 * 1024) : `${storageEstimate.usedMB} MB`} usados
         </span>
       </footer>
+      </SettingsPaperBlock>
 
       <Modal
         isOpen={isPasteModalOpen}
@@ -364,13 +344,13 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
           setIsPasteModalOpen(false);
           setPasteError(null);
         }}
-        title="Restaurar pegando JSON"
+        title="Restaurar pegando texto"
         maxWidth="lg"
       >
         <div className="space-y-3">
           <p className="flex items-start gap-2 rounded-xl bg-[var(--color-md-surface-container-high)] p-3 text-xs text-[var(--color-md-on-surface)]">
             <FileCode className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
-            Pega el contenido completo de tu respaldo. Se reemplazarán las materias, docentes, horarios y apuntes.
+            Pega el texto completo de tu copia. Se reemplazarán las materias, docentes, horarios y apuntes.
           </p>
 
           <label htmlFor="backup-paste" className="sr-only">
@@ -383,7 +363,7 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
               setPastedJson(e.target.value);
               if (pasteError) setPasteError(null);
             }}
-            placeholder='Pega aquí el JSON que empieza con { "version": 2, … }'
+            placeholder='Pega aquí el texto que empieza con { "version": 2, … }'
             rows={6}
             aria-invalid={pasteError !== null}
             className={`${formInputClass} resize-y font-mono text-xs`}
@@ -412,7 +392,7 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
           </ModalActions>
         </div>
       </Modal>
-    </div>
+    </SettingsStack>
   );
 };
 
@@ -422,28 +402,18 @@ interface ActionTileProps {
   subtitle: string;
   onClick: () => void;
   disabled?: boolean;
-  /** primary: acciones recomendadas (tono primario); neutral: alternativas. */
-  tone?: 'primary' | 'neutral';
 }
 
-const ActionTile: React.FC<ActionTileProps> = ({ icon, title, subtitle, onClick, disabled = false, tone = 'neutral' }) => (
+const ActionTile: React.FC<ActionTileProps> = ({ icon, title, subtitle, onClick, disabled = false }) => (
   <button
     type="button"
     onClick={onClick}
     disabled={disabled}
-    className={`group flex min-h-[52px] items-center gap-3 rounded-xl border px-3 py-2 text-left shadow-2xs transition-[transform,box-shadow,border-color,background-color,filter] duration-150 ease-out hover:shadow-xs active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 ${
-      tone === 'primary'
-        ? 'border-[var(--color-md-primary)]/35 bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] hover:border-[var(--color-md-primary)]/70 hover:brightness-[0.98]'
-        : 'border-[var(--color-md-outline)]/60 bg-[var(--color-md-card-bg)] text-[var(--color-md-on-surface)] hover:border-[var(--color-md-outline)] hover:bg-[var(--color-md-surface-container)]'
-    }`}
+    className="group flex min-h-[52px] items-center gap-3 rounded-xl border px-3 py-2 text-left shadow-2xs transition-[transform,box-shadow,border-color,background-color,filter] duration-150 ease-out hover:shadow-xs active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 border-[var(--color-md-outline)]/60 bg-[var(--color-md-card-bg)] text-[var(--color-md-on-surface)] hover:border-[var(--color-md-outline)] hover:bg-[var(--color-md-surface-container)]"
   >
     <span
       aria-hidden="true"
-      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-        tone === 'primary'
-          ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
-          : 'bg-[var(--color-md-surface-container-high)] text-[var(--color-md-primary)]'
-      }`}
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-md-surface-container-high)] text-[var(--color-md-primary)]"
     >
       {icon}
     </span>

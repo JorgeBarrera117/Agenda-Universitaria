@@ -324,7 +324,7 @@ export const M3Select = <T extends string | number = string>({
               role="listbox"
               aria-labelledby={label ? labelId : undefined}
               style={menuStyle}
-              className={`custom-scrollbar z-[70] overflow-y-auto rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] p-1.5 ${FLOATING_SURFACE_SHADOW} soft:border-transparent ${
+              className={`custom-scrollbar z-[110] overflow-y-auto rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-card-bg)] p-1.5 ${FLOATING_SURFACE_SHADOW} soft:border-transparent ${
                 isClosing ? 'm3-menu-exit' : 'm3-menu-enter'
               } ${openDirection === 'up' ? 'origin-bottom' : 'origin-top'}`}
             >
@@ -332,7 +332,7 @@ export const M3Select = <T extends string | number = string>({
             </div>
           ) : (
             <div
-              className={`fixed inset-0 z-[70] flex items-end bg-black/40 ${isClosing ? 'm3-backdrop-exit' : 'm3-backdrop-enter'}`}
+              className={`fixed inset-0 z-[110] flex items-end bg-black/40 ${isClosing ? 'm3-backdrop-exit' : 'm3-backdrop-enter'}`}
               onClick={(event) => {
                 if (event.target === event.currentTarget) closeMenu();
               }}
@@ -382,6 +382,8 @@ export const M3Select = <T extends string | number = string>({
         onKeyDown={handleTriggerKeyDown}
         role="combobox"
         aria-labelledby={label ? `${labelId} ${valueId}` : undefined}
+        // Un combobox no toma su nombre del texto: sin etiqueta visible, el marcador más el valor elegido
+        aria-label={label ? undefined : [placeholder, selectedOption?.label].filter(Boolean).join(': ')}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-controls={isOpen ? listboxId : undefined}
@@ -404,9 +406,9 @@ export const M3Select = <T extends string | number = string>({
                     ? 'border-transparent bg-[var(--color-md-card-bg)] shadow-2xs soft:shadow-[var(--md-elevation-soft)]'
                     : isPill
                     ? `border-[var(--color-md-outline)] bg-[var(--color-md-card-bg)] ${dense ? '' : 'soft:shadow-[var(--md-elevation-soft)]'}`
-                    : 'border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] soft:border-transparent soft:bg-[var(--color-md-surface-container)] soft:hover:border-[var(--color-md-outline-variant)]'
+                    : 'border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] soft:border-transparent soft:bg-[var(--field-fill,var(--color-md-surface-container))] soft:hover:border-[var(--color-md-outline-variant)]'
                 }`
-        } ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
+        } ${disabled ? 'cursor-not-allowed opacity-40' : ''}`}
       >
         <div className={`flex min-w-0 items-center gap-2 ${isIcon ? 'justify-center' : 'flex-1'}`}>
           {/* Ícono fijo izquierdo (ej. Ordenar) o indicador de la opción elegida */}

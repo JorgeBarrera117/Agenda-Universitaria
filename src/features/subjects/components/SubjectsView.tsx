@@ -34,7 +34,7 @@ import { useProfessors } from '../../professors/hooks/useProfessors';
 import { useSchedule } from '../../schedule/hooks/useSchedule';
 import { useNotes } from '../../notes/hooks/useNotes';
 import { SubjectForm } from './SubjectForm';
-import { SubjectIcon } from './SubjectIcon';
+import { SubjectBadge } from './SubjectIcon';
 import { ErrorBoundary } from '../../../shared/components/ErrorBoundary';
 import { SubjectDocumentsModal } from './SubjectDocumentsModal';
 import { useSubjectDocuments } from '../hooks/useSubjectDocuments';
@@ -459,13 +459,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
               >
                 {/* Nivel 1 · Identidad: ícono, nombre (protagonista) y código como dato secundario */}
                 <div className="flex items-center gap-3">
-                  <div
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white"
-                    style={{ backgroundColor: subject.color }}
-                    aria-hidden="true"
-                  >
-                    <SubjectIcon icon={subject.icon} className="h-[22px] w-[22px] text-white" />
-                  </div>
+                  <SubjectBadge icon={subject.icon} color={subject.color} size={44} />
 
                   <div className="min-w-0 flex-1">
                     <h3 className="text-[17px] font-semibold text-[var(--color-md-on-surface)] group-hover:text-[var(--color-md-primary)] transition-colors duration-150 leading-snug line-clamp-2">

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, Plus } from 'lucide-react';
 import { M3ColorPickerModal } from './M3ColorPickerModal';
+import { fillWithInk } from '../../utils/ink';
 
 export interface IdentityIconOption {
   id: string;
@@ -71,9 +72,9 @@ export const IdentityPicker: React.FC<IdentityPickerProps> = ({
                       ? 'ring-2 ring-[var(--color-md-on-surface)] ring-offset-2 ring-offset-[var(--color-md-card-bg)]'
                       : 'hover:scale-105'
                   }`}
-                  style={{ backgroundColor: c }}
+                  style={fillWithInk(c)}
                 >
-                  {isSelected && <Check className="h-4 w-4 text-white drop-shadow" aria-hidden="true" />}
+                  {isSelected && <Check className="h-4 w-4" aria-hidden="true" />}
                 </button>
               );
             })}
@@ -88,10 +89,10 @@ export const IdentityPicker: React.FC<IdentityPickerProps> = ({
                   ? 'border-transparent ring-2 ring-[var(--color-md-on-surface)] ring-offset-2 ring-offset-[var(--color-md-card-bg)]'
                   : 'border-[var(--color-md-outline)] bg-[var(--color-md-surface-container-high)]'
               }`}
-              style={isCustomColor ? { backgroundColor: color } : undefined}
+              style={isCustomColor ? fillWithInk(color) : undefined}
             >
               <Plus
-                className={`h-4 w-4 ${isCustomColor ? 'text-white drop-shadow' : 'text-[var(--color-md-on-surface-variant)]'}`}
+                className={`h-4 w-4 ${isCustomColor ? '' : 'text-[var(--color-md-on-surface-variant)]'}`}
                 aria-hidden="true"
               />
             </button>

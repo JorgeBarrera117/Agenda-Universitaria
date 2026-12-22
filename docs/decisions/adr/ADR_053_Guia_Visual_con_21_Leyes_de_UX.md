@@ -1,0 +1,41 @@
+---
+title: "ADR 053: Guía visual única con 21 leyes de UX (web y Windows)"
+date_created: 2026-12-22
+date_modified: 2026-12-22
+type: permanente
+status: aceptado
+tags: [programacion, adr, ux, diseno, consistencia, accesibilidad, pwa, windows]
+project: "Agenda Universitaria"
+madurez: semilla
+---
+
+# ADR 053: Guía visual única con 21 leyes de UX (web y Windows)
+
+## Estado
+**Aceptado (2026-12-22)** en la rama `borrador/clima-voz-actualizaciones-pwa`, sin publicar. Solo web y Windows; la nativa de Android no ha cambiado.
+
+## Contexto
+- El dueño pidió aplicar 21 leyes de UX a todos los apartados, menús, opciones, estilos, animaciones y ventanas, y mejorar la concordancia con el estilo que ya lleva la app.
+- La auditoría de diciembre ([auditoría de leyes](../../ux/auditoria-leyes-de-ux.md)) y el ADR 020 ya habían resuelto la estructura. Lo que quedaba era **inconsistencia**: la misma cosa se veía distinta según la pantalla. «Elegido» tenía cinco aspectos, la materia era a veces un círculo y a veces un cuadrado, y el ícono blanco sobre un color claro no se leía.
+
+## Decisión
+1. **Elegido tiene un solo aspecto.** Relleno `primary-container`, ✓ y un anillo interior de 1,5 px. Lo dan `ChoiceChip` (filtros y opciones) y `optionCardClass` (tarjetas de opción). El relleno lleno (tinta) queda para cambiar de vista (`SegmentedControl`) y para la acción principal.
+   - El anillo hace falta: en el papel beige el relleno tonal casi no se distinguía del fondo.
+2. **La materia es un cuadrado redondeado; la persona, un círculo.** El color del ícono lo calcula `inkFor` (`ink.ts`), igual que en la nativa: claro u oscuro, el que se lea.
+3. **La línea de ayuda de la cabecera da datos cuando los hay:** «3 en curso · 15 créditos», «3 archivos · 3,1 MB».
+4. **Una sola barra de búsqueda, orden y filtros** en Docentes, Apuntes y Archivos. Los filtros solo muestran los tipos que existen.
+5. **El avance se ve:** barra en las subtareas, «Faltan 3» y «¡Semana al día!» en la tarjeta de la semana, y un cierre propio al terminar todo lo de hoy.
+6. **Un verbo por acción:** «Agregar archivo» en todas partes (antes «Vincular»), «copia» en vez de «respaldo» y «JSON» en los títulos y botones de Datos.
+7. **Un botón lleno por bloque.** En Datos, guardar y compartir son botones y no tarjetas, para no confundirse con la opción elegida. En Permisos, los tres «Activar» son tonales.
+8. **Medidas comunes:** deshabilitado al 40 %, pulsación al 95 % (piezas pequeñas) o 98 % (tarjetas), texto mínimo de 12 px, ejemplos con «Ej.: », tamaños de archivo con `formatBytes`.
+9. **Barra superior y menú inferior en oscuro más hondos:** 14 % del color principal en vez de 28 %. Con «Papel y tinta», cuyo principal es casi blanco, salía un gris medio donde la fecha y las pestañas quedaban entre 3,5 y 4,2:1.
+
+## Alternativas descartadas
+- **Rediseñar las pantallas desde cero:** el dueño pidió concordancia con el estilo actual, no otro estilo.
+- **Quitar «Añadida: hoy», el botón flotante del historial de Estudio o los datos de las fichas de materia:** el dueño los quiso así o no hay decisión que lo respalde. Se consulta antes de quitar.
+- **Agrandar los ⋮ a 44 px:** se mantienen en 36 px con área de toque de 44 px (`hit-44`).
+
+## Consecuencias
+- Un filtro u opción nuevos se hacen con `ChoiceChip`, y una tarjeta de opción con `optionCardClass`. No se escriben clases propias para «elegido».
+- Un ícono o letra sobre un color elegido por el estudiante usa `fillWithInk`; nunca `text-white`.
+- La nativa sigue con su propio aspecto en estos detalles hasta que el dueño decida llevarlos.

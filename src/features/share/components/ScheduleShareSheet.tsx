@@ -61,7 +61,7 @@ const DesktopShareBody: React.FC<Omit<ScheduleShareSheetProps, 'canScan' | 'isPc
               <button
                 type="button"
                 onClick={onSendFullTransfer}
-                className="flex min-h-[92px] flex-col items-start justify-between gap-2 rounded-2xl bg-[var(--color-md-primary)] p-3.5 text-left text-[var(--color-md-on-primary)] shadow-xs transition-all hover:brightness-110 active:scale-[0.99]"
+                className="flex min-h-[92px] flex-col items-start justify-between gap-2 rounded-2xl bg-[var(--color-md-primary)] p-3.5 text-left text-[var(--color-md-on-primary)] shadow-xs transition-all hover:brightness-110 active:scale-[0.98]"
               >
                 <span
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/20 text-[var(--color-md-on-primary)] [&>svg]:h-4.5 [&>svg]:w-4.5"
@@ -79,7 +79,7 @@ const DesktopShareBody: React.FC<Omit<ScheduleShareSheetProps, 'canScan' | 'isPc
               <button
                 type="button"
                 onClick={onReceiveFullTransfer}
-                className="flex min-h-[92px] flex-col items-start justify-between gap-2 rounded-2xl bg-[var(--color-md-primary-container)] p-3.5 text-left text-[var(--color-md-on-primary-container)] shadow-xs transition-all hover:brightness-95 active:scale-[0.99]"
+                className="flex min-h-[92px] flex-col items-start justify-between gap-2 rounded-2xl bg-[var(--color-md-primary-container)] p-3.5 text-left text-[var(--color-md-on-primary-container)] shadow-xs transition-all hover:brightness-95 active:scale-[0.98]"
               >
                 <span
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-primary)]/15 text-[var(--color-md-on-primary-container)] [&>svg]:h-4.5 [&>svg]:w-4.5"

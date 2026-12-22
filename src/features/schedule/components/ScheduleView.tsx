@@ -14,8 +14,6 @@ import {
   FilePlus2,
   Building2,
   Laptop,
-  ChevronLeft,
-  ChevronRight,
   Share2,
   UserRound,
   Video,
@@ -35,7 +33,7 @@ import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { getDisplayedDays, resolveVisibleDay } from '../utils/visibleDays';
 import type { Subject } from '../../subjects/types';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
-import { SubjectBadge, SubjectIcon } from '../../subjects/components/SubjectIcon';
+import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { useProfessors } from '../../professors/hooks/useProfessors';
 import { ScheduleSlotForm } from './ScheduleSlotForm';
 import { DeleteSlotDialog } from './DeleteSlotDialog';
@@ -71,7 +69,8 @@ import {
   SECTION_SPLIT_CLASS,
 } from '../../../shared/styles/surfaces';
 import { AgendaUpcomingStrip } from '../../agenda/components/AgendaUpcomingStrip';
-import { ScrollRow } from '../../../shared/components/ScrollRow';
+import { ScrollArrow, ScrollRow } from '../../../shared/components/ScrollRow';
+import { EmptyState } from '../../../shared/components/EmptyState';
 
 type ScheduleViewMode = 'weekly' | 'daily';
 
@@ -344,7 +343,11 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
         areaColor={AREA_COLOR.schedule}
         greeting
         title="Horario"
-        subtitle={semesterName ? `${semesterLabel} · tus clases de la semana, con aula y docente.` : 'Tus clases de la semana, con aula y docente.'}
+        subtitle={
+          slots.length === 0
+            ? 'Tus clases de la semana, con aula y docente.'
+            : [semesterName && semesterLabel, `${slots.length} ${slots.length === 1 ? 'clase' : 'clases'} por semana`].filter(Boolean).join(' · ')
+        }
         // El clima de ahora, en la primera pantalla de la app (ADR 052): en el hueco con Suave y, con los
         // demás acabados, junto al título. Tocarlo abre el pronóstico completo
         notch={<WeatherNowPiece variant="notch" color={AREA_COLOR.schedule} todayKey={todayDateKey} onOpen={openWeather} />}
@@ -484,17 +487,13 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
               Van en la fila de los nombres, donde la columna del borde ya está cortada */}
           {(['left', 'right'] as const).map((side) =>
             (side === 'left' ? canScrollLeft : canScrollRight) ? (
-              <button
+              <ScrollArrow
                 key={side}
-                type="button"
+                direction={side}
                 onClick={() => scrollWeekly(side)}
-                aria-label={side === 'left' ? 'Ver los días anteriores' : 'Ver los días siguientes'}
-                className={`absolute top-2 z-10 hidden h-10 w-10 items-center justify-center rounded-full border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface)] text-[var(--color-md-primary)] shadow-[0_4px_12px_rgba(0,0,0,0.22)] transition-transform duration-150 ease-out hover:brightness-95 active:scale-95 sm:flex ${
-                  side === 'left' ? 'left-2' : 'right-2'
-                }`}
-              >
-                {side === 'left' ? <ChevronLeft className="h-5 w-5" aria-hidden="true" /> : <ChevronRight className="h-5 w-5" aria-hidden="true" />}
-              </button>
+                label={side === 'left' ? 'Ver los días anteriores' : 'Ver los días siguientes'}
+                className={`top-2.5 hidden sm:flex ${side === 'left' ? 'left-2' : 'right-2'}`}
+              />
             ) : null,
           )}
           {/* En el celular: las mismas columnas de la PC, de 240 px, que se deslizan con el dedo y
@@ -721,21 +720,17 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
         </div>
 
         {daySlots.length === 0 ? (
-          <div className="text-center py-10 bg-[var(--color-md-card-bg)] rounded-2xl border border-dashed border-[var(--color-md-outline-variant)] p-6 shadow-2xs">
-            <Calendar className="w-10 h-10 text-[var(--color-md-outline)] mx-auto mb-1.5 opacity-50" />
-            <p className="text-xs sm:text-sm font-bold text-[var(--color-md-on-surface)]">
-              Sin clases agendadas para el {DAY_NAMES[activeDay]}
-            </p>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => handleOpenCreate(activeDay)}
-              icon={<Plus className="w-4 h-4 stroke-[2.5]" />}
-              className="mt-3"
-            >
-              Programar clase
-            </Button>
-          </div>
+          <EmptyState
+            icon={<Calendar />}
+            title={`${DAY_NAMES[activeDay]} libre`}
+            description="No tienes clases este día."
+            action={
+              // Tonal: la acción llena del Horario es «Nueva clase» (ADR 020)
+              <Button variant="secondary" size="sm" onClick={() => handleOpenCreate(activeDay)} icon={<Plus className="h-4 w-4" />} className="hit-44">
+                Agregar clase
+              </Button>
+            }
+          />
         ) : (
           <div className={CARD_GRID_CLASS}>
             {daySlots.map((slot, index) => {
@@ -792,13 +787,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                 >
                   {/* Cabecera: materia protagonista, código/estado debajo y docente justo después */}
                   <div className="flex items-start gap-3">
-                    <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-2xs shrink-0"
-                      style={{ backgroundColor: subject?.color || '#2481cc' }}
-                      aria-hidden="true"
-                    >
-                      <SubjectIcon icon={subject?.icon} className="w-5 h-5 text-white" />
-                    </div>
+                    <SubjectBadge icon={subject?.icon} color={subject?.color || '#2481cc'} size="lg" />
 
                     <div className="min-w-0 flex-1">
                       <h4 className="text-sm sm:text-base font-extrabold text-[var(--color-md-on-surface)] leading-tight line-clamp-2">

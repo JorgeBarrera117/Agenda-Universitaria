@@ -182,7 +182,7 @@ export const StudyView: React.FC = () => {
             type="button"
             onClick={() => setLogOpen(true)}
             aria-label={`${formatStudyMinutes(stats.totalMinutes)} esta semana. Abrir el registro de estudio`}
-            className="rounded-2xl transition-transform duration-150 active:scale-[0.97]"
+            className="rounded-2xl transition-transform duration-150 active:scale-[0.98]"
           >
             <NotchPiece color={STUDY_ACCENT} icon={<BarChart3 aria-hidden="true" />}>
               {formatStudyMinutes(stats.totalMinutes)} esta semana
@@ -191,7 +191,7 @@ export const StudyView: React.FC = () => {
         }
         subtitle={
           stats.totalMinutes > 0
-            ? `${formatStudyMinutes(stats.totalMinutes)} esta semana. Bloques de concentración con descansos, por materia.`
+            ? 'Bloques de concentración con descansos, por materia.'
             : 'Estudia por bloques de concentración con descansos, y mira cuánto le dedicas a cada materia.'
         }
       />
@@ -337,6 +337,7 @@ export const StudyView: React.FC = () => {
                 <div className="min-w-0">
                   <p className="text-base font-black">{isLongBreak ? '¡Descanso largo, te lo ganaste!' : '¡Hora de una pausa!'}</p>
                   <p className="text-sm">
+                    {stats.byDay[todayIndex] > 0 && <>Hoy llevas {formatStudyMinutes(stats.byDay[todayIndex])}. </>}
                     Levántate, estírate y toma agua.{' '}
                     {timer.running ? (
                       <>

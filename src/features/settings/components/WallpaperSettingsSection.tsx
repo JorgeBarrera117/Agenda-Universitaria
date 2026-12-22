@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { Check, ChevronDown, Palette, RotateCcw, Sliders, Snowflake, Sparkles } from 'lucide-react';
+import { ChevronDown, Palette, RotateCcw, Sliders, Snowflake, Sparkles } from 'lucide-react';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
-import { settingsChipClass } from '../../../shared/styles/surfaces';
 import { IMAGE_ACCEPT, SUPPORTED_IMAGE_FORMATS_LABEL, toBrowserReadableImage } from '../../../shared/utils/imageFormats';
 import { PALETTE_AREA_TONES } from '../../../shared/utils/areaTones';
 import { applyTheme, isValidCustomPalette } from '../../../shared/utils/theme';
@@ -10,6 +9,7 @@ import { getPatternMask, isPatternWallpaper, patternMaskSize } from '../../../sh
 import type { AppSettings } from '../types';
 import { M3Switch, SettingsPaperBlock, SettingsStack } from './SettingsPrimitives';
 import { WallpaperPicker } from './WallpaperPicker';
+import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
 
 interface WallpaperSettingsSectionProps {
   settings: AppSettings;
@@ -262,16 +262,14 @@ export const WallpaperSettingsSection: React.FC<WallpaperSettingsSectionProps> =
                   ].map((preset) => {
                     const selected = (settings.wallpaperOpacity ?? 16) === preset.value;
                     return (
-                      <button
+                      <ChoiceChip
                         key={preset.value}
-                        type="button"
-                        aria-pressed={selected}
+                        on="card"
+                        selected={selected}
                         onClick={() => updateSettings({ ...settings, wallpaperOpacity: preset.value })}
-                        className={settingsChipClass(selected)}
                       >
-                        {selected && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
-                        {preset.label} · {preset.value}%
-                      </button>
+                        {preset.label} · {preset.value} %
+                      </ChoiceChip>
                     );
                   })}
                 </div>

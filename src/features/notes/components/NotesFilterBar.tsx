@@ -1,11 +1,11 @@
 import React from 'react';
-import { ArrowUpDown, Check, LayoutGrid, List as ListIcon } from 'lucide-react';
+import { ArrowUpDown, LayoutGrid, List as ListIcon } from 'lucide-react';
 import { StickyToolbar } from '../../../shared/components/StickyToolbar';
 import { SearchField } from '../../../shared/components/SearchField';
 import { M3Select } from '../../../shared/components/M3Select';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
-import { filterChipClass } from '../../../shared/styles/surfaces';
-import { SubjectIcon } from '../../subjects/components/SubjectIcon';
+import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
+import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import type { Subject } from '../../subjects/types';
 import { PERSONAL_CATEGORY, PERSONAL_CHOICE } from '../utils/personalNotes';
 
@@ -22,6 +22,8 @@ interface NotesFilterBarProps {
   selectedSubjectId: string;
   onSelectSubject: (id: string) => void;
   notesCount: number;
+  /** Apuntes de cada materia (y de «Personal»): cuántos verás al tocar el filtro. */
+  countsBySubject: ReadonlyMap<string, number>;
   subjects: Subject[];
 }
 
@@ -38,6 +40,7 @@ export const NotesFilterBar: React.FC<NotesFilterBarProps> = ({
   selectedSubjectId,
   onSelectSubject,
   notesCount,
+  countsBySubject,
   subjects,
 }) => (
   <>
@@ -79,33 +82,20 @@ export const NotesFilterBar: React.FC<NotesFilterBarProps> = ({
 
     <div className="flex items-center sm:flex-wrap gap-2 overflow-x-auto sm:overflow-visible py-0.5 px-0.5 pr-8 sm:pr-0.5 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] sm:[mask-image:none] scrollbar-none select-none">
       {[
-        { id: 'all', name: `Todos (${notesCount})`, color: undefined, icon: undefined },
+        { id: 'all', name: 'Todos', color: undefined, icon: undefined },
         { id: PERSONAL_CHOICE, name: PERSONAL_CATEGORY.name, color: PERSONAL_CATEGORY.color, icon: PERSONAL_CATEGORY.icon },
         ...subjects.map((sub) => ({ id: sub.id, name: sub.name, color: sub.color, icon: sub.icon })),
-      ].map((chip) => {
-        const isSelected = selectedSubjectId === chip.id;
-        return (
-          <button
-            key={chip.id}
-            type="button"
-            onClick={() => onSelectSubject(chip.id)}
-            aria-pressed={isSelected}
-            className={`${filterChipClass(isSelected)} ${chip.color ? 'pl-2' : ''}`}
-          >
-            {chip.color && (
-              <span
-                aria-hidden="true"
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px]"
-                style={{ backgroundColor: chip.color }}
-              >
-                <SubjectIcon icon={chip.icon} className="h-3 w-3 text-white" />
-              </span>
-            )}
-            <span className="max-w-[160px] truncate sm:max-w-none">{chip.name}</span>
-            {isSelected && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
-          </button>
-        );
-      })}
+      ].map((chip) => (
+        <ChoiceChip
+          key={chip.id}
+          selected={selectedSubjectId === chip.id}
+          onClick={() => onSelectSubject(chip.id)}
+          icon={chip.color ? <SubjectBadge icon={chip.icon} color={chip.color} size="select" /> : undefined}
+          count={chip.id === 'all' ? notesCount : countsBySubject.get(chip.id)}
+        >
+          {chip.name}
+        </ChoiceChip>
+      ))}
     </div>
   </>
 );

@@ -6,6 +6,7 @@ import { IMAGE_ACCEPT, SUPPORTED_IMAGE_FORMATS_LABEL, isImageFile } from '../../
 import { AvatarCropModal } from './AvatarCropModal';
 import { StudentAvatar } from './StudentAvatar';
 import type { AppSettings, StudentStatusMode } from '../types';
+import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
 
 export type ProfileFields = Pick<
   AppSettings,
@@ -53,7 +54,7 @@ const BlockTitle: React.FC<{ id: string; icon: React.ReactNode; title: string; s
 );
 
 const secondaryButtonClass =
-  'hit-44 inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--color-md-outline)] px-3.5 text-xs font-bold text-[var(--color-md-primary)] transition-[transform,background-color] duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-[0.98] disabled:opacity-50';
+  'hit-44 inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--color-md-outline)] px-3.5 text-xs font-bold text-[var(--color-md-primary)] transition-[transform,background-color] duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-[0.98] disabled:opacity-40';
 
 /**
  * Formulario del perfil estudiantil en tres bloques: foto con la vista previa del saludo de la barra
@@ -213,7 +214,7 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
               maxLength={FIELD_LIMITS.studentName}
               value={studentName}
               onChange={(e) => setStudentName(e.target.value)}
-              placeholder="ej. Ana Martínez"
+              placeholder="Ej.: Ana Martínez"
               className={formInputClass}
             />
             <p className={HELP_CLASS}>Aparece en el saludo de la barra superior.</p>
@@ -229,7 +230,7 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
               maxLength={FIELD_LIMITS.careerName}
               value={careerName}
               onChange={(e) => setCareerName(e.target.value)}
-              placeholder="ej. Ingeniería de Sistemas"
+              placeholder="Ej.: Ingeniería de Sistemas"
               className={formInputClass}
             />
           </div>
@@ -250,7 +251,7 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
             maxLength={FIELD_LIMITS.semesterGoal}
             value={semesterGoal}
             onChange={(e) => setSemesterGoal(e.target.value)}
-            placeholder="ej. Aprobar Cálculo con más de 4.0"
+            placeholder="Ej.: Aprobar Cálculo con más de 4.0"
             className={`${formInputClass} resize-none`}
           />
         </div>
@@ -271,22 +272,16 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Frases rápidas">
               {STUDENT_STATUS_PRESETS.map((preset) => {
                 const Icon = preset.icon;
-                const isSelected = customStatus.trim().toLowerCase() === preset.text.toLowerCase();
                 return (
-                  <button
+                  <ChoiceChip
                     key={preset.text}
-                    type="button"
-                    aria-pressed={isSelected}
+                    on="card"
+                    selected={customStatus.trim().toLowerCase() === preset.text.toLowerCase()}
                     onClick={() => setCustomStatus(preset.text)}
-                    className={`hit-44 inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] ${
-                      isSelected
-                        ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] soft:border-transparent soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)]'
-                        : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:border-[var(--color-md-outline)] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05] soft:hover:bg-[var(--color-md-on-surface)]/[0.09]'
-                    }`}
+                    icon={<Icon className="h-4 w-4" aria-hidden="true" />}
                   >
-                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     {preset.text}
-                  </button>
+                  </ChoiceChip>
                 );
               })}
             </div>
@@ -305,7 +300,7 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
                 maxLength={STUDENT_STATUS_MAX_LENGTH}
                 value={customStatus}
                 onChange={(e) => setCustomStatus(e.target.value)}
-                placeholder="ej. Biblioteca hasta las 6"
+                placeholder="Ej.: Biblioteca hasta las 6"
                 className={formInputClass}
               />
               {!customStatus.trim() && <p className={HELP_CLASS}>Sin frase se mostrará la conectividad.</p>}

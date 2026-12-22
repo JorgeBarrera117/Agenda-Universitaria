@@ -10,6 +10,7 @@ import { getBlob, saveBlob } from '../../subjects/services/documentStorage';
 import { documentRepository } from '../../subjects/repositories/documentRepository';
 import { parseSharedFileContent, type IncomingSharedFile } from '../../../shared/hooks/useIncomingSharedFile';
 import { ROOM_ITEM_MAX_BYTES, type RoomItemDraft, type RoomItemKind, type RoomReceivedItem } from '../types/room';
+import { formatBytes } from '../../../shared/utils/formatBytes';
 
 /**
  * Elementos de la sala: se arman con los mismos formatos de compartir de cada sección
@@ -37,11 +38,7 @@ function jsonBlob(value: unknown): Blob {
   return new Blob([JSON.stringify(value)], { type: 'application/json' });
 }
 
-export function formatRoomBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
+export const formatRoomBytes = formatBytes;
 
 /* ------------------------------------------------------------------ Armar */
 

@@ -79,7 +79,7 @@ export const ColorProfileSection: React.FC<ColorProfileSectionProps> = ({ settin
           </span>
         }
       >
-        <div role="radiogroup" aria-label="Perfil de colores" className="grid grid-cols-4 gap-2">
+        <div role="radiogroup" aria-label="Perfil de colores" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {COLOR_PROFILES.map((profile) => {
             const selected = active?.id === profile.id;
             return (

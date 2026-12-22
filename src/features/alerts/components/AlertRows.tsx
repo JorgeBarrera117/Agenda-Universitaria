@@ -7,6 +7,7 @@ import { AGENDA_TYPE_LABEL } from '../../agenda/types';
 import { AgendaTypeIcon } from '../../agenda/components/AgendaTypeIcon';
 import { SubjectIcon } from '../../subjects/components/SubjectIcon';
 import type { PendingItem, UpcomingAlert } from '../utils/alertCenter';
+import { fillWithInk } from '../../../shared/utils/ink';
 
 /** Etiqueta corta de origen y tipo, sobre el título: «HORARIO · CLASE», «AGENDA · FORO». */
 function alertLabel(alert: UpcomingAlert): string {
@@ -48,8 +49,8 @@ export const AlertRow: React.FC<{ alert: UpcomingAlert; timeFormat: TimeFormat |
       <span className="w-10 shrink-0 text-right text-xs font-semibold tabular-nums text-[var(--color-md-on-surface-variant)]">{formatClockTime(time, timeFormat)}</span>
       <span
         aria-hidden="true"
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
-        style={{ backgroundColor: badgeBg }}
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+        style={fillWithInk(badgeBg)}
       >
         {alert.kind === 'class' ? (
           alert.subject?.icon ? (
@@ -109,7 +110,7 @@ export const PermissionWarning: React.FC<{ onRequest: () => void }> = ({ onReque
     tone="error"
     className="font-normal"
     actions={
-      <button type="button" onClick={onRequest} className="ml-6 mt-1.5 inline-flex cursor-pointer items-center gap-1 font-semibold underline underline-offset-2">
+      <button type="button" onClick={onRequest} className="hit-44 ml-6 mt-1.5 inline-flex min-h-8 cursor-pointer items-center gap-1 font-semibold underline underline-offset-2">
         <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
         Pedir permiso
       </button>

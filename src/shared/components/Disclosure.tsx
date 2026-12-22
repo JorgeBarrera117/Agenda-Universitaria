@@ -26,7 +26,7 @@ export const Disclosure: React.FC<DisclosureProps> = ({ title, summary, icon, op
         onClick={onToggle}
         aria-expanded={open}
         aria-controls={panelId}
-        className={`flex min-h-12 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/5 active:scale-[0.99] ${className}`}
+        className={`flex min-h-12 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/5 active:scale-[0.98] ${className}`}
       >
         {icon && <span className="flex shrink-0 text-[var(--color-md-primary)] [&>svg]:h-4 [&>svg]:w-4">{icon}</span>}
         <span className="min-w-0 flex-1">

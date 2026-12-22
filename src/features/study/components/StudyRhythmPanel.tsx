@@ -37,7 +37,7 @@ const Stepper: React.FC<StepperProps> = ({ id, label, icon, unit, value, min, ma
     if (Number.isFinite(n)) onChange(Math.min(max, Math.max(min, n)));
     setDraft(null);
   };
-  const stepButton = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--study-secondary-edge)] bg-[var(--study-secondary)] text-[var(--study-on-secondary)] transition-transform active:scale-95 disabled:opacity-35';
+  const stepButton = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--study-secondary-edge)] bg-[var(--study-secondary)] text-[var(--study-on-secondary)] transition-transform active:scale-95 disabled:opacity-40';
   return (
     <div className="space-y-1">
       <label htmlFor={id} className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-md-on-surface)]">

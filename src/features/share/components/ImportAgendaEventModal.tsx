@@ -158,7 +158,7 @@ export const ImportAgendaEventModal: React.FC<ImportAgendaEventModalProps> = ({
             type="button"
             onClick={() => void handleImport()}
             disabled={saving}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-bold text-[var(--color-md-on-primary)] transition-all hover:brightness-110 active:scale-[0.98] disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[var(--color-md-primary)] px-5 text-sm font-bold text-[var(--color-md-on-primary)] transition-all hover:brightness-110 active:scale-[0.98] disabled:opacity-40"
           >
             {saving ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
             {duplicate ? 'Agregar de todos modos' : 'Agregar a mi agenda'}

@@ -145,7 +145,7 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
           name={name.trim() || 'Nombre de la materia'}
           preview={
             <DetailIconTile color={color}>
-              <SubjectIcon icon={icon} className="h-8 w-8 text-white" />
+              <SubjectIcon icon={icon} className="h-8 w-8" />
             </DetailIconTile>
           }
           colors={SUBJECT_PRESET_COLORS}
@@ -156,7 +156,7 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
           onIconChange={setIcon}
         >
           <DetailIconTile color={color} size="md">
-            <SubjectIcon icon={icon} className="h-6 w-6 text-white" />
+            <SubjectIcon icon={icon} className="h-6 w-6" />
           </DetailIconTile>
         </AppearancePicker>
       }
@@ -204,7 +204,7 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="ej. Cálculo integral, Arquitectura de software"
+            placeholder="Ej.: Cálculo integral, Arquitectura de software"
             className={formInputClass}
             autoFocus={!initialData}
           />
@@ -219,7 +219,7 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
               type="text"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="ej. INF-301"
+              placeholder="Ej.: INF-301"
               className={`${formInputClass} font-mono`}
             />
           </FormField>
@@ -239,7 +239,7 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
                 setCredits(e.target.value ? Number(e.target.value) : undefined);
                 if (creditsError) setCreditsError(null);
               }}
-              placeholder="ej. 6"
+              placeholder="Ej.: 6"
               className={formInputClass}
             />
           </FormField>
@@ -255,7 +255,7 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
             type="text"
             value={classroomDefault}
             onChange={(e) => setClassroomDefault(e.target.value)}
-            placeholder="ej. Aula 204, Edificio de Cómputo o Zoom"
+            placeholder="Ej.: Aula 204, Edificio de Cómputo o Zoom"
             className={formInputClass}
           />
         </FormField>
@@ -285,7 +285,7 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
                   type="text"
                   value={newProfName}
                   onChange={(e) => setNewProfName(e.target.value)}
-                  placeholder="ej. Dra. Elena García"
+                  placeholder="Ej.: Dra. Elena García"
                   className={formInputClass}
                 />
               </FormField>
@@ -306,7 +306,7 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
                 type="text"
                 value={newProfOffice}
                 onChange={(e) => setNewProfOffice(e.target.value)}
-                placeholder="ej. Edificio C, cubículo 12"
+                placeholder="Ej.: Edificio C, cubículo 12"
                 className={formInputClass}
               />
             </FormField>
@@ -314,7 +314,7 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, onSubmit,
               type="button"
               disabled={!newProfName.trim() || isSavingProf}
               onClick={handleQuickCreateProfessor}
-              className="hit-44 inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-4 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:pointer-events-none disabled:opacity-50"
+              className="hit-44 inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-4 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95 disabled:pointer-events-none disabled:opacity-40"
             ><UserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
               {isSavingProf ? 'Guardando…' : 'Crear y asignar'}
             </button>

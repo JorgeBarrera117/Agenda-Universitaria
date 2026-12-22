@@ -33,7 +33,7 @@ export const PermissionsList: React.FC<PermissionsListProps> = ({ items, busy, o
         <li key={item.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0 soft:rounded-3xl soft:bg-[var(--color-md-on-surface)]/[0.05] soft:p-3!">
           <span
             aria-hidden="true"
-            className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl soft:rounded-full ${
+            className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl soft:rounded-xl ${
               granted
                 ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
                 : 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-primary)]'
@@ -81,7 +81,7 @@ export const PermissionsList: React.FC<PermissionsListProps> = ({ items, busy, o
               </Button>
             ) : item.status === 'prompt' ? (
               <Button icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
-                variant="primary"
+                variant="secondary"
                 size="sm"
                 isLoading={busy === item.id}
                 disabled={busy !== null}

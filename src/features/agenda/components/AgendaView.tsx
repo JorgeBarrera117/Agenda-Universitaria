@@ -22,7 +22,7 @@ import { useSchedule } from '../../schedule/hooks/useSchedule';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { getStringPref, setBoolPref } from '../../../shared/utils/uiPreferences';
 import { type AgendaEvent, type AgendaEventType, type AgendaRepeat, type CreateAgendaEventDTO } from '../types';
-import { completionWords } from '../utils/agendaCompletion';
+import { completionWords, isCompletable } from '../utils/agendaCompletion';
 import { addDaysToKey, eventCoversDay, fromDateKey, holidayOn, longDayLabel, scheduleWeekday } from '../utils/agendaDates';
 import { MonthCalendar } from './MonthCalendar';
 import { AgendaEventCard, DatePill } from './AgendaEventCard';
@@ -36,7 +36,7 @@ import { ContextualToast, type ToastAction } from '../../../shared/components/Co
 import { ErrorBoundary } from '../../../shared/components/ErrorBoundary';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { SectionHeader } from '../../../shared/components/SectionHeader';
-import { filterChipClass, SECTION_SPLIT_CLASS } from '../../../shared/styles/surfaces';
+import { SECTION_SPLIT_CLASS } from '../../../shared/styles/surfaces';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { NotchPiece } from '../../../shared/components/SectionTabPieces';
 import { formatTimeRange } from '../../../shared/utils/timeFormat';
@@ -47,6 +47,7 @@ import { WEEKDAYS_SHORT } from '../../../shared/utils/calendarDates';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { useNavState } from '../../../shared/hooks/useNavState';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
+import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
 
 /** Pedido desde otra pestaña (p. ej. "Próximos" en Horario): abrir la agenda en un día. */
 export interface AgendaFocusRequest {
@@ -209,7 +210,28 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
 
   const selectDay = (key: string) => setSelectedDay((current) => (current === key ? null : key));
 
+  // Solo los tipos que tienen algo (y el elegido): ocho filtros, la mitad vacíos, hacían elegir de más (Hick)
+  const visibleFilters = useMemo(() => {
+    const present = new Set(events.map((e) => e.type));
+    return FILTERS.filter(({ value }) => value === 'all' || value === filter || present.has(value));
+  }, [events, filter]);
+
   const filtered = useMemo(() => (filter === 'all' ? events : events.filter((e) => e.type === filter)), [events, filter]);
+
+  // Resumen de la cabecera: cuánto queda, no qué es la Agenda (Occam)
+  const agendaSummary = useMemo(() => {
+    if (events.length === 0) return 'Tareas, exámenes, recordatorios y días libres, con tus clases de cada día.';
+    const open = events.filter((e) => !e.done && (e.endDate ?? e.date) >= todayKey);
+    const tasks = events.filter((e) => e.type === 'task' && !e.done).length;
+    const exams = open.filter((e) => e.type === 'exam').length;
+    const others = open.filter((e) => e.type !== 'task' && e.type !== 'exam').length;
+    const parts = [
+      tasks > 0 ? `${tasks} ${tasks === 1 ? 'tarea pendiente' : 'tareas pendientes'}` : '',
+      exams > 0 ? `${exams} ${exams === 1 ? 'examen' : 'exámenes'}` : '',
+      others > 0 ? `${others} ${others === 1 ? 'evento' : 'eventos'} más` : '',
+    ].filter(Boolean);
+    return parts.length > 0 ? parts.join(' · ') : 'Todo al día: no tienes nada pendiente.';
+  }, [events, todayKey]);
 
   const { groups, doneCount, doneEvents } = useMemo(() => {
     // Hechas y pasadas: lo completado y lo que ya pasó (un examen o recordatorio de días atrás).
@@ -322,10 +344,14 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
     (event: AgendaEvent) => {
       void setDone(event.id, !event.done).then(() => {
         // Un toque equivocado no lo pierde: sale de la lista, pero se puede deshacer
-        if (!event.done) showToast(`${event.title} ${completionWords(event.type)?.marked ?? 'marcada como hecha'}.`, { label: 'Deshacer', onClick: () => void setDone(event.id, false) });
+        if (event.done) return;
+        // Al cerrar lo último que había para hoy, se dice: es el final que se recuerda (pico-final)
+        const dueToday = (e: AgendaEvent) => isCompletable(e.type) && !e.done && e.date <= todayKey;
+        const wasLast = dueToday(event) && !events.some((e) => e.id !== event.id && dueToday(e) && (e.type === 'task' || e.date === todayKey));
+        showToast(`${event.title} ${completionWords(event.type)?.marked ?? 'marcada como hecha'}.${wasLast ? ' ¡Terminaste todo lo de hoy!' : ''}`, { label: 'Deshacer', onClick: () => void setDone(event.id, false) });
       });
     },
-    [setDone, showToast]
+    [events, setDone, showToast, todayKey]
   );
 
   const handleSubmit = async (data: CreateAgendaEventDTO, repeat?: AgendaRepeat) => {
@@ -467,7 +493,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
             </button>
           ) : undefined
         }
-        subtitle="Tareas, exámenes, recordatorios y días libres, con tus clases de cada día."
+        subtitle={agendaSummary}
         notch={
           // Con Suave, en tableta y PC: la fecha de hoy encaja en el hueco de la cabecera (ADR 021)
           <NotchPiece color={AREA_COLOR.agenda} icon={<CalendarDays aria-hidden="true" />}>
@@ -505,34 +531,31 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
         <div className="min-w-0 space-y-3.5 lg:order-1">
           {/* Filtros por tipo: degradado a la derecha (hay más al deslizar) y pestañas inactivas
               con el acabado de tarjeta (Elevada, Cristal o Con borde) para leerse sobre una foto */}
+          {visibleFilters.length > 2 && (
           <ScrollRow
             className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5 pr-8 [scrollbar-width:none]"
             role="group"
             aria-label="Filtrar por tipo"
           >
-            {FILTERS.map((option) => {
-              const selected = filter === option.value;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => setFilter(option.value)}
-                  className={filterChipClass(selected)}
-                >
-                  {/* Cada tipo con el ícono de sus tarjetas; «Todo», una lista */}
-                  <span className={selected ? undefined : 'text-[var(--color-md-primary)]'}>
-                    {option.value === 'all' ? (
-                      <List className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <AgendaTypeIcon type={option.value} className="h-4 w-4" />
-                    )}
-                  </span>
-                  {option.label}
-                </button>
-              );
-            })}
+            {visibleFilters.map((option) => (
+              <ChoiceChip
+                key={option.value}
+                selected={filter === option.value}
+                onClick={() => setFilter(option.value)}
+                // Cada tipo con el ícono de sus tarjetas; «Todo», una lista
+                icon={
+                  option.value === 'all' ? (
+                    <List className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <AgendaTypeIcon type={option.value} className="h-4 w-4" />
+                  )
+                }
+              >
+                {option.label}
+              </ChoiceChip>
+            ))}
           </ScrollRow>
+          )}
 
           {selectedDay ? (
             /* Día elegido: un solo bloque con sus clases y lo que tiene en la agenda */

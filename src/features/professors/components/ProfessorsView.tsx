@@ -319,6 +319,8 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
     );
   }
 
+  const taughtSubjects = new Set(professors.flatMap((prof) => (prof.subjectIds ?? []).filter((id) => subjectMap.has(id)))).size;
+
   return (
     <div className="glass-legible space-y-3.5 w-full">
       <ContextualToast message={toast?.text ?? null} bottomOffset="nav" onClose={() => setToast(null)} />
@@ -328,7 +330,11 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
       <SectionHeader
         areaColor={AREA_COLOR.professors}
         title="Docentes"
-        subtitle="Contactos, cubículos y horarios de asesoría."
+        subtitle={
+          professors.length === 0
+            ? 'Contactos, cubículos y horarios de asesoría.'
+            : `${professors.length} ${professors.length === 1 ? 'docente' : 'docentes'}${taughtSubjects > 0 ? ` · ${taughtSubjects} ${taughtSubjects === 1 ? 'materia' : 'materias'}` : ''}`
+        }
         secondaryOnPhone
         secondary={
           <>
@@ -347,40 +353,29 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
 
       {/* 3. Barra de Búsqueda: se queda fija bajo el Navbar al hacer scroll */}
       <StickyToolbar className="lg:max-w-3xl">
-        <SearchField
-          value={searchQuery}
-          onChange={setSearchQuery}
-          placeholder="Buscar por nombre, materia o cubículo…"
-          ariaLabel="Buscar docentes por nombre, materia, cubículo o correo"
-        />
+        {/* La misma barra de Apuntes y Archivos: buscar y, al lado, el orden (similitud) */}
+        <div className="flex items-center gap-2">
+          <SearchField
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Buscar docentes…"
+            ariaLabel="Buscar docentes por nombre, materia, cubículo o correo"
+            className="min-w-0 flex-1"
+            shape="square"
+          />
+          <M3Select<ProfessorSort>
+            variant="icon"
+            menuAlign="right"
+            value={sortBy}
+            onChange={setSortBy}
+            className="shrink-0"
+            leadingIcon={<ArrowUpDown aria-hidden="true" />}
+            options={PROFESSOR_SORT_OPTIONS}
+            placeholder="Ordenar docentes por"
+          />
+        </div>
       </StickyToolbar>
-
-      {/* Encabezado de la lista: el orden del directorio se elige aquí (botón con ▾) y al lado va
-          cuántos docentes hay. Antes era una píldora con «Directorio alfabético» que no hacía nada. */}
-      <div className="flex items-center gap-2">
-        <h3 className="sr-only">{searchQuery ? 'Resultados' : 'Directorio de docentes'}</h3>
-        <M3Select<ProfessorSort>
-          variant="pill"
-          value={sortBy}
-          onChange={setSortBy}
-          className="shrink-0"
-          leadingIcon={<ArrowUpDown className="h-3.5 w-3.5" />}
-          options={PROFESSOR_SORT_OPTIONS}
-          placeholder="Ordenar docentes por"
-        />
-        <span className="min-w-0 flex-1 truncate text-xs font-semibold text-[var(--color-md-on-surface-variant)]">
-          {filteredProfessors.length} {filteredProfessors.length === 1 ? 'docente' : 'docentes'}
-        </span>
-        {searchQuery && (
-          <button
-            type="button"
-            onClick={() => setSearchQuery('')}
-            className="hit-44 h-9 shrink-0 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/10 active:scale-95"
-          >
-            Borrar búsqueda
-          </button>
-        )}
-      </div>
+      <h3 className="sr-only">{searchQuery ? 'Resultados' : 'Directorio de docentes'}</h3>
 
       {/* Lista de Contactos (Material Design 3 High-Density Cards) */}
       {isLoading ? null : filteredProfessors.length === 0 ? (
@@ -537,7 +532,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                       onClick={() => setContactProf(prof)}
                       // Contacto y Correo tienen el mismo peso: el mismo botón tonal (ley de similitud)
                       style={areaVars('professors')}
-                      className="area-tonal relative z-10 inline-flex items-center gap-1.5 h-10 px-4 shrink-0 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-150 ease-out active:scale-[0.98]"
+                      className="hit-44 area-tonal z-10 inline-flex items-center gap-1.5 h-10 px-4 shrink-0 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-150 ease-out active:scale-[0.98]"
                       aria-label={`Contactar a ${prof.name}: llamar, WhatsApp, Telegram o guardar`}
                     >
                       <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -548,7 +543,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                     <a
                       href={`mailto:${prof.email?.trim()}`}
                       style={areaVars('professors')}
-                      className="area-tonal relative z-10 inline-flex items-center gap-1.5 h-10 px-4 shrink-0 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-150 ease-out active:scale-[0.98]"
+                      className="hit-44 area-tonal z-10 inline-flex items-center gap-1.5 h-10 px-4 shrink-0 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-150 ease-out active:scale-[0.98]"
                       aria-label={`Enviar correo a ${prof.name}`}
                     >
                       <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

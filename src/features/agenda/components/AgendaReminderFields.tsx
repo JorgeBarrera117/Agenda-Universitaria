@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BellOff, Check, Plus, X } from 'lucide-react';
+import { BellOff, Plus, X } from 'lucide-react';
 import { FormSection } from '../../../shared/components/form';
 import { DatePickerField } from '../../../shared/components/pickers/DatePickerField';
 import { TimePickerField } from '../../../shared/components/pickers/TimePickerField';
@@ -13,8 +13,9 @@ import {
   type AgendaAlertLead,
   type AgendaDailyReminder,
 } from '../types';
-import { AGENDA_CHIP_CLASS, agendaChipTone } from './agendaChips';
+import { CHIP_TEXT_BUTTON_CLASS } from '../../../shared/styles/surfaces';
 import { toDateKey } from '../utils/agendaDates';
+import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
 
 /** Avisos que se ven siempre; los demás, con «Más opciones» (o si ya están elegidos). */
 const COMMON_LEADS: readonly AgendaAlertLead[] = ['at', '1h', '1d', '2d'];
@@ -82,24 +83,16 @@ export const AgendaReminderFields: React.FC<AgendaReminderFieldsProps> = ({
         {visible.map((lead) => {
           const selected = leads.includes(lead);
           return (
-            <button
-              key={lead}
-              type="button"
-              aria-pressed={selected}
-              disabled={!selected && full}
-              onClick={() => toggleLead(lead)}
-              className={`${AGENDA_CHIP_CLASS} ${agendaChipTone(selected)} disabled:opacity-40`}
-            >
-              {selected && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+            <ChoiceChip key={lead} on="card" selected={selected} disabled={!selected && full} onClick={() => toggleLead(lead)}>
               {AGENDA_ALERT_LABEL[lead]}
-            </button>
+            </ChoiceChip>
           );
         })}
         {!showAll && (
           <button
             type="button"
             onClick={() => setShowAll(true)}
-            className={`${AGENDA_CHIP_CLASS} text-[var(--color-md-primary)] hover:bg-[var(--color-md-surface-container-high)]`}
+            className={CHIP_TEXT_BUTTON_CLASS}
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             Más opciones
@@ -149,7 +142,7 @@ export const AgendaReminderFields: React.FC<AgendaReminderFieldsProps> = ({
             <button
               type="button"
               onClick={() => onRemindAtChange([...remindAt, `${eventDate}T09:00`])}
-              className={`${AGENDA_CHIP_CLASS} text-[var(--color-md-primary)] hover:bg-[var(--color-md-surface-container-high)]`}
+              className={CHIP_TEXT_BUTTON_CLASS}
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               Aviso en un día y hora
@@ -177,16 +170,9 @@ export const AgendaReminderFields: React.FC<AgendaReminderFieldsProps> = ({
           <>
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Desde cuántos días antes">
               {AGENDA_DAILY_DAYS.map((days) => (
-                <button
-                  key={days}
-                  type="button"
-                  role="radio"
-                  aria-checked={daily.days === days}
-                  onClick={() => onDailyChange({ ...daily, days })}
-                  className={`${AGENDA_CHIP_CLASS} ${agendaChipTone(daily.days === days)}`}
-                >
+                <ChoiceChip key={days} on="card" role="radio" selected={daily.days === days} onClick={() => onDailyChange({ ...daily, days })}>
                   {days === 7 ? '1 semana' : days === 14 ? '2 semanas' : `${days} días`}
-                </button>
+                </ChoiceChip>
               ))}
             </div>
             <div className="flex items-center gap-3">

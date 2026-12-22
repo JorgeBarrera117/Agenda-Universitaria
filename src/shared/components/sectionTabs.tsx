@@ -99,7 +99,7 @@ export const sectionMatteFill = (areaColor: string): string => `color-mix(in srg
 
 /** Tinta de las cabeceras de color profundo, y su versión tenue (ayuda, íconos). */
 export const SECTION_INK = '#F6F2EA';
-export const SECTION_INK_MUTED = 'rgb(246 242 234 / 0.8)';
+export const SECTION_INK_MUTED = 'rgb(246 242 234 / 0.92)';
 /** Radio de la esquina curva hacia dentro de la cabecera, donde la parte alta se une al cuerpo. */
 export const NOTCH_RADIUS = 24;
 /** Margen entre las piezas y la cabecera. Las esquinas de las piezas (radio − margen) siguen su curva. */

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FileDown, FilePlus2, FileText, Plus } from 'lucide-react';
 import { TabBackButton, WhenTabVisible } from '../../../shared/navigation/ActiveTab';
-import { useNotes } from '../hooks/useNotes';
+import { useNoteCounts, useNotes } from '../hooks/useNotes';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { useNoteImageCounts } from '../hooks/useNoteImages';
 import { useNoteAudioCounts } from '../hooks/useNoteAudios';
@@ -59,8 +59,10 @@ export const NotesView: React.FC<NotesViewProps> = ({
     selectedSubjectId,
     searchQuery
   );
+  const noteCounts = useNoteCounts();
   const { subjects } = useSubjects();
   const subjectMap = useMemo(() => new Map(subjects.map((s) => [s.id, s])), [subjects]);
+  const subjectsWithNotes = [...noteCounts.byChoice.keys()].filter((id) => subjectMap.has(id)).length;
   const imageCounts = useNoteImageCounts();
   const audioCounts = useNoteAudioCounts();
 
@@ -307,7 +309,11 @@ export const NotesView: React.FC<NotesViewProps> = ({
       <SectionHeader
         areaColor={AREA_COLOR.notes}
         title="Apuntes"
-        subtitle="Notas de clase, fotos del pizarrón y fórmulas por materia."
+        subtitle={
+          noteCounts.total === 0
+            ? 'Notas de clase, fotos del pizarrón y fórmulas por materia.'
+            : `${noteCounts.total} ${noteCounts.total === 1 ? 'apunte' : 'apuntes'}${subjectsWithNotes > 0 ? ` · ${subjectsWithNotes} ${subjectsWithNotes === 1 ? 'materia' : 'materias'}` : ''}`
+        }
         secondaryOnPhone
         secondary={
           <button type="button" onClick={() => importInputRef.current?.click()} className={SECTION_SECONDARY_BUTTON} aria-label="Importar un apunte compartido">
@@ -327,7 +333,8 @@ export const NotesView: React.FC<NotesViewProps> = ({
         onToggleLayout={() => setGalleryLayout(galleryLayout === 'grid' ? 'list' : 'grid')}
         selectedSubjectId={selectedSubjectId}
         onSelectSubject={setSelectedSubjectId}
-        notesCount={notes.length}
+        notesCount={noteCounts.total}
+        countsBySubject={noteCounts.byChoice}
         subjects={subjects}
       />
 

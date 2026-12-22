@@ -373,7 +373,7 @@ export const ImageEditModal: React.FC<ImageEditModalProps> = ({ src, onCancel, o
           disabled={!hasChanges}
           aria-label="Deshacer"
           title="Deshacer"
-          className="flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/15 disabled:opacity-30"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/15 disabled:opacity-40"
         >
           <Undo2 className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -519,7 +519,7 @@ export const ImageEditModal: React.FC<ImageEditModalProps> = ({ src, onCancel, o
               onClick={() => void handleSave()}
               disabled={!working || isSaving}
               aria-label="Listo: guardar la foto editada"
-              className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] shadow-lg transition-transform active:scale-95 disabled:opacity-50"
+              className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] shadow-lg transition-transform active:scale-95 disabled:opacity-40"
             >
               {isSaving ? <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" /> : <Check className="h-6 w-6" aria-hidden="true" />}
             </button>

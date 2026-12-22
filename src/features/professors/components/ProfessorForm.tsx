@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { useFormDirty } from '../../../shared/hooks/useFormDirty';
-import { Check, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import type { Professor, CreateProfessorDTO } from '../types';
 import { ProfessorAvatar } from './ProfessorAvatar';
@@ -17,6 +17,7 @@ import {
   PhoneField,
   formInputClass,
 } from '../../../shared/components/form';
+import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
 
 interface ProfessorFormProps {
   initialData?: Professor;
@@ -148,7 +149,7 @@ export const ProfessorForm: React.FC<ProfessorFormProps> = ({ initialData, onSub
             autoComplete="off"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="ej. Dra. María Fernández"
+            placeholder="Ej.: Dra. María Fernández"
             className={formInputClass}
             autoFocus={!initialData}
           />
@@ -185,7 +186,7 @@ export const ProfessorForm: React.FC<ProfessorFormProps> = ({ initialData, onSub
             type="text"
             value={office}
             onChange={(e) => setOffice(e.target.value)}
-            placeholder="ej. Edificio C, cubículo 204"
+            placeholder="Ej.: Edificio C, cubículo 204"
             className={formInputClass}
           />
         </FormField>
@@ -198,26 +199,17 @@ export const ProfessorForm: React.FC<ProfessorFormProps> = ({ initialData, onSub
           </p>
         ) : (
           <div className="flex flex-wrap gap-2">
-            {subjects.map((sub) => {
-              const isSelected = selectedSubjectIds.includes(sub.id);
-              return (
-                <button
-                  key={sub.id}
-                  type="button"
-                  onClick={() => toggleSubject(sub.id)}
-                  aria-pressed={isSelected}
-                  className={`hit-44 inline-flex min-h-[36px] max-w-full items-center gap-2 rounded-full border px-3 text-xs font-bold transition-all duration-150 ease-out active:scale-95 ${
-                    isSelected
-                      ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
-                      : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:border-[var(--color-md-outline)]'
-                  }`}
-                >
-                  <SubjectBadge icon={sub.icon} color={sub.color} size="sm" />
-                  <span className="truncate">{sub.name}</span>
-                  {isSelected && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                </button>
-              );
-            })}
+            {subjects.map((sub) => (
+              <ChoiceChip
+                key={sub.id}
+                on="card"
+                selected={selectedSubjectIds.includes(sub.id)}
+                onClick={() => toggleSubject(sub.id)}
+                icon={<SubjectBadge icon={sub.icon} color={sub.color} size="sm" />}
+              >
+                {sub.name}
+              </ChoiceChip>
+            ))}
           </div>
         )}
       </FormSection>
@@ -229,7 +221,7 @@ export const ProfessorForm: React.FC<ProfessorFormProps> = ({ initialData, onSub
             rows={2}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="ej. Viernes a las 11:00, previa cita por correo."
+            placeholder="Ej.: Viernes a las 11:00, previa cita por correo."
             className={`${formInputClass} resize-none`}
           />
         </FormField>

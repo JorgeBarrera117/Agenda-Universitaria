@@ -180,7 +180,7 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, 
         className={`flex max-h-[92dvh] w-full flex-col overflow-hidden border border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface)] outline-none sm:max-h-[90dvh] sm:pb-0 soft:border-transparent ${
           centered
             ? 'max-w-[540px] rounded-[24px] bg-[var(--md-card-surface)] [--modal-surface:var(--md-card-surface)] shadow-[0_8px_24px_4px_rgba(0,0,0,0.18)]'
-            : 'rounded-t-3xl border-b-0 bg-[var(--color-md-surface-container)] pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-4px_24px_rgba(0,0,0,0.18)] sm:rounded-3xl sm:border-b sm:shadow-[0_8px_24px_4px_rgba(0,0,0,0.18)]'
+            : 'rounded-t-3xl border-b-0 bg-[var(--color-md-surface-container)] [--field-fill:var(--color-md-card-bg)] pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-4px_24px_rgba(0,0,0,0.18)] sm:rounded-3xl sm:border-b sm:shadow-[0_8px_24px_4px_rgba(0,0,0,0.18)]'
         } ${MAX_WIDTH_CLASS[maxWidth]} ${
           isClosing ? 'm3-modal-exit' : 'm3-modal-enter'
         }`}

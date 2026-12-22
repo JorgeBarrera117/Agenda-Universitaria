@@ -9,6 +9,7 @@ import type {
 import { TEXT_SCALE_FACTORS } from '../../features/settings/types';
 import { GENERATED_PALETTES } from './generatedPalettes';
 import { ensureReadableTokens } from './readableTokens';
+import { inkFor } from './ink';
 
 export interface ThemeTokenSet {
   /** Color principal (Botones "Aceptar", Switches activos, FABs, Íconos primarios) */
@@ -660,21 +661,6 @@ const NAV_BAR_PROPERTIES = [
 ] as const;
 
 /** Luminancia relativa WCAG de un color #RRGGBB (0 negro, 1 blanco). */
-function hexLuminance(color: string): number {
-  const channel = (offset: number) => {
-    const v = parseInt(color.slice(offset, offset + 2), 16) / 255;
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
-}
-
-/** Tinta legible sobre un color de fondo: casi blanca o casi negra, la que más contraste dé. */
-export function navBarInkFor(color: string): string {
-  const l = hexLuminance(color);
-  // Contraste con #F5F5F7 (L≈0.913) frente a #1C1B1F (L≈0.0117)
-  return (0.913 + 0.05) / (l + 0.05) >= (l + 0.05) / (0.0117 + 0.05) ? '#F5F5F7' : '#1C1B1F';
-}
-
 /**
  * Color propio de la barra de abajo (ADR 021, decisión 64). Fija en línea, sobre :root, las variables
  * que usa BottomNav en todos los acabados: así manda sobre las de claro y oscuro de index.css. La tinta
@@ -688,7 +674,7 @@ export function applyNavBarColor(color?: string): void {
     NAV_BAR_PROPERTIES.forEach((property) => style.removeProperty(property));
     return;
   }
-  const ink = navBarInkFor(color);
+  const ink = inkFor(color);
   const inkMuted = `color-mix(in srgb, ${ink} 72%, ${color})`;
   const values: Record<(typeof NAV_BAR_PROPERTIES)[number], string> = {
     '--nav-fill': color,
@@ -720,7 +706,7 @@ export function applyTopBarColor(color?: string): void {
     TOP_BAR_PROPERTIES.forEach((property) => style.removeProperty(property));
     return;
   }
-  const ink = navBarInkFor(color);
+  const ink = inkFor(color);
   const lightInk = ink === '#F5F5F7';
   const values: Record<(typeof TOP_BAR_PROPERTIES)[number], string> = {
     '--top-fill': color,

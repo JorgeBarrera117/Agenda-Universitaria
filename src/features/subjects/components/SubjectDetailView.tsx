@@ -25,16 +25,6 @@ import { agendaEventColor } from '../../agenda/components/agendaVisuals';
 import { completionActionLabel, isCompletable } from '../../agenda/utils/agendaCompletion';
 import { longDayLabel } from '../../agenda/utils/agendaDates';
 
-function readableInkOn(hex: string): string {
-  const clean = hex.replace('#', '');
-  if (!/^[0-9a-f]{6}$/i.test(clean)) return '#FFFFFF';
-  const r = parseInt(clean.slice(0, 2), 16) / 255;
-  const g = parseInt(clean.slice(2, 4), 16) / 255;
-  const b = parseInt(clean.slice(4, 6), 16) / 255;
-  const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
-  const lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-  return lum > 0.42 ? '#191C20' : '#FFFFFF';
-}
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { PAGE_HEADER_SECONDARY_BUTTON } from '../../../shared/components/PageHeader';
 import {
@@ -59,6 +49,7 @@ import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
 import { useTodayKey } from '../../agenda/hooks/useTodayKey';
 import { scheduleWeekday } from '../../agenda/utils/agendaDates';
 import { SubjectWeekStrip } from './SubjectWeekStrip';
+import { inkFor } from '../../../shared/utils/ink';
 
 interface SubjectDetailViewProps {
   subject: Subject;
@@ -175,7 +166,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
         titleId="subject-detail-name"
         leading={
           <DetailIconTile color={subject.color}>
-            <SubjectIcon icon={subject.icon} className="h-8 w-8 text-white" />
+            <SubjectIcon icon={subject.icon} className="h-8 w-8" />
           </DetailIconTile>
         }
         kicker={professor ? professor.name : 'Materia'}
@@ -380,7 +371,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
               const isTask = ev.type === 'task';
               const overdue = isTask && !ev.done && ev.date < todayKey;
               const badgeColor = overdue ? '#DC2626' : agendaEventColor(ev, [subject]);
-              const badgeInk = readableInkOn(badgeColor);
+              const badgeInk = inkFor(badgeColor);
               const steps = ev.checklist ?? [];
               const stepsDone = steps.filter((step) => step.done).length;
               return (
@@ -427,12 +418,12 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                         {AGENDA_TYPE_LABEL[ev.type]}
                       </span>
                       {overdue && (
-                        <span className="rounded-full bg-[var(--color-md-error-container)] px-1.5 py-0.5 text-10px font-bold uppercase tracking-wide text-[var(--color-md-on-error-container)]">
+                        <span className="rounded-full bg-[var(--color-md-error-container)] px-1.5 py-0.5 text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-error-container)]">
                           Vencida
                         </span>
                       )}
                       {steps.length > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-md-surface-container-high)] px-1.5 py-0.5 text-10px font-bold text-[var(--color-md-on-surface-variant)]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-md-surface-container-high)] px-1.5 py-0.5 text-11px font-bold text-[var(--color-md-on-surface-variant)]">
                           <ListChecks className="h-3 w-3" aria-hidden="true" />
                           {stepsDone}/{steps.length}
                         </span>

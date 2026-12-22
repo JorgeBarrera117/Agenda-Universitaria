@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Check, ChevronDown, ImageIcon, Loader2, Palette, Pipette, Trash2 } from 'lucide-react';
 import { M3ColorPickerModal } from '../../../shared/components/form';
-import { navBarInkFor } from '../../../shared/utils/theme';
+import { inkFor } from '../../../shared/utils/ink';
 import type { WallpaperStyle } from '../types';
 import {
   WALLPAPER_CATEGORIES,
@@ -13,6 +13,7 @@ import {
   type WallpaperCategory,
 } from '../../../shared/wallpapers/wallpaperPatterns';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
+import { optionChipClass } from '../../../shared/styles/surfaces';
 
 type CategoryId = WallpaperCategory | 'personal';
 
@@ -146,12 +147,7 @@ export const WallpaperPicker: React.FC<WallpaperPickerProps> = ({
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setCategory(cat.id)}
-                // Con Suave (ADR 021): píldoras como el resto de Ajustes; la elegida en tinta, las demás sobre un velo
-                className={`hit-44 inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] soft:rounded-full soft:px-3.5 soft:font-bold ${
-                  selected
-                    ? 'border-transparent bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)] soft:bg-[var(--color-md-primary)] soft:text-[var(--color-md-on-primary)]'
-                    : 'border-[var(--color-md-outline-variant)] text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-on-surface)]/[0.06] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05] soft:hover:bg-[var(--color-md-on-surface)]/[0.09]'
-                }`}
+                className={`${optionChipClass(selected)} shrink-0`}
               >
                 {selected && <Check className="h-4 w-4" aria-hidden="true" />}
                 {cat.label}
@@ -221,7 +217,7 @@ export const WallpaperPicker: React.FC<WallpaperPickerProps> = ({
               type="button"
               onClick={onUsePhotoColors}
               disabled={photoColorsBusy}
-              className="hit-44 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-md-primary)] px-4 text-xs font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-[transform,opacity] duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
+              className="hit-44 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-md-primary)] px-4 text-xs font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-[transform,opacity] duration-150 ease-out active:scale-[0.98] disabled:opacity-40"
             >
               {photoColorsBusy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Palette className="h-4 w-4" aria-hidden="true" />}
               Usar los colores de mi foto
@@ -262,7 +258,7 @@ export const WallpaperPicker: React.FC<WallpaperPickerProps> = ({
                     title={preset.name}
                     onClick={() => onSolidColorChange(preset.color)}
                     className={swatchClass(selected)}
-                    style={{ backgroundColor: preset.color, color: navBarInkFor(preset.color) }}
+                    style={{ backgroundColor: preset.color, color: inkFor(preset.color) }}
                   >
                     {selected && <Check className="h-4 w-4 stroke-[3]" aria-hidden="true" />}
                   </button>
@@ -280,7 +276,7 @@ export const WallpaperPicker: React.FC<WallpaperPickerProps> = ({
                     title="Otro color"
                     onClick={() => setColorPickerOpen(true)}
                     className={`${swatchClass(Boolean(own))} ${own ? '' : 'border-2 border-dashed border-[var(--color-md-outline)] text-[var(--color-md-on-surface-variant)]'}`}
-                    style={own && solid ? { backgroundColor: solid, color: navBarInkFor(solid) } : undefined}
+                    style={own && solid ? { backgroundColor: solid, color: inkFor(solid) } : undefined}
                   >
                     <Pipette className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -374,7 +370,7 @@ const SolidThumb: React.FC<{ color?: string }> = ({ color }) => (
   <span
     aria-hidden="true"
     className="flex h-full w-full items-center justify-center text-11px font-bold"
-    style={color ? { backgroundColor: color, color: navBarInkFor(color) } : undefined}
+    style={color ? { backgroundColor: color, color: inkFor(color) } : undefined}
   >
     {!color && <span className="text-[var(--color-md-on-surface-variant)]">Del tema</span>}
   </span>

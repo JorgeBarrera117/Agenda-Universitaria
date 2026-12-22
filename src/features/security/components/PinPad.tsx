@@ -99,7 +99,7 @@ export const PinPad: React.FC<PinPadProps> = ({
           onClick={erase}
           disabled={disabled || value.length === 0}
           aria-label="Borrar"
-          className="flex h-16 w-16 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-on-surface)]/[0.06] disabled:opacity-30"
+          className="flex h-16 w-16 items-center justify-center rounded-full text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-on-surface)]/[0.06] disabled:opacity-40"
         >
           <Delete className="h-6 w-6" aria-hidden="true" />
         </button>

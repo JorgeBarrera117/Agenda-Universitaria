@@ -205,7 +205,7 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
                     type="button"
                     disabled={option.disabled}
                     onClick={() => setChosen(option)}
-                    className="flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition-colors hover:bg-[var(--color-md-surface-container-high)] disabled:opacity-45"
+                    className="flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition-colors hover:bg-[var(--color-md-surface-container-high)] disabled:opacity-40"
                   >
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-surface-container-high)] text-[var(--color-md-primary)] [&>svg]:h-4 [&>svg]:w-4">
                       {ROOM_ITEM_ICON[kind]}

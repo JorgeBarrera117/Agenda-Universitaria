@@ -3,6 +3,7 @@ import { AlertTriangle, Check, Palette, X } from 'lucide-react';
 import { Modal, ModalActions } from '../Modal';
 import { Button } from '../atoms';
 import { formInputClass } from './formStyles';
+import { fillWithInk } from '../../utils/ink';
 
 interface M3ColorPickerModalProps {
   isOpen: boolean;
@@ -240,9 +241,9 @@ export const M3ColorPickerModal: React.FC<M3ColorPickerModalProps> = ({
                     className={`flex aspect-square min-h-[34px] items-center justify-center rounded-full transition-all duration-150 ease-out active:scale-95 ${
                       isSelected ? 'ring-2 ring-[var(--color-md-on-surface)] ring-offset-2 ring-offset-[var(--color-md-surface-container)]' : 'hover:scale-105'
                     }`}
-                    style={{ backgroundColor: c }}
+                    style={fillWithInk(c)}
                   >
-                    {isSelected && <Check className="h-4 w-4 text-white drop-shadow" aria-hidden="true" />}
+                    {isSelected && <Check className="h-4 w-4" aria-hidden="true" />}
                   </button>
                 );
               })}

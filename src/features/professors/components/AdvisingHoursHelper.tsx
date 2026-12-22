@@ -75,7 +75,7 @@ export const AdvisingHoursHelper: React.FC<AdvisingHoursHelperProps> = ({ onAdd 
           onAdd(`${joinDays(days)} de ${formatClockTime(from, settings.timeFormat)} a ${formatClockTime(to, settings.timeFormat)}`);
           setDays([]);
         }}
-        className="hit-44 flex h-10 items-center gap-2 rounded-full bg-[var(--color-md-secondary-container)] px-4 text-13px font-bold text-[var(--color-md-on-secondary-container)] transition-opacity disabled:opacity-45"
+        className="hit-44 flex h-10 items-center gap-2 rounded-full bg-[var(--color-md-secondary-container)] px-4 text-13px font-bold text-[var(--color-md-on-secondary-container)] transition-opacity disabled:opacity-40"
       >
         <CalendarPlus className="h-4 w-4" aria-hidden="true" />
         Agregar al texto

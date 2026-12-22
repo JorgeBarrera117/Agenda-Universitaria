@@ -74,7 +74,7 @@ export const ScheduleSettings: React.FC<ScheduleSettingsProps> = ({
               type="text"
               value={semesterInput}
               onChange={(e) => onSemesterInputChange(e.target.value)}
-              placeholder="ej. Semestre 2026-I"
+              placeholder="Ej.: Semestre 2026-I"
               className={`${formInputClass} border-b-2 border-b-[var(--color-md-outline)] pr-10 hover:border-b-[var(--color-md-on-surface-variant)]`}
             />
             <Edit2
@@ -85,7 +85,7 @@ export const ScheduleSettings: React.FC<ScheduleSettingsProps> = ({
           <button
             type="submit"
             disabled={!hasChanges}
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-md-primary)] px-4 text-xs font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-hover)] active:scale-95 disabled:pointer-events-none disabled:opacity-50"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-md-primary)] px-4 text-xs font-bold text-[var(--color-md-on-primary)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-hover)] active:scale-95 disabled:pointer-events-none disabled:opacity-40"
           >
             <Save className="h-4 w-4" aria-hidden="true" />
             Guardar

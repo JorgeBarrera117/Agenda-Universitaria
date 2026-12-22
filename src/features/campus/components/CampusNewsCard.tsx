@@ -9,6 +9,7 @@ import { agendaEventColor } from '../../agenda/components/agendaVisuals';
 import type { CampusNewsItem } from '../hooks/useCampusNews';
 import type { CampusMoment, CampusNewsKind } from '../types';
 import { CAMPUS_NEWS_LABEL, campusNewsLine, campusNewsNote } from '../utils/campusNewsText';
+import { fillWithInk } from '../../../shared/utils/ink';
 
 interface CampusNewsCardProps {
   item: CampusNewsItem;
@@ -47,8 +48,8 @@ export const CampusNewsCard: React.FC<CampusNewsCardProps> = ({ item, todayKey, 
     <Card padding="compact" interactive className="flex items-start gap-3">
       <span
         aria-hidden="true"
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-2xs"
-        style={{ backgroundColor: agendaEventColor({ type, subjectId: subject?.id }, subject ? [subject] : []) }}
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-2xs"
+        style={fillWithInk(agendaEventColor({ type, subjectId: subject?.id }, subject ? [subject] : []))}
       >
         <AgendaTypeIcon type={type} className="h-[18px] w-[18px]" />
       </span>
