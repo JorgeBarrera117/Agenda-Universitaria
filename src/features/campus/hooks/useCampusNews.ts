@@ -27,6 +27,8 @@ export interface CampusNewsDay {
 export interface CampusNewsInbox {
   loaded: boolean;
   connection?: CampusConnection;
+  /** Hay actividades del campus guardadas (aunque este equipo no haya leído el calendario). */
+  hasActivities: boolean;
   items: CampusNewsItem[];
   /** Cursos con actividades que no son de ninguna materia todavía. */
   unmatchedCourses: number;
@@ -44,7 +46,7 @@ export function useCampusNews(): CampusNewsInbox {
       campusRepository.getEvents(),
       agendaRepository.getAll(),
     ]);
-    return { connection, news, courses, events, codes: new Set(campusEvents.map((event) => event.course).filter(Boolean)) };
+    return { connection, hasActivities: campusEvents.length > 0, news, courses, events, codes: new Set(campusEvents.map((event) => event.course).filter(Boolean)) };
   }, []);
 
   const items = useMemo(() => {
@@ -70,6 +72,7 @@ export function useCampusNews(): CampusNewsInbox {
 
   return {
     loaded: data !== undefined,
+    hasActivities: data?.hasActivities ?? false,
     connection: data?.connection,
     items,
     unmatchedCourses,

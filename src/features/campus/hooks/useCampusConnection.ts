@@ -1,16 +1,19 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { campusRepository } from '../repositories/campusRepository';
+import { isCampusLinkSupported } from '../services/campusDownload';
+import { campusAutoState, type CampusAutoState } from '../utils/campusAuto';
 
 export interface CampusConnectionInfo {
-  connected: boolean;
+  /** Si se actualiza solo, le falta el enlace, falla o nunca se usó. */
+  state: CampusAutoState;
   /** Cuándo se actualizó por última vez (ISO); sin valor, nunca se ha conectado. */
   lastImportAt?: string;
 }
 
-/** Si el campus está conectado, para el menú de Ajustes. `undefined` mientras se lee. */
+/** Cómo está el campus, para el menú de Ajustes. `undefined` mientras se lee. */
 export function useCampusConnection(): CampusConnectionInfo | undefined {
   return useLiveQuery(async () => {
-    const connection = await campusRepository.getConnection();
-    return { connected: Boolean(connection?.url || connection?.lastImportAt), lastImportAt: connection?.lastImportAt };
+    const [connection, hasActivities] = await Promise.all([campusRepository.getConnection(), campusRepository.hasEvents()]);
+    return { state: campusAutoState({ connection, hasActivities, linkSupported: isCampusLinkSupported() }), lastImportAt: connection?.lastImportAt };
   }, []);
 }

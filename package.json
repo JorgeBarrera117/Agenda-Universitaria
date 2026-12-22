@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test:campus": "node --test scripts/campus-ics.test.mjs scripts/campus-novedades.test.mjs",
+    "test:campus": "node --test scripts/campus-ics.test.mjs scripts/campus-novedades.test.mjs scripts/campus-auto.test.mjs",
     "test:agenda": "node --test scripts/agenda-avisos.test.mjs scripts/alert-center.test.mjs",
     "test:share": "node --test scripts/quick-share.test.mjs",
     "test:colores": "node --test scripts/check-status-contrast.test.mjs",

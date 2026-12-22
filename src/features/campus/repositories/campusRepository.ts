@@ -25,6 +25,10 @@ export interface ICampusRepository {
   saveLink(url: string): Promise<void>;
   /** Borra el enlace; lo importado se conserva. */
   removeLink(): Promise<void>;
+  /** Anota que la actualización sola con ese enlace falló; la próxima correcta lo borra. */
+  markFailed(url: string): Promise<void>;
+  /** «Más tarde» en la campana, hasta esa fecha (ISO). */
+  hideReminder(until: string): Promise<void>;
   /**
    * Guarda lo recibido y lo lleva a la agenda, todo o nada. Importar otra vez no duplica; lo que el
    * estudiante cambió o borró se respeta. Anota las novedades en la bandeja (ADR 048), salvo la primera
@@ -216,14 +220,29 @@ export class DexieCampusRepository implements ICampusRepository {
   async saveLink(url: string): Promise<void> {
     await db.transaction('rw', db.campusConnection, async () => {
       const current = await db.campusConnection.get('connection');
-      await db.campusConnection.put({ ...current, id: 'connection', url });
+      await db.campusConnection.put({ ...current, id: 'connection', url, lastErrorAt: undefined, reminderHiddenUntil: undefined });
     });
   }
 
   async removeLink(): Promise<void> {
     await db.transaction('rw', db.campusConnection, async () => {
       const current = await db.campusConnection.get('connection');
-      if (current) await db.campusConnection.put({ ...current, url: undefined });
+      if (current) await db.campusConnection.put({ ...current, url: undefined, lastErrorAt: undefined });
+    });
+  }
+
+  async markFailed(url: string): Promise<void> {
+    await db.transaction('rw', db.campusConnection, async () => {
+      const current = await db.campusConnection.get('connection');
+      // El enlace pudo cambiar o quitarse durante la descarga
+      if (current?.url === url) await db.campusConnection.put({ ...current, lastErrorAt: new Date().toISOString() });
+    });
+  }
+
+  async hideReminder(until: string): Promise<void> {
+    await db.transaction('rw', db.campusConnection, async () => {
+      const current = await db.campusConnection.get('connection');
+      await db.campusConnection.put({ ...current, id: 'connection', reminderHiddenUntil: until });
     });
   }
 
@@ -247,7 +266,7 @@ export class DexieCampusRepository implements ICampusRepository {
       const goneScope = isFirst ? 'none' : campusGoneScope({ source: connection?.lastSource, link: connection?.url }, { source, link });
       result.changes = await recordNews(rows, stored, received, todayKey, { goneScope, isFirst, fromCalendar: true });
       await db.campusEvents.bulkPut([...rows.values()]);
-      await db.campusConnection.put({ ...connection, id: 'connection', lastImportAt: new Date().toISOString(), lastSource: source });
+      await db.campusConnection.put({ ...connection, id: 'connection', lastImportAt: new Date().toISOString(), lastSource: source, lastErrorAt: undefined });
       return result;
     });
   }

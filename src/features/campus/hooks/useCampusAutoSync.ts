@@ -37,7 +37,14 @@ export async function syncCampusNow(force: boolean): Promise<CampusAutoSyncResul
     if (!connection?.url) return null;
     const last = connection.lastImportAt ? Date.parse(connection.lastImportAt) : 0;
     if (!force && Date.now() - last < MIN_GAP_MS) return null;
-    const events = parseIcs(await downloadCampusCalendar(connection.url)).map(toCampusEvent);
+    let events;
+    try {
+      events = parseIcs(await downloadCampusCalendar(connection.url)).map(toCampusEvent);
+    } catch (cause) {
+      // Si lleva más de un día así, Ajustes y la campana lo dicen (campusAuto.ts)
+      await campusRepository.markFailed(connection.url);
+      throw cause;
+    }
     const result = await campusRepository.importEvents(events, new Map(), 'link', toDateKey(new Date()), connection.url);
     return { created: result.createdEvents, updated: result.updated, changes: result.changes };
   } finally {

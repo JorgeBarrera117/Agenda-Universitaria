@@ -106,6 +106,10 @@ export interface CampusConnection {
   /** Última importación correcta (ISO). */
   lastImportAt?: string;
   lastSource?: CampusSource;
+  /** Última vez que la actualización sola falló (ISO); se borra al lograr una. */
+  lastErrorAt?: string;
+  /** «Más tarde» en la campana: hasta cuándo no se recuerda (ISO). */
+  reminderHiddenUntil?: string;
 }
 
 export type CampusSource = 'link' | 'file';

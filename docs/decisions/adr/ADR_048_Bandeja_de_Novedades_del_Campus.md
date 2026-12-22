@@ -67,6 +67,15 @@ Que algo falte en el calendario no siempre significa que lo quitaron: puede habe
 ### 5. Lo no leído se junta
 La bandeja dice cómo está la actividad, no cada paso: dos cambios de fecha son uno (de la primera a la última); uno que se deshace desaparece; una «Nueva» que se mueve sigue siendo «Nueva» con la fecha correcta; una retirada reemplaza lo anterior, y si vuelve antes de leerla no queda rastro.
 
+### 6. Se dice cuándo no se actualiza solo (añadido el 22 dic 2026)
+Sin el enlace (se importó un archivo, se restauró una copia o se pasó de la app anterior a la nativa), la agenda parecía conectada y al día, pero no se enteraba de nada nuevo. Le pasó al dueño.
+
+- `campusAutoState` (`utils/campusAuto.ts`; `CampusAuto.kt` en la nativa), función pura: `unused`, `working`, `noLink`, `failing` y, solo en el navegador, `manual`.
+- **`failing`** exige un fallo posterior a la última lectura correcta y más de 24 h desde ella. Un fallo suelto no se avisa: la siguiente revisión suele lograrlo. Se guarda en `lastErrorAt`, un campo opcional de la conexión (sin versión nueva de la base).
+- **Dónde se ve:** la fila de Ajustes («Falta el enlace» o «Revisar», en vez de «Conectado»), Ajustes → Campus virtual, «Tu campus» en la Agenda y una tarjeta fijada en la campana, que lleva directo a pegar el enlace.
+- **«Más tarde»** la esconde 14 días (`reminderHiddenUntil`); conectar el enlace la quita.
+- En el navegador no se recuerda en la campana, porque allí el enlace no se puede leer: solo se explica en Ajustes y en la Agenda.
+
 ## Consecuencias
 - **Positivas:** se ve qué movió el docente y cuándo; nada cambia ni se borra en silencio; la comparación se prueba sin navegador.
 - **Negativas:**

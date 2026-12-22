@@ -31,6 +31,7 @@ import { APP_INFO } from '../../../shared/constants/appInfo';
 import { BACKUP_REMINDER_AFTER_DAYS, daysSince, describeDaysAgo, getLastBackupAt } from '../../../shared/services/backupScheduleService';
 import type { UpdateCheckResult } from '../../../shared/services/updateService';
 import { paletteDisplayName } from '../../../shared/utils/theme';
+import type { CampusAutoState } from '../../campus/utils/campusAuto';
 import { useCampusConnection } from '../../campus/hooks/useCampusConnection';
 import { useWeather } from '../../weather/state/weatherStore';
 import { shortPlaceName } from '../../weather/utils/weatherSummary';
@@ -72,6 +73,15 @@ const VIEW_ICONS: Record<SettingsCategory, LucideIcon> = {
   permissions: ShieldCheck,
   about: Info,
   changelog: Info,
+};
+
+/** El campus en la portada: dice si se actualiza solo, no solo si alguna vez se usó. */
+const CAMPUS_VALUE: Record<CampusAutoState, { label: string; tone: 'active' | 'neutral' | 'attention' }> = {
+  unused: { label: 'Sin conectar', tone: 'neutral' },
+  working: { label: 'Conectado', tone: 'active' },
+  noLink: { label: 'Falta el enlace', tone: 'attention' },
+  failing: { label: 'Revisar', tone: 'attention' },
+  manual: { label: 'Con archivo', tone: 'neutral' },
 };
 
 /**
@@ -177,9 +187,9 @@ export const SettingsMainMenu: React.FC<SettingsMainMenuProps> = ({
           <SettingsRow
             icon={<GraduationCap className="h-4 w-4" />}
             title="Campus virtual"
-            subtitle={campus?.lastImportAt ? `Actualizado ${describeDaysAgo(new Date(campus.lastImportAt))}` : 'Tareas y exámenes de Moodle'}
-            value={campus && (campus.connected ? 'Conectado' : 'Sin conectar')}
-            valueTone={campus?.connected ? 'active' : 'neutral'}
+            subtitle={campus?.state === 'noLink' ? 'No se actualiza solo' : campus?.lastImportAt ? `Actualizado ${describeDaysAgo(new Date(campus.lastImportAt))}` : 'Tareas y exámenes de Moodle'}
+            value={campus && CAMPUS_VALUE[campus.state].label}
+            valueTone={campus ? CAMPUS_VALUE[campus.state].tone : 'neutral'}
             onClick={() => onOpenSubView('campus')}
           />
           <SettingsRow

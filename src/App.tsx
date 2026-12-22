@@ -534,10 +534,19 @@ export function App() {
     setIsAlertsOpen(false);
     openSettingsCategory('notifications');
   }, [setIsAlertsOpen, openSettingsCategory]);
+  // «Conectar con el enlace» abre Campus virtual ya puesto en el enlace
+  const [campusStartsWithLink, setCampusStartsWithLink] = useState(false);
   const openCampusSettings = useCallback(() => {
     settingsBackToAlertsRef.current = false;
+    setCampusStartsWithLink(false);
     openSettingsCategory('campus');
   }, [openSettingsCategory]);
+  const openCampusLink = useCallback(() => {
+    settingsBackToAlertsRef.current = isAlertsOpen;
+    setIsAlertsOpen(false);
+    setCampusStartsWithLink(true);
+    openSettingsCategory('campus');
+  }, [isAlertsOpen, setIsAlertsOpen, openSettingsCategory]);
   const openAlertsScreen = useCallback(() => setIsAlertsOpen(true), [setIsAlertsOpen]);
   const closeAlertsScreen = useCallback(() => setIsAlertsOpen(false), [setIsAlertsOpen]);
   const openAlertTarget = useCallback(
@@ -547,18 +556,26 @@ export function App() {
         setDaySummaryKey(target.dateKey);
         return;
       }
+      if (target.kind === 'campusLink') {
+        openCampusLink();
+        return;
+      }
       setIsAlertsOpen(false);
       if (target.kind === 'event') openAgendaEvent(target.id);
       else if (target.kind === 'subject') openSubjectDetailFromSchedule(target.id);
       else handleTabChange(target.kind);
     },
-    [setIsAlertsOpen, openAgendaEvent, openSubjectDetailFromSchedule, handleTabChange]
+    [setIsAlertsOpen, openAgendaEvent, openSubjectDetailFromSchedule, handleTabChange, openCampusLink]
   );
   const openAlertTargetFromScreen = useCallback(
     (target: AlertTarget) => {
       // El resumen se abre encima, sin salir de donde se está
       if (target.kind === 'summary') {
         setDaySummaryKey(target.dateKey);
+        return;
+      }
+      if (target.kind === 'campusLink') {
+        openCampusLink();
         return;
       }
       setIsAlertsOpen(false);
@@ -569,7 +586,7 @@ export function App() {
       } else if (target.kind === 'subject') openDetail({ kind: 'subject', id: target.id }, { tab: 'schedule', alerts: true });
       else handleTabChange(target.kind);
     },
-    [setAgendaFocus, setIsAlertsOpen, openDetail, handleTabChange]
+    [setAgendaFocus, setIsAlertsOpen, openDetail, handleTabChange, openCampusLink]
   );
 
   const openTargetFromSummary = useCallback(
@@ -682,9 +699,11 @@ export function App() {
             <Suspense fallback={<ViewSkeleton />}>
               <SettingsView
                 initialSubView={settingsInitialView}
+                campusStartsWithLink={campusStartsWithLink}
                 onBack={() => {
                   setIsSettingsOpen(false);
                   setSettingsInitialView(undefined);
+                  setCampusStartsWithLink(false);
                   if (settingsBackToAlertsRef.current) {
                     settingsBackToAlertsRef.current = false;
                     setIsAlertsOpen(true);
@@ -734,7 +753,7 @@ export function App() {
               <div className={activeTab === 'campus' ? tabEnterClass : 'tab-hidden'}>
                 {mountedTabs.has('campus') && (
                   <Suspense fallback={<ViewSkeleton />}>
-                    <CampusView onOpenEvent={openAgendaEventFromCampus} onOpenSettings={openCampusSettings} />
+                    <CampusView onOpenEvent={openAgendaEventFromCampus} onOpenSettings={openCampusSettings} onConnectLink={openCampusLink} />
                   </Suspense>
                 )}
               </div>

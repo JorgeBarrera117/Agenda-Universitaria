@@ -46,12 +46,15 @@ interface SettingsViewProps {
   onShowToast: ShowToast;
   /** Sub-página con la que abrir Ajustes (p. ej. las novedades desde el aviso "Lo nuevo"). */
   initialSubView?: SettingsCategory;
+  /** Campus virtual abierto para pegar el enlace. */
+  campusStartsWithLink?: boolean;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
   onBack,
   onShowToast,
   initialSubView,
+  campusStartsWithLink = false,
 }) => {
   const { settings, updateSettings, storageEstimate, refreshStorageEstimate } = useAppSettings();
   // Permisos del sistema (también en la ventana del primer inicio)
@@ -300,7 +303,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             {/* ---------------- SUB-VISTA 5: DATOS Y RESPALDOS ---------------- */}
             {activeSubView === 'general' && <GeneralSettings />}
 
-            {activeSubView === 'campus' && <CampusSettings onShowToast={onShowToast} />}
+            {activeSubView === 'campus' && <CampusSettings onShowToast={onShowToast} startWithLink={campusStartsWithLink} />}
 
             {activeSubView === 'weather' && <WeatherPanels />}
 

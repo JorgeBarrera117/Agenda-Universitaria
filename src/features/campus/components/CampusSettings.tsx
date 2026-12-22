@@ -13,23 +13,26 @@ import { useCampus, type CampusPreview } from '../hooks/useCampus';
 import { campusLinkWarning, isCampusLinkSupported, normalizeCampusLink } from '../services/campusDownload';
 import { isCampusLoginSupported } from '../services/campusLogin';
 import { IGNORE_COURSE, type CampusCourseChoice, type CampusSource } from '../types';
+import { campusAutoState, campusStaleText } from '../utils/campusAuto';
 import { CampusPairing } from './CampusPairing';
 import { CampusReviewModal } from './CampusReviewModal';
 
 interface CampusSettingsProps {
   onShowToast: (message: string) => void;
+  /** «Conectar con el enlace» (campana y bandeja) abre directo en el enlace. */
+  startWithLink?: boolean;
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** Ajustes → Campus virtual: el estudiante elige entre pegar el enlace de exportación o importar el archivo. */
-export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) => {
+export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast, startWithLink = false }) => {
   const campus = useCampus();
   const { time: formatTime } = useTimeFormatter();
   const linkSupported = isCampusLinkSupported();
   const loginSupported = isCampusLoginSupported();
   const { connection } = campus;
-  const [chosen, setChosen] = useState<CampusSource | null>(null);
+  const [chosen, setChosen] = useState<CampusSource | null>(startWithLink ? 'link' : null);
   const [link, setLink] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
@@ -46,6 +49,7 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
     ? `${mediumDateLabel(toDateKey(lastImport))}, ${formatTime(`${String(lastImport.getHours()).padStart(2, '0')}:${String(lastImport.getMinutes()).padStart(2, '0')}`)}`
     : null;
 
+  const autoState = campusAutoState({ connection, hasActivities: campus.courses.some((course) => course.activities.length > 0), linkSupported });
   const activities = campus.courses.reduce((total, course) => total + course.activities.length, 0);
 
   const save = async (calendar: CampusPreview, choices: ReadonlyMap<string, CampusCourseChoice>) => {
@@ -119,6 +123,32 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
             {activities > 0 && ` · ${plural(activities, 'actividad', 'actividades')} en tu agenda`}
           </AlertBanner>
         )}
+        {autoState === 'noLink' && (
+          <AlertBanner
+            tone="warning"
+            actions={
+              method !== 'link' && (
+                <Button variant="secondary" size="sm" className="mt-2" icon={<Link2 className="h-4 w-4" aria-hidden="true" />} onClick={() => setChosen('link')}>
+                  Usar el enlace
+                </Button>
+              )
+            }
+          >
+            {method === 'link'
+              ? 'No se actualiza sola hasta que conectes el enlace. Se pega una sola vez y conserva lo que ya tienes.'
+              : 'No se actualiza sola: con un archivo tendrás que importar uno nuevo cada vez. Con el enlace, la agenda busca lo nuevo cada hora.'}
+          </AlertBanner>
+        )}
+        {autoState === 'failing' && (
+          <AlertBanner tone="warning">
+            {campusStaleText(connection)} Toca «Actualizar ahora»; si falla, quita el enlace y pega uno nuevo de tu campus.
+          </AlertBanner>
+        )}
+        {autoState === 'working' && (
+          <p className="text-xs text-[var(--color-md-on-surface-variant)]">
+            Se actualiza sola al abrir la app y cada hora mientras esté abierta, también si queda oculta junto al reloj.
+          </p>
+        )}
         <div className="space-y-2">
           <SettingsFieldLabel label="Cómo se conecta" />
           {linkSupported ? (
@@ -128,7 +158,7 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
                 onSelect={() => setChosen('link')}
                 icon={<Link2 className="h-4 w-4" aria-hidden="true" />}
                 title="Con el enlace"
-                description="Lo pegas una vez y actualizas con un botón. Se guarda en este equipo."
+                description="Lo pegas una vez y se actualiza sola. Se guarda en este equipo."
               />
               <MethodCard
                 selected={method === 'file'}
@@ -140,7 +170,7 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast }) =
             </div>
           ) : (
             <p className="text-xs text-[var(--color-md-on-surface-variant)]">
-              En la versión web se importa el archivo, porque el navegador no deja leer el enlace del campus. En Android y Windows puedes usar también el enlace.
+              En la versión web no se actualiza sola: se importa el archivo cada vez, porque el navegador no deja leer el enlace del campus. En Android y Windows puedes usar también el enlace.
             </p>
           )}
 

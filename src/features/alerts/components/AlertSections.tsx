@@ -7,6 +7,7 @@ import type { useAlertCenter } from '../hooks/useAlertCenter';
 import type { AlertTarget } from '../utils/alertCenter';
 import type { InboxRow } from '../utils/alertLog';
 import { InboxRowView, PendingRow } from './AlertRows';
+import { CampusReminderCard } from './CampusReminderCard';
 import { UpdateAlertCard } from './UpdateAlertCard';
 
 /**
@@ -105,6 +106,7 @@ export const TodayAlerts: React.FC<AlertListProps> = (props) => {
   return (
     <div className="space-y-4">
       {center.update && <UpdateAlertCard info={center.update} />}
+      {center.campus && <CampusReminderCard {...center.campus} onFix={() => onOpenTarget({ kind: 'campusLink' })} onLater={center.hideCampusReminder} />}
 
       {!center.notificationsEnabled ? (
         <div className="space-y-3 px-2.5 py-1">

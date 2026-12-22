@@ -178,7 +178,7 @@ export function hasUnseenPending(items: readonly PendingItem[], seenIds: Readonl
 }
 
 /** A dónde lleva tocar un aviso: la ficha del evento, la de la materia (clase) o el resumen de ese día. */
-export type AlertTarget = { kind: 'event' | 'subject'; id: string } | { kind: 'summary'; dateKey: string } | { kind: 'schedule' | 'agenda' | 'campus' | 'study' };
+export type AlertTarget = { kind: 'event' | 'subject'; id: string } | { kind: 'summary'; dateKey: string } | { kind: 'schedule' | 'agenda' | 'campus' | 'study' | 'campusLink' };
 
 export function alertTarget(alert: Pick<UpcomingAlert, 'eventId' | 'subject' | 'kind' | 'dateKey'>): AlertTarget {
   if (alert.eventId) return { kind: 'event', id: alert.eventId };

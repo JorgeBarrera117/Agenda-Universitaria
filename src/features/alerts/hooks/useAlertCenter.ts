@@ -8,7 +8,9 @@ import { useSchedule } from '../../schedule/hooks/useSchedule';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { useAgenda } from '../../agenda/hooks/useAgenda';
 import { campusRepository } from '../../campus/repositories/campusRepository';
+import { isCampusLinkSupported } from '../../campus/services/campusDownload';
 import type { CampusNews } from '../../campus/types';
+import { campusReminder, campusReminderLater, campusStaleText } from '../../campus/utils/campusAuto';
 import { useTodayKey } from '../../agenda/hooks/useTodayKey';
 import { addDaysToKey } from '../../agenda/utils/agendaDates';
 import { forReminders, useWeather } from '../../weather/state/weatherStore';
@@ -69,11 +71,15 @@ export function useAlertCenter(open: boolean) {
   const { state: updateState } = useInAppUpdate();
   const updateReady = updateState.phase === 'ready' && updateState.version === update?.latestVersion;
   const updateMark = update ? `update-${updateReady ? 'ready-' : ''}${update.latestVersion}` : null;
+  // El campus que no se actualiza solo también se recuerda ahí
+  const campusData = useLiveQuery(async () => ({ connection: await campusRepository.getConnection(), hasActivities: await campusRepository.hasEvents() }), []);
+  const campus = campusData ? campusReminder({ ...campusData, linkSupported: isCampusLinkSupported() }, now.getTime()) : null;
+  const campusMark = campus ? `campus-${campus}` : null;
   const newest = inbox.today[0]?.at.toISOString() ?? '';
-  const unseen = newest > seen.at || hasUnseenPending(pending, seen.ids) || (updateMark !== null && !seen.ids.has(updateMark));
+  const unseen = newest > seen.at || hasUnseenPending(pending, seen.ids) || (updateMark !== null && !seen.ids.has(updateMark)) || (campusMark !== null && !seen.ids.has(campusMark));
 
   /** Al abrir la campana, todo cuenta como visto (de lo pendiente se guarda solo lo que sigue pendiente). */
-  const markSeen = useCallback(() => alertSeenStore.open([...pending.map((item) => item.id), ...(updateMark ? [updateMark] : [])]), [pending, updateMark]);
+  const markSeen = useCallback(() => alertSeenStore.open([...pending.map((item) => item.id), ...(updateMark ? [updateMark] : []), ...(campusMark ? [campusMark] : [])]), [pending, updateMark, campusMark]);
   const isNew = useCallback((row: InboxRow) => row.at.toISOString() > seen.previousAt, [seen.previousAt]);
 
   /** A dónde lleva una fila. Una novedad del campus queda leída al abrirla. */
@@ -105,6 +111,11 @@ export function useAlertCenter(open: boolean) {
     [updateEvent, showNotice, todayKey]
   );
 
+  /** «Más tarde»: el recordatorio del campus vuelve en dos semanas. */
+  const hideCampusReminder = useCallback(() => {
+    void campusRepository.hideReminder(campusReminderLater()).then(() => showNotice('Te lo recordaremos en dos semanas.'));
+  }, [showNotice]);
+
   /** Activa o desactiva todas las notificaciones (igual que Ajustes → Notificaciones). */
   const setNotificationsEnabled = useCallback(
     async (enabled: boolean): Promise<void> => {
@@ -122,6 +133,9 @@ export function useAlertCenter(open: boolean) {
   return {
     /** Versión nueva por descargar, instalar o abrir; null si está al día. */
     update,
+    /** El campus no se actualiza solo: qué recordar, o null. */
+    campus: campus && { state: campus, staleText: campusStaleText(campusData?.connection, now.getTime()) },
+    hideCampusReminder,
     inbox,
     pending,
     /** Avisos por llegar en los próximos 7 días (solo con la campana abierta). */

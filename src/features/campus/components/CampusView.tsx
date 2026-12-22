@@ -16,6 +16,7 @@ import { groupNewsByDay, useCampusNews, type CampusNewsItem } from '../hooks/use
 import { syncCampusNow } from '../hooks/useCampusAutoSync';
 import { updateCampusBackgroundWatch } from '../services/campusBackgroundWatch';
 import { isCampusLinkSupported } from '../services/campusDownload';
+import { campusAutoState, type CampusAutoState } from '../utils/campusAuto';
 import { CampusNewsCard } from './CampusNewsCard';
 import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
 
@@ -24,6 +25,8 @@ interface CampusViewProps {
   onOpenEvent: (eventId: string) => void;
   /** Abre Ajustes → Campus virtual. */
   onOpenSettings: () => void;
+  /** Igual, ya puesto en «con el enlace». */
+  onConnectLink: () => void;
 }
 
 type Filter = 'all' | 'unread' | 'new' | 'moved' | 'gone';
@@ -43,11 +46,19 @@ const matches = ({ news }: CampusNewsItem, filter: Filter): boolean => {
   return news.kind === filter || (filter === 'new' && news.kind === 'back');
 };
 
+/** Si se actualiza solo, junto a la última vez. */
+const AUTO_TEXT: Record<Exclude<CampusAutoState, 'unused'>, string> = {
+  working: 'Se actualiza sola al abrir la app y cada hora.',
+  noLink: 'No se actualiza sola: falta el enlace del calendario.',
+  failing: 'Desde entonces no se ha podido actualizar.',
+  manual: 'En el navegador no se actualiza sola: importa un archivo nuevo de vez en cuando.',
+};
+
 /**
  * Bandeja del campus (ADR 048): qué apareció, qué cambió de fecha y qué se retiró en cada lectura del
  * calendario. No es otra agenda: tocar una novedad abre su ficha en la Agenda.
  */
-export const CampusView: React.FC<CampusViewProps> = ({ onOpenEvent, onOpenSettings }) => {
+export const CampusView: React.FC<CampusViewProps> = ({ onOpenEvent, onOpenSettings, onConnectLink }) => {
   const inbox = useCampusNews();
   const todayKey = useTodayKey();
   const { time: formatTime } = useTimeFormatter();
@@ -60,6 +71,7 @@ export const CampusView: React.FC<CampusViewProps> = ({ onOpenEvent, onOpenSetti
 
   const { connection, items } = inbox;
   const hasLink = Boolean(connection?.url) && isCampusLinkSupported();
+  const state = campusAutoState({ connection, hasActivities: inbox.hasActivities, linkSupported: isCampusLinkSupported() });
   const unread = items.filter(({ news }) => !news.readAt);
   const days = groupNewsByDay(items.filter((item) => matches(item, filter)));
 
@@ -106,6 +118,10 @@ export const CampusView: React.FC<CampusViewProps> = ({ onOpenEvent, onOpenSetti
     <Button variant="primary" size="sm" isLoading={isSyncing} icon={<RefreshCw className="h-4 w-4" aria-hidden="true" />} onClick={() => void sync()}>
       Actualizar ahora
     </Button>
+  ) : state === 'noLink' ? (
+    <Button variant="primary" size="sm" icon={<Link2 className="h-4 w-4" aria-hidden="true" />} onClick={onConnectLink}>
+      Conectar con el enlace
+    </Button>
   ) : lastLabel ? (
     <Button variant="primary" size="sm" icon={<FileUp className="h-4 w-4" aria-hidden="true" />} onClick={onOpenSettings}>
       Importar otro archivo
@@ -141,9 +157,9 @@ export const CampusView: React.FC<CampusViewProps> = ({ onOpenEvent, onOpenSetti
             icon={<GraduationCap />}
             title="Tu campus"
             subtitle={
-              lastLabel
-                ? `Última actualización: ${lastLabel}.${hasLink ? ' Se actualiza sola al abrir la app y cada hora.' : ''}`
-                : 'Este equipo todavía no ha leído el calendario del campus.'
+              state === 'unused'
+                ? 'Este equipo todavía no ha leído el calendario del campus.'
+                : `${lastLabel ? `Última actualización: ${lastLabel}. ` : ''}${AUTO_TEXT[state]}`
             }
             aside={
               <button
