@@ -249,7 +249,7 @@ La campana (menú en PC, pantalla en el teléfono), Ajustes → Notificaciones y
 | Guardar en Ajustes (Windows) | Enviaba por un momento la lista sin los avisos de la agenda | Siempre la lista completa | — |
 
 ## Apartado por apartado: Ajustes (22 dic 2026)
-El menú y sus 15 páginas (Notificaciones tiene su propia sección, arriba). Comprobado en PC (1366 × 768) y teléfono (390 × 844), en claro y oscuro, en el navegador de desarrollo: buscar, restaurar un archivo dañado, uno ajeno y volver con la copia previa, activar, cambiar y quitar el PIN, deshacer colores y papel tapiz, y cerrar el semestre hasta el nombre. En la app de escritorio (modo desarrollo, perfil temporal) se revisaron Campus, General, Datos, Bloqueo y Permisos. **Sin probar todavía:** restaurar desde la app de Windows (guardaría en la carpeta real de copias) y el `.exe` compilado.
+El menú y sus 15 páginas (Notificaciones tiene su propia sección, arriba). Comprobado en PC (1366 × 768) y teléfono (390 × 844), en claro y oscuro, en el navegador de desarrollo: buscar, restaurar un archivo dañado, uno ajeno y volver con la copia previa, activar, cambiar y quitar el PIN, deshacer colores y papel tapiz, y cerrar el semestre hasta el nombre. En la app de escritorio (modo desarrollo, perfil temporal) se revisaron Campus, General, Datos, Bloqueo y Permisos. Con el `.exe` compilado y un perfil temporal: los datos de la 1.7.11.32 se conservan, restaurar guarda antes la copia en Respaldos y la recupera, y el PIN se pide al reabrir. **Sin probar todavía:** el instalador.
 
 | Dónde | Antes | Ahora | Ley |
 |---|---|---|---|
