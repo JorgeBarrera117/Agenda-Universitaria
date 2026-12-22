@@ -42,6 +42,10 @@ Dos caminos, y él elige en la página del clima (que se abre desde el Horario o
 - **Tocar esa pieza** (o la cápsula) abre la página «Clima» (pedido del dueño: «información completa» y accesible): el tiempo de ahora con la hora más calurosa y la franja de lluvia del día, las **próximas 24 horas** (temperatura y probabilidad de lluvia, en una fila que se desliza), el clima a la hora de **cada clase de hoy** con el aviso de paraguas, y los próximos días. Cada hora y cada clase tienen su descripción para TalkBack.
 - En la tarjeta del **día elegido**: el pronóstico de ese día.
 - Esa misma página tiene debajo la configuración: «Dónde» (usar la ubicación o buscar la ciudad), el aviso de paraguas y el interruptor para apagar el clima. **Ajustes → Clima** abre la misma página. Así la ubicación se cambia desde donde se ve el clima.
+- **Widget «Clima»** en la pantalla de inicio (pedido del dueño, 2026-12-21; 2.0.2), «Papel y tinta» como los demás: el lugar y la hora de la última descarga; el tiempo de **esta hora** en grande con las temperaturas de hoy; la línea del paraguas («Lleva paraguas: lluvia de 15:00 a 18:00» en el contenedor secundario, o «Sin lluvia prevista el resto del día»), y las **próximas 5 horas** (4 si es angosto; se ocultan si mide menos de 165 dp de alto). Tocarlo abre la página del clima en el Horario. Sin clima activo o sin lugar, dice qué hacer y abre lo mismo.
+  - Lee el pronóstico guardado: se dibuja sin red. Si la app lleva rato cerrada, toma la hora en curso del pronóstico (`WeatherForecast.glance`) en vez del «ahora» viejo.
+  - El sistema lo redibuja cada 30 minutos (`updatePeriodMillis`); si lo guardado tiene más de 3 horas, pide uno nuevo con `WorkManager` cuando haya conexión. Cada pronóstico nuevo, y cada cambio de tema, lo redibuja.
+  - Íconos: los mismos de Lucide, como vectores de Android (`ic_weather_*`). Descripción para TalkBack en el widget y en cada hora.
 - Ningún texto queda suelto sobre el papel tapiz: el crédito de Open-Meteo va dentro de su tarjeta.
 - Íconos de Lucide (`cloud`, `cloudSun`, `cloudRain`, `cloudDrizzle`, `cloudLightning`, `cloudSnow`, `cloudFog`, `umbrella`, `locateFixed`). Sin emojis.
 
