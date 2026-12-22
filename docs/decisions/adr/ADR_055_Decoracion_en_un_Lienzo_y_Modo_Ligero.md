@@ -12,7 +12,7 @@ madurez: semilla
 # ADR 055: Decoración de temporada en un solo lienzo y modo ligero automático en computadoras
 
 ## Estado
-**Aceptado (2026-12-22)**, en la rama `borrador/rendimiento-windows`, sin publicar. Cambia cómo se dibuja la decoración de temporada; su diseño y sus fechas siguen igual.
+**Aceptado (2026-12-22)**. Publicado en la 1.7.11.35. Cambia cómo se dibuja la decoración de temporada; su diseño y sus fechas siguen igual.
 
 ## Contexto
 El dueño notó lenta la app de Windows en equipos modestos y también en el suyo (Ryzen 5 5600G, 16 GB). Se midió la 1.7.11.34 empaquetada, con 300 eventos y 82 apuntes de prueba, maximizada en 1920 × 1009:
