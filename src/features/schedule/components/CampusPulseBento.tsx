@@ -1,11 +1,13 @@
 import React, { useId, useState } from 'react';
-import { CheckCircle2, ChevronDown, Clock, Coffee, FilePlus2, Laptop, MapPin, Timer, UserRound } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Clock, Coffee, FilePlus2, Laptop, MapPin, Timer, UserRound, Video } from 'lucide-react';
 import { Button } from '../../../shared/components/atoms';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
 import { DAY_NAMES } from '../types';
 import type { CampusPulse, NextClassPulse, PulseClass } from '../hooks/useCampusPulse';
 import { formatDuration } from '../utils/duration';
+import { classMeeting, type ClassMeeting } from '../utils/classMeeting';
+import { ABOVE_STRETCHED_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
 import { echoSurface, useWallpaperEcho } from '../../../shared/wallpapers/useWallpaperEcho';
 import { WallpaperEchoLayer } from '../../../shared/components/WallpaperEchoLayer';
 import { getBoolPref, setBoolPref } from '../../../shared/utils/uiPreferences';
@@ -13,7 +15,15 @@ import { getBoolPref, setBoolPref } from '../../../shared/utils/uiPreferences';
 interface CampusPulseBentoProps {
   pulse: CampusPulse;
   onTakeNote?: (subjectId: string) => void;
+  /** Tocar la clase destacada abre la ficha de su materia, como las demás tarjetas de clase. */
+  onOpenSubject?: (subjectId: string) => void;
+  onJoin: (meeting: ClassMeeting) => void;
 }
+
+/** Desde cuántos minutos antes se ofrece entrar a una clase virtual que aún no empieza. */
+const JOIN_AHEAD_MINUTES = 15;
+/** Cuántas clases posteriores se listan bajo la destacada. */
+const FOLLOWING_SHOWN = 2;
 
 const COLLAPSED_STORAGE_KEY = 'agenda_campus_pulse_collapsed';
 
@@ -28,6 +38,8 @@ function plural(count: number, singular: string, pluralForm: string): string {
 function nextClassWhen(next: NextClassPulse, formatTime: (time: string) => string): string {
   if (next.daysAhead === 0) return `Empieza en ${formatDuration(next.minutesUntilStart)}`;
   if (next.daysAhead === 1) return `Mañana ${formatTime(next.slot.startTime)}`;
+  // Dentro de siete días es otra vez «martes»: se aclara que no es hoy
+  if (next.daysAhead >= 7) return `El próximo ${DAY_NAMES[next.dayOfWeek].toLowerCase()}, ${formatTime(next.slot.startTime)}`;
   return `${DAY_NAMES[next.dayOfWeek]} ${formatTime(next.slot.startTime)}`;
 }
 
@@ -68,12 +80,22 @@ function ClassDetails({ info }: { info: PulseClass }) {
 }
 
 /** Ícono de la materia (con su color), nombre y código en texto (sin cápsula). */
-function SubjectTitle({ info }: { info: PulseClass }) {
+function SubjectTitle({ info, onOpen }: { info: PulseClass; onOpen?: (subjectId: string) => void }) {
+  const name = info.subject?.name || 'Clase universitaria';
   return (
     <div className="flex min-w-0 items-center gap-2.5">
       <SubjectBadge icon={info.subject?.icon} color={info.subject?.color} size="md" />
       <div className="min-w-0">
-        <h3 className="line-clamp-2 text-[17px] font-bold leading-tight tracking-tight">{info.subject?.name || 'Clase universitaria'}</h3>
+        <h3 className="line-clamp-2 text-[17px] font-bold leading-tight tracking-tight">
+          {onOpen ? (
+            <button type="button" onClick={() => onOpen(info.slot.subjectId)} className={STRETCHED_CARD_BUTTON_CLASS}>
+              {name}
+              <span className="sr-only"> · ver ficha de la materia</span>
+            </button>
+          ) : (
+            name
+          )}
+        </h3>
         {info.subject?.code && (
           <p className="truncate font-mono text-xs opacity-90">
             <span className="sr-only">Código: </span>
@@ -85,17 +107,40 @@ function SubjectTitle({ info }: { info: PulseClass }) {
   );
 }
 
+/** Lo que sigue ese mismo día, en una línea por clase: se ve el día completo sin bajar al horario. */
+function FollowingClasses({ classes }: { classes: readonly PulseClass[] }) {
+  const formatter = useTimeFormatter();
+  if (classes.length === 0) return null;
+  const hidden = classes.length - FOLLOWING_SHOWN;
+  return (
+    <div className="space-y-1.5 border-t border-current/20 pt-2.5">
+      <p className="text-11px font-bold uppercase tracking-wider opacity-80">Después</p>
+      <ul className="space-y-1.5">
+        {classes.slice(0, FOLLOWING_SHOWN).map((info) => (
+          <li key={info.slot.id} className="flex min-w-0 items-center gap-2 text-13px">
+            <SubjectBadge icon={info.subject?.icon} color={info.subject?.color} size="sm" />
+            <span className="shrink-0 font-bold tabular-nums">{formatter.time(info.slot.startTime)}</span>
+            <span className="min-w-0 flex-1 truncate">{info.subject?.name || 'Clase'}</span>
+            {info.location && <span className="hidden max-w-[45%] shrink-0 truncate opacity-85 sm:inline">{info.location}</span>}
+          </li>
+        ))}
+      </ul>
+      {hidden > 0 && <p className="text-xs opacity-85">y {plural(hidden, 'clase más', 'clases más')}</p>}
+    </div>
+  );
+}
+
 /**
  * Resumen de la jornada: una sola tarjeta compacta y plegable. Arriba, en una línea, cómo va el
  * día (libre, hora libre, en curso o completado, con su avance); debajo, destacada, la clase en
  * curso o la próxima con su acción. Antes eran tres bloques apilados que repetían lo mismo.
  */
-export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTakeNote }) => {
+export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTakeNote, onOpenSubject, onJoin }) => {
   const formatter = useTimeFormatter();
   const [isCollapsed, setIsCollapsed] = useState(readCollapsed);
   const contentId = useId();
   const echo = useWallpaperEcho();
-  const { currentClass, nextClass, daySummary, isDayFinished, todayDayOfWeek } = pulse;
+  const { currentClass, nextClass, following, daySummary, isDayFinished, todayDayOfWeek } = pulse;
 
   // Sin ninguna clase en la semana no hay nada que resumir: el horario muestra su estado vacío.
   if (!currentClass && !nextClass && daySummary.totalToday === 0) return null;
@@ -120,28 +165,36 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
             <span className="relative h-2.5 w-2.5 rounded-full bg-[var(--color-md-primary)]" />
           </span>
         ),
-        text: `Clase en curso · ${completedToday} de ${totalToday} completadas${virtualNote}`,
+        text: `En clase · ${completedToday + 1} de ${plural(totalToday, 'clase', 'clases')} de hoy`,
       }
     : totalToday === 0
       ? {
           icon: <Coffee className="h-4 w-4" aria-hidden="true" />,
-          text: `${DAY_NAMES[todayDayOfWeek]} libre · Sin clases hoy`,
+          text:
+            nextClass?.daysAhead === 1
+              ? `${DAY_NAMES[todayDayOfWeek]} libre · mañana, ${plural(following.length + 1, 'clase', 'clases')}`
+              : `${DAY_NAMES[todayDayOfWeek]} libre`,
         }
       : isDayFinished
         ? {
             icon: <CheckCircle2 className="h-4 w-4" aria-hidden="true" />,
-            text: `Jornada completada · ${plural(totalToday, 'clase', 'clases')}`,
+            text: `Terminaste tus clases de hoy · ${completedToday} de ${totalToday}`,
           }
         : {
             icon: <Coffee className="h-4 w-4" aria-hidden="true" />,
             text: `Hora libre · ${completedToday} de ${plural(totalToday, 'clase', 'clases')} hoy${virtualNote}`,
           };
 
+  // La clase destacada, y su reunión si toca entrar ya (en curso o a punto de empezar)
+  const featured = currentClass ?? nextClass;
+  const joinNow = currentClass !== null || (nextClass !== null && nextClass.minutesUntilStart <= JOIN_AHEAD_MINUTES);
+  const meeting = featured && joinNow ? classMeeting(featured.slot) : null;
+
   // Bloque destacado: el de siempre, o el eco del papel tapiz con el acabado Suave (ADR 021)
   const surface = echoSurface(echo, 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]');
 
   const collapsedSummary = currentClass
-    ? `${currentClass.subject?.name || 'Clase'} · faltan ${formatDuration(currentClass.minutesRemaining)}`
+    ? `${currentClass.subject?.name || 'Clase'} · quedan ${formatDuration(currentClass.minutesRemaining)}`
     : nextClass
       ? `Próxima: ${nextClass.subject?.name || 'Clase'} · ${nextClassWhen(nextClass, formatter.time)}`
       : null;
@@ -187,7 +240,7 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
                     ? 'bg-[var(--color-md-primary)]'
                     : isNow
                       ? 'bg-[var(--color-md-primary)] opacity-50 motion-safe:animate-pulse'
-                      : 'bg-[var(--color-md-outline-variant)]'
+                      : 'bg-[var(--color-md-on-surface)]/20'
                 }`}
               />
             );
@@ -195,7 +248,7 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
         </div>
       )}
 
-      {!isCollapsed && (currentClass || nextClass) && (
+      {!isCollapsed && featured && (
         <div
           id={contentId}
           style={surface.style}
@@ -205,63 +258,67 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
           } ${surface.className}`}
         >
           <WallpaperEchoLayer echo={echo} />
-          {currentClass ? (
+          {featured && (
             <>
               <div className="min-w-0 space-y-2">
-                <p className="text-11px font-bold uppercase tracking-wider opacity-80">En curso ahora</p>
-                <SubjectTitle info={currentClass} />
-                <ClassDetails info={currentClass} />
+                <p className="text-11px font-bold uppercase tracking-wider opacity-80">{currentClass ? 'En curso ahora' : 'Próxima clase'}</p>
+                <SubjectTitle info={featured} onOpen={onOpenSubject} />
+                <ClassDetails info={featured} />
               </div>
-              <div className="space-y-2">
-                <div
-                  role="progressbar"
-                  aria-label="Progreso de la clase"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={currentClass.progressPercent}
-                  className={`h-1.5 w-full overflow-hidden rounded-full ${echo ? 'bg-current/25' : 'bg-[var(--color-md-card-bg)]'}`}
-                >
+              <div className="space-y-2.5">
+                {currentClass && (
                   <div
-                    className={`h-full rounded-full transition-[width] duration-700 ease-out ${echo ? 'bg-current' : 'bg-[var(--color-md-primary)]'}`}
-                    style={{ width: `${currentClass.progressPercent}%` }}
-                  />
-                </div>
+                    role="progressbar"
+                    aria-label="Avance de la clase"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={currentClass.progressPercent}
+                    aria-valuetext={`Quedan ${formatDuration(currentClass.minutesRemaining)}`}
+                    className={`h-1.5 w-full overflow-hidden rounded-full ${echo ? 'bg-current/25' : 'bg-[var(--color-md-card-bg)]'}`}
+                  >
+                    <div
+                      className={`h-full rounded-full transition-[width] duration-700 ease-out ${echo ? 'bg-current' : 'bg-[var(--color-md-primary)]'}`}
+                      style={{ width: `${currentClass.progressPercent}%` }}
+                    />
+                  </div>
+                )}
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold">
-                    {currentClass.progressPercent}% · faltan {formatDuration(currentClass.minutesRemaining)}
+                  <span className="inline-flex items-center gap-1.5 py-0.5 text-13px font-semibold">
+                    <Timer className="h-[15px] w-[15px]" aria-hidden="true" />
+                    {currentClass ? `Quedan ${formatDuration(currentClass.minutesRemaining)}` : nextClass && nextClassWhen(nextClass, formatter.time)}
                   </span>
-                  {/* Tonal: la única acción llena del Horario es «Nueva clase» (auditoría de diseño, hallazgo 04) */}
-                  {onTakeNote && (
-                    <Button
-                      // Sobre la tarjeta tonal, delineado (un tonal se perdería en ella)
-                      variant={echo ? 'secondary' : 'outline'}
-                      size="sm"
-                      onClick={() => onTakeNote(currentClass.slot.subjectId)}
-                      icon={<FilePlus2 className="h-4 w-4" />}
-                      aria-label={`Tomar apunte de ${currentClass.subject?.name || 'la clase en curso'}`}
-                      className="min-h-10 hit-44"
-                    >
-                      Tomar apunte
-                    </Button>
-                  )}
+                  <span className="flex flex-wrap items-center gap-2">
+                    {/* Tonal: la única acción llena del Horario es «Nueva clase» (auditoría de diseño, hallazgo 04) */}
+                    {currentClass && onTakeNote && (
+                      <Button
+                        // Si hay que entrar a la reunión, eso va primero y el apunte queda delineado
+                        variant={echo && !meeting ? 'secondary' : 'outline'}
+                        size="sm"
+                        onClick={() => onTakeNote(currentClass.slot.subjectId)}
+                        icon={<FilePlus2 className="h-4 w-4" />}
+                        aria-label={`Tomar apunte de ${currentClass.subject?.name || 'la clase en curso'}`}
+                        className={`${ABOVE_STRETCHED_CLASS} min-h-10 ${meeting ? 'border-current/40 text-current' : ''}`}
+                      >
+                        Tomar apunte
+                      </Button>
+                    )}
+                    {meeting && (
+                      <Button
+                        variant={echo ? 'secondary' : 'primary'}
+                        size="sm"
+                        onClick={() => onJoin(meeting)}
+                        icon={<Video className="h-4 w-4" />}
+                        className={`${ABOVE_STRETCHED_CLASS} min-h-10`}
+                      >
+                        {meeting.label}
+                      </Button>
+                    )}
+                  </span>
                 </div>
+                <FollowingClasses classes={following} />
               </div>
             </>
-          ) : nextClass ? (
-            <>
-              <div className="min-w-0 space-y-2">
-                <p className="text-11px font-bold uppercase tracking-wider opacity-80">Próxima clase</p>
-                <SubjectTitle info={nextClass} />
-                <ClassDetails info={nextClass} />
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 py-0.5 text-13px font-semibold">
-                  <Timer className="h-[15px] w-[15px]" aria-hidden="true" />
-                  {nextClassWhen(nextClass, formatter.time)}
-                </span>
-              </div>
-            </>
-          ) : null}
+          )}
         </div>
       )}
     </section>

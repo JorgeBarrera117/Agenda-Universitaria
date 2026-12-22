@@ -45,7 +45,7 @@ export class DexieScheduleRepository implements IScheduleRepository {
 
   async create(data: CreateScheduleSlotDTO): Promise<ScheduleSlot> {
     if (data.startTime >= data.endTime) {
-      throw new Error('La hora de inicio debe ser menor que la hora de término.');
+      throw new Error('La hora de fin debe ser posterior a la de inicio.');
     }
 
     const overlap = await this.checkOverlap({
@@ -55,7 +55,7 @@ export class DexieScheduleRepository implements IScheduleRepository {
     });
 
     if (overlap) {
-      throw new Error(`Existe un solapamiento con otra clase en el horario (${overlap.startTime} - ${overlap.endTime}).`);
+      throw new Error(`Se cruza con otra clase de tu horario (${overlap.startTime} – ${overlap.endTime}).`);
     }
 
     const slot: ScheduleSlot = {
@@ -73,7 +73,7 @@ export class DexieScheduleRepository implements IScheduleRepository {
       for (const data of items) {
         const day = DAY_NAMES[data.dayOfWeek].toLowerCase();
         if (data.startTime >= data.endTime) {
-          throw new Error(`El ${day}: la hora de inicio debe ser menor que la de término.`);
+          throw new Error(`El ${day}: la hora de fin debe ser posterior a la de inicio.`);
         }
         const overlap = await this.checkOverlap(data);
         if (overlap) {
@@ -96,7 +96,7 @@ export class DexieScheduleRepository implements IScheduleRepository {
     const targetEnd = data.endTime ?? existing.endTime;
 
     if (targetStart >= targetEnd) {
-      throw new Error('La hora de inicio debe ser menor que la hora de término.');
+      throw new Error('La hora de fin debe ser posterior a la de inicio.');
     }
 
     const overlap = await this.checkOverlap(
@@ -105,7 +105,7 @@ export class DexieScheduleRepository implements IScheduleRepository {
     );
 
     if (overlap) {
-      throw new Error(`Existe un solapamiento con otra clase en el horario (${overlap.startTime} - ${overlap.endTime}).`);
+      throw new Error(`Se cruza con otra clase de tu horario (${overlap.startTime} – ${overlap.endTime}).`);
     }
 
     await db.scheduleSlots.update(id, data);

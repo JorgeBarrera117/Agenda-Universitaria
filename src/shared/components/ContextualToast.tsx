@@ -115,7 +115,7 @@ function toastIcon(message: string, variant: ToastVariant): LucideIcon {
   if (/volvió a tus|restaurad|desarchiv/.test(lower)) return ArchiveRestore;
   if (/archivad/.test(lower)) return Archive;
   if (/compartid|se compartió|enviad/.test(lower)) return Share2;
-  if (/se agregaron|agregad|añadid|se importó|importad|nuev/.test(lower)) return Plus;
+  if (/se agregó|se agregaron|agregad|añadid|se importó|importad|nuev/.test(lower)) return Plus;
   if (/actualizad|editad|cambiad/.test(lower)) return Pencil;
   if (/guardad|se guardó/.test(lower)) return Save;
   return variant === 'success' ? CheckCircle2 : Info;
@@ -188,7 +188,7 @@ export const ContextualToast: React.FC<ContextualToastProps> = ({
               action.onClick();
               onClose?.();
             }}
-            className="-my-1 -mr-2 ml-1 inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-black uppercase tracking-wide text-[var(--nav-ink)] underline-offset-2 transition-colors hover:bg-[color-mix(in_srgb,var(--nav-ink)_12%,transparent)] sm:text-13px"
+            className="hit-44 -my-1 -mr-2 ml-1 inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-black uppercase tracking-wide text-[var(--nav-ink)] underline-offset-2 transition-colors hover:bg-[color-mix(in_srgb,var(--nav-ink)_12%,transparent)] sm:text-13px"
           >
             {/^deshacer$/i.test(action.label) ? <Undo2 aria-hidden="true" className="h-4 w-4" /> : <ArrowRight aria-hidden="true" className="h-4 w-4" />}
             {action.label}

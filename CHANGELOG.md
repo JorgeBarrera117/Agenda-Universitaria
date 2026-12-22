@@ -19,6 +19,9 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 - **Nuevo:** Graba tu voz para el aviso de una actividad, por ejemplo un saludo de cumpleaños. En Windows suena al llegar el aviso; en el navegador puedes grabarla y llevarla en tu copia.
 - **Nuevo:** En Windows, el clima también aparece al pasar el ratón por el ícono de la agenda, junto al reloj.
 - **Mejora:** Las versiones nuevas quedan fijadas en la campana. En Windows se descargan mientras usas la agenda y te avisa cuando están listas para instalar.
+- **Mejora:** Horario, a fondo: cada clase dice si ya terminó, está en curso o es la próxima, ves lo que sigue después y entras a la reunión con un toque. Desde Semana también puedes unirte y abrir los archivos.
+- **Mejora:** Crear una clase es más rápido: la hora de fin se propone sola, te avisa si se cruza con otra y puedes crear la materia ahí mismo.
+- **Mejora:** Si eliminas una clase por error, toca «Deshacer» y vuelve tal como estaba.
 - **Mejora:** Un repaso visual de toda la app: lo que eliges se ve igual en todas partes, con su ✓ y su borde, y los íconos de las materias se leen bien sobre cualquier color.
 - **Mejora:** Las cabeceras muestran datos útiles, como tus clases por semana o cuánto ocupan tus archivos, y Docentes, Apuntes y Archivos comparten la misma barra para buscar y ordenar.
 - **Mejora:** Ves cuánto avanzas: barra en las subtareas, lo que falta de la semana y un aviso cuando terminas todo lo de hoy.

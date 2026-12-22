@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CalendarDays, CircleCheck, Clock, CloudSun, Droplet, GraduationCap, Laptop, RefreshCw, Umbrella } from 'lucide-react';
 import { Button } from '../../../shared/components/atoms/Button';
+import { EmptyState } from '../../../shared/components/EmptyState';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
 import { toDateKey, fromDateKey, WEEKDAYS_LONG } from '../../../shared/utils/calendarDates';
 import { addDaysToKey } from '../../agenda/utils/agendaDates';
@@ -167,6 +168,10 @@ const DaysCard: React.FC<{ forecast: WeatherForecast; now: Date; todayKey: strin
   const tomorrowKey = addDaysToKey(todayKey, 1);
   // Desde hoy: el pronóstico usa la hora del lugar y puede traer todavía el día anterior
   const days = forecast.days.filter((day) => day.date >= todayKey);
+  // Todas las barras comparten escala: de la mínima a la máxima de estos días
+  const temps = days.flatMap((day) => [day.minC, day.maxC]).filter((temp) => temp !== null);
+  const coldest = Math.min(...temps);
+  const span = Math.max(1, Math.max(...temps) - coldest);
   return (
     <SettingsPaperBlock icon={<CalendarDays />} title="Próximos días">
       <ul className="space-y-0.5">
@@ -180,8 +185,21 @@ const DaysCard: React.FC<{ forecast: WeatherForecast; now: Date; todayKey: strin
             <span className="w-11 text-right text-13px tabular-nums text-[var(--color-md-on-surface-variant)]">
               {day.rainChance ?? 0} %<span className="sr-only"> de lluvia</span>
             </span>
-            <span className="w-20 text-right font-semibold tabular-nums">
-              {degrees(day.minC)} / {degrees(day.maxC)}
+            <span className="w-8 text-right tabular-nums text-[var(--color-md-on-surface-variant)]">
+              <span className="sr-only">mínima </span>
+              {degrees(day.minC)}
+            </span>
+            <span aria-hidden="true" className="relative h-1.5 w-14 shrink-0 overflow-hidden rounded-full bg-[var(--color-md-on-surface)]/10 sm:w-32">
+              {day.minC !== null && day.maxC !== null && (
+                <span
+                  className="absolute inset-y-0 min-w-1.5 rounded-full bg-[var(--color-md-primary)]"
+                  style={{ left: `${((day.minC - coldest) / span) * 100}%`, right: `${100 - ((day.maxC - coldest) / span) * 100}%` }}
+                />
+              )}
+            </span>
+            <span className="w-8 font-semibold tabular-nums">
+              <span className="sr-only">máxima </span>
+              {degrees(day.maxC)}
             </span>
           </li>
         ))}
@@ -210,7 +228,7 @@ interface WeatherPanelsProps {
 
 /**
  * El contenido de la página «Clima» (ADR 052): el pronóstico arriba y la configuración debajo. Es el
- * mismo desde el Horario y desde Ajustes → Clima. Apagado, solo se ve el interruptor.
+ * mismo desde el Horario y desde Ajustes → Clima. Apagado, explica para qué sirve y se activa ahí mismo.
  */
 export const WeatherPanels: React.FC<WeatherPanelsProps> = ({ slots, subjects }) => {
   const { enabled, rainAdvice: adviseRain, forecast, busy } = useWeather();
@@ -226,7 +244,21 @@ export const WeatherPanels: React.FC<WeatherPanelsProps> = ({ slots, subjects })
     />
   );
 
-  if (!enabled) return mainSwitch;
+  // Apagado: se dice para qué sirve antes de pedir que se active (ley de Pico-final)
+  if (!enabled) {
+    return (
+      <EmptyState
+        icon={<CloudSun />}
+        title="El clima, a la hora de tus clases"
+        description="Temperatura y lluvia por horas en tu Horario, y un aviso si conviene llevar paraguas. Al activarlo eliges tu ciudad."
+        action={
+          <Button size="md" onClick={() => weatherStore.setEnabled(true)} icon={<CloudSun className="h-4 w-4" />}>
+            Mostrar el clima
+          </Button>
+        }
+      />
+    );
+  }
   if (!forecast) {
     return (
       <SettingsStack>

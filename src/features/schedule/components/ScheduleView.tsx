@@ -1,46 +1,32 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
 import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
 import type { NotesIntent } from '../../notes/types/notesRequest';
-import {
-  Plus,
-  Edit2,
-  Trash2,
-  Clock,
-  MapPin,
-  Calendar,
-  CalendarPlus,
-  LayoutGrid,
-  List,
-  FilePlus2,
-  Building2,
-  Laptop,
-  Share2,
-  UserRound,
-  Video,
-  FolderOpen,
-  Coffee,
-} from 'lucide-react';
-import { ContextualToast } from '../../../shared/components/ContextualToast';
+import { Calendar, CalendarPlus, LayoutGrid, List, Plus, Share2 } from 'lucide-react';
+import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
 import { useSchedule } from '../hooks/useSchedule';
 import { useCampusPulse } from '../hooks/useCampusPulse';
 import { CampusPulseBento } from './CampusPulseBento';
-import { ClassProgressBar } from './ClassProgressBar';
+import { FreeGap } from './ClassCardParts';
+import type { ClassCardActions, ClassCardInfo, ClassState } from './classCard';
+import { DayClassCard } from './DayClassCard';
+import { WeekClassCard } from './WeekClassCard';
 import { SeasonalGreeting } from '../../../shared/seasons/SeasonalGreeting';
-import { isSlotVirtual, meetingPlatform } from '../utils/slotModality';
+import { describeSlotLocation, isSlotVirtual, meetingPlatform } from '../utils/slotModality';
+import { classMeeting } from '../utils/classMeeting';
+import { formatDuration } from '../utils/duration';
+import { minutesOf, weeklyMinutes } from '../utils/slotPlanning';
 import { addDaysToKey } from '../../agenda/utils/agendaDates';
-import { isWebUrl, openExternalUrl } from '../../../shared/utils/openExternalUrl';
+import { openExternalUrl } from '../../../shared/utils/openExternalUrl';
 import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { getDisplayedDays, resolveVisibleDay } from '../utils/visibleDays';
 import type { Subject } from '../../subjects/types';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
-import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { useProfessors } from '../../professors/hooks/useProfessors';
 import { ScheduleSlotForm } from './ScheduleSlotForm';
 import { DeleteSlotDialog } from './DeleteSlotDialog';
 import { ErrorBoundary } from '../../../shared/components/ErrorBoundary';
-import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { FabCapsule } from '../../../shared/components/FabCapsule';
-import { AREA_COLOR, areaStyle, areaVars, capsuleButtonClass, CAPSULE_ICON_CLASS } from '../../../shared/components/floatingStyles';
+import { AREA_COLOR, areaStyle, capsuleButtonClass, CAPSULE_ICON_CLASS } from '../../../shared/components/floatingStyles';
 import { shareHub } from '../../share/state/shareHubStore';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
@@ -51,7 +37,7 @@ import { WeatherPage } from '../../weather/components/WeatherPage';
 import { SegmentedControl } from '../../../shared/components/form/SegmentedControl';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
-import { Button, Card } from '../../../shared/components/atoms';
+import { Button } from '../../../shared/components/atoms';
 import {
   DAY_NAMES,
   SHORT_DAY_NAMES,
@@ -60,11 +46,7 @@ import {
   type CreateScheduleSlotDTO,
 } from '../types';
 import {
-  ABOVE_STRETCHED_CLASS,
-  CARD_INTERACTIVE_CLASS,
-  CARD_SURFACE_CLASS,
   LIST_HEADER_CLASS,
-  STRETCHED_CARD_BUTTON_CLASS,
   CARD_GRID_CLASS,
   SECTION_SPLIT_CLASS,
 } from '../../../shared/styles/surfaces';
@@ -117,20 +99,12 @@ const SubjectDocumentsModal = lazy(() =>
   }))
 );
 
-/** Minutos desde la medianoche de una hora «HH:MM». */
-function minutesOf(time: string): number {
-  const [hours, minutes] = time.split(':').map(Number);
-  return (hours || 0) * 60 + (minutes || 0);
-}
-
 /** Desde cuántos minutos libres entre dos clases se muestra el hueco en la vista del día (ADR 021). */
 const MIN_FREE_GAP_MINUTES = 30;
 
-function freeGapDuration(minutes: number): string {
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  if (hours === 0) return `${rest} min`;
-  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+/** «Libre», «1 clase» o «3 clases»: un día sin clases es un dato bueno, no un cero. */
+function classCountLabel(count: number): string {
+  return count === 0 ? 'Libre' : `${count} ${count === 1 ? 'clase' : 'clases'}`;
 }
 
 export const ScheduleView: React.FC<ScheduleViewProps> = ({
@@ -141,7 +115,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   onOpenAgendaEvent,
   onOpenAgenda,
 }) => {
-  const { slots, addSlots, updateSlot, removeSlot } = useSchedule();
+  const { slots, isLoading, addSlots, updateSlot, removeSlot, restoreSlot } = useSchedule();
   const { subjects, getSubjectById } = useSubjects();
   const { professors, getProfessorById } = useProfessors();
   const { settings } = useAppSettings();
@@ -190,13 +164,29 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
     setIsModalOpen(true);
   }, []);
 
+  // Avisos breves (clase guardada o eliminada). El propio aviso se oculta solo
+  const [toast, setToast] = useState<{ text: string; action?: ToastAction } | null>(null);
+
+  /** «Cálculo Diferencial»: para que el aviso diga de qué clase habla. */
+  const subjectNameOf = (subjectId: string) => getSubjectById(subjectId)?.name ?? 'La clase';
+
   const handleSubmit = async (dtos: CreateScheduleSlotDTO[]) => {
+    const [first] = dtos;
+    const name = subjectNameOf(first.subjectId);
     if (editingSlot) {
-      await updateSlot(editingSlot.id, dtos[0]);
+      await updateSlot(editingSlot.id, first);
+      setToast({ text: `Clase de ${name} actualizada.` });
     } else {
       await addSlots(dtos);
-      if (dtos.length > 1) showToast(`Se agregaron ${dtos.length} clases al horario.`);
+      setToast({
+        text:
+          dtos.length > 1
+            ? `Se agregaron ${dtos.length} clases de ${name}.`
+            : `Se agregó ${name}: ${DAY_NAMES[first.dayOfWeek].toLowerCase()}, ${timeFormatter.range(first.startTime, first.endTime)}.`,
+      });
     }
+    // La vista Día se queda en un día donde se vea lo que se acaba de guardar
+    if (!dtos.some((dto) => dto.dayOfWeek === selectedDay)) setSelectedDay(first.dayOfWeek);
     setIsModalOpen(false);
   };
 
@@ -205,16 +195,11 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
     setSlotToDelete(null);
     // Si se borró desde su propio formulario de edición, se vuelve al horario
     if (editingSlot?.id === slot.id) setIsModalOpen(false);
+    setToast({
+      text: `Clase de ${subjectNameOf(slot.subjectId)} del ${DAY_NAMES[slot.dayOfWeek].toLowerCase()} eliminada.`,
+      action: { label: 'Deshacer', onClick: () => void restoreSlot(slot) },
+    });
   };
-
-  // Avisos breves (descarga del .agschedule, errores, importación terminada)
-  const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
-  useEffect(() => {
-    if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 3500);
-    return () => window.clearTimeout(timer);
-  }, [toast]);
-  const showToast = (text: string) => setToast((prev) => ({ id: (prev?.id ?? 0) + 1, text }));
 
   // Días a mostrar: el rango de Ajustes más los días con clases (ver utils/visibleDays.ts)
   const displayedDays = useMemo(
@@ -235,11 +220,49 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
     return dates;
   }, [todayDateKey, currentDayOfWeek]);
 
-  const daySlots = useMemo(() => {
-    return slots
-      .filter((s) => s.dayOfWeek === activeDay)
-      .sort((a, b) => a.startTime.localeCompare(b.startTime));
-  }, [slots, activeDay]);
+  /** Las clases de un día, en orden y con todo lo que muestran sus tarjetas: lo mismo en Semana y en Día. */
+  const classesOf = (day: DayOfWeek): ClassCardInfo[] =>
+    slots
+      .filter((slot) => slot.dayOfWeek === day)
+      .sort((a, b) => a.startTime.localeCompare(b.startTime))
+      .map((slot, index, list) => {
+        const subject = getSubjectById(slot.subjectId);
+        const isToday = day === currentDayOfWeek;
+        const isVirtual = isSlotVirtual(slot);
+        const state: ClassState =
+          isToday && nowTimeString >= slot.startTime && nowTimeString < slot.endTime
+            ? 'now'
+            : isToday && nowTimeString >= slot.endTime
+              ? 'done'
+              : pulse.nextClass?.slot.id === slot.id
+                ? 'next'
+                : null;
+        const previous = index > 0 ? list[index - 1] : null;
+        const free = previous ? minutesOf(slot.startTime) - minutesOf(previous.endTime) : 0;
+        const platform = isVirtual ? meetingPlatform(slot.virtualLink) ?? describeSlotLocation(slot) : null;
+        return {
+          slot,
+          subject,
+          professor: getProfessorById(slot.professorId ?? subject?.professorId),
+          isVirtual,
+          place: isVirtual ? `Virtual${platform ? ` · ${platform}` : ''}` : describeSlotLocation(slot),
+          meeting: classMeeting(slot),
+          state,
+          progress: state === 'now' && pulse.currentClass?.slot.id === slot.id ? pulse.currentClass : null,
+          freeBefore: free >= MIN_FREE_GAP_MINUTES ? free : 0,
+          previousEnd: previous?.endTime ?? null,
+        };
+      });
+  const dayClasses = classesOf(activeDay);
+
+  const cardActions: ClassCardActions = {
+    onOpenSubject: onOpenSubjectDetail,
+    onTakeNote: onNavigateToNotes ? (subjectId) => onNavigateToNotes(subjectId, 'compose') : undefined,
+    onOpenFiles: setSubjectForFiles,
+    onJoin: (meeting) => void openExternalUrl(meeting.url),
+    onEdit: handleOpenEdit,
+    onDelete: setSlotToDelete,
+  };
 
   // Detección y control de scroll horizontal para vista semanal
   const weeklyScrollRef = useRef<HTMLDivElement>(null);
@@ -285,17 +308,6 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
     el.scrollBy({ left: scrollAmount, behavior: 'smooth' });
   };
 
-  /** Nombre de la materia en una tarjeta de clase: si se puede, toda la tarjeta abre su ficha. */
-  const renderSubjectTitle = (subjectId: string, name: string) =>
-    onOpenSubjectDetail ? (
-      <button type="button" onClick={() => onOpenSubjectDetail(subjectId)} className={STRETCHED_CARD_BUTTON_CLASS}>
-        {name}
-        <span className="sr-only"> · ver ficha de la materia</span>
-      </button>
-    ) : (
-      name
-    );
-
   // Confirmación para quitar una clase (desde el menú ⋮ de una tarjeta o desde «Editar clase»)
   const deleteSlotDialog = (
     <DeleteSlotDialog
@@ -332,6 +344,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
     return <WeatherPage slots={slots} subjects={subjects} onBack={() => setIsWeatherOpen(false)} />;
   }
 
+  // Quien empieza: en vez de una semana en blanco, un solo recuadro que dice qué hacer (ADR 053)
+  const isEmpty = !isLoading && slots.length === 0;
   const semesterName = settings.semesterName.trim();
   const semesterLabel = /^semestre\b/i.test(semesterName) ? semesterName : `Semestre ${semesterName}`;
 
@@ -346,7 +360,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
         subtitle={
           slots.length === 0
             ? 'Tus clases de la semana, con aula y docente.'
-            : [semesterName && semesterLabel, `${slots.length} ${slots.length === 1 ? 'clase' : 'clases'} por semana`].filter(Boolean).join(' · ')
+            : [semesterName && semesterLabel, classCountLabel(slots.length), `${formatDuration(weeklyMinutes(slots))}/sem`].filter(Boolean).join(' · ')
         }
         // El clima de ahora, en la primera pantalla de la app (ADR 052): en el hueco con Suave y, con los
         // demás acabados, junto al título. Tocarlo abre el pronóstico completo
@@ -357,7 +371,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
           )
         }
         controls={
-          <SegmentedControl
+          isEmpty ? undefined : <SegmentedControl
             value={viewMode}
             onChange={setViewMode}
             ariaLabel="Ver el horario por"
@@ -418,15 +432,36 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
           En PC (>= 1024 px) va junto a «Próximos en tu agenda», que en el teléfono queda al final */}
       {/* Las dos tarjetas a la misma altura, con la columna lateral del mismo ancho que en Agenda y Estudio */}
       <div className={`${SECTION_SPLIT_CLASS} lg:items-stretch`}>
-        <CampusPulseBento
-          pulse={pulse}
-          onTakeNote={onNavigateToNotes ? (subjectId) => onNavigateToNotes(subjectId, 'compose') : undefined}
-        />
+        {isEmpty ? (
+          <EmptyState
+            icon={<CalendarPlus />}
+            title="Arma tu horario"
+            description="Agrega tus clases una sola vez: aquí verás la de ahora y la que sigue, y podrás recibir un aviso antes de cada una."
+            className="flex flex-col items-center justify-center"
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button variant="secondary" size="sm" onClick={() => handleOpenCreate(activeDay)} icon={<Plus className="h-4 w-4" />} className="min-h-10">
+                  Agregar mi primera clase
+                </Button>
+                <Button variant="outline" size="sm" onClick={shareHub.openScheduleMenu} icon={<Share2 className="h-4 w-4" />} className="min-h-10">
+                  Recibir un horario
+                </Button>
+              </div>
+            }
+          />
+        ) : (
+          <CampusPulseBento
+            pulse={pulse}
+            onTakeNote={cardActions.onTakeNote}
+            onOpenSubject={onOpenSubjectDetail}
+            onJoin={cardActions.onJoin}
+          />
+        )}
         {isWide && onOpenAgendaDay && onOpenAgenda && <AgendaUpcomingStrip onOpenDay={onOpenAgendaDay} onOpenEvent={onOpenAgendaEvent} onOpenAgenda={onOpenAgenda} />}
       </div>
 
       {/* 3. SELECTOR DE DÍAS (solo en la vista Día: en Semana se ve toda la semana a la vez) */}
-      <div className={viewMode === 'weekly' ? 'hidden' : 'block'}>
+      <div className={viewMode === 'weekly' || isEmpty ? 'hidden' : 'block'}>
         {/* Cada día es su propia píldora sobre el papel tapiz (ADR 021): nombre, número del día y
             cuántas clases tiene; el elegido en el color principal */}
         <ScrollRow className="flex items-stretch gap-1.5 sm:gap-2 overflow-x-auto custom-scrollbar p-0.5" role="group" aria-label="Día del horario">
@@ -435,7 +470,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             const isSelected = activeDay === day;
             const isToday = currentDayOfWeek === day;
             const count = slots.filter((s) => s.dayOfWeek === day).length;
-            const countLabel = `${count} ${count === 1 ? 'clase' : 'clases'}`;
+            const countLabel = classCountLabel(count);
 
             return (
               <button
@@ -480,7 +515,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
       </div>
 
       {/* 4. VISTA SEMANAL (Contenedor Compacto de Alta Densidad) */}
-      {viewMode === 'weekly' && (
+      {viewMode === 'weekly' && !isEmpty && (
         // Sin caja alrededor (ADR 021): cada día es su propia tarjeta sobre el papel tapiz
         <div className="relative w-full">
           {/* Más días a un lado: flechas sobre la propia cuadrícula (ley de proximidad), no en la cabecera.
@@ -512,16 +547,14 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
               }`}
             >
               {displayedDays.map((day) => {
-                const daySlotsList = slots
-                  .filter((s) => s.dayOfWeek === day)
-                  .sort((a, b) => a.startTime.localeCompare(b.startTime));
+                const dayList = classesOf(day);
                 const isToday = currentDayOfWeek === day;
 
                 return (
                   <section
                     key={day}
                     data-today={isToday || undefined}
-                    aria-label={`${DAY_NAMES[day]}${isToday ? ', hoy' : ''}: ${daySlotsList.length} ${daySlotsList.length === 1 ? 'clase' : 'clases'}`}
+                    aria-label={`${DAY_NAMES[day]}${isToday ? ', hoy' : ''}: ${classCountLabel(dayList.length)}`}
                     className="flex w-[240px] min-w-[240px] shrink-0 snap-start flex-col gap-2 rounded-[24px] border border-[var(--color-md-outline-variant)]/60 bg-[var(--md-card-surface)] p-2 shadow-2xs transition-colors soft:border-transparent soft:shadow-[var(--md-elevation-soft)] md:w-auto md:min-w-0 md:shrink"
                   >
                     {/* Encabezado del día (ADR 021): la misma píldora con fecha que la tira de la vista Día,
@@ -544,7 +577,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                             {isToday ? `Hoy, ${DAY_NAMES[day].toLowerCase()}` : DAY_NAMES[day]}
                           </h3>
                           <p className="truncate text-11px text-[var(--color-md-on-surface-variant)]">
-                            {daySlotsList.length} {daySlotsList.length === 1 ? 'clase' : 'clases'}
+                            {classCountLabel(dayList.length)}
                           </p>
                         </div>
                       </div>
@@ -568,134 +601,24 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
 
                     {/* Clases del día */}
                     <div className="flex min-h-[160px] flex-1 flex-col gap-2">
-                      {daySlotsList.length === 0 ? (
+                      {dayList.length === 0 ? (
+                        // Dice lo que hace al tocarlo; que el día está libre ya lo dice su encabezado
                         <button
                           type="button"
                           onClick={() => handleOpenCreate(day)}
-                          className="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-[var(--color-md-outline-variant)] px-2 py-8 text-xs font-medium text-[var(--color-md-on-surface-variant)] transition-colors duration-150 hover:bg-[var(--color-md-on-surface)]/[0.04] soft:rounded-3xl soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.04] soft:hover:bg-[var(--color-md-on-surface)]/[0.07]"
+                          aria-label={`Agregar clase el ${DAY_NAMES[day].toLowerCase()}`}
+                          className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[var(--color-md-outline-variant)] px-2 py-8 text-xs font-semibold text-[var(--color-md-on-surface-variant)] transition-colors duration-150 hover:bg-[var(--color-md-on-surface)]/[0.04] soft:rounded-3xl soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.04] soft:hover:bg-[var(--color-md-on-surface)]/[0.07]"
                         >
-                          Sin clases
+                          <Plus className="h-4 w-4" aria-hidden="true" />
+                          Agregar clase
                         </button>
                       ) : (
-                        daySlotsList.map((slot, slotIndex) => {
-                          // Tiempo libre desde la clase anterior del mismo día (como en la vista Día)
-                          const previousSlot = slotIndex > 0 ? daySlotsList[slotIndex - 1] : null;
-                          const freeBefore = previousSlot ? minutesOf(slot.startTime) - minutesOf(previousSlot.endTime) : 0;
-                          const subject = getSubjectById(slot.subjectId);
-                          const professor = getProfessorById(slot.professorId);
-                          const color = subject?.color || '#006BBB';
-                          const isNow =
-                            isToday &&
-                            nowTimeString >= slot.startTime &&
-                            nowTimeString < slot.endTime;
-                          const progress = isNow && pulse.currentClass?.slot.id === slot.id ? pulse.currentClass : null;
-
-                          return (
-                            <React.Fragment key={slot.id}>
-                            {previousSlot && freeBefore >= MIN_FREE_GAP_MINUTES && (
-                              <p className="flex items-center justify-center gap-1.5 rounded-full border border-dashed border-[var(--color-md-outline-variant)] px-2 py-1 text-11px text-[var(--color-md-on-surface-variant)] soft:border-transparent soft:bg-[var(--color-md-on-surface)]/[0.05]">
-                                <Coffee className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                <span className="font-bold text-[var(--color-md-on-surface)]">{freeGapDuration(freeBefore)} libre</span>
-                              </p>
-                            )}
-                            {/* Misma tarjeta que el resto de la app (superficie común, acabado elegido y
-                               variante tonal del color de la materia, ver .card-tinted en index.css): icono
-                               y título arriba; debajo hora · aula · docente. Las acciones viven en el menú ⋮;
-                               tocar la tarjeta abre la ficha de la materia. */}
-                            <article
-                              style={
-                                isNow
-                                  ? {
-                                      // Clase en curso (M3): relleno tonal y contorno en el color primario del tema
-                                      backgroundColor: 'color-mix(in srgb, var(--color-md-primary-container) 75%, var(--color-md-card-bg))',
-                                      borderColor: 'var(--color-md-primary)',
-                                    }
-                                  : ({ '--card-tint': color } as React.CSSProperties)
-                              }
-                              className={`${CARD_SURFACE_CLASS} ${CARD_INTERACTIVE_CLASS} content-auto group overflow-hidden p-2.5 pr-1 ${
-                                isNow ? 'ring-1 ring-inset ring-[var(--color-md-primary)]' : 'card-tinted'
-                              }`}
-                            >
-                              {/* Encabezado: icono elegido para la materia (con su color) y menú. El nombre va
-                                  debajo, a todo el ancho: en columnas estrechas no compite con el icono */}
-                              <div className="flex items-center justify-between gap-2">
-                                <SubjectBadge icon={subject?.icon} color={color} size="md" />
-                                <M3KebabMenu
-                                  title={subject?.name || 'Clase'}
-                                  subtitle={timeFormatter.range(slot.startTime, slot.endTime)}
-                                  accent={color}
-                                  size="sm"
-                                  className={ABOVE_STRETCHED_CLASS}
-                                  ariaLabel={`Opciones de ${subject?.name || 'la clase'}`}
-                                  items={[
-                                    ...(onNavigateToNotes
-                                      ? [
-                                          {
-                                            id: 'notes',
-                                            label: 'Tomar apunte',
-                                            icon: <FilePlus2 className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
-                                            onClick: () => onNavigateToNotes(slot.subjectId, 'compose'),
-                                          },
-                                        ]
-                                      : []),
-                                    {
-                                      id: 'edit',
-                                      label: 'Editar clase',
-                                      icon: <Edit2 className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
-                                      onClick: () => handleOpenEdit(slot),
-                                    },
-                                    {
-                                      id: 'delete',
-                                      label: 'Eliminar clase',
-                                      icon: <Trash2 className="w-3.5 h-3.5" />,
-                                      variant: 'destructive',
-                                      onClick: () => setSlotToDelete(slot),
-                                    },
-                                  ]}
-                                />
-                              </div>
-
-                              <h4 className="mt-1.5 pr-1.5 text-13px font-medium leading-snug soft:font-bold text-[var(--color-md-on-surface)] line-clamp-2 [overflow-wrap:anywhere]">
-                                {renderSubjectTitle(slot.subjectId, subject?.name || 'Materia')}
-                              </h4>
-
-                              <div className="mt-1.5 space-y-1 pr-2">
-                                {isNow && (
-                                  <span className="inline-flex items-center rounded-full bg-[var(--color-md-primary)] px-2 py-0.5 text-11px font-semibold text-[var(--color-md-on-primary)]">
-                                    En curso
-                                  </span>
-                                )}
-                                <p className="flex items-center gap-1.5 text-xs font-medium tabular-nums text-[var(--color-md-on-surface)]">
-                                  <Clock className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
-                                  {timeFormatter.range(slot.startTime, slot.endTime)}
-                                </p>
-                                {/* Con Suave, el aula es una etiqueta en píldora (ADR 021) */}
-                                <p className="flex min-w-0 items-center gap-1.5 text-xs text-[var(--color-md-on-surface-variant)] soft:w-fit soft:max-w-full soft:rounded-full soft:bg-[var(--color-md-on-surface)]/[0.06] soft:px-2 soft:py-0.5 soft:text-[var(--color-md-on-surface)]">
-                                  {isSlotVirtual(slot) ? (
-                                    <Laptop className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                  ) : (
-                                    <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                  )}
-                                  <span className="truncate">
-                                    {isSlotVirtual(slot) ? 'Virtual' : slot.classroom || 'Sin aula'}
-                                  </span>
-                                </p>
-                                {professor && (
-                                  <p className="flex min-w-0 items-center gap-1.5 text-xs text-[var(--color-md-on-surface-variant)]">
-                                    <UserRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                    <span className="truncate">{professor.name}</span>
-                                  </p>
-                                )}
-                                {progress && (
-                                  <div className="pt-1">
-                                    <ClassProgressBar percent={progress.progressPercent} minutesRemaining={progress.minutesRemaining} compact />
-                                  </div>
-                                )}
-                              </div>
-                            </article>
-                            </React.Fragment>
-                          );
-                        })
+                        dayList.map((info) => (
+                          <React.Fragment key={info.slot.id}>
+                            {info.freeBefore > 0 && <FreeGap minutes={info.freeBefore} className="soft:bg-[var(--color-md-on-surface)]/[0.05]" />}
+                            <WeekClassCard info={info} actions={cardActions} />
+                          </React.Fragment>
+                        ))
                       )}
                     </div>
                   </section>
@@ -707,19 +630,19 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
       )}
 
       {/* 5. VISTA DIARIA (Compacta y Fluida) */}
-      <div className={viewMode === 'weekly' ? 'hidden' : 'space-y-2.5'}>
+      <div className={viewMode === 'weekly' || isEmpty ? 'hidden' : 'space-y-2.5'}>
         {/* Encabezado de la lista completa del día (distinto del resumen rápido de arriba) */}
         <div className={LIST_HEADER_CLASS}>
           <h3 className="text-sm font-black text-[var(--color-md-on-surface)] sm:text-base">
             {activeDay === currentDayOfWeek ? `Hoy, ${DAY_NAMES[activeDay].toLowerCase()}` : DAY_NAMES[activeDay]}
           </h3>
           <span className="text-xs font-medium text-[var(--color-md-on-surface-variant)]">
-            {daySlots.length} {daySlots.length === 1 ? 'clase' : 'clases'}
+            {classCountLabel(dayClasses.length)}
           </span>
           <WeatherDayBadge dateKey={weekDates[activeDay].key} dayName={DAY_NAMES[activeDay]} onOpen={openWeather} />
         </div>
 
-        {daySlots.length === 0 ? (
+        {dayClasses.length === 0 ? (
           <EmptyState
             icon={<Calendar />}
             title={`${DAY_NAMES[activeDay]} libre`}
@@ -733,196 +656,19 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
           />
         ) : (
           <div className={CARD_GRID_CLASS}>
-            {daySlots.map((slot, index) => {
-              // Tiempo libre desde la clase anterior: solo en el teléfono, donde la lista es una columna
-              const previous = index > 0 ? daySlots[index - 1] : null;
-              const freeMinutes = previous ? minutesOf(slot.startTime) - minutesOf(previous.endTime) : 0;
-              const subject = getSubjectById(slot.subjectId);
-              // La clase puede tener su propio docente; si no, se muestra el titular de la materia
-              const professor = getProfessorById(slot.professorId ?? subject?.professorId);
-              const isNow =
-                activeDay === currentDayOfWeek &&
-                nowTimeString >= slot.startTime &&
-                nowTimeString < slot.endTime;
-              const progress = isNow && pulse.currentClass?.slot.id === slot.id ? pulse.currentClass : null;
-              // La misma clase que el resumen muestra como «Próxima»: se marca para relacionarlas
-              const isNext = !isNow && pulse.nextClass?.slot.id === slot.id;
-              const isVirtual = isSlotVirtual(slot);
-              const platform = isVirtual ? meetingPlatform(slot.virtualLink) : null;
-              const joinUrl = isVirtual && isWebUrl(slot.virtualLink) ? slot.virtualLink : null;
-              const place = isVirtual
-                ? `Virtual${platform ? ` · ${platform}` : ''}`
-                : slot.classroom
-                  ? `${slot.classroom}${slot.building ? ` (${slot.building})` : ''}`
-                  : null;
-
-              return (
-                <React.Fragment key={slot.id}>
-                {previous && freeMinutes >= MIN_FREE_GAP_MINUTES && (
-                  <div
-                    className="flex items-center gap-3 rounded-[24px] border-2 border-dashed border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface)]/80 px-4 py-2.5 md:hidden"
-                  >
-                    <Coffee className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
-                    <p className="min-w-0 text-xs text-[var(--color-md-on-surface-variant)]">
-                      <span className="font-bold text-[var(--color-md-on-surface)]">{freeGapDuration(freeMinutes)} libre</span>
-                      {' · '}
-                      {timeFormatter.range(previous.endTime, slot.startTime)}
-                    </p>
-                  </div>
+            {dayClasses.map((info) => (
+              <React.Fragment key={info.slot.id}>
+                {/* El hueco solo en el teléfono, donde la lista es una columna */}
+                {info.freeBefore > 0 && info.previousEnd && (
+                  <FreeGap
+                    minutes={info.freeBefore}
+                    range={timeFormatter.range(info.previousEnd, info.slot.startTime)}
+                    className="w-fit justify-self-center shadow-2xs sm:hidden"
+                  />
                 )}
-                <Card
-                  padding="compact"
-                  tint={isNow ? undefined : subject?.color}
-                  interactive
-                  style={
-                    isNow
-                      ? {
-                          // Clase en curso (M3): relleno tonal y contorno en el color primario del tema
-                          background: 'color-mix(in srgb, var(--color-md-primary-container) 70%, var(--md-card-surface))',
-                          borderColor: 'var(--color-md-primary)',
-                        }
-                      : undefined
-                  }
-                  className={`content-auto flex flex-col gap-2.5 ${isNow ? 'ring-1 ring-inset ring-[var(--color-md-primary)]' : ''}`}
-                >
-                  {/* Cabecera: materia protagonista, código/estado debajo y docente justo después */}
-                  <div className="flex items-start gap-3">
-                    <SubjectBadge icon={subject?.icon} color={subject?.color || '#2481cc'} size="lg" />
-
-                    <div className="min-w-0 flex-1">
-                      <h4 className="text-sm sm:text-base font-extrabold text-[var(--color-md-on-surface)] leading-tight line-clamp-2">
-                        {renderSubjectTitle(slot.subjectId, subject?.name || 'Materia')}
-                      </h4>
-                      {/* Código como texto; la única cápsula es el estado (En curso / Próxima) */}
-                      {(subject?.code || isNow || isNext) && (
-                        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                          {subject?.code && (
-                            <span className="font-mono text-11px font-medium text-[var(--color-md-on-surface-variant)]">
-                              <span className="sr-only">Código: </span>
-                              {subject.code}
-                            </span>
-                          )}
-                          {isNow && (
-                            <span className="inline-flex items-center rounded-md bg-[var(--color-md-primary)] px-1.5 py-px text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-primary)]">
-                              En curso
-                            </span>
-                          )}
-                          {isNext && (
-                            <span className="inline-flex items-center rounded-md bg-[var(--color-md-primary)]/12 px-1.5 py-px text-11px font-bold uppercase tracking-wide text-[var(--color-md-primary)]">
-                              Próxima
-                            </span>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Gestión en el menú ⋮ (40×40); las acciones visibles van en el pie */}
-                    <M3KebabMenu
-                      title={subject?.name || 'Clase'}
-                      subtitle={timeFormatter.range(slot.startTime, slot.endTime)}
-                      accent={subject?.color}
-                      size="md"
-                      className={ABOVE_STRETCHED_CLASS}
-                      items={[
-                        {
-                          id: 'edit',
-                          label: 'Editar clase',
-                          icon: <Edit2 className="w-3.5 h-3.5 text-[var(--color-md-primary)]" />,
-                          onClick: () => handleOpenEdit(slot),
-                        },
-                        {
-                          id: 'delete',
-                          label: 'Eliminar clase',
-                          icon: <Trash2 className="w-3.5 h-3.5" />,
-                          variant: 'destructive',
-                          onClick: () => setSlotToDelete(slot),
-                        },
-                      ]}
-                    />
-                  </div>
-
-                  {/* Datos de la clase: texto limpio con íconos sutiles (no parecen botones) */}
-                  <ul className="space-y-1 text-xs text-[var(--color-md-on-surface-variant)]">
-                    <li className="flex items-center gap-1.5">
-                      <Clock className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
-                      <span className="font-semibold tabular-nums text-[var(--color-md-on-surface)]">
-                        {timeFormatter.range(slot.startTime, slot.endTime)}
-                      </span>
-                    </li>
-                    {place && (
-                      <li className="flex min-w-0 items-center gap-1.5">
-                        {isVirtual ? (
-                          <Laptop className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
-                        ) : (
-                          <MapPin className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
-                        )}
-                        {!isVirtual && <span className="sr-only">Aula: </span>}
-                        <span className="truncate">{place}</span>
-                      </li>
-                    )}
-                    {professor && (
-                      <li className="flex min-w-0 items-center gap-1.5">
-                        <UserRound className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
-                        <span className="sr-only">Docente: </span>
-                        <span className="truncate">{professor.name}</span>
-                      </li>
-                    )}
-                  </ul>
-
-                  {progress && <ClassProgressBar percent={progress.progressPercent} minutesRemaining={progress.minutesRemaining} />}
-
-                  {/* Pie: solo los botones reales, en la zona del pulgar */}
-                  {(onNavigateToNotes || joinUrl || subject) && (
-                    <div className="mt-auto space-y-2 border-t border-[var(--color-md-outline-variant)] pt-2.5">
-                      {/* Clase virtual con enlace: unirse es lo principal, a todo el ancho y arriba */}
-                      {joinUrl && (
-                        <Button
-                          variant="primary"
-                          size="xs"
-                          onClick={() => void openExternalUrl(joinUrl)}
-                          aria-label={`Unirse a la clase de ${subject?.name || 'la materia'}${platform ? ` en ${platform}` : ''}`}
-                          icon={<Video className="h-4 w-4" />}
-                          className={`${ABOVE_STRETCHED_CLASS} min-h-10 w-full whitespace-nowrap`}
-                        >
-                          {platform ? `Unirse a ${platform}` : 'Unirse a la clase'}
-                        </Button>
-                      )}
-                      <div className="flex flex-wrap items-center justify-end gap-2">
-                      {/* Archivos de la materia: botón de texto (terciario) */}
-                      {subject && (
-                        <Button
-                          variant="ghost"
-                          size="xs"
-                          onClick={() => setSubjectForFiles(subject)}
-                          aria-label={`Ver archivos de ${subject.name}`}
-                          icon={<FolderOpen className="h-4 w-4" />}
-                          style={areaVars('documents')}
-                          className={`${ABOVE_STRETCHED_CLASS} hit-44 area-text min-h-10 shrink-0 whitespace-nowrap`}
-                        >
-                          Archivos
-                        </Button>
-                      )}
-                      {/* Tomar apunte es tonal: en una lista de tarjetas el relleno queda para unirse a la clase */}
-                      {onNavigateToNotes && (
-                        <Button
-                          variant="secondary"
-                          size="xs"
-                          onClick={() => onNavigateToNotes(slot.subjectId, 'compose')}
-                          aria-label={`Tomar apunte de ${subject?.name || 'la clase'}`}
-                          icon={<FilePlus2 className="h-4 w-4" />}
-                          style={areaVars('notes')}
-                          className={`${ABOVE_STRETCHED_CLASS} hit-44 area-tonal min-h-10 shrink-0 whitespace-nowrap`}
-                        >
-                          Tomar apunte
-                        </Button>
-                      )}
-                      </div>
-                    </div>
-                  )}
-                </Card>
-                </React.Fragment>
-              );
-            })}
+                <DayClassCard info={info} actions={cardActions} />
+              </React.Fragment>
+            ))}
           </div>
         )}
       </div>
@@ -943,7 +689,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
         </Suspense>
       )}
 
-      <ContextualToast message={toast?.text ?? null} bottomOffset="nav" onClose={() => setToast(null)} />
+      <ContextualToast message={toast?.text ?? null} action={toast?.action} bottomOffset="nav" onClose={() => setToast(null)} />
 
       {/* Botón Flotante Reubicable (FAB) */}
       <WhenTabVisible tab="schedule">

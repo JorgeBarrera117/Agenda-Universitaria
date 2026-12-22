@@ -30,6 +30,16 @@ madurez: semilla
 8. **Medidas comunes:** deshabilitado al 40 %, pulsación al 95 % (piezas pequeñas) o 98 % (tarjetas), texto mínimo de 12 px, ejemplos con «Ej.: », tamaños de archivo con `formatBytes`.
 9. **Barra superior y menú inferior en oscuro más hondos:** 14 % del color principal en vez de 28 %. Con «Papel y tinta», cuyo principal es casi blanco, salía un gris medio donde la fecha y las pestañas quedaban entre 3,5 y 4,2:1.
 
+## Aplicación por apartados
+El 22 de diciembre el dueño pidió repetir el trabajo a fondo, apartado por apartado: Horario, Agenda, Materias, Biblioteca, Estudio, Sala Local, Notificaciones y Ajustes. El detalle de cada uno va en la [auditoría](../../ux/auditoria-leyes-de-ux.md).
+
+**Horario (hecho):**
+- Semana y Día calculan sus tarjetas con la misma función (`classesOf`), con el mismo estado, docente y menú. Antes, Semana no mostraba al titular ni permitía unirse o abrir archivos.
+- Lo que se elimina se puede deshacer; la confirmación se mantiene.
+- El cruce de clases se avisa al elegir la hora. El repositorio sigue rechazándolo al guardar: el aviso ayuda, no sustituye la regla.
+- La hora de fin se propone con lo que suele durar esa materia y nunca pisa un fin válido.
+- Se puede crear la materia sin salir de la clase, solo con el nombre.
+
 ## Alternativas descartadas
 - **Rediseñar las pantallas desde cero:** el dueño pidió concordancia con el estilo actual, no otro estilo.
 - **Quitar «Añadida: hoy», el botón flotante del historial de Estudio o los datos de las fichas de materia:** el dueño los quiso así o no hay decisión que lo respalde. Se consulta antes de quitar.

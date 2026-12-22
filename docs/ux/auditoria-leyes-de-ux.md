@@ -74,3 +74,23 @@ Agenda y la regla «color del apartado = acciones, color del tema = selección»
 | 21 Zeigarnik | Lo empezado se ve: subtareas 1/3 con barra y pendientes en la cabecera. |
 
 **Quedan igual a propósito:** «Añadida: hoy», el botón flotante del historial de Estudio y los ⋮ de 36 px (con área de toque de 44).
+
+## Apartado por apartado: Horario (22 dic 2026)
+Comprobado en PC (1366 × 768) y teléfono (390 × 844), en claro y oscuro, con datos de prueba: 23 pantallas en cada combinación, más eliminar y deshacer, aviso de cruce, hora de fin propuesta y primera clase desde un horario vacío.
+
+| Dónde | Antes | Ahora | Ley |
+|---|---|---|---|
+| Cabecera | «8 clases por semana» | «8 clases · 14 h 30 min/sem» | Pareto |
+| Resumen del día | Solo la clase actual; mucho espacio vacío en PC | «Después», con lo que sigue; «Unirse» en la clase virtual; tocarla abre su materia | Zeigarnik, Fitts |
+| Tarjetas | Estado distinto en Semana y en Día | Una etiqueta: En curso, Próxima, Terminada | Similitud |
+| Días sin clases | «0 clases» y un botón que decía «Sin clases» | «Libre» y «Agregar clase» | Occam |
+| Menú ⋮ | Semana: sin «Unirse» ni archivos | El mismo orden: usar, editar y, al final, eliminar | Posición serial |
+| Días en la ficha | Fichas en dos filas al crear, otra pieza al editar | Una fila de siete casillas, la misma en los dos casos | Jacob, Similitud |
+| Horas | Se escribían las dos; el cruce se sabía al guardar | El fin se propone y el cruce se avisa al momento | Tesler, Postel |
+| Sin materias | «Créalas primero en la pestaña Materias» | Se crea ahí mismo con el nombre | Gradiente de objetivo |
+| Docente en la ficha | «Sin docente asignado» aunque la tarjeta mostraba al titular | Dice quién es el titular | Similitud |
+| Eliminar | Sin aviso y sin vuelta atrás | Aviso con «Deshacer» | Pico y final |
+| Horario vacío | Una semana en blanco | «Arma tu horario», con dos caminos | Hick |
+| Compartir | Extensiones como `.agschedule` | Texto llano | Occam |
+| Clima apagado | Un interruptor suelto | Para qué sirve y un botón | Pico y final |
+| Clima, próximos días | Mínima y máxima en números | Barra con la misma escala para todos los días | Prägnanz |

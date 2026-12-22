@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useFormDirty } from '../../../shared/hooks/useFormDirty';
-import { Building2, Clock, Laptop, UserX, Timer, AlertCircle, Trash2, CalendarPlus } from 'lucide-react';
+import { Building2, Clock, Laptop, UserX, Timer, AlertCircle, Trash2, CalendarPlus, Plus, X } from 'lucide-react';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { useProfessors } from '../../professors/hooks/useProfessors';
 import { SubjectBadge, SubjectIcon } from '../../subjects/components/SubjectIcon';
@@ -18,7 +18,13 @@ import {
   formInputClass,
   type SegmentedOption,
 } from '../../../shared/components/form';
+import { Button } from '../../../shared/components/atoms';
+import { SUBJECT_PRESET_COLORS } from '../../subjects/components/subjectIcons';
+import { useSchedule } from '../hooks/useSchedule';
+import { formatDuration } from '../utils/duration';
 import { isSlotVirtual } from '../utils/slotModality';
+import { endTimeForStart, findSlotConflicts, minutesOf, usualDurationMinutes } from '../utils/slotPlanning';
+import { DayPicker } from './DayPicker';
 import {
   DAY_NAMES,
   SHORT_DAY_NAMES,
@@ -56,34 +62,20 @@ interface TimeRange {
 
 const VIRTUAL_PRESETS = ['Zoom', 'Microsoft Teams', 'Google Meet', 'Campus Virtual', 'Discord'] as const;
 
-const WEEK: DayOfWeek[] = [1, 2, 3, 4, 5, 6, 7];
-
-const DAY_OPTIONS: SegmentedOption<DayOfWeek>[] = WEEK.map((day) => ({
-  value: day,
-  label: DAY_NAMES[day],
-  shortLabel: SHORT_DAY_NAMES[day],
-}));
-
 const MODALITY_OPTIONS: SegmentedOption<ClassModality>[] = [
   { value: 'presencial', label: 'Presencial', icon: <Building2 className="h-4 w-4 shrink-0" aria-hidden="true" /> },
   { value: 'virtual', label: 'Virtual', icon: <Laptop className="h-4 w-4 shrink-0" aria-hidden="true" /> },
 ];
 
-function toMinutes(time: string): number {
-  const [h, m] = time.split(':').map(Number);
-  return (h || 0) * 60 + (m || 0);
-}
-
 /** Minutos de clase, o null si falta alguna hora. */
 function durationOf(range: TimeRange): number | null {
-  return range.start && range.end ? toMinutes(range.end) - toMinutes(range.start) : null;
+  return range.start && range.end ? minutesOf(range.end) - minutesOf(range.start) : null;
 }
 
-function describeDuration(minutes: number): string {
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  if (hours === 0) return `${rest} min de clase`;
-  return rest === 0 ? `${hours} h de clase` : `${hours} h ${rest} min de clase`;
+/** Color para una materia creada aquí: el primero de la paleta que aún no usa otra, para distinguirlas. */
+function freeSubjectColor(subjects: readonly { color: string }[]): string {
+  const used = new Set(subjects.map((subject) => subject.color.toLowerCase()));
+  return SUBJECT_PRESET_COLORS.find((color) => !used.has(color.toLowerCase())) ?? SUBJECT_PRESET_COLORS[0];
 }
 
 /** Duración en un chip de ayuda M3 (o el aviso si el fin no es posterior al inicio). */
@@ -101,7 +93,7 @@ const DurationChip: React.FC<{ range: TimeRange; compact?: boolean }> = ({ range
       }`}
     >
       {invalid ? <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" /> : <Timer className="h-3.5 w-3.5" aria-hidden="true" />}
-      {invalid ? (compact ? 'Fin antes del inicio' : 'El fin debe ser posterior al inicio') : describeDuration(minutes)}
+      {invalid ? (compact ? 'Fin antes del inicio' : 'El fin debe ser posterior al inicio') : `${formatDuration(minutes)} de clase`}
     </p>
   );
 };
@@ -115,7 +107,8 @@ function describeDays(days: DayOfWeek[]): string {
 }
 
 export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData, defaultDay = 1, preset, backLabel = 'Volver al horario', onDelete, onSubmit, onCancel }) => {
-  const { subjects: allSubjects, getSubjectById } = useSubjects();
+  const { subjects: allSubjects, isLoading: isLoadingSubjects, addSubject, getSubjectById } = useSubjects();
+  const { slots } = useSchedule();
   // Solo materias en curso: las archivadas (semestres anteriores) no reciben clases nuevas. Si se
   // edita una clase existente, su materia se mantiene en la lista aunque esté archivada.
   const subjects = useMemo(
@@ -153,6 +146,13 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
     initialData?.virtualLink || (initialIsVirtual ? initialData?.building || '' : '')
   );
 
+  // Materia nueva sin salir del formulario: así nadie pierde la clase a medio llenar por ir a crearla
+  const [wantsNewSubject, setWantsNewSubject] = useState(false);
+  const [newSubjectName, setNewSubjectName] = useState('');
+  const [isSavingSubject, setIsSavingSubject] = useState(false);
+  const noSubjects = !isLoadingSubjects && subjects.length === 0;
+  const isCreatingSubject = wantsNewSubject || (noSubjects && !subjectId);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -181,8 +181,44 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
     setSameTime(checked);
   };
 
+  /** Al elegir el inicio, el fin se propone solo con lo que suele durar la clase (se puede cambiar). */
+  const withStart = (range: TimeRange, start: string): TimeRange => ({
+    start,
+    end: endTimeForStart(start, range, usualDurationMinutes(slots, subjectId)),
+  });
+
   const setDayTime = (day: DayOfWeek, field: keyof TimeRange, value: string) => {
-    setDayTimes((prev) => ({ ...prev, [day]: { ...(prev[day] ?? sharedTime), [field]: value } }));
+    setDayTimes((prev) => {
+      const range = prev[day] ?? sharedTime;
+      return { ...prev, [day]: field === 'start' ? withStart(range, value) : { ...range, end: value } };
+    });
+  };
+
+  // Se avisa del cruce al elegir la hora, no al guardar (ley de Postel: el error se evita, no se castiga)
+  const conflicts = findSlotConflicts(
+    slots,
+    selectedDays.map((day) => {
+      const range = timeFor(day);
+      return { dayOfWeek: day, startTime: range.start, endTime: range.end };
+    }),
+    initialData?.id
+  );
+
+  const handleQuickCreateSubject = async () => {
+    const name = newSubjectName.trim();
+    if (!name || isSavingSubject) return;
+    try {
+      setIsSavingSubject(true);
+      setError(null);
+      const created = await addSubject({ name, color: freeSubjectColor(allSubjects), icon: 'book' });
+      setSubjectId(created.id);
+      setNewSubjectName('');
+      setWantsNewSubject(false);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'No se pudo crear la materia.');
+    } finally {
+      setIsSavingSubject(false);
+    }
   };
 
   // Al elegir materia se proponen su docente titular y su aula/modalidad habitual
@@ -224,9 +260,18 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
     [subjects, professors]
   );
 
+  const titular = professors.find((p) => p.id === selectedSubject?.professorId);
   const professorOptions = useMemo(
     () => [
-      {
+      // Sin docente propio, la clase muestra al titular de la materia: aquí se dice igual que en su tarjeta
+      titular && {
+        value: '',
+        label: titular.name,
+        sublabel: 'Titular de la materia',
+        color: titular.color,
+        icon: <ProfessorAvatar name={titular.name} icon={titular.icon} color={titular.color} size="select" shape="squircle" />,
+      },
+      !titular && {
         value: '',
         label: 'Sin docente asignado',
         icon: (
@@ -235,24 +280,24 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
           </span>
         ),
       },
-      ...professors.map((p) => ({
+      ...professors.filter((p) => p.id !== titular?.id || p.id === professorId).map((p) => ({
         value: p.id,
         label: p.name,
         sublabel: p.office || p.email,
         color: p.color,
         icon: <ProfessorAvatar name={p.name} icon={p.icon} color={p.color} size="select" shape="squircle" />,
       })),
-    ],
-    [professors]
+    ].filter((option) => option !== undefined && option !== false),
+    [professors, titular, professorId]
   );
 
   // ¿Salir sin guardar? solo si cambió algo desde que se abrió (bitácora, entrada 8)
-  const isDirty = useFormDirty({ subjectId, professorId, modality, selectedDays, sameTime, sharedTime, dayTimes, classroom, building, virtualPlatform, virtualLink });
+  const isDirty = useFormDirty({ subjectId, professorId, modality, selectedDays, sameTime, sharedTime, dayTimes, classroom, building, virtualPlatform, virtualLink, newSubjectName });
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!subjectId) {
-      setError('Selecciona la materia de la clase.');
+      setError(isCreatingSubject ? 'Escribe el nombre de la materia y toca «Crear materia».' : 'Selecciona la materia de la clase.');
       return;
     }
     if (selectedDays.length === 0) {
@@ -266,7 +311,7 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
         setError(`Indica la hora de inicio y de fin${where}.`);
         return;
       }
-      if (toMinutes(range.end) <= toMinutes(range.start)) {
+      if (minutesOf(range.end) <= minutesOf(range.start)) {
         setError(`La hora de fin${where} debe ser posterior a la de inicio.`);
         return;
       }
@@ -348,7 +393,7 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
     <FormSheet
       dirty={isDirty}
       discardMessage={`La clase no se guardará en tu horario.`}
-      preview={subjects.length > 0 ? preview : undefined}
+      preview={preview}
       title={isEditing ? 'Editar clase' : 'Nueva clase'}
       subtitle={`${describeDays(selectedDays)} · ${selectedSubject?.name || 'Selecciona una materia'}`}
       onBack={onCancel}
@@ -356,16 +401,59 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
       onSubmit={handleSubmit}
       submitLabel={isEditing ? 'Actualizar' : isMultiDay ? `Guardar ${selectedDays.length} clases` : 'Guardar'}
       isSubmitting={isSubmitting}
-      submitDisabled={subjects.length === 0}
       error={error}
       onDismissError={() => setError(null)}
     >
-      <FormSection title="Materia">
-        {subjects.length === 0 ? (
-          <p className="flex items-start gap-2 rounded-xl bg-[var(--color-md-surface-container)] p-3 text-xs font-medium text-[var(--color-md-on-surface)]">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
-            Aún no tienes materias. Créalas primero en la pestaña Materias.
-          </p>
+      <FormSection
+        title="Materia"
+        description={isCreatingSubject ? 'Solo hace falta el nombre: el código, el color y lo demás los completas luego en Materias.' : undefined}
+        action={
+          isEditing || (isCreatingSubject && noSubjects) ? undefined : (
+            <button
+              type="button"
+              onClick={() => setWantsNewSubject((open) => !open)}
+              aria-expanded={isCreatingSubject}
+              className="hit-44 inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95"
+            >
+              {isCreatingSubject ? <X className="h-3.5 w-3.5" aria-hidden="true" /> : <Plus className="h-3.5 w-3.5" aria-hidden="true" />}
+              {isCreatingSubject ? 'Cerrar' : 'Nueva materia'}
+            </button>
+          )
+        }
+      >
+        {isCreatingSubject ? (
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end">
+            <div className="min-w-0 flex-1">
+              <FormField htmlFor="quick-subject-name" label="Nombre de la materia" required>
+                <input
+                  id="quick-subject-name"
+                  type="text"
+                  value={newSubjectName}
+                  onChange={(e) => setNewSubjectName(e.target.value)}
+                  onKeyDown={(e) => {
+                    // Enter crea la materia; no envía la clase a medio llenar
+                    if (e.key !== 'Enter') return;
+                    e.preventDefault();
+                    void handleQuickCreateSubject();
+                  }}
+                  placeholder="Ej.: Cálculo Diferencial"
+                  className={formInputClass}
+                />
+              </FormField>
+            </div>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={!newSubjectName.trim()}
+              isLoading={isSavingSubject}
+              onClick={() => void handleQuickCreateSubject()}
+              icon={<Plus className="h-4 w-4" />}
+              className="min-h-11 shrink-0"
+              type="button"
+            >
+              Crear materia
+            </Button>
+          </div>
         ) : (
           <M3Select
             value={subjectId}
@@ -381,25 +469,8 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
         title={isEditing ? 'Día y horario' : 'Días y horario'}
         description={isEditing ? undefined : 'Marca todos los días en que tienes esta materia.'}
       >
-        {isEditing ? (
-          // Al editar se cambia esta clase (un bloque de un día); para otro día se crea una nueva
-          <SegmentedControl
-            value={selectedDays[0]}
-            onChange={(day) => setSelectedDays([day])}
-            options={DAY_OPTIONS}
-            ariaLabel="Día de la semana"
-          />
-        ) : (
-          // Chips de filtro M3: selección múltiple, con check al estar marcados
-          <div role="group" aria-label="Días de clase" className="flex flex-wrap gap-2">
-            {WEEK.map((day) => (
-              <ChoiceChip key={day} on="card" selected={selectedDays.includes(day)} onClick={() => toggleDay(day)} aria-label={DAY_NAMES[day]}>
-                <span className="sm:hidden">{SHORT_DAY_NAMES[day]}</span>
-                <span className="hidden sm:inline">{DAY_NAMES[day]}</span>
-              </ChoiceChip>
-            ))}
-          </div>
-        )}
+        {/* Al editar se cambia esta clase (un bloque de un día); para otro día se crea una nueva */}
+        <DayPicker value={selectedDays} onPick={(day) => (isEditing ? setSelectedDays([day]) : toggleDay(day))} multiple={!isEditing} />
 
         {isMultiDay && (
           <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-[var(--color-md-surface-container)] px-4 py-2.5">
@@ -420,7 +491,7 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
                 <TimePickerField
                   id="slot-start"
                   value={sharedTime.start}
-                  onChange={(start) => setSharedTime((prev) => ({ ...prev, start }))}
+                  onChange={(start) => setSharedTime((prev) => withStart(prev, start))}
                   dialogTitle="Hora de inicio"
                 />
               </FormField>
@@ -473,6 +544,26 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
               );
             })}
           </ul>
+        )}
+
+        {conflicts.length > 0 && (
+          <div
+            role="status"
+            className="flex items-start gap-2.5 rounded-2xl bg-[var(--color-md-error-container)] p-3 text-13px text-[var(--color-md-on-error-container)]"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <div className="min-w-0 space-y-0.5">
+              <p className="font-bold">A esa hora ya tienes clase</p>
+              <ul>
+                {conflicts.map(({ slot }) => (
+                  <li key={slot.id}>
+                    {getSubjectById(slot.subjectId)?.name ?? 'Otra clase'}: {DAY_NAMES[slot.dayOfWeek].toLowerCase()},{' '}
+                    {timeFormatter.range(slot.startTime, slot.endTime)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         )}
       </FormSection>
 

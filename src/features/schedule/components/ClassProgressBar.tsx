@@ -5,15 +5,13 @@ interface ClassProgressBarProps {
   /** Porcentaje transcurrido, de 0 a 100. */
   percent: number;
   minutesRemaining: number;
-  /** Versión compacta para las columnas de la vista semanal. */
-  compact?: boolean;
 }
 
 /**
  * Indicador de progreso lineal M3 para la clase en curso: pista tenue e indicador en el color
  * primario del tema, con el tiempo que queda debajo.
  */
-export const ClassProgressBar: React.FC<ClassProgressBarProps> = ({ percent, minutesRemaining, compact = false }) => (
+export const ClassProgressBar: React.FC<ClassProgressBarProps> = ({ percent, minutesRemaining }) => (
   <div className="space-y-1">
     <div
       role="progressbar"
@@ -29,7 +27,7 @@ export const ClassProgressBar: React.FC<ClassProgressBarProps> = ({ percent, min
         style={{ width: `${percent}%` }}
       />
     </div>
-    <p className={`${compact ? 'text-11px' : 'text-11px'} font-medium tabular-nums text-[var(--color-md-on-surface-variant)]`}>
+    <p className="text-11px font-medium tabular-nums text-[var(--color-md-on-surface-variant)]">
       Quedan {formatDuration(minutesRemaining)}
     </p>
   </div>

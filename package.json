@@ -16,6 +16,7 @@
     "test:colores": "node --test scripts/check-status-contrast.test.mjs",
     "test:backup": "node --test scripts/backup-roundtrip.test.mjs",
     "test:biblioteca": "node --test scripts/biblioteca-migracion.test.mjs",
+    "test:horario": "node --test scripts/horario.test.mjs",
     "test:clima": "node --test scripts/clima.test.mjs",
     "test:actualizaciones": "node --test scripts/actualizaciones.test.mjs",
     "preview": "vite preview",

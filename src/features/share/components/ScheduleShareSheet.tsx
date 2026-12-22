@@ -148,8 +148,8 @@ const DesktopShareBody: React.FC<Omit<ScheduleShareSheetProps, 'canScan' | 'isPc
           />
           <SheetActionRow
             icon={<FolderInput />}
-            title="Importar copia de respaldo"
-            subtitle="Restaura una copia guardada"
+            title="Restaurar una copia de seguridad"
+            subtitle="Abre una copia que guardaste antes"
             onClick={onImportBackup}
           />
         </div>
@@ -204,13 +204,13 @@ export const ScheduleShareSheet: React.FC<ScheduleShareSheetProps> = ({
             <SheetActionRow
               icon={<Share2 />}
               title="Enviar archivo de horario"
-              subtitle="WhatsApp, Telegram, Drive o correo · .agschedule."
+              subtitle="Por WhatsApp, Telegram, Drive o correo."
               onClick={actions.onShareScheduleFile}
             />
             <SheetActionRow
               icon={<FileDown />}
               title="Importar horario o elemento"
-              subtitle="Abre un archivo .agschedule, .agevent, .agclass, .agcontact o .agnote."
+              subtitle="Abre un archivo que te compartieron desde la app."
               onClick={actions.onImportSchedule}
             />
           </div>
@@ -241,19 +241,19 @@ export const ScheduleShareSheet: React.FC<ScheduleShareSheetProps> = ({
                 />
                 <SheetActionRow
                   icon={<FolderInput />}
-                  title="Importar copia de respaldo"
-                  subtitle="Restaura una copia guardada .json."
+                  title="Restaurar una copia de seguridad"
+                  subtitle="Abre una copia que guardaste antes."
                   onClick={actions.onImportBackup}
                 />
               </div>
             </>
           ) : (
             <>
-              <SectionLabel>Copia de respaldo</SectionLabel>
+              <SectionLabel>Copia de seguridad</SectionLabel>
               <SheetActionRow
                 icon={<FolderInput />}
-                title="Importar copia de respaldo"
-                subtitle="Restaura una copia guardada .json."
+                title="Restaurar una copia de seguridad"
+                subtitle="Abre una copia que guardaste antes."
                 onClick={actions.onImportBackup}
               />
             </>

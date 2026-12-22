@@ -43,6 +43,7 @@ jobs:
           npm run test:backup
           npm run test:biblioteca
           npm run test:clima
+          npm run test:horario
           npm run test:actualizaciones
 
       - name: Verificar tipado estricto (TypeScript) y compilar Vite

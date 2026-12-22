@@ -42,6 +42,8 @@ export interface CampusPulse {
   nowTimeString: string;
   currentClass: CurrentClassPulse | null;
   nextClass: NextClassPulse | null;
+  /** Lo que sigue a la clase destacada (la que está en curso o la próxima) ese mismo día, en orden. */
+  following: PulseClass[];
   daySummary: DaySummary;
   /** Sin clase en curso: hora libre entre clases o jornada sin actividad. */
   isFreeTime: boolean;
@@ -139,6 +141,14 @@ export function computeCampusPulse(
     }
   }
 
+  const featured = currentClass ?? nextClass;
+  const following = featured
+    ? slots
+        .filter((s) => s.dayOfWeek === featured.slot.dayOfWeek && s.startTime >= featured.slot.endTime)
+        .sort(byStartTime)
+        .map(describe)
+    : [];
+
   const virtualToday = todaySlots.filter((s) => isSlotVirtual(s)).length;
   const daySummary: DaySummary = {
     totalToday: todaySlots.length,
@@ -153,6 +163,7 @@ export function computeCampusPulse(
     nowTimeString,
     currentClass,
     nextClass,
+    following,
     daySummary,
     isFreeTime: currentClass === null,
     isDayFinished: daySummary.totalToday > 0 && daySummary.completedToday === daySummary.totalToday,

@@ -18,7 +18,7 @@ import {
   ArchiveRestore,
 } from 'lucide-react';
 import { SegmentedControl } from '../../../shared/components/form';
-import { ContextualToast } from '../../../shared/components/ContextualToast';
+import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
 import { useSharedFilePicker } from '../../../shared/hooks/useSharedFilePicker';
 import { subjectImportedMessage } from '../../schedule/utils/importMessages';
 import { shareHub } from '../../share/state/shareHubStore';
@@ -53,7 +53,7 @@ import { useDetailSelection, type DetailRequest, type DetailReturn } from '../..
 import { SubjectDetailView } from './SubjectDetailView';
 import { ScheduleSlotForm } from '../../schedule/components/ScheduleSlotForm';
 import { DeleteSlotDialog } from '../../schedule/components/DeleteSlotDialog';
-import type { ScheduleSlot } from '../../schedule/types';
+import { DAY_NAMES, type ScheduleSlot } from '../../schedule/types';
 import { SubjectWeekStrip } from './SubjectWeekStrip';
 import { useTodayKey } from '../../agenda/hooks/useTodayKey';
 import { scheduleWeekday } from '../../agenda/utils/agendaDates';
@@ -80,7 +80,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
 }) => {
   const { subjects, isLoading, addSubject, updateSubject, removeSubject } = useSubjects();
   const { professors } = useProfessors();
-  const { slots, addSlots, updateSlot, removeSlot } = useSchedule();
+  const { slots, addSlots, updateSlot, removeSlot, restoreSlot } = useSchedule();
   const [slotToDelete, setSlotToDelete] = useState<ScheduleSlot | null>(null);
   // Formulario de clase abierto desde la ficha: editar una clase o agregar clases a la materia
   const [slotEditor, setSlotEditor] = useState<{ subject: Subject; slot?: ScheduleSlot } | null>(null);
@@ -169,13 +169,9 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
   };
 
   // Avisos breves (descarga del .agclass, errores, importación terminada)
-  const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
-  useEffect(() => {
-    if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 3500);
-    return () => window.clearTimeout(timer);
-  }, [toast]);
-  const showToast = (text: string) => setToast((prev) => ({ id: (prev?.id ?? 0) + 1, text }));
+  // El propio aviso se oculta solo; con acción dura más, para que dé tiempo a tocarla
+  const [toast, setToast] = useState<{ text: string; action?: ToastAction } | null>(null);
+  const showToast = (text: string, action?: ToastAction) => setToast({ text, action });
 
   // Compartir la materia: abre la hoja inferior unificada (QR, Sala Local, archivo .agclass)
   const handleShareAgclass = (subject: Subject) => {
@@ -203,7 +199,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
     extension: AGCLASS_EXTENSION,
     mimeType: AGCLASS_MIME_TYPE,
     onContent: (content) => setImportPackage(parseAgclassContent(content)),
-    onError: showToast,
+    onError: (message) => showToast(message),
   });
 
   // Quitar una clase del horario desde la ficha (menú ⋮ de la clase o «Editar clase»)
@@ -216,7 +212,10 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
         await removeSlot(slot.id);
         setSlotToDelete(null);
         if (slotEditor?.slot?.id === slot.id) setSlotEditor(null);
-        showToast('Clase eliminada del horario.');
+        showToast(`Clase del ${DAY_NAMES[slot.dayOfWeek].toLowerCase()} eliminada del horario.`, {
+          label: 'Deshacer',
+          onClick: () => void restoreSlot(slot),
+        });
       }}
     />
   );
@@ -245,6 +244,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
 
       <ContextualToast
         message={toast?.text ?? null}
+        action={toast?.action}
         bottomOffset={selectedSubject ? 'compact' : 'nav'}
         onClose={() => setToast(null)}
       />
