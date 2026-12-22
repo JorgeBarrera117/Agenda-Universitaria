@@ -1,16 +1,16 @@
 {
-  "latestVersion": "1.7.11.34",
+  "latestVersion": "1.7.11.35",
   "releaseDate": "2026-12-22",
   "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
   "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.33/Agenda-Universitaria-v1.7.11.33.apk",
   "apkSha256": "d8a196c32023550269a5dd14110349f94c8f11b2bcd3fcfa4beeeca807eb92b6",
-  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.34/Agenda-Universitaria-Setup-v1.7.11.34.exe",
-  "desktopSha256": "7e297a79722452330eb92b7d9ecb63f6e3c7eed16d0c3a45dfd158bd789c9012",
+  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.35/Agenda-Universitaria-Setup-v1.7.11.35.exe",
+  "desktopSha256": "4cd8623d031fa5cb2d753b7ef1accb94942861baa36f683916408bb794b291f7",
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
   "highlights": [
-    "El clima de tu ciudad en el Horario y en el resumen del día, y tu propia voz para los avisos.",
-    "La campana se llena a medida que llegan los avisos, guarda los de otros días en «Historial» y te muestra el «Resumen de hoy».",
-    "Un repaso a fondo de todos los apartados: buscador en Ajustes, «Deshacer» al eliminar y aviso si tu campus no se actualiza solo."
+    "La agenda va más ligera en la computadora: la nieve de Navidad y los fuegos de Año Nuevo se ven igual, pero ya casi no la cargan.",
+    "La decoración de temporada se detiene cuando usas otra ventana y no aparece mientras escribes un apunte.",
+    "En computadoras con pocos recursos, el Modo Ultra Fluidez se activa solo."
   ],
   "android": {
     "latestVersion": "2.0.3",
