@@ -37,15 +37,11 @@ export interface SectionHeaderProps {
   /** En el teléfono la reemplaza el botón flotante de agregar, del mismo color. */
   primary?: SectionPrimaryAction;
   /**
-   * Con Suave: lo que encaja en el hueco de la cabecera cuando el apartado no tiene dos secciones ni
-   * controles de vista (una NotchPiece con un dato del día). Si no, no se muestra.
+   * Con Suave: lo que encaja en el hueco de la cabecera cuando el apartado no tiene dos secciones (una
+   * NotchPiece con un dato del día: el clima, la fecha, los minutos). Si hay `controls`, quedan abajo,
+   * con las acciones.
    */
   notch?: React.ReactNode;
-  /**
-   * Con Suave: las vistas del apartado como piezas del hueco (Semana | Día del Horario, con
-   * `SectionTabPieces`), iguales a las de las secciones. Reemplazan a `controls` en el hueco.
-   */
-  notchTabs?: React.ReactNode;
   /** Color del apartado (`AREA_COLOR`): con Suave, la cabecera lo toma en su versión mate. */
   areaColor?: string;
   /** Papel y tinta propios de la cabecera (la paleta del Estudio); van por encima del color mate. */
@@ -62,13 +58,6 @@ export const SECTION_SECONDARY_BUTTON =
   'section-secondary-button hit-44 inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--color-md-outline)] px-4 text-sm font-bold text-[var(--color-md-primary)] transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--color-md-primary)]/[0.08] active:scale-[0.98] [&_svg]:h-4 [&_svg]:w-4 md:soft:border-transparent md:soft:bg-[var(--color-md-on-surface)]/[0.06] md:soft:text-[var(--color-md-on-surface)] md:soft:hover:bg-[var(--color-md-on-surface)]/[0.1] md:soft:[&_svg]:text-[var(--color-md-on-surface-variant)]';
 
 /**
- * Dato de la cabecera con Suave (el semestre del Horario): en el teléfono, gemelo de «Compartir» (mismo
- * alto, forma, letra e ícono) pero sin borde, porque no se toca; desde tableta, junto al título, más chico.
- */
-export const SECTION_INFO_CHIP =
-  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-transparent bg-[var(--color-md-on-surface)]/[0.07] px-4 text-sm font-bold text-[var(--section-ink,var(--color-md-on-surface))] [&_svg]:h-4 [&_svg]:w-4 [&_svg]:shrink-0 [&_svg]:text-[var(--section-ink-muted,var(--color-md-on-surface-variant))] sm:h-7 sm:px-3 sm:text-xs';
-
-/**
  * Dentro de la cabecera de color profundo, los botones y textos del tema toman la tinta clara: «Compartir»
  * queda delineado en tinta, la acción principal es una píldora de tinta con el texto del color del
  * apartado. Solo en la parte alta y el cuerpo; las piezas del hueco y los menús (en un portal) no cambian.
@@ -80,6 +69,9 @@ const DEEP_TOKENS = {
   '--color-md-on-primary': 'var(--section-fill)',
   '--color-md-outline': 'color-mix(in srgb, var(--section-ink) 45%, transparent)',
   '--color-md-outline-variant': 'color-mix(in srgb, var(--section-ink) 25%, transparent)',
+  // Fondo de los controles de vista (Semana | Día): un velo de tinta, para que sus textos claros se lean
+  '--color-md-surface-container': 'color-mix(in srgb, var(--section-ink) 14%, transparent)',
+  '--color-md-surface-container-high': 'color-mix(in srgb, var(--section-ink) 22%, transparent)',
 } as React.CSSProperties;
 
 /** Sombra de la cabecera con piezas: sigue su silueta (hueco y esquina curva incluidos), ver index.css. */
@@ -93,7 +85,7 @@ const SectionActions: React.FC<
 > = ({ controls, secondary, secondaryOnPhone, primary, ink = false }) =>
   controls || secondary || primary ? (
     // Si solo está la principal, en el teléfono no se ve (la reemplaza el botón flotante): sin hueco vacío
-    <div className={`${controls || secondary ? 'flex' : 'hidden sm:flex'} shrink-0 flex-wrap items-center gap-2`}>
+    <div className={`${controls || secondary ? 'flex' : 'hidden sm:flex'} max-w-full shrink-0 flex-wrap items-center gap-2`}>
       {controls}
       {secondary && <div className={`${secondaryOnPhone ? 'flex' : 'hidden sm:flex'} flex-wrap items-center gap-2`}>{secondary}</div>}
       {primary && (
@@ -141,7 +133,7 @@ const SectionActions: React.FC<
  * sueltas, separadas por un margen; abajo sigue a todo el ancho con la ayuda y las acciones. Donde
  * la parte alta se une al cuerpo, una esquina curva hacia dentro.
  */
-export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, greeting = false, badge, subtitle, notch: notchPiece, notchTabs, areaColor, fill: ownFill, ink, inkMuted, ...actions }) => {
+export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, greeting = false, badge, subtitle, notch: notchPiece, areaColor, fill: ownFill, ink, inkMuted, ...actions }) => {
   const tabs = useSectionTabs();
   const { settings } = useAppSettings();
   const isSoft = settings.cardSurfaceStyle === 'soft';
@@ -267,12 +259,11 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, greeting = 
   }
 
   if (isSoft) {
-    // Lo que encaja en el hueco: los controles de vista (Semana | Día del Horario); si no, una pieza
-    // con un dato (la fecha en Agenda, los minutos en Estudio). Sin ninguno no hay hueco y la parte
-    // alta ocupa todo el ancho.
-    // Los controles que encajan en el hueco no se repiten abajo
-    const actionsBelow = !actions.controls ? actions : { ...actions, controls: undefined };
-    return renderNotched(notchTabs ?? actions.controls ?? notchPiece, title, actionsBelow);
+    // Lo que encaja en el hueco: una pieza con un dato (el clima en Horario, la fecha en Agenda, los
+    // minutos en Estudio); si no hay, los controles de vista, que entonces no se repiten abajo. Sin
+    // ninguno no hay hueco y la parte alta ocupa todo el ancho.
+    const actionsBelow = notchPiece ? actions : { ...actions, controls: undefined };
+    return renderNotched(notchPiece ?? actions.controls, title, actionsBelow);
   }
 
   return (

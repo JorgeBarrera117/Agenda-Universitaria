@@ -4,6 +4,7 @@ import {
   Calendar,
   Camera,
   Clock,
+  CloudSun,
   Database,
   GraduationCap,
   Info,
@@ -18,6 +19,8 @@ import { PageHeader } from '../../../shared/components/PageHeader';
 import { APP_INFO } from '../../../shared/constants/appInfo';
 import type { UpdateCheckResult } from '../../../shared/services/updateService';
 import { paletteDisplayName } from '../../../shared/utils/theme';
+import { useWeather } from '../../weather/state/weatherStore';
+import { shortPlaceName } from '../../weather/utils/weatherSummary';
 import type { AppSettings } from '../types';
 import type { SettingsCategory } from '../utils/settingsMeta';
 import { SettingsGroup, SettingsRow } from './SettingsPrimitives';
@@ -47,6 +50,7 @@ export const SettingsMainMenu: React.FC<SettingsMainMenuProps> = ({
   onBack,
   onOpenSubView,
 }) => {
+  const weather = useWeather();
   // Etiqueta legible de tema
   const themeLabel =
     settings.theme === 'dark' ? 'Oscuro' : settings.theme === 'light' ? 'Claro' : 'Automático';
@@ -97,6 +101,14 @@ export const SettingsMainMenu: React.FC<SettingsMainMenuProps> = ({
             title="Campus virtual"
             subtitle="Tareas y exámenes de Moodle"
             onClick={() => onOpenSubView('campus')}
+          />
+          <SettingsRow
+            icon={<CloudSun className="h-4 w-4" />}
+            title="Clima"
+            subtitle="Pronóstico y aviso de paraguas"
+            value={weather.enabled ? (weather.place ? shortPlaceName(weather.place.name) : 'Activo') : 'Apagado'}
+            valueTone={weather.enabled ? 'active' : 'neutral'}
+            onClick={() => onOpenSubView('weather')}
           />
         </SettingsGroup>
 

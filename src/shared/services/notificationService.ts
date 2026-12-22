@@ -7,7 +7,8 @@ import { notificationToneUrl, resolveNotificationTone } from '../../features/set
 import { DEFAULT_SETTINGS } from '../../features/settings/types';
 import type { ElectronReminder } from '../../electron';
 import { androidSubjectLargeIcon } from '../../features/subjects/utils/subjectIconResource';
-import { buildDailySummaries, describeSlot, leadMinutes } from './notificationTexts';
+import type { WeatherForReminders } from '../../features/weather/types';
+import { buildDailySummaries, buildWeatherSummaries, describeSlot, leadMinutes } from './notificationTexts';
 import type { AgendaEvent } from '../../features/agenda/types';
 import {
   buildAgendaReminders,
@@ -17,6 +18,7 @@ import {
   momentOn,
   upcomingHolidayKeys,
 } from '../../features/agenda/services/agendaNotifications';
+import { agendaSoundRepository } from '../../features/agenda/repositories/agendaSoundRepository';
 import { toDateKey } from '../../features/agenda/utils/agendaDates';
 
 /** Título de la notificación de prueba: el nombre de la app ya lo muestra el sistema. */
@@ -134,7 +136,8 @@ async function buildDesktopReminders(
   slots: ScheduleSlot[],
   subjects: Subject[],
   settings: AppSettings,
-  events: readonly AgendaEvent[]
+  events: readonly AgendaEvent[],
+  weather: WeatherForReminders | null
 ): Promise<ElectronReminder[]> {
   if (!settings.notificationsEnabled) return [];
   const now = new Date();
@@ -151,6 +154,8 @@ async function buildDesktopReminders(
   const tones = sectionTones(settings);
   const playTone = settings.notificationSound && Boolean(resolveNotificationTone(tones.schedule).file);
   const playAgendaTone = settings.notificationSound && Boolean(resolveNotificationTone(tones.agenda).file);
+  // Solo las grabaciones que siguen guardadas: sin ella, el aviso suena con el tono de siempre
+  const savedSounds = settings.notificationSound ? await agendaSoundRepository.getIds() : new Set<string>();
   const reminders: ElectronReminder[] = [];
   for (const slot of slots) {
     const texts = describeSlot(slot, subjects, settings);
@@ -164,8 +169,14 @@ async function buildDesktopReminders(
       reminders.push({ id: generateNotificationId(slot.id, 2), weekday: slot.dayOfWeek, hour: startH, minute: startM, ...texts.start, playTone, tone: tones.schedule, icon, skipDates });
     }
   }
+  // Los días con pronóstico llevan su propio resumen, con el clima (ADR 052); el semanal se los salta
+  const weatherSummaries = buildWeatherSummaries(slots, subjects, settings, weather, now).filter(({ dateKey }) => !skipDates.includes(dateKey));
+  const weatherDates = weatherSummaries.map(({ dateKey }) => dateKey);
   for (const summary of buildDailySummaries(slots, subjects, settings)) {
-    reminders.push({ ...summary, playTone, tone: tones.schedule, skipDates });
+    reminders.push({ ...summary, playTone, tone: tones.schedule, skipDates: [...skipDates, ...weatherDates] });
+  }
+  for (const { dateKey, ...summary } of weatherSummaries) {
+    reminders.push({ ...summary, date: dateKey, playTone, tone: tones.schedule });
   }
   for (const spec of buildAgendaReminders(events, subjects, now)) {
     const day = spec.at.getDay();
@@ -173,6 +184,7 @@ async function buildDesktopReminders(
     if (spec.subject) {
       agendaIcon = iconBySubject.get(spec.subject.id) ?? (await subjectBadgePng(spec.subject.icon, spec.subject.color)) ?? undefined;
     }
+    const sound = spec.sound && savedSounds.has(spec.sound) ? spec.sound : undefined;
     reminders.push({
       id: spec.id,
       date: toDateKey(spec.at),
@@ -181,8 +193,9 @@ async function buildDesktopReminders(
       minute: spec.at.getMinutes(),
       title: spec.title,
       body: spec.body,
-      playTone: playAgendaTone,
+      playTone: playAgendaTone || sound !== undefined,
       tone: tones.agenda,
+      sound,
       icon: agendaIcon,
       eventId: spec.eventId,
     });
@@ -367,14 +380,15 @@ export class NotificationService {
     slots: ScheduleSlot[],
     subjects: Subject[],
     settings: AppSettings,
-    events: readonly AgendaEvent[] = []
+    events: readonly AgendaEvent[] = [],
+    weather: WeatherForReminders | null = null
   ): Promise<{ scheduledCount: number }> {
     if (!Capacitor.isNativePlatform()) {
       // Escritorio: el proceso principal guarda la lista y avisa a su hora (también con la ventana
       // cerrada); el permiso lo comprueba al momento de avisar
       const desktop = desktopApi();
       return desktop?.syncReminders
-        ? desktop.syncReminders(await buildDesktopReminders(slots, subjects, settings, events))
+        ? desktop.syncReminders(await buildDesktopReminders(slots, subjects, settings, events, weather))
         : { scheduledCount: 0 };
     }
 

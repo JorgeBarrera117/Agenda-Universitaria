@@ -91,6 +91,7 @@ feature/
 | `schedule` | Horario semanal/diario, clase en curso, importar/compartir horario (`.agschedule`) | `ScheduleView.tsx`, `useSchedule.ts`, `scheduleRepository.ts`, `agscheduleFormat.ts`, `academicBundle.ts` |
 | `agenda` | Tareas, exámenes, lecciones, foros, cumpleaños, recordatorios y días libres; calendario mensual; avisos múltiples/diarios, series y subtareas (ADR 043) | `AgendaView.tsx`, `MonthCalendar.tsx`, `AgendaEventForm.tsx`, `agendaRepository.ts`, `agendaDates.ts`, `agendaAlerts.ts`, `agendaNotifications.ts` |
 | `alerts` | Campana de avisos: próximos 7 días, pendientes (tareas vencidas, cumpleaños de hoy) y apertura directa de cada ficha (ADR 044) | `AlertCenterScreen.tsx`, `AlertRows.tsx`, `alertItems.ts` |
+| `weather` | Clima de tu ciudad (Open-Meteo): cabecera y días del Horario, página «Clima», resumen del día y bandeja de Windows (ADR 052) | `weatherStore.ts`, `weatherService.ts`, `utils/weather.ts`, `WeatherPanels.tsx`, `WeatherNowPiece.tsx`, `WeatherDayBadge.tsx` |
 | `share` | Compartir unificado y QR universal (`agenda-share://v1` `inline` y `lan` cifrado por bloques de 512 KiB, `.agevent`, `agenda_link`) (ADR 046) | `shareHubStore.ts`, `ShareHubHost.tsx`, `ScheduleShareSheet.tsx`, `ItemShareSheet.tsx`, `QuickShareSendModal.tsx`, `UniversalQrScannerModal.tsx`, `quickShareProtocol.ts`, `quickShareCrypto.ts`, `quickShareService.ts`, `eventAndLinkFormat.ts` |
 | `campus` | Campus virtual (Moodle) por calendario iCal: enlace o archivo, cursos ↔ materias e importación a la agenda sin duplicar (ADR 019); bandeja de novedades `Agenda \| Campus` (ADR 048) | `CampusView.tsx`, `CampusNewsCard.tsx`, `useCampusNews.ts`, `useCampusInbox.ts`, `utils/campusNews.ts`, `CampusSettings.tsx`, `CampusPairing.tsx`, `useCampus.ts`, `campusRepository.ts`, `campusDownload.ts`, `utils/icsParser.ts`, `utils/campusActivities.ts`, `utils/courseMatching.ts`, `utils/campusPageText.ts`, `services/campusLogin.ts`, `utils/enrolledCourses.ts`, `utils/campusHistory.ts` |
 | `subjects` | Materias (color, ícono, créditos), documentos por materia (metadatos en Dexie v10 `subjectDocuments`, ADR 049), fin de semestre | `SubjectsView.tsx`, `subjectRepository.ts`, `documentRepository.ts`, `types/document.ts`, `documentStorage.ts` (AgendaDocsCacheDB), `academicCycleService.ts` |
@@ -146,6 +147,7 @@ configuración vive en `src/shared/navigation/sections.ts`. Las pestañas no se 
 | `campusConnection` | `id` | `CampusConnection` (enlace con token: **nunca** en copias ni transferencias) | v8 |
 | `campusNews` | `id, at, eventId, course` | `CampusNews` (qué cambió en cada lectura; solo de este equipo, se borra a los 60 días) | v9 |
 | `subjectDocuments` | `id, subjectId, createdAt` | `SubjectDocumentRecord` (metadatos de Biblioteca; binarios siguen en `AgendaDocsCacheDB`, ADR 049) | v10 |
+| `agendaSounds` | `id, createdAt` | `AgendaSound` (Blob; grabaciones para los avisos, ADR 051) | v11 |
 
 **Regla de migraciones:** nunca modificar ni borrar un `this.version(n)` existente. Un cambio de esquema
 es siempre un `this.version(n+1)` nuevo que solo añade (tablas o índices). Los datos de los estudiantes
@@ -179,7 +181,7 @@ Todas las fechas de agenda son claves locales `AAAA-MM-DD` (`toDateKey`/`fromDat
 | `mcpProtocol.cjs` / `mcpServer.cjs` / `mcpBridge.cjs` | Asistentes de IA por MCP: catálogo compartido, Streamable HTTP en `127.0.0.1:<puerto>/mcp` y puente stdio (ADR 015 y 018) |
 | `installer.nsh` | Macros NSIS (cerrar la app antes de instalar) |
 
-Canales IPC (`ipcMain.handle`): `sync-reminders`, `show-notification`, `open-notification-settings`,
+Canales IPC (`ipcMain.handle`): `sync-reminders`, `set-tray-weather`, `show-notification`, `open-notification-settings`,
 `save-backup-file`, `transfer-start/stop`, `quick-share-start/stop/chunk-reply/http`, `room-host-*`, `room-client-*`, `room-lan-beacon`, `room-lan-discovery`, `room-notify`,
 `mcp-get-status`, `mcp-set-enabled`, `mcp-set-write-enabled`, `mcp-set-auto-apply`, `mcp-set-area`, `mcp-set-port`, `mcp-regenerate-token`, `mcp-respond`, `get/set-launch-at-login`, `download-update`,
 `install-update`, `open-document`. Al añadir uno: `main.cjs` + `preload.cjs` + `src/electron.d.ts`.

@@ -1,6 +1,9 @@
 import type { ScheduleSlot } from '../../features/schedule/types';
 import type { Subject } from '../../features/subjects/types';
 import type { AppSettings } from '../../features/settings/types';
+import type { WeatherForReminders } from '../../features/weather/types';
+import { daySummaryWeather } from '../../features/weather/utils/weather.ts';
+import { addDaysToKey, scheduleWeekday, toDateKey } from '../../features/agenda/utils/agendaDates.ts';
 import { formatClockTime, formatTimeRange } from '../utils/timeFormat.ts';
 
 /**
@@ -42,6 +45,48 @@ export function buildDailySummaries(
       title: `Hoy tienes ${daySlots.length} ${daySlots.length === 1 ? 'clase' : 'clases'}`,
       body: `${shown}${rest}`,
     });
+  }
+  return summaries;
+}
+
+export interface DatedSummary {
+  /** El mismo id que el resumen semanal de ese día: si uno ya salió hoy, el otro no se repite. */
+  id: number;
+  dateKey: string;
+  weekday: number;
+  hour: number;
+  minute: number;
+  title: string;
+  body: string;
+}
+
+/**
+ * Los resúmenes de los días con pronóstico (ADR 052): el resumen de siempre más el clima y, si va a
+ * llover a la hora de una clase presencial, el paraguas. Sin el resumen del día activo, el paraguas
+ * llega solo, a la misma hora. Los días libres los descarta quien llama.
+ */
+export function buildWeatherSummaries(
+  slots: ScheduleSlot[],
+  subjects: Subject[],
+  settings: AppSettings,
+  weather: WeatherForReminders | null,
+  now: Date
+): DatedSummary[] {
+  if (!weather) return [];
+  const [hour, minute] = (settings.dailySummaryTime || '07:00').split(':').map(Number);
+  const weekly = buildDailySummaries(slots, subjects, settings);
+  const today = toDateKey(now);
+  const summaries: DatedSummary[] = [];
+  for (let offset = 0; offset < 7; offset += 1) {
+    const dateKey = addDaysToKey(today, offset);
+    const weekday = scheduleWeekday(dateKey);
+    if (!slots.some((slot) => slot.dayOfWeek === weekday)) continue;
+    const { line, umbrella } = daySummaryWeather(slots, subjects, dateKey, weather.forecast, weather.adviseRain, settings.timeFormat);
+    const base = { id: DAILY_SUMMARY_ID_BASE + weekday, dateKey, weekday, hour, minute };
+    const summary = weekly.find((item) => item.weekday === weekday);
+    const climate = [line, umbrella].filter(Boolean).join(' ');
+    if (summary && climate) summaries.push({ ...base, title: summary.title, body: `${summary.body}\n${climate}` });
+    else if (!summary && umbrella) summaries.push({ ...base, title: 'Hoy lleva paraguas', body: umbrella });
   }
   return summaries;
 }

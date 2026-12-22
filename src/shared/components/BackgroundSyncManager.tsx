@@ -1,4 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
+import { agendaSoundPlayer } from '../../features/agenda/services/agendaSoundPlayer';
+import { toDateKey } from '../../features/agenda/utils/agendaDates';
+import { shortPlaceName, weatherNow } from '../../features/weather/utils/weatherSummary';
 import { useSubjects } from '../../features/subjects/hooks/useSubjects';
 import { useSchedule } from '../../features/schedule/hooks/useSchedule';
 import { useProfessors } from '../../features/professors/hooks/useProfessors';
@@ -7,6 +10,7 @@ import { useAgenda } from '../../features/agenda/hooks/useAgenda';
 import { useAppSettings } from '../../features/settings/hooks/useAppSettings';
 import type { NotificationSoundTone } from '../../features/settings/types';
 import { NotificationService } from '../services/notificationService';
+import { forReminders, startWeatherUpdates, useWeather } from '../../features/weather/state/weatherStore';
 import { WidgetSyncService } from '../services/widgetSyncService';
 
 const SYNC_DEBOUNCE_MS = 600;
@@ -24,15 +28,32 @@ export function BackgroundSyncManager(): null {
   const { events } = useAgenda();
   const { settings } = useAppSettings();
 
+  // El pronóstico que usan los avisos (ADR 052): solo cambia al descargar otro o al cambiar sus ajustes
+  const weatherState = useWeather();
+  const { enabled: weatherOn, forecast, rainAdvice } = weatherState;
+  const weather = useMemo(() => forReminders({ enabled: weatherOn, forecast, rainAdvice }), [weatherOn, forecast, rainAdvice]);
+  useEffect(() => startWeatherUpdates(), []);
+
+  // Windows: el clima de ahora en el ícono junto al reloj, como el widget del teléfono (ADR 052)
+  useEffect(() => {
+    const desktop = window.electronAPI;
+    if (!desktop?.setTrayWeather) return;
+    const text =
+      weatherState.enabled && weatherState.forecast && weatherState.place
+        ? `${shortPlaceName(weatherState.place.name)}: ${weatherNow(weatherState, toDateKey(new Date())).text}`
+        : null;
+    void desktop.setTrayWeather(text).catch(() => undefined);
+  }, [weatherState]);
+
   // Debounce para agrupar las ráfagas de actualizaciones reactivas de Dexie
   useEffect(() => {
     const timer = setTimeout(() => {
       if (settings.notificationsEnabled && (slots.length > 0 || events.length > 0)) {
-        NotificationService.syncScheduleNotifications(slots, subjects, settings, events).catch(console.warn);
+        NotificationService.syncScheduleNotifications(slots, subjects, settings, events, weather).catch(console.warn);
       }
     }, SYNC_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [slots, subjects, settings, events]);
+  }, [slots, subjects, settings, events, weather]);
 
   // Escritorio: el permiso de notificaciones ya no se pide solo al arrancar; lo pide la ventana de
   // permisos del primer inicio (features/settings/components/PermissionsIntroModal.tsx) o Ajustes.
@@ -42,9 +63,18 @@ export function BackgroundSyncManager(): null {
   useEffect(() => {
     const desktop = window.electronAPI;
     if (!desktop?.onReminderFired) return;
-    return desktop.onReminderFired((tone) =>
-      NotificationService.playToneId((tone as NotificationSoundTone | undefined) ?? notificationTone, notificationSound)
-    );
+    return desktop.onReminderFired((tone, sound) => {
+      const playTone = () =>
+        NotificationService.playToneId((tone as NotificationSoundTone | undefined) ?? notificationTone, notificationSound);
+      if (!sound || !notificationSound) {
+        playTone();
+        return;
+      }
+      // La grabación del estudiante (ADR 051); si ya no está o no se puede oír, el tono de siempre
+      void agendaSoundPlayer.playById(sound).then((played) => {
+        if (!played) playTone();
+      });
+    });
   }, [notificationSound, notificationTone]);
 
   useEffect(() => {

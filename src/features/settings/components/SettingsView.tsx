@@ -24,6 +24,7 @@ import { PageHeader, PAGE_HEADER_PRIMARY_BUTTON } from '../../../shared/componen
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { StudentProfileForm, type ProfileFields } from './StudentProfileForm';
 import type { AppSettings } from '../types';
+import { WeatherPanels } from '../../weather/components/WeatherPanels';
 import { useNavState } from '../../../shared/hooks/useNavState';
 import {
   APPEARANCE_CHILDREN,
@@ -285,6 +286,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             {activeSubView === 'general' && <GeneralSettings />}
 
             {activeSubView === 'campus' && <CampusSettings onShowToast={onShowToast} />}
+
+            {activeSubView === 'weather' && <WeatherPanels />}
 
             {activeSubView === 'security' && <SecuritySettings onShowToast={onShowToast} />}
 

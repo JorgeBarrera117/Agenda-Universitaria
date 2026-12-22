@@ -45,6 +45,7 @@ export async function generateBackupData(options: BackupOptions = {}): Promise<{
   const rawImages = await db.noteImages.toArray();
   const rawAudios = await db.noteAudios.toArray();
   const agendaEvents = await db.agendaEvents.toArray();
+  const rawSounds = await db.agendaSounds.toArray();
   const studySessions = await db.studySessions.toArray();
   const campusCourses = await db.campusCourses.toArray();
   const campusEvents = await db.campusEvents.toArray();
@@ -75,6 +76,17 @@ export async function generateBackupData(options: BackupOptions = {}): Promise<{
     }))
   );
 
+  const agendaSounds = await Promise.all(
+    rawSounds.map(async (sound) => ({
+      id: sound.id,
+      name: sound.name,
+      mimeType: sound.mimeType,
+      durationMs: sound.durationMs,
+      createdAt: sound.createdAt,
+      dataUrl: await blobToDataUrl(sound.blob),
+    }))
+  );
+
   const backupData = {
     version: 2,
     exportedAt: new Date().toISOString(),
@@ -90,6 +102,8 @@ export async function generateBackupData(options: BackupOptions = {}): Promise<{
       audios: serializedAudios,
       // Agenda (desde 1.7.10.92); si falta, al restaurar no se toca la agenda actual
       agendaEvents,
+      // Grabaciones para los avisos (ADR 051); si falta, al restaurar no se tocan las actuales
+      agendaSounds,
       // Modo estudio; si falta (respaldo anterior), al restaurar no se toca el registro actual
       studySessions,
       // Campus virtual: cursos asociados y lo recibido. El enlace (campusConnection) es un secreto y NUNCA va aquí
@@ -321,7 +335,7 @@ export async function restoreFromRawJson(rawText: string): Promise<void> {
   const rawData = (parsed as { data?: { settings?: unknown; wallpaperImage?: unknown } }).data;
   const personal = parseSettingsBackup(rawData?.settings, rawData?.wallpaperImage);
 
-  await db.transaction('rw', [db.subjects, db.professors, db.scheduleSlots, db.notes, db.noteImages, db.noteAudios, db.agendaEvents, db.studySessions, db.campusCourses, db.campusEvents, db.campusNews], async () => {
+  await db.transaction('rw', [db.subjects, db.professors, db.scheduleSlots, db.notes, db.noteImages, db.noteAudios, db.agendaEvents, db.agendaSounds, db.studySessions, db.campusCourses, db.campusEvents, db.campusNews], async () => {
     await db.subjects.clear();
     await db.professors.clear();
     await db.scheduleSlots.clear();
@@ -345,6 +359,10 @@ export async function restoreFromRawJson(rawText: string): Promise<void> {
       if (backup.campusEvents.length) await db.campusEvents.bulkPut(backup.campusEvents);
       // Las novedades hablan de la agenda que se acaba de reemplazar: la bandeja empieza de nuevo
       await db.campusNews.clear();
+    }
+    if (backup.agendaSounds) {
+      await db.agendaSounds.clear();
+      if (backup.agendaSounds.length) await db.agendaSounds.bulkPut(backup.agendaSounds);
     }
     if (backup.studySessions) {
       await db.studySessions.clear();

@@ -21,7 +21,6 @@ import {
   Video,
   FolderOpen,
   Coffee,
-  GraduationCap,
 } from 'lucide-react';
 import { ContextualToast } from '../../../shared/components/ContextualToast';
 import { useSchedule } from '../hooks/useSchedule';
@@ -30,7 +29,7 @@ import { CampusPulseBento } from './CampusPulseBento';
 import { ClassProgressBar } from './ClassProgressBar';
 import { SeasonalGreeting } from '../../../shared/seasons/SeasonalGreeting';
 import { isSlotVirtual, meetingPlatform } from '../utils/slotModality';
-import { fromDateKey } from '../../../shared/utils/calendarDates';
+import { addDaysToKey } from '../../agenda/utils/agendaDates';
 import { isWebUrl, openExternalUrl } from '../../../shared/utils/openExternalUrl';
 import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { getDisplayedDays, resolveVisibleDay } from '../utils/visibleDays';
@@ -46,12 +45,15 @@ import { FabCapsule } from '../../../shared/components/FabCapsule';
 import { AREA_COLOR, areaStyle, areaVars, capsuleButtonClass, CAPSULE_ICON_CLASS } from '../../../shared/components/floatingStyles';
 import { shareHub } from '../../share/state/shareHubStore';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
-import { SectionHeader, SECTION_INFO_CHIP, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
-import { SectionTabPieces } from '../../../shared/components/SectionTabPieces';
+import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
+import { useNavState } from '../../../shared/hooks/useNavState';
+import { WeatherDayBadge } from '../../weather/components/WeatherDayBadge';
+import { WeatherNowPiece } from '../../weather/components/WeatherNowPiece';
+import { WeatherPage } from '../../weather/components/WeatherPage';
 import { SegmentedControl } from '../../../shared/components/form/SegmentedControl';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
-import { Button, Card, Badge } from '../../../shared/components/atoms';
+import { Button, Card } from '../../../shared/components/atoms';
 import {
   DAY_NAMES,
   SHORT_DAY_NAMES,
@@ -162,6 +164,9 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
     rememberSessionView(mode);
   }, []);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  // Página «Clima», que se abre desde la cabecera o desde la cápsula de un día (ADR 052)
+  const [isWeatherOpen, setIsWeatherOpen] = useNavState(false);
+  const openWeather = useCallback(() => setIsWeatherOpen(true), [setIsWeatherOpen]);
   const [editingSlot, setEditingSlot] = useState<ScheduleSlot | undefined>(undefined);
   const [slotToDelete, setSlotToDelete] = useState<ScheduleSlot | null>(null);
   // PC: «Próximos en tu agenda» sube junto al resumen del día (en el teléfono queda al final)
@@ -169,11 +174,11 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
 
 
   useEffect(() => {
-    onEditorActiveChange?.(isModalOpen);
+    onEditorActiveChange?.(isModalOpen || isWeatherOpen);
     return () => {
       onEditorActiveChange?.(false);
     };
-  }, [isModalOpen, onEditorActiveChange]);
+  }, [isModalOpen, isWeatherOpen, onEditorActiveChange]);
 
   const handleOpenCreate = useCallback((day?: DayOfWeek) => {
     if (day) setSelectedDay(day);
@@ -220,13 +225,13 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   // Día activo de la vista por día: si el elegido (hoy, al abrir) no se muestra, el siguiente visible
   const activeDay = resolveVisibleDay(selectedDay, displayedDays);
 
-  // Día del mes de cada día de esta semana (lunes = 1), en hora local, para la tira de días
+  // Fecha de cada día de esta semana (lunes = 1), en hora local: el número de la tira y el pronóstico
   const todayDateKey = pulse.todayDateKey;
   const weekDates = useMemo(() => {
-    const today = fromDateKey(todayDateKey);
-    const dates = {} as Record<DayOfWeek, number>;
+    const dates = {} as Record<DayOfWeek, { key: string; dayOfMonth: number }>;
     ([1, 2, 3, 4, 5, 6, 7] as const).forEach((day) => {
-      dates[day] = new Date(today.getFullYear(), today.getMonth(), today.getDate() + (day - currentDayOfWeek)).getDate();
+      const key = addDaysToKey(todayDateKey, day - currentDayOfWeek);
+      dates[day] = { key, dayOfMonth: Number(key.slice(8)) };
     });
     return dates;
   }, [todayDateKey, currentDayOfWeek]);
@@ -324,6 +329,12 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
     );
   }
 
+  if (isWeatherOpen) {
+    return <WeatherPage slots={slots} subjects={subjects} onBack={() => setIsWeatherOpen(false)} />;
+  }
+
+  const semesterName = settings.semesterName.trim();
+  const semesterLabel = /^semestre\b/i.test(semesterName) ? semesterName : `Semestre ${semesterName}`;
 
   return (
     <div className="glass-legible flex flex-col gap-3 sm:gap-3.5">
@@ -333,37 +344,22 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
         areaColor={AREA_COLOR.schedule}
         greeting
         title="Horario"
+        subtitle={semesterName ? `${semesterLabel} · tus clases de la semana, con aula y docente.` : 'Tus clases de la semana, con aula y docente.'}
+        // El clima de ahora, en la primera pantalla de la app (ADR 052): en el hueco con Suave y, con los
+        // demás acabados, junto al título. Tocarlo abre el pronóstico completo
+        notch={<WeatherNowPiece variant="notch" color={AREA_COLOR.schedule} todayKey={todayDateKey} onOpen={openWeather} />}
         badge={
-          settings.cardSurfaceStyle === 'soft' ? (
-            <span className={SECTION_INFO_CHIP}>
-              <GraduationCap aria-hidden="true" />
-              {settings.semesterName}
-            </span>
-          ) : (
-            <Badge variant="primary" size="sm">
-              {settings.semesterName}
-            </Badge>
+          settings.cardSurfaceStyle === 'soft' ? undefined : (
+            <WeatherNowPiece variant="chip" color={AREA_COLOR.schedule} todayKey={todayDateKey} onOpen={openWeather} />
           )
-        }
-        subtitle="Tus clases de la semana, con aula y docente."
-        // Con Suave, Semana | Día son piezas del hueco, iguales a las secciones de Materias y Apuntes
-        notchTabs={
-          <SectionTabPieces
-            value={viewMode}
-            onChange={setViewMode}
-            ariaLabel="Ver el horario por"
-            options={[
-              { value: 'weekly', label: 'Semana', icon: <LayoutGrid aria-hidden="true" />, color: AREA_COLOR.schedule },
-              { value: 'daily', label: 'Día', icon: <List aria-hidden="true" />, color: AREA_COLOR.schedule },
-            ]}
-          />
         }
         controls={
           <SegmentedControl
             value={viewMode}
             onChange={setViewMode}
             ariaLabel="Ver el horario por"
-            className="w-full sm:w-52 soft:w-48 sm:soft:w-52"
+            // En el teléfono va junto a «Compartir»: sin íconos para que quepan los dos
+            className="w-full sm:w-52 soft:w-36 sm:soft:w-52 max-sm:soft:[&_svg]:hidden"
             tone="tonal"
             options={[
               { value: 'weekly', label: 'Semana', icon: <LayoutGrid className="h-4 w-4" aria-hidden="true" /> },
@@ -444,7 +440,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                 type="button"
                 onClick={() => setSelectedDay(weekday)}
                 aria-pressed={isSelected}
-                aria-label={`${DAY_NAMES[weekday]} ${weekDates[weekday]}${isToday ? ', hoy' : ''}: ${countLabel}`}
+                aria-label={`${DAY_NAMES[weekday]} ${weekDates[weekday].dayOfMonth}${isToday ? ', hoy' : ''}: ${countLabel}`}
                 className={`relative flex min-w-[48px] flex-1 cursor-pointer flex-col items-center gap-1 rounded-3xl border px-1 py-2 text-center transition-[transform,background-color] duration-150 ease-out active:scale-95 sm:min-w-[68px] sm:py-2.5 ${
                   isSelected
                     ? 'border-transparent bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] shadow-xs'
@@ -466,7 +462,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                 >
                   {SHORT_DAY_NAMES[weekday]}
                 </span>
-                <span className="text-lg font-black leading-none tabular-nums sm:text-xl">{weekDates[weekday]}</span>
+                <span className="text-lg font-black leading-none tabular-nums sm:text-xl">{weekDates[weekday].dayOfMonth}</span>
                 <span
                   className={`text-11px leading-none ${
                     isSelected ? 'font-bold text-[var(--color-md-on-primary)]' : 'text-[var(--color-md-on-surface-variant)]'
@@ -542,7 +538,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                           }`}
                         >
                           <span className="text-11px font-semibold leading-none opacity-80">{SHORT_DAY_NAMES[day as DayOfWeek]}</span>
-                          <span className="text-base font-black leading-none tabular-nums">{weekDates[day as DayOfWeek]}</span>
+                          <span className="text-base font-black leading-none tabular-nums">{weekDates[day as DayOfWeek].dayOfMonth}</span>
                         </span>
                         <div className="min-w-0">
                           <h3 className="truncate text-sm font-bold text-[var(--color-md-on-surface)]">
@@ -563,6 +559,13 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                         <Plus className="h-[18px] w-[18px]" aria-hidden="true" />
                       </button>
                     </header>
+                    {/* El pronóstico de ese día, si lo hay */}
+                    <WeatherDayBadge
+                      dateKey={weekDates[day as DayOfWeek].key}
+                      dayName={DAY_NAMES[day]}
+                      onOpen={openWeather}
+                      className="-mt-0.5 self-start px-1"
+                    />
 
                     {/* Clases del día */}
                     <div className="flex min-h-[160px] flex-1 flex-col gap-2">
@@ -714,6 +717,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
           <span className="text-xs font-medium text-[var(--color-md-on-surface-variant)]">
             {daySlots.length} {daySlots.length === 1 ? 'clase' : 'clases'}
           </span>
+          <WeatherDayBadge dateKey={weekDates[activeDay].key} dayName={DAY_NAMES[activeDay]} onOpen={openWeather} />
         </div>
 
         {daySlots.length === 0 ? (

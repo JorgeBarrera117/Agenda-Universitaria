@@ -12,6 +12,7 @@ import {
   type AgendaEvent,
   type AgendaEventType,
   type AgendaReminderLead,
+  type AgendaSound,
   type AgendaStudyLead,
 } from '../../features/agenda/types/index.ts';
 import type { StudySession } from '../../features/study/types/index.ts';
@@ -42,6 +43,8 @@ export interface ParsedBackup {
   audios: NoteAudio[];
   /** null si el respaldo es anterior a la Agenda. */
   agendaEvents: AgendaEvent[] | null;
+  /** Grabaciones para los avisos; null si el respaldo no trae la sección. */
+  agendaSounds: AgendaSound[] | null;
   /** null = el respaldo no trae la sección (anterior al campus virtual). */
   campusCourses: CampusCourse[] | null;
   campusEvents: CampusEvent[];
@@ -74,6 +77,9 @@ export interface ValidatedDocumentsPayload {
 }
 
 const SAFE_EXTERNAL_URL = /^https?:\/\//i;
+/** Una grabación dura 10 s: más de esto no es una de las nuestras. */
+const MAX_SOUND_BYTES = 2 * 1024 * 1024;
+const MAX_SOUND_MS = 60_000;
 const CAMPUS_KINDS: readonly CampusItemKind[] = ['due', 'open', 'close', 'other'];
 
 function isRecord(value: unknown): value is UnknownRecord {
@@ -220,6 +226,7 @@ function parseAgendaEvents(data: UnknownRecord): AgendaEvent[] | null {
       remind: type === 'holiday' ? 'none' : remind,
       // Avisos de ADR 043: solo valores conocidos; una lista vacía no se guarda
       ...(type === 'holiday' ? {} : parseAlerts(raw)),
+      sound: type !== 'holiday' ? text(raw.sound, 80) : undefined,
       yearly: AGENDA_YEARLY_TYPES.includes(type) && raw.yearly === true ? true : undefined,
       done: storedDone(type, raw.done === true),
       checklist: type === 'task' ? parseChecklist(raw.checklist) : undefined,
@@ -230,6 +237,28 @@ function parseAgendaEvents(data: UnknownRecord): AgendaEvent[] | null {
     });
   }
   return events;
+}
+
+/** Grabaciones de los avisos (ADR 051): solo audio de formatos conocidos y de tamaño razonable. */
+function parseAgendaSounds(data: UnknownRecord, toBlob: (dataUrl: string) => Blob): AgendaSound[] | null {
+  if (data.agendaSounds === undefined) return null;
+  const sounds: AgendaSound[] = [];
+  for (const raw of readRecords(data, 'agendaSounds', ['id'])) {
+    const id = raw.id as string;
+    const match = isString(raw.dataUrl) ? SAFE_AUDIO_DATA_URL.exec(raw.dataUrl) : null;
+    if (!id || id.length > 80 || !match || !isString(raw.dataUrl)) continue;
+    const blob = toBlob(raw.dataUrl);
+    if (blob.size === 0 || blob.size > MAX_SOUND_BYTES) continue;
+    sounds.push({
+      id,
+      name: (isString(raw.name) && raw.name.trim().slice(0, 80)) || 'Mi grabación',
+      mimeType: match[1],
+      blob,
+      durationMs: typeof raw.durationMs === 'number' && Number.isFinite(raw.durationMs) ? Math.min(MAX_SOUND_MS, Math.max(0, Math.round(raw.durationMs))) : 0,
+      createdAt: isString(raw.createdAt) ? raw.createdAt : new Date().toISOString(),
+    });
+  }
+  return sounds;
 }
 
 /**
@@ -303,6 +332,7 @@ export function parseBackupPayload(parsed: unknown, options: ParseBackupOptions)
     images,
     audios,
     agendaEvents: parseAgendaEvents(data),
+    agendaSounds: parseAgendaSounds(data, toBlob),
     studySessions: parseStudySessions(data),
     campusCourses: parseCampusCourses(data),
     campusEvents: parseCampusEvents(data),

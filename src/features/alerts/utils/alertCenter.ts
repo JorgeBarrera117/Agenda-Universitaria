@@ -4,7 +4,8 @@ import type { AppSettings } from '../../settings/types';
 import type { AgendaEvent } from '../../agenda/types';
 import { buildAgendaReminders, momentOn } from '../../agenda/services/agendaNotifications.ts';
 import { addDaysToKey, fromDateKey, holidayKeysBetween, relativeDayLabel, scheduleWeekday, toDateKey } from '../../agenda/utils/agendaDates.ts';
-import { buildDailySummaries, describeSlot, leadMinutes } from '../../../shared/services/notificationTexts.ts';
+import type { WeatherForReminders } from '../../weather/types';
+import { buildDailySummaries, buildWeatherSummaries, describeSlot, leadMinutes } from '../../../shared/services/notificationTexts.ts';
 
 /**
  * Centro de avisos de la campana (ADR 044). Solo funciones puras que reciben los datos y la hora:
@@ -53,7 +54,8 @@ export function buildUpcomingAlerts(
   events: readonly AgendaEvent[],
   settings: AppSettings,
   now: Date,
-  days = ALERT_CENTER_DAYS
+  days = ALERT_CENTER_DAYS,
+  weather: WeatherForReminders | null = null
 ): UpcomingAlert[] {
   const todayKey = toDateKey(now);
   const lastKey = addDaysToKey(todayKey, days - 1);
@@ -61,13 +63,15 @@ export function buildUpcomingAlerts(
   const alerts: UpcomingAlert[] = [];
   const holidays = holidayKeysBetween(events, todayKey, lastKey);
   const summaries = buildDailySummaries([...slots], [...subjects], settings);
+  // Con el clima activo, el resumen dice lo mismo que la notificación (ADR 052)
+  const weatherSummaries = buildWeatherSummaries([...slots], [...subjects], settings, weather, now);
 
   for (let offset = 0; offset < days; offset += 1) {
     const dateKey = addDaysToKey(todayKey, offset);
     // Un día libre no avisa de clases ni del resumen (igual que el servicio de notificaciones)
     if (holidays.has(dateKey)) continue;
     const weekday = scheduleWeekday(dateKey);
-    const summary = summaries.find((item) => item.weekday === weekday);
+    const summary = weatherSummaries.find((item) => item.dateKey === dateKey) ?? summaries.find((item) => item.weekday === weekday);
     if (summary) {
       const time = `${String(summary.hour).padStart(2, '0')}:${String(summary.minute).padStart(2, '0')}`;
       alerts.push({ id: `summary:${dateKey}`, at: fromDateKey(dateKey, time), kind: 'summary', title: summary.title, body: summary.body, dateKey });

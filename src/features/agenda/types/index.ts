@@ -69,6 +69,8 @@ export interface AgendaEvent {
   remindAt?: string[];
   /** Aviso diario hasta el evento (lo completado deja de avisar). */
   dailyReminder?: AgendaDailyReminder;
+  /** Grabación propia que suena en sus avisos en vez del tono (id de AgendaSound; ADR 051). */
+  sound?: string;
   /** Cumpleaños y recordatorios: se repite cada año (la fecha pasa sola al año siguiente). */
   yearly?: boolean;
   /** Completado: tarea hecha, examen rendido, recordatorio listo… (ADR 047; no en cumpleaños ni días libres). */
@@ -81,6 +83,16 @@ export interface AgendaEvent {
   seriesId?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+/** Una grabación con la voz del estudiante para los avisos (ADR 051). La misma sirve para varios eventos. */
+export interface AgendaSound {
+  id: string;
+  name: string;
+  mimeType: string;
+  blob: Blob;
+  durationMs: number;
+  createdAt: string;
 }
 
 export type CreateAgendaEventDTO = Omit<AgendaEvent, 'id' | 'createdAt' | 'updatedAt'>;

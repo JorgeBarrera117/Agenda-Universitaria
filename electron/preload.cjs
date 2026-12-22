@@ -37,6 +37,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Notificaciones de escritorio (el proceso principal las muestra y programa los recordatorios)
   showNotification: (options) => ipcRenderer.invoke('show-notification', options),
   syncReminders: (reminders) => ipcRenderer.invoke('sync-reminders', reminders),
+  // Clima en el ícono de la bandeja (texto corto, o null para quitarlo)
+  setTrayWeather: (text) => ipcRenderer.invoke('set-tray-weather', text),
   openNotificationSettings: () => ipcRenderer.invoke('open-notification-settings'),
   getLaunchAtLogin: () => ipcRenderer.invoke('get-launch-at-login'),
   setLaunchAtLogin: (enabled) => ipcRenderer.invoke('set-launch-at-login', enabled),
@@ -147,7 +149,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     return () => ipcRenderer.removeListener('open-agenda-event', listener);
   },
   onReminderFired: (callback) => {
-    const listener = (_event, tone) => callback(typeof tone === 'string' ? tone : undefined);
+    const listener = (_event, tone, sound) => callback(typeof tone === 'string' ? tone : undefined, typeof sound === 'string' ? sound : undefined);
     ipcRenderer.on('reminder-fired', listener);
     return () => ipcRenderer.removeListener('reminder-fired', listener);
   },

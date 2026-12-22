@@ -14,6 +14,7 @@ export type SettingsCategory =
   | 'security'
   | 'permissions'
   | 'campus'
+  | 'weather'
   | 'colors'
   | 'wallpaper'
   | 'cards'
@@ -35,6 +36,7 @@ export const SUBVIEW_TITLES: Record<SettingsCategory, string> = {
   security: 'Bloqueo de la app',
   permissions: 'Permisos',
   campus: 'Campus virtual',
+  weather: 'Clima',
   colors: 'Paleta y apartados',
   wallpaper: 'Papel tapiz',
   cards: 'Tarjetas',

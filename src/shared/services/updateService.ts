@@ -78,7 +78,8 @@ let lastCheckResult: UpdateCheckResult | null = null;
 export const UPDATE_CHECK_EVENT = 'agenda-update-checked';
 
 function remember(result: UpdateCheckResult): UpdateCheckResult {
-  lastCheckResult = result;
+  // Una comprobación sin conexión no borra la versión nueva que ya se conocía
+  if (result.status !== 'error' || lastCheckResult?.status !== 'available') lastCheckResult = result;
   window.dispatchEvent(new CustomEvent<UpdateCheckResult>(UPDATE_CHECK_EVENT, { detail: result }));
   return result;
 }

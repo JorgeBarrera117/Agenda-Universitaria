@@ -33,6 +33,7 @@ import { storedDone } from '../utils/agendaCompletion';
 import { addDaysToKey, addMonthsToKey, isDateKey, isTimeValue, longDayLabel, repeatDates } from '../utils/agendaDates';
 import { alertFields, alertSummary, cleanDailyReminder, cleanRemindAt, eventAlertLeads } from '../utils/agendaAlerts';
 import { AgendaReminderFields } from './AgendaReminderFields';
+import { AgendaVoiceCard } from './AgendaVoiceCard';
 import { AGENDA_CHIP_CLASS, agendaChipTone } from './agendaChips';
 import { AgendaTypeIcon } from './AgendaTypeIcon';
 import { agendaEventColor } from './agendaVisuals';
@@ -119,6 +120,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
   const [remindTouched, setRemindTouched] = useState(Boolean(initialData));
   const [remindAt, setRemindAt] = useState<string[]>(() => cleanRemindAt(initialData?.remindAt ?? []));
   const [daily, setDaily] = useState<AgendaDailyReminder | null>(() => cleanDailyReminder(initialData?.dailyReminder) ?? null);
+  const [sound, setSound] = useState<string | undefined>(initialData?.sound);
   const [checklist, setChecklist] = useState<AgendaChecklistItem[]>(initialData?.checklist ?? []);
   const [newStep, setNewStep] = useState('');
   // Repaso escalonado propuesto para los exámenes nuevos: 3 días y 1 día antes
@@ -169,7 +171,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
   };
 
   // ¿Salir sin guardar? solo si cambió algo desde que se abrió (bitácora, entrada 8)
-  const isDirty = useFormDirty({ type, title, date, endDate, time, subjectId, place, notes, leads, remindAt, daily, checklist, newStep, study, repeatChoice });
+  const isDirty = useFormDirty({ type, title, date, endDate, time, subjectId, place, notes, leads, remindAt, daily, sound, checklist, newStep, study, repeatChoice });
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -209,6 +211,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
         ...(isHoliday ? { remind: 'none' as const, reminders: undefined } : alertFields(leads)),
         remindAt: !isHoliday && !seriesRepeat && remindAt.length ? cleanRemindAt(remindAt) : undefined,
         dailyReminder: !isHoliday && daily ? daily : undefined,
+        sound: isHoliday ? undefined : sound,
         yearly: repeatValue === 'year' ? true : undefined,
         done: storedDone(type, initialData?.done),
         checklist: type === 'task' && checklist.length ? checklist : undefined,
@@ -444,6 +447,18 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
           repeating={Boolean(seriesRepeat)}
           notificationsEnabled={notificationsEnabled}
           isTask={type === 'task'}
+        />
+      )}
+
+      {!isHoliday && (
+        <AgendaVoiceCard
+          soundId={sound}
+          onSoundChange={setSound}
+          type={type}
+          title={title}
+          creating={!initialData}
+          hasAlerts={leads.length > 0 || remindAt.length > 0 || daily !== null || (type === 'exam' && study.length > 0)}
+          notificationsEnabled={notificationsEnabled}
         />
       )}
 

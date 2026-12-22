@@ -242,7 +242,9 @@ function checkReminders() {
     if (reminder.playTone && mainWindow && !mainWindow.isDestroyed()) {
       // El tono de su sección (Horario o Agenda); solo nombres de tono simples
       const tone = typeof reminder.tone === 'string' && /^[a-z0-9_]{1,40}$/.test(reminder.tone) ? reminder.tone : undefined;
-      mainWindow.webContents.send('reminder-fired', tone);
+      // La grabación del estudiante (ADR 051): solo viaja su id, el audio lo tiene la interfaz
+      const sound = typeof reminder.sound === 'string' && AGENDA_EVENT_ID_PATTERN.test(reminder.sound) ? reminder.sound : undefined;
+      mainWindow.webContents.send('reminder-fired', tone, sound);
     }
   }
   // Limpieza: solo interesan las claves de hoy
@@ -1056,12 +1058,26 @@ function setLaunchAtLogin(enabled) {
  * Bandeja del sistema: cerrar la ventana la esconde para seguir avisando de las clases.
  * ---------------------------------------------------------------------------------------------- */
 let trayHintShown = false;
+/** Clima de ahora («Medellín: 21° · Nublado») para el ícono de la bandeja; null = no se muestra. */
+let trayWeather = null;
+const MAX_TRAY_WEATHER_CHARS = 90;
+
+ipcMain.handle('set-tray-weather', (_event, text) => {
+  const clean = typeof text === 'string' ? text.replace(/\s+/g, ' ').trim().slice(0, MAX_TRAY_WEATHER_CHARS) : '';
+  if ((clean || null) === trayWeather) return;
+  trayWeather = clean || null;
+  updateTrayMenu();
+});
 
 function updateTrayMenu() {
   if (!tray) return;
   const openAtLogin = app.getLoginItemSettings({ path: launcherPath(), args: [START_HIDDEN_ARG] }).openAtLogin;
+  // Windows corta el texto del ícono a los 127 caracteres
+  tray.setToolTip(trayWeather ? `${APP_NAME}\n${trayWeather}` : APP_NAME);
   tray.setContextMenu(
     Menu.buildFromTemplate([
+      // «&» marcaría una tecla de acceso en el menú
+      ...(trayWeather ? [{ label: trayWeather.replace(/&/g, '&&'), click: showMainWindow }, { type: 'separator' }] : []),
       { label: 'Abrir Agenda Universitaria', click: showMainWindow },
       { type: 'separator' },
       { label: 'Iniciar con Windows', type: 'checkbox', checked: openAtLogin, click: (item) => setLaunchAtLogin(item.checked) },
@@ -1081,7 +1097,6 @@ function createTray() {
   const icon = appIcon(32);
   if (!icon) return;
   tray = new Tray(icon);
-  tray.setToolTip(APP_NAME);
   tray.on('click', showMainWindow);
   updateTrayMenu();
 }

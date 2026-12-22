@@ -31,6 +31,8 @@ export interface AgendaReminderSpec {
   title: string;
   body: string;
   subject?: Subject;
+  /** Grabación propia del evento (ADR 051). */
+  sound?: string;
 }
 
 /** Avisos de tareas, exámenes y recordatorios que aún no pasaron, del más cercano al más lejano. */
@@ -64,7 +66,7 @@ export function buildAgendaReminders(events: readonly AgendaEvent[], subjects: r
       }
       // El primer aviso conserva el id de siempre; los demás, uno propio por evento y momento
       const seed = index === 0 ? event.id : `${event.id}:${moment.kind}:${moment.key}`;
-      specs.push({ id: 4_000_000 + (hash32(seed) % 10_000_000), eventId: event.id, at: moment.at, title, body, subject });
+      specs.push({ id: 4_000_000 + (hash32(seed) % 10_000_000), eventId: event.id, at: moment.at, title, body, subject, sound: event.sound });
     });
   }
   // Avisos de repaso de los exámenes: N días antes, a las 18:00
@@ -82,6 +84,7 @@ export function buildAgendaReminders(events: readonly AgendaEvent[], subjects: r
         title: `Repasa para: ${event.title}`,
         body: `El examen es en ${days === 1 ? '1 día' : `${days} días`}${subject ? ` · ${subject.name}` : ''} (${AGENDA_STUDY_LABEL[lead].toLowerCase()})`,
         subject,
+        sound: event.sound,
       });
     }
   }

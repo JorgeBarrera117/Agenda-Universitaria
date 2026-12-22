@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, BellOff, BookOpenCheck, CalendarDays, CalendarX, Check, Clock, Edit2, ExternalLink, GraduationCap, Info, Link2, ListChecks, MapPin, Paperclip, Repeat, Share2, StickyNote, Timer, Trash2, Undo2 } from 'lucide-react';
+import { Bell, BellOff, BookOpenCheck, CalendarDays, CalendarX, Check, Clock, Edit2, ExternalLink, GraduationCap, Info, Link2, ListChecks, MapPin, Mic, Paperclip, Repeat, Share2, StickyNote, Timer, Trash2, Undo2 } from 'lucide-react';
 import { studyTimer } from '../../study/state/studyTimerStore';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { PAGE_HEADER_SECONDARY_BUTTON } from '../../../shared/components/PageHeader';
@@ -27,6 +27,9 @@ import { completionActionLabel, isCompletable } from '../utils/agendaCompletion'
 import { fromDateKey, longDayLabel, relativeDayLabel } from '../utils/agendaDates';
 import { AGENDA_STATUS_CLASS, agendaStatus } from '../utils/agendaStatus';
 import { agendaEventColor } from './agendaVisuals';
+import { useAgendaSounds } from '../hooks/useAgendaSounds';
+import { voiceDuration } from '../utils/agendaVoice';
+import { SoundPlayButton } from './SoundPlayButton';
 import { AgendaTypeIcon } from './AgendaTypeIcon';
 
 /**
@@ -80,6 +83,8 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
 }) => {
   const campusInfo = useCampusActivity(event.id);
   const campus = campusInfo?.activity;
+  const { sounds } = useAgendaSounds();
+  const sound = event.sound ? sounds.find((item) => item.id === event.sound) : undefined;
   const campusMoment = (moment: { date: string; time?: string }) =>
     `${longDayLabel(moment.date)}${moment.time ? `, ${formatClockTime(moment.time, timeFormat)}` : ''}`;
   const subject = event.subjectId ? subjects.find((s) => s.id === event.subjectId) : undefined;
@@ -231,6 +236,20 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
                     {!notificationsEnabled && <span className="block">Las notificaciones están apagadas en Ajustes.</span>}
                   </>
                 )
+              }
+            />
+          )}
+          {sound && !isHoliday && (
+            <DetailRow
+              icon={<Mic className={ROW_ICON} />}
+              label="Sonido del aviso"
+              value={
+                <span className="flex items-center justify-between gap-3">
+                  <span className="min-w-0">
+                    Con tu voz · {sound.name} <span className="whitespace-nowrap">· {voiceDuration(sound.durationMs)}</span>
+                  </span>
+                  <SoundPlayButton soundKey={sound.id} blob={sound.blob} name={sound.name} size="sm" />
+                </span>
               }
             />
           )}

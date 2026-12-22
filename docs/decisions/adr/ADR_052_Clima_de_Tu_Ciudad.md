@@ -1,7 +1,7 @@
 ---
 title: "ADR 052: El clima de tu ciudad y el aviso de paraguas (nativa)"
 date_created: 2026-12-21
-date_modified: 2026-12-21
+date_modified: 2026-12-22
 type: permanente
 status: aceptado
 tags: [programacion, adr, clima, ubicacion, avisos, android, nativa, privacidad]
@@ -12,7 +12,7 @@ madurez: semilla
 # ADR 052: El clima de tu ciudad y el aviso de paraguas (nativa)
 
 ## Estado
-**Aceptado (2026-12-21)**. Hecho en la nativa, rama `borrador/sonido-con-mi-voz`, para la 2.0.1. Sin publicar. La web no lo tiene.
+**Aceptado (2026-12-21)**. Publicado en la nativa 2.0.1 y 2.0.2 (widget). En la web y Windows desde el 2026-12-22 (rama `borrador/clima-voz-actualizaciones-pwa`, sin publicar): ver la sección 6.
 
 ## Contexto
 - El dueño quiere que la agenda avise del clima, y preguntó cómo hacer para que **cada estudiante vea el clima de donde está**.
@@ -54,6 +54,14 @@ Dos caminos, y él elige en la página del clima (que se abre desde el Horario o
 - «Va a llover» = probabilidad de al menos 50 % (o código de lluvia con al menos 30 %) en alguna hora desde **una hora antes** de una clase **presencial** hasta su final: el camino de ida y la clase. Las clases virtuales no cuentan.
 - Si el estudiante no tiene activo el resumen del día, el aviso «Hoy lleva paraguas» llega solo, a la misma hora del resumen. Se puede apagar en la página del clima.
 - Cada pronóstico nuevo rehace los avisos programados. La campana de avisos usa el mismo plan, así que muestra lo mismo que llegará.
+
+### 6. En la web y en Windows (2026-12-22)
+- Módulo `src/features/weather`, con las mismas reglas, textos y umbrales que la nativa (`npm run test:clima`). Open-Meteo admite llamadas directas del navegador, así que la CSP no cambia.
+- Se ve en los mismos sitios: hueco de la cabecera, cápsula del día, columnas de la semana, página «Clima» y Ajustes → Clima. Con los acabados que no son Suave, el clima va junto al título.
+- Se guarda en `localStorage` (`clima.*`), fuera de la base y de las copias, por la misma razón que en la nativa: la ubicación es de cada equipo.
+- Se renueva cada 30 minutos con la agenda a la vista y cada 6 horas con la ventana de Windows en la bandeja.
+- Resumen del día en Windows: los días con pronóstico llevan un aviso con su fecha, que reemplaza al semanal de ese día (mismo id, así no suenan los dos).
+- **En lugar del widget**, Windows muestra el clima en el ícono de la bandeja, al pasar el ratón y en su menú (canal `set-tray-weather`: un texto corto, sin saltos de línea). La web no tiene equivalente.
 
 ## Alternativas consideradas
 - **OpenWeatherMap u otros con clave**: piden cuenta y una clave que quedaría dentro del APK. Descartado.

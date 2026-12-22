@@ -1,8 +1,8 @@
 import React from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Download, ExternalLink, Loader2, RotateCcw, ShieldCheck } from 'lucide-react';
+import { Download, ExternalLink, Loader2, PackageCheck, RotateCcw, ShieldCheck } from 'lucide-react';
 import { AlertBanner } from './atoms';
-import { useInAppUpdate } from '../hooks/useInAppUpdate';
+import { useInAppUpdate, type InAppUpdateState } from '../hooks/useInAppUpdate';
 import { canInstallInApp, isDesktopApp, type UpdateInfo } from '../services/updateService';
 
 interface UpdateInstallActionsProps {
@@ -17,12 +17,15 @@ const textButton =
   'inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-bold text-[var(--color-md-primary)] hover:bg-[var(--color-md-surface-container-high)]';
 
 /**
- * Botón y estados de la actualización. En Android, si version.json trae el APK directo y su huella,
- * descarga e instala sin salir de la app (barra de progreso, permiso, instalador). En otro caso
- * abre la página de descarga como antes.
+ * Botón y estados de la actualización, los mismos en el aviso, en la campana y en Ajustes. En Windows y
+ * Android, si version.json trae el instalador y su huella, se descarga en segundo plano y se instala
+ * cuando el estudiante quiera. En otro caso abre la página de descarga (o la versión nueva, en la web).
  */
 export const UpdateInstallActions: React.FC<UpdateInstallActionsProps> = ({ info, onOpenPage }) => {
-  const { state, start, grantPermission, reopenInstaller } = useInAppUpdate();
+  const { state: current, start, install, grantPermission } = useInAppUpdate();
+  // Si salió otra versión después de descargar una, se ofrece la nueva desde el principio
+  const state: InAppUpdateState =
+    current.phase === 'idle' || current.phase === 'downloading' || current.version === info.latestVersion ? current : { phase: 'idle' };
   const inApp = canInstallInApp(info);
   const isNative = Capacitor.isNativePlatform();
   const isDesktop = isDesktopApp();
@@ -41,16 +44,16 @@ export const UpdateInstallActions: React.FC<UpdateInstallActionsProps> = ({ info
       {state.phase === 'idle' && (
         <button type="button" onClick={() => void start(info)} className={primaryButton}>
           <Download className="h-4 w-4" aria-hidden="true" />
-          Descargar e instalar
+          Descargar
         </button>
       )}
 
       {state.phase === 'downloading' && (
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-[var(--color-md-on-surface)]">
+          <div className="flex items-center justify-between text-xs font-semibold">
             <span className="inline-flex items-center gap-1.5">
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              Descargando actualización…
+              Descargando…
             </span>
             {state.percent !== null && <span>{state.percent} %</span>}
           </div>
@@ -67,6 +70,20 @@ export const UpdateInstallActions: React.FC<UpdateInstallActionsProps> = ({ info
               style={state.percent === null ? undefined : { width: `${state.percent}%` }}
             />
           </div>
+          <p className="text-xs leading-relaxed">Puedes seguir usando la agenda: te avisaremos cuando esté lista.</p>
+        </div>
+      )}
+
+      {state.phase === 'ready' && (
+        <div className="space-y-2">
+          <p className="flex items-start gap-2 text-xs font-semibold leading-relaxed">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            La actualización ya se descargó y se verificó.
+          </p>
+          <button type="button" onClick={() => void install()} className={primaryButton}>
+            <PackageCheck className="h-4 w-4" aria-hidden="true" />
+            Instalar ahora
+          </button>
         </div>
       )}
 
@@ -74,7 +91,7 @@ export const UpdateInstallActions: React.FC<UpdateInstallActionsProps> = ({ info
         <div className="space-y-2 rounded-xl bg-[var(--color-md-surface-container)] p-3">
           <p className="flex items-start gap-2 text-xs leading-relaxed text-[var(--color-md-on-surface)]">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
-            La actualización ya se descargó y verificó. Android necesita tu permiso (solo esta vez): activa
+            La actualización ya se descargó y se verificó. Android necesita tu permiso (solo esta vez): activa
             «Permitir de esta fuente» y vuelve a la app.
           </p>
           <button type="button" onClick={() => void grantPermission()} className={primaryButton}><ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -84,7 +101,7 @@ export const UpdateInstallActions: React.FC<UpdateInstallActionsProps> = ({ info
       )}
 
       {state.phase === 'installer-opened' && isDesktop && (
-        <p className="inline-flex items-center gap-2 text-xs font-semibold leading-relaxed text-[var(--color-md-on-surface)]">
+        <p className="inline-flex items-center gap-2 text-xs font-semibold leading-relaxed">
           <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden="true" />
           Abriendo el instalador… La agenda se cerrará mientras se actualiza; al terminar, pulsa «Finalizar» para abrirla. Tus datos se conservan.
         </p>
@@ -92,10 +109,10 @@ export const UpdateInstallActions: React.FC<UpdateInstallActionsProps> = ({ info
 
       {state.phase === 'installer-opened' && !isDesktop && (
         <div className="space-y-1.5">
-          <p className="text-xs leading-relaxed text-[var(--color-md-on-surface)]">
+          <p className="text-xs leading-relaxed">
             Se abrió el instalador de Android: toca «Actualizar». Tus materias y apuntes se conservan.
           </p>
-          <button type="button" onClick={() => void reopenInstaller()} className={textButton}>
+          <button type="button" onClick={() => void install()} className={textButton}>
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             Abrir el instalador de nuevo
           </button>

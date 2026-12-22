@@ -10,6 +10,16 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## Sin publicar
+
+**El clima en tu Horario y tu voz en los avisos**
+
+- **Nuevo:** El clima de tu ciudad en la cabecera del Horario y el pronóstico de cada día. Al tocarlo ves las próximas 24 horas, la semana y el tiempo a la hora de tus clases.
+- **Nuevo:** El resumen del día incluye el clima y te dice si conviene llevar paraguas a una clase.
+- **Nuevo:** Graba tu voz para el aviso de una actividad, por ejemplo un saludo de cumpleaños. En Windows suena al llegar el aviso; en el navegador puedes grabarla y llevarla en tu copia.
+- **Nuevo:** En Windows, el clima también aparece al pasar el ratón por el ícono de la agenda, junto al reloj.
+- **Mejora:** Las versiones nuevas quedan fijadas en la campana. En Windows se descargan mientras usas la agenda y te avisa cuando están listas para instalar.
+
 ## [1.7.11.33] - 2026-12-21
 
 **Lista para la nueva app de Android**

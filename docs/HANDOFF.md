@@ -106,6 +106,11 @@ Resumen (el detalle con comprobaciones está en [release-process.md](release-pro
 
 ## 8. Estado y pendientes
 
+- **Sin publicar (rama `borrador/clima-voz-actualizaciones-pwa`, 22 dic 2026):** la web y Windows reciben lo de las nativas 2.0.1 y 2.0.2.
+  - **Clima** (`features/weather`, [ADR 052](decisions/adr/ADR_052_Clima_de_Tu_Ciudad.md)). En vez del widget, el ícono de la bandeja de Windows (`set-tray-weather`).
+  - **Voz en los avisos** ([ADR 051](decisions/adr/ADR_051_Voz_Propia_en_los_Avisos.md)): Dexie **versión 11** (`agendaSounds`) y sección `agendaSounds` de la copia. Suena en Windows; el navegador no programa avisos.
+  - **Actualizaciones:** la descarga vive fuera de React (`useInAppUpdate.ts`), sigue en segundo plano y avisa al terminar. Ya no instala sola: espera a «Instalar ahora». La versión nueva queda fijada en la campana (`UpdateAlertCard.tsx`).
+  - Probado en navegador y en Electron con perfil temporal, con el micrófono, la descarga y la ubicación simulados. Falta en un equipo real: grabar con un micrófono, «Usar mi ubicación» en Windows e instalar una versión descargada.
 - **Publicado en la 1.7.11.32 (rama `borrador/pwa-fases-4-7`, unida a `main` el 19 dic 2026): Fases 1–7 de la PWA completas y verificadas:**
   - *Integración local:* reúne `borrador/primitivas-y-tokens`, `borrador/novedades-campus` (ADR 048, Dexie v9) y `claude/hopeful-maxwell-1ccf2d` (`RichTextEditor` 3538 → 392 líneas y `SettingsView` 1152 → 354 líneas) sin tocar `main` ni las ramas originales.
   - *Fases 2–3 cerradas:* tokens `var(--color-md-...)` y `AlertBanner` completados en `SubjectDocumentsModal` (conservando colores de formato de archivo), `AlertRows`, `AlertCenterButton`, `SettingsPrimitives`, `BackupSection`, `LocalRoomButton`, `RoomAvatar`, `Navbar` y `BottomNav`.

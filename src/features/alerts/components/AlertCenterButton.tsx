@@ -6,6 +6,7 @@ import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
 import { useAlertCenter } from '../hooks/useAlertCenter';
 import { alertTarget, type AlertTarget } from '../utils/alertCenter';
+import { UpdateAlertCard } from './UpdateAlertCard';
 import { AlertRow, CampusNewsRow, PendingRow, PermissionWarning } from './AlertRows';
 
 interface AlertCenterButtonProps {
@@ -170,6 +171,8 @@ const DesktopMenu: React.FC<{
         </button>
       </div>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-2 pb-3">
+        {center.update && <UpdateAlertCard info={center.update} />}
+
         {center.notificationsEnabled && (center.hasPermission === false || denied) && (
           <div className="px-2">
             <PermissionWarning onRequest={() => void center.requestPermission().then((granted) => setDenied(!granted))} />

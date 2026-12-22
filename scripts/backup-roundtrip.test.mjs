@@ -84,6 +84,7 @@ test('respaldo v2 completo hace round-trip y sanitiza apuntes', () => {
           remind: '1d',
           reminders: ['1h', '1d', 'invalido'],
           remindAt: ['2026-12-19T18:00', 'bad'],
+          sound: 'v1',
           dailyReminder: { days: 3, time: '19:00' },
           done: false,
           checklist: Array.from({ length: AGENDA_LIMITS.steps + 5 }, (_, i) => ({ id: `c${i}`, text: `Paso ${i}`, done: i === 0 })),
@@ -102,6 +103,12 @@ test('respaldo v2 completo hace round-trip y sanitiza apuntes', () => {
           title: 'Ignorar',
           date: 'no-es-fecha',
         },
+      ],
+      agendaSounds: [
+        { id: 'v1', name: 'Cumpleaños: Ana', mimeType: 'audio/webm', durationMs: 4200, dataUrl: 'data:audio/webm;codecs=opus;base64,AAAA', createdAt: '2026-12-20T10:00:00.000Z' },
+        { id: 'v2', name: '  ', durationMs: 900_000, dataUrl: 'data:audio/mp4;base64,AAAA' },
+        { id: 'v3', name: 'No es audio', dataUrl: 'data:text/html;base64,AAAA' },
+        { id: 'x'.repeat(81), name: 'Id demasiado largo', dataUrl: 'data:audio/webm;base64,AAAA' },
       ],
       studySessions: [
         { id: 'st1', subjectId: 's1', startedAt: '2026-12-18T10:00:00.000Z', minutes: 50 },
@@ -141,6 +148,14 @@ test('respaldo v2 completo hace round-trip y sanitiza apuntes', () => {
   assert.equal(parsed.agendaEvents[0].checklist.length, AGENDA_LIMITS.steps);
   assert.deepEqual(parsed.agendaEvents[0].reminders, ['1h', '1d']);
   assert.deepEqual(parsed.agendaEvents[0].remindAt, ['2026-12-19T18:00']);
+  assert.equal(parsed.agendaEvents[0].sound, 'v1');
+  assert.deepEqual(
+    parsed.agendaSounds.map(({ id, name, durationMs, mimeType }) => ({ id, name, durationMs, mimeType })),
+    [
+      { id: 'v1', name: 'Cumpleaños: Ana', durationMs: 4200, mimeType: 'audio/webm;codecs=opus' },
+      { id: 'v2', name: 'Mi grabación', durationMs: 60_000, mimeType: 'audio/mp4' },
+    ]
+  );
   assert.deepEqual(parsed.agendaEvents[1].study, ['7d', '1d']);
   assert.equal(parsed.agendaEvents[1].done, true);
   assert.equal(parsed.studySessions.length, 1);
@@ -158,6 +173,7 @@ test('retrocompatibilidad: respaldo antiguo devuelve null en secciones nuevas', 
     { sanitizeHtml: identitySanitizer }
   );
   assert.equal(parsed.agendaEvents, null);
+  assert.equal(parsed.agendaSounds, null);
   assert.equal(parsed.studySessions, null);
   assert.equal(parsed.campusCourses, null);
   assert.deepEqual(parsed.campusEvents, []);

@@ -39,6 +39,7 @@ function normalize<T extends UpdateAgendaEventDTO>(data: T): T {
     result.reminders = undefined;
     result.remindAt = undefined;
     result.dailyReminder = undefined;
+    result.sound = undefined;
     result.yearly = undefined;
     result.subjectId = undefined;
     result.done = undefined;

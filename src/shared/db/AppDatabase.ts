@@ -4,7 +4,7 @@ import type { SubjectDocumentRecord } from '../../features/subjects/types/docume
 import type { Professor } from '../../features/professors/types';
 import type { ScheduleSlot } from '../../features/schedule/types';
 import type { Note, NoteAudio, NoteImage } from '../../features/notes/types';
-import type { AgendaEvent } from '../../features/agenda/types';
+import type { AgendaEvent, AgendaSound } from '../../features/agenda/types';
 import type { StudySession } from '../../features/study/types';
 import type { RoomContact } from '../../features/localRoom/types/room';
 import type { CampusConnection, CampusCourse, CampusEvent, CampusNews } from '../../features/campus/types';
@@ -19,6 +19,8 @@ export class AppDatabase extends Dexie {
   noteAudios!: Table<NoteAudio, string>;
   /** Agenda: tareas, exámenes, recordatorios y días libres con fecha. */
   agendaEvents!: Table<AgendaEvent, string>;
+  /** Agenda: grabaciones con la voz del estudiante para sus avisos (Blob de audio; ADR 051). */
+  agendaSounds!: Table<AgendaSound, string>;
   /** Modo estudio: sesiones de concentración terminadas (horas por materia). */
   studySessions!: Table<StudySession, string>;
   /** Sala Local: compañeros guardados (clave = huella verificada de su dispositivo). */
@@ -77,6 +79,10 @@ export class AppDatabase extends Dexie {
     // Metadatos de Biblioteca (tabla nueva, ADR 049): las existentes no cambian, los binarios siguen en AgendaDocsCacheDB
     this.version(10).stores({
       subjectDocuments: 'id, subjectId, createdAt',
+    });
+    // Grabaciones para los avisos de la agenda (tabla nueva, ADR 051): las existentes no cambian
+    this.version(11).stores({
+      agendaSounds: 'id, createdAt',
     });
   }
 }

@@ -23,6 +23,8 @@ export interface ElectronReminder {
   playTone: boolean;
   /** Tono de su sección (Horario o Agenda); sin él, el del Horario. */
   tone?: string;
+  /** Grabación propia del evento (id de AgendaSound): la interfaz la reproduce en vez del tono. */
+  sound?: string;
   /** Ícono de la materia como PNG (data URL); sin él, el aviso usa el ícono de la app. */
   icon?: string;
   /** Aviso de un solo día ("YYYY-MM-DD", agenda); sin él se repite cada semana en `weekday`. */
@@ -162,6 +164,8 @@ export interface ElectronAPI {
   openDocument: (options: ElectronDocumentOpenOptions) => Promise<ElectronDocumentOpenResult>;
   showNotification: (options: ElectronNotificationOptions) => Promise<boolean>;
   syncReminders: (reminders: ElectronReminder[]) => Promise<{ scheduledCount: number }>;
+  /** Clima de ahora en el ícono de la bandeja (texto corto); null lo quita. */
+  setTrayWeather?: (text: string | null) => Promise<void>;
   openNotificationSettings: () => Promise<void>;
   getLaunchAtLogin: () => Promise<boolean>;
   setLaunchAtLogin: (enabled: boolean) => Promise<boolean>;
@@ -183,8 +187,8 @@ export interface ElectronAPI {
   onQuickShareChunkRequest?: (callback: (request: { requestId: string; index: number }) => void) => () => void;
   onQuickShareUploadChunk?: (callback: (request: { requestId: string; index: number; data: string }) => void) => () => void;
   /** Devuelve la función para dejar de escuchar. */
-  /** Avisa que salió un recordatorio, con el tono de su sección para reproducirlo. */
-  onReminderFired: (callback: (tone?: string) => void) => () => void;
+  /** Avisa que salió un recordatorio, con el tono de su sección y, si tiene, la grabación propia. */
+  onReminderFired: (callback: (tone?: string, sound?: string) => void) => () => void;
   /** Clic en un aviso de un evento de la agenda: abrir su ficha. */
   onOpenAgendaEvent?: (callback: (eventId: string) => void) => () => void;
   /** Descarga el instalador y comprueba su SHA-256 (rechaza enlaces fuera de los releases del repositorio). */

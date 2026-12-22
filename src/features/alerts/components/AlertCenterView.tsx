@@ -5,6 +5,7 @@ import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButto
 import { M3Switch, SettingsPaperBlock, SettingsStack, SettingsVeil } from '../../settings/components/SettingsPrimitives';
 import { useAlertCenter } from '../hooks/useAlertCenter';
 import { alertTarget, type AlertTarget } from '../utils/alertCenter';
+import { UpdateAlertCard } from './UpdateAlertCard';
 import { AlertRow, CampusNewsRow, PendingRow, PermissionWarning } from './AlertRows';
 
 interface AlertCenterViewProps {
@@ -45,6 +46,8 @@ export const AlertCenterView: React.FC<AlertCenterViewProps> = ({ onBack, onOpen
       />
 
       <SettingsStack>
+        {center.update && <UpdateAlertCard info={center.update} />}
+
         <SettingsPaperBlock
           icon={<Bell />}
           title="Notificaciones"

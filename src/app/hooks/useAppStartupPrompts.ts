@@ -4,6 +4,9 @@ import type { UpdateInfo } from '../../shared/services/updateService';
 import type { AppSettings } from '../../features/settings/types';
 import type { SettingsCategory } from '../../features/settings/components/SettingsView';
 
+/** Cada cuánto se vuelve a buscar una versión nueva al regresar a la agenda. */
+const UPDATE_RECHECK_MS = 6 * 60 * 60 * 1000;
+
 interface UseAppStartupPromptsOptions {
   settings: AppSettings;
   showToast: (message: string) => void;
@@ -69,7 +72,19 @@ export function useAppStartupPrompts({ settings, showToast, openSettingsCategory
         }
       });
     }, 3000);
-    return () => window.clearTimeout(timer);
+    // En Windows la agenda pasa días abierta junto al reloj: al volver se comprueba de nuevo y lo que
+    // haya aparece en la campana, sin interrumpir con la ventana
+    let lastCheck = Date.now();
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible' || !navigator.onLine || Date.now() - lastCheck < UPDATE_RECHECK_MS) return;
+      lastCheck = Date.now();
+      void import('../../shared/services/updateService').then((updates) => updates.checkForUpdates());
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, []);
 
   const [backupReminder, setBackupReminder] = useState<{ daysWithoutBackup: number | null } | null>(null);

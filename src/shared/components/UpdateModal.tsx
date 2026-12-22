@@ -4,6 +4,7 @@ import { Check, Sparkles, Clock } from 'lucide-react';
 import { Modal, ModalActions } from './Modal';
 import { Button } from './atoms';
 import { UpdateInstallActions } from './UpdateInstallActions';
+import { useInAppUpdate } from '../hooks/useInAppUpdate';
 import { APP_INFO } from '../constants/appInfo';
 import { canInstallInApp, formatReleaseDate, isDesktopApp, type UpdateInfo } from '../services/updateService';
 
@@ -11,7 +12,7 @@ interface UpdateModalProps {
   info: UpdateInfo;
   /** Abrir la página de descarga (web, o si la descarga dentro de la app no está disponible o falla). */
   onDownload: () => void;
-  /** "Más tarde" (o cerrar): no se vuelve a mostrar hoy para esta versión. */
+  /** "Más tarde" (o cerrar): no se vuelve a mostrar hoy para esta versión; queda en la campana. */
   onLater: () => void;
 }
 
@@ -19,6 +20,7 @@ interface UpdateModalProps {
 export const UpdateModal: React.FC<UpdateModalProps> = ({ info, onDownload, onLater }) => {
   const isNative = Capacitor.isNativePlatform();
   const inApp = canInstallInApp(info);
+  const isDownloading = useInAppUpdate().state.phase === 'downloading';
   const releaseDate = formatReleaseDate(info.releaseDate);
 
   return (
@@ -51,13 +53,13 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ info, onDownload, onLa
         {isNative && (
           <p className="rounded-xl bg-[var(--color-md-surface-container)] px-3 py-2 soft:rounded-2xl text-11px leading-relaxed text-[var(--color-md-on-surface-variant)]">
             {inApp
-              ? 'Se descarga dentro de la app y se abre el instalador de Android. Tus materias y apuntes se conservan.'
+              ? 'Se descarga dentro de la app; al terminar, la instalas cuando quieras. Tus materias y apuntes se conservan.'
               : 'Se abrirá GitHub para descargar el APK. Instálalo encima de la app actual: tus materias y apuntes se conservan.'}
           </p>
         )}
         {isDesktopApp() && inApp && (
           <p className="rounded-xl bg-[var(--color-md-surface-container)] px-3 py-2 soft:rounded-2xl text-11px leading-relaxed text-[var(--color-md-on-surface-variant)]">
-            Se descarga dentro de la app y se abre el asistente de instalación. La agenda se cierra mientras se instala; al terminar, pulsa «Finalizar» y se abre actualizada. Tus materias y apuntes se conservan.
+            Se descarga mientras usas la agenda y la instalas cuando quieras. La agenda se cierra mientras se instala; al terminar, pulsa «Finalizar» y se abre actualizada. Tus materias y apuntes se conservan.
           </p>
         )}
 
@@ -65,7 +67,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ info, onDownload, onLa
 
         <ModalActions>
           <Button icon={<Clock className="h-4 w-4" aria-hidden="true" />} variant="ghost" size="sm" onClick={onLater}>
-            Más tarde
+            {isDownloading ? 'Seguir usando la agenda' : 'Más tarde'}
           </Button>
         </ModalActions>
       </div>
