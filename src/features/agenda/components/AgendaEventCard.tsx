@@ -114,7 +114,8 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
   const reminderText = alertMoments(event, now).length > 0 ? alertSummary(event, AGENDA_ALERT_LABEL) : null;
 
   const card = (
-    <Card padding="compact" interactive className={`flex min-h-[60px] items-start gap-3 ${event.done && !inDone ? '[&>*]:opacity-75' : ''}`}>
+    // content-auto: con cientos de actividades, dibujar también las que no se ven trababa la entrada (ADR 055)
+    <Card padding="compact" interactive className={`content-auto [contain-intrinsic-size:auto_118px] flex min-h-[60px] items-start gap-3 ${event.done && !inDone ? '[&>*]:opacity-75' : ''}`}>
       <div
         className={`h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-2xs ${
           // En el teléfono el ancho es para el título: el ícono ya va en la píldora del tipo

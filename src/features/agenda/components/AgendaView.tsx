@@ -46,7 +46,6 @@ import type { Subject } from '../../subjects/types';
 import type { ScheduleSlot } from '../../schedule/types';
 import { WEEKDAYS_SHORT } from '../../../shared/utils/calendarDates';
 import { EmptyState } from '../../../shared/components/EmptyState';
-import { useNavState } from '../../../shared/hooks/useNavState';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
 import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
 
@@ -157,9 +156,9 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [showDone, setShowDone] = useState(false);
-  const [formState, setFormState, setFormStateNow] = useNavState<{ event?: AgendaEvent; type?: AgendaEventType; defaultDate: string } | null>(null);
+  const [formState, setFormState] = useState<{ event?: AgendaEvent; type?: AgendaEventType; defaultDate: string } | null>(null);
   // Ficha abierta (id): se lee de la lista en vivo para que refleje "hecha" y los cambios al editar
-  const [detailId, setDetailId, setDetailIdNow] = useNavState<string | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
   const campusOpens = useCampusOpens();
   const [toDelete, setToDelete] = useState<AgendaEvent | null>(null);
   const [toast, setToast] = useState<{ id: number; text: string; action?: ToastAction } | null>(null);
@@ -182,8 +181,8 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
     }
     // Desde un aviso: la ficha del evento (si ya no existe, se queda en la lista)
     if (focusRequest.eventId) {
-      setFormStateNow(null);
-      setDetailIdNow(focusRequest.eventId);
+      setFormState(null);
+      setDetailId(focusRequest.eventId);
     }
   }
 

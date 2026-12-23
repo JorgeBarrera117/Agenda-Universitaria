@@ -1973,10 +1973,10 @@ p.apa-ref {
   }
 }
 .top-bar-push {
-  animation: top-bar-push 340ms cubic-bezier(0.2, 0.85, 0.25, 1) backwards;
+  animation: top-bar-push 220ms cubic-bezier(0.2, 0.85, 0.25, 1) backwards;
 }
 .top-bar-pop {
-  animation: top-bar-pop 340ms cubic-bezier(0.2, 0.85, 0.25, 1) backwards;
+  animation: top-bar-pop 220ms cubic-bezier(0.2, 0.85, 0.25, 1) backwards;
 }
 
 /* Esqueleto de carga con retraso: solo aparece si el código de la pestaña tarda más de 200 ms en llegar,
@@ -1994,89 +1994,15 @@ p.apa-ref {
   animation: m3-shared-axis-y-up 240ms var(--m3-easing-emphasized-decelerate) backwards;
 }
 
-/*
- * Cambio de pantalla con salida y entrada suaves (navTransition.ts, View Transitions): solo el
- * contenido (<main class="app-main">) cambia; las barras de arriba y de abajo no se mueven. Es para abrir
- * y cerrar pantallas; los apartados de la barra cambian al instante, sin esto. Las capturas son
- * transparentes: si coincidieran, se verían las dos pantallas una encima de otra. En la apertura circular
- * cada una se recorta a su lado. Con Ultra Fluidez van por turnos, con un fundido breve; con «reducir
- * movimiento» no hay transición.
- */
-.app-main {
-  view-transition-name: app-main;
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-}
-::view-transition-group(app-main),
-::view-transition-group(app-top),
-::view-transition-group(app-bottom),
-::view-transition-group(app-action),
-::view-transition-new(app-top),
-::view-transition-new(app-bottom),
-::view-transition-new(app-action) {
-  animation: none;
-}
-/* El navegador copia a la capa el desenfoque de la barra, que emborronaría la pantalla de abajo */
-::view-transition-group(app-top),
-::view-transition-group(app-bottom),
-::view-transition-group(app-action) {
-  backdrop-filter: none;
-}
-/* Barras y botón flotante (data-nav-layer): encima del contenido; si siguen, la nueva tapa a la anterior */
-::view-transition-old(app-top),
-::view-transition-old(app-bottom),
-::view-transition-old(app-action) {
-  animation: nav-screen-fade 70ms linear both;
-}
-::view-transition-new(app-top):only-child,
-::view-transition-new(app-bottom):only-child,
-::view-transition-new(app-action):only-child {
-  animation: nav-screen-in 150ms ease-out 70ms both;
-}
-::view-transition-old(app-main) {
-  transform: translate3d(0, var(--nav-old-shift, 0px), 0);
-  animation: nav-screen-out 55ms ease-out both;
-}
-::view-transition-new(app-main) {
-  animation: nav-screen-in 165ms cubic-bezier(0.05, 0.7, 0.1, 1) 55ms both;
-}
-@keyframes nav-screen-out {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes nav-screen-in {
+/* Con Ultra Fluidez, los apartados entran con un fundido breve, sin desplazamiento */
+@keyframes tab-fade-in {
   from {
     opacity: 0;
   }
 }
 :root[data-performance-mode='true'] .m3-tab-enter-right,
 :root[data-performance-mode='true'] .m3-tab-enter-left {
-  animation: nav-screen-in 80ms linear backwards;
-}
-:root[data-performance-mode='true']::view-transition-old(app-main) {
-  animation: nav-screen-fade 45ms linear both;
-}
-:root[data-performance-mode='true']::view-transition-new(app-main) {
-  animation: nav-screen-in 60ms linear 45ms both;
-}
-@keyframes nav-screen-fade {
-  to {
-    opacity: 0;
-  }
-}
-:root[data-nav-reveal]::view-transition-old(app-main),
-:root[data-nav-reveal]::view-transition-new(app-main),
-:root[data-nav-reveal]::view-transition-old(app-top):only-child,
-:root[data-nav-reveal]::view-transition-old(app-bottom):only-child,
-:root[data-nav-reveal]::view-transition-old(app-action):only-child,
-:root[data-nav-reveal]::view-transition-new(app-top):only-child,
-:root[data-nav-reveal]::view-transition-new(app-bottom):only-child,
-:root[data-nav-reveal]::view-transition-new(app-action):only-child {
-  animation: none;
-  mix-blend-mode: normal;
+  animation: tab-fade-in 80ms linear backwards;
 }
 
 /* Soporte nativo para clases utilitarias `animate-in` en menús, modales y subvistas */

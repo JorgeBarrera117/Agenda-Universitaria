@@ -414,7 +414,6 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
           touchAction: 'none',
           ...(areaColor ? areaStyle(areaColor) : {}),
         }}
-        data-nav-layer="action"
         className={`fixed top-0 left-0 z-40 w-14 h-14 rounded-2xl flex items-center justify-center ${fabColors} ${currentTheme.shadow} border-2 border-white/30 soft:rounded-full ${SOFT_FLOATING_SHADOW} touch-none select-none cursor-grab active:cursor-grabbing ${
           isDragging
             ? `shadow-2xl ${currentTheme.dragRing} opacity-95`

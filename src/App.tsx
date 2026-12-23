@@ -61,7 +61,6 @@ import type { NotesIntent, NotesRequest } from './features/notes/types/notesRequ
 import { readOpenNote } from './features/notes/utils/openNoteMemory';
 import { startMcpBridge } from './features/mcp/services/mcpBridgeService';
 import { registerMcpUi, type McpSection } from './features/mcp/state/mcpUiBridge';
-import { useNavState } from './shared/hooks/useNavState';
 import { useAppThemeEffects } from './app/hooks/useAppThemeEffects';
 import { useAppStartupPrompts } from './app/hooks/useAppStartupPrompts';
 import { AppGlobalModals } from './app/components/AppGlobalModals';
@@ -137,16 +136,16 @@ function preloadSecondaryViewsWhenIdle(): () => void {
 }
 
 export function App() {
-  const [activeTab, setActiveTab] = useNavState<TabType>('schedule', { style: 'fade' });
+  const [activeTab, setActiveTab] = useState<TabType>('schedule');
   const [tabDirection, setTabDirection] = useState<'right' | 'left'>('right');
   const [toast, setToast] = useState<{ message: string; action?: ToastAction } | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [isSettingsOpen, setIsSettingsOpen] = useNavState(false);
-  const [isAlertsOpen, setIsAlertsOpen] = useNavState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isAlertsOpen, setIsAlertsOpen] = useState(false);
   /** Día del resumen abierto («Resumen de hoy» de la campana o su notificación); null, cerrado. */
   const [daySummaryKey, setDaySummaryKey] = useState<string | null>(null);
   const isScreenOpen = isSettingsOpen || isAlertsOpen;
-  const [notesRequest, setNotesRequest, setNotesRequestNow] = useNavState<NotesRequest | null>(null);
+  const [notesRequest, setNotesRequest] = useState<NotesRequest | null>(null);
   const [settingsInitialView, setSettingsInitialView] = useState<SettingsCategory | undefined>(undefined);
   const [editorTabs, setEditorTabs] = useState<ReadonlySet<TabType>>(() => new Set<TabType>());
 
@@ -312,7 +311,7 @@ export function App() {
     [handleTabChange, hasCampus]
   );
 
-  const [detailRequest, setDetailRequest, setDetailRequestNow] = useNavState<DetailRequest | null>(null);
+  const [detailRequest, setDetailRequest] = useState<DetailRequest | null>(null);
   const detailNonceRef = useRef(0);
   const openDetail = useCallback(
     (target: DetailTarget, returnTo?: DetailReturn) => {
@@ -336,7 +335,7 @@ export function App() {
   const openProfessorDetail = useCallback((id: string, from?: DetailReturn) => openDetail({ kind: 'professor', id }, from), [openDetail]);
   const openSubjectDetailFromSchedule = useCallback((id: string) => openDetail({ kind: 'subject', id }, { tab: 'schedule' }), [openDetail]);
 
-  const [agendaFocus, setAgendaFocus, setAgendaFocusNow] = useNavState<AgendaFocusRequest | null>(null);
+  const [agendaFocus, setAgendaFocus] = useState<AgendaFocusRequest | null>(null);
 
   // Ajustes y Avisos desmontan los apartados. Se olvidan los pedidos ya atendidos: si no, al cerrarlos la
   // ficha que se abrió desde un aviso volvería a abrirse sola
@@ -344,9 +343,9 @@ export function App() {
   if (isScreenOpen !== wasScreenOpen) {
     setWasScreenOpen(isScreenOpen);
     if (isScreenOpen) {
-      setAgendaFocusNow(null);
-      setDetailRequestNow(null);
-      setNotesRequestNow(null);
+      setAgendaFocus(null);
+      setDetailRequest(null);
+      setNotesRequest(null);
     }
   }
 

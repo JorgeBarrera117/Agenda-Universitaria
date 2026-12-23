@@ -30,7 +30,6 @@ import { AREA_COLOR, areaStyle, capsuleButtonClass, CAPSULE_ICON_CLASS } from '.
 import { shareHub } from '../../share/state/shareHubStore';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
-import { useNavState } from '../../../shared/hooks/useNavState';
 import { WeatherDayBadge } from '../../weather/components/WeatherDayBadge';
 import { WeatherNowPiece } from '../../weather/components/WeatherNowPiece';
 import { WeatherPage } from '../../weather/components/WeatherPage';
@@ -138,7 +137,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   }, []);
   const [isModalOpen, setIsModalOpen] = useState(false);
   // Página «Clima», que se abre desde la cabecera o desde la cápsula de un día (ADR 052)
-  const [isWeatherOpen, setIsWeatherOpen] = useNavState(false);
+  const [isWeatherOpen, setIsWeatherOpen] = useState(false);
   const openWeather = useCallback(() => setIsWeatherOpen(true), [setIsWeatherOpen]);
   const [editingSlot, setEditingSlot] = useState<ScheduleSlot | undefined>(undefined);
   const [slotToDelete, setSlotToDelete] = useState<ScheduleSlot | null>(null);

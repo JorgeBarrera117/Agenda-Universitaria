@@ -58,22 +58,10 @@ function colorAt(y: number, steadyOnly: boolean): string | null {
   return toHex(getComputedStyle(document.body).backgroundColor);
 }
 
-/**
- * Durante el cambio de pantalla (View Transitions, navTransition.ts) las capturas tapan la página y en
- * cualquier punto solo se encuentra <html>: su fondo claro no es el color de las barras.
- */
-function isPageCovered(): boolean {
-  return !document.elementsFromPoint(window.innerWidth / 2, 12).some((el) => el !== document.documentElement);
-}
-
 let lastSent = '';
 let timer: number | undefined;
 
 function syncNow(): void {
-  if (isPageCovered()) {
-    scheduleSync();
-    return;
-  }
   // 12 px: algunas cabeceras (Ajustes) empiezan unos píxeles más abajo del borde
   const top = colorAt(12, false);
   const bottom = colorAt(window.innerHeight - 2, true);

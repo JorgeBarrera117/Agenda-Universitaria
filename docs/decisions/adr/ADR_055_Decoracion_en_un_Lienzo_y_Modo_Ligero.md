@@ -15,7 +15,7 @@ madurez: semilla
 **Aceptado (2026-12-22)**. Publicado en la 1.7.11.35. Cambia cómo se dibuja la decoración de temporada; su diseño y sus fechas siguen igual.
 
 ## Contexto
-El dueño notó lenta la app de Windows en equipos modestos y también en el suyo (Ryzen 5 5600G, 16 GB). Se midió la 1.7.11.34 empaquetada, con 300 eventos y 82 apuntes de prueba, maximizada en 1920 × 1009:
+El dueño notó lenta la app de Windows en equipos modestos y también en el suyo (Ryzen 5 5600G, 16 GB). Se midió la 1.7.11.34 empaquetada, con 82 apuntes de prueba y la agenda vacía (los 300 eventos previstos no llegaron a crearse; ver la ampliación), maximizada en 1920 × 1009:
 - Con la app quieta, la nieve gastaba entre el 32 % y el 109 % de un núcleo. Sin nieve, alrededor del 1 %.
 - Cambiar 72 veces de apartado no acumulaba memoria, escribir en un apunte largo respondía bien y el acabado Cristal no era la causa.
 
@@ -49,20 +49,24 @@ Además, el Modo Ultra Fluidez solo se activaba solo con 2 GB o menos: un límit
 - Una pantalla completa nueva que no sea un diálogo debe llevar `data-covers-app`.
 - Para medir: `getImageData` pasa el lienzo a memoria y sube el gasto; hay que medir antes de leerlo.
 
-## Ampliación (2026-12-22): cambiar de apartado al instante
+## Ampliación (2026-12-22): cambiar de pantalla al instante
 **Sin publicar**, en `borrador/cambio-de-apartado`.
 
-El dueño siguió notando lento moverse por la barra (Horario, Agenda, Materias, Biblioteca, Estudio). La cantidad de contenido no era la causa: con 300 eventos y 80 apuntes no había tareas largas en su clase de equipo. Era la transición entre apartados (View Transitions):
-- El navegador captura la pantalla antes de cambiarla: el apartado tardaba en aparecer.
-- Mientras se anima, enseña esas capturas, que **no reciben clics**. Un segundo clic en la barra antes de que terminara se perdía.
+El dueño siguió notando lento moverse por la barra y recordó que antes iba bien aun con la nieve. La nieve es del 16 de noviembre; las transiciones entre pantallas (View Transitions), del 16 de diciembre (1.7.11.29). Se midió con 300 actividades, 13 materias, 22 docentes y 82 apuntes. Había dos causas:
+- **Las transiciones.** El navegador captura la pantalla antes de cambiarla, y eso crece con el contenido. Mientras se anima enseña esas capturas, que **no reciben clics**: el segundo clic en la barra se perdía.
+- **La Agenda dibujaba todas sus tarjetas**, también las que no se ven: unos 14 000 elementos. Era la única lista larga sin `content-auto`.
 
-**Decisión.** Los apartados cambian al instante, sin View Transitions, con una sola entrada corta (160 ms; 80 ms con Ultra Fluidez). La apertura circular de las pantallas (Ajustes, fichas) se queda; pulsar otra cosa a mitad la termina y entrega ese clic a lo que hay debajo. Un doble clic en el mismo sitio no se entrega, para no activar la pantalla que se está abriendo.
+**Decisión.**
+1. Se quitan las View Transitions, tanto entre apartados como la apertura circular (con el visto bueno del dueño). Se borran `navTransition.ts` y `useNavState.ts`. Cada pantalla conserva su entrada corta por CSS: 160 ms los apartados, 80 ms con Ultra Fluidez, y la barra de arriba baja de 340 a 220 ms.
+2. Las tarjetas de la Agenda usan `content-auto`.
 
-| | 1.7.11.35 | Después |
+| Con la agenda llena | 1.7.11.35 | Después |
 |---|---|---|
-| Aparece el apartado (equipo normal) | 39–53 ms | 17 ms |
-| Acaba la animación | unos 260 ms | 167 ms |
-| Aparece el apartado (procesador 4 veces más lento, simulado) | 139–202 ms | 34–49 ms |
-| Obedece un segundo clic a los 60, 120 y 220 ms | 0 de 15 | 15 de 15 |
+| Aparece el apartado (Ryzen 5 5600G) | 52–279 ms | 17–21 ms |
+| Peor cuadro al entrar a la Agenda | 217 ms | 17 ms |
+| Aparece el apartado (procesador 4 veces más lento, simulado) | 219–1431 ms | 85–104 ms |
+| Abrir Ajustes (mismo equipo simulado) | 210 ms, con la apertura circular | 45 ms |
 
-Descartado: acortar la transición sin quitarla; seguiría perdiendo clics.
+Descartado: acortar las transiciones (seguirían capturando y perdiendo clics) y dejar la circular solo en equipos potentes (dos comportamientos que mantener por un adorno).
+
+**Consecuencias.** No volver a usar View Transitions para cambiar de pantalla. Una lista que pueda crecer lleva `content-auto` en sus tarjetas. Para medir, comprobar antes cuántos datos de prueba hay de verdad.

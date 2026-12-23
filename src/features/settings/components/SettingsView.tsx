@@ -27,7 +27,6 @@ import type { AppSettings } from '../types';
 import type { ShowToast } from '../../../shared/components/ContextualToast';
 import { WeatherPanels } from '../../weather/components/WeatherPanels';
 import { formatBytes } from '../../../shared/utils/formatBytes';
-import { useNavState } from '../../../shared/hooks/useNavState';
 import {
   APPEARANCE_CHILDREN,
   SUBVIEW_TITLES,
@@ -63,7 +62,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const { slots } = useSchedule();
 
   const [query, setQuery] = useState('');
-  const [activeSubView, setActiveSubView, setActiveSubViewNow] = useNavState<SettingsCategory | null>(initialSubView ?? null);
+  const [activeSubView, setActiveSubView] = useState<SettingsCategory | null>(initialSubView ?? null);
   // Último resultado de la comprobación de versiones (la del arranque o la manual de la subvista)
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(() => getLastUpdateCheck());
   useEffect(() => {
@@ -100,7 +99,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [activeSubView]);
-  const closeSubView = () => subViewExit.runExit(() => setActiveSubViewNow(null));
+  const closeSubView = () => subViewExit.runExit(() => setActiveSubView(null));
   // Mi perfil: cambios sin guardar y el aviso antes de salir
   const [profileDirty, setProfileDirty] = useState(false);
   const [confirmLeaveProfile, setConfirmLeaveProfile] = useState(false);

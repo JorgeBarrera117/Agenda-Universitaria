@@ -36,7 +36,6 @@ import { EmptyState } from '../../../shared/components/EmptyState';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
 import { Button } from '../../../shared/components/atoms';
 import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
-import { useNavState } from '../../../shared/hooks/useNavState';
 import { CARD_GRID_CLASS, CHIP_ROW_CLASS } from '../../../shared/styles/surfaces';
 import { fromDateKey } from '../../../shared/utils/calendarDates';
 import { formatBytes } from '../../../shared/utils/formatBytes';
@@ -116,7 +115,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onEditorActiveChan
   const [viewMode, setViewMode] = useState<DocumentsViewMode>('list');
   // Desde dónde se abrió «Cambiar de materia»: al terminar o cancelar se vuelve ahí
   const [reassignReturn, setReassignReturn] = useState<'list' | 'details'>('list');
-  const [openedDoc, setOpenedDoc] = useNavState<SubjectDocumentItem | null>(null);
+  const [openedDoc, setOpenedDoc] = useState<SubjectDocumentItem | null>(null);
   // La ficha muestra siempre el archivo como está guardado ahora (nombre o materia recién cambiados)
   const selectedDoc = openedDoc && (documents.find((doc) => doc.id === openedDoc.id) ?? openedDoc);
 

@@ -20,7 +20,6 @@ import { EmptyState } from '../../../shared/components/EmptyState';
 import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
 import { BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
 import { useExitTransition, MOTION_EXIT_MS } from '../../../shared/hooks/useExitTransition';
-import { useNavState } from '../../../shared/hooks/useNavState';
 import { shareHub } from '../../share/state/shareHubStore';
 import {
   AGNOTE_EXTENSION,
@@ -84,7 +83,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
   const imageCounts = useNoteImageCounts();
   const audioCounts = useNoteAudioCounts();
 
-  const [viewMode, setViewMode, setViewModeNow] = useNavState<'list' | 'editor' | 'reader'>('list');
+  const [viewMode, setViewMode] = useState<'list' | 'editor' | 'reader'>('list');
   const [editingNote, setEditingNote] = useState<Note | undefined>(undefined);
   const [readingNote, setReadingNote] = useState<Note | null>(null);
   const [noteToDelete, setNoteToDelete] = useState<Note | null>(null);
@@ -111,7 +110,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
   if (request && request.nonce !== seenRequestNonce) {
     setSeenRequestNonce(request.nonce);
     setSelectedSubjectId(request.subjectId ? subjectIdToChoice(request.subjectId) : 'all');
-    setViewModeNow('list');
+    setViewMode('list');
     setComposePending(request.intent === 'compose');
     setReturnTo(request.intent === 'compose' ? (request.returnTo ?? null) : null);
     setResumeNoteId(request.intent === 'resume' ? (request.noteId ?? null) : null);
@@ -172,7 +171,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
   const readerExit = useExitTransition(MOTION_EXIT_MS.sheet);
   const closeReader = () =>
     readerExit.runExit(() => {
-      setViewModeNow('list');
+      setViewMode('list');
       setReadingNote(null);
       setEditingNote(undefined);
     });

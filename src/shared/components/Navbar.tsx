@@ -153,7 +153,7 @@ const NavbarBase: React.FC<NavbarProps> = ({
   return (
     // En todos los tamaños, pegada arriba y a todo el ancho, con solo las esquinas de abajo redondeadas
     // (antes, en PC con Suave, flotaba como cápsula y el contenido se asomaba alrededor al desplazarse)
-    <header data-nav-layer="top" className="app-top-bar sticky top-0 z-40 rounded-b-[24px] bg-[var(--color-md-surface-container)]/95 backdrop-blur-md border-b border-[var(--color-md-outline-variant)]/35 text-[var(--color-md-on-surface)] shadow-[0_1px_2px_rgb(0_0_0/0.05),0_6px_16px_-6px_rgb(0_0_0/0.18)] transition-colors duration-200 md:soft:border-b-0 md:soft:bg-[var(--color-md-card-bg)]/95 md:soft:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_10px_30px_-8px_rgb(0_0_0/0.25)]">
+    <header className="app-top-bar sticky top-0 z-40 rounded-b-[24px] bg-[var(--color-md-surface-container)]/95 backdrop-blur-md border-b border-[var(--color-md-outline-variant)]/35 text-[var(--color-md-on-surface)] shadow-[0_1px_2px_rgb(0_0_0/0.05),0_6px_16px_-6px_rgb(0_0_0/0.18)] transition-colors duration-200 md:soft:border-b-0 md:soft:bg-[var(--color-md-card-bg)]/95 md:soft:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_10px_30px_-8px_rgb(0_0_0/0.25)]">
       <div
         // Su contenido se alinea con el de los apartados: el mismo ancho máximo centrado
         className={`w-full mx-auto px-3 sm:px-6 lg:px-8 2xl:px-10 ${NAVBAR_CONTENT_MAX_WIDTH_CLASS} ${returning ? 'top-bar-pop' : ''}`}
