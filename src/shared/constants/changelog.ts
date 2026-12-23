@@ -32,6 +32,16 @@ export const CHANGE_GROUP_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '1.7.11.36',
+    date: '2026-12-22',
+    title: 'Cambiar de apartado ahora es inmediato',
+    changes: [
+      { kind: 'mejora', text: 'Los apartados y las pantallas aparecen al instante, aunque tengas muchas actividades. Quitamos la animación circular al abrir pantallas, que hacía esperar.' },
+      { kind: 'correccion', text: 'Si tocabas dos apartados seguidos, la barra a veces ignoraba el segundo toque. Ya responde siempre.' },
+      { kind: 'mejora', text: 'La Agenda ya no se traba al abrirla cuando tienes muchas actividades.' },
+    ],
+  },
+  {
     version: '1.7.11.35',
     date: '2026-12-22',
     title: 'La agenda va más ligera en la computadora',

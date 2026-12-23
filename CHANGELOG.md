@@ -10,6 +10,14 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [1.7.11.36] - 2026-12-22
+
+**Cambiar de apartado ahora es inmediato**
+
+- **Mejora:** Los apartados y las pantallas aparecen al instante, aunque tengas muchas actividades. Quitamos la animación circular al abrir pantallas, que hacía esperar.
+- **Corrección:** Si tocabas dos apartados seguidos, la barra a veces ignoraba el segundo toque. Ya responde siempre.
+- **Mejora:** La Agenda ya no se traba al abrirla cuando tienes muchas actividades.
+
 ## [1.7.11.35] - 2026-12-22
 
 **La agenda va más ligera en la computadora**
