@@ -7,12 +7,13 @@ import { flushSync } from 'react-dom';
  *
  * - `style: 'reveal'` (por defecto): expansión circular desde el último punto tocado al abrir
  *   (`direction: 'forward'`) y contracción hacia ese mismo origen al volver (`direction: 'back'`).
- * - `style: 'fade'`: primero sale la pantalla anterior y después entra la nueva (entre las pestañas).
+ * - `style: 'fade'`: entre los apartados. Cambia al instante, sin View Transitions, y solo queda la entrada
+ *   corta de la pestaña (`m3-tab-enter`). Mientras dura una transición el navegador muestra capturas que no
+ *   reciben clics: al moverse rápido por la barra, el segundo clic se perdía (ADR 055).
  *
  * Las dos capturas son transparentes (detrás se ve el papel tapiz), así que nunca deben coincidir en el
- * mismo sitio: se leerían las dos a la vez. Por eso el fundido va por turnos y el círculo recorta cada
- * pantalla a su lado. Las barras y el botón flotante (`data-nav-layer`) van en capas propias, por encima
- * del contenido.
+ * mismo sitio: se leerían las dos a la vez. Por eso el círculo recorta cada pantalla a su lado. Las barras
+ * y el botón flotante (`data-nav-layer`) van en capas propias, por encima del contenido.
  *
  * Sin soporte, con «reducir movimiento» o con la app en segundo plano, el cambio se aplica al instante.
  * Con Ultra Fluidez (`data-performance-mode='true'`) se omite el reveal y queda solo un fundido breve.
@@ -29,6 +30,7 @@ interface ViewTransitionLike {
   ready?: Promise<unknown>;
   finished?: Promise<unknown>;
   updateCallbackDone?: Promise<unknown>;
+  skipTransition?: () => void;
 }
 type ViewTransitionDocument = Document & { startViewTransition?: (update: () => void) => ViewTransitionLike };
 
@@ -40,19 +42,44 @@ interface Point {
 const ignore = () => undefined;
 const MAX_ORIGIN_STACK = 12;
 const POINTER_MAX_AGE_MS = 1800;
+/** Un segundo clic más cerca que esto del anterior es un doble clic, no otra orden. */
+const DOUBLE_CLICK_PX = 24;
 
 let lastPointer: (Point & { at: number }) | null = null;
 const originStack: Point[] = [];
 let pointerListenerAttached = false;
+/** La transición que se está viendo: sus capturas tapan la pantalla y no dejan pasar los clics. */
+let running: ViewTransitionLike | null = null;
+/** El próximo clic cayó sobre las capturas y hay que entregarlo a lo que hay debajo. */
+let rescueClick = false;
 
 if (typeof window !== 'undefined' && !pointerListenerAttached) {
   pointerListenerAttached = true;
   window.addEventListener(
     'pointerdown',
     (event: PointerEvent) => {
+      const previous = lastPointer;
       lastPointer = { x: event.clientX, y: event.clientY, at: Date.now() };
+      // Pulsar otra cosa en plena animación la termina en el acto. Un doble clic en el mismo sitio no: su
+      // segundo toque caería en la pantalla que se está abriendo
+      const elsewhere = !previous || Math.hypot(event.clientX - previous.x, event.clientY - previous.y) > DOUBLE_CLICK_PX;
+      rescueClick = running !== null && event.target === document.documentElement && elsewhere;
+      if (rescueClick) running?.skipTransition?.();
     },
     { capture: true, passive: true }
+  );
+  window.addEventListener(
+    'click',
+    (event: MouseEvent) => {
+      if (!rescueClick) return;
+      rescueClick = false;
+      if (event.target !== document.documentElement) return;
+      const target = document.elementFromPoint(event.clientX, event.clientY);
+      if (!(target instanceof Element) || target === document.documentElement) return;
+      target.closest<HTMLElement>('input, textarea, select, [contenteditable="true"]')?.focus();
+      target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: event.clientX, clientY: event.clientY, view: window }));
+    },
+    { capture: true }
   );
 }
 
@@ -80,7 +107,6 @@ function clearFlags(): void {
   revealAnimations = [];
   const root = document.documentElement;
   delete root.dataset.navReveal;
-  delete root.dataset.navFade;
   root.style.removeProperty('--nav-old-shift');
   document.querySelectorAll<HTMLElement>('[data-nav-layer]').forEach((el) => el.style.removeProperty('view-transition-name'));
 }
@@ -194,6 +220,24 @@ export function navTransition(update: () => void, options?: NavTransitionOptions
 
   const batch: PendingBatch = { updates: [update], style, direction };
   pending = batch;
+  if (style === 'reveal') {
+    startTransition(doc, batch);
+    return;
+  }
+  // Se espera a que acabe el manejador del clic: la misma orden puede traer además una pantalla (abrir una
+  // ficha de otro apartado), y entonces va todo junto con la apertura circular
+  queueMicrotask(() => {
+    if (pending !== batch) return;
+    if (batch.style === 'reveal') {
+      startTransition(doc, batch);
+      return;
+    }
+    pending = null;
+    flushSync(() => batch.updates.forEach((fn) => fn()));
+  });
+}
+
+function startTransition(doc: ViewTransitionDocument, batch: PendingBatch): void {
   const performanceMode = document.documentElement.dataset.performanceMode === 'true';
   let oldTop = 0;
   let oldLayers = new Map<string, DOMRect>();
@@ -208,19 +252,20 @@ export function navTransition(update: () => void, options?: NavTransitionOptions
 
   const id = ++currentId;
   const finish = () => {
-    if (id === currentId) clearFlags();
+    if (id !== currentId) return;
+    running = null;
+    clearFlags();
   };
 
   try {
-    const resolvedStyle = batch.style;
     const resolvedDirection = batch.direction;
-    const origin = resolvedStyle === 'reveal' && !performanceMode ? resolveOrigin(resolvedDirection) : null;
+    const origin = performanceMode ? null : resolveOrigin(resolvedDirection);
     clearFlags();
     if (origin) document.documentElement.dataset.navReveal = resolvedDirection;
-    else document.documentElement.dataset.navFade = 'true';
     oldLayers = nameLayers();
     // Si empieza otra antes de terminar, el navegador salta esta (el cambio igual se aplica): no es un error
-    const transition = doc.startViewTransition(flush);
+    const transition = doc.startViewTransition!(flush);
+    running = transition;
     transition.ready
       ?.then(() => {
         if (id !== currentId) return;
@@ -234,6 +279,7 @@ export function navTransition(update: () => void, options?: NavTransitionOptions
     transition.finished?.then(finish, finish);
     transition.updateCallbackDone?.catch(ignore);
   } catch {
+    running = null;
     clearFlags();
     if (pending === batch) {
       pending = null;

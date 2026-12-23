@@ -48,3 +48,21 @@ Además, el Modo Ultra Fluidez solo se activaba solo con 2 GB o menos: un límit
 - Un adorno nuevo se escribe como escena en `seasonScenes.ts`, no con elementos animados por CSS.
 - Una pantalla completa nueva que no sea un diálogo debe llevar `data-covers-app`.
 - Para medir: `getImageData` pasa el lienzo a memoria y sube el gasto; hay que medir antes de leerlo.
+
+## Ampliación (2026-12-22): cambiar de apartado al instante
+**Sin publicar**, en `borrador/cambio-de-apartado`.
+
+El dueño siguió notando lento moverse por la barra (Horario, Agenda, Materias, Biblioteca, Estudio). La cantidad de contenido no era la causa: con 300 eventos y 80 apuntes no había tareas largas en su clase de equipo. Era la transición entre apartados (View Transitions):
+- El navegador captura la pantalla antes de cambiarla: el apartado tardaba en aparecer.
+- Mientras se anima, enseña esas capturas, que **no reciben clics**. Un segundo clic en la barra antes de que terminara se perdía.
+
+**Decisión.** Los apartados cambian al instante, sin View Transitions, con una sola entrada corta (160 ms; 80 ms con Ultra Fluidez). La apertura circular de las pantallas (Ajustes, fichas) se queda; pulsar otra cosa a mitad la termina y entrega ese clic a lo que hay debajo. Un doble clic en el mismo sitio no se entrega, para no activar la pantalla que se está abriendo.
+
+| | 1.7.11.35 | Después |
+|---|---|---|
+| Aparece el apartado (equipo normal) | 39–53 ms | 17 ms |
+| Acaba la animación | unos 260 ms | 167 ms |
+| Aparece el apartado (procesador 4 veces más lento, simulado) | 139–202 ms | 34–49 ms |
+| Obedece un segundo clic a los 60, 120 y 220 ms | 0 de 15 | 15 de 15 |
+
+Descartado: acortar la transición sin quitarla; seguiría perdiendo clics.

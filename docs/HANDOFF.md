@@ -106,6 +106,7 @@ Resumen (el detalle con comprobaciones está en [release-process.md](release-pro
 
 ## 8. Estado y pendientes
 
+- **Sin publicar: cambiar de apartado al instante (`borrador/cambio-de-apartado`, 22 dic 2026, ampliación del [ADR 055](decisions/adr/ADR_055_Decoracion_en_un_Lienzo_y_Modo_Ligero.md)):** los apartados de la barra ya no usan View Transitions, que perdían el segundo clic; falta preparar la versión.
 - **Publicada: 1.7.11.35, la agenda más ligera en la computadora (web y Windows, 22 dic 2026; en `main` desde `borrador/rendimiento-windows`, [ADR 055](decisions/adr/ADR_055_Decoracion_en_un_Lienzo_y_Modo_Ligero.md)):**
   - Nieve y fuegos en un solo lienzo (`shared/seasons/SeasonCanvas.tsx`, `seasonScenes.ts`), en pausa sin foco o con algo encima. Una pantalla completa nueva que no sea un diálogo lleva `data-covers-app`.
   - Modo Ultra Fluidez automático en computadoras modestas (`isModestHardware`), con aviso único. Pruebas: `npm run test:rendimiento`.

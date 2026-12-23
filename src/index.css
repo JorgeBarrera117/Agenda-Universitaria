@@ -1943,15 +1943,15 @@ p.apa-ref {
   .m3-modal-exit { animation: m3-bottom-sheet-exit 150ms var(--m3-easing-emphasized-accelerate) forwards; }
 }
 
-/* 220 ms (antes 310): la pestaña llega antes y el cambio se siente inmediato (ADR 021, decisión 58).
+/* 160 ms (antes 220): el apartado cambia al instante y esta es su única animación (ADR 055).
    Sin will-change permanente: convertiría el contenedor de la pestaña en bloque contenedor de los
    elementos position:fixed (p. ej. la barra de formato del editor) y los anclaría al final del contenido. */
 .m3-tab-enter-right {
-  animation: m3-shared-axis-x-right 220ms cubic-bezier(0.22, 0.88, 0.32, 1) backwards;
+  animation: m3-shared-axis-x-right 160ms cubic-bezier(0.22, 0.88, 0.32, 1) backwards;
 }
 
 .m3-tab-enter-left {
-  animation: m3-shared-axis-x-left 220ms cubic-bezier(0.22, 0.88, 0.32, 1) backwards;
+  animation: m3-shared-axis-x-left 160ms cubic-bezier(0.22, 0.88, 0.32, 1) backwards;
 }
 
 /*
@@ -1996,11 +1996,11 @@ p.apa-ref {
 
 /*
  * Cambio de pantalla con salida y entrada suaves (navTransition.ts, View Transitions): solo el
- * contenido (<main class="app-main">) cambia; las barras de arriba y de abajo no se mueven. Van por
- * turnos: la pantalla que se va se desvanece en 55 ms y solo entonces aparece la que llega (su propia
- * entrada, m3-tab-enter, pone el desplazamiento). Las capturas son transparentes: si coincidieran, se
- * verían las dos pantallas una encima de otra. En la apertura circular cada una se recorta a su lado.
- * Con Ultra Fluidez queda solo un fundido breve; con «reducir movimiento» no hay transición.
+ * contenido (<main class="app-main">) cambia; las barras de arriba y de abajo no se mueven. Es para abrir
+ * y cerrar pantallas; los apartados de la barra cambian al instante, sin esto. Las capturas son
+ * transparentes: si coincidieran, se verían las dos pantallas una encima de otra. En la apertura circular
+ * cada una se recorta a su lado. Con Ultra Fluidez van por turnos, con un fundido breve; con «reducir
+ * movimiento» no hay transición.
  */
 .app-main {
   view-transition-name: app-main;
@@ -2047,16 +2047,14 @@ p.apa-ref {
     opacity: 0;
   }
 }
-/* La entrada lateral de la pestaña espera a que la anterior se haya ido */
-:root[data-nav-fade] .m3-tab-enter-right,
-:root[data-nav-fade] .m3-tab-enter-left {
-  animation-duration: 180ms;
-  animation-delay: 40ms;
-}
 @keyframes nav-screen-in {
   from {
     opacity: 0;
   }
+}
+:root[data-performance-mode='true'] .m3-tab-enter-right,
+:root[data-performance-mode='true'] .m3-tab-enter-left {
+  animation: nav-screen-in 80ms linear backwards;
 }
 :root[data-performance-mode='true']::view-transition-old(app-main) {
   animation: nav-screen-fade 45ms linear both;
