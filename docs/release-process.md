@@ -183,6 +183,7 @@ anteriores siguen en GitHub Releases. Borra las viejas solo cuando la nueva est�
 |---|---|
 | `Gradle build daemon disappeared unexpectedly` | Poca RAM libre. Cierra servidores de desarrollo propios y usa `--no-daemon`. No cierres programas de otros. |
 | electron-builder: `EBUSY` | La app corre desde `release/win-unpacked`. Usa `--config.directories.output=release/v<versión>`. |
+| electron-builder: `EPERM` al renombrar `win-unpacked.tmp` | Otro programa retiene la carpeta. Genera en una carpeta temporal (`--config.directories.output=<temporal>`) y copia los `.exe` a `release/v<versión>`. |
 | electron-builder: `WebAssembly.Memory(): could not allocate memory` | Poca memoria: `cd android; .\gradlew.bat --stop` antes de compilar Windows. |
 | `gh release create`: `target_commitish is invalid` | Usa el SHA completo (`git rev-parse HEAD`), no el corto. |
 | Un teléfono dice «Se produjo un error durante el análisis del paquete» (app «Desconocido») | El instalador no pudo copiar el APK: casi siempre falta espacio. Que libere unos 500 MB y reintente, o que descargue el APK desde la Release en el navegador y lo abra desde «Mis archivos». Desde la 1.7.11.17 la app revisa el espacio antes (ADR 008). |

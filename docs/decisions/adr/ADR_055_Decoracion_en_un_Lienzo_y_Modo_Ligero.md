@@ -12,7 +12,7 @@ madurez: semilla
 # ADR 055: Decoración de temporada en un solo lienzo y modo ligero automático en computadoras
 
 ## Estado
-**Aceptado (2026-12-22)**. Publicado en la 1.7.11.35. Cambia cómo se dibuja la decoración de temporada; su diseño y sus fechas siguen igual.
+**Aceptado (2026-12-22)**. Publicado en la 1.7.11.35 y ampliado en la 1.7.11.36. Cambia cómo se dibuja la decoración de temporada; su diseño y sus fechas siguen igual.
 
 ## Contexto
 El dueño notó lenta la app de Windows en equipos modestos y también en el suyo (Ryzen 5 5600G, 16 GB). Se midió la 1.7.11.34 empaquetada, con 82 apuntes de prueba y la agenda vacía (los 300 eventos previstos no llegaron a crearse; ver la ampliación), maximizada en 1920 × 1009:
@@ -50,7 +50,7 @@ Además, el Modo Ultra Fluidez solo se activaba solo con 2 GB o menos: un límit
 - Para medir: `getImageData` pasa el lienzo a memoria y sube el gasto; hay que medir antes de leerlo.
 
 ## Ampliación (2026-12-22): cambiar de pantalla al instante
-**Sin publicar**, en `borrador/cambio-de-apartado`.
+Publicado en la 1.7.11.36.
 
 El dueño siguió notando lento moverse por la barra y recordó que antes iba bien aun con la nieve. La nieve es del 16 de noviembre; las transiciones entre pantallas (View Transitions), del 16 de diciembre (1.7.11.29). Se midió con 300 actividades, 13 materias, 22 docentes y 82 apuntes. Había dos causas:
 - **Las transiciones.** El navegador captura la pantalla antes de cambiarla, y eso crece con el contenido. Mientras se anima enseña esas capturas, que **no reciben clics**: el segundo clic en la barra se perdía.
