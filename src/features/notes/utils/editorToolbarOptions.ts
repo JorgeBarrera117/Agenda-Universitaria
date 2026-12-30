@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Camera, Heading1, Heading2, Heading3, Image as ImageIcon, Mic, Pilcrow, Quote, SquareCode } from 'lucide-react';
+import { Camera, Eye, FileText, GraduationCap, Heading1, Heading2, Heading3, Image as ImageIcon, Mic, PanelTop, Pilcrow, Plus, Quote, Shapes, SquareCode, Table, Type } from 'lucide-react';
 import type { BlockType, ToolbarSection } from '../types/editorToolbar';
 
 /** Opciones fijas de la barra del editor: colores, estilos, fuentes, tamaños, símbolos y apartados. */
@@ -60,22 +60,23 @@ export const DOCKED_SECTION_ORDER: ToolbarSection[] = ['archivo', 'inicio', 'ins
 /** PC: grupos de la pestaña Vista, como en Word. */
 export const VIEW_GROUPS = ['Vistas', 'Mostrar', 'Zoom'];
 
-export const TOOLBAR_SECTIONS: { id: ToolbarSection; label: string }[] = [
-  { id: 'inicio', label: 'Inicio' },
-  { id: 'insertar', label: 'Insertar' },
-  { id: 'disposicion', label: 'Disposición' },
-  { id: 'tabla', label: 'Tabla' },
-  { id: 'vista', label: 'Vista' },
-  { id: 'apa', label: 'APA' },
-  { id: 'archivo', label: 'Archivo' },
+export const TOOLBAR_SECTIONS: { id: ToolbarSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'inicio', label: 'Inicio', icon: Type },
+  { id: 'insertar', label: 'Insertar', icon: Plus },
+  { id: 'disposicion', label: 'Disposición', icon: PanelTop },
+  { id: 'tabla', label: 'Tabla', icon: Table },
+  { id: 'vista', label: 'Vista', icon: Eye },
+  { id: 'apa', label: 'APA', icon: GraduationCap },
+  { id: 'archivo', label: 'Archivo', icon: FileText },
   // Pestaña contextual, como «Formato de imagen» de Word: solo con una foto o nota de voz seleccionada
-  { id: 'formato', label: 'Formato de imagen' },
+  { id: 'formato', label: 'Formato de imagen', icon: ImageIcon },
 ];
 
 /** Opciones del botón «+» de fotos y voz (teléfono): mismos nombres que en Insertar. */
-export const MEDIA_MENU_ITEMS: readonly { id: 'camera' | 'gallery' | 'voice'; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+export const MEDIA_MENU_ITEMS: readonly { id: 'camera' | 'gallery' | 'shape' | 'voice'; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'camera', label: 'Foto con la cámara', icon: Camera },
   { id: 'gallery', label: 'Imagen de la galería', icon: ImageIcon },
+  { id: 'shape', label: 'Formas', icon: Shapes },
   { id: 'voice', label: 'Nota de voz', icon: Mic },
 ];
 

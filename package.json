@@ -16,7 +16,7 @@
     "test:colores": "node --test scripts/check-status-contrast.test.mjs",
     "test:backup": "node --test scripts/backup-roundtrip.test.mjs",
     "test:biblioteca": "node --test scripts/biblioteca-migracion.test.mjs scripts/biblioteca.test.mjs",
-    "test:apuntes": "node --test scripts/apuntes-fotos.test.mjs",
+    "test:apuntes": "node --test scripts/apuntes-fotos.test.mjs scripts/apuntes-opciones.test.mjs",
     "test:horario": "node --test scripts/horario.test.mjs",
     "test:materias": "node --test scripts/materias.test.mjs",
     "test:estudio": "node --test scripts/estudio.test.mjs",
@@ -32,7 +32,8 @@
     "electron:pack": "npm run build && electron-builder --win --dir",
     "android:github": "npm run build && npx cap sync android && cd android && gradlew.bat assembleGithubDebug",
     "android:play": "npm run build && npx cap sync android && cd android && gradlew.bat bundlePlayRelease",
-    "electron:portable": "npm run build && electron-builder --win portable"
+    "electron:portable": "npm run build && electron-builder --win portable",
+    "build:island": "vite build --config vite.island.config.ts"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",

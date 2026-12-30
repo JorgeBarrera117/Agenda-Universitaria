@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Editor } from '@tiptap/react';
+import { BACK_PRIORITY, useBackButton } from '../../../shared/hooks/useBackButton';
 import { getSearchState } from '../extensions/SearchReplace';
 
 /** Buscar y reemplazar en el apunte (Ctrl+F y Ctrl+H con la cinta acoplada de la PC). */
@@ -54,6 +55,11 @@ export function useEditorSearch(editor: Editor | null, docked: boolean) {
     editor?.commands.setSearchQuery('');
     editor?.commands.focus();
   };
+  // Android: Atrás cierra la búsqueda, no el apunte
+  useBackButton(() => {
+    closeSearch();
+    return true;
+  }, BACK_PRIORITY.MODAL, searchMode !== null);
 
   return {
     searchMode,

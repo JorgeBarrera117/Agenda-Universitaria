@@ -32,7 +32,7 @@ interface FormatToolbarProps {
 
 /** La fila de herramientas del apartado abierto, con sus menús. */
 export const FormatToolbar: React.FC<FormatToolbarProps> = ({ context, sections, scroll, roving, sectionPicker, setLastHighlight, shadeTarget, setShadeTarget }) => {
-  const { editor, docked, format, menus, lastHighlight, isProcessingImage, openCamera, openGallery, onRecordVoice, pageLayout, onPageLayoutChange } = context;
+  const { editor, docked, format, menus, lastHighlight, isProcessingImage, openCamera, openGallery, openShapes, onRecordVoice, pageLayout, onPageLayoutChange } = context;
   const { visibleSections, activeSection } = sections;
   const { currentBlock, currentBlockInfo } = format;
   const { openMenu, setOpenMenu, toggleMenu } = menus;
@@ -45,7 +45,7 @@ export const FormatToolbar: React.FC<FormatToolbarProps> = ({ context, sections,
   };
 
   const toolbarGroups = buildToolbarGroups(activeSection, context);
-  const labeledSection = activeSection === 'vista' || activeSection === 'archivo' || activeSection === 'apa' || (!docked && (activeSection === 'disposicion' || activeSection === 'tabla'));
+  const labeledSection = activeSection === 'vista' || activeSection === 'archivo' || activeSection === 'apa' || (!docked && (activeSection === 'disposicion' || activeSection === 'tabla' || activeSection === 'insertar'));
   /** PC: nombre del grupo bajo sus botones, como en la cinta de Word. */
   const groupCaption = (label: string) =>
     docked ? (
@@ -63,8 +63,8 @@ export const FormatToolbar: React.FC<FormatToolbarProps> = ({ context, sections,
       onFocus={handleToolbarFocus}
       aria-label={`Herramientas: ${visibleSections.find((item) => item.id === activeSection)?.label ?? ''}`} className={docked ? 'relative flex items-center gap-2 py-0.5' : 'relative mx-auto flex max-w-3xl items-center gap-2 py-0.5 lg:max-w-[1280px]'}>
       <TextMenus editor={editor} menus={menus} format={format} chooseBlock={chooseBlock} />
-      <InsertMenus editor={editor} menus={menus} isProcessingImage={isProcessingImage} openCamera={openCamera} openGallery={openGallery} onRecordVoice={onRecordVoice} />
-      <PageMenus editor={editor} menus={menus} pageLayout={pageLayout} onPageLayoutChange={onPageLayoutChange} />
+      <InsertMenus editor={editor} docked={docked} menus={menus} isProcessingImage={isProcessingImage} openCamera={openCamera} openGallery={openGallery} openShapes={openShapes} onRecordVoice={onRecordVoice} />
+      <PageMenus editor={editor} docked={docked} menus={menus} pageLayout={pageLayout} onPageLayoutChange={onPageLayoutChange} />
       <ColorMenus editor={editor} menus={menus} format={format} lastHighlight={lastHighlight} setLastHighlight={setLastHighlight} shadeTarget={shadeTarget} setShadeTarget={setShadeTarget} />
       {sectionPicker}
       {/* Formato: se desplaza de lado si no cabe; los degradados avisan que hay más botones */}
@@ -125,7 +125,7 @@ export const FormatToolbar: React.FC<FormatToolbarProps> = ({ context, sections,
                     docked && (id === 'font' || id === 'size') ? (
                       <RibbonCombo key={id} id={id} format={format} menus={menus} toolbarRef={formatToolbarRef} run={run} />
                     ) : (
-                      <ToolbarButton key={id} {...action} onClick={run} showLabel={labeledSection} preferShort={activeSection === 'tabla'} />
+                      <ToolbarButton key={id} {...action} onClick={run} showLabel={labeledSection} preferShort={activeSection === 'tabla' || activeSection === 'insertar'} />
                     )
                   )}
                 </div>
@@ -159,7 +159,7 @@ export const FormatToolbar: React.FC<FormatToolbarProps> = ({ context, sections,
         <>
           {activeSection === 'inicio' && (
             <div className="shrink-0 rounded-2xl bg-[var(--color-md-secondary-container)] p-0.5 sm:hidden">
-              <ToolbarButton tonal menuTrigger isActive={openMenu === 'media'} label="Añadir foto o nota de voz" icon={Plus} onClick={() => toggleMenu('media')} />
+              <ToolbarButton tonal menuTrigger isActive={openMenu === 'media'} label="Añadir foto, forma o nota de voz" icon={Plus} onClick={() => toggleMenu('media')} />
             </div>
           )}
           <div className={docked ? 'flex shrink-0 flex-col items-center' : 'contents'}>

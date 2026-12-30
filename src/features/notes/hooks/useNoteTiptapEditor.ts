@@ -1,5 +1,7 @@
 import type { RefObject } from 'react';
 import { useEditor } from '@tiptap/react';
+import { GapCursor } from '@tiptap/pm/gapcursor';
+import { NodeSelection, Selection } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import { Capacitor } from '@capacitor/core';
 import { readImageFromSystemClipboard } from '../../../shared/utils/imageClipboard';
@@ -8,12 +10,14 @@ import type { FormulaEdit } from '../types/editorToolbar';
 import { revealCaretInBand } from '../utils/editorCaret';
 import { dropEdgeAt } from '../utils/blockDrag';
 import { findNodePos, moveBlockNodeInView } from '../utils/editorInsert';
-import { imageFilesFrom, pasteLooksLikeImage } from '../utils/editorMedia';
+import { imageFilesFrom, mediaKindOf, pasteLooksLikeImage } from '../utils/editorMedia';
 import { fileDropHandlers } from '../utils/fileDrop';
 import { noteEditorExtensions } from '../utils/noteEditorExtensions';
 
 interface NoteTiptapEditorOptions {
   content: string;
+  /** Lector de la app de Android: el mismo apunte, sin poder escribir. */
+  readOnly?: boolean;
   onChange: (html: string) => void;
   placeholder: string;
   onImageError?: (message: string) => void;
@@ -30,6 +34,7 @@ interface NoteTiptapEditorOptions {
 /** Crea el editor TipTap del apunte: extensiones, pegar y arrastrar fotos, y el toque del modo «Mover». */
 export function useNoteTiptapEditor({
   content,
+  readOnly = false,
   onChange,
   placeholder,
   onImageError,
@@ -43,16 +48,25 @@ export function useNoteTiptapEditor({
   return useEditor({
     // Re-render en cada transacción para que los estados activos de la barra sigan al cursor
     shouldRerenderOnTransaction: true,
-    extensions: noteEditorExtensions({ placeholder, onEditFormula }),
+    extensions: noteEditorExtensions({ placeholder, onEditFormula, readOnly }),
+    editable: !readOnly,
     content,
+    onCreate: ({ editor }) => {
+      // Si el apunte empieza con una foto, ProseMirror la abre seleccionada: el cursor va al lado
+      const { selection, tr } = editor.state;
+      if (!(selection instanceof NodeSelection) || !mediaKindOf(selection.node)) return;
+      const caret = selection.$from.depth === 0 ? new GapCursor(selection.$from) : Selection.findFrom(selection.$to, 1, true);
+      if (caret) editor.view.dispatch(tr.setSelection(caret));
+    },
     onUpdate: ({ editor }) => {
-      onChange(editor.getHTML());
+      if (!readOnly) onChange(editor.getHTML());
     },
     editorProps: {
       attributes: {
         // pb-44: espacio al final para que la última línea pueda subir por encima de la barra fija
         class:
-          'min-h-full flex-1 w-full py-2 px-0.5 sm:px-1 focus:outline-none text-[var(--color-md-on-surface)] text-15px sm:text-base leading-relaxed max-w-none pb-44',
+          `min-h-full flex-1 w-full py-2 px-0.5 sm:px-1 focus:outline-none text-[var(--color-md-on-surface)] text-15px sm:text-base leading-relaxed max-w-none ${readOnly ? '' : 'pb-44'}`,
+        'aria-readonly': String(readOnly),
         'aria-label': 'Contenido del apunte',
       },
       // El cursor se considera "a la vista" solo si no queda bajo la cabecera fija (arriba) ni

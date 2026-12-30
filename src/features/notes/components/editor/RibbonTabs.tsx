@@ -1,11 +1,13 @@
 import React from 'react';
-import { Search } from 'lucide-react';
+import { LayoutGrid, Search } from 'lucide-react';
+import type { ToolbarMenus } from '../../hooks/useToolbarMenus';
 import type { EditorSearch } from '../../hooks/useEditorSearch';
 import type { ToolbarSections } from '../../hooks/useToolbarSections';
 
 interface RibbonTabsProps {
   sections: ToolbarSections;
   search: EditorSearch;
+  menus: ToolbarMenus;
   /** Barra de título del documento: a la izquierda, en el centro y a la derecha de las pestañas. */
   leading?: React.ReactNode;
   center?: React.ReactNode;
@@ -13,7 +15,7 @@ interface RibbonTabsProps {
 }
 
 /** PC: la fila de pestañas de la cinta, con el título del documento y «Buscar» al final. */
-export const RibbonTabs: React.FC<RibbonTabsProps> = ({ sections, search, leading, center, trailing }) => {
+export const RibbonTabs: React.FC<RibbonTabsProps> = ({ sections, search, menus, leading, center, trailing }) => {
   const { visibleSections, activeSection, chooseSection, handleTabKeyDown } = sections;
   const { searchMode, openSearch, closeSearch } = search;
   return (
@@ -49,6 +51,24 @@ export const RibbonTabs: React.FC<RibbonTabsProps> = ({ sections, search, leadin
       </div>
       <div className="min-w-0 flex-1 px-3">{center}</div>
       {trailing}
+      <button
+        type="button"
+        data-menu-trigger="true"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => menus.toggleMenu('section')}
+        aria-haspopup="dialog"
+        aria-expanded={menus.openMenu === 'section'}
+        title="Buscar una opción por lo que hace (Alt+Q)"
+        aria-label="Todas las opciones"
+        className={`hit-44 inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2 text-xs font-bold transition-colors min-[1100px]:px-3 ${
+          menus.openMenu === 'section'
+            ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
+            : 'text-[var(--color-md-on-surface-variant)] hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)]'
+        }`}
+      >
+        <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="hidden min-[1100px]:inline">Opciones</span>
+      </button>
       <button
         type="button"
         onMouseDown={(e) => e.preventDefault()}

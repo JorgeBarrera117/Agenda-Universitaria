@@ -13,6 +13,7 @@ import {
   ImagePlus,
   CalendarPlus,
   FilePlus2,
+  Shapes,
 } from 'lucide-react';
 import type { ToolbarGroup } from '../types/editorToolbar';
 import { leaveWord } from './editorInsert';
@@ -21,7 +22,7 @@ import { insertCoverPage } from './apaDocument';
 
 /** Apartado «Insertar»: páginas, tablas, fotos y voz, vínculos, fecha y símbolos. */
 export function buildInsertGroups(context: ToolbarContext): ToolbarGroup[] {
-  const { editor, docked, format, menus, isProcessingImage, openCamera, openGallery, onRecordVoice, canPasteImage, pasteImage } = context;
+  const { editor, docked, format, menus, isProcessingImage, openCamera, openGallery, openShapes, onRecordVoice, canPasteImage, pasteImage } = context;
   const { openLinkDialog, openDatePicker, openFormula, apa, pageLayout, onPageLayoutChange } = context;
   const { inTable } = format;
   const { openMenu, toggleMenu, openAnchoredMenu } = menus;
@@ -74,6 +75,7 @@ export function buildInsertGroups(context: ToolbarContext): ToolbarGroup[] {
               { id: 'ins-camera', label: 'Foto con la cámara', shortLabel: 'Foto', icon: Camera, labeled: true, run: openCamera, disabled: isProcessingImage },
             ],
             [
+              { id: 'ins-shape', label: 'Formas', icon: Shapes, labeled: true, run: openShapes },
               ...(onRecordVoice ? [{ id: 'ins-voice', label: 'Nota de voz', icon: Mic, labeled: true, run: onRecordVoice }] : []),
               ...(canPasteImage
                 ? [{ id: 'paste-image', label: 'Pegar imagen', icon: ClipboardPaste, labeled: true, run: () => void pasteImage(), disabled: isProcessingImage }]
@@ -128,8 +130,9 @@ export function buildInsertGroups(context: ToolbarContext): ToolbarGroup[] {
     {
       label: 'Fotos y voz',
       actions: [
-        { id: 'ins-camera', label: 'Foto con la cámara', icon: Camera, run: openCamera, disabled: isProcessingImage },
-        { id: 'ins-gallery', label: 'Imagen de la galería', icon: ImagePlus, run: openGallery, disabled: isProcessingImage },
+        { id: 'ins-camera', label: 'Foto con la cámara', shortLabel: 'Cámara', icon: Camera, run: openCamera, disabled: isProcessingImage },
+        { id: 'ins-gallery', label: 'Imagen de la galería', shortLabel: 'Galería', icon: ImagePlus, run: openGallery, disabled: isProcessingImage },
+        { id: 'ins-shape', label: 'Formas', icon: Shapes, run: openShapes },
         ...(onRecordVoice ? [{ id: 'ins-voice', label: 'Nota de voz', icon: Mic, run: onRecordVoice }] : []),
         // En Android siempre visible: lee el portapapeles del teléfono (fotos copiadas aquí o en
         // otra app); en la web, solo cuando hay una foto copiada dentro del editor
@@ -141,18 +144,18 @@ export function buildInsertGroups(context: ToolbarContext): ToolbarGroup[] {
     {
       label: 'Contenido',
       actions: [
-        { id: 'table', label: 'Tabla (3 × 3)', icon: TableIcon, run: () => chain().command(leaveWord).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(), disabled: inTable },
-        { id: 'formula', label: 'Fórmula matemática', icon: Radical, run: openFormula },
+        { id: 'table', label: 'Tabla', icon: TableIcon, run: () => toggleMenu('tablegrid'), isActive: openMenu === 'tablegrid', menuTrigger: true, disabled: inTable },
+        { id: 'formula', label: 'Fórmula matemática', shortLabel: 'Fórmula', icon: Radical, run: openFormula },
         { id: 'link', label: editor.isActive('link') ? 'Editar enlace' : 'Enlace', icon: LinkIcon, run: openLinkDialog, isActive: editor.isActive('link') },
-        { id: 'symbol', label: 'Símbolo (π, ±, √…)', icon: Omega, run: () => toggleMenu('symbol'), isActive: openMenu === 'symbol', menuTrigger: true },
-        { id: 'date', label: 'Fecha (calendario)', icon: CalendarPlus, run: openDatePicker },
+        { id: 'symbol', label: 'Símbolo (π, ±, √…)', shortLabel: 'Símbolo', icon: Omega, run: () => toggleMenu('symbol'), isActive: openMenu === 'symbol', menuTrigger: true },
+        { id: 'date', label: 'Fecha (calendario)', shortLabel: 'Fecha', icon: CalendarPlus, run: openDatePicker },
       ],
     },
     {
       label: 'Página',
       actions: [
-        { id: 'divider', label: 'Línea divisoria', icon: SeparatorHorizontal, run: () => chain().command(leaveWord).setHorizontalRule().run() },
-        { id: 'page-break', label: 'Salto de página (Ctrl+Enter)', icon: ScissorsLineDashed, run: () => chain().setPageBreak().run() },
+        { id: 'divider', label: 'Línea divisoria', shortLabel: 'Línea', icon: SeparatorHorizontal, run: () => chain().command(leaveWord).setHorizontalRule().run() },
+        { id: 'page-break', label: 'Salto de página (Ctrl+Enter)', shortLabel: 'Salto de página', icon: ScissorsLineDashed, run: () => chain().setPageBreak().run() },
       ],
     },
   ];

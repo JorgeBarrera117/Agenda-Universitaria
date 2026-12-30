@@ -14,8 +14,8 @@ export const VoiceNoteNodeView = ({ node, editor, deleteNode, selected }: ReactN
   const name = typeof node.attrs.name === 'string' ? node.attrs.name : '';
   const wrapperRef = useRef<HTMLDivElement>(null);
   return (
-    <NodeViewWrapper ref={wrapperRef} className={`voice-note-node flex items-center gap-1 ${selected ? 'is-selected' : ''}`} data-drag-handle="">
-      <button
+    <NodeViewWrapper ref={wrapperRef} className={`voice-note-node flex items-center gap-1 ${editor.isEditable && selected ? 'is-selected' : ''}`} data-drag-handle={editor.isEditable ? "" : undefined}>
+      {editor.isEditable && <button
         type="button"
         onPointerDown={(event) => {
           if (event.pointerType === 'mouse' && event.button !== 0) return;
@@ -32,9 +32,9 @@ export const VoiceNoteNodeView = ({ node, editor, deleteNode, selected }: ReactN
         className="flex h-11 w-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-surface-container-high)] active:cursor-grabbing"
       >
         <GripVertical className="h-5 w-5" aria-hidden="true" />
-      </button>
+      </button>}
       <div className="min-w-0 flex-1">
-        <VoiceNoteEmbed audioId={audioId} fallbackName={name} onRemoved={deleteNode} />
+        <VoiceNoteEmbed audioId={audioId} fallbackName={name} onRemoved={editor.isEditable ? deleteNode : undefined} readOnly={!editor.isEditable} />
       </div>
     </NodeViewWrapper>
   );

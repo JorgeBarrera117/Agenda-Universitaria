@@ -39,6 +39,9 @@ import type { ToolbarContext } from '../types/toolbarContext';
 import { clipboardCommand, pastePlainText } from './editorClipboard';
 import { FONT_SIZES, HIGHLIGHT_BUTTON_LABEL } from './editorToolbarOptions';
 
+/** El mismo tope que los campos de Disposición. */
+const MAX_INDENT_CM = 10;
+
 /** Apartado «Inicio»: las mismas acciones en el teléfono (una fila) y en la PC (dos filas, como Word). */
 export function buildHomeGroups(context: ToolbarContext): ToolbarGroup[] {
   const { editor, docked, format, menus, showNotice, lastHighlight, painterActive, togglePainter, showMarks, toggleMarks, openSearch } = context;
@@ -103,8 +106,28 @@ export function buildHomeGroups(context: ToolbarContext): ToolbarGroup[] {
   const actBullet: ToolbarAction = { id: 'bullet', label: 'Lista con viñetas', icon: List, run: () => chain().toggleBulletList().run(), isActive: editor.isActive('bulletList') };
   const actOrdered: ToolbarAction = { id: 'ordered', label: 'Lista numerada', icon: ListOrdered, run: () => chain().toggleOrderedList().run(), isActive: editor.isActive('orderedList') };
   const actTasks: ToolbarAction = { id: 'tasks', label: 'Lista de tareas', icon: ListChecks, run: () => chain().toggleTaskList().run(), isActive: editor.isActive('taskList') };
-  const actOutdent: ToolbarAction = { id: 'outdent', label: 'Disminuir sangría', icon: IndentDecrease, run: () => chain().liftListItem(listItemType).run(), disabled: !editor.can().liftListItem(listItemType) };
-  const actIndent: ToolbarAction = { id: 'indent', label: 'Aumentar sangría', icon: IndentIncrease, run: () => chain().sinkListItem(listItemType).run(), disabled: !editor.can().sinkListItem(listItemType) };
+  // En una lista cambia el nivel; en un párrafo o un título, lo corre un centímetro (como Word)
+  const inList = editor.isActive('listItem') || editor.isActive('taskItem');
+  const block = editor.isActive('heading') ? 'heading' : 'paragraph';
+  const indentLeft = Number(editor.getAttributes(block).indentLeft ?? 0);
+  const indentBy = (step: 1 | -1) => {
+    const next = Math.min(MAX_INDENT_CM, Math.max(0, indentLeft + step));
+    chain().setParagraphFormat({ indentLeft: next || null }).run();
+  };
+  const actOutdent: ToolbarAction = {
+    id: 'outdent',
+    label: 'Disminuir sangría',
+    icon: IndentDecrease,
+    run: () => (inList ? chain().liftListItem(listItemType).run() : indentBy(-1)),
+    disabled: inList ? !editor.can().liftListItem(listItemType) : indentLeft <= 0,
+  };
+  const actIndent: ToolbarAction = {
+    id: 'indent',
+    label: 'Aumentar sangría',
+    icon: IndentIncrease,
+    run: () => (inList ? chain().sinkListItem(listItemType).run() : indentBy(1)),
+    disabled: inList ? !editor.can().sinkListItem(listItemType) : editor.isActive('codeBlock') || indentLeft >= MAX_INDENT_CM,
+  };
   const actStrike: ToolbarAction = { id: 'strike', label: 'Tachado', icon: Strikethrough, run: () => chain().toggleStrike().run(), isActive: editor.isActive('strike') };
   const actSubscript: ToolbarAction = { id: 'subscript', label: 'Subíndice (H₂O)', icon: Subscript, run: () => chain().toggleSubscript().run(), isActive: editor.isActive('subscript') };
   const actSuperscript: ToolbarAction = { id: 'superscript', label: 'Superíndice (x²)', icon: Superscript, run: () => chain().toggleSuperscript().run(), isActive: editor.isActive('superscript') };

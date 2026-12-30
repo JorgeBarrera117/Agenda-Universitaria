@@ -5,24 +5,26 @@ import type { ToolbarMenus } from '../../hooks/useToolbarMenus';
 import type { NoteMargins, NotePaperSize } from '../../types';
 import type { EditorPageLayout, PageLayoutChange } from '../../types/editorToolbar';
 import { MARGIN_PRESETS, PAPER_SIZES } from '../../utils/pageSetup';
+import { ParagraphSteppers } from './ParagraphSteppers';
 import { ParagraphFields } from './ParagraphFields';
 
 interface PageMenusProps {
   editor: Editor;
+  docked: boolean;
   menus: ToolbarMenus;
   pageLayout?: EditorPageLayout;
   onPageLayoutChange?: PageLayoutChange;
 }
 
 /** Menús de Disposición: márgenes, tamaño de la hoja y, en el teléfono, sangría y espaciado. */
-export const PageMenus: React.FC<PageMenusProps> = ({ editor, menus, pageLayout, onPageLayoutChange }) => {
+export const PageMenus: React.FC<PageMenusProps> = ({ editor, docked, menus, pageLayout, onPageLayoutChange }) => {
   const { openMenu, setOpenMenu, menuRef, menuClass, anchorStyle } = menus;
   return (
     <>
       {/* Teléfono: Disposición › Sangría y espaciado */}
       {openMenu === 'paragraph' && (
-        <div ref={menuRef} role="group" aria-label="Sangría y espaciado del párrafo" className={`${menuClass} left-0 w-max p-3`}>
-          <ParagraphFields editor={editor} />
+        <div ref={menuRef} role="group" aria-label="Sangría y espaciado del párrafo" className={`${menuClass} ${docked ? 'left-0 w-max' : 'inset-x-0 mx-auto max-w-sm'} p-3`}>
+          {docked ? <ParagraphFields editor={editor} /> : <ParagraphSteppers editor={editor} />}
         </div>
       )}
       {/* Disposición: márgenes y tamaño de la hoja */}

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Copy, ZoomIn, ZoomOut, RotateCcw, X } from 'lucide-react';
 import { useBackButton, BACK_PRIORITY } from '../hooks/useBackButton';
-import { copyImageToSystemClipboard } from '../utils/imageClipboard';
+import { copyImageToSystemClipboard, type ImageCopyResult } from '../utils/imageClipboard';
 
 const LONG_PRESS_MS = 450;
 const MOVE_TOLERANCE_PX = 10;
@@ -11,12 +11,14 @@ export interface ImageZoomModalProps {
   src: string;
   alt?: string;
   onClose: () => void;
+  onCopy?: (src: string) => Promise<ImageCopyResult>;
 }
 
 export const ImageZoomModal: React.FC<ImageZoomModalProps> = ({
   src,
   alt = 'Imagen en detalle',
   onClose,
+  onCopy = copyImageToSystemClipboard,
 }) => {
   const [scale, setScale] = useState(1);
   const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -50,7 +52,7 @@ export const ImageZoomModal: React.FC<ImageZoomModalProps> = ({
     if (isCopying) return;
     setIsCopying(true);
     setCopyStatus({ id: Date.now(), text: 'Copiando imagen…' });
-    const result = await copyImageToSystemClipboard(src);
+    const result = await onCopy(src);
     setIsCopying(false);
     setCopyStatus({
       id: Date.now(),

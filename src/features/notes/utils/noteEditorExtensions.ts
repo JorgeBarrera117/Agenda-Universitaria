@@ -20,13 +20,15 @@ import { VoiceNoteNode } from '../extensions/VoiceNoteNode';
 import type { FormulaEdit } from '../types/editorToolbar';
 
 interface NoteEditorExtensionsOptions {
+  /** Lector (app de Android): las fórmulas no se abren para editarlas. */
+  readOnly?: boolean;
   placeholder: string;
   /** Tocar una fórmula del texto la abre para editarla. */
   onEditFormula: (formula: FormulaEdit) => void;
 }
 
 /** Todo lo que sabe hacer el editor de apuntes: texto, listas, tablas, fórmulas, fotos, voz y páginas. */
-export function noteEditorExtensions({ placeholder, onEditFormula }: NoteEditorExtensionsOptions) {
+export function noteEditorExtensions({ placeholder, onEditFormula, readOnly = false }: NoteEditorExtensionsOptions) {
   return [
     StarterKit.configure({
       heading: { levels: [1, 2, 3] },
@@ -47,11 +49,11 @@ export function noteEditorExtensions({ placeholder, onEditFormula }: NoteEditorE
     // (la centrada va en modo «display»: límites de integrales y sumatorias arriba y abajo, más grande)
     InlineMath.configure({
       katexOptions: { throwOnError: false, strict: 'ignore' },
-      onClick: (node, pos) => onEditFormula({ latex: String(node.attrs.latex ?? ''), pos, kind: 'inline' }),
+      onClick: (node, pos) => !readOnly && onEditFormula({ latex: String(node.attrs.latex ?? ''), pos, kind: 'inline' }),
     }),
     BlockMath.configure({
       katexOptions: { throwOnError: false, strict: 'ignore', displayMode: true },
-      onClick: (node, pos) => onEditFormula({ latex: String(node.attrs.latex ?? ''), pos, kind: 'block' }),
+      onClick: (node, pos) => !readOnly && onEditFormula({ latex: String(node.attrs.latex ?? ''), pos, kind: 'block' }),
     }),
     // Sangría francesa de las referencias APA (clase «apa-ref» en el párrafo)
     HangingIndent,

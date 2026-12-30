@@ -3,6 +3,7 @@ import { Check, Search, MoreVertical } from 'lucide-react';
 import type { EditorSearch } from '../../hooks/useEditorSearch';
 import type { ToolbarMenus } from '../../hooks/useToolbarMenus';
 import type { EditorCommand } from '../../types/editorToolbar';
+import { fileCommandLabel } from '../../utils/editorOptions';
 
 interface PhoneDocumentRowProps {
   menus: ToolbarMenus;
@@ -70,7 +71,7 @@ export const PhoneDocumentRow: React.FC<PhoneDocumentRowProps> = ({ menus, searc
                   className="flex min-h-[44px] w-full items-center gap-3 rounded-2xl px-3 text-left text-sm text-[var(--color-md-on-surface)] transition-colors hover:bg-[var(--color-md-surface-container)] disabled:opacity-40"
                 >
                   <CommandIcon className="h-[18px] w-[18px] shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
-                  <span className="flex-1">{fileCommands.some((item) => item.id === command.id) && command.id !== 'share' && command.id !== 'print' ? `Exportar a ${command.label}` : command.label}</span>
+                  <span className="flex-1">{fileCommandLabel(command)}</span>
                   {command.isActive && <Check className="h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />}
                 </button>
               </React.Fragment>

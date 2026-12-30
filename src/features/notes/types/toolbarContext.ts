@@ -21,6 +21,7 @@ export interface ToolbarContext {
   isProcessingImage: boolean;
   openCamera: () => void;
   openGallery: () => void;
+  openShapes: () => void;
   onRecordVoice?: () => void;
   canPasteImage: boolean;
   pasteImage: () => Promise<void>;

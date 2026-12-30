@@ -12,3 +12,9 @@ export function normalizeLinkUrl(raw: string): string | null {
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) return `mailto:${text}`;
   return `https://${text}`;
 }
+
+/** ¿Parece una dirección? Sin espacios y con un punto («unal.edu.co»), o con su esquema. */
+export function looksLikeLink(raw: string): boolean {
+  const text = raw.trim();
+  return /^(https?:\/\/|mailto:|tel:)\S+$/i.test(text) || /^[^\s.]+(\.[^\s.]+)+$/.test(text);
+}

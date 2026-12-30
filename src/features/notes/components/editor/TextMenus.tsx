@@ -21,8 +21,8 @@ export const TextMenus: React.FC<TextMenusProps> = ({ editor, menus, format, cho
   const { currentBlock, activeFont, activeSize, activeLineHeight } = format;
 
   const insertSymbol = (symbol: string) => {
+    // El cuadro sigue abierto: en una fórmula suelen ir varios seguidos
     editor.chain().focus().insertContent(symbol).run();
-    setOpenMenu(null);
   };
 
   return (

@@ -41,3 +41,6 @@ dist-electron
 android/keystore.properties
 *.jks
 *.keystore
+
+# Isla del editor para la app de Android (npm run build:island)
+dist-island

@@ -8,6 +8,7 @@ import {
   Move,
   Scaling,
   Scissors,
+  Shapes,
   Trash2,
   ZoomIn,
 } from 'lucide-react';
@@ -20,6 +21,7 @@ import { moveSelectedMedia, updateSelectedImage } from './mediaSelection';
 /** Grupos de acciones del apartado «Formato de imagen» (o «Formato de nota de voz») para lo que está seleccionado. */
 export function buildMediaActions(editor: Editor, media: SelectedMedia, showNotice: (text: string) => void): ToolbarGroup[] {
   const { mediaKind, selectedImage, imageAttrs, canMoveUp, canMoveDown, setEditingImage, isSizeMenuOpen, setIsSizeMenuOpen, setZoomedImage } = media;
+  const { selectedShape, setShapePicker } = media;
   const { currentImageClip, setImageAlign, startMoving, copySelectedImage } = media;
 
   const moveActions: ToolbarAction[] = [
@@ -56,13 +58,14 @@ export function buildMediaActions(editor: Editor, media: SelectedMedia, showNoti
   const imageActions: ToolbarAction[] = [
     {
       id: 'edit',
-      label: 'Editar foto (recortar, girar, dibujar, texto)',
+      label: selectedShape ? 'Editar forma y color' : 'Editar foto (recortar, girar, dibujar, texto)',
       shortLabel: 'Editar',
-      icon: Edit2,
+      icon: selectedShape ? Shapes : Edit2,
       run: () => {
         if (!selectedImage) return;
         setIsSizeMenuOpen(false);
-        setEditingImage(selectedImage.node);
+        if (selectedShape) setShapePicker(selectedImage.node);
+        else setEditingImage(selectedImage.node);
       },
     },
     {
@@ -78,12 +81,12 @@ export function buildMediaActions(editor: Editor, media: SelectedMedia, showNoti
     { id: 'cut', label: 'Cortar imagen', icon: Scissors, run: () => void copySelectedImage(true) },
     {
       id: 'delete',
-      label: 'Eliminar imagen',
+      label: selectedShape ? 'Eliminar forma' : 'Eliminar imagen',
       icon: Trash2,
       run: () => {
         setIsSizeMenuOpen(false);
         editor.chain().focus().deleteSelection().run();
-        showNotice('Imagen eliminada.');
+        showNotice(selectedShape ? 'Forma eliminada.' : 'Imagen eliminada.');
       },
     },
   ];
@@ -106,6 +109,6 @@ export function buildMediaActions(editor: Editor, media: SelectedMedia, showNoti
     { label: 'Posición', actions: positionActions },
     { label: 'Tamaño', actions: sizeActions },
     moveGroup,
-    { label: 'Foto', actions: imageActions },
+    { label: selectedShape ? 'Forma' : 'Foto', actions: imageActions },
   ];
 }

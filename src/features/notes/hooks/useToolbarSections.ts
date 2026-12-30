@@ -7,7 +7,7 @@ import type { SelectedMedia } from './useSelectedMedia';
 interface ToolbarSectionsOptions {
   editor: Editor | null;
   docked: boolean;
-  media: Pick<SelectedMedia, 'selectedMedia' | 'mediaKind'>;
+  media: Pick<SelectedMedia, 'selectedMedia' | 'mediaKind' | 'selectedShape'>;
   /** Apartados que dependen de lo que recibe el editor. */
   available: Record<'disposicion' | 'apa' | 'vista' | 'archivo', boolean>;
   onOpenBackstage?: () => void;
@@ -42,15 +42,18 @@ export function useToolbarSections({ editor, docked, media, available, onOpenBac
     item.id === 'apa'
       ? { ...item, label: 'Referencias' }
       : item.id === 'formato' && media.mediaKind === 'voiceNote'
-        ? { ...item, label: 'Formato de nota de voz' }
-        : item
+        ? { ...item, label: 'Nota de voz' }
+        : item.id === 'formato' && media.selectedShape
+          ? { ...item, label: 'Formato de la forma' }
+          : item
   );
   const visibleSections = orderedSections.filter((item) =>
     item.id === 'tabla' ? inTable : item.id === 'formato' ? mediaSelected : item.id === 'inicio' || item.id === 'insertar' ? true : available[item.id]
   );
   const activeSection: ToolbarSection = visibleSections.some((item) => item.id === section) ? section : 'inicio';
   const activeSectionLabel = visibleSections.find((item) => item.id === activeSection)?.label ?? 'Inicio';
-  const chooseSection = (next: ToolbarSection) => {
+  /** `keepMenu`: el panel de opciones sigue abierto mientras la barra cambia de apartado. */
+  const chooseSection = (next: ToolbarSection, keepMenu = false) => {
     if (next === 'archivo' && docked && onOpenBackstage) {
       closeMenus();
       onOpenBackstage();
@@ -58,7 +61,7 @@ export function useToolbarSections({ editor, docked, media, available, onOpenBac
     }
     if (next === 'formato' && section !== 'formato') setSectionBeforeMedia(activeSection);
     setSection(next);
-    closeMenus();
+    if (!keepMenu) closeMenus();
     resetScroll();
   };
 

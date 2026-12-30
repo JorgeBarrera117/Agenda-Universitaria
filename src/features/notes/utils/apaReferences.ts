@@ -30,7 +30,7 @@ export interface ReferenceSegment {
 
 export const REFERENCE_KIND_LABELS: Record<ReferenceKind, string> = {
   book: 'Libro',
-  article: 'Artículo de revista',
+  article: 'Artículo',
   web: 'Página web',
 };
 

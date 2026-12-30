@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { BACK_PRIORITY, useBackButton } from '../../../shared/hooks/useBackButton';
 import type { ToolbarMenuId } from '../types/editorToolbar';
 import { TOOLBAR_MENU_CLASS } from '../utils/editorToolbarOptions';
 
@@ -7,8 +8,6 @@ export function useToolbarMenus(docked: boolean) {
   const [openMenu, setOpenMenu] = useState<ToolbarMenuId | null>(null);
   // PC: el menú de fuente o tamaño se abre bajo su cuadro (px desde el borde izquierdo de la cinta)
   const [comboAnchor, setComboAnchor] = useState<number | null>(null);
-  // PC: tamaño elegido en la cuadrícula de «Insertar tabla»
-  const [tableGridHover, setTableGridHover] = useState({ rows: 0, cols: 0 });
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -32,7 +31,25 @@ export function useToolbarMenus(docked: boolean) {
     };
   }, [openMenu]);
 
+  // Android: Atrás cierra el menú abierto, no el apunte
+  useBackButton(() => {
+    setOpenMenu(null);
+    return true;
+  }, BACK_PRIORITY.MODAL, openMenu !== null);
+
   const toggleMenu = (menu: ToolbarMenuId) => setOpenMenu((current) => (current === menu ? null : menu));
+
+  // PC: Alt+Q busca una opción por su nombre, como en Word
+  useEffect(() => {
+    if (!docked) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!event.altKey || event.ctrlKey || event.metaKey || event.key.toLowerCase() !== 'q') return;
+      event.preventDefault();
+      setOpenMenu((current) => (current === 'section' ? null : 'section'));
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [docked]);
 
   /** PC: abre el menú bajo el botón cuya etiqueta empieza por `labelPrefix`. */
   const openAnchoredMenu = (menu: ToolbarMenuId, labelPrefix: string) => {
@@ -49,7 +66,7 @@ export function useToolbarMenus(docked: boolean) {
   // PC: bajo el botón que lo abrió
   const anchorStyle = docked && comboAnchor !== null ? { left: comboAnchor } : undefined;
 
-  return { openMenu, setOpenMenu, toggleMenu, openAnchoredMenu, menuRef, menuClass, anchorStyle, setComboAnchor, tableGridHover, setTableGridHover };
+  return { openMenu, setOpenMenu, toggleMenu, openAnchoredMenu, menuRef, menuClass, anchorStyle, setComboAnchor };
 }
 
 export type ToolbarMenus = ReturnType<typeof useToolbarMenus>;

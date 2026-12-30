@@ -280,6 +280,8 @@ export const VoiceRecorderModal: React.FC<VoiceRecorderModalProps> = ({ isOpen, 
 const PLAY_EVENT = 'agenda-voice-note-play';
 
 interface VoiceNoteCardProps {
+  /** Solo se escucha y se comparte: sin renombrar ni borrar. */
+  readOnly?: boolean;
   audio: NoteAudio;
   onRename: () => void;
   onDelete: () => void;
@@ -287,7 +289,7 @@ interface VoiceNoteCardProps {
   extraMenuItems?: KebabMenuItem[];
 }
 
-export const VoiceNoteCard: React.FC<VoiceNoteCardProps> = ({ audio, onRename, onDelete, extraMenuItems = [] }) => {
+export const VoiceNoteCard: React.FC<VoiceNoteCardProps> = ({ audio, onRename, onDelete, extraMenuItems = [], readOnly = false }) => {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentMs, setCurrentMs] = useState(0);
@@ -409,6 +411,18 @@ export const VoiceNoteCard: React.FC<VoiceNoteCardProps> = ({ audio, onRename, o
           <span role="status">{fileStatus ? ` · ${fileStatus}` : ''}</span>
         </p>
       </div>
+      {readOnly ? (
+        <button
+          type="button"
+          aria-label={`Compartir ${audio.name}`}
+          title="Compartir"
+          onClick={() => void runFileAction(shareNoteAudio, 'No se pudo compartir')}
+          disabled={fileStatus === 'Preparando el audio…'}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--color-md-primary)]"
+        >
+          <Share2 className="h-5 w-5" aria-hidden="true" />
+        </button>
+      ) : (
       <M3KebabMenu
         size="sm"
         ariaLabel={`Opciones de ${audio.name}`}
@@ -440,6 +454,7 @@ export const VoiceNoteCard: React.FC<VoiceNoteCardProps> = ({ audio, onRename, o
           { id: 'delete', label: 'Eliminar', icon: <Trash2 className="h-4 w-4" />, variant: 'destructive', onClick: onDelete },
         ]}
       />
+      )}
     </div>
   );
 };
@@ -527,6 +542,7 @@ const DeleteVoiceNoteDialog: React.FC<DeleteVoiceNoteDialogProps> = ({ audio, on
  * ------------------------------------------------------------------------------------------- */
 
 interface VoiceNoteEmbedProps {
+  readOnly?: boolean;
   audioId: string;
   /** Nombre guardado en el texto: se muestra si la grabación ya no existe. */
   fallbackName?: string;
@@ -544,7 +560,7 @@ interface VoiceNoteEmbedProps {
  * renombra en otra parte, se actualiza). Si la grabación ya no existe (p. ej. se deshizo un borrado
  * o el apunte llegó de un respaldo sin audios), lo dice en vez de quedar como un hueco.
  */
-export const VoiceNoteEmbed: React.FC<VoiceNoteEmbedProps> = ({ audioId, fallbackName, onRemoved, onDelete }) => {
+export const VoiceNoteEmbed: React.FC<VoiceNoteEmbedProps> = ({ audioId, fallbackName, onRemoved, onDelete, readOnly = false }) => {
   const { audio, renameAudio, removeAudio } = useNoteAudio(audioId);
   const [renaming, setRenaming] = useState<NoteAudio | null>(null);
   const [deleting, setDeleting] = useState<NoteAudio | null>(null);
@@ -579,7 +595,7 @@ export const VoiceNoteEmbed: React.FC<VoiceNoteEmbedProps> = ({ audioId, fallbac
 
   return (
     <>
-      <VoiceNoteCard audio={audio} onRename={() => setRenaming(audio)} onDelete={() => setDeleting(audio)} />
+      <VoiceNoteCard audio={audio} readOnly={readOnly} onRename={() => setRenaming(audio)} onDelete={() => setDeleting(audio)} />
       <RenameVoiceNoteDialog audio={renaming} onClose={() => setRenaming(null)} onRename={(_id, name) => renameAudio(name)} />
       <DeleteVoiceNoteDialog
         audio={deleting}
@@ -601,6 +617,7 @@ export const VoiceNoteEmbed: React.FC<VoiceNoteEmbedProps> = ({ audioId, fallbac
  * ------------------------------------------------------------------------------------------- */
 
 interface VoiceNotesSectionProps {
+  readOnly?: boolean;
   audios: NoteAudio[];
   onRecord: () => void;
   onRename: (id: string, name: string) => Promise<void>;
@@ -616,6 +633,7 @@ interface VoiceNotesSectionProps {
 
 export const VoiceNotesSection: React.FC<VoiceNotesSectionProps> = ({
   audios,
+  readOnly = false,
   onRecord,
   onRename,
   onDelete,
@@ -636,20 +654,23 @@ export const VoiceNotesSection: React.FC<VoiceNotesSectionProps> = ({
           {title}
           <span className="ml-1.5 font-medium text-[var(--color-md-on-surface-variant)]">{audios.length}</span>
         </h3>
-        <button
-          type="button"
-          onClick={onRecord}
-          aria-label="Grabar otra nota de voz"
-          className="hit-44 flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95"
-        >
-          <Mic className="h-4 w-4" aria-hidden="true" />
-        </button>
+        {!readOnly && (
+          <button
+            type="button"
+            onClick={onRecord}
+            aria-label="Grabar otra nota de voz"
+            className="hit-44 flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-all duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-95"
+          >
+            <Mic className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
         {audios.map((audio) => (
           <VoiceNoteCard
             key={audio.id}
             audio={audio}
+            readOnly={readOnly}
             onRename={() => setRenaming(audio)}
             onDelete={() => setDeleting(audio)}
             extraMenuItems={

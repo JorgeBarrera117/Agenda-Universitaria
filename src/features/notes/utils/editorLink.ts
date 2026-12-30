@@ -1,5 +1,5 @@
 import type { Editor } from '@tiptap/react';
-import { normalizeLinkUrl } from './editorText';
+import { looksLikeLink, normalizeLinkUrl } from './editorText';
 
 /** Enlace en edición: la dirección y, si no había texto seleccionado, el que se verá. */
 export interface LinkDraft {
@@ -11,8 +11,11 @@ export interface LinkDraft {
 /** Lo que muestra el cuadro del enlace al abrirse (si el cursor está en un enlace, para editarlo). */
 export function readLinkDraft(editor: Editor): LinkDraft {
   const href: unknown = editor.getAttributes('link').href;
+  // Si lo seleccionado ya es una dirección, no hay que volver a escribirla
+  const { from, to } = editor.state.selection;
+  const selected = editor.state.doc.textBetween(from, to, ' ').trim();
   const needsText = editor.state.selection.empty && !editor.isActive('link');
-  return { url: typeof href === 'string' ? href : '', text: '', needsText };
+  return { url: typeof href === 'string' ? href : looksLikeLink(selected) ? selected : '', text: '', needsText };
 }
 
 /** Aplica el enlace del cuadro; con la dirección vacía, lo quita. */

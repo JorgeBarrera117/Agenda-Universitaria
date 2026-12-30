@@ -21,7 +21,7 @@ export interface EditorCommand {
 export interface ToolbarAction {
   id: string;
   label: string;
-  /** PC: texto del botón cuando va rotulado (`labeled`). */
+  /** Nombre corto: el de los botones rotulados y el del panel de opciones. */
   shortLabel?: string;
   /** PC: botón con ícono y texto, como los de Insertar en Word. */
   labeled?: boolean;

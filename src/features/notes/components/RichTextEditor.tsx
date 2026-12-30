@@ -8,10 +8,12 @@ import type { ToolbarContext } from '../types/toolbarContext';
 import { LinkDialog } from './editor/LinkDialog';
 import { MediaToolbar } from './editor/MediaToolbar';
 import { NavigationPane } from './editor/NavigationPane';
+import { OptionsPanel } from './editor/OptionsPanel';
 import { PhoneSectionPicker } from './editor/PhoneSectionPicker';
 import { PhoneDocumentRow } from './editor/PhoneDocumentRow';
 import { RibbonTabs } from './editor/RibbonTabs';
 import { SearchPanel } from './editor/SearchPanel';
+import { ShapePicker } from './editor/ShapePicker';
 import { TextContextMenu } from './editor/TextContextMenu';
 import { type HighlightColor } from '../extensions/NoteHighlight';
 
@@ -24,6 +26,7 @@ import { useTextContextMenu } from '../hooks/useTextContextMenu';
 import { useNoteTiptapEditor } from '../hooks/useNoteTiptapEditor';
 import { useMoveMode } from '../hooks/useMoveMode';
 import { useNavigationPane } from '../hooks/useNavigationPane';
+import { useQuietKeyboard } from '../hooks/useQuietKeyboard';
 import { useCaretReveal, useKeyboardInset } from '../hooks/useEditorViewport';
 import { useFormatPainter } from '../hooks/useFormatPainter';
 import { readLastHighlight } from '../utils/editorPreferences';
@@ -32,7 +35,9 @@ import { useSelectedMedia } from '../hooks/useSelectedMedia';
 import { useToolbarMenus } from '../hooks/useToolbarMenus';
 import { useToolbarSections } from '../hooks/useToolbarSections';
 import { useRovingToolbar, useToolbarScroll } from '../hooks/useToolbarNavigation';
+import { collectEditorOptions } from '../utils/collectEditorOptions';
 import { readTextFormat } from '../utils/textFormat';
+import { parseShape } from '../utils/noteShapes';
 import { type ShadeTarget } from '../utils/tableShading';
 import { ImageEditModal } from './ImageEditModal';
 import { Loader2, Move } from 'lucide-react';
@@ -43,6 +48,8 @@ import { Capacitor } from '@capacitor/core';
 export type { EditorCommand } from '../types/editorToolbar';
 
 interface RichTextEditorProps {
+  /** Lector de la app de Android: solo el texto, sin barra. */
+  readOnly?: boolean;
   content: string;
   onChange: (html: string) => void;
   placeholder?: string;
@@ -84,6 +91,7 @@ interface RichTextEditorProps {
 }
 
 export const RichTextEditor: React.FC<RichTextEditorProps> = ({
+  readOnly = false,
   content,
   onChange,
   placeholder = 'Comienza a redactar tu apunte aquí…',
@@ -116,6 +124,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
   const editor = useNoteTiptapEditor({
     content,
+    readOnly,
     onChange,
     placeholder,
     onImageError,
@@ -132,8 +141,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   }, [editor, onEditorReady]);
 
   const media = useSelectedMedia({ editor, insertImageFiles, startMove: setMoving, showNotice });
-  const { selectedMedia, mediaKind, imageClip, setImageClip, zoomedImage, setZoomedImage, editingImage, setEditingImage, handleImageInsert, saveEditedImage, pasteImage } = media;
-  useImageLongPress(editor, setImageClip, showNotice);
+  const { selectedMedia, mediaKind, imageClip, setImageClip, zoomedImage, setZoomedImage, editingImage, setEditingImage, handleImageInsert, saveEditedImage, pasteImage, shapePicker, setShapePicker, saveShape } = media;
+  useImageLongPress(editor, setImageClip, showNotice, movingRef);
 
   // PC: la cinta va acoplada arriba (ver toolbarHost)
   const docked = toolbarHost !== null;
@@ -147,6 +156,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const keyboardInset = useKeyboardInset();
 
   useCaretReveal(editor, toolbarRef);
+  useQuietKeyboard(editor, toolbarRef);
 
   // Menús sobre la barra (tipo de bloque, resaltador, color de texto): uno abierto a la vez.
   const menus = useToolbarMenus(docked);
@@ -182,6 +192,14 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
   if (!editor) return null;
 
+  if (readOnly) {
+    return (
+      <div className={`w-full min-w-0 ${apa?.enabled ? 'note-apa' : ''}`}>
+        <EditorContent editor={editor} />
+      </div>
+    );
+  }
+
   const format = readTextFormat(editor);
 
   /** Abre el cuadro del enlace con lo que ya hay (si el cursor está en un enlace, para editarlo). */
@@ -205,6 +223,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     isProcessingImage,
     openCamera,
     openGallery,
+    openShapes: () => setShapePicker('new'),
     onRecordVoice,
     // En Android siempre visible: lee el portapapeles del teléfono (fotos copiadas aquí o en
     // otra app); en la web, solo cuando hay una foto copiada dentro del editor
@@ -222,6 +241,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     navOpen,
     toggleNav,
   };
+  const optionsPanel = menus.openMenu === 'section' && (
+    <OptionsPanel editor={editor} docked={docked} menus={menus} sections={sections} options={collectEditorOptions(toolbarContext, sections.visibleSections, media)} keyboardInset={keyboardInset} />
+  );
   const liveNotices = (
     <>
       {notice && (
@@ -245,7 +267,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   );
 
   // Pestañas de la cinta (PC) y selector de apartado (teléfono): se usan en la barra normal y en la de la foto
-  const dockedTabsRow = docked ? <RibbonTabs sections={sections} search={search} leading={ribbonLeading} center={ribbonCenter} trailing={ribbonTrailing} /> : null;
+  const dockedTabsRow = docked ? <RibbonTabs sections={sections} search={search} menus={menus} leading={ribbonLeading} center={ribbonCenter} trailing={ribbonTrailing} /> : null;
   const phoneSectionPicker = <PhoneSectionPicker docked={docked} sections={sections} menus={menus} mediaKind={mediaKind} />;
 
   return (
@@ -296,6 +318,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               `fixed bottom-0 left-0 right-0 z-30 ${toolbarMotionClass} border-t border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container)]/95 pb-[max(0.4rem,env(safe-area-inset-bottom))] pt-1 backdrop-blur-xl sm:px-6 soft:mx-2 soft:mb-[max(0.5rem,env(safe-area-inset-bottom))] soft:rounded-3xl soft:border-t-0 soft:bg-[var(--color-md-card-bg)]/95 soft:pb-1.5 soft:pt-1.5 soft:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_10px_30px_-8px_rgb(0_0_0/0.25)]`
         }
       >
+        {optionsPanel}
         {moving ? (
           /* Modo «Mover»: el siguiente toque en el texto elige el sitio nuevo */
           <div role="status" className="m3-menu-enter mx-auto flex max-w-3xl items-center gap-2 py-0.5 lg:max-w-[1280px]">
@@ -375,6 +398,14 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         showNotice={showNotice}
       />
       <LinkDialog editor={editor} linkDraft={linkDraft} setLinkDraft={setLinkDraft} />
+
+      {shapePicker && (
+        <ShapePicker
+          savedShape={shapePicker === 'new' ? null : parseShape(shapePicker.attrs.shape)}
+          onClose={() => setShapePicker(null)}
+          onChoose={saveShape}
+        />
+      )}
 
       {/* También en un portal: así queda por encima de la barra inferior (que vive en <body>) */}
       {editingImage &&

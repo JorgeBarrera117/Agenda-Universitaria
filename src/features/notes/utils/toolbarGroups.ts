@@ -1,3 +1,5 @@
+import type { Node as PMNode } from '@tiptap/pm/model';
+import type { Selection, Transaction } from '@tiptap/pm/state';
 import {
   Hash,
   Columns2,
@@ -33,13 +35,29 @@ import { buildHomeGroups } from './toolbarHomeGroups';
 import { buildInsertGroups } from './toolbarInsertGroups';
 
 /** ¿La tabla del cursor tiene la primera fila como encabezado? (Aunque el cursor esté en otra fila.) */
-function hasHeaderRow({ state }: ToolbarContext['editor']): boolean {
-  const { $from } = state.selection;
+function hasHeaderRow(editor: ToolbarContext['editor']): boolean {
+  return currentTable(editor.state.selection)?.table.firstChild?.firstChild?.type.name === 'tableHeader';
+}
+
+/** La tabla donde está el cursor y dónde empieza su contenido. */
+function currentTable({ $from }: Selection): { table: PMNode; start: number } | null {
   for (let depth = $from.depth; depth > 0; depth--) {
-    const node = $from.node(depth);
-    if (node.type.name === 'table') return node.firstChild?.firstChild?.type.name === 'tableHeader';
+    if ($from.node(depth).type.name === 'table') return { table: $from.node(depth), start: $from.start(depth) };
   }
-  return false;
+  return null;
+}
+
+/** Tras agregar o quitar una fila: la primera es el encabezado y la segunda, una fila normal. */
+function headerOnFirstRow({ tr }: { tr: Transaction }): boolean {
+  const found = currentTable(tr.selection);
+  if (!found) return true;
+  const { tableHeader, tableCell } = tr.doc.type.schema.nodes;
+  found.table.forEach((row, rowOffset, index) => {
+    if (index > 1) return;
+    // Cambiar el tipo de una celda no mueve las posiciones de las demás
+    row.forEach((cell, cellOffset) => tr.setNodeMarkup(found.start + rowOffset + 1 + cellOffset, index === 0 ? tableHeader : tableCell, cell.attrs));
+  });
+  return true;
 }
 
 /** Apartado «Tabla» (solo con el cursor dentro de una tabla). */
@@ -78,12 +96,21 @@ function buildTableGroups(context: ToolbarContext): ToolbarGroup[] {
     { id: 'merge', label: 'Combinar celdas seleccionadas', shortLabel: 'Combinar celdas', icon: TableCellsMerge, run: () => chain().mergeCells().run(), disabled: !editor.can().mergeCells() },
     { id: 'split', label: 'Dividir celda', shortLabel: 'Dividir celda', icon: TableCellsSplit, run: () => chain().splitCell().run(), disabled: !editor.can().splitCell() },
   ];
+  // El encabezado es siempre la primera fila: una fila nueva encima lo pasa a ser, y al quitarlo lo es la siguiente
+  const inHeader = hasHeaderRow(editor) && editor.isActive('tableHeader');
+  const addRowAbove = () => (inHeader ? chain().addRowBefore().command(headerOnFirstRow).run() : chain().addRowBefore().run());
+  const removeRow = () => {
+    // Quitar la única fila es quitar la tabla: antes el botón no hacía nada
+    if (currentTable(editor.state.selection)?.table.childCount === 1) chain().deleteTable().run();
+    else if (inHeader) chain().deleteRow().command(headerOnFirstRow).run();
+    else chain().deleteRow().run();
+  };
   const cellActions: ToolbarAction[] = [
-    { id: 'row-before', label: 'Agregar fila arriba', shortLabel: 'Fila arriba', icon: BetweenHorizontalStart, run: () => chain().addRowBefore().run() },
+    { id: 'row-before', label: 'Agregar fila arriba', shortLabel: 'Fila arriba', icon: BetweenHorizontalStart, run: addRowAbove },
     { id: 'row-add', label: 'Agregar fila debajo', shortLabel: 'Fila debajo', icon: BetweenHorizontalEnd, run: () => chain().addRowAfter().run() },
     { id: 'col-before', label: 'Agregar columna a la izquierda', shortLabel: 'Columna izquierda', icon: BetweenVerticalStart, run: () => chain().addColumnBefore().run() },
     { id: 'col-add', label: 'Agregar columna a la derecha', shortLabel: 'Columna derecha', icon: BetweenVerticalEnd, run: () => chain().addColumnAfter().run() },
-    { id: 'row-del', label: 'Quitar esta fila', shortLabel: 'Quitar fila', icon: TableRowsSplit, run: () => chain().deleteRow().run() },
+    { id: 'row-del', label: 'Quitar esta fila', shortLabel: 'Quitar fila', icon: TableRowsSplit, run: removeRow },
     { id: 'col-del', label: 'Quitar esta columna', shortLabel: 'Quitar columna', icon: TableColumnsSplit, run: () => chain().deleteColumn().run() },
     { id: 'table-del', label: 'Eliminar la tabla', shortLabel: 'Eliminar tabla', icon: Grid2x2X, run: () => chain().deleteTable().run() },
   ];

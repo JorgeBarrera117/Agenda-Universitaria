@@ -1,0 +1,9 @@
+/* Estilos de la isla del editor (ADR 024): los mismos de la app. Su Vite arranca en island/, así que
+   Tailwind no vería las clases de src/ sin esta indicación. */
+@import "../index.css";
+@source "../";
+
+/* El fondo del lector lo dibuja Android desde el primer fotograma. */
+body {
+  background-color: transparent;
+}

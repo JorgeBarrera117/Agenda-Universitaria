@@ -128,9 +128,9 @@ export const ReferenceGeneratorModal: React.FC<ReferenceGeneratorModalProps> = (
           {canInsert && <p className="mt-2 text-xs text-[var(--color-md-on-surface-variant)]">Cita en el texto: {citation}</p>}
         </div>
 
-        <label className="flex items-center gap-2 text-sm font-medium text-[var(--color-md-on-surface)]">
-          <input type="checkbox" checked={withCitation} onChange={(event) => setWithCitation(event.target.checked)} className="h-4 w-4 accent-[var(--color-md-primary)]" />
-          Insertar también la cita {citation} donde está el cursor
+        <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-[var(--color-md-on-surface)]">
+          <input type="checkbox" checked={withCitation} onChange={(event) => setWithCitation(event.target.checked)} className="h-5 w-5 shrink-0 accent-[var(--color-md-primary)]" />
+          Escribir también la cita{canInsert ? ` ${citation}` : ''} donde está el cursor
         </label>
 
         <ModalActions>
@@ -138,7 +138,7 @@ export const ReferenceGeneratorModal: React.FC<ReferenceGeneratorModalProps> = (
             Cancelar
           </Button>
           <Button icon={<Quote className="h-4 w-4" aria-hidden="true" />} type="submit" variant="primary" size="sm" disabled={!canInsert}>
-            Insertar referencia
+            Insertar
           </Button>
         </ModalActions>
       </form>

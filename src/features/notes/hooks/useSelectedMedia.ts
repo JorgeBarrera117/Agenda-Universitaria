@@ -7,7 +7,8 @@ import { Capacitor } from '@capacitor/core';
 import { copyImageToSystemClipboard, readImageFromSystemClipboard } from '../../../shared/utils/imageClipboard';
 import type { NoteImageAttrs } from '../extensions/NoteImage';
 import { placeImage, type ImageAlign } from '../utils/imageLayout';
-import { findNodePos } from '../utils/editorInsert';
+import { findNodePos, placeBlockNode } from '../utils/editorInsert';
+import { parseShape, type ShapeImage } from '../utils/noteShapes';
 import { copyNoticeText, insertImageInView, mediaKindOf, type ImageClip } from '../utils/editorMedia';
 import { placeCursorAfterImage, updateSelectedImage } from '../utils/mediaSelection';
 import type { MovingMedia } from './useMoveMode';
@@ -25,6 +26,8 @@ export function useSelectedMedia({ editor, insertImageFiles, startMove, showNoti
   const [imageClip, setImageClip] = useState<ImageClip | null>(null);
   // Foto abierta en el editor de fotos (la instancia del nodo permite encontrarla al guardar)
   const [editingImage, setEditingImage] = useState<PMNode | null>(null);
+  // Forma nueva, o la del apunte que se está cambiando
+  const [shapePicker, setShapePicker] = useState<'new' | PMNode | null>(null);
   const [isSizeMenuOpen, setIsSizeMenuOpen] = useState(false);
   const sizeMenuRef = useRef<HTMLDivElement>(null);
 
@@ -67,6 +70,7 @@ export function useSelectedMedia({ editor, insertImageFiles, startMove, showNoti
   const mediaKind = selectedMedia ? mediaKindOf(selectedMedia.node) : null;
   const selectedImage = mediaKind === 'image' ? selectedMedia : null;
   const imageAttrs = selectedImage ? (selectedImage.node.attrs as NoteImageAttrs) : null;
+  const selectedShape = parseShape(imageAttrs?.shape);
   const mediaPos = state && selectedMedia ? state.doc.resolve(selectedMedia.from) : null;
   const mediaIndex = mediaPos?.index() ?? 0;
   const mediaParent = mediaPos?.parent ?? null;
@@ -105,6 +109,22 @@ export function useSelectedMedia({ editor, insertImageFiles, startMove, showNoti
     tr.setSelection(NodeSelection.create(tr.doc, pos));
     view.dispatch(tr);
     showNotice('Foto editada.');
+  };
+
+  /** Pone la forma nueva en el cursor, o cambia la que se estaba editando; queda seleccionada. */
+  const saveShape = (attrs: ShapeImage) => {
+    const target = shapePicker;
+    setShapePicker(null);
+    if (!editor || !target) return;
+    const { state, view } = editor;
+    const tr = state.tr;
+    let pos: number;
+    if (target === 'new') pos = placeBlockNode(tr, state.schema.nodes.image.create({ ...attrs, width: 45 }));
+    else {
+      pos = findNodePos(state.doc, target);
+      if (pos >= 0) tr.setNodeMarkup(pos, undefined, { ...target.attrs, ...attrs });
+    }
+    if (pos >= 0) view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, pos)).scrollIntoView());
   };
 
   /**
@@ -164,6 +184,10 @@ export function useSelectedMedia({ editor, insertImageFiles, startMove, showNoti
     setImageClip,
     editingImage,
     setEditingImage,
+    selectedShape,
+    shapePicker,
+    setShapePicker,
+    saveShape,
     isSizeMenuOpen,
     setIsSizeMenuOpen,
     sizeMenuRef,
