@@ -5,7 +5,8 @@ import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { QrScanner } from '../../transfer/components/QrScanner';
 import type { RoomInvite } from '../../localRoom/types/room';
 import type { TransferInvite } from '../../transfer/services/transferProtocol';
-import { classifyUniversalQr, type QuickShareUploadInvite } from '../services/quickShareProtocol';
+import { qrDevice } from '../services/qrImport';
+import { classifyUniversalQr, unsupportedQrHint, type QuickShareUploadInvite } from '../services/quickShareProtocol';
 import {
   receiveQuickShare,
   uploadQuickShare,
@@ -87,6 +88,12 @@ export const UniversalQrScannerModal: React.FC<UniversalQrScannerModalProps> = (
         return true;
       }
 
+      const unsupported = unsupportedQrHint(classified, qrDevice());
+      if (unsupported) {
+        setState({ phase: 'scanning', hint: unsupported });
+        return false;
+      }
+
       if (classified.type === 'room') {
         onOpenRoomInvite(classified.invite);
         return true;
@@ -140,7 +147,9 @@ export const UniversalQrScannerModal: React.FC<UniversalQrScannerModalProps> = (
               {state.hint ??
                 (uploadPayload
                   ? `En tu PC toca Compartir → Recibir un elemento del teléfono y apunta al QR para enviar «${uploadPayload.title}».`
-                  : 'Apunta al QR de un elemento, horario, Sala Local, copia completa o recepción de tu PC.')}
+                  : qrDevice() === 'android'
+                    ? 'Apunta al QR de un elemento, horario, Sala Local, copia completa o recepción de tu PC.'
+                    : 'Muéstrale a la cámara el código QR de una materia, un docente, un apunte, una tarea o un horario.')}
             </p>
           </>
         )}

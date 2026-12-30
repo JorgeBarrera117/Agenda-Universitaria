@@ -246,6 +246,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
     onContent: (content) => setImportPackage(parseAgclassContent(content)),
     onError: (message) => showToast(message),
   });
+  const openImport = () => shareHub.openImport({ title: 'Importar una materia', onPickFile: agclassPicker.open });
 
   // Quitar una clase del horario desde la ficha (menú ⋮ de la clase o «Editar clase»)
   const deleteSlotDialog = (
@@ -435,7 +436,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
             triggerClassName={SECTION_SECONDARY_BUTTON}
             items={[
               { id: 'share-plan', label: 'Compartir mi plan', icon: <Share2 className="h-4 w-4" />, onClick: () => void handleSharePlan() },
-              { id: 'import-subject', label: 'Importar una materia', icon: <Import className="h-4 w-4" />, onClick: agclassPicker.open },
+              { id: 'import-subject', label: 'Importar una materia', icon: <Import className="h-4 w-4" />, onClick: openImport },
             ]}
           />
         }
@@ -488,7 +489,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                 <Button variant="secondary" size="sm" icon={<BookPlus className="h-4 w-4" />} onClick={handleOpenCreate} className="min-h-10">
                   {subjects.length === 0 ? 'Agregar mi primera materia' : 'Nueva materia'}
                 </Button>
-                <Button variant="outline" size="sm" icon={<Import className="h-4 w-4" />} onClick={agclassPicker.open} className="min-h-10">
+                <Button variant="outline" size="sm" icon={<Import className="h-4 w-4" />} onClick={openImport} className="min-h-10">
                   Importar una materia
                 </Button>
               </div>

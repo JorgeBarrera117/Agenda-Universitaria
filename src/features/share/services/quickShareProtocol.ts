@@ -236,3 +236,23 @@ export function classifyUniversalQr(text: string): UniversalQrResult {
   }
   return { type: 'unknown' };
 }
+
+/** Dónde corre la app: de eso depende qué códigos QR puede atender. */
+export type QrDevice = 'android' | 'windows' | 'browser';
+
+/**
+ * Por qué este dispositivo no puede atender un código que sí es de la agenda, o null si puede. Un
+ * navegador no abre conexiones a la red wifi: solo recibe lo que cabe entero en el código (ADR 063).
+ */
+export function unsupportedQrHint(classified: UniversalQrResult, device: QrDevice): string | null {
+  if (device === 'android' || classified.type === 'unknown') return null;
+  if (classified.type === 'transfer') return 'Ese código pasa una agenda completa. Léelo con la app de tu teléfono.';
+  if (classified.type === 'room') {
+    return device === 'browser' ? 'Ese código es de una Sala Local. Entra con la app de Android o de Windows.' : null;
+  }
+  if (classified.invite.mode === 'lan-upload') return 'Ese código lo lee un teléfono, para enviarle algo a esa PC.';
+  if (classified.invite.mode === 'lan' && device === 'browser') {
+    return 'Ese contenido viaja por wifi y el navegador no puede recibirlo. Pídelo como archivo, o léelo con la app de Android o de Windows.';
+  }
+  return null;
+}

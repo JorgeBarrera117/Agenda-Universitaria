@@ -150,6 +150,12 @@ export const NotesView: React.FC<NotesViewProps> = ({
     shareHub.openNote({ note });
   };
 
+  const openImport = () =>
+    shareHub.openImport({
+      title: 'Importar un apunte',
+      onPickFile: () => importInputRef.current?.click(),
+    });
+
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -415,7 +421,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
         }
         secondaryOnPhone
         secondary={
-          <button type="button" onClick={() => importInputRef.current?.click()} className={SECTION_SECONDARY_BUTTON} aria-label="Importar un apunte compartido">
+          <button type="button" onClick={openImport} className={SECTION_SECONDARY_BUTTON} aria-label="Importar un apunte compartido">
             <FileDown aria-hidden="true" />
             Importar
           </button>
@@ -503,7 +509,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
                 <Button variant="secondary" size="sm" icon={<FilePlus2 className="h-4 w-4" aria-hidden="true" />} onClick={handleOpenCreate} className="min-h-10">
                   Escribir mi primer apunte
                 </Button>
-                <Button variant="outline" size="sm" icon={<FileDown className="h-4 w-4" aria-hidden="true" />} onClick={() => importInputRef.current?.click()} className="min-h-10">
+                <Button variant="outline" size="sm" icon={<FileDown className="h-4 w-4" aria-hidden="true" />} onClick={openImport} className="min-h-10">
                   Importar un apunte
                 </Button>
               </div>

@@ -195,3 +195,21 @@ test('agenda_link permite solo http/https y rechaza esquemas peligrosos', () => 
   });
   assert.throws(() => formats.parseAglinkContent(fakePayload));
 });
+
+test('ADR 063: cada dispositivo dice qué códigos no puede atender', async () => {
+  const token = 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8';
+  const key = cryptoMod.createQuickShareKey();
+  const inline = proto.classifyUniversalQr(proto.buildQuickShareInlineUri('subject', await cryptoMod.encodeInlineJson('{"a":1}')));
+  const lan = proto.classifyUniversalQr(proto.buildQuickShareLanUri({ mode: 'lan', kind: 'note', hosts: ['192.168.1.20'], port: 51234, token, key }));
+  assert.equal(inline.type, 'quick-share');
+  assert.equal(lan.type, 'quick-share');
+
+  // Lo que cabe entero en el código se lee en cualquier parte, también en el navegador
+  for (const device of ['android', 'windows', 'browser']) assert.equal(proto.unsupportedQrHint(inline, device), null);
+  // Lo que viaja por wifi necesita la app
+  assert.equal(proto.unsupportedQrHint(lan, 'android'), null);
+  assert.equal(proto.unsupportedQrHint(lan, 'windows'), null);
+  assert.match(proto.unsupportedQrHint(lan, 'browser'), /navegador/);
+  // Un código ajeno tiene su propio aviso
+  assert.equal(proto.unsupportedQrHint({ type: 'unknown' }, 'browser'), null);
+});

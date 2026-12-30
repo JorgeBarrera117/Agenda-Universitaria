@@ -4,6 +4,7 @@ import {
   ArrowUpDown,
   Clock,
   File,
+  FileDown,
   FileText,
   FolderOpen,
   FolderPlus,
@@ -31,7 +32,7 @@ import { SearchField } from '../../../shared/components/SearchField';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
-import { SectionHeader } from '../../../shared/components/SectionHeader';
+import { SECTION_SECONDARY_BUTTON, SectionHeader } from '../../../shared/components/SectionHeader';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
 import { Button } from '../../../shared/components/atoms';
@@ -320,6 +321,13 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onEditorActiveChan
     );
   }
 
+  const openImport = () =>
+    shareHub.openImport({
+      title: 'Importar un archivo',
+      fileHint: 'PDF, Word, fotos… guardados en este dispositivo.',
+      onPickFile: () => setViewMode('add'),
+    });
+
   const isFiltered = searchQuery.trim() !== '' || subjectFilter !== 'all' || kindFilter !== 'all';
 
   return (
@@ -332,6 +340,14 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onEditorActiveChan
             ? 'Guías, presentaciones, fotos y enlaces de tus materias.'
             : // Si solo hay enlaces no ocupan espacio: «0 B» no le dice nada a nadie
               `${documents.length} ${documents.length === 1 ? 'archivo' : 'archivos'}${totalBytes > 0 ? ` · ${formatBytes(totalBytes)}` : ''}`
+        }
+        secondaryOnPhone
+        secondary={
+          // También se comparten por QR: aquí se reciben (ADR 063)
+          <button type="button" onClick={openImport} className={SECTION_SECONDARY_BUTTON} aria-label="Importar un archivo">
+            <FileDown aria-hidden="true" />
+            Importar
+          </button>
         }
         primary={{ label: 'Agregar archivo', icon: <FolderPlus aria-hidden="true" />, onClick: () => setViewMode('add'), color: AREA_COLOR.documents }}
       />

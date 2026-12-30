@@ -231,6 +231,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
     onContent: (content) => setImportPackage(parseAgcontactContent(content)),
     onError: showToast,
   });
+  const openImport = () => shareHub.openImport({ title: 'Importar un docente', onPickFile: agcontactPicker.open });
 
   // Lista memoizada de profesores con datos de asesoría o cubículo para el modal
   const professorsWithAdvisories = useMemo(
@@ -344,7 +345,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                 Asesorías
               </button>
             )}
-            <button type="button" onClick={agcontactPicker.open} className={SECTION_SECONDARY_BUTTON} aria-label="Importar un docente">
+            <button type="button" onClick={openImport} className={SECTION_SECONDARY_BUTTON} aria-label="Importar un docente">
               <Import aria-hidden="true" />
               Importar
             </button>
@@ -406,7 +407,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                 <Button variant="secondary" size="sm" icon={<UserPlus className="h-4 w-4" />} onClick={handleOpenCreate} className="min-h-10">
                   Agregar mi primer docente
                 </Button>
-                <Button variant="outline" size="sm" icon={<Import className="h-4 w-4" />} onClick={agcontactPicker.open} className="min-h-10">
+                <Button variant="outline" size="sm" icon={<Import className="h-4 w-4" />} onClick={openImport} className="min-h-10">
                   Importar un docente
                 </Button>
               </div>

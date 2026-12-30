@@ -9,7 +9,8 @@ import type { TransferInvite } from '../../transfer/services/transferProtocol';
 import type { IncomingSharedFile } from '../../../shared/hooks/useIncomingSharedFile';
 import type { RoomReceivedItem } from '../../localRoom/types/room';
 import type { QuickShareUploadInvite } from '../services/quickShareProtocol';
-import type { QuickSharePayload } from '../services/quickShareService';
+import { canReadQr } from '../services/qrImport';
+import { canReceiveQuickShareOnPc, type QuickSharePayload } from '../services/quickShareService';
 
 /**
  * Estado global del hub de compartir (ADR 046).
@@ -28,7 +29,16 @@ export type ShareTarget =
     }
   | { kind: 'document'; document: SubjectDocumentItem };
 
+/** Lo que pide el botón «Importar» de un apartado (ADR 063). */
+export interface ImportRequest {
+  title: string;
+  /** Qué archivo sirve; sin definir, uno compartido desde la app. */
+  fileHint?: string;
+  onPickFile: () => void;
+}
+
 export interface ShareHubState {
+  importRequest: ImportRequest | null;
   scheduleSheetOpen: boolean;
   itemTarget: ShareTarget | null;
   quickShareSend: QuickSharePayload | null;
@@ -42,6 +52,7 @@ export interface ShareHubState {
 }
 
 const INITIAL: ShareHubState = {
+  importRequest: null,
   scheduleSheetOpen: false,
   itemTarget: null,
   quickShareSend: null,
@@ -78,6 +89,13 @@ export function useShareHub(): ShareHubState {
 export const shareHub = {
   openScheduleMenu: () => emit({ scheduleSheetOpen: true }),
   closeScheduleMenu: () => emit({ scheduleSheetOpen: false }),
+
+  /** Pregunta por dónde llega: QR o archivo. Si aquí no se puede leer un QR, va directo al archivo. */
+  openImport: (request: ImportRequest) => {
+    if (canReadQr() || canReceiveQuickShareOnPc()) emit({ importRequest: request });
+    else request.onPickFile();
+  },
+  closeImport: () => emit({ importRequest: null }),
 
   openEvent: (event: AgendaEvent) => emit({ itemTarget: { kind: 'event', event } }),
   openSubject: (subject: Subject) => emit({ itemTarget: { kind: 'subject', subject } }),

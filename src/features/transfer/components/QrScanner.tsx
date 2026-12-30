@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import jsQR from 'jsqr';
 import { CameraOff, Loader2 } from 'lucide-react';
+import { canScanTransfer } from '../services/transferAvailability';
 
 interface QrScannerProps {
   /** Texto leído del QR. Devuelve true si se acepta (se detiene la cámara) o false para seguir buscando. */
@@ -107,8 +108,10 @@ export const QrScanner: React.FC<QrScannerProps> = ({ onDetected }) => {
             <>
               <CameraOff className="h-6 w-6" aria-hidden="true" />
               {state === 'denied'
-                ? 'La agenda no tiene permiso para usar la cámara. Actívalo en los ajustes del teléfono (Apps → Agenda Universitaria → Permisos).'
-                : 'No se pudo abrir la cámara del teléfono.'}
+                ? canScanTransfer()
+                  ? 'La agenda no tiene permiso para usar la cámara. Actívalo en los ajustes del teléfono (Apps → Agenda Universitaria → Permisos).'
+                  : 'No hay permiso para usar la cámara. Permítela para esta página o en los ajustes de tu dispositivo y vuelve a abrir el lector.'
+                : 'No se pudo abrir la cámara. Revisa que no la esté usando otra app.'}
             </>
           )}
         </div>

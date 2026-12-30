@@ -36,10 +36,12 @@ import {
   formatEventAsText,
   isSafeHttpUrl,
 } from '../services/eventAndLinkFormat';
+import { canReadQr } from '../services/qrImport';
 import { canReceiveQuickShareOnPc, type QuickSharePayload, type QuickShareReceiveResult } from '../services/quickShareService';
 import { shareHub, useShareHub, type ShareTarget } from '../state/shareHubStore';
 import { ScheduleShareSheet } from './ScheduleShareSheet';
 import { ItemShareSheet } from './ItemShareSheet';
+import { ImportSheet } from './ImportSheet';
 
 const QuickShareSendModal = lazy(() =>
   import('./QuickShareSendModal').then((m) => ({ default: m.QuickShareSendModal }))
@@ -404,6 +406,35 @@ export const ShareHubHost: React.FC<ShareHubHostProps> = ({
             onOpenBackupImport();
           }}
           onDismiss={shareHub.closeScheduleMenu}
+        />
+      )}
+
+      {hub.importRequest && (
+        <ImportSheet
+          title={hub.importRequest.title}
+          fileHint={hub.importRequest.fileHint}
+          onScanQr={
+            canReadQr()
+              ? () => {
+                  shareHub.closeImport();
+                  shareHub.openScanner();
+                }
+              : undefined
+          }
+          onShowQr={
+            canReceiveQuickShareOnPc()
+              ? () => {
+                  shareHub.closeImport();
+                  shareHub.openQuickShareReceive();
+                }
+              : undefined
+          }
+          onPickFile={() => {
+            const pick = hub.importRequest?.onPickFile;
+            shareHub.closeImport();
+            pick?.();
+          }}
+          onDismiss={shareHub.closeImport}
         />
       )}
 
