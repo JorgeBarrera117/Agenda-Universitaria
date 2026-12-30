@@ -210,7 +210,7 @@ export const StudyView: React.FC = () => {
       <div className={`${SECTION_SPLIT_CLASS} lg:items-start`}>
         {/* Temporizador */}
         <section
-          className="md-card card-tinted space-y-3 rounded-3xl p-4 shadow-xs sm:p-6"
+          className="md-card card-tinted no-ribbon space-y-3 rounded-3xl p-4 shadow-xs sm:p-6"
           style={{ '--card-tint': ringColor } as React.CSSProperties}
           aria-label="Temporizador"
         >
@@ -430,7 +430,7 @@ export const StudyView: React.FC = () => {
           >
             {stats.bySubject.length === 0 ? (
               <p className="mb-3 text-13px text-[var(--color-md-on-surface-variant)]">
-                Aquí verás cuánto le dedicas a cada materia. ¿Estudiaste sin el temporizador? Agrega la sesión con el botón +.
+                Aquí verás cuánto le dedicas a cada materia. ¿Estudiaste sin el temporizador? Agrega la sesión en el registro.
               </p>
             ) : (
               <>

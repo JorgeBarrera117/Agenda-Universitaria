@@ -14,7 +14,7 @@ import { SubjectIcon } from '../../subjects/components/SubjectIcon';
 import { WeatherIcon } from '../../weather/components/WeatherIcon';
 import { useDaySummary } from '../hooks/useDaySummary';
 import { summaryTitle, type AlertTarget } from '../utils/alertCenter';
-import type { ClassState } from '../utils/daySummary';
+import { quietLine, type ClassState } from '../utils/daySummary';
 import { AGENDA_BADGE, SCHEDULE_BADGE } from '../utils/alertColors';
 import { campusRowDetail } from '../utils/alertLog';
 import { AlertRowShell } from './AlertRows';
@@ -69,7 +69,8 @@ const DaySummaryContent: React.FC<{ dateKey: string; todayKey: string; onOpenTar
   const { summary, weather, subjects, hasCampus, settings, isLoading } = useDaySummary(dateKey);
   if (isLoading) return null;
   const { timeFormat } = settings;
-  const { isToday, tomorrow } = summary;
+  const { tomorrow } = summary;
+  const quiet = quietLine(summary, hasCampus);
   const subjectOf = (event: AgendaEvent) => subjects.find((subject) => subject.id === event.subjectId);
 
   const eventRow = (event: AgendaEvent, detail: string, danger = false) => (
@@ -92,6 +93,7 @@ const DaySummaryContent: React.FC<{ dateKey: string; todayKey: string; onOpenTar
       <div className="space-y-2 px-1">
         <p className="text-13px font-semibold text-[var(--color-md-on-surface-variant)]">{longDayLabel(dateKey)}</p>
         <p className="text-lg font-bold leading-snug">{summary.headline}</p>
+        {quiet && <EmptyLine>{quiet}</EmptyLine>}
         {weather && (
           <div className="flex items-start gap-3 pt-1">
             <WeatherIcon code={weather.code} className="mt-0.5 h-6 w-6 shrink-0 text-[var(--color-md-primary)]" />
@@ -105,9 +107,11 @@ const DaySummaryContent: React.FC<{ dateKey: string; todayKey: string; onOpenTar
         )}
       </div>
 
+      {/* Un bloque solo cuando tiene algo: lo vacío ya lo dice la línea de arriba */}
+      {(summary.classes.length > 0 || (summary.holiday && !summary.nothingPlanned)) && (
       <SettingsPaperBlock icon={<School />} title="Clases">
         {summary.classes.length === 0 ? (
-          <EmptyLine>{summary.holiday ? `Día libre: ${summary.holiday.title}.` : isToday ? 'Hoy no tienes clases.' : 'Ese día no hubo clases.'}</EmptyLine>
+          <EmptyLine>Día libre: {summary.holiday?.title}.</EmptyLine>
         ) : (
           <Rows>
             {summary.classes.map(({ slot, subject, professor, state }) => (
@@ -125,10 +129,13 @@ const DaySummaryContent: React.FC<{ dateKey: string; todayKey: string; onOpenTar
           </Rows>
         )}
       </SettingsPaperBlock>
+      )}
 
-      <SettingsPaperBlock icon={<CalendarCheck />} title="Agenda">
-        {summary.agenda.length === 0 ? <EmptyLine>{isToday ? 'Nada anotado para hoy.' : 'Nada anotado ese día.'}</EmptyLine> : <Rows>{summary.agenda.map((event) => eventRow(event, typeAndTime(event)))}</Rows>}
-      </SettingsPaperBlock>
+      {summary.agenda.length > 0 && (
+        <SettingsPaperBlock icon={<CalendarCheck />} title="Agenda">
+          <Rows>{summary.agenda.map((event) => eventRow(event, typeAndTime(event)))}</Rows>
+        </SettingsPaperBlock>
+      )}
 
       {summary.overdue.length > 0 && (
         <SettingsPaperBlock icon={<TriangleAlert />} title={summary.overdue.length === 1 ? '1 tarea vencida' : `${summary.overdue.length} tareas vencidas`}>
@@ -141,32 +148,24 @@ const DaySummaryContent: React.FC<{ dateKey: string; todayKey: string; onOpenTar
         </SettingsPaperBlock>
       )}
 
-      {hasCampus && (
+      {hasCampus && summary.campus.length > 0 && (
         <SettingsPaperBlock icon={<GraduationCap />} title="Campus">
-          {summary.campus.length === 0 ? (
-            <EmptyLine>{isToday ? 'Sin novedades hoy.' : 'Sin novedades ese día.'}</EmptyLine>
-          ) : (
-            <Rows>
-              {summary.campus.slice(0, ROWS_AT_MOST).map((news) => (
-                <AlertRowShell key={news.id} icon={<GraduationCap />} color={AGENDA_BADGE} title={news.title} detail={campusRowDetail(news, todayKey, timeFormat)} onOpen={() => onOpenTarget({ kind: 'campus' })} />
-              ))}
-              {summary.campus.length > ROWS_AT_MOST && (
-                <AlertRowShell icon={<GraduationCap />} color={AGENDA_BADGE} title={`Ver las otras ${summary.campus.length - ROWS_AT_MOST}`} detail="En el Campus" onOpen={() => onOpenTarget({ kind: 'campus' })} />
-              )}
-            </Rows>
-          )}
+          <Rows>
+            {summary.campus.slice(0, ROWS_AT_MOST).map((news) => (
+              <AlertRowShell key={news.id} icon={<GraduationCap />} color={AGENDA_BADGE} title={news.title} detail={campusRowDetail(news, todayKey, timeFormat)} onOpen={() => onOpenTarget({ kind: 'campus' })} />
+            ))}
+            {summary.campus.length > ROWS_AT_MOST && (
+              <AlertRowShell icon={<GraduationCap />} color={AGENDA_BADGE} title={`Ver las otras ${summary.campus.length - ROWS_AT_MOST}`} detail="En el Campus" onOpen={() => onOpenTarget({ kind: 'campus' })} />
+            )}
+          </Rows>
         </SettingsPaperBlock>
       )}
 
-      <SettingsPaperBlock icon={<BookOpenCheck />} title="Estudio">
-        <EmptyLine>
-          {summary.studySessions > 0
-            ? `${formatStudyMinutes(summary.studyMinutes)} en ${formatSessions(summary.studySessions)}.`
-            : isToday
-              ? 'Aún no has estudiado hoy con el temporizador.'
-              : 'Ese día no usaste el temporizador.'}
-        </EmptyLine>
-      </SettingsPaperBlock>
+      {summary.studySessions > 0 && (
+        <SettingsPaperBlock icon={<BookOpenCheck />} title="Estudio">
+          <EmptyLine>{`${formatStudyMinutes(summary.studyMinutes)} en ${formatSessions(summary.studySessions)}.`}</EmptyLine>
+        </SettingsPaperBlock>
+      )}
 
       {tomorrow && (
         <SettingsPaperBlock

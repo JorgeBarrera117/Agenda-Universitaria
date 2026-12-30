@@ -676,7 +676,8 @@ body {
   position: relative;
 }
 
-:root[data-card-surface='soft'] .md-card:is(.card-tinted, .card-spine)::before {
+/* .no-ribbon: el temporizador lleva color por su fase, no por una materia, así que no lleva cinta */
+:root[data-card-surface='soft'] .md-card:is(.card-tinted, .card-spine):not(.no-ribbon)::before {
   content: '';
   position: absolute;
   top: 0;

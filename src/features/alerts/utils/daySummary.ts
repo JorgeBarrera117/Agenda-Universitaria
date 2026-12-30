@@ -27,6 +27,8 @@ export interface DaySummary {
   isToday: boolean;
   /** Lo esencial en una frase: qué queda hoy, o cómo fue ese día. */
   headline: string;
+  /** El titular ya dice que no hay clases ni actividades, o que es día libre. */
+  nothingPlanned: boolean;
   holiday?: AgendaEvent;
   classes: SummaryClass[];
   agenda: AgendaEvent[];
@@ -57,6 +59,23 @@ function classesOn(slots: readonly ScheduleSlot[], events: readonly AgendaEvent[
 
 /** ¿Falta por hacer? Lo que no se completa (un cumpleaños) no queda pendiente. */
 const isPending = (event: AgendaEvent): boolean => isCompletable(event.type) && !event.done;
+
+/**
+ * Lo que no tuvo nada ese día, en una sola línea («Sin clases ni estudio hoy.»), en vez de un recuadro
+ * vacío por cada cosa (ADR 056). No repite lo que ya dijo el titular; null, si no falta nada por decir.
+ */
+export function quietLine(summary: DaySummary, hasCampus: boolean): string | null {
+  const quiet = [
+    !summary.nothingPlanned && !summary.holiday && summary.classes.length === 0 && 'clases',
+    !summary.nothingPlanned && summary.agenda.length === 0 && 'actividades',
+    hasCampus && summary.campus.length === 0 && 'novedades del campus',
+    summary.studySessions === 0 && 'estudio',
+  ].filter((item): item is string => typeof item === 'string');
+  if (quiet.length === 0) return null;
+  const last = quiet[quiet.length - 1];
+  const list = quiet.length === 1 ? last : `${quiet.slice(0, -1).join(', ')} ni ${last}`;
+  return `Sin ${list} ${summary.isToday ? 'hoy' : 'ese día'}.`;
+}
 
 export function buildDaySummary(data: DaySummaryData, dateKey: string, now: Date): DaySummary {
   const { slots, subjects, professors, events } = data;
@@ -99,6 +118,7 @@ export function buildDaySummary(data: DaySummaryData, dateKey: string, now: Date
   return {
     isToday,
     headline,
+    nothingPlanned: !counts,
     holiday,
     classes,
     agenda,

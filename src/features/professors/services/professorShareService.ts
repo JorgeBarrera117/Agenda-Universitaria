@@ -20,21 +20,21 @@ import { professorRepository } from '../repositories/professorRepository';
 import type { Professor } from '../types';
 
 /**
- * Ficha del docente en texto para WhatsApp: *negritas* y emojis (WhatsApp no admite íconos ni
- * HTML). Solo incluye los datos que existen, para no enviar líneas vacías.
+ * Ficha del docente en texto para WhatsApp: *negritas*, sin emojis (la app no los usa). Solo incluye
+ * los datos que existen, para no enviar líneas vacías.
  */
 export function formatProfessorContact(professor: Professor, subjectNames: string[]): string {
   const clean = (value?: string) => value?.replace(/\s+/g, ' ').trim() ?? '';
-  const lines = [`👨‍🏫 *${clean(professor.name) || 'Docente'}*`];
+  const lines = [`*${clean(professor.name) || 'Docente'}*`];
 
   const subjects = subjectNames.map(clean).filter(Boolean);
-  if (subjects.length > 0) lines.push(`📚 *${subjects.length === 1 ? 'Materia' : 'Materias'}:* ${subjects.join(', ')}`);
-  if (clean(professor.email)) lines.push(`✉️ *Correo:* ${clean(professor.email)}`);
-  if (clean(professor.phone)) lines.push(`📞 *Teléfono:* ${clean(professor.phone)}`);
-  if (clean(professor.office)) lines.push(`📍 *Cubículo:* ${clean(professor.office)}`);
+  if (subjects.length > 0) lines.push(`*${subjects.length === 1 ? 'Materia' : 'Materias'}:* ${subjects.join(', ')}`);
+  if (clean(professor.email)) lines.push(`*Correo:* ${clean(professor.email)}`);
+  if (clean(professor.phone)) lines.push(`*Teléfono:* ${clean(professor.phone)}`);
+  if (clean(professor.office)) lines.push(`*Cubículo:* ${clean(professor.office)}`);
   // Las notas pueden tener varias líneas (horarios de asesoría): se conservan los saltos
   const notes = professor.notes?.trim();
-  if (notes) lines.push(`🕒 *Asesorías:* ${notes}`);
+  if (notes) lines.push(`*Asesorías:* ${notes}`);
 
   lines.push('', '_Compartido desde Agenda Universitaria_');
   return lines.join('\n');

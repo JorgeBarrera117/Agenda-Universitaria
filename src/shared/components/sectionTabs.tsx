@@ -76,8 +76,8 @@ export const buildSectionTabs = (
       const count = counts[section];
       return {
         value: section,
-        // Lo que falta por leer del campus se ve también en el teléfono; «(3)» ahí se oculta (PieceLabel)
-        label: typeof count !== 'number' ? SECTION_LABEL[section] : `${SECTION_LABEL[section]} ${section === 'campus' ? `· ${count}` : `(${count})`}`,
+        // Un cero no informa: sin número. Lo que falta por leer del campus se ve también en el teléfono; «(3)» ahí se oculta (PieceLabel)
+        label: !count ? SECTION_LABEL[section] : `${SECTION_LABEL[section]} ${section === 'campus' ? `· ${count}` : `(${count})`}`,
         icon: sectionIcon(section, 'h-4 w-4 shrink-0'),
         color: sectionAreaColor(section),
       };

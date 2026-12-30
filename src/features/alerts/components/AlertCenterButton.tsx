@@ -186,7 +186,10 @@ const DesktopMenu: React.FC<{
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3 pt-3">
-        <p className="px-2.5 pb-3 text-13px text-[var(--color-md-on-surface-variant)]">{tab === 'today' ? alertsSubtitle(center) : 'Avisos de los últimos 30 días'}</p>
+        {/* Sin permiso no se escribe: el aviso de debajo ya lo dice, con su botón */}
+        {(tab === 'history' || !center.notificationsEnabled || center.permission.status === null || center.permission.status === 'granted') && (
+          <p className="px-2.5 pb-3 text-13px text-[var(--color-md-on-surface-variant)]">{tab === 'today' ? alertsSubtitle(center) : 'Avisos de los últimos 30 días'}</p>
+        )}
         {tab === 'today' ? <TodayAlerts center={center} onOpenTarget={onOpenTarget} onOpenSettings={onOpenSettings} /> : <AlertHistory center={center} onOpenTarget={onOpenTarget} />}
       </div>
     </div>,

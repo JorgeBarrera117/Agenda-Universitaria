@@ -7,7 +7,7 @@ const { test } = await import('node:test');
 const assert = (await import('node:assert/strict')).default;
 const center = await import('../src/features/alerts/utils/alertCenter.ts');
 const inboxLog = await import('../src/features/alerts/utils/alertLog.ts');
-const { buildDaySummary } = await import('../src/features/alerts/utils/daySummary.ts');
+const { buildDaySummary, quietLine } = await import('../src/features/alerts/utils/daySummary.ts');
 const { buildDatedSummaries } = await import('../src/shared/services/notificationTexts.ts');
 const { fromDateKey, toDateKey } = await import('../src/features/agenda/utils/agendaDates.ts');
 
@@ -197,4 +197,11 @@ test('el resumen de hoy junta todo y dice qué queda', () => {
   const past = buildDaySummary(data, DAY, fromDateKey('2026-12-18', '09:00'));
   assert.equal(past.headline, 'Hubo 2 clases y 1 tarea.');
   assert.deepEqual([past.classes[0].state, past.tomorrow, past.overdue.length], [null, undefined, 0]);
+  // Lo vacío se dice en una línea, sin repetir el titular
+  assert.equal(quietLine(summary, false), null);
+  assert.equal(quietLine(summary, true), 'Sin novedades del campus hoy.');
+  const free = buildDaySummary({ ...data, slots: [], events: [], sessions: [] }, DAY, fromDateKey(DAY, '12:30'));
+  assert.equal(quietLine(free, true), 'Sin novedades del campus ni estudio hoy.');
+  const onlyClasses = buildDaySummary({ ...data, events: [], sessions: [] }, DAY, fromDateKey('2026-12-18', '09:00'));
+  assert.equal(quietLine(onlyClasses, false), 'Sin actividades ni estudio ese día.');
 });

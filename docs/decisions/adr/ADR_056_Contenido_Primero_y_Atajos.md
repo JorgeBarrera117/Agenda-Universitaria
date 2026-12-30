@@ -55,6 +55,12 @@ El papel tapiz y los colores por apartado no se tocan: son la identidad de la ap
 21. **Un día vacío es una fila** con «Agregar clase». En Android, la vista previa de una clase en día libre dice cuándo vuelve (`dayOffNote`).
 22. **En pantalla ancha, el Horario de Android** usa una sola fila de cabecera y los días llenan el ancho. En columnas angostas (teléfono girado) va cuántas clases hay en vez del nombre cortado: la fecha ya dice el día.
 
+### Cuarta pasada (29 dic): avisos, resumen, estudio y ventanas medianas
+23. **«Resumen de hoy» muestra solo lo que hay.** Cada bloque vacío (Clases, Agenda, Campus, Estudio) ocupaba una tarjeta para decir «nada». Ahora van juntos en una línea (`quietLine`), que no repite lo que ya dijo el titular.
+24. **La cabecera no repite lo que se ve.** En Android, la Agenda ya no escribe la fecha de hoy: mirando otro día ofrece «Volver a hoy». En la web, una pestaña vacía no lleva «(0)» y el menú de Avisos no dice dos veces que falta el permiso.
+25. **Texto que se comparte, sin emojis.** El contacto de un docente para WhatsApp usa solo negritas, como el resto de la app.
+26. **Ventanas medianas (PC).** Desde 768 px la barra de volver ocupa todo el ancho, igual que la de la app; antes, desde 1024 px, quedaba un bloque flotante a media ventana. Los permisos del primer inicio caben completos.
+
 ## Alternativas descartadas
 - **Barra de abajo solo con íconos:** ocupa menos, pero obliga a recordar qué es cada uno.
 - **Deslizar para eliminar:** es lo más difícil de deshacer con la cabeza en otra cosa. Eliminar sigue en el menú, con confirmación.

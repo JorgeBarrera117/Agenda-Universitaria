@@ -194,7 +194,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, greeting = 
           </div>
           <p className="mt-0.5 min-w-0 text-13px text-[var(--section-ink-muted,var(--color-md-on-surface-variant))]">{subtitle}</p>
         </div>
-        {greeting && <SeasonalGreetingChip className="hidden max-w-[16rem] xl:flex" />}
+        {greeting && <SeasonalGreetingChip className="hidden max-w-[18rem] xl:flex" />}
         <SectionActions {...actions} secondaryOnPhone ink />
       </header>
     );

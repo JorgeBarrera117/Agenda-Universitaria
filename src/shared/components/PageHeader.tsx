@@ -60,12 +60,12 @@ const BAR_CLASS =
   'app-top-bar relative flex items-center gap-2.5 rounded-b-[24px] border-b border-[var(--color-md-outline-variant)]/35 bg-[var(--color-md-surface-container)]/95 px-3 py-2.5 backdrop-blur-md shadow-[0_1px_2px_rgb(0_0_0/0.05),0_6px_16px_-6px_rgb(0_0_0/0.18)] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-[var(--color-md-surface-container)]/95 sm:px-4';
 
 /**
- * PC (≥1024 px): la barra es gemela de la de arriba de la app (Navbar): a todo el ancho de la ventana
+ * PC: la barra es gemela de la de arriba de la app (Navbar): a todo el ancho de la ventana desde 768 px
  * (aunque la pantalla vaya en una columna centrada), con su mismo alto y el contenido alineado al ancho
  * de los apartados. --scrollbar-w descuenta la barra de desplazamiento de 100vw.
  */
 const FULL_BLEED_CLASS =
-  'lg:mr-0 lg:px-0 lg:ml-[calc(50%_-_(100vw_-_var(--scrollbar-w,0px))/2)] lg:w-[calc(100vw_-_var(--scrollbar-w,0px))]';
+  'md:mr-0 md:px-0 md:ml-[calc(50%_-_(100vw_-_var(--scrollbar-w,0px))/2)] md:w-[calc(100vw_-_var(--scrollbar-w,0px))]';
 const NAVBAR_HEIGHT_CLASS = 'lg:min-h-[76px] lg:py-0 lg:px-4 xl:min-h-20';
 
 /** PC: botón de volver del tamaño del avatar de la barra de la app, y título y ayuda con su misma letra. */
