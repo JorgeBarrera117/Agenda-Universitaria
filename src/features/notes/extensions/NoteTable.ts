@@ -2,11 +2,13 @@ import { Table, TableRow } from '@tiptap/extension-table';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { closeHistory } from '@tiptap/pm/history';
 import { Plugin } from '@tiptap/pm/state';
-import { isInTable, selectedRect } from '@tiptap/pm/tables';
+import { CellSelection, TableMap, isInTable, selectedRect } from '@tiptap/pm/tables';
 import { Decoration, DecorationSet, type EditorView, type NodeView, type ViewMutationRecord } from '@tiptap/pm/view';
-import { capturePointer, contentBox } from '../utils/blockDrag';
-import { setColumnShares, setRowHeight, setTableWidth, tableShares, tableWidths } from '../utils/tableSizeCommands';
-import { MIN_COLUMN_PX, clampRowHeight, clampTableWidth, heightLabel, moveColumnEdge, snapTableWidth, widthLabel } from '../utils/tableSizing';
+import { capturePointer, contentBox, startBlockDrag, type DragLayout, type DragMove } from '../utils/blockDrag';
+import { IMAGE_LAYOUT_ICONS, iconMarkup } from '../utils/imageLayoutIcons';
+import { dragPlacement, hasTextBesideTable, parsePlace, placementStyle, resizePlacement, tableLeft, tablePlacementLabel, type TablePlacement } from '../utils/tablePlacement';
+import { placementOf, setColumnShares, setRowHeight, setTablePlacement, tableShares, tableWidths } from '../utils/tableSizeCommands';
+import { MIN_COLUMN_PX, clampRowHeight, clampTableWidth, heightLabel, moveColumnEdge, widthLabel } from '../utils/tableSizing';
 
 const percent = (share: number) => `${Math.round(share * 10000) / 100}%`;
 
@@ -14,13 +16,13 @@ function isSized(table: PMNode): boolean {
   return table.attrs.width !== null || tableWidths(table).some((width) => width !== null);
 }
 
-/** Medidas de la tabla en CSS: ancho en % del texto y un mínimo para que cada columna se vea. */
-function tableStyle(table: PMNode, cellMinWidth: number): { width: string; minWidth: string } {
-  return {
-    width: typeof table.attrs.width === 'number' ? `${table.attrs.width}%` : '100%',
-    minWidth: `${tableWidths(table).length * cellMinWidth}px`,
-  };
+/** Lo menos que puede medir la tabla para que cada columna se vea (px). */
+function minWidthOf(table: PMNode, cellMinWidth: number): number {
+  return tableWidths(table).length * cellMinWidth;
 }
+
+/** Lo que hay que mover el puntero para que sea un arrastre y no un toque (px). */
+const DRAG_START = { mouse: 4, touch: 8 };
 
 interface EdgeDrag {
   axis: 'column' | 'row';
@@ -38,7 +40,8 @@ interface EdgeDrag {
  * - el borde entre dos columnas reparte su ancho; el de la derecha cambia el de toda la tabla;
  * - el borde de abajo de una fila cambia su alto (nunca menos que su texto).
  * Con el mouse se arrastra el borde en cualquier punto; con el dedo, desde los tiradores que salen arriba y
- * a la izquierda de la tabla donde está el cursor. Se guarda al soltar: Deshacer lo revierte de una vez.
+ * a la izquierda de la tabla donde está el cursor. El botón de cuatro flechas la mueve entera, con el mismo
+ * arrastre que las fotos. Se guarda al soltar: Deshacer lo revierte de una vez.
  */
 class NoteTableView implements NodeView {
   dom: HTMLDivElement;
@@ -47,6 +50,10 @@ class NoteTableView implements NodeView {
   private table: HTMLTableElement;
   private colgroup: HTMLElement;
   private edges: HTMLDivElement | null = null;
+  private mover: HTMLSpanElement | null = null;
+  /** Gesto que empezó en el botón de mover y aún puede ser un toque. */
+  private press: { pointerId: number; x: number; y: number; threshold: number } | null = null;
+  private cancelMove: (() => void) | null = null;
   private badge: HTMLSpanElement | null = null;
   /** Alto de la fila mientras se arrastra: va en una regla porque ProseMirror vigila los atributos de la fila. */
   private liveRow: HTMLStyleElement | null = null;
@@ -78,9 +85,13 @@ class NoteTableView implements NodeView {
     if (view.editable) this.addEdges();
   }
 
-  private renderSizes(shares: readonly number[], width = tableStyle(this.node, this.cellMinWidth).width): void {
-    this.table.style.width = width;
-    this.table.style.minWidth = tableStyle(this.node, this.cellMinWidth).minWidth;
+  private renderSizes(shares: readonly number[], placement: TablePlacement = placementOf(this.node)): void {
+    const minWidth = minWidthOf(this.node, this.cellMinWidth);
+    this.table.style.minWidth = `${minWidth}px`;
+    this.dom.style.cssText = Object.entries({ ...placementStyle(placement, shares.length, minWidth), 'min-width': `min(100%, ${minWidth}px)` })
+      .map(([name, value]) => `${name}:${value}`)
+      .join(';');
+    this.dom.classList.toggle('is-beside', hasTextBesideTable(placement));
     while (this.colgroup.childElementCount > shares.length) this.colgroup.lastElementChild?.remove();
     while (this.colgroup.childElementCount < shares.length) this.colgroup.append(document.createElement('col'));
     shares.forEach((share, index) => {
@@ -95,6 +106,15 @@ class NoteTableView implements NodeView {
     this.edges.setAttribute('aria-hidden', 'true');
     // El teclado del teléfono no se abre al tocarlos (useQuietKeyboard)
     this.edges.dataset.editorControl = 'true';
+    this.mover = document.createElement('span');
+    this.mover.className = 'note-table-move';
+    this.mover.title = 'Arrastra para mover la tabla';
+    this.mover.innerHTML = iconMarkup(IMAGE_LAYOUT_ICONS.move);
+    this.mover.addEventListener('pointerdown', this.onMoverDown);
+    this.mover.addEventListener('pointermove', this.onMoverMove);
+    this.mover.addEventListener('pointerup', this.onMoverUp);
+    this.mover.addEventListener('pointercancel', this.onMoverUp);
+    this.edges.append(this.mover);
     this.badge = document.createElement('span');
     this.badge.className = 'note-table-size';
     this.liveRow = document.createElement('style');
@@ -130,6 +150,12 @@ class NoteTableView implements NodeView {
     const height = table.height / scale;
 
     const columns = Array.from(this.colgroup.children) as HTMLElement[];
+    if (this.mover) {
+      // Desplazada de lado, el botón sigue a la vista
+      const start = Math.max(0, left);
+      const firstColumn = (width * (Number.parseFloat(columns[0]?.style.width ?? '') || 0)) / 100;
+      this.mover.style.cssText = `--corner:${start}px;--first-column:${Math.max(start, left + firstColumn / 2)}px;--top:${top}px`;
+    }
     const rows = Array.from(this.contentDOM.children) as HTMLElement[];
     const wanted = columns.length + rows.length;
     const marks = Array.from(this.edges.querySelectorAll<HTMLElement>('.note-table-edge'));
@@ -206,12 +232,10 @@ class NoteTableView implements NodeView {
     const shares = tableShares(this.node);
     if (drag.index === shares.length - 1) {
       // Borde derecho: el ancho de toda la tabla; las columnas conservan su proporción
-      const container = contentBox(this.dom).width;
-      const start = typeof this.node.attrs.width === 'number' ? this.node.attrs.width : 100;
-      const width = snapTableWidth(clampTableWidth(start + (dx / container) * 100));
-      this.renderSizes(shares, `${width}%`);
-      this.showBadge(`Ancho de la tabla: ${width} %`);
-      drag.commit = () => this.save((pos) => (tr) => setTableWidth(tr, pos, width));
+      const placement = resizePlacement(placementOf(this.node), (dx / this.container().width) * 100);
+      this.renderSizes(shares, placement);
+      this.showBadge(`Ancho de la tabla: ${placement.width ?? 100} %`);
+      drag.commit = () => this.save((pos) => (tr) => setTablePlacement(tr, pos, placement));
       return;
     }
     const tablePx = this.table.offsetWidth || 1;
@@ -220,6 +244,62 @@ class NoteTableView implements NodeView {
     this.showBadge(`Ancho: ${widthLabel(next[drag.index])} · ${widthLabel(next[drag.index + 1])}`);
     drag.commit = () => this.save((pos) => (tr) => setColumnShares(tr, pos, next));
   }
+
+  /** Ancho del texto donde está la tabla (una lista es más angosta que la hoja). */
+  private container(): { left: number; width: number } {
+    return contentBox(this.dom.parentElement ?? this.view.dom);
+  }
+
+  private onMoverDown = (event: PointerEvent): void => {
+    if (!this.mover || event.button !== 0 || !event.isPrimary) return;
+    event.preventDefault();
+    event.stopPropagation();
+    capturePointer(this.mover, event.pointerId);
+    this.press = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, threshold: event.pointerType === 'mouse' ? DRAG_START.mouse : DRAG_START.touch };
+  };
+
+  private onMoverMove = (event: PointerEvent): void => {
+    const { press, mover } = this;
+    if (!press || !mover || event.pointerId !== press.pointerId) return;
+    if (Math.hypot(event.clientX - press.x, event.clientY - press.y) < press.threshold) return;
+    this.press = null;
+    // Cada movimiento se deshace por separado
+    this.view.dispatch(closeHistory(this.view.state.tr));
+    this.cancelMove?.();
+    this.cancelMove = startBlockDrag(this.view, this.node, event, {
+      handle: mover,
+      source: this.dom,
+      ghost: { label: 'Mover tabla' },
+      layout: this.layoutFor,
+      origin: { x: press.x, y: press.y },
+    });
+  };
+
+  private layoutFor = ({ dx, box, rect }: DragMove): DragLayout => {
+    const now = placementOf(this.node);
+    const next = dragPlacement(now, (dx / box.width) * 100);
+    const width = next.width === now.width ? rect.width : (box.width * (next.width ?? 100)) / 100;
+    return {
+      label: tablePlacementLabel(next),
+      left: box.left + (box.width * tableLeft(next)) / 100,
+      width,
+      height: rect.height,
+      attrs: next === now ? undefined : { ...next },
+    };
+  };
+
+  /** Un toque sin arrastrar elige la tabla entera, como en Word: para copiarla, sombrearla o borrarla. */
+  private onMoverUp = (event: PointerEvent): void => {
+    if (event.pointerId !== this.press?.pointerId) return;
+    this.press = null;
+    const pos = this.getPos();
+    if (event.type !== 'pointerup' || pos === undefined) return;
+    const { doc, tr } = this.view.state;
+    const map = TableMap.get(this.node);
+    const first = pos + 1 + map.map[0];
+    const last = pos + 1 + map.map[map.map.length - 1];
+    this.view.dispatch(tr.setSelection(CellSelection.create(doc, first, last)));
+  };
 
   private dragRow(drag: EdgeDrag, dy: number): void {
     const row = this.contentDOM.children[drag.index];
@@ -303,10 +383,11 @@ class NoteTableView implements NodeView {
     window.cancelAnimationFrame(this.frame);
     window.removeEventListener('keydown', this.onKeyDown, true);
     this.observer?.disconnect();
+    this.cancelMove?.();
   }
 }
 
-/** Tabla del apunte: ancho propio (`data-width`, % del texto) y columnas de distinto ancho. */
+/** Tabla del apunte: ancho propio (`data-width`, % del texto), sitio a lo ancho (`data-place`) y columnas de distinto ancho. */
 export const NoteTable = Table.extend({
   addAttributes() {
     return {
@@ -319,15 +400,29 @@ export const NoteTable = Table.extend({
         },
         renderHTML: (attributes: Record<string, unknown>) => (typeof attributes.width === 'number' ? { 'data-width': String(attributes.width) } : {}),
       },
+      place: {
+        default: null as number | 'center' | 'right' | null,
+        parseHTML: (element: HTMLElement) => parsePlace(element.getAttribute('data-place')),
+        renderHTML: (attributes: Record<string, unknown>) => (attributes.place === null ? {} : { 'data-place': String(attributes.place) }),
+      },
+      beside: {
+        default: false,
+        parseHTML: (element: HTMLElement) => element.getAttribute('data-beside') === 'true',
+        renderHTML: (attributes: Record<string, unknown>) => (attributes.beside === true ? { 'data-beside': 'true' } : {}),
+      },
     };
   },
 
   renderHTML({ node, HTMLAttributes }) {
-    const { width, minWidth } = tableStyle(node, this.options.cellMinWidth);
+    const minWidth = minWidthOf(node, this.options.cellMinWidth);
     const sized = isSized(node);
+    // El sitio y el ancho van en el estilo: el lector y la impresión muestran este HTML tal cual
+    const style = Object.entries({ width: '100%', ...placementStyle(placementOf(node), tableWidths(node).length, minWidth), 'min-width': `${minWidth}px` })
+      .map(([name, value]) => `${name}: ${value}`)
+      .join('; ');
     return [
       'table',
-      { ...this.options.HTMLAttributes, ...HTMLAttributes, ...(sized ? { 'data-sized': 'true' } : {}), style: sized ? `width: ${width}; min-width: ${minWidth}` : `min-width: ${minWidth}` },
+      { ...this.options.HTMLAttributes, ...HTMLAttributes, ...(sized ? { 'data-sized': 'true' } : {}), style: sized ? style : `min-width: ${minWidth}px` },
       ['colgroup', ...tableShares(node).map((share) => ['col', sized ? { style: `width: ${percent(share)}` } : {}] as const)],
       ['tbody', 0],
     ];

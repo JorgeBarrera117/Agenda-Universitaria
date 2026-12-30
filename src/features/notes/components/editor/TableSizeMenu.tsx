@@ -61,7 +61,7 @@ export const TableSizeMenu: React.FC<{ editor: Editor; docked: boolean; menus: T
           </button>
         </div>
       ))}
-      <p className="px-1 pt-1 text-xs leading-snug text-[var(--color-md-on-surface-variant)]">También puedes arrastrar los bordes de la tabla.</p>
+      <p className="px-1 pt-1 text-xs leading-snug text-[var(--color-md-on-surface-variant)]">También puedes arrastrar los bordes, y mover la tabla con su botón de cuatro flechas.</p>
     </div>
   );
 };

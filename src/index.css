@@ -1239,6 +1239,56 @@ body {
 .note-table.is-resizing .note-table-edge:not(.is-dragging)::before {
   opacity: 0;
 }
+/* Botón que arrastra la tabla entera. Con el mouse sale en la esquina al pasar por la tabla; con el dedo, en
+   la tabla donde está el cursor y sobre la primera columna: en la esquina, tan cerca del borde de la pantalla,
+   Android tomaría el arrastre como el gesto «Atrás» */
+.note-table-move {
+  display: none;
+  position: absolute;
+  left: calc(var(--corner) / var(--note-ui-scale, 1));
+  top: calc(var(--top) / var(--note-ui-scale, 1));
+  zoom: var(--note-ui-scale, 1);
+  width: 26px;
+  height: 26px;
+  /* Asoma lo justo: ni tapa el renglón de arriba ni la primera celda */
+  transform: translate(-70%, -62%);
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--color-md-surface-container-high);
+  color: var(--color-md-on-surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 3px 10px -2px rgba(0, 0, 0, 0.3);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+.note-table-move::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+.note-table-move svg {
+  width: 16px;
+  height: 16px;
+}
+.note-table.has-cursor .note-table-move,
+.note-table:hover .note-table-move {
+  display: flex;
+}
+.note-table.is-resizing .note-table-move,
+.note-table.is-dragging .note-table-edges {
+  opacity: 0;
+}
+@media (any-pointer: coarse) {
+  .note-table-move {
+    left: calc(var(--first-column) / var(--note-ui-scale, 1));
+    transform: translate(-50%, -62%);
+    background: var(--color-md-primary);
+    color: var(--color-md-on-primary);
+    border: 2px solid var(--color-md-surface);
+    box-sizing: border-box;
+  }
+}
 /* Tiradores para el dedo: solo en la tabla donde está el cursor */
 .note-table-grip {
   display: none;
@@ -1606,7 +1656,7 @@ body {
 }
 /* Mientras se arrastra una foto o nota de voz: el original atenuado, la línea donde quedará y la
    miniatura que sigue al puntero (utils/blockDrag.ts) */
-:is(.note-image, .voice-note-node).is-dragging {
+:is(.note-image, .voice-note-node, .note-table).is-dragging {
   opacity: 0.35;
 }
 html.note-block-dragging,

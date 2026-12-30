@@ -1,7 +1,8 @@
 import type { Editor } from '@tiptap/react';
 import type { Node as PMNode } from '@tiptap/pm/model';
-import type { EditorState, Transaction } from '@tiptap/pm/state';
+import { Selection, type EditorState, type Transaction } from '@tiptap/pm/state';
 import { TableMap, isInTable, selectedRect } from '@tiptap/pm/tables';
+import { alignTable, isFullWidth, tidyPlacement, toggleBeside, type TablePlacement } from './tablePlacement';
 import { MIN_COLUMN_PX, clampRowHeight, clampTableWidth, columnShares, growColumns, storedShares, storedWidths } from './tableSizing';
 
 /** Parte del ancho de cada columna de una tabla del apunte. */
@@ -39,9 +40,19 @@ export function setRowHeight(tr: Transaction, tablePos: number, rowIndex: number
   tr.setNodeMarkup(pos, undefined, { ...table.child(rowIndex).attrs, height });
 }
 
-export function setTableWidth(tr: Transaction, tablePos: number, width: number): void {
+export function placementOf(table: PMNode): TablePlacement {
+  const { width, place, beside } = table.attrs;
+  return {
+    width: typeof width === 'number' ? width : null,
+    place: typeof place === 'number' || place === 'center' || place === 'right' ? place : null,
+    beside: beside === true,
+  };
+}
+
+/** Ancho de la tabla y su sitio a lo ancho del texto. */
+export function setTablePlacement(tr: Transaction, tablePos: number, placement: TablePlacement): void {
   const table = tr.doc.nodeAt(tablePos);
-  if (table) tr.setNodeMarkup(tablePos, undefined, { ...table.attrs, width: width >= 100 ? null : clampTableWidth(width) });
+  if (table) tr.setNodeMarkup(tablePos, undefined, { ...table.attrs, ...tidyPlacement(placement) });
 }
 
 /** La tabla del cursor, con las filas y columnas elegidas y sus medidas de ahora. */
@@ -59,6 +70,7 @@ export function readTableSize(editor: Editor) {
     shares: tableShares(rect.table),
     columns: Array.from({ length: rect.right - rect.left }, (_, index) => rect.left + index),
     rows: Array.from({ length: rect.bottom - rect.top }, (_, index) => rect.top + index),
+    placement: placementOf(rect.table),
     tableWidth: typeof rect.table.attrs.width === 'number' ? rect.table.attrs.width : 100,
     minShare: element && element.offsetWidth > 0 ? MIN_COLUMN_PX / element.offsetWidth : 0.05,
     heights: rowElements.map((row) => row.getBoundingClientRect().height / scale),
@@ -95,7 +107,7 @@ export function stepRows(editor: Editor, size: TableSize, deltaPx: number): void
 }
 
 export function stepTableWidth(editor: Editor, size: TableSize, delta: number): void {
-  change(editor, (tr) => setTableWidth(tr, size.tablePos, clampTableWidth(size.tableWidth + delta)));
+  change(editor, (tr) => setTablePlacement(tr, size.tablePos, { ...size.placement, width: clampTableWidth(size.tableWidth + delta) }));
 }
 
 export function equalColumns(editor: Editor, size: TableSize): void {
@@ -113,6 +125,42 @@ export function clearTableSizes(editor: Editor, size: TableSize): void {
   change(editor, (tr) => {
     setColumnShares(tr, size.tablePos, null);
     size.heights.forEach((_, row) => setRowHeight(tr, size.tablePos, row, null));
-    setTableWidth(tr, size.tablePos, 100);
+    setTablePlacement(tr, size.tablePos, { width: null, place: null, beside: false });
   });
+}
+
+/** Sitio de la tabla del cursor a lo ancho, o null si no hay (con todo el ancho no tiene lado). */
+export function placedTable(state: EditorState): TablePlacement | null {
+  if (!isInTable(state)) return null;
+  const placement = placementOf(selectedRect(state).table);
+  return isFullWidth(placement) ? null : placement;
+}
+
+export function placeTable(editor: Editor, size: TableSize, place: 'center' | 'right' | null): void {
+  change(editor, (tr) => setTablePlacement(tr, size.tablePos, alignTable(size.placement, place)));
+}
+
+export function toggleTableBeside(editor: Editor, size: TableSize): void {
+  change(editor, (tr) => setTablePlacement(tr, size.tablePos, toggleBeside(size.placement)));
+}
+
+/** ¿Hay algo antes (-1) o después (1) de la tabla del cursor, para pasarla al otro lado? */
+export function canShiftTable(state: EditorState, direction: -1 | 1): boolean {
+  if (!isInTable(state)) return false;
+  const $table = state.doc.resolve(selectedRect(state).tableStart - 1);
+  return $table.parent.maybeChild($table.index() + direction) !== null;
+}
+
+/** Cambia la tabla del cursor con el bloque de antes o de después; el cursor sigue en su celda. */
+export function shiftTable(editor: Editor, size: TableSize, direction: -1 | 1): void {
+  const { state, view } = editor;
+  const { tablePos } = size;
+  const table = state.doc.nodeAt(tablePos);
+  const $table = state.doc.resolve(tablePos);
+  const sibling = $table.parent.maybeChild($table.index() + direction);
+  if (!table || !sibling) return;
+  const to = direction < 0 ? tablePos - sibling.nodeSize : tablePos + sibling.nodeSize;
+  const tr = state.tr.delete(tablePos, tablePos + table.nodeSize).insert(to, table);
+  tr.setSelection(Selection.near(tr.doc.resolve(to + Math.max(1, state.selection.from - tablePos)), 1));
+  view.dispatch(tr.scrollIntoView());
 }

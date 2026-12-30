@@ -215,9 +215,9 @@ function paginate(view: EditorView): PaginationResult | null {
     const top = natural(toY(rect.top)) + offset;
     const bottom = natural(toY(rect.bottom)) + offset;
 
-    // Fotos: otra foto a un lado puede haberlas bajado. Ese empuje no es sitio ocupado por el texto (el
+    // Fotos y tablas a un lado: otra foto a un lado puede haberlas bajado. Ese empuje no es sitio ocupado por el texto (el
     // espaciador se mide desde donde seguía el texto) y desaparece al pasar a la hoja siguiente.
-    if (unit.kind === 'block' && unit.dom.classList.contains('note-image') && unit.dom.parentElement === view.dom && rect.height > 0) {
+    if (unit.kind === 'block' && unit.dom.matches('.note-image, .note-table.is-beside') && unit.dom.parentElement === view.dom && rect.height > 0) {
       const margins = marginsOf(unit.dom);
       const height = rect.height / zoom;
       const previous = previousInFlow(unit.dom);

@@ -5,6 +5,7 @@ import { capturePointer, contentBox, startBlockDrag, visibleBand } from '../util
 import { IMAGE_LAYOUT_ICONS, iconMarkup } from '../utils/imageLayoutIcons';
 import {
   clampImageWidth,
+  imageDragLayout,
   isImageAlign,
   maxWidthFor,
   placeImage,
@@ -371,7 +372,7 @@ export const NoteImage = Image.extend({
           handle: from,
           source: dom,
           ghost: { label: diagram ? 'Mover diagrama' : shape ? 'Mover forma' : 'Mover foto', imageSrc: src },
-          placement: { align, wrap, width },
+          layout: (move) => imageDragLayout({ align, wrap, width }, move),
           origin,
         });
       };

@@ -1,6 +1,8 @@
 import type { Node as PMNode } from '@tiptap/pm/model';
 import type { Selection, Transaction } from '@tiptap/pm/state';
 import {
+  ArrowDown,
+  ArrowUp,
   Hash,
   Columns2,
   ListTree,
@@ -35,7 +37,21 @@ import { ensureReferencesSection, focusReferences, insertCoverPage, sortReferenc
 import { VIEW_GROUPS } from './editorToolbarOptions';
 import { MARGIN_PRESETS, PAPER_SIZES } from './pageSetup';
 import { insertTableOfContents } from './tableOfContents';
-import { clearTableSizes, equalColumns, equalRows, readTableSize, tableHasSizes, type TableSize } from './tableSizeCommands';
+import { ImageCenterIcon, ImageLeftIcon, ImageRightIcon, TextBesideIcon } from './imageLayoutIcons';
+import { hasTextBesideTable } from './tablePlacement';
+import {
+  canShiftTable,
+  clearTableSizes,
+  equalColumns,
+  equalRows,
+  placeTable,
+  placedTable,
+  readTableSize,
+  shiftTable,
+  tableHasSizes,
+  toggleTableBeside,
+  type TableSize,
+} from './tableSizeCommands';
 import { buildHomeGroups } from './toolbarHomeGroups';
 import { buildInsertGroups } from './toolbarInsertGroups';
 
@@ -139,12 +155,36 @@ function buildTableGroups(context: ToolbarContext): ToolbarGroup[] {
     { id: 'clear-sizes', label: 'Quitar las medidas de la tabla', shortLabel: 'Quitar medidas', icon: RemoveFormatting, run: resize(clearTableSizes), disabled: !tableHasSizes(editor.state) },
   ];
 
+  // Lo mismo que arrastrarla desde su esquina, para quien no puede o no quiere arrastrar
+  const placed = placedTable(editor.state);
+  const sideAction = (id: string, side: string, icon: ToolbarAction['icon'], place: 'center' | 'right' | null): ToolbarAction => ({
+    id,
+    label: `Tabla ${side}`,
+    shortLabel: side.charAt(0).toUpperCase() + side.slice(1),
+    icon,
+    run: resize((from, size) => placeTable(from, size, place)),
+    isActive: placed !== null && placed.place === place,
+  });
+  const placeActions: ToolbarAction[] = [
+    sideAction('table-left', 'a la izquierda', ImageLeftIcon, null),
+    sideAction('table-center', 'al centro', ImageCenterIcon, 'center'),
+    sideAction('table-right', 'a la derecha', ImageRightIcon, 'right'),
+    { id: 'table-beside', label: 'Texto al lado de la tabla', shortLabel: 'Texto al lado', icon: TextBesideIcon, run: resize(toggleTableBeside), isActive: placed !== null && hasTextBesideTable(placed) },
+    { id: 'table-up', label: 'Subir la tabla un párrafo', shortLabel: 'Subir tabla', icon: ArrowUp, run: resize((from, size) => shiftTable(from, size, -1)), disabled: !canShiftTable(editor.state, -1) },
+    { id: 'table-down', label: 'Bajar la tabla un párrafo', shortLabel: 'Bajar tabla', icon: ArrowDown, run: resize((from, size) => shiftTable(from, size, 1)), disabled: !canShiftTable(editor.state, 1) },
+  ];
+
   const group = (label: string, actions: ToolbarAction[]): ToolbarGroup => ({ label, actions: docked ? [] : actions, rows: ribbonRows(actions) });
   const formatGroup = group('Formato de la tabla', formatActions);
   const cellGroup = group('Filas y columnas', cellActions);
   const sizeGroup = group('Tamaño', sizeActions);
+  const isBeside = (action: ToolbarAction) => action.id === 'table-beside';
+  // En la PC, lados y flechas van sin nombre (el dibujo ya lo dice): así la cinta cabe entera
+  const placeGroup: ToolbarGroup = docked
+    ? { label: 'Posición', actions: [], rows: [placeActions.filter((action) => !isBeside(action)), placeActions.filter(isBeside).map((action) => ({ ...action, labeled: true }))] }
+    : group('Posición', placeActions);
   // En el teléfono caben pocos botones a la vez: primero lo que más se usa
-  return docked ? [formatGroup, sizeGroup, cellGroup] : [cellGroup, sizeGroup, formatGroup];
+  return docked ? [formatGroup, sizeGroup, placeGroup, cellGroup] : [cellGroup, sizeGroup, placeGroup, formatGroup];
 }
 
 /** Apartado «APA» (en la PC, «Referencias»). */

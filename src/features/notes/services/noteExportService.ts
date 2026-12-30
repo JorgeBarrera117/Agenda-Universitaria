@@ -19,7 +19,9 @@ import {
   PageNumber,
   Paragraph,
   ShadingType,
+  RelativeHorizontalPosition,
   Table,
+  TableAnchorType,
   TableCell,
   TableLayoutType,
   TableRow,
@@ -37,6 +39,7 @@ import { sanitizeNoteHtml } from '../../../shared/utils/sanitizeHtml';
 import { deliverSharedBlob, shareFileBaseName, type SharedFileResult } from '../../../shared/utils/sharePackage';
 import { isHighlightColor } from '../extensions/NoteHighlight';
 import { HIGHLIGHT_PAPER_HEX, toHexColor } from '../utils/colorHex';
+import { hasTextBesideTable, parsePlace, tableLeft, type TablePlacement } from '../utils/tablePlacement';
 import { columnShares, storedWidths } from '../utils/tableSizing';
 import { VOICE_NOTE_ATTR } from '../utils/voiceNoteEmbeds';
 
@@ -514,15 +517,42 @@ function blocksToDocx(nodes: JSONContent[] | undefined, ctx: DocxContext, style:
             })
         );
         if (rows.length > 0) {
+          const placement: TablePlacement = {
+            width: num(node.attrs?.width),
+            place: parsePlace(node.attrs?.place == null ? null : String(node.attrs.place)),
+            beside: node.attrs?.beside === true,
+          };
+          const { place } = placement;
+          const beside = hasTextBesideTable(placement) && !style.inCell;
+          flushBeside();
           out.push(
             new Table({
               rows,
               width: { size: tablePercent, type: WidthType.PERCENTAGE },
               columnWidths: shares.map((share) => Math.round(share * tableTwips)),
               layout: TableLayoutType.FIXED,
+              ...(beside
+                ? {
+                    // Con el texto al lado, a la altura del párrafo que sigue
+                    float: {
+                      horizontalAnchor: TableAnchorType.TEXT,
+                      relativeHorizontalPosition: place === 'right' ? RelativeHorizontalPosition.RIGHT : RelativeHorizontalPosition.LEFT,
+                      verticalAnchor: TableAnchorType.TEXT,
+                      absoluteVerticalPosition: 1,
+                      leftFromText: place === 'right' ? 227 : 0,
+                      rightFromText: place === 'right' ? 0 : 227,
+                      bottomFromText: 113,
+                    },
+                  }
+                : place === 'center' || place === 'right'
+                  ? { alignment: place === 'center' ? AlignmentType.CENTER : AlignmentType.RIGHT }
+                  : place !== null
+                    ? { indent: { size: Math.round((ctx.contentWidthPx * PX_TO_TWIPS * tableLeft(placement)) / 100), type: WidthType.DXA } }
+                    : {}),
             })
           );
-          out.push(new Paragraph({ children: [] }));
+          // Word une dos tablas seguidas; con el texto al lado, un renglón vacío lo alejaría de ella
+          if (!beside) out.push(new Paragraph({ children: [] }));
         }
         break;
       }

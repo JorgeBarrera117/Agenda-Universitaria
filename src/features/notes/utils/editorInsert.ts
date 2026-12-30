@@ -90,6 +90,12 @@ export function insertBlockNodeInView(view: EditorView, node: PMNode, pos?: numb
   view.focus();
 }
 
+/** Lo recién movido queda elegido; en una tabla, el cursor sigue en su celda. */
+function selectMoved(tr: Transaction, start: number, cursor: number | null): void {
+  if (tr.doc.nodeAt(start)?.isAtom) tr.setSelection(NodeSelection.create(tr.doc, start));
+  else tr.setSelection(Selection.near(tr.doc.resolve(start + (cursor ?? 1)), 1));
+}
+
 /**
  * Mueve un bloque (identificado por su instancia) a la posición `target` del documento actual y lo
  * deja seleccionado. `attrs` cambia de paso sus atributos (una foto que pasa al otro lado del texto): es
@@ -101,10 +107,13 @@ export function moveBlockNodeInView(view: EditorView, node: PMNode, target: numb
   const from = findNodePos(state.doc, node);
   if (from < 0) return 'missing';
   const to = from + node.nodeSize;
+  const { from: cursorAt } = state.selection;
+  const cursor = cursorAt > from && cursorAt < to ? cursorAt - from : null;
   if (target >= from && target <= to) {
     if (!attrs) return 'inside';
     const tr = state.tr.setNodeMarkup(from, undefined, { ...node.attrs, ...attrs });
-    view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, from)));
+    selectMoved(tr, from, cursor);
+    view.dispatch(tr);
     focusAfterMedia(view);
     return 'moved';
   }
@@ -113,7 +122,7 @@ export function moveBlockNodeInView(view: EditorView, node: PMNode, target: numb
   const tr = state.tr.delete(from, to);
   const start = placeBlockNode(tr, moved, tr.mapping.map(target), { splitText: false });
   if (start < 0) return 'missing';
-  tr.setSelection(NodeSelection.create(tr.doc, start));
+  selectMoved(tr, start, cursor);
   view.dispatch(tr.scrollIntoView());
   focusAfterMedia(view);
   return 'moved';

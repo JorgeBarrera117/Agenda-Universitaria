@@ -1,20 +1,39 @@
 import type { Node as PMNode } from '@tiptap/pm/model';
 import type { EditorView } from '@tiptap/pm/view';
 import { moveBlockNodeInView } from './editorInsert.ts';
-import { alignForDrag, nearestEdge, placeImage, placementLabel, type BlockEdge, type ImagePlacement } from './imageLayout.ts';
+import { nearestEdge, type BlockEdge } from './imageLayout.ts';
 
 /**
- * Arrastrar una foto o una nota de voz a otro lugar del apunte, con el dedo o el mouse (Pointer
+ * Arrastrar una foto, una tabla o una nota de voz a otro lugar del apunte, con el dedo o el mouse (Pointer
  * Events), como en Word o Canva. Mientras se arrastra:
  * - una línea marca dónde quedará (siempre entre bloques del apunte, nunca dentro de una lista o
  *   tabla: así no se rompe su estructura);
- * - con una foto, un recuadro de su tamaño muestra además de qué lado queda: llevarla a la izquierda o
- *   a la derecha pone el texto a su lado, y al centro la deja sola;
+ * - con una foto o una tabla, un recuadro de su tamaño muestra además de qué lado queda (`layout`: cada
+ *   una tiene sus reglas en imageLayout.ts y tablePlacement.ts);
  * - una miniatura sigue al puntero y lo dice con palabras;
  * - cerca del borde de arriba o de abajo la página se desplaza sola.
  * Al soltar se mueve con moveBlockNodeInView (una transacción: Deshacer la revierte entera).
  * Esc o un gesto cancelado (pointercancel) lo anulan.
  */
+export interface DragMove {
+  /** Lo que el puntero se ha movido hacia un lado (px). */
+  dx: number;
+  /** Ancho y principio del texto, en la ventana. */
+  box: { left: number; width: number };
+  /** El bloque donde estaba al empezar. */
+  rect: DOMRect;
+}
+
+/** Dónde quedaría el bloque a lo ancho si se soltara ahora. */
+export interface DragLayout {
+  label: string;
+  left: number;
+  width: number;
+  height: number;
+  /** Atributos que cambian al soltarlo; sin ellos, sigue del mismo lado. */
+  attrs?: Record<string, unknown>;
+}
+
 export interface BlockDragOptions {
   /** Elemento que recibe el puntero (tirador o la propia foto). */
   handle: HTMLElement;
@@ -22,8 +41,8 @@ export interface BlockDragOptions {
   source?: HTMLElement | null;
   /** Lo que muestra la miniatura que sigue al puntero. */
   ghost: { label: string; imageSrc?: string };
-  /** Foto: dónde está ahora. Con esto, arrastrarla hacia un lado la cambia de lado. */
-  placement?: ImagePlacement;
+  /** Foto o tabla: con esto, arrastrarla hacia un lado la cambia de sitio a lo ancho. */
+  layout?: (move: DragMove) => DragLayout;
   /** Punto donde empezó el gesto, si no es el del evento (el arrastre arranca tras unos píxeles). */
   origin?: { x: number; y: number };
 }
@@ -147,7 +166,7 @@ function createGhost({ label, imageSrc }: BlockDragOptions['ghost']): { ghost: H
 
 /** Empieza a arrastrar `node` desde un pointerdown. Devuelve una función que cancela el arrastre. */
 export function startBlockDrag(view: EditorView, node: PMNode, event: PointerEvent, options: BlockDragOptions): () => void {
-  const { handle, source, placement } = options;
+  const { handle, source, layout } = options;
   const pointerId = event.pointerId;
   capturePointer(handle, pointerId);
   const scroller = scrollParent(view.dom);
@@ -155,7 +174,7 @@ export function startBlockDrag(view: EditorView, node: PMNode, event: PointerEve
   const startX = options.origin?.x ?? event.clientX;
   const sourceRect = source?.getBoundingClientRect() ?? null;
   const indicator = createIndicator('note-drop-indicator');
-  const preview = placement && sourceRect ? createIndicator('note-drop-preview') : null;
+  const preview = layout && sourceRect ? createIndicator('note-drop-preview') : null;
   const { ghost, text: ghostText } = createGhost(options.ghost);
   source?.classList.add('is-dragging');
   document.documentElement.classList.add('note-block-dragging');
@@ -163,7 +182,7 @@ export function startBlockDrag(view: EditorView, node: PMNode, event: PointerEve
   let lastX = event.clientX;
   let lastY = event.clientY;
   let target: BlockEdge | null = null;
-  let next: ImagePlacement | null = placement ?? null;
+  let attrs: Record<string, unknown> | undefined;
   let frame = 0;
   let paintFrame = 0;
   let finished = false;
@@ -177,18 +196,15 @@ export function startBlockDrag(view: EditorView, node: PMNode, event: PointerEve
       indicator.style.left = `${box.left}px`;
       indicator.style.width = `${box.width}px`;
     }
-    if (placement && sourceRect) {
-      const align = alignForDrag(placement.align, sourceRect.left + sourceRect.width / 2 - box.left, lastX - startX, box.width);
-      // Cambiar de lado pone el texto al lado; en su mismo lado, sigue como estaba
-      next = align === placement.align ? placement : placeImage(placement, { align, wrap: placement.align === 'center' ? true : placement.wrap });
-      ghostText.textContent = placementLabel(next);
+    if (layout && sourceRect) {
+      const next = layout({ dx: lastX - startX, box, rect: sourceRect });
+      attrs = next.attrs;
+      ghostText.textContent = next.label;
       if (preview && target) {
-        const width = next.width === placement.width || next.width === null ? sourceRect.width : (box.width * next.width) / 100;
-        const left = align === 'left' ? box.left : align === 'right' ? box.left + box.width - width : box.left + (box.width - width) / 2;
         preview.style.top = `${target.y + 6}px`;
-        preview.style.left = `${left}px`;
-        preview.style.width = `${width}px`;
-        preview.style.height = `${(sourceRect.height / (sourceRect.width || 1)) * width}px`;
+        preview.style.left = `${next.left}px`;
+        preview.style.width = `${next.width}px`;
+        preview.style.height = `${next.height}px`;
       }
     }
     // La miniatura no se sale de la ventana
@@ -255,9 +271,8 @@ export function startBlockDrag(view: EditorView, node: PMNode, event: PointerEve
     lastY = upEvent.clientY;
     paint();
     const drop = target;
-    const change = placement && next && next !== placement ? next : undefined;
     cleanup();
-    if (drop) moveBlockNodeInView(view, node, drop.pos, change && { ...change });
+    if (drop) moveBlockNodeInView(view, node, drop.pos, attrs);
   }
   function onCancel(cancelEvent: PointerEvent) {
     if (cancelEvent.pointerId === pointerId) cleanup();
