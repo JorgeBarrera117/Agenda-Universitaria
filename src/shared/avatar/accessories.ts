@@ -31,14 +31,14 @@ export interface AvatarAccessory {
 const RED = '#E53935';
 const GOLD = '#FFC107';
 const WHITE = '#FAFAFA';
-const INK = '#263238';
+const INK = '#455A64';
 const both = (d: string, color: string): AccessoryShape[] => [piece(d, color), piece(mirror(d), color)];
 const bothFill = (d: string, color: string): AccessoryShape[] => [fill(d, color), fill(mirror(d), color)];
 
 const HEADBAND = 'M5 17C5 2.5 27 2.5 27 17';
 const headphones = (cups: string, pads: string): AccessoryShape[] => [
   line(HEADBAND, '#000000', 3.6, 0.16),
-  line(HEADBAND, '#37474F', 2.6),
+  line(HEADBAND, '#607D8B', 2.6),
   line('M7.2 10.6C9 7.4 12.2 6.2 16 6.2', '#FFFFFF', 0.8, 0.4),
   piece(rect(1.4, 14, 6.2, 10.5, 2.8), cups),
   piece(rect(24.4, 14, 6.2, 10.5, 2.8), cups),
@@ -102,7 +102,7 @@ export const AVATAR_ACCESSORIES: readonly AvatarAccessory[] = [
   },
   {
     id: 'cat', label: 'Orejas de gato', group: 'classic', size: 34, x: 0, y: -16,
-    art: [...both('M3 24L6 5L15 17Z', '#424242'), ...bothFill('M6.5 20L8 10L12.5 16.5Z', '#F48FB1')],
+    art: [...both('M3 24L6 5L15 17Z', '#757575'), ...bothFill('M6.5 20L8 10L12.5 16.5Z', '#F48FB1')],
   },
   {
     id: 'flower-crown', label: 'Corona de flores', group: 'classic', size: 38, x: 0, y: -13,
@@ -153,7 +153,7 @@ export const AVATAR_ACCESSORIES: readonly AvatarAccessory[] = [
   {
     id: 'kabuto', label: 'Casco samurái', group: 'ninja', size: 40, x: 0, y: -19,
     art: [
-      piece('M6 22C6 13 10 8.5 16 8.5C22 8.5 26 13 26 22Z', '#37474F'),
+      piece('M6 22C6 13 10 8.5 16 8.5C22 8.5 26 13 26 22Z', '#546E7A'),
       line('M11.5 10C10 13 9.6 17 9.8 20.3M20.5 10C22 13 22.4 17 22.2 20.3', '#90A4AE', 0.7, 0.7),
       piece('M3 22.5C8 19.5 24 19.5 29 22.5L30.5 26C24 23 8 23 1.5 26Z', '#8E1B1B'),
       line('M4 23.6C9 21 23 21 28 23.6', GOLD, 0.8),
@@ -462,7 +462,7 @@ export const AVATAR_ACCESSORIES: readonly AvatarAccessory[] = [
   {
     id: 'grad', label: 'Birrete', group: 'school', size: 28, x: 0, y: -21, rotate: -8,
     art: [
-      piece('M9 15L9 21C9 24 23 24 23 21L23 15L16 18Z', '#37474F'),
+      piece('M9 15L9 21C9 24 23 24 23 21L23 15L16 18Z', '#607D8B'),
       piece('M16 7L30 13L16 19L2 13Z', INK),
       line('M16 13L26 15.5L26 23', '#FFB300', 1.2),
       fill(circle(16, 13, 1.1), '#FFB300'),
@@ -525,7 +525,7 @@ export const AVATAR_ACCESSORIES: readonly AvatarAccessory[] = [
   {
     id: 'buns', label: 'Chongos', group: 'school', size: 42, x: 0, y: -11,
     art: [
-      ...both('M6.5 23.5C2 23.5 0.5 19 2.2 15.6C3.8 12.4 8.2 11.6 10.8 14C13.2 16.4 12 21 9 22.8Z', '#3E2723'),
+      ...both('M6.5 23.5C2 23.5 0.5 19 2.2 15.6C3.8 12.4 8.2 11.6 10.8 14C13.2 16.4 12 21 9 22.8Z', '#795548'),
       line('M3.5 17C5 15 8 14.6 9.6 16.2M28.5 17C27 15 24 14.6 22.4 16.2', '#FFFFFF', 0.8, 0.22),
       ...both('M7 24.2L4.6 26.6L6.2 27.8L8.4 25.2Z', RED),
       fill(circle(7.6, 23.8, 1.4), RED), fill(circle(24.4, 23.8, 1.4), RED),
@@ -545,7 +545,7 @@ export const AVATAR_ACCESSORIES: readonly AvatarAccessory[] = [
   {
     id: 'ahoge', label: 'Mechón rebelde', group: 'manga', size: 24, x: 0, y: -23,
     art: [
-      piece('M14 27C13 19 13 11 18 6C21 3.5 25.5 5 23.5 9.5C22.5 6.5 20 6.3 18.8 8.3C16.8 12 16.6 19 17.2 27Z', '#3E2723'),
+      piece('M14 27C13 19 13 11 18 6C21 3.5 25.5 5 23.5 9.5C22.5 6.5 20 6.3 18.8 8.3C16.8 12 16.6 19 17.2 27Z', '#795548'),
       line('M15.4 22C15.2 16 15.8 11.5 18.2 8.2', '#FFFFFF', 0.8, 0.25),
     ],
   },

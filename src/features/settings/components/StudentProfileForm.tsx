@@ -139,7 +139,7 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
               className="group relative rounded-[40%] transition-transform duration-150 ease-out active:scale-95"
             >
               <AvatarWithAccessories top={topItem} back={backItem}>
-                {renderPhoto('h-24 w-24 rounded-[40%] text-3xl shadow-xs')}
+                {renderPhoto('h-24 w-24 rounded-[40%] text-3xl ring-[3px] ring-[var(--color-md-card-bg)]')}
               </AvatarWithAccessories>
               <span
                 aria-hidden="true"
@@ -185,10 +185,10 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
 
         <input ref={fileInputRef} type="file" accept={IMAGE_ACCEPT} className="hidden" onChange={handlePhotoSelected} tabIndex={-1} aria-hidden="true" />
 
-        {/* Muestra de la barra superior, a su tamaño real */}
+        {/* Muestra de la barra superior, con sus colores y a su tamaño real */}
         <div className="border-t border-[var(--color-md-outline-variant)]/60 px-4 py-3 sm:px-5">
           <p className="mb-2 text-13px font-semibold text-[var(--color-md-on-surface-variant)]">Así se ve en la barra de arriba</p>
-          <div className="flex h-16 items-center gap-3 rounded-2xl bg-[var(--color-md-surface-container)] px-4">
+          <div className="app-top-bar flex h-16 items-center gap-3 rounded-2xl bg-[var(--color-md-surface-container)] px-4">
             <AvatarWithAccessories top={topItem} back={backItem} className={topItem || backItem ? 'origin-bottom scale-[0.84]' : ''}>
               {renderPhoto('h-9 w-9 rounded-[40%] text-sm')}
             </AvatarWithAccessories>
@@ -205,12 +205,12 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
                     <span className="truncate">{previewStatus}</span>
                   </span>
                 ) : isOnline ? (
-                  <span className="inline-flex items-center gap-1 font-semibold text-[var(--color-md-success)]">
+                  <span className="inline-flex items-center gap-1 font-semibold text-[var(--top-online)]">
                     <Wifi className="h-3.5 w-3.5" aria-hidden="true" />
                     En línea
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 font-semibold text-[var(--color-md-warning)]">
+                  <span className="inline-flex items-center gap-1 font-semibold text-[var(--top-offline)]">
                     <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
                     Sin conexión
                   </span>

@@ -86,3 +86,4 @@ añádelo a la tabla de abajo.
 | [062](adr/ADR_062_Tarjetas_Buscadores_y_Filtros_Alineados.md) | Un solo buscador, filtros hasta el borde de la pantalla y tarjetas con sus datos en columna | En borrador |
 | [063](adr/ADR_063_Importar_por_QR_o_Archivo.md) | «Importar» lee códigos QR además de archivos, también en Archivos | En borrador |
 | [064](adr/ADR_064_Fichas_de_un_Vistazo.md) | Fichas: una sola pieza para cada dato, con el ícono siempre en el mismo sitio, rótulo pequeño y valor grande y completo | En borrador |
+| [065](adr/ADR_065_Mi_Perfil_y_Adornos_de_la_Foto.md) | Mi perfil: 63 adornos propios como datos compartidos con Android, uno encima y otro detrás de la foto; notas largas plegables en las fichas | En borrador |
