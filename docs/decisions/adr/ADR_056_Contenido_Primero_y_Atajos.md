@@ -67,7 +67,7 @@ El papel tapiz y los colores por apartado no se tocan: son la identidad de la ap
 29. **La semana, a la vista desde 768 px (PC).** La jornada usa la franja de una línea en cualquier ventana donde quepa la semana, y los cinco días caben desde unos 900 px. «Día libre» se dice en el encabezado del día, no en cada clase.
 30. **Un dato, un valor.** En Clima, la columna «Ahora» repite lo medido y no lo previsto para esa hora: la pantalla mostraba dos temperaturas. La ciudad se dice una vez, y al elegir otra se sube al pronóstico.
 31. **Las tarjetas del clima de Android** usan `PaperBlock`, como el resto de Ajustes.
-32. **Sin el lila de Material.** El tema de Android define las superficies y el color terciario que faltaban: interruptores apagados, relojes y hojas siguen la paleta. Una nota sobre el papel tapiz (`WallpaperNote`) lleva el color de las tarjetas.
+32. **Sin el lila de Material.** El tema de Android define las superficies y el color terciario que faltaban: interruptores apagados, relojes y hojas siguen la paleta. El reloj va centrado y rellena la parte que se elige (hora o minutos). Una nota sobre el papel tapiz (`WallpaperNote`) lleva el color de las tarjetas.
 33. **Estado vacío de Android como el de la web:** ícono en su placa y botón principal si la acción es empezar; tonal si solo quita un filtro.
 34. **Widgets:** el día va solo en la etiqueta, «Vencida» como en la app, la ciudad sin su región, y el de Pomodoro cambia de color junto con los demás.
 
