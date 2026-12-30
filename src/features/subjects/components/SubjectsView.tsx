@@ -9,6 +9,7 @@ import {
   BookOpen,
   BookPlus,
   FilePlus2,
+  Laptop,
   MapPin,
   Award,
   FolderOpen,
@@ -65,6 +66,7 @@ import { ScheduleSlotForm } from '../../schedule/components/ScheduleSlotForm';
 import { DeleteSlotDialog } from '../../schedule/components/DeleteSlotDialog';
 import { DAY_NAMES, type ScheduleSlot } from '../../schedule/types';
 import { SubjectWeekStrip } from './SubjectWeekStrip';
+import { isSlotVirtual } from '../../schedule/utils/slotModality';
 import { useTodayKey } from '../../agenda/hooks/useTodayKey';
 import { scheduleWeekday } from '../../agenda/utils/agendaDates';
 
@@ -629,7 +631,11 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                   <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-[var(--color-md-on-surface)]">
                     {subject.classroomDefault && (
                       <span className="inline-flex min-w-0 max-w-full items-center gap-[5px] rounded-full bg-[var(--color-md-on-surface)]/[0.06] px-2 py-1">
-                        <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
+                        {isSlotVirtual({ classroom: subject.classroomDefault }) ? (
+                          <Laptop className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
+                        ) : (
+                          <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
+                        )}
                         <span className="sr-only">Aula: </span>
                         <span className="truncate">{subject.classroomDefault}</span>
                       </span>

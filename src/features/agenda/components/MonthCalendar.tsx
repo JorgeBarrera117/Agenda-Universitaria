@@ -278,7 +278,8 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
           const numberClass = isSelected
             ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] font-bold'
             : isToday
-              ? 'text-[var(--color-md-primary)] font-bold ring-[1.5px] ring-inset ring-[var(--color-md-primary)]'
+              ? // Hoy lleva su aro; si además es día libre, también su fondo
+                `font-bold ring-[1.5px] ring-inset ring-[var(--color-md-primary)] ${cell.isHoliday ? HOLIDAY_NUMBER_CLASS : 'text-[var(--color-md-primary)]'}`
               : cell.isHoliday
                 ? HOLIDAY_NUMBER_CLASS
                 : cell.inMonth
@@ -291,7 +292,7 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
           const weekPillClass = isSelected
             ? 'border-transparent bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] shadow-xs'
             : cell.isHoliday
-              ? `border-transparent ${HOLIDAY_NUMBER_CLASS}`
+              ? `${isToday ? 'border-[var(--color-md-primary)]' : 'border-transparent'} ${HOLIDAY_NUMBER_CLASS}`
               : `bg-[var(--color-md-surface-container)] text-[var(--color-md-on-surface)] ${
                   isToday ? 'border-[var(--color-md-primary)]' : 'border-transparent'
                 }`;

@@ -233,7 +233,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
               </DetailChip>
             )}
             {subject.classroomDefault && (
-              <DetailChip icon={<MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />}>
+              <DetailChip icon={React.createElement(isSlotVirtual({ classroom: subject.classroomDefault }) ? Laptop : MapPin, { className: 'h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]', 'aria-hidden': true })}>
                 <span className="sr-only">Aula habitual: </span>
                 {subject.classroomDefault}
               </DetailChip>

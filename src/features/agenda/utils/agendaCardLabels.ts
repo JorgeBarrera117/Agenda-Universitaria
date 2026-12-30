@@ -1,7 +1,7 @@
 import type { AgendaEvent } from '../types';
 import type { CampusOpening } from '../../campus/hooks/useCampusOpens';
 import { relativeDayLabel } from './agendaDates.ts';
-import { toDateKey } from '../../../shared/utils/calendarDates.ts';
+import { MONTHS_SHORT, WEEKDAYS_SHORT, fromDateKey, toDateKey } from '../../../shared/utils/calendarDates.ts';
 
 /** Qué es la fecha de cada tipo, para rotularla en la tarjeta. */
 const AGENDA_DATE_LABEL: Record<AgendaEvent['type'], string> = {
@@ -20,6 +20,19 @@ function dayWord(key: string, todayKey: string): string {
   return label.charAt(0).toLowerCase() + label.slice(1);
 }
 
+/** «lun 14 dic», siempre con su fecha: «del hoy al mañana» no se dice. */
+function plainDay(key: string): string {
+  const date = fromDateKey(key);
+  return `${WEEKDAYS_SHORT[date.getDay()].toLowerCase()} ${date.getDate()} ${MONTHS_SHORT[date.getMonth()].toLowerCase()}`;
+}
+
+/** Días seguidos: «Del lun 14 dic al vie 18 dic» o, si ya empezaron, «Hasta mañana». */
+function rangeLabel(start: string, end: string, todayKey: string): string {
+  if (start > todayKey || end < todayKey) return `Del ${plainDay(start)} al ${plainDay(end)}`;
+  const last = dayWord(end, todayKey);
+  return last === 'hoy' || last === 'mañana' ? `Hasta ${last}` : `Hasta el ${last}`;
+}
+
 /** Cómo escribe las horas el estudiante (12 o 24 h): `useTimeFormatter().time`. */
 type FormatTime = (time: string) => string;
 
@@ -32,16 +45,19 @@ export function agendaWhenLabel(event: AgendaEvent, todayKey: string, formatTime
 export function agendaWhenLabel(event: AgendaEvent, todayKey: string, formatTime: FormatTime, dateShown: boolean): string | null;
 export function agendaWhenLabel(event: AgendaEvent, todayKey: string, formatTime: FormatTime, dateShown = false): string | null {
   if (event.type === 'holiday' && event.endDate && event.endDate > event.date) {
-    return `Del ${dayWord(event.date, todayKey)} al ${dayWord(event.endDate, todayKey)}`;
+    return rangeLabel(event.date, event.endDate, todayKey);
   }
   const day = dayWord(event.date, todayKey);
   const parts = [!dateShown || day === 'mañana' || day === 'ayer' ? day : null, event.time ? formatTime(event.time) : null].filter(Boolean);
   return parts.length > 0 ? `${AGENDA_DATE_LABEL[event.type]}: ${parts.join(', ')}` : null;
 }
 
-/** La apertura en el campus («Publicada: ayer» o «Abre: mañana»); null si no vino del campus. */
-export function agendaOpeningLabel(todayKey: string, formatTime: FormatTime, opening?: CampusOpening): string | null {
-  if (!opening) return null;
+/**
+ * La apertura en el campus («Publicada: ayer» o «Abre: mañana»); null si no vino del campus o si abre
+ * justo a la hora del evento, que ya está escrita en la tarjeta.
+ */
+export function agendaOpeningLabel(event: AgendaEvent, todayKey: string, formatTime: FormatTime, opening?: CampusOpening): string | null {
+  if (!opening || (opening.date === event.date && opening.time === event.time)) return null;
   return `${opening.date > todayKey ? 'Abre' : 'Publicada'}: ${dayWord(opening.date, todayKey)}${opening.time ? `, ${formatTime(opening.time)}` : ''}`;
 }
 

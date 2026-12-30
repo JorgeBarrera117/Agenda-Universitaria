@@ -98,6 +98,13 @@ El papel tapiz y los colores por apartado no se tocan: son la identidad de la ap
 54. **Al eliminar, el nombre se distingue de la frase:** en negrita en la web y entre comillas en Android.
 55. **Ajustes de Android → Clima enseña solo la ciudad**, como la web: con región y país la fila se apretaba.
 
+### Revisión con datos reales (30 dic, Xiaomi del dueño)
+56. **Unos días libres que ya empezaron van con la fecha de hoy.** Estaban en «Hoy» con la de su primer día («Mié 23»). Dicen «Hasta mañana»; si no han empezado, «Del jue 31 dic al vie 1 ene». La web llegaba a escribir «Del hoy al mañana».
+57. **Hoy se distingue también en un día libre:** el calendario conserva a la vez el aro de hoy y el fondo del día libre.
+58. **La apertura del campus no se repite** si es justo la hora del evento.
+59. **Una materia virtual lleva el ícono de portátil**, no el de lugar, como en el Horario.
+60. **El saludo de temporada ocupa dos renglones si hace falta** en vez de cortarse.
+
 ## Alternativas descartadas
 - **Barra de abajo solo con íconos:** ocupa menos, pero obliga a recordar qué es cada uno.
 - **Deslizar para eliminar:** es lo más difícil de deshacer con la cabeza en otra cosa. Eliminar sigue en el menú, con confirmación.

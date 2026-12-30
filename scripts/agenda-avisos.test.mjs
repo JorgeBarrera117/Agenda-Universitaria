@@ -168,5 +168,9 @@ test('la tarjeta no repite la fecha que ya tiene a la izquierda', () => {
   assert.equal(label(task('2027-01-04', '10:00'), true), 'Entrega: 10:00');
   assert.equal(label(task('2027-01-04'), true), null);
   assert.equal(label(task('2026-12-30'), true), 'Entrega: mañana');
-  assert.equal(label({ ...task('2026-12-28'), type: 'holiday', endDate: '2026-12-31' }, true), 'Del ayer al jue 31 dic');
+  const free = (date, endDate) => label({ ...task(date), type: 'holiday', endDate }, true);
+  assert.equal(free('2026-12-28', '2026-12-31'), 'Hasta el jue 31 dic');
+  assert.equal(free('2026-12-28', '2026-12-30'), 'Hasta mañana');
+  assert.equal(free('2026-12-30', '2026-12-31'), 'Del mié 30 dic al jue 31 dic');
+  assert.equal(free('2026-12-26', '2026-12-28'), 'Del sáb 26 dic al lun 28 dic');
 });

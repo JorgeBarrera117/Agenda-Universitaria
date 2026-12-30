@@ -42,7 +42,7 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
   const campusOpens = useCampusOpens();
   const formatter = useTimeFormatter();
   const [toast, setToast] = useState<{ text: string; action: ToastAction } | null>(null);
-  const posted = (event: (typeof events)[number]) => agendaOpeningLabel(todayKey, formatter.time, campusOpens.get(event.id));
+  const posted = (event: (typeof events)[number]) => agendaOpeningLabel(event, todayKey, formatter.time, campusOpens.get(event.id));
   const [completing, setCompleting] = useState<ReadonlySet<string>>(() => new Set());
 
   const pending = useMemo(() => {

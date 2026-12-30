@@ -110,7 +110,7 @@ export const CampusView: React.FC<CampusViewProps> = ({ onOpenEvent, onOpenSetti
 
   const last = connection?.lastImportAt ? new Date(connection.lastImportAt) : null;
   const lastLabel = last
-    ? `${relativeDayLabel(toDateKey(last), todayKey)}, ${formatTime(`${String(last.getHours()).padStart(2, '0')}:${String(last.getMinutes()).padStart(2, '0')}`)}`
+    ? `${relativeDayLabel(toDateKey(last), todayKey).toLowerCase()}, ${formatTime(`${String(last.getHours()).padStart(2, '0')}:${String(last.getMinutes()).padStart(2, '0')}`)}`
     : null;
 
   /** La acción de este equipo: actualizar con el enlace, importar otro archivo o conectar. */

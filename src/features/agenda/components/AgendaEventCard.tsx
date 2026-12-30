@@ -9,7 +9,7 @@ import type { Subject } from '../../subjects/types';
 import { AGENDA_ALERT_LABEL, type AgendaEvent } from '../types';
 import { alertMoments, alertSummary } from '../utils/agendaAlerts';
 import { canPostpone, completionActionLabel, isCompletable } from '../utils/agendaCompletion';
-import { fromDateKey, longDayLabel } from '../utils/agendaDates';
+import { eventCoversDay, fromDateKey, longDayLabel } from '../utils/agendaDates';
 import { MONTHS_SHORT, WEEKDAYS_SHORT } from '../../../shared/utils/calendarDates';
 import type { CampusOpening } from '../../campus/hooks/useCampusOpens';
 import { agendaEventColor } from './agendaVisuals';
@@ -114,7 +114,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
   // Dentro del día elegido, el día está en la cabecera y la hora a la izquierda: no se repiten (Occam)
   const isRange = Boolean(event.endDate && event.endDate > event.date);
   const when = inDay && !isRange ? null : agendaWhenLabel(event, todayKey, formatter.time, Boolean(dateColumn));
-  const posted = agendaOpeningLabel(todayKey, formatter.time, opening);
+  const posted = agendaOpeningLabel(event, todayKey, formatter.time, opening);
   // Solo si aún va a sonar: «aviso 1 día antes» en algo de hoy ya no dice nada
   const reminderText = alertMoments(event, now).length > 0 ? alertSummary(event, AGENDA_ALERT_LABEL) : null;
 
@@ -277,7 +277,8 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
     <div className="grid grid-cols-[42px_minmax(0,1fr)] gap-2 sm:grid-cols-[52px_minmax(0,1fr)] sm:gap-2.5">
       <div className="flex justify-center">
         {dateColumn === 'first' ? (
-          <DatePill dateKey={event.date} todayKey={todayKey} overdue={overdue} missed={inDone && !event.done} />
+          // Unos días libres que ya empezaron van en «Hoy»: su fecha es la de hoy, no la del primer día
+          <DatePill dateKey={eventCoversDay(event, todayKey) ? todayKey : event.date} todayKey={todayKey} overdue={overdue} missed={inDone && !event.done} />
         ) : (
           // Mismo día que el evento de arriba: solo el hilo de la línea de tiempo
           <span aria-hidden="true" className="-mt-2.5 w-0.5 rounded-full bg-[var(--md-card-surface)] opacity-80 sm:-mt-3" />

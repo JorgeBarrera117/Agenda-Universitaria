@@ -22,7 +22,7 @@ export const SeasonalGreeting: React.FC<{ className?: string }> = ({ className =
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]">
         <Icon className="h-4 w-4" aria-hidden="true" />
       </span>
-      <p className="min-w-0 truncate text-xs leading-snug">
+      <p className="line-clamp-2 min-w-0 text-xs leading-snug">
         <strong className="font-bold">{greeting.title}</strong>
         <span className="opacity-90 soft:text-[var(--color-md-on-surface-variant)] soft:opacity-100"> · {greeting.message}</span>
       </p>
