@@ -98,7 +98,10 @@ export function parseNotePreview(rawContent: string): NotePreviewData {
     rawContent
       .replace(/([^\s.:;?!>])\s*(<\/h[1-6]>)/gi, '$1:$2')
       .replace(/([^\s.:;,?!>])\s*((?:<\/[a-z]+>\s*)*<\/(?:p|li|td|th|tr|div|blockquote|pre)>)/gi, '$1 ·$2')
-  ).replace(/(?::| ·)$/, '');
+  )
+    .replace(/(?::| ·)$/, '')
+    // Espacio duro: el punto se queda con la palabra anterior y no empieza un renglón
+    .replace(/ · /g, '\u00a0· ');
   if (!text) {
     return { coverImageUrl, cleanText: coverImageUrl ? PHOTO_ONLY_TEXT : EMPTY_NOTE_TEXT, hasText: false };
   }

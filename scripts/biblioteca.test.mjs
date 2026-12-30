@@ -79,7 +79,7 @@ test('extracto: el título no se pega con la frase siguiente', () => {
   // Las viñetas y los renglones sin punto final se separan; lo que ya termina en punto, no
   assert.equal(
     parseNotePreview('<p>Se deriva <strong>por fuera</strong>.</p><ul><li><p>Potencias</p></li><li><p><em>Productos</em></p></li></ul><blockquote><p>Repasar.</p></blockquote>').cleanText,
-    'Se deriva por fuera. Potencias · Productos · Repasar.'
+    'Se deriva por fuera. Potencias\u00a0· Productos\u00a0· Repasar.'
   );
   assert.equal(parseNotePreview('<p>Una línea</p>').cleanText, 'Una línea');
 });
