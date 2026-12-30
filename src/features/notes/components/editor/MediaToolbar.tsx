@@ -22,7 +22,7 @@ interface MediaToolbarProps {
 
 /** Apartado «Formato de imagen»: acciones y tamaño de la foto o la nota de voz seleccionada. */
 export const MediaToolbar: React.FC<MediaToolbarProps> = ({ editor, docked, media, mediaKind, sectionPicker, showNotice }) => {
-  const { imageAttrs, isSizeMenuOpen, sizeMenuRef, deselectMedia, selectedShape } = media;
+  const { imageAttrs, isSizeMenuOpen, sizeMenuRef, deselectMedia, selectedShape, isDiagram } = media;
   const mediaGroups = buildMediaActions(editor, media, showNotice);
   const currentWidth = imageAttrs?.width ?? MAX_IMAGE_WIDTH;
   // Con el texto al lado, la foto no puede ocupar todo el ancho
@@ -91,7 +91,7 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({ editor, docked, medi
       )}
       <div
         role="toolbar"
-        aria-label={selectedShape ? 'Acciones de la forma' : mediaKind === 'image' ? 'Acciones de la imagen' : 'Acciones de la nota de voz'}
+        aria-label={isDiagram ? 'Acciones del diagrama' : selectedShape ? 'Acciones de la forma' : mediaKind === 'image' ? 'Acciones de la imagen' : 'Acciones de la nota de voz'}
         className={`m3-menu-enter flex items-center overflow-x-auto py-0.5 ${docked ? 'gap-1' : 'gap-1.5'} [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
       >
         {sectionPicker}
@@ -115,7 +115,7 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({ editor, docked, medi
             <span className={`mx-0.5 w-px shrink-0 bg-[var(--color-md-outline-variant)] ${docked ? 'h-10' : 'h-6'}`} aria-hidden="true" />
           </React.Fragment>
         ))}
-        <ToolbarButton label={`Terminar edición: ${selectedShape ? 'forma' : MEDIA_LABEL[mediaKind].toLowerCase()}`} shortLabel="Listo" preferShort showLabel={docked} icon={docked ? Check : X} onClick={deselectMedia} />
+        <ToolbarButton label={`Terminar edición: ${isDiagram ? 'diagrama' : selectedShape ? 'forma' : MEDIA_LABEL[mediaKind].toLowerCase()}`} shortLabel="Listo" preferShort showLabel={docked} icon={docked ? Check : X} onClick={deselectMedia} />
       </div>
     </div>
   );

@@ -15,6 +15,7 @@ import { PageMenus } from './PageMenus';
 import { ParagraphFields } from './ParagraphFields';
 import { RibbonCombo } from './RibbonCombo';
 import { StylesGallery } from './StylesGallery';
+import { TableSizeMenu } from './TableSizeMenu';
 import { TextMenus } from './TextMenus';
 import { ToolbarButton } from './ToolbarButton';
 
@@ -32,7 +33,7 @@ interface FormatToolbarProps {
 
 /** La fila de herramientas del apartado abierto, con sus menús. */
 export const FormatToolbar: React.FC<FormatToolbarProps> = ({ context, sections, scroll, roving, sectionPicker, setLastHighlight, shadeTarget, setShadeTarget }) => {
-  const { editor, docked, format, menus, lastHighlight, isProcessingImage, openCamera, openGallery, openShapes, onRecordVoice, pageLayout, onPageLayoutChange } = context;
+  const { editor, docked, format, menus, lastHighlight, isProcessingImage, openCamera, openGallery, openShapes, openDiagram, onRecordVoice, pageLayout, onPageLayoutChange } = context;
   const { visibleSections, activeSection } = sections;
   const { currentBlock, currentBlockInfo } = format;
   const { openMenu, setOpenMenu, toggleMenu } = menus;
@@ -63,9 +64,10 @@ export const FormatToolbar: React.FC<FormatToolbarProps> = ({ context, sections,
       onFocus={handleToolbarFocus}
       aria-label={`Herramientas: ${visibleSections.find((item) => item.id === activeSection)?.label ?? ''}`} className={docked ? 'relative flex items-center gap-2 py-0.5' : 'relative mx-auto flex max-w-3xl items-center gap-2 py-0.5 lg:max-w-[1280px]'}>
       <TextMenus editor={editor} menus={menus} format={format} chooseBlock={chooseBlock} />
-      <InsertMenus editor={editor} docked={docked} menus={menus} isProcessingImage={isProcessingImage} openCamera={openCamera} openGallery={openGallery} openShapes={openShapes} onRecordVoice={onRecordVoice} />
+      <InsertMenus editor={editor} docked={docked} menus={menus} isProcessingImage={isProcessingImage} openCamera={openCamera} openGallery={openGallery} openShapes={openShapes} openDiagram={openDiagram} onRecordVoice={onRecordVoice} />
       <PageMenus editor={editor} docked={docked} menus={menus} pageLayout={pageLayout} onPageLayoutChange={onPageLayoutChange} />
       <ColorMenus editor={editor} menus={menus} format={format} lastHighlight={lastHighlight} setLastHighlight={setLastHighlight} shadeTarget={shadeTarget} setShadeTarget={setShadeTarget} />
+      <TableSizeMenu editor={editor} docked={docked} menus={menus} />
       {sectionPicker}
       {/* Formato: se desplaza de lado si no cabe; los degradados avisan que hay más botones */}
       <div className="relative min-w-0 flex-1">
@@ -159,7 +161,7 @@ export const FormatToolbar: React.FC<FormatToolbarProps> = ({ context, sections,
         <>
           {activeSection === 'inicio' && (
             <div className="shrink-0 rounded-2xl bg-[var(--color-md-secondary-container)] p-0.5 sm:hidden">
-              <ToolbarButton tonal menuTrigger isActive={openMenu === 'media'} label="Añadir foto, forma o nota de voz" icon={Plus} onClick={() => toggleMenu('media')} />
+              <ToolbarButton tonal menuTrigger isActive={openMenu === 'media'} label="Añadir foto, forma, diagrama o nota de voz" icon={Plus} onClick={() => toggleMenu('media')} />
             </div>
           )}
           <div className={docked ? 'flex shrink-0 flex-col items-center' : 'contents'}>

@@ -42,7 +42,7 @@ export type BlockType = 'paragraph' | 'h1' | 'h2' | 'h3' | 'quote' | 'code';
 /** Apartados de la barra, como las pestañas de Word en el teléfono. «Tabla» solo dentro de una tabla. */
 export type ToolbarSection = 'inicio' | 'insertar' | 'disposicion' | 'tabla' | 'apa' | 'vista' | 'archivo' | 'formato';
 /** Menús que salen sobre la barra (uno a la vez). */
-export type ToolbarMenuId = 'block' | 'highlight' | 'color' | 'shade' | 'font' | 'size' | 'symbol' | 'case' | 'media' | 'spacing' | 'tablegrid' | 'margins' | 'pagesize' | 'section' | 'more' | 'paragraph';
+export type ToolbarMenuId = 'block' | 'highlight' | 'color' | 'shade' | 'font' | 'size' | 'symbol' | 'case' | 'media' | 'spacing' | 'tablegrid' | 'tablesize' | 'margins' | 'pagesize' | 'section' | 'more' | 'paragraph';
 
 /** Fórmula abierta en su editor: nueva (sin `pos`) o la que se tocó en el texto (con su posición). */
 export interface FormulaEdit {

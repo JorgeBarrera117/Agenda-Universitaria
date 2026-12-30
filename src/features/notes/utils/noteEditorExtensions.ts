@@ -6,11 +6,11 @@ import { TextAlign } from '@tiptap/extension-text-align';
 import { Subscript as SubscriptMark } from '@tiptap/extension-subscript';
 import { Superscript as SuperscriptMark } from '@tiptap/extension-superscript';
 import { BlockMath, InlineMath } from '@tiptap/extension-mathematics';
-import { TableKit } from '@tiptap/extension-table';
 import { HangingIndent } from '../extensions/HangingIndent';
 import { LineHeight } from '../extensions/LineHeight';
 import { NoteHighlight } from '../extensions/NoteHighlight';
 import { NoteImage } from '../extensions/NoteImage';
+import { NoteTable, NoteTableRow } from '../extensions/NoteTable';
 import { NoteTableCell, NoteTableHeader } from '../extensions/NoteTableCell';
 import { PageBreak } from '../extensions/PageBreak';
 import { Pagination } from '../extensions/Pagination';
@@ -66,8 +66,10 @@ export function noteEditorExtensions({ placeholder, onEditFormula, readOnly = fa
     // Sangría y espaciado del párrafo (Disposición en la PC)
     ParagraphFormat,
     // Tablas con fila de encabezado; en el teléfono se desplazan de lado si no caben
-    // Las celdas son las propias (NoteTableCell/Header): suman el sombreado por nombre de tono
-    TableKit.configure({ table: { resizable: false }, tableCell: false, tableHeader: false }),
+    // Son las propias: bordes que se arrastran (NoteTable, NoteTableRow) y sombreado por nombre de tono
+    // (NoteTableCell/Header). El cambio de tamaño de TipTap solo funciona con el mouse
+    NoteTable.configure({ resizable: false }),
+    NoteTableRow,
     NoteTableCell,
     NoteTableHeader,
     NoteImage.configure({

@@ -10,6 +10,7 @@ import {
   Scissors,
   Shapes,
   Trash2,
+  Workflow,
   ZoomIn,
 } from 'lucide-react';
 import type { SelectedMedia } from '../hooks/useSelectedMedia';
@@ -21,7 +22,9 @@ import { moveSelectedMedia, updateSelectedImage } from './mediaSelection';
 /** Grupos de acciones del apartado «Formato de imagen» (o «Formato de nota de voz») para lo que está seleccionado. */
 export function buildMediaActions(editor: Editor, media: SelectedMedia, showNotice: (text: string) => void): ToolbarGroup[] {
   const { mediaKind, selectedImage, imageAttrs, canMoveUp, canMoveDown, setEditingImage, isSizeMenuOpen, setIsSizeMenuOpen, setZoomedImage } = media;
-  const { selectedShape, setShapePicker } = media;
+  const { selectedShape, isDiagram, openDrawing } = media;
+  const drawingName = isDiagram ? 'diagrama' : 'forma';
+  const isDrawing = isDiagram || Boolean(selectedShape);
   const { currentImageClip, setImageAlign, startMoving, copySelectedImage } = media;
 
   const moveActions: ToolbarAction[] = [
@@ -58,14 +61,13 @@ export function buildMediaActions(editor: Editor, media: SelectedMedia, showNoti
   const imageActions: ToolbarAction[] = [
     {
       id: 'edit',
-      label: selectedShape ? 'Editar forma y color' : 'Editar foto (recortar, girar, dibujar, texto)',
+      label: isDiagram ? 'Editar diagrama' : selectedShape ? 'Editar forma y color' : 'Editar foto (recortar, girar, dibujar, texto)',
       shortLabel: 'Editar',
-      icon: selectedShape ? Shapes : Edit2,
+      icon: isDiagram ? Workflow : selectedShape ? Shapes : Edit2,
       run: () => {
         if (!selectedImage) return;
         setIsSizeMenuOpen(false);
-        if (selectedShape) setShapePicker(selectedImage.node);
-        else setEditingImage(selectedImage.node);
+        if (!openDrawing(selectedImage.node)) setEditingImage(selectedImage.node);
       },
     },
     {
@@ -81,12 +83,12 @@ export function buildMediaActions(editor: Editor, media: SelectedMedia, showNoti
     { id: 'cut', label: 'Cortar imagen', icon: Scissors, run: () => void copySelectedImage(true) },
     {
       id: 'delete',
-      label: selectedShape ? 'Eliminar forma' : 'Eliminar imagen',
+      label: isDrawing ? `Eliminar ${drawingName}` : 'Eliminar imagen',
       icon: Trash2,
       run: () => {
         setIsSizeMenuOpen(false);
         editor.chain().focus().deleteSelection().run();
-        showNotice(selectedShape ? 'Forma eliminada.' : 'Imagen eliminada.');
+        showNotice(isDiagram ? 'Diagrama eliminado.' : selectedShape ? 'Forma eliminada.' : 'Imagen eliminada.');
       },
     },
   ];
@@ -105,10 +107,8 @@ export function buildMediaActions(editor: Editor, media: SelectedMedia, showNoti
 
   const moveGroup: ToolbarGroup = { label: 'Mover', actions: moveActions };
   if (mediaKind !== 'image') return [moveGroup, { label: 'Nota de voz', actions: voiceNoteActions }];
-  return [
-    { label: 'Posición', actions: positionActions },
-    { label: 'Tamaño', actions: sizeActions },
-    moveGroup,
-    { label: selectedShape ? 'Forma' : 'Foto', actions: imageActions },
-  ];
+  const imageGroup: ToolbarGroup = { label: isDiagram ? 'Diagrama' : selectedShape ? 'Forma' : 'Foto', actions: imageActions };
+  const layoutGroups: ToolbarGroup[] = [{ label: 'Posición', actions: positionActions }, { label: 'Tamaño', actions: sizeActions }, moveGroup];
+  // De un diagrama lo primero es volver a abrirlo
+  return isDiagram ? [imageGroup, ...layoutGroups] : [...layoutGroups, imageGroup];
 }

@@ -6,6 +6,7 @@ import {
   ExternalHyperlink,
   Footer,
   HeadingLevel,
+  HeightRule,
   HorizontalPositionAlign,
   HorizontalPositionRelativeFrom,
   ImageRun,
@@ -20,6 +21,7 @@ import {
   ShadingType,
   Table,
   TableCell,
+  TableLayoutType,
   TableRow,
   TextRun,
   TextWrappingSide,
@@ -35,6 +37,7 @@ import { sanitizeNoteHtml } from '../../../shared/utils/sanitizeHtml';
 import { deliverSharedBlob, shareFileBaseName, type SharedFileResult } from '../../../shared/utils/sharePackage';
 import { isHighlightColor } from '../extensions/NoteHighlight';
 import { HIGHLIGHT_PAPER_HEX, toHexColor } from '../utils/colorHex';
+import { columnShares, storedWidths } from '../utils/tableSizing';
 import { VOICE_NOTE_ATTR } from '../utils/voiceNoteEmbeds';
 
 /**
@@ -200,6 +203,8 @@ interface DocxContext {
   listInstance: number;
   /** Normas APA: sangría de 1,27 cm en la primera línea de los párrafos. */
   apa: boolean;
+  /** Ancho del texto en la hoja, en px. */
+  contentWidthPx: number;
 }
 
 interface BlockStyle {
@@ -219,6 +224,8 @@ export interface DocxOptions {
   pageNumbers?: boolean;
 }
 
+/** Píxeles (a 96 por pulgada) a twips. */
+const PX_TO_TWIPS = 15;
 /** Centímetros a twips (la unidad de Word: 1/20 de punto). */
 const cmToTwips = (cm: number) => Math.round(cm * 566.929);
 
@@ -484,9 +491,14 @@ function blocksToDocx(nodes: JSONContent[] | undefined, ctx: DocxContext, style:
         out.push(new Paragraph({ children: [new TextRun({ text: `Nota de voz: ${str(attrs.name) ?? 'grabación'} (no incluida)`, italics: true, color: '666666' })] }));
         break;
       case 'table': {
+        // Medidas del apunte: parte de cada columna, ancho de la tabla (% del texto) y alto de las filas
+        const shares = columnShares(storedWidths((node.content?.[0]?.content ?? []).map((cell) => cell.attrs ?? {})));
+        const tablePercent = num(node.attrs?.width) ?? 100;
+        const tableTwips = (ctx.contentWidthPx * PX_TO_TWIPS * tablePercent) / 100;
         const rows = (node.content ?? []).map(
           (row) =>
             new TableRow({
+              height: num(row.attrs?.height) ? { value: Math.round((num(row.attrs?.height) ?? 0) * PX_TO_TWIPS), rule: HeightRule.ATLEAST } : undefined,
               children: (row.content ?? []).map((cell) => {
                 const cellAttrs = cell.attrs ?? {};
                 const isHeader = cell.type === 'tableHeader';
@@ -502,7 +514,14 @@ function blocksToDocx(nodes: JSONContent[] | undefined, ctx: DocxContext, style:
             })
         );
         if (rows.length > 0) {
-          out.push(new Table({ rows, width: { size: 100, type: WidthType.PERCENTAGE } }));
+          out.push(
+            new Table({
+              rows,
+              width: { size: tablePercent, type: WidthType.PERCENTAGE },
+              columnWidths: shares.map((share) => Math.round(share * tableTwips)),
+              layout: TableLayoutType.FIXED,
+            })
+          );
           out.push(new Paragraph({ children: [] }));
         }
         break;
@@ -586,7 +605,7 @@ export async function noteToDocxBlob(title: string, doc: JSONContent, options: D
           options.pageNumbers && !apa
             ? { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT] })] })] }) }
             : undefined,
-        children: [new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun({ text: title.trim() || 'Apunte' })] }), ...blocksToDocx(doc.content, { images, listInstance: 0, apa })],
+        children: [new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun({ text: title.trim() || 'Apunte' })] }), ...blocksToDocx(doc.content, { images, listInstance: 0, apa, contentWidthPx })],
       },
     ],
   });

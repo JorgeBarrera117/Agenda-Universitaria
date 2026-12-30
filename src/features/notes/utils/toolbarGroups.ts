@@ -11,6 +11,10 @@ import {
   TableRowsSplit,
   TableColumnsSplit,
   Grid2x2X,
+  Columns3,
+  Rows3,
+  Ruler,
+  RemoveFormatting,
   PaintBucket,
   PanelTop,
   IndentIncrease,
@@ -31,6 +35,7 @@ import { ensureReferencesSection, focusReferences, insertCoverPage, sortReferenc
 import { VIEW_GROUPS } from './editorToolbarOptions';
 import { MARGIN_PRESETS, PAPER_SIZES } from './pageSetup';
 import { insertTableOfContents } from './tableOfContents';
+import { clearTableSizes, equalColumns, equalRows, readTableSize, tableHasSizes, type TableSize } from './tableSizeCommands';
 import { buildHomeGroups } from './toolbarHomeGroups';
 import { buildInsertGroups } from './toolbarInsertGroups';
 
@@ -64,8 +69,12 @@ function headerOnFirstRow({ tr }: { tr: Transaction }): boolean {
 function buildTableGroups(context: ToolbarContext): ToolbarGroup[] {
   const { editor, format, menus, docked } = context;
   const { activeShade } = format;
-  const { openMenu, toggleMenu } = menus;
+  const { openMenu, toggleMenu, openAnchoredMenu } = menus;
   const chain = () => editor.chain().focus();
+  const resize = (change: (from: ToolbarContext['editor'], size: TableSize) => void) => () => {
+    const size = readTableSize(editor);
+    if (size) change(editor, size);
+  };
   /** PC: los botones van con nombre y en dos filas; los iconos de filas y columnas se parecen mucho. */
   const ribbonRows = (actions: ToolbarAction[]) => {
     if (!docked) return undefined;
@@ -115,10 +124,27 @@ function buildTableGroups(context: ToolbarContext): ToolbarGroup[] {
     { id: 'table-del', label: 'Eliminar la tabla', shortLabel: 'Eliminar tabla', icon: Grid2x2X, run: () => chain().deleteTable().run() },
   ];
 
-  const formatGroup = { label: 'Formato de la tabla', actions: formatActions, rows: ribbonRows(formatActions) };
-  const cellGroup = { label: 'Filas y columnas', actions: cellActions, rows: ribbonRows(cellActions) };
+  const sizeActions: ToolbarAction[] = [
+    {
+      id: 'table-size',
+      label: 'Tamaño de la celda (ancho y alto)',
+      shortLabel: 'Tamaño',
+      icon: Ruler,
+      run: () => openAnchoredMenu('tablesize', 'Tamaño de la celda'),
+      isActive: openMenu === 'tablesize',
+      menuTrigger: true,
+    },
+    { id: 'equal-cols', label: 'Igualar el ancho de las columnas', shortLabel: 'Igualar columnas', icon: Columns3, run: resize(equalColumns) },
+    { id: 'equal-rows', label: 'Igualar el alto de las filas', shortLabel: 'Igualar filas', icon: Rows3, run: resize(equalRows) },
+    { id: 'clear-sizes', label: 'Quitar las medidas de la tabla', shortLabel: 'Quitar medidas', icon: RemoveFormatting, run: resize(clearTableSizes), disabled: !tableHasSizes(editor.state) },
+  ];
+
+  const group = (label: string, actions: ToolbarAction[]): ToolbarGroup => ({ label, actions: docked ? [] : actions, rows: ribbonRows(actions) });
+  const formatGroup = group('Formato de la tabla', formatActions);
+  const cellGroup = group('Filas y columnas', cellActions);
+  const sizeGroup = group('Tamaño', sizeActions);
   // En el teléfono caben pocos botones a la vez: primero lo que más se usa
-  return docked ? [formatGroup, cellGroup] : [cellGroup, formatGroup];
+  return docked ? [formatGroup, sizeGroup, cellGroup] : [cellGroup, sizeGroup, formatGroup];
 }
 
 /** Apartado «APA» (en la PC, «Referencias»). */

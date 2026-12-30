@@ -56,6 +56,7 @@ const SYNONYMS: Record<string, string> = {
   'ins-camera': 'imagen tomar fotografia',
   'ins-gallery': 'foto fotografia insertar subir',
   'ins-shape': 'figura circulo cuadrado rectangulo flecha triangulo dibujo',
+  'ins-diagram': 'esquema mapa conceptual mental ideas flujo flecha linea unir relacionar conectar objetos cuadro organigrama proceso',
   'ins-voice': 'audio grabar grabacion microfono',
   'paste-image': 'foto portapapeles',
   table: 'cuadro cuadricula filas columnas celdas',
@@ -87,10 +88,14 @@ const SYNONYMS: Record<string, string> = {
   md: 'markdown descargar guardar',
   export: 'word pdf descargar guardar compartir enviar imprimir',
   shade: 'color fondo celda pintar',
+  'table-size': 'ancho alto medida agrandar achicar redimensionar estirar columna fila grande pequeña',
+  'equal-cols': 'mismo ancho distribuir repartir tamaño medida',
+  'equal-rows': 'mismo alto distribuir repartir tamaño medida',
+  'clear-sizes': 'tamaño ancho alto normal restablecer',
   merge: 'unir juntar',
   split: 'separar partir',
   beside: 'rodear ajuste texto',
-  edit: 'recortar girar dibujar',
+  edit: 'recortar girar dibujar cambiar',
   zoom: 'ver grande',
 };
 

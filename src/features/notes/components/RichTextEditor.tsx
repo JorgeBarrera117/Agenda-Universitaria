@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { EditorContent, Editor } from '@tiptap/react';
 import type { EditorApa, EditorCommand, EditorPageLayout, FormulaEdit, PageLayoutChange } from '../types/editorToolbar';
+import { DiagramEditor } from './diagram/DiagramEditor';
 import { EditorDialogs } from './editor/EditorDialogs';
 import { FormatToolbar } from './editor/FormatToolbar';
 import type { ToolbarContext } from '../types/toolbarContext';
@@ -37,6 +38,7 @@ import { useToolbarSections } from '../hooks/useToolbarSections';
 import { useRovingToolbar, useToolbarScroll } from '../hooks/useToolbarNavigation';
 import { collectEditorOptions } from '../utils/collectEditorOptions';
 import { readTextFormat } from '../utils/textFormat';
+import { parseDiagram } from '../utils/diagramModel';
 import { parseShape } from '../utils/noteShapes';
 import { type ShadeTarget } from '../utils/tableShading';
 import { ImageEditModal } from './ImageEditModal';
@@ -141,7 +143,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   }, [editor, onEditorReady]);
 
   const media = useSelectedMedia({ editor, insertImageFiles, startMove: setMoving, showNotice });
-  const { selectedMedia, mediaKind, imageClip, setImageClip, zoomedImage, setZoomedImage, editingImage, setEditingImage, handleImageInsert, saveEditedImage, pasteImage, shapePicker, setShapePicker, saveShape } = media;
+  const { selectedMedia, mediaKind, imageClip, setImageClip, zoomedImage, setZoomedImage, editingImage, setEditingImage, handleImageInsert, saveEditedImage, pasteImage, shapePicker, setShapePicker, saveShape, diagramEdit, setDiagramEdit, saveDiagram, openDrawing } = media;
   useImageLongPress(editor, setImageClip, showNotice, movingRef);
 
   // PC: la cinta va acoplada arriba (ver toolbarHost)
@@ -224,6 +226,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     openCamera,
     openGallery,
     openShapes: () => setShapePicker('new'),
+    openDiagram: () => setDiagramEdit('new'),
     onRecordVoice,
     // En Android siempre visible: lee el portapapeles del teléfono (fotos copiadas aquí o en
     // otra app); en la web, solo cuando hay una foto copiada dentro del editor
@@ -268,7 +271,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
   // Pestañas de la cinta (PC) y selector de apartado (teléfono): se usan en la barra normal y en la de la foto
   const dockedTabsRow = docked ? <RibbonTabs sections={sections} search={search} menus={menus} leading={ribbonLeading} center={ribbonCenter} trailing={ribbonTrailing} /> : null;
-  const phoneSectionPicker = <PhoneSectionPicker docked={docked} sections={sections} menus={menus} mediaKind={mediaKind} />;
+  const phoneSectionPicker = <PhoneSectionPicker docked={docked} sections={sections} menus={menus} mediaKind={mediaKind} isDiagram={media.isDiagram} />;
 
   return (
     <div className="relative flex w-full flex-1 flex-col">
@@ -283,7 +286,10 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         }}
         // PC: doble clic en una foto abre «Formato de imagen», como en Word
         onDoubleClick={(event) => {
-          if (docked && event.target instanceof Element && event.target.closest('.note-image')) sections.chooseSection('formato');
+          if (!(event.target instanceof Element) || !event.target.closest('.note-image')) return;
+          // Una forma o un diagrama se abre para cambiarlo, también con doble toque
+          if (media.selectedImage && openDrawing(media.selectedImage.node)) return;
+          if (docked) sections.chooseSection('formato');
         }}
         // Teléfono: menú del sistema (solo con la cinta acoplada se abre el propio)
         onContextMenu={docked ? openContextMenu : undefined}
@@ -405,6 +411,10 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           onClose={() => setShapePicker(null)}
           onChoose={saveShape}
         />
+      )}
+
+      {diagramEdit && (
+        <DiagramEditor saved={diagramEdit === 'new' ? null : parseDiagram(diagramEdit.attrs.diagram)} onClose={() => setDiagramEdit(null)} onSave={saveDiagram} />
       )}
 
       {/* También en un portal: así queda por encima de la barra inferior (que vive en <body>) */}

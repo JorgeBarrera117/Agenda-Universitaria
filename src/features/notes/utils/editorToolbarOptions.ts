@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Camera, Eye, FileText, GraduationCap, Heading1, Heading2, Heading3, Image as ImageIcon, Mic, PanelTop, Pilcrow, Plus, Quote, Shapes, SquareCode, Table, Type } from 'lucide-react';
+import { Camera, Eye, FileText, GraduationCap, Heading1, Heading2, Heading3, Image as ImageIcon, Mic, PanelTop, Pilcrow, Plus, Quote, Shapes, Workflow, SquareCode, Table, Type } from 'lucide-react';
 import type { BlockType, ToolbarSection } from '../types/editorToolbar';
 
 /** Opciones fijas de la barra del editor: colores, estilos, fuentes, tamaños, símbolos y apartados. */
@@ -73,10 +73,11 @@ export const TOOLBAR_SECTIONS: { id: ToolbarSection; label: string; icon: React.
 ];
 
 /** Opciones del botón «+» de fotos y voz (teléfono): mismos nombres que en Insertar. */
-export const MEDIA_MENU_ITEMS: readonly { id: 'camera' | 'gallery' | 'shape' | 'voice'; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+export const MEDIA_MENU_ITEMS: readonly { id: 'camera' | 'gallery' | 'shape' | 'diagram' | 'voice'; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'camera', label: 'Foto con la cámara', icon: Camera },
   { id: 'gallery', label: 'Imagen de la galería', icon: ImageIcon },
   { id: 'shape', label: 'Formas', icon: Shapes },
+  { id: 'diagram', label: 'Diagrama con flechas', icon: Workflow },
   { id: 'voice', label: 'Nota de voz', icon: Mic },
 ];
 

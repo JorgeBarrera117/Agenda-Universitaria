@@ -1,20 +1,22 @@
 import React from 'react';
-import { Image as ImageIcon, Mic, ChevronUp } from 'lucide-react';
+import { Image as ImageIcon, Mic, ChevronUp, Workflow } from 'lucide-react';
 import type { ToolbarMenus } from '../../hooks/useToolbarMenus';
 import type { ToolbarSections } from '../../hooks/useToolbarSections';
-import type { MediaKind } from '../../utils/editorMedia';
+import { MEDIA_LABEL, type MediaKind } from '../../utils/editorMedia';
 
 interface PhoneSectionPickerProps {
   docked: boolean;
   sections: ToolbarSections;
   menus: ToolbarMenus;
   mediaKind: MediaKind | null;
+  isDiagram: boolean;
 }
 
 /** Teléfono: el botón del apartado, que abre todas las opciones, y, con una foto seleccionada, el atajo a «Formato de imagen». */
-export const PhoneSectionPicker: React.FC<PhoneSectionPickerProps> = ({ docked, sections, menus, mediaKind }) => {
+export const PhoneSectionPicker: React.FC<PhoneSectionPickerProps> = ({ docked, sections, menus, mediaKind, isDiagram }) => {
   const { activeSection, activeSectionLabel, mediaSelected, chooseSection } = sections;
   const { openMenu, toggleMenu } = menus;
+  const MediaIcon = isDiagram ? Workflow : mediaKind === 'voiceNote' ? Mic : ImageIcon;
   return (
     <>
       {/* Teléfono: el apartado (Inicio, Insertar, APA, Tabla) en un botón que abre todas las opciones (OptionsPanel) */}
@@ -42,8 +44,8 @@ export const PhoneSectionPicker: React.FC<PhoneSectionPickerProps> = ({ docked, 
           onClick={() => chooseSection('formato')}
           className="flex h-[38px] shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-md-primary-container)] px-3 text-xs font-bold text-[var(--color-md-on-primary-container)] ring-1 ring-[var(--color-md-primary)]/40 transition-transform duration-150 active:scale-95"
         >
-          {mediaKind === 'voiceNote' ? <Mic className="h-3.5 w-3.5" aria-hidden="true" /> : <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />}
-          {mediaKind === 'voiceNote' ? 'Nota de voz' : 'Imagen'}
+          <MediaIcon className="h-3.5 w-3.5" aria-hidden="true" />
+          {isDiagram ? 'Diagrama' : MEDIA_LABEL[mediaKind ?? 'image']}
         </button>
       )}
     </>

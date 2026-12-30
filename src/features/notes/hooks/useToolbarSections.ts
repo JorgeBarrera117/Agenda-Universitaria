@@ -7,7 +7,7 @@ import type { SelectedMedia } from './useSelectedMedia';
 interface ToolbarSectionsOptions {
   editor: Editor | null;
   docked: boolean;
-  media: Pick<SelectedMedia, 'selectedMedia' | 'mediaKind' | 'selectedShape'>;
+  media: Pick<SelectedMedia, 'selectedMedia' | 'mediaKind' | 'selectedShape' | 'isDiagram'>;
   /** Apartados que dependen de lo que recibe el editor. */
   available: Record<'disposicion' | 'apa' | 'vista' | 'archivo', boolean>;
   onOpenBackstage?: () => void;
@@ -43,9 +43,11 @@ export function useToolbarSections({ editor, docked, media, available, onOpenBac
       ? { ...item, label: 'Referencias' }
       : item.id === 'formato' && media.mediaKind === 'voiceNote'
         ? { ...item, label: 'Nota de voz' }
-        : item.id === 'formato' && media.selectedShape
-          ? { ...item, label: 'Formato de la forma' }
-          : item
+        : item.id === 'formato' && media.isDiagram
+          ? { ...item, label: 'Formato del diagrama' }
+          : item.id === 'formato' && media.selectedShape
+            ? { ...item, label: 'Formato de la forma' }
+            : item
   );
   const visibleSections = orderedSections.filter((item) =>
     item.id === 'tabla' ? inTable : item.id === 'formato' ? mediaSelected : item.id === 'inicio' || item.id === 'insertar' ? true : available[item.id]

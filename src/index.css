@@ -1183,6 +1183,122 @@ body {
   overflow-x: auto;
   margin: 0.75rem 0;
 }
+/* Tabla con sus bordes que se arrastran (extensions/NoteTable.ts). Las líneas y los tiradores van aparte,
+   encima de la tabla, y no se encogen con la hoja a escala (--note-ui-scale) */
+.note-table {
+  position: relative;
+  margin: 0.75rem 0;
+}
+.ProseMirror .note-table > .tableWrapper {
+  margin: 0;
+}
+.note-table-edges {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.note-table-edge {
+  position: absolute;
+  pointer-events: auto;
+}
+.note-table-edge[data-axis='column'] {
+  width: calc(9px * var(--note-ui-scale, 1));
+  transform: translateX(-50%);
+  cursor: col-resize;
+}
+.note-table-edge[data-axis='row'] {
+  height: calc(9px * var(--note-ui-scale, 1));
+  transform: translateY(-50%);
+  cursor: row-resize;
+}
+/* La guía: se ve al pasar por el borde y mientras se arrastra */
+.note-table-edge::before {
+  content: '';
+  position: absolute;
+  background: var(--color-md-primary);
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+.note-table-edge[data-axis='column']::before {
+  inset: 0 auto 0 50%;
+  width: calc(2px * var(--note-ui-scale, 1));
+  transform: translateX(-50%);
+}
+.note-table-edge[data-axis='row']::before {
+  inset: 50% 0 auto 0;
+  height: calc(2px * var(--note-ui-scale, 1));
+  transform: translateY(-50%);
+}
+.note-table-edge:hover::before,
+.note-table-edge.is-dragging::before {
+  opacity: 1;
+}
+.note-table.is-resizing .note-table-edge:not(.is-dragging)::before {
+  opacity: 0;
+}
+/* Tiradores para el dedo: solo en la tabla donde está el cursor */
+.note-table-grip {
+  display: none;
+  position: absolute;
+  zoom: var(--note-ui-scale, 1);
+  border-radius: 9999px;
+  background: var(--color-md-primary);
+  border: 2px solid var(--color-md-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  touch-action: none;
+}
+.note-table-grip::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+[data-axis='column'] > .note-table-grip {
+  top: -9px;
+  left: 50%;
+  width: 14px;
+  height: 18px;
+  transform: translateX(-50%);
+}
+[data-axis='row'] > .note-table-grip {
+  left: -9px;
+  top: 50%;
+  width: 18px;
+  height: 14px;
+  transform: translateY(-50%);
+}
+@media (any-pointer: coarse) {
+  .note-table.has-cursor .note-table-grip {
+    display: block;
+  }
+}
+.note-table-size {
+  position: absolute;
+  zoom: var(--note-ui-scale, 1);
+  z-index: 1;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: var(--color-md-surface-container-high);
+  color: var(--color-md-on-surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 6px 18px -4px rgba(0, 0, 0, 0.3);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.note-table-size[data-axis='column'] {
+  bottom: calc(100% + 14px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.note-table-size[data-axis='row'] {
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+}
 /* En el lector la tabla misma es el contenedor desplazable y su cuerpo ocupa todo el ancho */
 .note-content table {
   display: block;
@@ -1193,6 +1309,13 @@ body {
   display: table;
   width: 100%;
   border-collapse: collapse;
+}
+/* Con medidas propias (renderHTML de NoteTable) se reparte como en el editor: siempre cabe en el ancho */
+.note-content table[data-sized] {
+  display: table;
+}
+.note-content table[data-sized] > tbody {
+  display: table-row-group;
 }
 :is(.ProseMirror, .note-content) table {
   border-collapse: collapse;
@@ -1205,6 +1328,11 @@ body {
   min-width: 5rem;
   vertical-align: top;
   text-align: left;
+}
+/* Una columna estrecha parte las palabras largas en vez de dejarlas encima de la de al lado */
+:is(.ProseMirror table, .note-content table[data-sized]) :is(td, th) {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 :is(.ProseMirror, .note-content) th {
   background-color: var(--color-md-surface-container-high);

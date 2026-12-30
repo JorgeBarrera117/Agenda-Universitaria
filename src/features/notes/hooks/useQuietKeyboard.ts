@@ -22,8 +22,10 @@ export function useQuietKeyboard(editor: Editor | null, toolbarRef: RefObject<HT
       if (event.pointerType !== 'touch' || editor.isDestroyed) return;
       const target = event.target as Element | null;
       const dom = editor.view.dom;
-      if (dom.contains(target)) dom.removeAttribute('inputmode');
-      else if (toolbarRef.current?.contains(target) && !target?.closest('input') && keyboardIsClosed()) dom.setAttribute('inputmode', 'none');
+      // Los tiradores de una tabla están dentro del apunte, pero no son texto
+      const isControl = toolbarRef.current?.contains(target) || Boolean(target?.closest('[data-editor-control]'));
+      if (!isControl && dom.contains(target)) dom.removeAttribute('inputmode');
+      else if (isControl && !target?.closest('input') && keyboardIsClosed()) dom.setAttribute('inputmode', 'none');
     };
     document.addEventListener('pointerdown', onPointerDown, true);
     return () => document.removeEventListener('pointerdown', onPointerDown, true);

@@ -34,16 +34,21 @@ export interface NoteImageAttrs extends ImagePlacement {
   alt?: string | null;
   /** Forma insertada desde la app de Android (se conserva para poder editarla allí). */
   shape?: string | null;
+  /** Diagrama que dibuja la imagen (utils/diagramModel.ts): con él se vuelve a abrir para cambiarlo. */
+  diagram?: string | null;
 }
+
+/** Lo lanza el lápiz de la barrita de una forma o un diagrama. */
+export const EDIT_DRAWING_EVENT = 'note-edit-drawing';
 
 /** Píxeles que hay que mover el puntero para que sea un arrastre y no un toque. */
 const DRAG_START = { mouse: 5, touch: 8 };
 
 /** Botones que salen sobre la foto seleccionada, como «Opciones de diseño» de Word. */
 const LAYOUT_BUTTONS: readonly { align: ImageAlign; label: string }[] = [
-  { align: 'left', label: 'Foto a la izquierda, con el texto al lado' },
-  { align: 'center', label: 'Foto al centro, sola en su línea' },
-  { align: 'right', label: 'Foto a la derecha, con el texto al lado' },
+  { align: 'left', label: 'A la izquierda, con el texto al lado' },
+  { align: 'center', label: 'Al centro, en su propia línea' },
+  { align: 'right', label: 'A la derecha, con el texto al lado' },
 ];
 
 function selectedMediaNode(view: EditorView): NodeSelection | null {
@@ -99,6 +104,11 @@ export const NoteImage = Image.extend({
         default: null,
         parseHTML: (element: HTMLElement) => element.getAttribute('data-shape'),
         renderHTML: (attributes: Record<string, unknown>) => (typeof attributes.shape === 'string' ? { 'data-shape': attributes.shape } : {}),
+      },
+      diagram: {
+        default: null,
+        parseHTML: (element: HTMLElement) => element.getAttribute('data-diagram'),
+        renderHTML: (attributes: Record<string, unknown>) => (typeof attributes.diagram === 'string' ? { 'data-diagram': attributes.diagram } : {}),
       },
     };
   },
@@ -207,7 +217,17 @@ export const NoteImage = Image.extend({
         });
         return { align, button };
       });
-      bar.append(mover, ...layoutButtons.map(({ button }) => button));
+      // Una forma o un diagrama se vuelve a abrir desde aquí (lo atiende useSelectedMedia)
+      const editButton = document.createElement('button');
+      editButton.type = 'button';
+      editButton.tabIndex = -1;
+      editButton.innerHTML = iconMarkup(IMAGE_LAYOUT_ICONS.edit);
+      editButton.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        dom.dispatchEvent(new CustomEvent(EDIT_DRAWING_EVENT, { bubbles: true }));
+      });
+      bar.append(mover, ...layoutButtons.map(({ button }) => button), editButton);
       // Sin esto el botón se lleva el foco y se cierra el teclado del teléfono
       const keepFocus = (event: Event) => event.preventDefault();
       bar.addEventListener('mousedown', keepFocus);
@@ -223,6 +243,9 @@ export const NoteImage = Image.extend({
         if (img.getAttribute('src') !== attrs.src) img.src = attrs.src;
         img.alt = attrs.alt ?? '';
         dom.dataset.align = attrs.align;
+        editButton.hidden = !attrs.shape && !attrs.diagram;
+        editButton.title = attrs.diagram ? 'Editar diagrama' : 'Editar forma y color';
+        editButton.setAttribute('aria-label', editButton.title);
         if (attrs.align !== 'center' && !attrs.wrap) dom.dataset.wrap = 'none';
         else delete dom.dataset.wrap;
         dom.style.width = attrs.width ? `${attrs.width}%` : '';
@@ -343,11 +366,11 @@ export const NoteImage = Image.extend({
       let cancelMove: (() => void) | undefined;
       const beginMove = (event: PointerEvent, from: HTMLElement, origin?: { x: number; y: number }) => {
         cancelMove?.();
-        const { align, wrap, width, src, shape } = attrsNow();
+        const { align, wrap, width, src, shape, diagram } = attrsNow();
         cancelMove = startBlockDrag(editor.view, node, event, {
           handle: from,
           source: dom,
-          ghost: { label: shape ? 'Mover forma' : 'Mover foto', imageSrc: src },
+          ghost: { label: diagram ? 'Mover diagrama' : shape ? 'Mover forma' : 'Mover foto', imageSrc: src },
           placement: { align, wrap, width },
           origin,
         });

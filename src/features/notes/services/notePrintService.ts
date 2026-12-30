@@ -46,6 +46,7 @@ img[data-align='right']:not([data-wrap]) { float: right; clear: none; margin: 2p
 img[data-align='left'][data-wrap='none'] { margin-left: 0; }
 img[data-align='right'][data-wrap='none'] { margin-right: 0; }
 table { border-collapse: collapse; width: 100%; margin: 8pt 0; }
+table[data-sized] { table-layout: fixed; overflow-wrap: anywhere; }
 tr { break-inside: avoid; }
 td, th { border: 1px solid #bdbdbd; padding: 4pt 6pt; vertical-align: top; text-align: left; }
 th { background: #eeeeee; font-weight: 700; }
