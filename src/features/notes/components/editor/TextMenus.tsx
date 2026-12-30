@@ -89,7 +89,7 @@ export const TextMenus: React.FC<TextMenusProps> = ({ editor, menus, format, cho
                 }`}
               >
                 <span className="flex-1">{option.label}</span>
-                {'px' in option && <span className="text-xs tabular-nums text-[var(--color-md-on-surface-variant)]">{option.px}</span>}
+                {'px' in option && <span className={`text-xs tabular-nums ${isCurrent ? '' : 'text-[var(--color-md-on-surface-variant)]'}`}>{option.px}</span>}
                 {isCurrent && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
               </button>
             );
