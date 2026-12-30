@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { endTimeForStart, findSlotConflicts, usualDurationMinutes, weeklyMinutes } from '../src/features/schedule/utils/slotPlanning.ts';
+import { blockAt, hoursRange } from '../src/features/schedule/utils/hoursGrid.ts';
 
 const slot = (id, subjectId, dayOfWeek, startTime, endTime) => ({ id, subjectId, dayOfWeek, startTime, endTime, createdAt: '' });
 const slots = [slot('a', 'calculo', 1, '08:00', '10:00'), slot('b', 'calculo', 3, '08:00', '09:30'), slot('c', 'calculo', 5, '07:00', '08:30'), slot('d', 'fisica', 1, '10:00', '11:00')];
@@ -36,3 +37,18 @@ test('el fin se propone sin perder lo que ya estaba puesto', () => {
 });
 
 test('horas de clase por semana', () => assert.equal(weeklyMinutes(slots), 360));
+
+test('la semana por horas va de la primera clase a la última, con un mínimo de 6 horas', () => {
+  assert.deepEqual(hoursRange([]), { from: 8, to: 14 });
+  assert.deepEqual(hoursRange(slots), { from: 7, to: 13 });
+  assert.deepEqual(hoursRange([slot('x', 'm', 1, '07:15', '08:00'), slot('y', 'm', 2, '18:00', '20:30')]), { from: 7, to: 21 });
+  assert.deepEqual(hoursRange([slot('x', 'm', 1, '21:00', '23:59')]), { from: 18, to: 24 });
+});
+
+test('tocar un rato libre propone un bloque que no pisa las clases del día', () => {
+  assert.deepEqual(blockAt(slots, 2, '10:00'), { start: '10:00', end: '11:30' });
+  // El miércoles hay clase hasta las 9:30: la hora de las 9 empieza al salir
+  assert.deepEqual(blockAt(slots, 3, '09:00'), { start: '09:30', end: '11:00' });
+  // El lunes hay clase a las 8: el bloque de las 7 termina ahí
+  assert.deepEqual(blockAt(slots, 1, '07:00'), { start: '07:00', end: '08:00' });
+});

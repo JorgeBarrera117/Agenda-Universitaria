@@ -3,6 +3,7 @@ import { ArrowUpRight, FolderSync, Info, Loader2, PencilLine, Share2, Trash2 } f
 import type { SubjectDocumentItem } from '../../subjects/hooks/useSubjectDocuments';
 import type { Subject } from '../../subjects/types';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
+import { PANEL_SELECTED_CLASS } from '../../../shared/components/detail/detailPanel';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import {
   ABOVE_STRETCHED_CLASS,
@@ -21,6 +22,8 @@ interface DocumentCardProps {
   subject?: Subject;
   dateLabel: string;
   isOpening: boolean;
+  /** Su ficha está abierta en el panel lateral (PC). */
+  selected?: boolean;
   onOpen: () => void;
   onDetails: () => void;
   onRename: () => void;
@@ -35,6 +38,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
   subject,
   dateLabel,
   isOpening,
+  selected = false,
   onOpen,
   onDetails,
   onRename,
@@ -44,7 +48,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
 }) => {
   const { color, Icon, label } = fileFormatOf(doc.fileExtension, doc.isExternalLink);
   return (
-    <article className={`${CARD_SURFACE_CLASS} ${CARD_INTERACTIVE_CLASS} content-auto group flex flex-col gap-2.5 p-4`} aria-busy={isOpening}>
+    <article data-context-host className={`${CARD_SURFACE_CLASS} ${CARD_INTERACTIVE_CLASS} content-auto group flex flex-col gap-2.5 p-4 ${selected ? PANEL_SELECTED_CLASS : ''}`} aria-busy={isOpening}>
       <div className="flex items-center gap-3">
         <span aria-hidden="true" style={fillWithInk(color)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl">
           {isOpening ? <Loader2 className="h-5 w-5 animate-spin" /> : <Icon className="h-5 w-5" />}

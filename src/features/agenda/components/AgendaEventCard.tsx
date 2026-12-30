@@ -4,6 +4,7 @@ import { shareHub } from '../../share/state/shareHubStore';
 import { Card } from '../../../shared/components/atoms';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { ABOVE_STRETCHED_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
+import { PANEL_SELECTED_CLASS } from '../../../shared/components/detail/detailPanel';
 import type { Subject } from '../../subjects/types';
 import { AGENDA_ALERT_LABEL, type AgendaEvent } from '../types';
 import { alertMoments, alertSummary } from '../utils/agendaAlerts';
@@ -43,6 +44,8 @@ interface AgendaEventCardProps {
   opening?: CampusOpening;
   /** Dentro de «Hechas y pasadas»: con el color de su materia y una equis si no se marcó como hecho. */
   inDone?: boolean;
+  /** Su ficha está abierta en el panel lateral (PC). */
+  selected?: boolean;
 }
 
 /** Píldora de la columna de fecha: hoy en el verde profundo de la Agenda, vencida en rojo y el resto en la tarjeta. */
@@ -92,6 +95,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
   inDay = false,
   opening,
   inDone = false,
+  selected = false,
 }) => {
   const formatter = useTimeFormatter();
   const now = useMinuteNow();
@@ -115,7 +119,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
 
   const card = (
     // content-auto: con cientos de actividades, dibujar también las que no se ven trababa la entrada (ADR 055)
-    <Card padding="compact" interactive className={`content-auto [contain-intrinsic-size:auto_118px] flex min-h-[60px] items-start gap-3 ${event.done && !inDone ? '[&>*]:opacity-75' : ''}`}>
+    <Card padding="compact" interactive className={`content-auto [contain-intrinsic-size:auto_118px] flex min-h-[60px] items-start gap-3 ${event.done && !inDone ? '[&>*]:opacity-75' : ''} ${selected ? PANEL_SELECTED_CLASS : ''}`}>
       <div
         className={`h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-2xs ${
           // En el teléfono el ancho es para el título: el ícono ya va en la píldora del tipo

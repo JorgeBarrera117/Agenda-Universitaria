@@ -36,7 +36,9 @@ import { EmptyState } from '../../../shared/components/EmptyState';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
 import { Button } from '../../../shared/components/atoms';
 import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
-import { CARD_GRID_CLASS, CHIP_ROW_CLASS } from '../../../shared/styles/surfaces';
+import { DetailPanelContext, DETAIL_PANEL_QUERY, PANEL_GRID_CLASS } from '../../../shared/components/detail/detailPanel';
+import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
+import { CARD_GRID_CLASS, CHIP_ROW_CLASS, SECTION_SPLIT_CLASS } from '../../../shared/styles/surfaces';
 import { fromDateKey } from '../../../shared/utils/calendarDates';
 import { formatBytes } from '../../../shared/utils/formatBytes';
 import { fillWithInk } from '../../../shared/utils/ink';
@@ -147,11 +149,13 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onEditorActiveChan
   const todayKey = useTodayKey();
   const today = useMemo(() => fromDateKey(todayKey), [todayKey]);
 
-  // En las subvistas, App oculta las barras de arriba y de abajo
+  // En las subvistas, App oculta las barras de arriba y de abajo (en PC la ficha va junto a la lista, ADR 056)
+  const hasPanel = useMediaQuery(DETAIL_PANEL_QUERY);
+  const isListVisible = viewMode === 'list' || (viewMode === 'details' && hasPanel);
   useEffect(() => {
-    onEditorActiveChange?.(viewMode !== 'list');
+    onEditorActiveChange?.(!isListVisible);
     return () => onEditorActiveChange?.(false);
-  }, [viewMode, onEditorActiveChange]);
+  }, [isListVisible, onEditorActiveChange]);
 
   const totalBytes = useMemo(() => documents.reduce((sum, doc) => sum + (doc.sizeBytes ?? 0), 0), [documents]);
   const visibleDocs = useMemo(
@@ -261,7 +265,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onEditorActiveChan
         message={notice?.text ?? null}
         variant={notice?.variant}
         action={notice?.action}
-        bottomOffset={viewMode === 'list' ? 'nav' : 'compact'}
+        bottomOffset={isListVisible ? 'nav' : 'compact'}
         onClose={() => setNotice(null)}
       />
       <DeleteDocumentDialog document={toDelete} onConfirm={handleDelete} onCancel={() => setToDelete(null)} />
@@ -269,24 +273,28 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onEditorActiveChan
     </>
   );
 
-  if (viewMode === 'details' && selectedDoc) {
+  const detailView = viewMode === 'details' && selectedDoc && (
+    <DocumentDetailView
+      key={selectedDoc.id}
+      document={selectedDoc}
+      subject={subjectsMap.get(selectedDoc.subjectId)}
+      onBack={() => {
+        setViewMode('list');
+        setOpenedDoc(null);
+      }}
+      onOpen={handleOpen}
+      onShare={(doc) => shareHub.openDocument(doc)}
+      onRequestRename={setToRename}
+      onRequestReassign={(doc) => openReassign(doc, 'details')}
+      onRequestDelete={setToDelete}
+      onShowToast={(text) => setNotice({ text })}
+    />
+  );
+  if (detailView && !hasPanel) {
     return (
       <>
         {overlays}
-        <DocumentDetailView
-          document={selectedDoc}
-          subject={subjectsMap.get(selectedDoc.subjectId)}
-          onBack={() => {
-            setViewMode('list');
-            setOpenedDoc(null);
-          }}
-          onOpen={handleOpen}
-          onShare={(doc) => shareHub.openDocument(doc)}
-          onRequestRename={setToRename}
-          onRequestReassign={(doc) => openReassign(doc, 'details')}
-          onRequestDelete={setToDelete}
-          onShowToast={(text) => setNotice({ text })}
-        />
+        {detailView}
       </>
     );
   }
@@ -384,6 +392,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onEditorActiveChan
         </>
       )}
 
+      <div className={detailView ? `${SECTION_SPLIT_CLASS} lg:items-start` : undefined}>
       {isLoading ? null : visibleDocs.length === 0 ? (
         documents.length === 0 ? (
           <EmptyState
@@ -418,7 +427,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onEditorActiveChan
         )
       ) : (
         // pb-28 en el teléfono: la última tarjeta queda libre de los botones flotantes
-        <div className={`${CARD_GRID_CLASS} pb-28`}>
+        <div className={`${detailView ? PANEL_GRID_CLASS : CARD_GRID_CLASS} pb-28`}>
           {visibleDocs.map((doc) => (
             <DocumentCard
               key={doc.id}
@@ -426,6 +435,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onEditorActiveChan
               subject={subjectsMap.get(doc.subjectId)}
               dateLabel={shortNoteDate(doc.createdAt, today)}
               isOpening={openingId === doc.id}
+              selected={Boolean(detailView) && doc.id === selectedDoc?.id}
               onOpen={() => void handleOpen(doc)}
               onDetails={() => {
                 setOpenedDoc(doc);
@@ -440,9 +450,16 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onEditorActiveChan
         </div>
       )}
 
+      {detailView && (
+        <div className="lg:h-full">
+          <DetailPanelContext.Provider value={{ returns: false }}>{detailView}</DetailPanelContext.Provider>
+        </div>
+      )}
+      </div>
+
       {overlays}
 
-      <WhenTabVisible tab="documents" when={viewMode === 'list'}>
+      <WhenTabVisible tab="documents" when={isListVisible}>
         <DraggableFAB
           colorScheme="documents"
           onClick={() => setViewMode('add')}

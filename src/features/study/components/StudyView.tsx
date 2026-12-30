@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { getVisibleTab, subscribeVisibleTab } from '../../../shared/navigation/activeTabStore';
-import { BarChart3, Check, ChevronRight, Coffee, History, Pause, Play, RotateCcw, SkipForward, Timer, Volume2, VolumeX } from 'lucide-react';
+import { BarChart3, Check, ChevronRight, Coffee, History, Pause, Play, Plus, RotateCcw, SkipForward, Timer, Volume2, VolumeX } from 'lucide-react';
 import { Modal } from '../../../shared/components/Modal';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { SoundsSheet } from '../../settings/components/SoundsSheet';
@@ -15,6 +15,8 @@ import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { isPhaseUntouched, isStudyLongBreak, remainingNow, studyTimer, useStudyTimer } from '../state/studyTimerStore';
 import { StudyRhythmPanel } from './StudyRhythmPanel';
 import { StudyLogModal } from './StudyLogModal';
+import { StudySessionModal } from './StudySessionModal';
+import { useStudyLog } from '../hooks/useStudyLog';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
 import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
@@ -71,9 +73,11 @@ export const StudyView: React.FC = () => {
   const [now, setNow] = useState(() => Date.now());
   const [soundsOpen, setSoundsOpen] = useState(false);
   const [weekOpen, setWeekOpen] = useState(false);
-  // Registro de estudio (como en la nativa): desde la pieza de la semana, la tarjeta o el botón flotante
+  // Registro de estudio: desde la pieza de la semana o la tarjeta «Esta semana»
   const [logOpen, setLogOpen] = useState(false);
   const [logSubject, setLogSubject] = useState<string | null>(null);
+  const [isAddingSession, setIsAddingSession] = useState(false);
+  const { sessions, addSession } = useStudyLog();
   const [notice, setNotice] = useState<{ id: number; text: string; action?: ToastAction } | null>(null);
   const { reset, skip } = useStudyControls((text, action) => setNotice((prev) => ({ id: (prev?.id ?? 0) + 1, text, action })));
   const formatter = useTimeFormatter();
@@ -524,9 +528,24 @@ export const StudyView: React.FC = () => {
 
       <StudyLogModal isOpen={logOpen} onClose={() => setLogOpen(false)} subjects={subjects} initialSubject={logSubject} />
       <ContextualToast key={notice?.id} message={notice?.text ?? null} action={notice?.action} onClose={() => setNotice(null)} />
-      {/* El botón del apartado (como en la nativa): en Estudio abre el registro */}
+      <StudySessionModal
+        target={isAddingSession ? 'new' : null}
+        subjects={subjects}
+        sessions={sessions}
+        onSave={async (values) => {
+          const undo = await addSession(values);
+          setIsAddingSession(false);
+          setNotice((prev) => ({
+            id: (prev?.id ?? 0) + 1,
+            text: `Se agregó una sesión de ${formatStudyMinutes(values.minutes)}.`,
+            action: { label: 'Deshacer', onClick: () => void undo() },
+          }));
+        }}
+        onClose={() => setIsAddingSession(false)}
+      />
+      {/* El botón redondo crea en todos los apartados (ADR 056); el registro sigue en «Esta semana» */}
       <WhenTabVisible tab="study">
-        <DraggableFAB colorScheme="study" onClick={() => openLog()} label="Abrir registro de estudio" icon={<History className="h-6 w-6 stroke-[2.2]" />} />
+        <DraggableFAB colorScheme="study" onClick={() => setIsAddingSession(true)} label="Agregar sesión de estudio" icon={<Plus className="h-6 w-6 stroke-[2.2]" />} />
       </WhenTabVisible>
 
       <SoundsSheet isOpen={soundsOpen} onClose={() => setSoundsOpen(false)} settings={settings} onUpdate={updateSettings} studyFirst />

@@ -59,6 +59,8 @@ const HEADER_HEIGHT = 62;
  * 3. Posicionamiento inteligente (Smart Flip vertical y horizontal) con coordenadas fijas.
  * 4. Integración con botón Atrás de Android (useBackButton prioridad 85) y tecla Escape.
  * 5. Cierre reactivo al hacer scroll exterior para evitar desacople de capas en móviles.
+ * 6. Clic derecho (o pulsación larga) en cualquier parte de su tarjeta (`data-context-host`): el mismo
+ *    menú, junto al cursor (ADR 056).
  */
 export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
   items,
@@ -77,6 +79,8 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
   const [coords, setCoords] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
   const [openDirection, setOpenDirection] = useState<'down' | 'up'>('down');
   const triggerRef = useRef<HTMLButtonElement>(null);
+  /** Dónde se hizo clic derecho; null si se abrió con el ⋮. */
+  const pointerRef = useRef<{ x: number; y: number } | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const { isClosing, runExit } = useExitTransition(MOTION_EXIT_MS.menu);
   // Lo destructivo va separado del resto por un divisor (proximidad): no queda pegado a «Editar»
@@ -98,7 +102,8 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
   // Calcular coordenadas de pantalla precisas en el viewport para el Portal flotante
   const updatePosition = useCallback(() => {
     if (!triggerRef.current) return;
-    const rect = triggerRef.current.getBoundingClientRect();
+    const pointer = pointerRef.current;
+    const rect = pointer ? new DOMRect(pointer.x, pointer.y, 0, 0) : triggerRef.current.getBoundingClientRect();
 
     const menuWidth = MENU_WIDTH; // «Archivos vinculados (0)» entra entero también en el teléfono
     const menuHeight = items.length * ITEM_HEIGHT + 16 + (hasDangerDivider ? 9 : 0) + (title ? HEADER_HEIGHT : 0);
@@ -116,7 +121,7 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
 
     // Coordenada Left (alineación derecha por defecto)
     let left: number;
-    if (align === 'right') {
+    if (align === 'right' && !pointer) {
       left = rect.right - menuWidth;
     } else {
       left = rect.left;
@@ -126,6 +131,23 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
 
     setCoords({ top, left });
   }, [align, items.length, hasDangerDivider, title]);
+
+  // Clic derecho en la tarjeta: el mismo menú, donde está el cursor
+  useEffect(() => {
+    const host = triggerRef.current?.closest<HTMLElement>('[data-context-host]');
+    if (!host) return;
+    const handleContextMenu = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      // Los campos de texto y los enlaces conservan su menú (pegar, copiar la dirección…)
+      if (event.defaultPrevented || target.closest('input, textarea, a[href], [contenteditable="true"]')) return;
+      event.preventDefault();
+      pointerRef.current = { x: event.clientX, y: event.clientY };
+      updatePosition();
+      setIsOpen(true);
+    };
+    host.addEventListener('contextmenu', handleContextMenu);
+    return () => host.removeEventListener('contextmenu', handleContextMenu);
+  }, [updatePosition]);
 
   // Manejo de eventos de cierre (clic fuera, escape, resize, scroll)
   useEffect(() => {
@@ -177,6 +199,7 @@ export const M3KebabMenu: React.FC<M3KebabMenuProps> = ({
   const toggleMenu = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!isOpen) {
+      pointerRef.current = null;
       updatePosition();
       setIsOpen(true);
     } else {

@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
 import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
 import type { NotesIntent } from '../../notes/types/notesRequest';
-import { Calendar, CalendarPlus, LayoutGrid, List, Plus, Share2 } from 'lucide-react';
+import { Calendar, CalendarPlus, CalendarRange, LayoutGrid, List, Plus, Share2 } from 'lucide-react';
 import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
 import { useSchedule } from '../hooks/useSchedule';
 import { useCampusPulse } from '../hooks/useCampusPulse';
@@ -10,6 +10,8 @@ import { FreeGap } from './ClassCardParts';
 import type { ClassCardActions, ClassCardInfo, ClassState } from './classCard';
 import { DayClassCard } from './DayClassCard';
 import { WeekClassCard } from './WeekClassCard';
+import { WeekHoursView } from './WeekHoursView';
+import { blockAt } from '../utils/hoursGrid';
 import { SeasonalGreeting } from '../../../shared/seasons/SeasonalGreeting';
 import { describeSlotLocation, isSlotVirtual, meetingPlatform } from '../utils/slotModality';
 import { classMeeting } from '../utils/classMeeting';
@@ -18,7 +20,7 @@ import { minutesOf, weeklyMinutes } from '../utils/slotPlanning';
 import { addDaysToKey } from '../../agenda/utils/agendaDates';
 import { openExternalUrl } from '../../../shared/utils/openExternalUrl';
 import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
-import { getBoolPref, setBoolPref } from '../../../shared/utils/uiPreferences';
+import { getBoolPref, getStringPref, setBoolPref, setStringPref } from '../../../shared/utils/uiPreferences';
 import { getDisplayedDays, resolveVisibleDay } from '../utils/visibleDays';
 import type { Subject } from '../../subjects/types';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
@@ -54,28 +56,34 @@ import { AgendaUpcomingStrip } from '../../agenda/components/AgendaUpcomingStrip
 import { ScrollArrow, ScrollRow } from '../../../shared/components/ScrollRow';
 import { EmptyState } from '../../../shared/components/EmptyState';
 
-type ScheduleViewMode = 'weekly' | 'daily';
+/** «hours» es la semana por horas (solo tableta y PC). */
+type ScheduleViewMode = 'weekly' | 'hours' | 'daily';
 
 /** En PC, el resumen del día desplegado (tarjeta completa) o en una franja. */
 const SUMMARY_EXPANDED_KEY = 'agenda_schedule_summary_expanded_v1';
 
 /** Vista elegida a mano en esta sesión (se olvida al cerrar la app). */
 const SESSION_VIEW_KEY = 'agenda_schedule_view_session';
+/** Cómo se prefiere ver la semana en PC: en columnas o por horas. Se recuerda entre sesiones. */
+const WEEK_STYLE_KEY = 'agenda_schedule_week_style_v1';
 /** Desde aquí es «PC / pantalla ancha» (md de Tailwind). */
 const WIDE_QUERY = '(min-width: 768px)';
 
 function initialScheduleView(preference: 'auto' | 'weekly' | 'daily'): ScheduleViewMode {
   try {
     const chosen = sessionStorage.getItem(SESSION_VIEW_KEY);
-    if (chosen === 'weekly' || chosen === 'daily') return chosen;
+    if (chosen === 'weekly' || chosen === 'hours' || chosen === 'daily') return chosen;
   } catch {
     // Sin almacenamiento de sesión: se usa la preferencia
   }
-  if (preference !== 'auto') return preference;
-  return typeof window !== 'undefined' && window.matchMedia(WIDE_QUERY).matches ? 'weekly' : 'daily';
+  if (preference === 'daily') return 'daily';
+  const isWide = typeof window !== 'undefined' && window.matchMedia(WIDE_QUERY).matches;
+  if (preference === 'auto' && !isWide) return 'daily';
+  return isWide && getStringPref(WEEK_STYLE_KEY) === 'hours' ? 'hours' : 'weekly';
 }
 
 function rememberSessionView(mode: ScheduleViewMode): void {
+  if (mode !== 'daily') setStringPref(WEEK_STYLE_KEY, mode);
   try {
     sessionStorage.setItem(SESSION_VIEW_KEY, mode);
   } catch {
@@ -134,7 +142,10 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   const [selectedDay, setSelectedDay] = useState<DayOfWeek>(currentDayOfWeek);
   // Vista al abrir: la que el estudiante eligió en esta sesión; si no, la de Ajustes
   // ('auto' = Día en el celular y Semana en la PC, ver initialScheduleView)
-  const [viewMode, setViewModeState] = useState<ScheduleViewMode>(() => initialScheduleView(settings.defaultScheduleView));
+  const [chosenView, setViewModeState] = useState<ScheduleViewMode>(() => initialScheduleView(settings.defaultScheduleView));
+  const canShowHours = useMediaQuery(WIDE_QUERY);
+  // Con la ventana angosta, la semana por horas no cabe: se ve en columnas
+  const viewMode: ScheduleViewMode = chosenView === 'hours' && !canShowHours ? 'weekly' : chosenView;
   const setViewMode = useCallback((mode: ScheduleViewMode) => {
     setViewModeState(mode);
     rememberSessionView(mode);
@@ -144,6 +155,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   const [isWeatherOpen, setIsWeatherOpen] = useState(false);
   const openWeather = useCallback(() => setIsWeatherOpen(true), [setIsWeatherOpen]);
   const [editingSlot, setEditingSlot] = useState<ScheduleSlot | undefined>(undefined);
+  const [newSlotTime, setNewSlotTime] = useState<{ start: string; end: string } | undefined>(undefined);
   const [slotToDelete, setSlotToDelete] = useState<ScheduleSlot | null>(null);
   // PC: «Próximos en tu agenda» sube junto al resumen del día (en el teléfono queda al final)
   const isWide = useMediaQuery('(min-width: 1024px)');
@@ -162,14 +174,28 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
     };
   }, [isModalOpen, isWeatherOpen, onEditorActiveChange]);
 
-  const handleOpenCreate = useCallback((day?: DayOfWeek) => {
+  // El formulario empieza arriba, aunque se abra desde el final de la semana; al salir se vuelve a donde se estaba
+  const scrollBeforeForm = useRef(0);
+  useLayoutEffect(() => {
+    if (!isModalOpen) return;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    return () => {
+      const top = scrollBeforeForm.current;
+      requestAnimationFrame(() => window.scrollTo({ top, behavior: 'instant' }));
+    };
+  }, [isModalOpen]);
+
+  const handleOpenCreate = useCallback((day?: DayOfWeek, time?: { start: string; end: string }) => {
     if (day) setSelectedDay(day);
+    setNewSlotTime(time);
+    scrollBeforeForm.current = window.scrollY;
     setEditingSlot(undefined);
     setIsModalOpen(true);
   }, []);
 
   const handleOpenEdit = useCallback((slot: ScheduleSlot) => {
     setEditingSlot(slot);
+    scrollBeforeForm.current = window.scrollY;
     setIsModalOpen(true);
   }, []);
 
@@ -339,6 +365,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             key={editingSlot?.id || 'new-slot'}
             initialData={editingSlot}
             defaultDay={activeDay}
+            defaultTime={newSlotTime}
             onSubmit={handleSubmit}
             onCancel={() => setIsModalOpen(false)}
             onDelete={editingSlot ? () => setSlotToDelete(editingSlot) : undefined}
@@ -385,10 +412,11 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             onChange={setViewMode}
             ariaLabel="Ver el horario por"
             // En el teléfono va junto a «Compartir»: sin íconos para que quepan los dos
-            className="w-full sm:w-52 soft:w-36 sm:soft:w-52 max-sm:soft:[&_svg]:hidden"
+            className={`w-full soft:w-36 max-sm:soft:[&_svg]:hidden ${canShowHours ? 'sm:w-72 sm:soft:w-72' : 'sm:w-52 sm:soft:w-52'}`}
             tone="tonal"
             options={[
               { value: 'weekly', label: 'Semana', icon: <LayoutGrid className="h-4 w-4" aria-hidden="true" /> },
+              ...(canShowHours ? [{ value: 'hours' as const, label: 'Horas', icon: <CalendarRange className="h-4 w-4" aria-hidden="true" /> }] : []),
               { value: 'daily', label: 'Día', icon: <List className="h-4 w-4" aria-hidden="true" /> },
             ]}
           />
@@ -472,7 +500,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
       </div>
 
       {/* 3. SELECTOR DE DÍAS (solo en la vista Día: en Semana se ve toda la semana a la vez) */}
-      <div className={viewMode === 'weekly' || isEmpty ? 'hidden' : 'block'}>
+      <div className={viewMode !== 'daily' || isEmpty ? 'hidden' : 'block'}>
         {/* Cada día es su propia píldora sobre el papel tapiz (ADR 021): nombre, número del día y
             cuántas clases tiene; el elegido en el color principal */}
         <ScrollRow className="flex items-stretch gap-1.5 sm:gap-2 overflow-x-auto custom-scrollbar p-0.5" role="group" aria-label="Día del horario">
@@ -640,8 +668,20 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
         </div>
       )}
 
+      {viewMode === 'hours' && !isEmpty && (
+        <WeekHoursView
+          days={displayedDays}
+          today={currentDayOfWeek}
+          nowTime={nowTimeString}
+          dayOfMonth={(day) => weekDates[day].dayOfMonth}
+          classesOf={classesOf}
+          actions={cardActions}
+          onCreateAt={(day, start) => handleOpenCreate(day, start ? blockAt(slots, day, start) : undefined)}
+        />
+      )}
+
       {/* 5. VISTA DIARIA (Compacta y Fluida) */}
-      <div className={viewMode === 'weekly' || isEmpty ? 'hidden' : 'space-y-2.5'}>
+      <div className={viewMode !== 'daily' || isEmpty ? 'hidden' : 'space-y-2.5'}>
         {/* Encabezado de la lista completa del día (distinto del resumen rápido de arriba) */}
         <div className={LIST_HEADER_CLASS}>
           <h3 className="text-sm font-black text-[var(--color-md-on-surface)] sm:text-base">

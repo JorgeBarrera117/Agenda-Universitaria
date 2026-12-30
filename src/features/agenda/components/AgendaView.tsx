@@ -48,6 +48,8 @@ import { WEEKDAYS_SHORT } from '../../../shared/utils/calendarDates';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
 import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
+import { DetailPanelContext, DETAIL_PANEL_QUERY } from '../../../shared/components/detail/detailPanel';
+import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 
 /** Pedido desde otra pestaña (p. ej. "Próximos" en Horario): abrir la agenda en un día. */
 export interface AgendaFocusRequest {
@@ -193,8 +195,10 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
   }
 
   const detailEvent = detailId ? events.find((e) => e.id === detailId) : undefined;
+  // PC: la ficha va en un panel a la derecha, en el lugar del calendario, y la lista sigue a la vista
+  const hasPanel = useMediaQuery(DETAIL_PANEL_QUERY);
   // Formulario o ficha a pantalla completa: se ocultan la barra y los botones flotantes
-  const isFullScreen = formState !== null || detailEvent !== undefined;
+  const isFullScreen = formState !== null || (detailEvent !== undefined && !hasPanel);
   useEffect(() => {
     onEditorActiveChange?.(isFullScreen);
     return () => onEditorActiveChange?.(false);
@@ -357,6 +361,11 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
       setFormState({ defaultDate: date ?? selectedDay ?? todayKey, type: type ?? (filter === 'all' ? undefined : filter) }),
     [setFormState, selectedDay, todayKey, filter]
   );
+  // Elegida desde la lista: al cerrar su ficha se queda aquí, aunque la anterior viniera de otro apartado
+  const openEvent = useCallback((id: string) => {
+    setDetailId(id);
+    setDetailBackToSchedule(false);
+  }, []);
   const openEdit = useCallback((event: AgendaEvent) => setFormState({ event, defaultDate: event.date }), [setFormState]);
   const toggleDone = useCallback(
     (event: AgendaEvent) => {
@@ -468,40 +477,45 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
     </ConfirmDialog>
   );
 
-  if (detailEvent) {
+  const detailView = detailEvent && (
+    <AgendaEventDetail
+      key={detailEvent.id}
+      event={detailEvent}
+      subjects={subjects}
+      todayKey={todayKey}
+      timeFormat={settings.timeFormat}
+      notificationsEnabled={settings.notificationsEnabled}
+      onBack={() => {
+        setDetailId(null);
+        // Abierta desde «Próximos en tu agenda»: Atrás vuelve al Horario, donde estaba
+        if (detailBackToSchedule) {
+          setDetailBackToSchedule(false);
+          onBackToSchedule?.();
+        }
+      }}
+      onEdit={() => openEdit(detailEvent)}
+      onDelete={() => setToDelete(detailEvent)}
+      onToggleDone={() => toggleDone(detailEvent)}
+      onPostpone={() => postpone(detailEvent)}
+      onShare={() => void shareEvent(detailEvent)}
+      onOpenSubject={onOpenSubjectDetail}
+      onToggleChecklistItem={(itemId) => toggleChecklistItem(detailEvent, itemId)}
+      series={
+        detailEvent.seriesId
+          ? (() => {
+              const dates = events.filter((e) => e.seriesId === detailEvent.seriesId).map((e) => e.date).sort();
+              return { index: dates.indexOf(detailEvent.date) + 1, total: dates.length, last: dates[dates.length - 1] };
+            })()
+          : undefined
+      }
+    />
+  );
+
+  if (detailView && !hasPanel) {
     return (
       <div className="w-full">
         <ContextualToast message={toast?.text ?? null} action={toast?.action} bottomOffset="compact" onClose={() => setToast(null)} />
-        <AgendaEventDetail
-          event={detailEvent}
-          subjects={subjects}
-          todayKey={todayKey}
-          timeFormat={settings.timeFormat}
-          notificationsEnabled={settings.notificationsEnabled}
-          onBack={() => {
-            setDetailId(null);
-            // Abierta desde «Próximos en tu agenda»: Atrás vuelve al Horario, donde estaba
-            if (detailBackToSchedule) {
-              setDetailBackToSchedule(false);
-              onBackToSchedule?.();
-            }
-          }}
-          onEdit={() => openEdit(detailEvent)}
-          onDelete={() => setToDelete(detailEvent)}
-          onToggleDone={() => toggleDone(detailEvent)}
-          onPostpone={() => postpone(detailEvent)}
-          onShare={() => void shareEvent(detailEvent)}
-          onOpenSubject={onOpenSubjectDetail}
-          onToggleChecklistItem={(itemId) => toggleChecklistItem(detailEvent, itemId)}
-          series={
-            detailEvent.seriesId
-              ? (() => {
-                  const dates = events.filter((e) => e.seriesId === detailEvent.seriesId).map((e) => e.date).sort();
-                  return { index: dates.indexOf(detailEvent.date) + 1, total: dates.length, last: dates[dates.length - 1] };
-                })()
-              : undefined
-          }
-        />
+        {detailView}
         {deleteModal}
       </div>
     );
@@ -550,8 +564,13 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
           columna lateral a la derecha como en Horario y Estudio */}
       <div className={`${SECTION_SPLIT_CLASS} lg:items-start`}>
         {/* «Esta semana» encima del calendario: arriba en el teléfono y fija a la derecha en la PC */}
-        <div className="space-y-3.5 lg:sticky lg:top-24 lg:order-2">
-          <AgendaWeekCard events={events} todayKey={todayKey} onOpenEvent={setDetailId} />
+        {detailView && (
+          <div className="lg:order-2 lg:h-full">
+            <DetailPanelContext.Provider value={{ returns: detailBackToSchedule }}>{detailView}</DetailPanelContext.Provider>
+          </div>
+        )}
+        <div className={`space-y-3.5 lg:sticky lg:top-24 lg:order-2 ${detailView ? 'hidden' : ''}`}>
+          <AgendaWeekCard events={events} todayKey={todayKey} onOpenEvent={openEvent} />
           <MonthCalendar
             year={visibleMonth.year}
             month={visibleMonth.month}
@@ -658,9 +677,10 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                       ) : (
                         <AgendaEventCard
                           event={item.event}
+                          selected={item.event.id === detailId}
                           subjects={subjects}
                           todayKey={todayKey}
-                          onOpen={(e) => setDetailId(e.id)}
+                          onOpen={(e) => openEvent(e.id)}
                           onEdit={openEdit}
                           onDelete={setToDelete}
                           onToggleDone={toggleDone}
@@ -764,9 +784,10 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                       ) : (
                         <AgendaEventCard
                           event={item.event}
+                          selected={item.event.id === detailId}
                           subjects={subjects}
                           todayKey={todayKey}
-                          onOpen={(e) => setDetailId(e.id)}
+                          onOpen={(e) => openEvent(e.id)}
                           onEdit={openEdit}
                           onDelete={setToDelete}
                           onToggleDone={toggleDone}
@@ -802,9 +823,10 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                     <AgendaEventCard
                       key={event.id}
                       event={event}
+                      selected={event.id === detailId}
                       subjects={subjects}
                       todayKey={todayKey}
-                      onOpen={(e) => setDetailId(e.id)}
+                      onOpen={(e) => openEvent(e.id)}
                       onEdit={openEdit}
                       onDelete={setToDelete}
                       onToggleDone={toggleDone}
@@ -854,9 +876,10 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                       <AgendaEventCard
                         key={event.id}
                         event={event}
+                        selected={event.id === detailId}
                         subjects={subjects}
                         todayKey={todayKey}
-                        onOpen={(e) => setDetailId(e.id)}
+                        onOpen={(e) => openEvent(e.id)}
                         onEdit={openEdit}
                         onDelete={setToDelete}
                         onToggleDone={toggleDone}

@@ -45,6 +45,8 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
       <div
         ref={ref}
         style={tint ? ({ ...style, '--card-tint': tint } as React.CSSProperties) : style}
+        // El clic derecho sobre la tarjeta abre su menú ⋮ (M3KebabMenu)
+        data-context-host={interactive || undefined}
         className={`${CARD_SURFACE_CLASS} ${tint ? 'card-tinted' : ''} ${paddingStyles[padding]} ${interactiveStyles} ${className}`}
         {...props}
       >

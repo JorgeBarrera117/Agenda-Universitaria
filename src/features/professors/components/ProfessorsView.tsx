@@ -42,9 +42,12 @@ import {
   ABOVE_STRETCHED_CLASS,
   STRETCHED_CARD_BUTTON_CLASS,
   CARD_GRID_CLASS,
+  SECTION_SPLIT_CLASS,
   CHIP_TEXT_BUTTON_CLASS,
 } from '../../../shared/styles/surfaces';
 import { useDetailSelection, type DetailRequest, type DetailReturn } from '../../../shared/navigation/detailNavigation';
+import { DetailPanelContext, DETAIL_PANEL_QUERY, PANEL_GRID_CLASS, PANEL_SELECTED_CLASS } from '../../../shared/components/detail/detailPanel';
+import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { ProfessorDetailView } from './ProfessorDetailView';
 import { useSchedule } from '../../schedule/hooks/useSchedule';
 import { ProfessorContactSheet } from './ProfessorContactSheet';
@@ -120,7 +123,9 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
   const subjectsOf = (prof: Professor): Subject[] => subjectsByProfessor.get(prof.id) ?? [];
 
   // Formulario o ficha a pantalla completa: App oculta el Navbar y la barra inferior
-  const isFullScreen = isModalOpen || selectedProfessor !== undefined;
+  // (en PC la ficha va en un panel junto a la lista, ADR 056)
+  const hasPanel = useMediaQuery(DETAIL_PANEL_QUERY);
+  const isFullScreen = isModalOpen || (selectedProfessor !== undefined && !hasPanel);
   useEffect(() => {
     onEditorActiveChange?.(isFullScreen);
     return () => {
@@ -275,34 +280,38 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
     );
   }
 
-  // Ficha de contacto del catedrático a pantalla completa
-  if (selectedProfessor) {
+  // Ficha de contacto del docente: a pantalla completa o, en PC, junto a la lista
+  const detailView = selectedProfessor && (
+    <ProfessorDetailView
+      key={selectedProfessor.id}
+      professor={selectedProfessor}
+      subjects={subjectsOf(selectedProfessor)}
+      // Sus clases: las de sus materias, salvo las que tienen asignado a otro docente
+      slots={slots.filter(
+        (slot) =>
+          subjectsOf(selectedProfessor).some((sub) => sub.id === slot.subjectId) &&
+          (!slot.professorId || slot.professorId === selectedProfessor.id)
+      )}
+      onBack={detail.close}
+      onEdit={() => handleOpenEdit(selectedProfessor)}
+      onDelete={() => setProfToDelete(selectedProfessor)}
+      onShareAgcontact={() => void handleShareAgcontact(selectedProfessor)}
+      onOpenContact={() => setContactProf(selectedProfessor)}
+      onSelectSubject={
+        onOpenSubjectDetail
+          ? (subject) => {
+              const from = detail.returnPoint('professors');
+              detail.dismiss();
+              onOpenSubjectDetail(subject.id, from);
+            }
+          : undefined
+      }
+    />
+  );
+  if (detailView && !hasPanel) {
     return (
       <>
-        <ProfessorDetailView
-          professor={selectedProfessor}
-          subjects={subjectsOf(selectedProfessor)}
-          // Sus clases: las de sus materias, salvo las que tienen asignado a otro docente
-          slots={slots.filter(
-            (slot) =>
-              subjectsOf(selectedProfessor).some((sub) => sub.id === slot.subjectId) &&
-              (!slot.professorId || slot.professorId === selectedProfessor.id)
-          )}
-          onBack={detail.close}
-          onEdit={() => handleOpenEdit(selectedProfessor)}
-          onDelete={() => setProfToDelete(selectedProfessor)}
-          onShareAgcontact={() => void handleShareAgcontact(selectedProfessor)}
-          onOpenContact={() => setContactProf(selectedProfessor)}
-          onSelectSubject={
-            onOpenSubjectDetail
-              ? (subject) => {
-                  const from = detail.returnPoint('professors');
-                  detail.dismiss();
-                  onOpenSubjectDetail(subject.id, from);
-                }
-              : undefined
-          }
-        />
+        {detailView}
         {deleteModal}
         {contactSheet}
         <ContextualToast message={toast?.text ?? null} action={toast?.action} bottomOffset="compact" onClose={() => setToast(null)} />
@@ -372,6 +381,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
       )}
       <h3 className="sr-only">{searchQuery ? 'Resultados' : 'Directorio de docentes'}</h3>
 
+      <div className={detailView ? `${SECTION_SPLIT_CLASS} lg:items-start` : undefined}>
       {/* Lista de Contactos (Material Design 3 High-Density Cards) */}
       {isLoading ? null : filteredProfessors.length === 0 ? (
         <EmptyState
@@ -405,7 +415,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
         />
       ) : (
         // pb-28 en el teléfono: el último «Correo» queda libre de los botones flotantes
-        <div className={`${CARD_GRID_CLASS} pb-28`}>
+        <div className={`${detailView ? PANEL_GRID_CLASS : CARD_GRID_CLASS} pb-28`}>
           {filteredProfessors.map((prof) => {
             // Acciones visibles: Correo (si hay correo) y Contacto (si hay teléfono: llamar,
             // WhatsApp, Telegram o guardarlo). La principal va rellena; la otra, tonal.
@@ -419,7 +429,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
               padding="none"
               interactive
               // La misma tarjeta que las materias: papel neutro, el color solo en el avatar (ley de similitud)
-              className="content-auto flex flex-col gap-2.5 rounded-[24px]! p-4 group"
+              className={`content-auto flex flex-col gap-2.5 rounded-[24px]! p-4 group ${prof.id === detail.selectedId ? PANEL_SELECTED_CLASS : ''}`}
             >
               {/* Cabecera: nombre del docente protagonista y, debajo, las materias que imparte */}
               <div className="flex items-start gap-3">
@@ -561,6 +571,13 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
           })}
         </div>
       )}
+
+      {detailView && (
+        <div className="lg:h-full">
+          <DetailPanelContext.Provider value={{ returns: detail.returns }}>{detailView}</DetailPanelContext.Provider>
+        </div>
+      )}
+      </div>
 
       {contactSheet}
 

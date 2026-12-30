@@ -26,6 +26,7 @@ export const WeekClassCard: React.FC<{ info: ClassCardInfo; actions: ClassCardAc
 
   return (
     <article
+      data-context-host
       style={state === 'now' ? NOW_CARD_STYLE : ({ '--card-tint': subject?.color } as React.CSSProperties)}
       className={`${CARD_SURFACE_CLASS} ${CARD_INTERACTIVE_CLASS} content-auto group overflow-hidden p-2.5 pr-1 ${
         state === 'now' ? NOW_CARD_CLASS : 'card-tinted'

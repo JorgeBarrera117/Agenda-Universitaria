@@ -1,9 +1,10 @@
-import React, { useCallback } from 'react';
-import { ChevronRight, Loader2 } from 'lucide-react';
+import React, { useCallback, useContext, useEffect, useRef } from 'react';
+import { ArrowLeft, ChevronRight, Loader2, X } from 'lucide-react';
 import { PageHeader } from '../PageHeader';
 import { BACK_PRIORITY, useBackButton } from '../../hooks/useBackButton';
 import { MOTION_EXIT_MS, useExitTransition } from '../../hooks/useExitTransition';
 import { fillWithInk } from '../../utils/ink';
+import { DetailPanelContext, type DetailPanelInfo } from './detailPanel';
 
 /**
  * Piezas comunes de las fichas (materia, catedrático, archivo, evento de la agenda) para que
@@ -33,8 +34,62 @@ interface DetailScreenProps {
   children: React.ReactNode;
 }
 
+/** Ficha: a pantalla completa o, en PC y donde el apartado lo pide, en un panel junto a su lista. */
+export const DetailScreen: React.FC<DetailScreenProps> = (props) => {
+  const panel = useContext(DetailPanelContext);
+  return panel ? <DetailPanel {...props} panel={panel} /> : <DetailPage {...props} />;
+};
+
+/**
+ * Ficha en el panel lateral (ADR 056): la lista sigue a la vista y tocar otra tarjeta cambia la ficha.
+ * Se queda fija al desplazar la lista y lo largo se desplaza dentro. Esc la cierra. Su alto descuenta el
+ * margen del final de la página: si no, al llegar abajo la cabecera se metería bajo la barra.
+ */
+const DetailPanel: React.FC<DetailScreenProps & { panel: DetailPanelInfo }> = ({ title, backLabel, onBack, actions, children, panel }) => {
+  const ref = useRef<HTMLElement>(null);
+  const isVisible = () => Boolean(ref.current?.getClientRects().length);
+  useBackButton(() => {
+    if (!isVisible()) return false;
+    onBack();
+    return true;
+  }, BACK_PRIORITY.SUBVIEW);
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || !isVisible()) return;
+      if (document.querySelector('[role="dialog"][aria-modal="true"], [role="menu"], [role="listbox"]')) return;
+      onBack();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [onBack]);
+
+  return (
+    <aside
+      ref={ref}
+      aria-label={`Ficha: ${title}`}
+      className="m3-tab-enter-right flex min-w-0 flex-col gap-2.5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-11rem)]"
+    >
+      <header className="md-card flex shrink-0 items-center gap-2 rounded-[24px] border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] py-2 pl-4 pr-2 text-[var(--color-md-on-surface)]">
+        {/* Sin el subtítulo: dice el apartado, y su lista está al lado */}
+        <h2 className="min-w-0 flex-1 truncate text-base font-bold leading-tight">{title}</h2>
+        {actions}
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label={panel.returns ? 'Volver a donde estabas' : backLabel.replace(/^Volver/, 'Cerrar la ficha y volver')}
+          title={panel.returns ? 'Volver a donde estabas' : 'Cerrar la ficha (Esc)'}
+          className="hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-md-on-surface)]/[0.07] transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-on-surface)]/[0.12] active:scale-95"
+        >
+          {panel.returns ? <ArrowLeft className="h-4.5 w-4.5" aria-hidden="true" /> : <X className="h-4.5 w-4.5" aria-hidden="true" />}
+        </button>
+      </header>
+      <div className="custom-scrollbar min-h-0 space-y-2.5 overflow-y-auto rounded-3xl pb-1">{children}</div>
+    </aside>
+  );
+};
+
 /** Pantalla de ficha: animación de entrada y salida, botón atrás de Android y encabezado. */
-export const DetailScreen: React.FC<DetailScreenProps> = ({ title, subtitle, backLabel, onBack, actions, children }) => {
+const DetailPage: React.FC<DetailScreenProps> = ({ title, subtitle, backLabel, onBack, actions, children }) => {
   const { isClosing, runExit } = useExitTransition(MOTION_EXIT_MS.sheet);
   const exit = useCallback(() => runExit(onBack), [runExit, onBack]);
   useBackButton(() => {

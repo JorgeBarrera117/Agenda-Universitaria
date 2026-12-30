@@ -72,5 +72,5 @@ export function useDetailSelection(
   const returnPoint = (tab: TabType): DetailReturn | undefined =>
     selectedId ? { tab, request: openedVia ?? { kind, id: selectedId, nonce: 0 } } : undefined;
 
-  return { selectedId, open, close, dismiss, returnPoint };
+  return { selectedId, open, close, dismiss, returnPoint, returns: Boolean(openedVia?.returnTo) };
 }

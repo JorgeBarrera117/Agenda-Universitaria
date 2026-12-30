@@ -46,6 +46,8 @@ export interface ScheduleSlotPreset {
 interface ScheduleSlotFormProps {
   initialData?: ScheduleSlot;
   defaultDay?: DayOfWeek;
+  /** Horas ya puestas al crear (se tocó un rato libre en la semana por horas). */
+  defaultTime?: { start: string; end: string };
   preset?: ScheduleSlotPreset;
   /** Texto accesible del botón atrás (depende de dónde se abrió el formulario). */
   backLabel?: string;
@@ -102,7 +104,7 @@ function describeDays(days: DayOfWeek[]): string {
   return `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
 }
 
-export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData, defaultDay = 1, preset, backLabel = 'Volver al horario', onDelete, onSubmit, onCancel }) => {
+export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData, defaultDay = 1, defaultTime, preset, backLabel = 'Volver al horario', onDelete, onSubmit, onCancel }) => {
   const { subjects: allSubjects, isLoading: isLoadingSubjects, addSubject, getSubjectById } = useSubjects();
   const { slots } = useSchedule();
   // Solo materias en curso: las archivadas (semestres anteriores) no reciben clases nuevas. Si se
@@ -129,8 +131,8 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
   const [selectedDays, setSelectedDays] = useState<DayOfWeek[]>([initialData?.dayOfWeek || defaultDay]);
   const [sameTime, setSameTime] = useState(true);
   const [sharedTime, setSharedTime] = useState<TimeRange>({
-    start: initialData?.startTime || '',
-    end: initialData?.endTime || '',
+    start: initialData?.startTime || defaultTime?.start || '',
+    end: initialData?.endTime || defaultTime?.end || '',
   });
   const [dayTimes, setDayTimes] = useState<Partial<Record<DayOfWeek, TimeRange>>>({});
 
