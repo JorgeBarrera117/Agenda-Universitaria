@@ -266,7 +266,7 @@ export async function startQuickShareHost(
     throw new Error(
       payload.kind === 'document'
         ? 'Para pasar archivos por QR usa la app de Android o Windows. Aquí puedes usar «Compartir por otra app» o la Sala Local.'
-        : 'Este elemento es demasiado grande para un QR directo sin red. En la app de Android o Windows se enviará por Wi-Fi automáticamente.'
+        : 'Este elemento es demasiado grande para un QR directo sin red. En la app de Android o Windows se envía por wifi automáticamente.'
     );
   }
 
@@ -501,7 +501,7 @@ async function connectLan(invite: QuickShareLanInvite): Promise<{ baseUrl: strin
     const reasons = err instanceof AggregateError ? err.errors : [err];
     const specific = reasons.find((r): r is Error => r instanceof Error && r.message.includes('código QR'));
     if (specific) throw specific;
-    throw new Error('No se pudo conectar. Revisa que ambos estén en la misma red Wi-Fi o en la zona Wi-Fi del otro teléfono.');
+    throw new Error('No se pudo conectar. Revisa que ambos estén en la misma red wifi o en la zona wifi del otro teléfono.');
   }
 }
 
@@ -534,7 +534,7 @@ async function connectUploadHost(invite: QuickShareUploadInvite): Promise<string
     const reasons = err instanceof AggregateError ? err.errors : [err];
     const specific = reasons.find((r): r is Error => r instanceof Error && r.message.includes('código QR'));
     if (specific) throw specific;
-    throw new Error('No se pudo conectar con tu PC. Revisa que ambos estén en la misma red Wi-Fi.');
+    throw new Error('No se pudo conectar con tu PC. Revisa que ambos estén en la misma red wifi.');
   }
 }
 

@@ -184,7 +184,7 @@ export const ScheduleShareSheet: React.FC<ScheduleShareSheetProps> = ({
           featured
           icon={<ScanQrCode />}
           title="Escanear un código QR"
-          subtitle="Recibe un elemento, un horario, entra a una Sala Local o envía/recibe tu copia con la PC."
+          subtitle="Para recibir algo, entrar a una Sala Local o pasar tu copia con la PC."
           onClick={onScanQr}
         />
       )}
@@ -219,7 +219,7 @@ export const ScheduleShareSheet: React.FC<ScheduleShareSheetProps> = ({
           <SheetActionRow
             icon={<Radio />}
             title="Sala Local"
-            subtitle="Chatea y comparte varias cosas a la vez en el mismo Wi-Fi."
+            subtitle="Chatea y comparte varias cosas a la vez en la misma red wifi."
             onClick={actions.onOpenRoom}
           />
 
@@ -229,14 +229,14 @@ export const ScheduleShareSheet: React.FC<ScheduleShareSheetProps> = ({
               <div className="space-y-2">
                 <SheetActionRow
                   icon={<Send />}
-                  title="Enviar toda mi agenda (mostrar QR)"
+                  title="Enviar toda mi agenda"
                   subtitle="Muestra un código QR para pasar tu copia a otro teléfono."
                   onClick={actions.onSendFullTransfer}
                 />
                 <SheetActionRow
                   icon={<Download />}
-                  title="Recibir toda mi agenda (mostrar QR)"
-                  subtitle="Muestra un código QR para traer datos de otro teléfono (avisa antes de reemplazar)."
+                  title="Recibir toda mi agenda"
+                  subtitle="Muestra un código QR para traerla de otro teléfono. Te avisa antes de reemplazar la tuya."
                   onClick={actions.onReceiveFullTransfer}
                 />
                 <SheetActionRow

@@ -406,7 +406,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
         subtitle={
           slots.length === 0
             ? 'Tus clases de la semana, con aula y docente.'
-            : [semesterName && semesterLabel, classCountLabel(slots.length), `${formatDuration(weeklyMinutes(slots))}/sem`].filter(Boolean).join(' · ')
+            : [semesterName && semesterLabel, classCountLabel(slots.length), `${formatDuration(weeklyMinutes(slots))} por semana`].filter(Boolean).join(' · ')
         }
         // El clima de ahora, en la primera pantalla de la app (ADR 052), junto al título. Tocarlo abre el
         // pronóstico completo
@@ -711,7 +711,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             <Sun className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               <strong className="font-bold">{weekDates[activeDay].holiday}</strong>
-              {dayClasses.length > 0 ? ': ese día no tienes clases. Debajo está tu horario de siempre.' : ': ese día no tienes clases.'}
+              {activeDay === currentDayOfWeek ? ': hoy no tienes clases.' : ': ese día no tienes clases.'}
+              {dayClasses.length > 0 && ' Debajo está tu horario de siempre.'}
             </span>
           </p>
         )}

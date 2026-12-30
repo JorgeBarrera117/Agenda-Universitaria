@@ -472,8 +472,8 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
       secondaryAction={toDeleteSeriesCount > 1 ? { label: `Eliminar las ${toDeleteSeriesCount} fechas`, onClick: () => confirmDelete(true) } : undefined}
     >
       {toDeleteSeriesCount > 1
-        ? `${toDelete?.title} se repite en ${toDeleteSeriesCount} fechas. Puedes eliminar solo la del ${longDayLabel(toDelete?.date ?? todayKey).toLowerCase()} o todas, con sus avisos.`
-        : `Se eliminará ${toDelete?.title}${toDelete ? `, del ${longDayLabel(toDelete.date).toLowerCase()}` : ''}, con sus avisos.`}
+        ? <><strong>{toDelete?.title}</strong> se repite en {toDeleteSeriesCount} fechas. Puedes eliminar solo la del {longDayLabel(toDelete?.date ?? todayKey).toLowerCase()} o todas, con sus avisos.</>
+        : <>Se eliminará <strong>{toDelete?.title}</strong>{toDelete ? `, del ${longDayLabel(toDelete.date).toLowerCase()}` : ''}, con sus avisos.</>}
     </ConfirmDialog>
   );
 

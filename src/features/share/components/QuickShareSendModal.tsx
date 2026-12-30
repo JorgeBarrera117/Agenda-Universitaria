@@ -102,21 +102,25 @@ export const QuickShareSendModal: React.FC<QuickShareSendModalProps> = ({ payloa
         {state.phase === 'ready' && (
           <div className="flex flex-col items-center gap-3">
             <div className="rounded-3xl border border-[var(--color-md-outline-variant)]/50 bg-white p-3.5 shadow-sm">
-              <QrCodeSvg value={state.session.qrText} label={`Código QR para compartir ${payload.title}`} />
+              <QrCodeSvg value={state.session.qrText} size={320} label={`Código QR para compartir ${payload.title}`} />
             </div>
 
             <p className="flex items-center justify-center gap-1.5 text-center text-xs font-medium text-[var(--color-md-on-surface-variant)]">
               {state.session.mode === 'inline' ? (
                 <>
                   <WifiOff className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
-                  <span>Sin Wi-Fi ni internet · Solo apunta la cámara</span>
+                  <span>Sin wifi ni internet: solo apunta la cámara</span>
                 </>
               ) : (
                 <>
                   <Wifi className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
-                  <span>Conéctense al mismo Wi-Fi o a la zona Wi-Fi de un teléfono</span>
+                  <span>Conéctense a la misma red wifi o a la zona wifi de un teléfono</span>
                 </>
               )}
+            </p>
+
+            <p className="text-balance text-center text-xs leading-relaxed text-[var(--color-md-on-surface-variant)]">
+              En el otro teléfono toca «Compartir» y luego «Escanear un código QR». Lo recibido se agrega sin borrar su agenda.
             </p>
 
             {state.statusText && (

@@ -32,7 +32,7 @@ export const QrCodeSvg: React.FC<QrCodeSvgProps> = ({ value, size = 232, label =
       height={size}
       viewBox={`0 0 ${modules} ${modules}`}
       shapeRendering="crispEdges"
-      className="block max-w-full"
+      className="block h-auto max-w-full"
     >
       <rect width={modules} height={modules} fill="#ffffff" />
       <path d={path} fill="#000000" />

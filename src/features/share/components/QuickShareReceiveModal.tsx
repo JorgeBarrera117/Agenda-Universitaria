@@ -143,7 +143,7 @@ export const QuickShareReceiveModal: React.FC<QuickShareReceiveModalProps> = ({ 
                         ? 'Teléfono conectado · Elige qué enviar en tu teléfono…'
                         : 'En tu teléfono: toca ⋮ → Compartir → Enviar a mi PC (o Escanear un código QR).'}
                     </span>{' '}
-                    Ambos deben estar en el mismo Wi-Fi. Se agregará sin borrar tu agenda.
+                    Ambos deben estar en la misma red wifi. Se agregará sin borrar tu agenda.
                   </p>
                 </div>
                 <p role="status" className="text-center text-xs text-[var(--color-md-on-surface-variant)]">

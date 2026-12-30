@@ -89,6 +89,15 @@ El papel tapiz y los colores por apartado no se tocan: son la identidad de la ap
 47. **El extracto de una tarjeta separa sus renglones** con « · »: antes las viñetas se leían como una sola frase (`parseNotePreview`, `notePreview`).
 48. **La cinta del editor no cambia de alto** en «Disposición»: sangría y espacio van en dos renglones y la hoja no salta.
 
+### Octava pasada (30 dic): compartir y avisos con las palabras justas
+49. **El código QR, todo lo grande que quepa.** Un horario entero es un código denso: de 232 px a 320 en la web, y hasta 340 dp en Android. La web dice ahora, como Android, qué tocar en el otro teléfono.
+50. **Opciones de «Compartir» sin aclaraciones entre paréntesis.** «Enviar toda mi agenda (mostrar QR)» repetía lo que ya dice su descripción.
+51. **«wifi», siempre igual.** Se mezclaban «Wi-Fi» y «wifi»; el nombre propio «Wi-Fi Direct» se queda.
+52. **El aviso de día libre dice «hoy»** cuando es hoy, no «ese día».
+53. **«por semana» en vez de «/sem».** En Android, además, el resumen de Materias parte entre datos y no dentro de uno.
+54. **Al eliminar, el nombre se distingue de la frase:** en negrita en la web y entre comillas en Android.
+55. **Ajustes de Android → Clima enseña solo la ciudad**, como la web: con región y país la fila se apretaba.
+
 ## Alternativas descartadas
 - **Barra de abajo solo con íconos:** ocupa menos, pero obliga a recordar qué es cada uno.
 - **Deslizar para eliminar:** es lo más difícil de deshacer con la cabeza en otra cosa. Eliminar sigue en el menú, con confirmación.
