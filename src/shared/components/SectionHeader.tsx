@@ -169,7 +169,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, greeting = 
         )}
         {/* Parte alta: el título */}
         <div
-          className="relative flex min-w-0 flex-wrap items-center gap-2 px-4 pb-1.5 pt-3.5 sm:px-5"
+          className="relative flex min-w-0 flex-wrap items-center gap-2 px-4 pb-1 pt-3 sm:px-5 lg:pt-2.5"
           data-deep-header={deep || undefined}
           style={{ ...fill, ...tokens, borderTopLeftRadius: NOTCH_RADIUS, borderTopRightRadius: NOTCH_RADIUS }}
         >
@@ -194,7 +194,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, greeting = 
         </div>
         {/* Cuerpo a todo el ancho: la ayuda y las acciones (en el teléfono, una debajo de la otra) */}
         <div
-          className="col-span-full flex flex-col items-stretch gap-2.5 px-4 pb-4 pt-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5"
+          className="col-span-full flex flex-col items-stretch gap-2 px-4 pb-3 pt-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5"
           data-deep-header={deep || undefined}
           style={{
             ...fill,
@@ -233,7 +233,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, greeting = 
             <SectionBrowserTabs {...tabs} />
           </div>
           <div
-            className="flex flex-col items-stretch gap-2.5 px-4 pb-4 pt-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5"
+            className="flex flex-col items-stretch gap-2 px-4 pb-3 pt-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5"
             data-deep-header={deep || undefined}
             style={{
               backgroundColor: NOTCH_FILL,

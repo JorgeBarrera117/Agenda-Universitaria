@@ -15,7 +15,7 @@ import { agendaEventColor } from './agendaVisuals';
 import { AGENDA_STATUS_CLASS, agendaStatus } from '../utils/agendaStatus';
 import { AgendaTypeIcon } from './AgendaTypeIcon';
 import { AgendaKicker } from './AgendaKicker';
-import { agendaPostedLabel, agendaWhenLabel } from '../utils/agendaCardLabels';
+import { agendaOpeningLabel, agendaWhenLabel } from '../utils/agendaCardLabels';
 import { useMinuteNow } from '../../../shared/hooks/useMinuteNow';
 import { fillWithInk } from '../../../shared/utils/ink';
 import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
@@ -39,7 +39,7 @@ interface AgendaEventCardProps {
   dateColumn?: 'first' | 'repeat';
   /** Dentro de la línea de tiempo del día elegido: el día y la hora ya están a la izquierda. */
   inDay?: boolean;
-  /** Apertura del campus de este evento: «Publicada» (o «Abre»); sin ella, «Añadida» con su createdAt. */
+  /** Apertura del campus de este evento: «Publicada» (o «Abre»). */
   opening?: CampusOpening;
   /** Dentro de «Hechas y pasadas»: con el color de su materia y una equis si no se marcó como hecho. */
   inDone?: boolean;
@@ -109,7 +109,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
   // Dentro del día elegido, el día está en la cabecera y la hora a la izquierda: no se repiten (Occam)
   const isRange = Boolean(event.endDate && event.endDate > event.date);
   const when = inDay && !isRange ? null : agendaWhenLabel(event, todayKey, formatter.time);
-  const posted = agendaPostedLabel(event, todayKey, formatter.time, opening);
+  const posted = agendaOpeningLabel(todayKey, formatter.time, opening);
   // Solo si aún va a sonar: «aviso 1 día antes» en algo de hoy ya no dice nada
   const reminderText = alertMoments(event, now).length > 0 ? alertSummary(event, AGENDA_ALERT_LABEL) : null;
 

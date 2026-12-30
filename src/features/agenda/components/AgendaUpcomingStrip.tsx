@@ -5,7 +5,7 @@ import { useAgenda } from '../hooks/useAgenda';
 import { useTodayKey } from '../hooks/useTodayKey';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { completionActionLabel, completionWords, isCompletable } from '../utils/agendaCompletion';
-import { agendaPostedLabel, agendaWhenLabel } from '../utils/agendaCardLabels';
+import { agendaOpeningLabel, agendaWhenLabel } from '../utils/agendaCardLabels';
 import { AgendaKicker } from './AgendaKicker';
 import { AgendaTypeIcon } from './AgendaTypeIcon';
 import { useCampusOpens } from '../../campus/hooks/useCampusOpens';
@@ -19,6 +19,8 @@ interface AgendaUpcomingStripProps {
   /** Abre la ficha del evento; sin ella, se abre la Agenda en su día. */
   onOpenEvent?: (eventId: string) => void;
   onOpenAgenda: () => void;
+  /** En PC: una franja con lo primero que toca y cuántos hay más, para dejarle sitio a la semana. */
+  strip?: boolean;
 }
 
 const MAX_ITEMS = 3;
@@ -33,21 +35,22 @@ const ERROR_TEXT = 'text-[var(--color-md-error)]';
  * de la fila abre la Agenda en ese día. Con Suave (ADR 021), cada fila es un bloque sobre un velo,
  * la fecha va en píldora y «Vencida» lleva su punto.
  */
-export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpenDay, onOpenEvent, onOpenAgenda }) => {
+export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpenDay, onOpenEvent, onOpenAgenda, strip = false }) => {
   const { events, setDone } = useAgenda();
   const { subjects } = useSubjects();
   const todayKey = useTodayKey();
   const campusOpens = useCampusOpens();
   const formatter = useTimeFormatter();
   const [toast, setToast] = useState<{ text: string; action: ToastAction } | null>(null);
-  const posted = (event: (typeof events)[number]) => agendaPostedLabel(event, todayKey, formatter.time, campusOpens.get(event.id));
+  const posted = (event: (typeof events)[number]) => agendaOpeningLabel(todayKey, formatter.time, campusOpens.get(event.id));
   const [completing, setCompleting] = useState<ReadonlySet<string>>(() => new Set());
 
-  const items = useMemo(() => {
+  const pending = useMemo(() => {
     const overdue = events.filter((e) => e.type === 'task' && !e.done && e.date < todayKey);
     const coming = events.filter((e) => !e.done && (e.endDate ?? e.date) >= todayKey && !(e.type === 'task' && e.date < todayKey));
-    return [...overdue, ...coming].slice(0, MAX_ITEMS);
+    return [...overdue, ...coming];
   }, [events, todayKey]);
+  const items = pending.slice(0, MAX_ITEMS);
 
   // Lo da por completado: primero se ve el check y enseguida se guarda (sale de la lista)
   const complete = ({ id, title, type }: AgendaEvent) => {
@@ -71,6 +74,52 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
         );
     }, COMPLETE_FEEDBACK_MS);
   };
+
+  if (strip) {
+    const first = pending[0];
+    const overdue = first?.type === 'task' && first.date < todayKey;
+    const others = pending.length - 1;
+    return (
+      <section
+        aria-label="Próximos en tu agenda"
+        className="md-card flex min-h-[68px] items-center gap-2.5 rounded-[24px] border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] py-2 pl-3.5 pr-2.5 text-[var(--color-md-on-surface)]"
+      >
+        {first ? (
+          <button
+            type="button"
+            onClick={() => (onOpenEvent ? onOpenEvent(first.id) : onOpenDay(first.date < todayKey ? todayKey : first.date))}
+            className="-my-1 -ml-2 flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-2 py-1 text-left transition-colors duration-150 hover:bg-[var(--color-md-on-surface)]/5"
+          >
+            <span
+              aria-hidden="true"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+              style={fillWithInk(agendaEventColor(first, subjects))}
+            >
+              <AgendaTypeIcon type={first.type} className="h-[18px] w-[18px]" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-15px font-bold">{first.title}</span>
+              <span className={`block truncate text-13px font-medium ${overdue ? ERROR_TEXT : 'text-[var(--color-md-on-surface-variant)]'}`}>
+                {overdue ? 'Vencida · ' : ''}
+                {agendaWhenLabel(first, todayKey, formatter.time)}
+              </span>
+            </span>
+          </button>
+        ) : (
+          <p className="min-w-0 flex-1 text-13px text-[var(--color-md-on-surface-variant)]">Nada pendiente en tu agenda.</p>
+        )}
+        <button
+          type="button"
+          onClick={onOpenAgenda}
+          className="hit-44 inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-[var(--color-md-secondary-container)] pl-3.5 pr-3 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 ease-out hover:brightness-[0.97] active:scale-95"
+        >
+          {others > 0 ? `${others} más` : 'Ver agenda'}
+          <span className="sr-only">{others > 0 ? ' en tu agenda' : ''}</span>
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </section>
+    );
+  }
 
   return (
     <section className="md-card rounded-[24px] border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] px-3.5 pb-1.5 pt-3">

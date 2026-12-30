@@ -46,7 +46,7 @@ export const WeekClassCard: React.FC<{ info: ClassCardInfo; actions: ClassCardAc
         />
       </div>
 
-      <h4 className="mt-1.5 line-clamp-2 pr-1.5 text-13px font-medium leading-snug text-[var(--color-md-on-surface)] [overflow-wrap:anywhere] soft:font-bold">
+      <h4 className="mt-1.5 line-clamp-2 pr-1.5 text-15px font-medium leading-snug text-[var(--color-md-on-surface)] [overflow-wrap:anywhere] soft:font-bold">
         {onOpenSubject ? (
           <button type="button" onClick={() => onOpenSubject(slot.subjectId)} className={STRETCHED_CARD_BUTTON_CLASS}>
             {name}
@@ -58,17 +58,17 @@ export const WeekClassCard: React.FC<{ info: ClassCardInfo; actions: ClassCardAc
       </h4>
 
       <div className="mt-1.5 space-y-1 pr-2">
-        <p className="flex items-center gap-1.5 text-xs font-medium tabular-nums text-[var(--color-md-on-surface)]">
+        <p className="flex items-center gap-1.5 text-14px font-medium tabular-nums text-[var(--color-md-on-surface)]">
           <Clock className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
           {range}
         </p>
         {/* Con Suave, el aula es una etiqueta en píldora (ADR 021) */}
-        <p className="flex min-w-0 items-center gap-1.5 text-xs text-[var(--color-md-on-surface-variant)] soft:w-fit soft:max-w-full soft:rounded-full soft:bg-[var(--color-md-on-surface)]/[0.06] soft:px-2 soft:py-0.5 soft:text-[var(--color-md-on-surface)]">
+        <p className="flex min-w-0 items-center gap-1.5 text-14px text-[var(--color-md-on-surface-variant)] soft:w-fit soft:max-w-full soft:rounded-full soft:bg-[var(--color-md-on-surface)]/[0.06] soft:px-2 soft:py-0.5 soft:text-[var(--color-md-on-surface)]">
           {isVirtual ? <Laptop className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
           <span className="truncate">{(isVirtual ? place : slot.classroom) || 'Sin aula'}</span>
         </p>
         {professor && (
-          <p className="flex min-w-0 items-center gap-1.5 text-xs text-[var(--color-md-on-surface-variant)]">
+          <p className="flex min-w-0 items-center gap-1.5 text-13px text-[var(--color-md-on-surface-variant)]">
             <UserRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">{professor.name}</span>
           </p>

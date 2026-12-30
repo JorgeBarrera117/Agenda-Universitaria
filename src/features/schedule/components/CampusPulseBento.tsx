@@ -18,6 +18,12 @@ interface CampusPulseBentoProps {
   /** Tocar la clase destacada abre la ficha de su materia, como las demás tarjetas de clase. */
   onOpenSubject?: (subjectId: string) => void;
   onJoin: (meeting: ClassMeeting) => void;
+  /**
+   * En PC: una sola franja (la clase en curso o la próxima y su acción), para que la semana se vea sin
+   * bajar. `onExpandedChange` la despliega y la vuelve a plegar; sin ella, la tarjeta se pliega sola.
+   */
+  strip?: boolean;
+  onExpandedChange?: (expanded: boolean) => void;
 }
 
 /** Desde cuántos minutos antes se ofrece entrar a una clase virtual que aún no empieza. */
@@ -135,9 +141,10 @@ function FollowingClasses({ classes }: { classes: readonly PulseClass[] }) {
  * día (libre, hora libre, en curso o completado, con su avance); debajo, destacada, la clase en
  * curso o la próxima con su acción. Antes eran tres bloques apilados que repetían lo mismo.
  */
-export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTakeNote, onOpenSubject, onJoin }) => {
+export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTakeNote, onOpenSubject, onJoin, strip = false, onExpandedChange }) => {
   const formatter = useTimeFormatter();
-  const [isCollapsed, setIsCollapsed] = useState(readCollapsed);
+  const [ownCollapsed, setIsCollapsed] = useState(readCollapsed);
+  const isCollapsed = onExpandedChange ? false : ownCollapsed;
   const contentId = useId();
   const echo = useWallpaperEcho();
   const { currentClass, nextClass, following, daySummary, isDayFinished, todayDayOfWeek } = pulse;
@@ -146,6 +153,10 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
   if (!currentClass && !nextClass && daySummary.totalToday === 0) return null;
 
   const toggleCollapsed = () => {
+    if (onExpandedChange) {
+      onExpandedChange(false);
+      return;
+    }
     setIsCollapsed((prev) => {
       const next = !prev;
       setBoolPref(COLLAPSED_STORAGE_KEY, next);
@@ -198,6 +209,72 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
     : nextClass
       ? `Próxima: ${nextClass.subject?.name || 'Clase'} · ${nextClassWhen(nextClass, formatter.time)}`
       : null;
+
+  if (strip && featured) {
+    const name = featured.subject?.name || 'Clase universitaria';
+    const place = featured.isVirtual ? `Virtual${featured.location ? ` · ${featured.location}` : ''}` : featured.location;
+    return (
+      <section
+        aria-label="Resumen de la jornada"
+        style={surface.style}
+        className={`relative isolate flex min-h-[68px] items-center gap-3 overflow-hidden rounded-[24px] py-2 pl-3.5 pr-2 shadow-[var(--md-elevation-soft)] ${surface.className}`}
+      >
+        <WallpaperEchoLayer echo={echo} />
+        <SubjectBadge icon={featured.subject?.icon} color={featured.subject?.color} size="md" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-xs font-bold opacity-85">
+            {currentClass
+              ? `En curso · quedan ${formatDuration(currentClass.minutesRemaining)}`
+              : nextClass && `Próxima clase · ${nextClassWhen(nextClass, formatter.time)}`}
+          </p>
+          <p className="flex min-w-0 items-baseline gap-2">
+            {onOpenSubject ? (
+              <button type="button" onClick={() => onOpenSubject(featured.slot.subjectId)} className={`min-w-0 truncate text-base font-bold leading-tight ${STRETCHED_CARD_BUTTON_CLASS}`}>
+                {name}
+                <span className="sr-only"> · ver ficha de la materia</span>
+              </button>
+            ) : (
+              <span className="truncate text-base font-bold leading-tight">{name}</span>
+            )}
+            <span className="shrink-0 truncate text-14px tabular-nums opacity-90">
+              {formatter.range(featured.slot.startTime, featured.slot.endTime)}
+              {place ? ` · ${place}` : ''}
+            </span>
+          </p>
+        </div>
+        {meeting ? (
+          <Button variant={echo ? 'secondary' : 'primary'} size="sm" onClick={() => onJoin(meeting)} icon={<Video className="h-4 w-4" />} className={`${ABOVE_STRETCHED_CLASS} min-h-10 shrink-0`}>
+            {meeting.label}
+          </Button>
+        ) : (
+          currentClass &&
+          onTakeNote && (
+            <Button
+              variant={echo ? 'secondary' : 'outline'}
+              size="sm"
+              onClick={() => onTakeNote(currentClass.slot.subjectId)}
+              icon={<FilePlus2 className="h-4 w-4" />}
+              className={`${ABOVE_STRETCHED_CLASS} min-h-10 shrink-0`}
+            >
+              Tomar apunte
+            </Button>
+          )
+        )}
+        {onExpandedChange && (
+          <button
+            type="button"
+            onClick={() => onExpandedChange(true)}
+            aria-expanded={false}
+            aria-label="Mostrar el resumen completo"
+            title="Mostrar el resumen completo"
+            className={`${ABOVE_STRETCHED_CLASS} hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-[background-color,transform] duration-150 ease-out hover:bg-current/10 active:scale-95`}
+          >
+            <ChevronDown className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+      </section>
+    );
+  }
 
   return (
     <section

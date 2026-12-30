@@ -51,6 +51,8 @@ import { DocumentReassignView } from './DocumentReassignView';
 
 interface DocumentsViewProps {
   onEditorActiveChange?: (isActive: boolean) => void;
+  /** Abrir la ficha de un archivo (buscador general); `nonce` distingue dos pedidos iguales. */
+  openRequest?: { id: string; nonce: number } | null;
 }
 
 type KindFilter = FileKind | 'all';
@@ -105,7 +107,7 @@ const EMPTY_ART = (
 
 const messageOf = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
 
-export const DocumentsView: React.FC<DocumentsViewProps> = ({ onEditorActiveChange }) => {
+export const DocumentsView: React.FC<DocumentsViewProps> = ({ onEditorActiveChange, openRequest }) => {
   const { documents, isLoading, addLocalDocument, addExternalLink, openDocument, deleteDocument, reassignSubject, renameDocument } =
     useSubjectDocuments();
   const { subjects: allSubjects } = useSubjects();
@@ -118,6 +120,17 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onEditorActiveChan
   const [openedDoc, setOpenedDoc] = useState<SubjectDocumentItem | null>(null);
   // La ficha muestra siempre el archivo como está guardado ahora (nombre o materia recién cambiados)
   const selectedDoc = openedDoc && (documents.find((doc) => doc.id === openedDoc.id) ?? openedDoc);
+
+  // Pedido del buscador general: la ficha se abre en cuanto el archivo está leído
+  const [seenRequest, setSeenRequest] = useState<number | null>(null);
+  if (openRequest && openRequest.nonce !== seenRequest) {
+    const requested = documents.find((doc) => doc.id === openRequest.id);
+    if (requested) {
+      setSeenRequest(openRequest.nonce);
+      setOpenedDoc(requested);
+      setViewMode('details');
+    }
+  }
 
   const [searchQuery, setSearchQuery] = useState('');
   const [subjectFilter, setSubjectFilter] = useState('all');

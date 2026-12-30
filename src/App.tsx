@@ -20,7 +20,6 @@ import { SeasonalEffects } from './shared/seasons/SeasonalEffects';
 import { BackgroundSyncManager } from './shared/components/BackgroundSyncManager';
 import { ViewSkeleton } from './shared/components/ViewSkeleton';
 import { ScheduleView as ScheduleViewComponent } from './features/schedule/components/ScheduleView';
-import { seedInitialDataIfEmpty } from './shared/db/AppDatabase';
 import { useAppSettings } from './features/settings/hooks/useAppSettings';
 import { useAppLock } from './features/security/hooks/useAppLock';
 import { useBackButton, BACK_PRIORITY } from './shared/hooks/useBackButton';
@@ -63,7 +62,9 @@ import { startMcpBridge } from './features/mcp/services/mcpBridgeService';
 import { registerMcpUi, type McpSection } from './features/mcp/state/mcpUiBridge';
 import { useAppThemeEffects } from './app/hooks/useAppThemeEffects';
 import { useAppStartupPrompts } from './app/hooks/useAppStartupPrompts';
+import { useAppShortcuts } from './app/hooks/useAppShortcuts';
 import { AppGlobalModals } from './app/components/AppGlobalModals';
+import type { SearchTarget } from './features/search/components/GlobalSearchDialog';
 
 const TAB_ORDER = SECTION_ORDER;
 
@@ -95,6 +96,7 @@ const loadProfessorsView = () => import('./features/professors/components/Profes
 const loadNotesView = () => import('./features/notes/components/NotesView');
 const loadDocumentsView = () => import('./features/documents/components/DocumentsView');
 const loadStudyView = () => import('./features/study/components/StudyView');
+const loadGlobalSearch = () => import('./features/search/components/GlobalSearchDialog');
 const loadSettingsView = () => import('./features/settings/components/SettingsView');
 
 let openNoteResumeChecked = false;
@@ -107,6 +109,7 @@ const ProfessorsView = lazy(() => loadProfessorsView().then((m) => ({ default: m
 const NotesView = lazy(() => loadNotesView().then((m) => ({ default: memo(m.NotesView) })));
 const DocumentsView = lazy(() => loadDocumentsView().then((m) => ({ default: memo(m.DocumentsView) })));
 const StudyView = lazy(() => loadStudyView().then((m) => ({ default: memo(m.StudyView) })));
+const GlobalSearchDialog = lazy(() => loadGlobalSearch().then((m) => ({ default: m.GlobalSearchDialog })));
 const SettingsView = lazy(() => loadSettingsView().then((m) => ({ default: m.SettingsView })));
 
 const SECONDARY_VIEW_LOADERS = [
@@ -118,6 +121,7 @@ const SECONDARY_VIEW_LOADERS = [
   loadDocumentsView,
   loadStudyView,
   loadSettingsView,
+  loadGlobalSearch,
 ];
 
 function preloadSecondaryViews(): void {
@@ -146,6 +150,8 @@ export function App() {
   const [daySummaryKey, setDaySummaryKey] = useState<string | null>(null);
   const isScreenOpen = isSettingsOpen || isAlertsOpen;
   const [notesRequest, setNotesRequest] = useState<NotesRequest | null>(null);
+  const [documentRequest, setDocumentRequest] = useState<{ id: string; nonce: number } | null>(null);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [settingsInitialView, setSettingsInitialView] = useState<SettingsCategory | undefined>(undefined);
   const [editorTabs, setEditorTabs] = useState<ReadonlySet<TabType>>(() => new Set<TabType>());
 
@@ -200,7 +206,6 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    seedInitialDataIfEmpty().catch(console.error);
     if (navigator.storage?.persist) {
       navigator.storage.persist().then((isPersisted) => {
         if (isPersisted) console.log('Almacenamiento persistente concedido por el navegador.');
@@ -346,6 +351,7 @@ export function App() {
       setAgendaFocus(null);
       setDetailRequest(null);
       setNotesRequest(null);
+      setDocumentRequest(null);
     }
   }
 
@@ -597,6 +603,58 @@ export function App() {
     [isAlertsOpen, openAlertTarget, openAlertTargetFromScreen]
   );
 
+  const openSearch = useCallback(() => setIsSearchOpen(true), [setIsSearchOpen]);
+  const closeSearch = useCallback(() => setIsSearchOpen(false), [setIsSearchOpen]);
+  const openSearchTarget = useCallback(
+    (target: SearchTarget) => {
+      setIsAlertsOpen(false);
+      switch (target.kind) {
+        case 'subject':
+        case 'professor':
+          openDetail({ kind: target.kind, id: target.id });
+          break;
+        case 'event':
+          openAgendaEvent(target.id);
+          break;
+        case 'note':
+          handleNavigateToNotesFromSchedule(undefined, 'resume', target.id);
+          break;
+        case 'document':
+          setDocumentRequest((prev) => ({ id: target.id, nonce: (prev?.nonce ?? 0) + 1 }));
+          handleTabChange('documents');
+          break;
+        case 'create':
+          setAgendaFocus((prev) => ({ create: { title: target.title }, nonce: (prev?.nonce ?? 0) + 1 }));
+          handleTabChange('agenda');
+          break;
+        case 'section':
+          handleTabChange(target.section);
+          break;
+        case 'settings':
+          if (target.view) openSettingsCategory(target.view);
+          else openSettings();
+          break;
+      }
+    },
+    [setIsAlertsOpen, setDocumentRequest, setAgendaFocus, openDetail, openAgendaEvent, handleNavigateToNotesFromSchedule, handleTabChange, openSettingsCategory, openSettings]
+  );
+
+  useAppShortcuts({
+    locked: appLock.locked,
+    // Con algo a medio escribir no se cambia de pantalla: primero se guarda o se cierra
+    blockedReason: () => {
+      if (isSettingsOpen) return 'Cierra Ajustes para buscar o cambiar de apartado.';
+      const editor = [...document.querySelectorAll<HTMLElement>('main form, main [contenteditable="true"]')].some((el) => el.offsetParent !== null);
+      return isAnyEditorActive && editor ? 'Guarda o cierra lo que estás escribiendo para cambiar de pantalla.' : null;
+    },
+    onSearch: openSearch,
+    onNavTab: (tab) => {
+      setIsAlertsOpen(false);
+      handleNavTabChange(tab);
+    },
+    onBlocked: showToast,
+  });
+
   useLayoutEffect(() => setVisibleTab(activeTab), [activeTab]);
 
   const tabEnterClass = tabDirection === 'right' ? 'block m3-tab-enter-right' : 'block m3-tab-enter-left';
@@ -628,6 +686,7 @@ export function App() {
           activeTab={activeTab}
           onNavTabChange={handleNavTabChange}
           onOpenSettings={openSettings}
+          onOpenSearch={openSearch}
           onOpenProfile={openProfileSettings}
           studentName={settings.studentName}
           studentAvatarUrl={settings.studentAvatarUrl}
@@ -642,6 +701,11 @@ export function App() {
       )}
 
       <StudyTimerHost />
+      {isSearchOpen && (
+        <Suspense fallback={null}>
+          <GlobalSearchDialog onClose={closeSearch} onOpenTarget={openSearchTarget} />
+        </Suspense>
+      )}
       <DaySummarySheet dateKey={daySummaryKey} onClose={() => setDaySummaryKey(null)} onOpenTarget={openTargetFromSummary} />
 
       <AppGlobalModals
@@ -796,7 +860,7 @@ export function App() {
               <div className={activeTab === 'documents' ? tabEnterClass : 'tab-hidden'}>
                 {mountedTabs.has('documents') && (
                   <Suspense fallback={<ViewSkeleton />}>
-                    <DocumentsView onEditorActiveChange={handleDocumentsEditorChange} />
+                    <DocumentsView onEditorActiveChange={handleDocumentsEditorChange} openRequest={documentRequest} />
                   </Suspense>
                 )}
               </div>

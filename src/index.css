@@ -105,6 +105,7 @@
   --text-10px: calc(10px * var(--text-scale, 1));
   --text-11px: calc(12px * var(--text-scale, 1));
   --text-13px: calc(13px * var(--text-scale, 1));
+  --text-14px: calc(14px * var(--text-scale, 1));
   --text-15px: calc(15px * var(--text-scale, 1));
 }
 

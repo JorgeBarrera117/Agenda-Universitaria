@@ -18,6 +18,7 @@ import { minutesOf, weeklyMinutes } from '../utils/slotPlanning';
 import { addDaysToKey } from '../../agenda/utils/agendaDates';
 import { openExternalUrl } from '../../../shared/utils/openExternalUrl';
 import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
+import { getBoolPref, setBoolPref } from '../../../shared/utils/uiPreferences';
 import { getDisplayedDays, resolveVisibleDay } from '../utils/visibleDays';
 import type { Subject } from '../../subjects/types';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
@@ -54,6 +55,9 @@ import { ScrollArrow, ScrollRow } from '../../../shared/components/ScrollRow';
 import { EmptyState } from '../../../shared/components/EmptyState';
 
 type ScheduleViewMode = 'weekly' | 'daily';
+
+/** En PC, el resumen del día desplegado (tarjeta completa) o en una franja. */
+const SUMMARY_EXPANDED_KEY = 'agenda_schedule_summary_expanded_v1';
 
 /** Vista elegida a mano en esta sesión (se olvida al cerrar la app). */
 const SESSION_VIEW_KEY = 'agenda_schedule_view_session';
@@ -143,6 +147,12 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   const [slotToDelete, setSlotToDelete] = useState<ScheduleSlot | null>(null);
   // PC: «Próximos en tu agenda» sube junto al resumen del día (en el teléfono queda al final)
   const isWide = useMediaQuery('(min-width: 1024px)');
+  // PC: el resumen de arriba va en una franja para que la semana se vea sin bajar; se despliega con su flecha
+  const [summaryExpanded, setSummaryExpandedState] = useState(() => getBoolPref(SUMMARY_EXPANDED_KEY, false));
+  const setSummaryExpanded = useCallback((expanded: boolean) => {
+    setSummaryExpandedState(expanded);
+    setBoolPref(SUMMARY_EXPANDED_KEY, expanded);
+  }, []);
 
 
   useEffect(() => {
@@ -454,9 +464,11 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             onTakeNote={cardActions.onTakeNote}
             onOpenSubject={onOpenSubjectDetail}
             onJoin={cardActions.onJoin}
+            strip={isWide && !summaryExpanded}
+            onExpandedChange={isWide ? setSummaryExpanded : undefined}
           />
         )}
-        {isWide && onOpenAgendaDay && onOpenAgenda && <AgendaUpcomingStrip onOpenDay={onOpenAgendaDay} onOpenEvent={onOpenAgendaEvent} onOpenAgenda={onOpenAgenda} />}
+        {isWide && onOpenAgendaDay && onOpenAgenda && <AgendaUpcomingStrip strip={!summaryExpanded && !isEmpty} onOpenDay={onOpenAgendaDay} onOpenEvent={onOpenAgendaEvent} onOpenAgenda={onOpenAgenda} />}
       </div>
 
       {/* 3. SELECTOR DE DÍAS (solo en la vista Día: en Semana se ve toda la semana a la vez) */}
@@ -575,7 +587,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                           <h3 className="truncate text-sm font-bold text-[var(--color-md-on-surface)]">
                             {isToday ? `Hoy, ${DAY_NAMES[day].toLowerCase()}` : DAY_NAMES[day]}
                           </h3>
-                          <p className="truncate text-11px text-[var(--color-md-on-surface-variant)]">
+                          <p className="truncate text-13px text-[var(--color-md-on-surface-variant)]">
                             {classCountLabel(dayList.length)}
                           </p>
                         </div>

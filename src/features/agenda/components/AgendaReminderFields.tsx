@@ -98,7 +98,7 @@ export const AgendaReminderFields: React.FC<AgendaReminderFieldsProps> = ({
             className={CHIP_TEXT_BUTTON_CLASS}
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            Más opciones
+            Otros momentos
           </button>
         )}
       </div>

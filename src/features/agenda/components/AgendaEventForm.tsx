@@ -1,13 +1,14 @@
-import React, { useRef, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import { useMinuteNow } from '../../../shared/hooks/useMinuteNow';
 import { useFormDirty } from '../../../shared/hooks/useFormDirty';
-import { Bell, CalendarDays, Clock, ListChecks, Plus, Repeat, X } from 'lucide-react';
+import { Bell, CalendarDays, ChevronDown, Clock, ListChecks, Plus, Repeat, SlidersHorizontal, X } from 'lucide-react';
 import { FormField, FormSection, FormSheet, formInputClass } from '../../../shared/components/form';
 import { M3Select } from '../../../shared/components/M3Select';
 import { DatePickerField } from '../../../shared/components/pickers/DatePickerField';
 import { TimePickerField } from '../../../shared/components/pickers/TimePickerField';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { DetailChip, DetailHero, DetailIconTile } from '../../../shared/components/detail/DetailKit';
+import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
 import { mediumDateLabel } from '../../../shared/utils/calendarDates';
 import type { ScheduleSlot } from '../../schedule/types';
@@ -44,6 +45,8 @@ interface AgendaEventFormProps {
   initialData?: AgendaEvent;
   /** Tipo con que empieza uno nuevo (el filtro puesto o lo elegido en la agenda vacía). */
   defaultType?: AgendaEventType;
+  /** Título ya escrito al crear (lo que se tecleó en el buscador general). */
+  defaultTitle?: string;
   /** Horario y agenda: para proponer la próxima clase de la materia como fecha. */
   slots: readonly ScheduleSlot[];
   events: readonly AgendaEvent[];
@@ -109,6 +112,7 @@ const defaultLeads = (type: AgendaEventType): AgendaAlertLead[] => {
 export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
   initialData,
   defaultType = 'task',
+  defaultTitle = '',
   slots,
   events,
   todayKey,
@@ -119,7 +123,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
   onCancel,
 }) => {
   const [type, setType] = useState<AgendaEventType>(initialData?.type ?? defaultType);
-  const [title, setTitle] = useState(initialData?.title ?? '');
+  const [title, setTitle] = useState(initialData?.title ?? defaultTitle.slice(0, AGENDA_LIMITS.title));
   const [date, setDate] = useState(initialData?.date ?? defaultDate);
   const [endDate, setEndDate] = useState(initialData?.endDate ?? '');
   const [time, setTime] = useState(initialData?.time ?? '');
@@ -148,6 +152,10 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
   // Error del título: junto al campo, anunciado y con el foco en él (no en el aviso flotante)
   const [titleError, setTitleError] = useState<string | null>(null);
   const titleRef = useRef<HTMLInputElement>(null);
+  // Al crear, a la vista solo lo que hace falta (qué, cuándo y materia); al editar, todo
+  const [showMore, setShowMore] = useState(Boolean(initialData));
+  const morePanelId = useId();
+  const isSoft = useAppSettings().settings.cardSurfaceStyle === 'soft';
 
   const isHoliday = type === 'holiday';
   // Cada año: solo cumpleaños y recordatorios, y se puede cambiar al editar. Las demás repeticiones
@@ -277,6 +285,15 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
     ).length === 0;
   // En la vista previa, con mayúscula inicial («1 día antes +1», «Cada día»)
   const previewAlerts = previewAlertsText ? previewAlertsText.charAt(0).toUpperCase() + previewAlertsText.slice(1) : null;
+  // Lo que hay dentro de «Más opciones», en una línea
+  const moreSummary = [
+    isHoliday ? null : alertsAllPast && !seriesRepeat ? 'Sin aviso a tiempo' : previewAlerts ? `Aviso: ${previewAlertsText}` : 'Sin aviso',
+    type === 'task' ? (checklist.length > 0 ? `${checklist.length} ${checklist.length === 1 ? 'subtarea' : 'subtareas'}` : 'subtareas') : null,
+    notes.trim() ? 'con notas' : 'notas',
+    repeatValue === 'none' ? (repeatOptions.length > 1 ? 'repetición' : null) : REPEAT_LABEL[repeatValue].toLowerCase(),
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const previewSubject = !isHoliday && subjectId ? subjects.find((s) => s.id === subjectId) : undefined;
   const previewColor = agendaEventColor({ type, subjectId: isHoliday ? undefined : subjectId || undefined }, subjects);
   const previewDate = isDateKey(date)
@@ -351,6 +368,8 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
           <input
             ref={titleRef}
             id="agenda-title"
+            // Al crear se empieza escribiendo: sin un clic de más
+            autoFocus={!initialData}
             type="text"
             value={title}
             onChange={(e) => {
@@ -428,11 +447,11 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
             />
           </FormField>
         )}
-      </FormSection>
 
-      {!isHoliday && (
-        <FormSection title="Materia" description="Le da su color en la agenda y en el calendario.">
+        {/* La materia le da su color en la agenda y en el calendario */}
+        {!isHoliday && (
           <M3Select<string>
+            label="Materia"
             value={subjectId}
             onChange={setSubjectId}
             placeholder="Ninguna (personal)"
@@ -446,8 +465,30 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
               })),
             ]}
           />
-        </FormSection>
-      )}
+        )}
+      </FormSection>
+
+      {/* Lo demás, plegado al crear: su resumen dice qué quedará puesto si no se abre */}
+      <div className={isSoft ? 'md-card rounded-[24px] bg-[var(--md-card-surface)] p-1.5' : 'p-1.5'}>
+        <button
+          type="button"
+          onClick={() => setShowMore((open) => !open)}
+          aria-expanded={showMore}
+          aria-controls={morePanelId}
+          className="flex min-h-12 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-on-surface)]/5 active:scale-[0.99]"
+        >
+          <SlidersHorizontal className="h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold text-[var(--color-md-on-surface)]">Más opciones</span>
+            <span className="line-clamp-2 text-xs text-[var(--color-md-on-surface-variant)]">
+              {moreSummary}
+            </span>
+          </span>
+          <ChevronDown className={`h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)] transition-transform duration-200 ${showMore ? 'rotate-180' : ''}`} aria-hidden="true" />
+        </button>
+      </div>
+
+      <div id={morePanelId} hidden={!showMore} className={isSoft ? 'space-y-3' : 'divide-y divide-[var(--color-md-outline-variant)]'}>
 
       {type === 'task' && (
         <FormSection title="Subtareas" description="Divide la tarea en pasos y márcalos a medida que avanzas.">
@@ -616,6 +657,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
           )}
         </FormSection>
       )}
+      </div>
     </FormSheet>
   );
 };

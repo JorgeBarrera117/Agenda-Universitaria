@@ -31,11 +31,14 @@ export function agendaWhenLabel(event: AgendaEvent, todayKey: string, formatTime
   return `${AGENDA_DATE_LABEL[event.type]}: ${dayWord(event.date, todayKey)}${event.time ? `, ${formatTime(event.time)}` : ''}`;
 }
 
-/** Cuándo llegó: la apertura del campus («Publicada» o «Abre») o el día en que se anotó («Añadida»). */
-export function agendaPostedLabel(event: AgendaEvent, todayKey: string, formatTime: FormatTime, opening?: CampusOpening): string | null {
-  if (opening) {
-    return `${opening.date > todayKey ? 'Abre' : 'Publicada'}: ${dayWord(opening.date, todayKey)}${opening.time ? `, ${formatTime(opening.time)}` : ''}`;
-  }
+/** La apertura en el campus («Publicada: ayer» o «Abre: mañana»); null si no vino del campus. */
+export function agendaOpeningLabel(todayKey: string, formatTime: FormatTime, opening?: CampusOpening): string | null {
+  if (!opening) return null;
+  return `${opening.date > todayKey ? 'Abre' : 'Publicada'}: ${dayWord(opening.date, todayKey)}${opening.time ? `, ${formatTime(opening.time)}` : ''}`;
+}
+
+/** Qué día se anotó, para su ficha (en las tarjetas no ayuda a decidir nada); null si no se sabe. */
+export function agendaAddedDay(event: AgendaEvent): string | null {
   const added = new Date(event.createdAt);
-  return Number.isNaN(added.getTime()) ? null : `Añadida: ${dayWord(toDateKey(added), todayKey)}`;
+  return Number.isNaN(added.getTime()) ? null : toDateKey(added);
 }

@@ -16,6 +16,7 @@ import {
 } from './fabLayout';
 import { AREA_COLOR, areaStyle, SOFT_FLOATING_SHADOW } from './floatingStyles';
 import { useNavActionSlot } from './navActionSlot';
+import { useCreateAction } from '../navigation/createAction';
 
 export type FABColorScheme =
   | 'schedule'
@@ -122,6 +123,8 @@ export const DraggableFAB: React.FC<DraggableFABProps> = ({
   colorScheme = 'schedule',
   className = '',
 }) => {
+  // `Ctrl + N` crea lo mismo que este botón
+  useCreateAction(onClick);
   const currentTheme = FAB_THEMES[colorScheme] || FAB_THEMES.schedule;
   // Hueco del menú inferior (teléfono): ahí va el botón en vez de flotar
   const navSlot = useNavActionSlot();

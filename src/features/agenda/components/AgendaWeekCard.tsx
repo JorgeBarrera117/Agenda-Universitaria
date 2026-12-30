@@ -53,26 +53,42 @@ export const AgendaWeekCard: React.FC<AgendaWeekCardProps> = ({ events, todayKey
     <section
       aria-label="Esta semana"
       style={surface.style}
-      className={`relative isolate overflow-hidden rounded-[24px] p-4 shadow-[var(--md-elevation-soft)] sm:p-4.5 ${surface.className}`}
+      className={`relative isolate overflow-hidden rounded-[24px] px-4 py-2.5 shadow-[var(--md-elevation-soft)] ${surface.className}`}
     >
       <WallpaperEchoLayer echo={echo} />
-      <p className="text-11px font-bold uppercase tracking-wide opacity-80">Esta semana</p>
-
-      {week.total > 0 ? (
-        <>
-          <p className="mt-1 flex items-baseline gap-2">
-            <span className="text-3xl font-black leading-none tabular-nums">
-              {week.done}
-              <span className="text-xl opacity-60"> / {week.total}</span>
+      {/* Una sola línea: la lista de pendientes es lo primero que se busca, el avance acompaña */}
+      <div className="flex min-h-7 items-center gap-3">
+        <p className="shrink-0 text-13px font-bold">
+          Esta semana
+          {week.total > 0 && (
+            <span className="ml-2 tabular-nums">
+              <span className="text-base font-black">{week.done}</span> de {week.total}
+              <span className="sr-only">{week.total === 1 ? ' tarea hecha' : ' tareas hechas'}</span>
             </span>
-            <span className="text-13px font-bold">{week.total === 1 ? 'tarea hecha' : 'tareas hechas'}</span>
-            {/* Lo que falta, a la derecha: cerca de la meta anima a terminar (gradiente de objetivo); al
-                llegar, el cierre se nota (pico-final) */}
-            <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 self-center text-xs font-bold">
+          )}
+        </p>
+        {week.total > 0 ? (
+          <>
+            <div
+              role="progressbar"
+              aria-label="Tareas de la semana hechas"
+              aria-valuemin={0}
+              aria-valuemax={week.total}
+              aria-valuenow={week.done}
+              aria-valuetext={`${week.done} de ${week.total}`}
+              className={`h-1.5 min-w-8 flex-1 overflow-hidden rounded-full ${echo ? 'bg-current/25' : 'bg-[var(--color-md-card-bg)]'}`}
+            >
+              <div
+                className={`h-full rounded-full transition-[width] duration-700 ease-out ${echo ? 'bg-current' : 'bg-[var(--color-md-primary)]'}`}
+                style={{ width: `${percent}%` }}
+              />
+            </div>
+            {/* Lo que falta, a la derecha: cerca de la meta anima a terminar; al llegar, el cierre se nota */}
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-13px font-bold">
               {week.done === week.total ? (
                 <>
                   <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                  ¡Semana al día!
+                  ¡Al día!
                 </>
               ) : week.total - week.done === 1 ? (
                 'Solo falta 1'
@@ -80,31 +96,17 @@ export const AgendaWeekCard: React.FC<AgendaWeekCardProps> = ({ events, todayKey
                 `Faltan ${week.total - week.done}`
               )}
             </span>
-          </p>
-          <div
-            role="progressbar"
-            aria-label="Tareas de la semana hechas"
-            aria-valuemin={0}
-            aria-valuemax={week.total}
-            aria-valuenow={week.done}
-            aria-valuetext={`${week.done} de ${week.total}`}
-            className={`mt-3 h-1.5 w-full overflow-hidden rounded-full ${echo ? 'bg-current/25' : 'bg-[var(--color-md-card-bg)]'}`}
-          >
-            <div
-              className={`h-full rounded-full transition-[width] duration-700 ease-out ${echo ? 'bg-current' : 'bg-[var(--color-md-primary)]'}`}
-              style={{ width: `${percent}%` }}
-            />
-          </div>
-        </>
-      ) : (
-        <p className="mt-1 text-13px font-bold">Sin tareas esta semana</p>
-      )}
+          </>
+        ) : (
+          <p className="text-13px font-medium opacity-90">Sin tareas</p>
+        )}
+      </div>
 
       {examLine && (
         <button
           type="button"
           onClick={() => onOpenEvent(nextExam.id)}
-          className="-mx-2 -mb-2 mt-1.5 flex min-h-11 w-[calc(100%+1rem)] items-center gap-1.5 rounded-2xl px-2 text-left text-xs font-bold transition-[background-color,transform] duration-150 ease-out hover:bg-current/10 active:scale-[0.98]"
+          className="hit-44 -mx-2 -mb-1 mt-0.5 flex min-h-9 w-[calc(100%+1rem)] items-center gap-1.5 rounded-2xl px-2 text-left text-13px font-bold transition-[background-color,transform] duration-150 ease-out hover:bg-current/10 active:scale-[0.98]"
         >
           <AgendaTypeIcon type="exam" className="h-4 w-4 shrink-0" />
           <span className="min-w-0 flex-1 truncate">{examLine}</span>

@@ -5,6 +5,7 @@ import {
   BookOpen,
   Library,
   Brain,
+  Search,
   Wifi,
   WifiOff,
   Settings,
@@ -35,6 +36,8 @@ interface NavbarProps {
   /** Pestaña de la barra: Horario, Materias (con Profesores) o Biblioteca (Apuntes y Archivos). */
   onNavTabChange: (tab: NavTabId) => void;
   onOpenSettings: () => void;
+  /** Buscador general (Ctrl + K). */
+  onOpenSearch: () => void;
   /** Tocar la foto del estudiante abre directamente Mi perfil. */
   onOpenProfile?: () => void;
   /** Agenda: vencidas más lo de hoy. Es el único globo: los totales ya se ven en cada sección. */
@@ -57,6 +60,7 @@ const NavbarBase: React.FC<NavbarProps> = ({
   activeTab,
   onNavTabChange,
   onOpenSettings,
+  onOpenSearch,
   onOpenProfile,
   agendaDueCount = 0,
   studyActive = false,
@@ -320,6 +324,18 @@ const NavbarBase: React.FC<NavbarProps> = ({
 
           {/* Sala Local + Avisos + Ajustes (botones tonales). En teléfonos angostos, un poco más juntos */}
           <div className="flex items-center justify-end gap-1.5 min-[400px]:gap-2 shrink-0 xl:justify-self-end">
+            {/* Tableta y PC: en el teléfono cada apartado tiene su propia búsqueda y aquí no cabe otro botón */}
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              title="Buscar en toda la agenda (Ctrl + K)"
+              aria-label="Buscar en toda la agenda"
+              aria-keyshortcuts="Control+K"
+              className="hit-44 hidden h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--color-md-surface-container-high)] text-[var(--color-md-on-surface)] shadow-2xs transition-all duration-200 hover:bg-[var(--color-md-on-surface)]/20 active:scale-95 md:flex lg:h-11 lg:w-11 xl:h-12 xl:w-12 2xl:w-auto 2xl:px-5"
+            >
+              <Search className="h-4 w-4 text-[var(--color-md-on-surface-variant)] lg:h-5 lg:w-5" aria-hidden="true" />
+              <span className="hidden text-sm font-bold 2xl:inline">Buscar</span>
+            </button>
             <LocalRoomButton />
             <AlertCenterButton
               onOpenScreen={onOpenAlertsScreen}

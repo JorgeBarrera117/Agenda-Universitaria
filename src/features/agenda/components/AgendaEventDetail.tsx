@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, BellOff, BookOpenCheck, CalendarArrowUp, CalendarDays, CalendarX, Check, Clock, Edit2, ExternalLink, GraduationCap, Info, Link2, ListChecks, MapPin, Mic, Paperclip, Repeat, Share2, StickyNote, Timer, Trash2, Undo2 } from 'lucide-react';
+import { Bell, BellOff, BookOpenCheck, CalendarArrowUp, CalendarDays, CalendarPlus, CalendarX, Check, Clock, Edit2, ExternalLink, GraduationCap, Info, Link2, ListChecks, MapPin, Mic, Paperclip, Repeat, Share2, StickyNote, Timer, Trash2, Undo2 } from 'lucide-react';
 import { studyTimer } from '../../study/state/studyTimerStore';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { PAGE_HEADER_SECONDARY_BUTTON } from '../../../shared/components/PageHeader';
@@ -26,6 +26,7 @@ import { alertMoments, cleanDailyReminder, cleanRemindAt, eventAlertLeads } from
 import { canPostpone, completionActionLabel, isCompletable } from '../utils/agendaCompletion';
 import { fromDateKey, longDayLabel, relativeDayLabel } from '../utils/agendaDates';
 import { AGENDA_STATUS_CLASS, agendaStatus } from '../utils/agendaStatus';
+import { agendaAddedDay } from '../utils/agendaCardLabels';
 import { agendaEventColor } from './agendaVisuals';
 import { useAgendaSounds } from '../hooks/useAgendaSounds';
 import { voiceDuration } from '../utils/agendaVoice';
@@ -115,6 +116,7 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
           : []),
       ];
   const steps = event.checklist ?? [];
+  const addedDay = agendaAddedDay(event);
   const stepsDone = steps.filter((item) => item.done).length;
 
   const dateValue = multiDay
@@ -310,6 +312,7 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
               onClick={onOpenSubject ? () => onOpenSubject(subject.id) : undefined}
             />
           )}
+          {addedDay && <DetailRow icon={<CalendarPlus className={ROW_ICON} />} label="Añadida" value={longDayLabel(addedDay)} />}
         </DetailRows>
       </DetailSection>
 

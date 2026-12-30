@@ -55,6 +55,8 @@ export interface AgendaFocusRequest {
   day?: string;
   /** Evento cuya ficha abrir (al tocar su aviso o en «Próximos» del Horario). */
   eventId?: string;
+  /** Abrir el formulario de uno nuevo para hoy, con el título ya escrito si se conoce (buscador general). */
+  create?: { title?: string };
   /** Al cerrar esa ficha, volver al Horario (se abrió desde allí). */
   backToSchedule?: boolean;
   nonce: number;
@@ -156,7 +158,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [showDone, setShowDone] = useState(false);
-  const [formState, setFormState] = useState<{ event?: AgendaEvent; type?: AgendaEventType; defaultDate: string } | null>(null);
+  const [formState, setFormState] = useState<{ event?: AgendaEvent; type?: AgendaEventType; title?: string; defaultDate: string } | null>(null);
   // Ficha abierta (id): se lee de la lista en vivo para que refleje "hecha" y los cambios al editar
   const [detailId, setDetailId] = useState<string | null>(null);
   const campusOpens = useCampusOpens();
@@ -183,6 +185,10 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
     if (focusRequest.eventId) {
       setFormState(null);
       setDetailId(focusRequest.eventId);
+    }
+    if (focusRequest.create) {
+      setDetailId(null);
+      setFormState({ defaultDate: todayKey, title: focusRequest.create.title });
     }
   }
 
@@ -432,6 +438,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
           <AgendaEventForm
             initialData={formState.event}
             defaultType={formState.type}
+            defaultTitle={formState.title}
             slots={slots}
             events={events}
             todayKey={todayKey}
