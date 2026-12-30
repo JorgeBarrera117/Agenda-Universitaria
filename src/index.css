@@ -1595,7 +1595,7 @@ body {
   cursor: pointer;
 }
 .note-image-bar button:hover {
-  background: var(--color-md-surface-container-highest);
+  background: var(--color-md-surface-container-high);
 }
 .note-image-bar button[aria-pressed='true'] {
   background: var(--color-md-primary);

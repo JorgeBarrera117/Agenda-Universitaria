@@ -2,6 +2,7 @@ import React from 'react';
 import { LayoutGrid, Search } from 'lucide-react';
 import type { ToolbarMenus } from '../../hooks/useToolbarMenus';
 import type { EditorSearch } from '../../hooks/useEditorSearch';
+import { tipProps } from '../../utils/optionHelp';
 import type { ToolbarSections } from '../../hooks/useToolbarSections';
 
 interface RibbonTabsProps {
@@ -61,7 +62,7 @@ export const RibbonTabs: React.FC<RibbonTabsProps> = ({ sections, search, menus,
         onClick={() => menus.toggleMenu('section')}
         aria-haspopup="dialog"
         aria-expanded={menus.openMenu === 'section'}
-        title="Buscar una opción por lo que hace (Alt+Q)"
+        {...tipProps('Todas las opciones (Alt+Q)', 'Busca una opción por lo que hace y elige tus favoritas.')}
         aria-label="Todas las opciones"
         className={`hit-44 inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2 text-xs font-bold transition-colors min-[1100px]:px-3 ${
           menus.openMenu === 'section'
@@ -77,7 +78,7 @@ export const RibbonTabs: React.FC<RibbonTabsProps> = ({ sections, search, menus,
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => (searchMode ? closeSearch() : openSearch('find'))}
         aria-expanded={searchMode !== null}
-        title="Buscar y reemplazar (Ctrl+F / Ctrl+H)"
+        {...tipProps('Buscar y reemplazar (Ctrl+F)', 'Encuentra una palabra del apunte y, si quieres, cámbiala por otra.')}
         aria-label="Buscar y reemplazar"
         className={`hit-44 inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2 text-xs font-bold transition-colors min-[1100px]:px-3 ${
           searchMode

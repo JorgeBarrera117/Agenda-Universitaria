@@ -2,7 +2,9 @@ import React from 'react';
 import type { Editor } from '@tiptap/react';
 import { Minus, Plus } from 'lucide-react';
 import type { ToolbarMenus } from '../../hooks/useToolbarMenus';
+import { ToolTile } from './ToolTile';
 import { readTableSize, stepColumns, stepRows, stepTableWidth } from '../../utils/tableSizeCommands';
+import type { ToolbarAction } from '../../types/editorToolbar';
 import { MIN_TABLE_WIDTH, heightLabel, widthLabel } from '../../utils/tableSizing';
 
 /** Lo que cambia cada toque: 3 % del ancho de la tabla, medio centímetro de alto y 5 % del texto. */
@@ -10,8 +12,18 @@ const COLUMN_STEP = 0.03;
 const ROW_STEP = 19;
 const TABLE_STEP = 5;
 
+interface TableSizeMenuProps {
+  editor: Editor;
+  docked: boolean;
+  menus: ToolbarMenus;
+  /** Igualar columnas y filas, y quitar las medidas. */
+  actions: ToolbarAction[];
+  trackUse: (key: string) => void;
+  showNotice: (text: string) => void;
+}
+
 /** «Tamaño»: ancho de la columna, alto de la fila y ancho de la tabla con − y +, para no depender de arrastrar. */
-export const TableSizeMenu: React.FC<{ editor: Editor; docked: boolean; menus: ToolbarMenus }> = ({ editor, docked, menus }) => {
+export const TableSizeMenu: React.FC<TableSizeMenuProps> = ({ editor, docked, menus, actions, trackUse, showNotice }) => {
   const { openMenu, menuRef, menuClass, anchorStyle } = menus;
   if (openMenu !== 'tablesize') return null;
   const size = readTableSize(editor);
@@ -44,7 +56,7 @@ export const TableSizeMenu: React.FC<{ editor: Editor; docked: boolean; menus: T
     },
   ];
   const button =
-    'flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-md-surface-container)] text-[var(--color-md-on-surface)] transition-colors hover:bg-[var(--color-md-surface-container-highest)] active:scale-95 disabled:opacity-40';
+    'flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-md-surface-container)] text-[var(--color-md-on-surface)] transition-colors hover:bg-[var(--color-md-surface)] active:scale-95 disabled:opacity-40';
   return (
     <div ref={menuRef} role="group" aria-label="Tamaño de la celda" className={`${menuClass} ${docked ? 'left-0 w-80' : 'inset-x-0 mx-auto max-w-sm'} space-y-1.5 p-3`} style={anchorStyle}>
       {fields.map(({ label, shown, change, canShrink, canGrow }) => (
@@ -61,6 +73,23 @@ export const TableSizeMenu: React.FC<{ editor: Editor; docked: boolean; menus: T
           </button>
         </div>
       ))}
+      <div className="grid grid-cols-3 gap-1 border-t border-[var(--color-md-outline-variant)] pt-1.5">
+        {actions.map((action) => (
+          <ToolTile
+            key={action.id}
+            icon={action.icon}
+            name={action.shortLabel ?? action.label}
+            label={action.label}
+            disabled={action.disabled}
+            offReason={action.offReason}
+            onExplain={showNotice}
+            onClick={() => {
+              trackUse(`tabla/${action.id}`);
+              action.run();
+            }}
+          />
+        ))}
+      </div>
       <p className="px-1 pt-1 text-xs leading-snug text-[var(--color-md-on-surface-variant)]">También puedes arrastrar los bordes, y mover la tabla con su botón de cuatro flechas.</p>
     </div>
   );

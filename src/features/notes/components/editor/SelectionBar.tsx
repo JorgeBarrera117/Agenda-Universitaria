@@ -4,6 +4,7 @@ import type { Editor } from '@tiptap/react';
 import { Bold, Eraser, Highlighter, Italic, Link as LinkIcon, Palette, RemoveFormatting, Underline } from 'lucide-react';
 import type { HighlightColor } from '../../extensions/NoteHighlight';
 import { saveLastHighlight } from '../../utils/editorPreferences';
+import { optionHelp } from '../../utils/optionHelp';
 import type { TextFormat } from '../../utils/textFormat';
 import { HighlightSwatches, TextColorSwatches } from './ColorSwatches';
 import { ToolbarButton } from './ToolbarButton';
@@ -78,11 +79,12 @@ export const SelectionBar: React.FC<SelectionBarProps> = ({ editor, format, last
         <ToolbarButton label="Cursiva (Ctrl+I)" icon={Italic} isActive={editor.isActive('italic')} onClick={() => chain().toggleItalic().run()} />
         <ToolbarButton label="Subrayado (Ctrl+U)" icon={Underline} isActive={editor.isActive('underline')} onClick={() => chain().toggleUnderline().run()} />
         <span className="mx-0.5 h-6 w-px bg-[var(--color-md-outline-variant)]" aria-hidden="true" />
-        <ToolbarButton label="Resaltar" icon={Highlighter} isActive={palette === 'highlight'} menuTrigger indicatorColor={activeHighlight ?? lastHighlight} onClick={() => togglePalette('highlight')} />
-        <ToolbarButton label="Color del texto" icon={Palette} isActive={palette === 'color'} menuTrigger indicatorHex={activeTextColor ?? undefined} onClick={() => togglePalette('color')} />
+        <ToolbarButton label="Resaltar" help={optionHelp('inicio', 'highlight')} icon={Highlighter} isActive={palette === 'highlight'} menuTrigger indicatorColor={activeHighlight ?? lastHighlight} onClick={() => togglePalette('highlight')} />
+        <ToolbarButton label="Color del texto" help={optionHelp('inicio', 'color')} icon={Palette} isActive={palette === 'color'} menuTrigger indicatorHex={activeTextColor ?? undefined} onClick={() => togglePalette('color')} />
         <span className="mx-0.5 h-6 w-px bg-[var(--color-md-outline-variant)]" aria-hidden="true" />
         <ToolbarButton
           label={editor.isActive('link') ? 'Editar enlace' : 'Enlace'}
+          help={optionHelp('insertar', 'link')}
           icon={LinkIcon}
           isActive={editor.isActive('link')}
           onClick={() => {
@@ -90,7 +92,7 @@ export const SelectionBar: React.FC<SelectionBarProps> = ({ editor, format, last
             openLinkDialog();
           }}
         />
-        <ToolbarButton label="Borrar formato" icon={RemoveFormatting} onClick={() => chain().unsetAllMarks().run()} />
+        <ToolbarButton label="Borrar formato" help={optionHelp('inicio', 'clear')} icon={RemoveFormatting} onClick={() => chain().unsetAllMarks().run()} />
       </div>
       {palette && (
         <div role="group" aria-label={palette === 'highlight' ? 'Colores del resaltador' : 'Colores del texto'} className="mt-1 flex items-center gap-2 border-t border-[var(--color-md-outline-variant)] px-1.5 pb-1 pt-2">

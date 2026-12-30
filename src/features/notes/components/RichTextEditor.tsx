@@ -17,6 +17,7 @@ import { RibbonTabs } from './editor/RibbonTabs';
 import { SearchPanel } from './editor/SearchPanel';
 import { SelectionBar } from './editor/SelectionBar';
 import { ShapePicker } from './editor/ShapePicker';
+import { ToolbarTip } from './editor/ToolbarTip';
 import { TextContextMenu } from './editor/TextContextMenu';
 import { type HighlightColor } from '../extensions/NoteHighlight';
 
@@ -259,7 +260,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   // Solo se reúnen si hacen falta: es recorrer toda la barra en cada tecla
   const options = panelOpen || shortcuts.favorites.length > 0 ? collectEditorOptions(toolbarContext, sections.visibleSections, media) : [];
   const optionsPanel = panelOpen && (
-    <OptionsPanel editor={editor} docked={docked} menus={menus} sections={sections} options={options} shortcuts={shortcuts} keyboardInset={keyboardInset} />
+    <OptionsPanel editor={editor} docked={docked} menus={menus} sections={sections} options={options} shortcuts={shortcuts} keyboardInset={keyboardInset} showNotice={showNotice} />
   );
   const runFavorite = (option: EditorOption, button: HTMLElement | null) => {
     shortcuts.trackUse(option.key);
@@ -275,7 +276,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     if (docked && option.menuTrigger && button && bar) menus.setComboAnchor(Math.min(button.getBoundingClientRect().left - bar.left, bar.width - MENU_ROOM_PX));
   };
   const favoriteOptions = pickOptions(options, shortcuts.favorites);
-  const favoriteTools = favoriteOptions.length > 0 ? <FavoriteTools favorites={favoriteOptions} docked={docked} onRun={runFavorite} /> : null;
+  const favoriteTools = favoriteOptions.length > 0 ? <FavoriteTools favorites={favoriteOptions} docked={docked} onRun={runFavorite} onExplain={showNotice} /> : null;
   const liveNotices = (
     <>
       {notice && (
@@ -430,6 +431,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           ribbon={toolbarRef}
         />
       )}
+      {docked && <ToolbarTip />}
       {docked && navOpen && <NavigationPane editor={editor} top={chromeBottom} onClose={toggleNav} />}
       {docked && contextMenu && (
         <TextContextMenu editor={editor} menu={contextMenu} menuRef={contextMenuRef} onClose={closeContextMenu} onSearch={() => openSearch('find')} showNotice={showNotice} />

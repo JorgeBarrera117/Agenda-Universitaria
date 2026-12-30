@@ -19,6 +19,7 @@ interface OptionsPanelProps {
   shortcuts: OptionShortcuts;
   /** Lo que tapa el teclado en el navegador del teléfono: el panel cabe en lo que queda. */
   keyboardInset: number;
+  showNotice: (text: string) => void;
 }
 
 /**
@@ -26,7 +27,7 @@ interface OptionsPanelProps {
  * hacen. En la barra casi todas son un ícono solo; aquí se lee qué es cada una. También es donde se eligen
  * las favoritas y donde están las últimas usadas.
  */
-export const OptionsPanel: React.FC<OptionsPanelProps> = ({ editor, docked, menus, sections, options, shortcuts, keyboardInset }) => {
+export const OptionsPanel: React.FC<OptionsPanelProps> = ({ editor, docked, menus, sections, options, shortcuts, keyboardInset, showNotice }) => {
   const { menuRef, setOpenMenu } = menus;
   const { activeSection, chooseSection } = sections;
   const [query, setQuery] = useState('');
@@ -64,7 +65,10 @@ export const OptionsPanel: React.FC<OptionsPanelProps> = ({ editor, docked, menu
       toggleFavorite(option.key);
       return;
     }
-    if (option.disabled) return;
+    if (option.disabled) {
+      if (option.offReason) showNotice(option.offReason);
+      return;
+    }
     trackUse(option.key);
     // Desde el buscador el teclado estaba abierto: se devuelve al apunte para que no se cierre
     if (document.activeElement === inputRef.current) editor.commands.focus();
@@ -75,7 +79,7 @@ export const OptionsPanel: React.FC<OptionsPanelProps> = ({ editor, docked, menu
     else option.run();
   };
 
-  const tiles = { favorites, picking, full, onChoose: choose };
+  const tiles = { favorites, picking, full, onChoose: choose, onExplain: showNotice };
 
   const showTab = (id: ToolbarSection | 'favoritas') => {
     setTab(id);
@@ -158,7 +162,7 @@ export const OptionsPanel: React.FC<OptionsPanelProps> = ({ editor, docked, menu
                 className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-bold transition-colors ${
                   shown === id
                     ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
-                    : 'bg-[var(--color-md-surface-container)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container-highest)]'
+                    : 'bg-[var(--color-md-surface-container)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface)]'
                 }`}
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
@@ -198,10 +202,11 @@ export const OptionsPanel: React.FC<OptionsPanelProps> = ({ editor, docked, menu
                 type="button"
                 role="option"
                 aria-selected={index === current}
-                disabled={picking ? !canBeFavorite(option.key) || (full && !favorites.includes(option.key)) : option.disabled}
+                disabled={picking ? !canBeFavorite(option.key) || (full && !favorites.includes(option.key)) : option.disabled && !option.offReason}
+                aria-disabled={(!picking && option.disabled) || undefined}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => choose(option)}
-                className={`flex min-h-[48px] w-full items-center gap-3 rounded-2xl px-3 text-left transition-colors disabled:opacity-40 ${
+                className={`flex min-h-[48px] w-full items-center gap-3 rounded-2xl px-3 text-left transition-colors disabled:opacity-40 aria-disabled:opacity-40 ${
                   index === current && docked ? 'bg-[var(--color-md-surface)]' : 'hover:bg-[var(--color-md-surface-container)]'
                 }`}
               >
@@ -210,7 +215,7 @@ export const OptionsPanel: React.FC<OptionsPanelProps> = ({ editor, docked, menu
                   <span className="block truncate text-sm font-semibold text-[var(--color-md-on-surface)]">{option.name}</span>
                   <span className="block truncate text-11px text-[var(--color-md-on-surface-variant)]">
                     {option.sectionLabel}
-                    {option.detail && ` · ${option.detail}`}
+                    {(option.help ?? option.detail) && ` · ${option.help ?? option.detail}`}
                   </span>
                 </span>
                 {picking && <Star className={`h-5 w-5 shrink-0 text-[var(--color-md-primary)] ${favorites.includes(option.key) ? 'fill-current' : ''}`} aria-hidden="true" />}

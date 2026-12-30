@@ -7,6 +7,7 @@ import { MEDIA_LABEL, type MediaKind } from '../../utils/editorMedia';
 import { MAX_IMAGE_WIDTH, MIN_IMAGE_WIDTH, clampImageWidth, maxWidthFor } from '../../utils/imageLayout';
 import { IMAGE_SIZE_PRESETS } from '../../utils/editorToolbarOptions';
 import { buildMediaActions } from '../../utils/mediaActions';
+import { optionHelp } from '../../utils/optionHelp';
 import { updateSelectedImage } from '../../utils/mediaSelection';
 import { ToolbarButton } from './ToolbarButton';
 
@@ -77,7 +78,7 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({ editor, docked, medi
                 className={`hit-44 min-h-[36px] whitespace-nowrap rounded-full px-1 text-xs font-bold transition-colors ${
                   currentWidth === preset.width
                     ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
-                    : 'bg-[var(--color-md-surface-container)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container-highest)]'
+                    : 'bg-[var(--color-md-surface-container)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface)]'
                 }`}
               >
                 {preset.label}
@@ -102,7 +103,7 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({ editor, docked, medi
               <div className={docked ? 'flex items-center gap-0.5' : 'contents'}>
                 {group.actions.map(({ id, run, ...action }) => (
                   <span key={id} data-action={id} className="contents">
-                    <ToolbarButton {...action} onClick={run} showLabel={action.shortLabel !== undefined} stacked={!docked} preferShort />
+                    <ToolbarButton {...action} help={optionHelp('formato', id)} onExplain={showNotice} onClick={run} showLabel={action.shortLabel !== undefined} stacked={!docked} preferShort />
                   </span>
                 ))}
               </div>

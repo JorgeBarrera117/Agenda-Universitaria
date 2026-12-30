@@ -16,6 +16,8 @@ export interface EditorCommand {
   run: () => void;
   isActive?: boolean;
   disabled?: boolean;
+  /** Por qué está apagado: lo dicen la ayuda (PC) y un aviso al tocarlo. */
+  offReason?: string;
 }
 
 export interface ToolbarAction {
@@ -23,18 +25,26 @@ export interface ToolbarAction {
   label: string;
   /** Nombre corto: el de los botones rotulados y el del panel de opciones. */
   shortLabel?: string;
-  /** PC: botón con ícono y texto, como los de Insertar en Word. */
-  labeled?: boolean;
+  /** PC: botón con ícono y texto, como los de Insertar en Word. `wide` y `widest`: el texto solo si la ventana es ancha. */
+  labeled?: boolean | 'wide' | 'widest';
   icon: React.ComponentType<{ className?: string }>;
   run: () => void;
   isActive?: boolean;
   disabled?: boolean;
+  /** Por qué está apagado: lo dicen la ayuda (PC) y un aviso al tocarlo. */
+  offReason?: string;
+  /** Borra algo entero: va en rojo. */
+  danger?: boolean;
   /** Franja de color bajo el ícono (el resaltador muestra el color que aplicará). */
   indicatorColor?: HighlightColor;
   /** Franja de color libre (el color de texto activo). */
   indicatorHex?: string;
   /** Abre un menú de la barra: tocar fuera de él no lo cierra si se toca este botón. */
   menuTrigger?: boolean;
+  /** Las opciones de su menú. En el panel «Todas las opciones» salen sueltas, con su nombre. */
+  menuActions?: ToolbarAction[];
+  /** El botón solo abre su menú: en el panel no hace falta. */
+  menuOnly?: boolean;
 }
 
 export type BlockType = 'paragraph' | 'h1' | 'h2' | 'h3' | 'quote' | 'code';
@@ -42,7 +52,7 @@ export type BlockType = 'paragraph' | 'h1' | 'h2' | 'h3' | 'quote' | 'code';
 /** Apartados de la barra, como las pestañas de Word en el teléfono. «Tabla» solo dentro de una tabla. */
 export type ToolbarSection = 'inicio' | 'insertar' | 'disposicion' | 'tabla' | 'apa' | 'vista' | 'archivo' | 'formato';
 /** Menús que salen sobre la barra (uno a la vez). */
-export type ToolbarMenuId = 'block' | 'highlight' | 'color' | 'shade' | 'font' | 'size' | 'symbol' | 'case' | 'media' | 'spacing' | 'tablegrid' | 'tablesize' | 'margins' | 'pagesize' | 'section' | 'more' | 'paragraph';
+export type ToolbarMenuId = 'block' | 'highlight' | 'color' | 'shade' | 'font' | 'size' | 'symbol' | 'case' | 'media' | 'spacing' | 'tablegrid' | 'tablesize' | 'tablecells' | 'tableplace' | 'tablemerge' | 'margins' | 'pagesize' | 'section' | 'more' | 'paragraph';
 
 /** Fórmula abierta en su editor: nueva (sin `pos`) o la que se tocó en el texto (con su posición). */
 export interface FormulaEdit {

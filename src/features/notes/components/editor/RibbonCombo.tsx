@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { ToolbarMenus } from '../../hooks/useToolbarMenus';
+import { optionHelp, tipProps } from '../../utils/optionHelp';
 import type { TextFormat } from '../../utils/textFormat';
 
 interface RibbonComboProps {
@@ -29,8 +30,8 @@ export const RibbonCombo: React.FC<RibbonComboProps> = ({ id, format, menus, too
       aria-label={id === 'font' ? `Fuente: ${activeFont.label}` : `Tamaño de letra: ${activeSize.label}`}
       aria-haspopup="menu"
       aria-expanded={open}
-      title={id === 'font' ? 'Fuente' : activeSize.mixed ? 'Tamaño de letra: hay varios en lo seleccionado' : 'Tamaño de letra'}
-      className={`hit-44 flex h-7 shrink-0 items-center justify-between gap-1 rounded-md border px-2 text-xs transition-colors duration-150 ${
+      {...tipProps(id === 'font' ? 'Fuente' : 'Tamaño de letra', id === 'size' && activeSize.mixed ? 'En lo elegido hay varios tamaños.' : optionHelp('inicio', id))}
+      className={`hit-44 flex h-7 min-[1200px]:h-8 shrink-0 items-center justify-between gap-1 rounded-md border px-2 text-xs transition-colors duration-150 ${
         id === 'font' ? 'w-24 min-[1100px]:w-36' : 'w-14'
       } ${
         open

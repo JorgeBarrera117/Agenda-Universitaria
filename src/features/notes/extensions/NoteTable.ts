@@ -438,6 +438,16 @@ export const NoteTable = Table.extend({
       // La tabla donde está el cursor enseña los tiradores (con el dedo no hay «pasar por encima»)
       new Plugin({
         props: {
+          handleDOMEvents: {
+            // Al elegir celdas con un arrastre rápido, el navegador cree que se quiere llevar su texto a otra parte
+            dragstart: (view, event) => {
+              if (!(view.state.selection instanceof CellSelection)) return false;
+              event.preventDefault();
+              // Sin esto, las celdas dejan de elegirse a medio camino (prosemirror-tables lo escucha en el documento)
+              event.stopPropagation();
+              return true;
+            },
+          },
           decorations: (state) => {
             if (!this.editor.isEditable || !isInTable(state)) return null;
             const { tableStart, table } = selectedRect(state);

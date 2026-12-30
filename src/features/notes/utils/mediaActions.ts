@@ -17,6 +17,7 @@ import type { SelectedMedia } from '../hooks/useSelectedMedia';
 import type { ToolbarAction, ToolbarGroup } from '../types/editorToolbar';
 import { hasTextBeside, toggleTextBeside } from './imageLayout';
 import { ImageCenterIcon, ImageLeftIcon, ImageRightIcon, TextBesideIcon } from './imageLayoutIcons';
+import { offWhen } from './optionHelp';
 import { moveSelectedMedia, updateSelectedImage } from './mediaSelection';
 
 /** Grupos de acciones del apartado «Formato de imagen» (o «Formato de nota de voz») para lo que está seleccionado. */
@@ -29,8 +30,8 @@ export function buildMediaActions(editor: Editor, media: SelectedMedia, showNoti
 
   const moveActions: ToolbarAction[] = [
     { id: 'move', label: 'Mover: toca luego el sitio nuevo en el texto', icon: Move, run: startMoving },
-    { id: 'up', label: 'Subir un párrafo (Alt + ↑)', icon: ArrowUp, run: () => moveSelectedMedia(editor, -1), disabled: !canMoveUp },
-    { id: 'down', label: 'Bajar un párrafo (Alt + ↓)', icon: ArrowDown, run: () => moveSelectedMedia(editor, 1), disabled: !canMoveDown },
+    { id: 'up', label: 'Subir un párrafo (Alt + ↑)', icon: ArrowUp, run: () => moveSelectedMedia(editor, -1), ...offWhen(!canMoveUp, 'Ya está al principio del apunte.') },
+    { id: 'down', label: 'Bajar un párrafo (Alt + ↓)', icon: ArrowDown, run: () => moveSelectedMedia(editor, 1), ...offWhen(!canMoveDown, 'Ya está al final del apunte.') },
   ];
 
   const positionActions: ToolbarAction[] = [
@@ -85,6 +86,7 @@ export function buildMediaActions(editor: Editor, media: SelectedMedia, showNoti
       id: 'delete',
       label: isDrawing ? `Eliminar ${drawingName}` : 'Eliminar imagen',
       icon: Trash2,
+      danger: true,
       run: () => {
         setIsSizeMenuOpen(false);
         editor.chain().focus().deleteSelection().run();

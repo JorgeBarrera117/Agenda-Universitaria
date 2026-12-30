@@ -14,7 +14,7 @@ const FIELDS: { key: keyof ParagraphFormatValues; label: string; unit: 'cm' | 'p
 export const ParagraphSteppers: React.FC<{ editor: Editor }> = ({ editor }) => {
   const format = (editor.isActive('heading') ? editor.getAttributes('heading') : editor.getAttributes('paragraph')) as Partial<ParagraphFormatValues>;
   const button =
-    'flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-md-surface-container)] text-[var(--color-md-on-surface)] transition-colors hover:bg-[var(--color-md-surface-container-highest)] active:scale-95 disabled:opacity-40';
+    'flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-md-surface-container)] text-[var(--color-md-on-surface)] transition-colors hover:bg-[var(--color-md-surface)] active:scale-95 disabled:opacity-40';
   return (
     <div className="space-y-1.5">
       {FIELDS.map(({ key, label, unit, step, max }) => {

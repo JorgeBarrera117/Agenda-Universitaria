@@ -1,4 +1,5 @@
 import type { EditorCommand, ToolbarAction, ToolbarGroup, ToolbarSection } from '../types/editorToolbar';
+import { optionHelp } from './optionHelp.ts';
 
 /** Panel de opciones del editor: todo lo que hace la barra, por su nombre y con buscador. */
 
@@ -16,6 +17,10 @@ export interface EditorOption {
   run: () => void;
   isActive?: boolean;
   disabled?: boolean;
+  offReason?: string;
+  /** Para qué sirve, en una frase. */
+  help?: string;
+  danger?: boolean;
   menuTrigger?: boolean;
   /** Franja de color bajo el ícono, cuando la opción está entre las favoritas de la barra. */
   indicatorColor?: ToolbarAction['indicatorColor'];
@@ -101,6 +106,17 @@ const SYNONYMS: Record<string, string> = {
   'table-up': 'mover tabla posicion lugar arriba',
   'table-down': 'mover tabla posicion lugar abajo',
   merge: 'unir juntar',
+  'merge-left': 'combinar juntar celdas izquierda',
+  'merge-up': 'combinar juntar celdas arriba',
+  'merge-right': 'combinar juntar celdas',
+  'merge-down': 'combinar juntar celdas abajo',
+  'row-del': 'eliminar borrar',
+  'col-del': 'eliminar borrar',
+  'row-add': 'insertar nueva mas',
+  'row-before': 'insertar nueva mas',
+  'col-add': 'insertar nueva mas',
+  'col-before': 'insertar nueva mas',
+  'table-del': 'borrar quitar',
   split: 'separar partir',
   beside: 'rodear ajuste texto',
   edit: 'recortar girar dibujar cambiar',
@@ -120,8 +136,14 @@ export function fileCommandLabel(command: Pick<EditorCommand, 'id' | 'label'>): 
 
 /** Las opciones de un apartado, en el orden de la barra. */
 export function sectionOptions(section: { id: ToolbarSection; label: string }, groups: ToolbarGroup[]): EditorOption[] {
+  /** Lo que está en un menú sale suelto, bajo el nombre de ese menú. */
+  const spread = (action: ToolbarAction, group: string): { action: ToolbarAction; group: string }[] => {
+    if (!action.menuActions) return [{ action, group }];
+    const menu = splitLabel(action.shortLabel ?? action.label).name;
+    return [...(action.menuOnly ? [] : [action]), ...action.menuActions].map((item) => ({ action: item, group: menu }));
+  };
   return groups.flatMap((group) =>
-    [...group.actions, ...(group.rows ?? []).flat()].map((action) => {
+    [...group.actions, ...(group.rows ?? []).flat()].flatMap((action) => spread(action, group.label)).map(({ action, group: groupName }) => {
       const { name, detail } = splitLabel(action.label);
       return {
         key: `${section.id}/${action.id}`,
@@ -131,11 +153,14 @@ export function sectionOptions(section: { id: ToolbarSection; label: string }, g
         detail: detail || (action.shortLabel && section.id !== 'formato' && action.shortLabel !== name ? name : ''),
         section: section.id,
         sectionLabel: section.label,
-        group: group.label,
+        group: groupName,
         icon: action.icon,
         run: action.run,
         isActive: action.isActive,
         disabled: action.disabled,
+        offReason: action.offReason,
+        help: optionHelp(section.id, action.id),
+        danger: action.danger,
         menuTrigger: action.menuTrigger,
         indicatorColor: action.indicatorColor,
         indicatorHex: action.indicatorHex,
@@ -161,7 +186,7 @@ export function searchOptions(options: readonly EditorOption[], query: string): 
   const phrase = fold(query).trim();
   const scored = options.flatMap((option, order) => {
     const nameWords = words(option.name);
-    const otherWords = words(`${option.detail} ${SYNONYMS[option.id] ?? ''} ${option.sectionLabel} ${option.group}`);
+    const otherWords = words(`${option.detail} ${option.help ?? ''} ${SYNONYMS[option.id] ?? ''} ${option.sectionLabel} ${option.group}`);
     let score = fold(option.name).startsWith(phrase) ? 4 : 0;
     for (const word of wanted) {
       if (nameWords.some((item) => item.startsWith(word))) score += 3;

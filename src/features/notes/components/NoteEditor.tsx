@@ -45,6 +45,7 @@ import { useBackButton, BACK_PRIORITY } from '../../../shared/hooks/useBackButto
 import { useExitTransition, MOTION_EXIT_MS } from '../../../shared/hooks/useExitTransition';
 import type { Editor } from '@tiptap/react';
 import type { Note, CreateNoteDTO, NoteAudio, NotePageSetup } from '../types';
+import { offWhen, tipProps } from '../utils/optionHelp';
 import { insertBlockNodeInView } from '../utils/editorInsert';
 import { getEmbeddedAudioIds } from '../utils/voiceNoteEmbeds';
 import { shareHub } from '../../share/state/shareHubStore';
@@ -611,22 +612,22 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
     { id: 'focus', label: 'Modo enfoque', shortLabel: 'Enfoque', icon: isFocusMode ? Minimize2 : Maximize2, run: toggleFocusMode, isActive: isFocusMode, group: 'Vistas' },
     // PC: la regla y el zoom, como en Word (en el teléfono la hoja ya se ajusta al ancho)
     ...(isDesktop
-      ? [{ id: 'ruler', label: 'Regla', icon: Ruler, run: toggleRuler, isActive: showRuler, disabled: !isSheetView, group: 'Mostrar' }]
+      ? [{ id: 'ruler', label: 'Regla', icon: Ruler, run: toggleRuler, isActive: showRuler, ...offWhen(!isSheetView, 'La regla es de la vista de hoja. Activa «Hoja» primero.'), group: 'Mostrar' }]
       : []),
     { id: 'paper', label: 'Hoja blanca', icon: StickyNote, run: toggleWhitePaper, isActive: whitePaper, group: 'Mostrar' },
     ...(isDesktop
       ? [
-          { id: 'zoom-100', label: 'Zoom al 100 %', shortLabel: '100 %', icon: ZoomIn, run: () => changeZoom(1), disabled: !isSheetView, group: 'Zoom' },
-          { id: 'zoom-page', label: 'Una página entera a la vista', shortLabel: 'Una página', icon: FileIcon, run: zoomOnePage, disabled: !isSheetView, group: 'Zoom' },
-          { id: 'zoom-width', label: 'Ancho de página', icon: MoveHorizontal, run: zoomPageWidth, disabled: !isSheetView, group: 'Zoom' },
+          { id: 'zoom-100', label: 'Zoom al 100 %', shortLabel: '100 %', icon: ZoomIn, run: () => changeZoom(1), ...offWhen(!isSheetView, 'El zoom es de la vista de hoja. Activa «Hoja» primero.'), group: 'Zoom' },
+          { id: 'zoom-page', label: 'Una página entera a la vista', shortLabel: 'Una página', icon: FileIcon, run: zoomOnePage, ...offWhen(!isSheetView, 'El zoom es de la vista de hoja. Activa «Hoja» primero.'), group: 'Zoom' },
+          { id: 'zoom-width', label: 'Ancho de página', icon: MoveHorizontal, run: zoomPageWidth, ...offWhen(!isSheetView, 'El zoom es de la vista de hoja. Activa «Hoja» primero.'), group: 'Zoom' },
         ]
       : []),
   ];
   const fileCommands: EditorCommand[] = [
-    { id: 'share', label: 'Compartir', icon: Share2, run: () => void handleShare(), disabled: isSharing },
-    { id: 'docx', label: 'Word', icon: FileDown, run: () => void handleExport('docx'), disabled: isExporting },
-    { id: 'md', label: 'Markdown', icon: FileCode2, run: () => void handleExport('md'), disabled: isExporting },
-    { id: 'print', label: 'Imprimir o PDF', icon: Printer, run: () => void handlePrint(), disabled: isExporting },
+    { id: 'share', label: 'Compartir', icon: Share2, run: () => void handleShare(), ...offWhen(isSharing, 'Espera un momento: se está preparando el archivo.') },
+    { id: 'docx', label: 'Word', icon: FileDown, run: () => void handleExport('docx'), ...offWhen(isExporting, 'Espera un momento: se está preparando el archivo.') },
+    { id: 'md', label: 'Markdown', icon: FileCode2, run: () => void handleExport('md'), ...offWhen(isExporting, 'Espera un momento: se está preparando el archivo.') },
+    { id: 'print', label: 'Imprimir o PDF', icon: Printer, run: () => void handlePrint(), ...offWhen(isExporting, 'Espera un momento: se está preparando el archivo.') },
   ];
 
   const handleRecordVoice = async () => {
@@ -929,7 +930,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
                   onMouseDown={keepEditorFocus} onClick={() => undoEdit(editorInstance)}
                   disabled={!editorInstance || !editorInstance.can().undo()}
                   aria-label="Deshacer"
-                  title="Deshacer (Ctrl+Z)"
+                  {...tipProps('Deshacer (Ctrl+Z)', 'Quita lo último que hiciste.')}
                   className="hit-44 flex h-8 w-8 items-center justify-center rounded-md text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] disabled:opacity-40"
                 >
                   <Undo2 className="h-4 w-4" aria-hidden="true" />
@@ -939,7 +940,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
                   onMouseDown={keepEditorFocus} onClick={() => redoEdit(editorInstance)}
                   disabled={!editorInstance || !editorInstance.can().redo()}
                   aria-label="Rehacer"
-                  title="Rehacer (Ctrl+Y)"
+                  {...tipProps('Rehacer (Ctrl+Y)', 'Vuelve a poner lo que deshiciste.')}
                   className="hit-44 flex h-8 w-8 items-center justify-center rounded-md text-[var(--color-md-on-surface-variant)] transition-colors hover:bg-[var(--color-md-surface-container-high)] hover:text-[var(--color-md-on-surface)] disabled:opacity-40"
                 >
                   <Redo2 className="h-4 w-4" aria-hidden="true" />

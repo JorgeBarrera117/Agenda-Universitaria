@@ -40,6 +40,7 @@ import type { ToolbarContext } from '../types/toolbarContext';
 import { clipboardCommand, pastePlainText } from './editorClipboard';
 import { HIGHLIGHT_BUTTON_LABEL } from './editorToolbarOptions';
 import { nextFontSize, type FontSizeOption } from './fontSizes';
+import { offWhen } from './optionHelp';
 
 /** El mismo tope que los campos de Disposición. */
 const MAX_INDENT_CM = 10;
@@ -70,17 +71,18 @@ export function buildHomeGroups(context: ToolbarContext): ToolbarGroup[] {
   };
   const noSelection = editor.state.selection.empty;
   const actPaste: ToolbarAction = { id: 'paste', label: 'Pegar como texto (Ctrl+V pega con formato)', icon: ClipboardPaste, run: () => void pastePlainText(editor, showNotice) };
-  const actCut: ToolbarAction = { id: 'cut', label: 'Cortar (Ctrl+X)', icon: Scissors, run: () => clipboardCommand(editor, 'cut', showNotice), disabled: noSelection };
-  const actCopy: ToolbarAction = { id: 'copy', label: 'Copiar (Ctrl+C)', icon: Copy, run: () => clipboardCommand(editor, 'copy', showNotice), disabled: noSelection };
+  const actCut: ToolbarAction = { id: 'cut', label: 'Cortar (Ctrl+X)', icon: Scissors, run: () => clipboardCommand(editor, 'cut', showNotice), ...offWhen(noSelection, 'Primero elige el texto que quieres cortar.') };
+  const actCopy: ToolbarAction = { id: 'copy', label: 'Copiar (Ctrl+C)', icon: Copy, run: () => clipboardCommand(editor, 'copy', showNotice), ...offWhen(noSelection, 'Primero elige el texto que quieres copiar.') };
   const actPainter: ToolbarAction = {
     id: 'painter',
+    shortLabel: 'Copiar formato',
     label: painterActive ? 'Copiar formato: selecciona el texto al que quieres darle este formato' : 'Copiar formato',
     icon: Paintbrush,
     run: togglePainter,
     isActive: painterActive,
   };
-  const actGrow: ToolbarAction = { id: 'grow', label: 'Agrandar fuente', icon: AArrowUp, run: () => applySize(larger), disabled: larger === null };
-  const actShrink: ToolbarAction = { id: 'shrink', label: 'Achicar fuente', icon: AArrowDown, run: () => applySize(smaller), disabled: smaller === null };
+  const actGrow: ToolbarAction = { id: 'grow', label: 'Agrandar fuente', icon: AArrowUp, run: () => applySize(larger), ...offWhen(larger === null, 'Ya es el tamaño más grande.') };
+  const actShrink: ToolbarAction = { id: 'shrink', label: 'Achicar fuente', icon: AArrowDown, run: () => applySize(smaller), ...offWhen(smaller === null, 'Ya es el tamaño más pequeño.') };
   const actMarks: ToolbarAction = { id: 'marks', label: 'Mostrar marcas de párrafo (¶)', icon: Pilcrow, run: toggleMarks, isActive: showMarks };
   const actFind: ToolbarAction = { id: 'find', label: 'Buscar (Ctrl+F)', icon: Search, run: () => openSearch('find') };
   const actReplace: ToolbarAction = { id: 'replace', label: 'Reemplazar (Ctrl+H)', icon: Replace, run: () => openSearch('replace') };
@@ -123,14 +125,18 @@ export function buildHomeGroups(context: ToolbarContext): ToolbarGroup[] {
     label: 'Disminuir sangría',
     icon: IndentDecrease,
     run: () => (inList ? chain().liftListItem(listItemType).run() : indentBy(-1)),
-    disabled: inList ? !editor.can().liftListItem(listItemType) : indentLeft <= 0,
+    ...(inList ? offWhen(!editor.can().liftListItem(listItemType), 'Este punto ya está en el primer nivel.') : offWhen(indentLeft <= 0, 'El párrafo ya está pegado al margen.')),
   };
   const actIndent: ToolbarAction = {
     id: 'indent',
     label: 'Aumentar sangría',
     icon: IndentIncrease,
     run: () => (inList ? chain().sinkListItem(listItemType).run() : indentBy(1)),
-    disabled: inList ? !editor.can().sinkListItem(listItemType) : editor.isActive('codeBlock') || indentLeft >= MAX_INDENT_CM,
+    ...(inList
+      ? offWhen(!editor.can().sinkListItem(listItemType), 'El primer punto de la lista no puede bajar de nivel. Prueba con el siguiente.')
+      : editor.isActive('codeBlock')
+        ? offWhen(true, 'El bloque de código no lleva sangría.')
+        : offWhen(indentLeft >= MAX_INDENT_CM, `La sangría ya llegó al máximo: ${MAX_INDENT_CM} cm.`)),
   };
   const actStrike: ToolbarAction = { id: 'strike', label: 'Tachado', icon: Strikethrough, run: () => chain().toggleStrike().run(), isActive: editor.isActive('strike') };
   const actSubscript: ToolbarAction = { id: 'subscript', label: 'Subíndice (H₂O)', icon: Subscript, run: () => chain().toggleSubscript().run(), isActive: editor.isActive('subscript') };
@@ -154,11 +160,14 @@ export function buildHomeGroups(context: ToolbarContext): ToolbarGroup[] {
     menuTrigger: true,
   };
 
+  /** PC: con la ventana ancha, los menos conocidos llevan su nombre al lado del dibujo. */
+  const named = (action: ToolbarAction, shortLabel: string, labeled: 'wide' | 'widest' = 'wide'): ToolbarAction => ({ ...action, shortLabel, labeled });
+
   // De lo más usado a lo menos usado al tomar apuntes: lo frecuente queda a la vista sin desplazar la barra
   return docked
     ? [
         // PC: como la cinta de Word: Portapapeles, Fuente, Párrafo, Estilos y Edición
-        { label: 'Portapapeles', actions: [], rows: [[actPaste, actCut], [actCopy, actPainter]] },
+        { label: 'Portapapeles', actions: [], rows: [[actPaste, actCut], [actCopy, named(actPainter, 'Copiar formato')]] },
         {
           label: 'Fuente',
           actions: [],
@@ -172,11 +181,11 @@ export function buildHomeGroups(context: ToolbarContext): ToolbarGroup[] {
           actions: [],
           rows: [
             [actBullet, actOrdered, actTasks, actOutdent, actIndent, actMarks],
-            [alignLeft, alignCenter, alignRight, alignJustify, actSpacing],
+            [alignLeft, alignCenter, alignRight, alignJustify, named(actSpacing, 'Interlineado')],
           ],
         },
         { label: 'Estilos', actions: [], gallery: true },
-        { label: 'Edición', actions: [], rows: [[actFind, actReplace], [actSelectAll]] },
+        { label: 'Edición', actions: [], rows: [[named(actFind, 'Buscar', 'widest'), named(actReplace, 'Reemplazar', 'widest')], [named(actSelectAll, 'Seleccionar todo', 'widest')]] },
       ]
     : [
         // Con texto elegido, también «Enlace»: es lo otro que se hace con una selección

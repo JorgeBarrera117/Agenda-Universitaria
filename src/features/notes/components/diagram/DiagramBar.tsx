@@ -43,7 +43,7 @@ const Chip: React.FC<ChipProps> = ({ label, isActive, onClick, iconOnly = false,
     aria-pressed={isActive}
     onClick={onClick}
     className={`flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors ${iconOnly ? 'px-1.5' : 'px-3'} ${
-      isActive ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]' : 'bg-[var(--color-md-surface-container-high)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container-highest)]'
+      isActive ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]' : 'bg-[var(--color-md-surface-container-high)] text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container)]'
     }`}
   >
     {children}

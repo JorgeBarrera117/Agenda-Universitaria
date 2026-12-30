@@ -1,5 +1,6 @@
 import type { Node as PMNode } from '@tiptap/pm/model';
-import type { Selection, Transaction } from '@tiptap/pm/state';
+import { TextSelection, type EditorState, type Selection, type Transaction } from '@tiptap/pm/state';
+import { TableMap, isInTable, selectedRect } from '@tiptap/pm/tables';
 import {
   ArrowDown,
   ArrowUp,
@@ -11,6 +12,12 @@ import {
   BetweenVerticalEnd,
   BetweenVerticalStart,
   TableRowsSplit,
+  Table2,
+  Move,
+  ArrowRightFromLine,
+  ArrowLeftFromLine,
+  ArrowUpFromLine,
+  ArrowDownFromLine,
   TableColumnsSplit,
   Grid2x2X,
   Columns3,
@@ -38,6 +45,8 @@ import { VIEW_GROUPS } from './editorToolbarOptions';
 import { MARGIN_PRESETS, PAPER_SIZES } from './pageSetup';
 import { insertTableOfContents } from './tableOfContents';
 import { ImageCenterIcon, ImageLeftIcon, ImageRightIcon, TextBesideIcon } from './imageLayoutIcons';
+import { offWhen } from './optionHelp';
+import { canMergeWith, mergeWith, type MergeSide } from './tableMerge';
 import { hasTextBesideTable } from './tablePlacement';
 import {
   canShiftTable,
@@ -81,9 +90,26 @@ function headerOnFirstRow({ tr }: { tr: Transaction }): boolean {
   return true;
 }
 
+/** Filas y columnas elegidas (o las del cursor). */
+const tableRect = (state: EditorState) => (isInTable(state) ? selectedRect(state) : null);
+
+/** Lleva el cursor a la celda de esa fila y columna de la tabla. */
+function cursorToCell(row = 0, col = 0) {
+  return ({ tr }: { tr: Transaction }): boolean => {
+    const found = currentTable(tr.selection);
+    if (!found) return true;
+    const map = TableMap.get(found.table);
+    if (row < map.height && col < map.width) tr.setSelection(TextSelection.near(tr.doc.resolve(found.start + map.map[row * map.width + col] + 1)));
+    return true;
+  };
+}
+
+/** Ancho de los menús de «Tabla». */
+const TABLE_MENU_PX = 320;
+
 /** Apartado «Tabla» (solo con el cursor dentro de una tabla). */
 function buildTableGroups(context: ToolbarContext): ToolbarGroup[] {
-  const { editor, format, menus, docked } = context;
+  const { editor, format, menus, docked, showNotice } = context;
   const { activeShade } = format;
   const { openMenu, toggleMenu, openAnchoredMenu } = menus;
   const chain = () => editor.chain().focus();
@@ -91,15 +117,17 @@ function buildTableGroups(context: ToolbarContext): ToolbarGroup[] {
     const size = readTableSize(editor);
     if (size) change(editor, size);
   };
-  /** PC: los botones van con nombre y en dos filas; los iconos de filas y columnas se parecen mucho. */
-  const ribbonRows = (actions: ToolbarAction[]) => {
-    if (!docked) return undefined;
-    const half = Math.ceil(actions.length / 2);
-    const named = actions.map((action) => ({ ...action, labeled: true }));
-    return [named.slice(0, half), named.slice(half)];
-  };
-
-  const formatActions: ToolbarAction[] = [
+  // Con una sola celda no hay qué combinar: en vez de quedarse apagado, el botón ofrece unirla con su vecina
+  const canMerge = editor.can().mergeCells();
+  const mergeSide = (side: MergeSide, id: string, label: string, shortLabel: string, icon: ToolbarAction['icon'], where: string): ToolbarAction => ({
+    id,
+    label,
+    shortLabel,
+    icon,
+    run: () => mergeWith(editor, side),
+    ...offWhen(!canMergeWith(editor.state, side), `${where} no hay una celda que se pueda unir con esta.`),
+  });
+  const cellActions: ToolbarAction[] = [
     {
       id: 'shade',
       label: 'Sombrear celdas, filas o columnas',
@@ -118,41 +146,61 @@ function buildTableGroups(context: ToolbarContext): ToolbarGroup[] {
       run: () => chain().toggleHeaderRow().run(),
       isActive: hasHeaderRow(editor),
     },
-    { id: 'merge', label: 'Combinar celdas seleccionadas', shortLabel: 'Combinar celdas', icon: TableCellsMerge, run: () => chain().mergeCells().run(), disabled: !editor.can().mergeCells() },
-    { id: 'split', label: 'Dividir celda', shortLabel: 'Dividir celda', icon: TableCellsSplit, run: () => chain().splitCell().run(), disabled: !editor.can().splitCell() },
+    {
+      id: 'merge',
+      label: 'Combinar celdas',
+      shortLabel: 'Combinar celdas',
+      icon: TableCellsMerge,
+      run: canMerge ? () => chain().mergeCells().run() : () => openAnchoredMenu('tablemerge', 'Combinar celdas', TABLE_MENU_PX),
+      isActive: canMerge ? undefined : openMenu === 'tablemerge',
+      menuTrigger: !canMerge,
+      menuActions: [
+        mergeSide('left', 'merge-left', 'Unir con la celda de la izquierda', 'Unir a la izquierda', ArrowLeftFromLine, 'A la izquierda'),
+        mergeSide('right', 'merge-right', 'Unir con la celda de la derecha', 'Unir a la derecha', ArrowRightFromLine, 'A la derecha'),
+        mergeSide('up', 'merge-up', 'Unir con la celda de arriba', 'Unir arriba', ArrowUpFromLine, 'Arriba'),
+        mergeSide('down', 'merge-down', 'Unir con la celda de abajo', 'Unir abajo', ArrowDownFromLine, 'Debajo'),
+      ],
+    },
+    { id: 'split', label: 'Dividir celda', shortLabel: 'Dividir celda', icon: TableCellsSplit, run: () => chain().splitCell().run(), ...offWhen(!editor.can().splitCell(), 'Solo se divide una celda que antes combinaste.') },
   ];
   // El encabezado es siempre la primera fila: una fila nueva encima lo pasa a ser, y al quitarlo lo es la siguiente
   const inHeader = hasHeaderRow(editor) && editor.isActive('tableHeader');
-  const addRowAbove = () => (inHeader ? chain().addRowBefore().command(headerOnFirstRow).run() : chain().addRowBefore().run());
+  const at = tableRect(editor.state);
+  // El cursor pasa a la fila o columna nueva, para escribir en ella; así «Quitar» quita la recién puesta, no la de antes
+  const addRowAbove = () => {
+    const added = chain().addRowBefore();
+    (inHeader ? added.command(headerOnFirstRow) : added).command(cursorToCell(at?.top, at?.left)).run();
+  };
   const removeRow = () => {
     // Quitar la única fila es quitar la tabla: antes el botón no hacía nada
     if (currentTable(editor.state.selection)?.table.childCount === 1) chain().deleteTable().run();
     else if (inHeader) chain().deleteRow().command(headerOnFirstRow).run();
     else chain().deleteRow().run();
   };
-  const cellActions: ToolbarAction[] = [
+  const lineActions: ToolbarAction[] = [
     { id: 'row-before', label: 'Agregar fila arriba', shortLabel: 'Fila arriba', icon: BetweenHorizontalStart, run: addRowAbove },
-    { id: 'row-add', label: 'Agregar fila debajo', shortLabel: 'Fila debajo', icon: BetweenHorizontalEnd, run: () => chain().addRowAfter().run() },
-    { id: 'col-before', label: 'Agregar columna a la izquierda', shortLabel: 'Columna izquierda', icon: BetweenVerticalStart, run: () => chain().addColumnBefore().run() },
-    { id: 'col-add', label: 'Agregar columna a la derecha', shortLabel: 'Columna derecha', icon: BetweenVerticalEnd, run: () => chain().addColumnAfter().run() },
+    { id: 'row-add', label: 'Agregar fila debajo', shortLabel: 'Fila debajo', icon: BetweenHorizontalEnd, run: () => chain().addRowAfter().command(cursorToCell(at?.bottom, at?.left)).run() },
     { id: 'row-del', label: 'Quitar esta fila', shortLabel: 'Quitar fila', icon: TableRowsSplit, run: removeRow },
+    { id: 'col-before', label: 'Agregar columna a la izquierda', shortLabel: 'Columna izquierda', icon: BetweenVerticalStart, run: () => chain().addColumnBefore().command(cursorToCell(at?.top, at?.left)).run() },
+    { id: 'col-add', label: 'Agregar columna a la derecha', shortLabel: 'Columna derecha', icon: BetweenVerticalEnd, run: () => chain().addColumnAfter().command(cursorToCell(at?.top, at?.right)).run() },
     { id: 'col-del', label: 'Quitar esta columna', shortLabel: 'Quitar columna', icon: TableColumnsSplit, run: () => chain().deleteColumn().run() },
-    { id: 'table-del', label: 'Eliminar la tabla', shortLabel: 'Eliminar tabla', icon: Grid2x2X, run: () => chain().deleteTable().run() },
   ];
+  const deleteTable: ToolbarAction = {
+    id: 'table-del',
+    label: 'Eliminar la tabla',
+    shortLabel: 'Eliminar tabla',
+    icon: Grid2x2X,
+    danger: true,
+    run: () => {
+      chain().deleteTable().run();
+      showNotice('Tabla eliminada. Si fue sin querer, toca «Deshacer».');
+    },
+  };
 
   const sizeActions: ToolbarAction[] = [
-    {
-      id: 'table-size',
-      label: 'Tamaño de la celda (ancho y alto)',
-      shortLabel: 'Tamaño',
-      icon: Ruler,
-      run: () => openAnchoredMenu('tablesize', 'Tamaño de la celda'),
-      isActive: openMenu === 'tablesize',
-      menuTrigger: true,
-    },
     { id: 'equal-cols', label: 'Igualar el ancho de las columnas', shortLabel: 'Igualar columnas', icon: Columns3, run: resize(equalColumns) },
     { id: 'equal-rows', label: 'Igualar el alto de las filas', shortLabel: 'Igualar filas', icon: Rows3, run: resize(equalRows) },
-    { id: 'clear-sizes', label: 'Quitar las medidas de la tabla', shortLabel: 'Quitar medidas', icon: RemoveFormatting, run: resize(clearTableSizes), disabled: !tableHasSizes(editor.state) },
+    { id: 'clear-sizes', label: 'Quitar las medidas de la tabla', shortLabel: 'Quitar medidas', icon: RemoveFormatting, run: resize(clearTableSizes), ...offWhen(!tableHasSizes(editor.state), 'La tabla ya tiene sus medidas de siempre.') },
   ];
 
   // Lo mismo que arrastrarla desde su esquina, para quien no puede o no quiere arrastrar
@@ -170,21 +218,22 @@ function buildTableGroups(context: ToolbarContext): ToolbarGroup[] {
     sideAction('table-center', 'al centro', ImageCenterIcon, 'center'),
     sideAction('table-right', 'a la derecha', ImageRightIcon, 'right'),
     { id: 'table-beside', label: 'Texto al lado de la tabla', shortLabel: 'Texto al lado', icon: TextBesideIcon, run: resize(toggleTableBeside), isActive: placed !== null && hasTextBesideTable(placed) },
-    { id: 'table-up', label: 'Subir la tabla un párrafo', shortLabel: 'Subir tabla', icon: ArrowUp, run: resize((from, size) => shiftTable(from, size, -1)), disabled: !canShiftTable(editor.state, -1) },
-    { id: 'table-down', label: 'Bajar la tabla un párrafo', shortLabel: 'Bajar tabla', icon: ArrowDown, run: resize((from, size) => shiftTable(from, size, 1)), disabled: !canShiftTable(editor.state, 1) },
+    { id: 'table-up', label: 'Subir la tabla un párrafo', shortLabel: 'Subir tabla', icon: ArrowUp, run: resize((from, size) => shiftTable(from, size, -1)), ...offWhen(!canShiftTable(editor.state, -1), 'La tabla ya está al principio.') },
+    { id: 'table-down', label: 'Bajar la tabla un párrafo', shortLabel: 'Bajar tabla', icon: ArrowDown, run: resize((from, size) => shiftTable(from, size, 1)), ...offWhen(!canShiftTable(editor.state, 1), 'La tabla ya está al final.') },
   ];
 
-  const group = (label: string, actions: ToolbarAction[]): ToolbarGroup => ({ label, actions: docked ? [] : actions, rows: ribbonRows(actions) });
-  const formatGroup = group('Formato de la tabla', formatActions);
-  const cellGroup = group('Filas y columnas', cellActions);
-  const sizeGroup = group('Tamaño', sizeActions);
-  const isBeside = (action: ToolbarAction) => action.id === 'table-beside';
-  // En la PC, lados y flechas van sin nombre (el dibujo ya lo dice): así la cinta cabe entera
-  const placeGroup: ToolbarGroup = docked
-    ? { label: 'Posición', actions: [], rows: [placeActions.filter((action) => !isBeside(action)), placeActions.filter(isBeside).map((action) => ({ ...action, labeled: true }))] }
-    : group('Posición', placeActions);
-  // En el teléfono caben pocos botones a la vez: primero lo que más se usa
-  return docked ? [formatGroup, sizeGroup, placeGroup, cellGroup] : [cellGroup, sizeGroup, placeGroup, formatGroup];
+  const tableActions: ToolbarAction[] = [
+    { id: 'table-cells', label: 'Filas y columnas', icon: Table2, run: () => openAnchoredMenu('tablecells', 'Filas y columnas', TABLE_MENU_PX), isActive: openMenu === 'tablecells', menuTrigger: true, menuOnly: true, menuActions: lineActions },
+    { id: 'table-size', label: 'Tamaño de la celda (ancho y alto)', shortLabel: 'Tamaño', icon: Ruler, run: () => openAnchoredMenu('tablesize', 'Tamaño de la celda', TABLE_MENU_PX), isActive: openMenu === 'tablesize', menuTrigger: true, menuActions: sizeActions },
+    { id: 'table-place', label: 'Posición de la tabla', shortLabel: 'Posición', icon: Move, run: () => openAnchoredMenu('tableplace', 'Posición de la tabla', TABLE_MENU_PX), isActive: openMenu === 'tableplace', menuTrigger: true, menuOnly: true, menuActions: placeActions },
+  ];
+  // «Eliminar tabla» va aparte y al final: no se toca por error al quitar una fila
+  const group = (label: string, actions: ToolbarAction[], firstRow: number): ToolbarGroup => {
+    if (!docked) return { label, actions };
+    const named = actions.map((action) => ({ ...action, labeled: true }));
+    return { label, actions: [], rows: [named.slice(0, firstRow), named.slice(firstRow)].filter((row) => row.length > 0) };
+  };
+  return [group('Tabla', tableActions, 2), group('Celdas', cellActions, 2), group('Eliminar', [deleteTable], 1)];
 }
 
 /** Apartado «APA» (en la PC, «Referencias»). */

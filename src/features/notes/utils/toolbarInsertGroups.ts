@@ -20,6 +20,10 @@ import type { ToolbarGroup } from '../types/editorToolbar';
 import { leaveWord } from './editorInsert';
 import type { ToolbarContext } from '../types/toolbarContext';
 import { insertCoverPage } from './apaDocument';
+import { offWhen } from './optionHelp';
+
+const PHOTO_BUSY = 'Espera un momento: se está preparando otra foto.';
+const NESTED_TABLE = 'No se puede poner una tabla dentro de otra. Lleva el cursor fuera de esta.';
 
 /** Apartado «Insertar»: páginas, tablas, fotos y voz, vínculos, fecha y símbolos. */
 export function buildInsertGroups(context: ToolbarContext): ToolbarGroup[] {
@@ -62,7 +66,7 @@ export function buildInsertGroups(context: ToolbarContext): ToolbarGroup[] {
                 run: () => openAnchoredMenu('tablegrid', 'Insertar tabla'),
                 isActive: openMenu === 'tablegrid',
                 menuTrigger: true,
-                disabled: inTable,
+                ...offWhen(inTable, NESTED_TABLE),
               },
             ],
           ],
@@ -72,15 +76,15 @@ export function buildInsertGroups(context: ToolbarContext): ToolbarGroup[] {
           actions: [],
           rows: [
             [
-              { id: 'ins-gallery', label: 'Imagen de la galería', shortLabel: 'Imagen', icon: ImagePlus, labeled: true, run: openGallery, disabled: isProcessingImage },
-              { id: 'ins-camera', label: 'Foto con la cámara', shortLabel: 'Foto', icon: Camera, labeled: true, run: openCamera, disabled: isProcessingImage },
+              { id: 'ins-gallery', label: 'Imagen de la galería', shortLabel: 'Imagen', icon: ImagePlus, labeled: true, run: openGallery, ...offWhen(isProcessingImage, PHOTO_BUSY) },
+              { id: 'ins-camera', label: 'Foto con la cámara', shortLabel: 'Foto', icon: Camera, labeled: true, run: openCamera, ...offWhen(isProcessingImage, PHOTO_BUSY) },
             ],
             [
               { id: 'ins-shape', label: 'Formas', icon: Shapes, labeled: true, run: openShapes },
               { id: 'ins-diagram', label: 'Diagrama (objetos unidos con flechas)', shortLabel: 'Diagrama', icon: Workflow, labeled: true, run: openDiagram },
               ...(onRecordVoice ? [{ id: 'ins-voice', label: 'Nota de voz', icon: Mic, labeled: true, run: onRecordVoice }] : []),
               ...(canPasteImage
-                ? [{ id: 'paste-image', label: 'Pegar imagen', icon: ClipboardPaste, labeled: true, run: () => void pasteImage(), disabled: isProcessingImage }]
+                ? [{ id: 'paste-image', label: 'Pegar imagen', icon: ClipboardPaste, labeled: true, run: () => void pasteImage(), ...offWhen(isProcessingImage, PHOTO_BUSY) }]
                 : []),
             ],
           ],
@@ -132,22 +136,22 @@ export function buildInsertGroups(context: ToolbarContext): ToolbarGroup[] {
     {
       label: 'Fotos y voz',
       actions: [
-        { id: 'ins-camera', label: 'Foto con la cámara', shortLabel: 'Cámara', icon: Camera, run: openCamera, disabled: isProcessingImage },
-        { id: 'ins-gallery', label: 'Imagen de la galería', shortLabel: 'Galería', icon: ImagePlus, run: openGallery, disabled: isProcessingImage },
+        { id: 'ins-camera', label: 'Foto con la cámara', shortLabel: 'Cámara', icon: Camera, run: openCamera, ...offWhen(isProcessingImage, PHOTO_BUSY) },
+        { id: 'ins-gallery', label: 'Imagen de la galería', shortLabel: 'Galería', icon: ImagePlus, run: openGallery, ...offWhen(isProcessingImage, PHOTO_BUSY) },
         { id: 'ins-shape', label: 'Formas', icon: Shapes, run: openShapes },
         { id: 'ins-diagram', label: 'Diagrama (objetos unidos con flechas)', shortLabel: 'Diagrama', icon: Workflow, run: openDiagram },
         ...(onRecordVoice ? [{ id: 'ins-voice', label: 'Nota de voz', icon: Mic, run: onRecordVoice }] : []),
         // En Android siempre visible: lee el portapapeles del teléfono (fotos copiadas aquí o en
         // otra app); en la web, solo cuando hay una foto copiada dentro del editor
         ...(canPasteImage
-          ? [{ id: 'paste-image', label: 'Pegar imagen', icon: ClipboardPaste, run: () => void pasteImage(), disabled: isProcessingImage }]
+          ? [{ id: 'paste-image', label: 'Pegar imagen', icon: ClipboardPaste, run: () => void pasteImage(), ...offWhen(isProcessingImage, PHOTO_BUSY) }]
           : []),
       ],
     },
     {
       label: 'Contenido',
       actions: [
-        { id: 'table', label: 'Tabla', icon: TableIcon, run: () => toggleMenu('tablegrid'), isActive: openMenu === 'tablegrid', menuTrigger: true, disabled: inTable },
+        { id: 'table', label: 'Tabla', icon: TableIcon, run: () => toggleMenu('tablegrid'), isActive: openMenu === 'tablegrid', menuTrigger: true, ...offWhen(inTable, NESTED_TABLE) },
         { id: 'formula', label: 'Fórmula matemática', shortLabel: 'Fórmula', icon: Radical, run: openFormula },
         { id: 'link', label: editor.isActive('link') ? 'Editar enlace' : 'Enlace', icon: LinkIcon, run: openLinkDialog, isActive: editor.isActive('link') },
         { id: 'symbol', label: 'Símbolo (π, ±, √…)', shortLabel: 'Símbolo', icon: Omega, run: () => toggleMenu('symbol'), isActive: openMenu === 'symbol', menuTrigger: true },
