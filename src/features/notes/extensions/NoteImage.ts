@@ -136,8 +136,15 @@ export const NoteImage = Image.extend({
           },
           // El teclado de Android no pasa por `handleTextInput`: cambia la página él mismo
           handleDOMEvents: {
+            // ProseMirror deja Enter al navegador en Android, y con una foto elegida este no hace nada
+            keydown: (view, event) => {
+              if (event.key !== 'Enter' || event.ctrlKey || event.metaKey || event.altKey) return false;
+              if (!paragraphBelow(view, '')) return false;
+              event.preventDefault();
+              return true;
+            },
             beforeinput: (view, event) => {
-              if (!['insertText', 'insertParagraph', 'insertLineBreak'].includes(event.inputType) || !event.cancelable) return false;
+              if (event.inputType !== 'insertText' || !event.cancelable) return false;
               if (!paragraphBelow(view, event.data ?? '')) return false;
               event.preventDefault();
               return true;

@@ -30,7 +30,7 @@ Al revisar el editor en PC y en tamaño teléfono se reprodujo esto:
 3. **Se suelta entre bloques**, nunca dentro de un párrafo, una lista o una tabla. Si el texto tiene una foto al lado, lo que se suelta encima va antes de la foto, para no separarlos. El modo «Mover» y los archivos que llegan de fuera usan los mismos sitios.
 4. **Barra pequeña sobre la foto:** mover, izquierda, centro y derecha. Sus botones y los puntos miden igual aunque la hoja esté reducida (`--note-ui-scale`).
 5. **Con texto al lado, como mucho el 70 %,** y al texto le quedan siempre unas palabras por línea.
-6. **Escribir o pegar con la foto seleccionada** crea un párrafo debajo. `Alt+↑` y `Alt+↓` la suben o la bajan. Con el dedo no se abre el teclado al moverla ni al deshacer (`focusAfterMedia`, `editorHistory.ts`). El teclado de Android no pasa por `handleTextInput`: se atienden también `beforeinput` y `compositionstart`.
+6. **Escribir o pegar con la foto seleccionada** crea un párrafo debajo. `Alt+↑` y `Alt+↓` la suben o la bajan. Con el dedo no se abre el teclado al moverla ni al deshacer (`focusAfterMedia`, `editorHistory.ts`). El teclado de Android no pasa por `handleTextInput`: se atienden también `beforeinput`, `compositionstart` y la tecla Enter.
 7. **El paginado cuenta las fotos a los lados** (`utils/floatFlow.ts`): calcula cuánto baja una foto por las que ya flotan y mide el espaciador desde donde seguía el texto.
 8. **Word:** las fotos con texto al lado salen como imagen flotante con ajuste «Cuadrado», ancladas al párrafo siguiente. Imprimir sigue las mismas reglas.
 9. **Tablas:** los botones llevan nombre, hay «Columna a la izquierda» y en el teléfono van primero filas y columnas.
