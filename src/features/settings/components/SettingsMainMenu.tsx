@@ -75,10 +75,13 @@ const VIEW_ICONS: Record<SettingsCategory, LucideIcon> = {
   changelog: Info,
 };
 
-/** El campus en la portada: dice si se actualiza solo, no solo si alguna vez se usó. */
-const CAMPUS_VALUE: Record<CampusAutoState, { label: string; tone: 'active' | 'neutral' | 'attention' }> = {
+/**
+ * El campus en la portada: dice si se actualiza solo, no solo si alguna vez se usó. Como en toda la
+ * portada, lo que está bien va sin resaltar: el color queda para lo que pide hacer algo.
+ */
+const CAMPUS_VALUE: Record<CampusAutoState, { label: string; tone: 'neutral' | 'attention' }> = {
   unused: { label: 'Sin conectar', tone: 'neutral' },
-  working: { label: 'Conectado', tone: 'active' },
+  working: { label: 'Conectado', tone: 'neutral' },
   noLink: { label: 'Falta el enlace', tone: 'attention' },
   failing: { label: 'Revisar', tone: 'attention' },
   manual: { label: 'Con archivo', tone: 'neutral' },
@@ -181,7 +184,7 @@ export const SettingsMainMenu: React.FC<SettingsMainMenuProps> = ({
             title="Notificaciones y avisos"
             subtitle="Clases, agenda y resumen del día"
             value={!settings.notificationsEnabled ? 'Apagadas' : notificationsAllowed ? 'Encendidas' : 'Sin permiso'}
-            valueTone={!settings.notificationsEnabled ? 'neutral' : notificationsAllowed ? 'active' : 'attention'}
+            valueTone={settings.notificationsEnabled && !notificationsAllowed ? 'attention' : 'neutral'}
             onClick={() => onOpenSubView('notifications')}
           />
           <SettingsRow
@@ -197,7 +200,6 @@ export const SettingsMainMenu: React.FC<SettingsMainMenuProps> = ({
             title="Clima"
             subtitle="Pronóstico y aviso de paraguas"
             value={weather.enabled ? (weather.place ? shortPlaceName(weather.place.name) : 'Activo') : 'Apagado'}
-            valueTone={weather.enabled ? 'active' : 'neutral'}
             onClick={() => onOpenSubView('weather')}
           />
         </SettingsGroup>
@@ -231,7 +233,7 @@ export const SettingsMainMenu: React.FC<SettingsMainMenuProps> = ({
             title="Datos y copias de seguridad"
             subtitle={lastBackup ? `Última copia: ${describeDaysAgo(lastBackup)}` : 'Aún no has guardado ninguna copia'}
             value={!lastBackup ? 'Sin copia' : backupIsOld ? 'Toca otra copia' : 'Al día'}
-            valueTone={backupIsOld ? 'attention' : 'active'}
+            valueTone={backupIsOld ? 'attention' : 'neutral'}
             onClick={() => onOpenSubView('backup')}
           />
           <SettingsRow
@@ -239,7 +241,6 @@ export const SettingsMainMenu: React.FC<SettingsMainMenuProps> = ({
             title="Bloqueo de la app"
             subtitle="PIN o huella al abrir"
             value={lockActive ? 'Activo' : 'Apagado'}
-            valueTone={lockActive ? 'active' : 'neutral'}
             onClick={() => onOpenSubView('security')}
           />
         </SettingsGroup>
@@ -251,7 +252,7 @@ export const SettingsMainMenu: React.FC<SettingsMainMenuProps> = ({
             title="Permisos"
             subtitle="Cámara, micrófono y avisos"
             value={!permissionsLoaded ? '…' : pendingPermissionsCount === 0 ? 'Todo activado' : `${pendingPermissionsCount} sin activar`}
-            valueTone={!permissionsLoaded ? 'neutral' : pendingPermissionsCount === 0 ? 'active' : 'attention'}
+            valueTone={permissionsLoaded && pendingPermissionsCount > 0 ? 'attention' : 'neutral'}
             onClick={() => onOpenSubView('permissions')}
           />
           {/* Las actualizaciones viven dentro de "Acerca de": si hay una versión nueva (p. ej.

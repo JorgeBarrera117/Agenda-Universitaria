@@ -430,7 +430,7 @@ export const StudyView: React.FC = () => {
           >
             {stats.bySubject.length === 0 ? (
               <p className="mb-3 text-13px text-[var(--color-md-on-surface-variant)]">
-                Aquí verás cuánto le dedicas a cada materia. ¿Estudiaste sin el temporizador? Anótalo en el registro.
+                Aquí verás cuánto le dedicas a cada materia. ¿Estudiaste sin el temporizador? Agrega la sesión con el botón +.
               </p>
             ) : (
               <>

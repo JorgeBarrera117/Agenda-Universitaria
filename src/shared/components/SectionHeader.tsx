@@ -163,7 +163,8 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, greeting = 
             borderBottomRightRadius: NOTCH_RADIUS,
           }}
         >
-          <p className="min-w-0 text-sm text-[var(--section-ink-muted,var(--color-md-on-surface-variant))]">{subtitle}</p>
+          {/* Con base corta, un solo botón cabe a su lado también en el teléfono; si son dos, bajan */}
+          <p className="min-w-0 flex-1 basis-36 text-sm text-[var(--section-ink-muted,var(--color-md-on-surface-variant))]">{subtitle}</p>
           {(hasActions || badge) && (
             <div className="flex flex-wrap items-center gap-2 sm:contents">
               <SectionActions {...actions} secondaryOnPhone ink />

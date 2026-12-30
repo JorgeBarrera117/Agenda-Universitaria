@@ -710,7 +710,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
           </p>
         )}
 
-        {dayClasses.length === 0 ? (
+        {/* En un día libre sin clases, el aviso de arriba ya lo dice todo */}
+        {dayClasses.length === 0 && weekDates[activeDay].holiday ? null : dayClasses.length === 0 ? (
           <EmptyState
             icon={<Calendar />}
             title={`${DAY_NAMES[activeDay]} libre`}
