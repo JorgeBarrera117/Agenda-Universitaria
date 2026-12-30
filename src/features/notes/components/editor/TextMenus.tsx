@@ -4,7 +4,7 @@ import { Check } from 'lucide-react';
 import { LINE_HEIGHTS } from '../../extensions/LineHeight';
 import type { ToolbarMenus } from '../../hooks/useToolbarMenus';
 import type { BlockType } from '../../types/editorToolbar';
-import { BLOCK_TYPES, FONT_FAMILIES, FONT_SIZES, SYMBOLS } from '../../utils/editorToolbarOptions';
+import { BLOCK_TYPES, FONT_FAMILIES, SYMBOLS } from '../../utils/editorToolbarOptions';
 import { CASE_MODES, applyCaseToSelection } from '../../utils/textCase';
 import type { TextFormat } from '../../utils/textFormat';
 
@@ -18,7 +18,7 @@ interface TextMenusProps {
 /** Menús de texto de la barra: tipo de bloque, fuente, tamaño, interlineado, mayúsculas y símbolos. */
 export const TextMenus: React.FC<TextMenusProps> = ({ editor, menus, format, chooseBlock }) => {
   const { openMenu, setOpenMenu, menuRef, menuClass, anchorStyle } = menus;
-  const { currentBlock, activeFont, activeSize, activeLineHeight } = format;
+  const { currentBlock, activeFont, activeSize, sizeOptions, activeLineHeight } = format;
 
   const insertSymbol = (symbol: string) => {
     // El cuadro sigue abierto: en una fórmula suelen ir varios seguidos
@@ -64,8 +64,8 @@ export const TextMenus: React.FC<TextMenusProps> = ({ editor, menus, format, cho
           className={`${menuClass} left-0 w-56 p-1.5`}
           style={anchorStyle}
         >
-          {(openMenu === 'font' ? FONT_FAMILIES : FONT_SIZES).map((option) => {
-            const isCurrent = openMenu === 'font' ? option.id === activeFont.id : option.id === activeSize.id;
+          {(openMenu === 'font' ? FONT_FAMILIES : sizeOptions).map((option) => {
+            const isCurrent = openMenu === 'font' ? option.id === activeFont.id : 'px' in option && !activeSize.mixed && option.px === activeSize.px;
             return (
               <button
                 key={option.id}
@@ -81,7 +81,7 @@ export const TextMenus: React.FC<TextMenusProps> = ({ editor, menus, format, cho
                   else editor.chain().focus().unsetFontSize().run();
                   setOpenMenu(null);
                 }}
-                style={openMenu === 'font' ? { fontFamily: option.value ?? undefined } : { fontSize: option.value ?? undefined }}
+                style={openMenu === 'font' ? { fontFamily: option.value ?? undefined } : { fontSize: 'px' in option ? option.px : undefined }}
                 className={`flex min-h-[42px] w-full items-center gap-3 rounded-2xl px-3 text-left text-sm transition-colors ${
                   isCurrent
                     ? 'bg-[var(--color-md-primary-container)] font-bold text-[var(--color-md-on-primary-container)]'

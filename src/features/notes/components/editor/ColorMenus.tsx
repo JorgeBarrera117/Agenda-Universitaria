@@ -1,12 +1,12 @@
 import React from 'react';
 import type { Editor } from '@tiptap/react';
-import { Check, Eraser } from 'lucide-react';
-import { HIGHLIGHT_COLORS, type HighlightColor } from '../../extensions/NoteHighlight';
+import { Eraser } from 'lucide-react';
+import { type HighlightColor } from '../../extensions/NoteHighlight';
 import type { ToolbarMenus } from '../../hooks/useToolbarMenus';
 import { saveLastHighlight } from '../../utils/editorPreferences';
-import { TEXT_COLORS } from '../../utils/editorToolbarOptions';
 import { shadeTableCells, type ShadeTarget } from '../../utils/tableShading';
 import type { TextFormat } from '../../utils/textFormat';
+import { HighlightSwatches, TextColorSwatches } from './ColorSwatches';
 
 interface ColorMenusProps {
   editor: Editor;
@@ -21,7 +21,7 @@ interface ColorMenusProps {
 
 /** Menús de color de la barra: sombreado de tabla, color del texto y resaltador. */
 export const ColorMenus: React.FC<ColorMenusProps> = ({ editor, menus, format, lastHighlight, setLastHighlight, shadeTarget, setShadeTarget }) => {
-  const { openMenu, setOpenMenu, menuRef, menuClass } = menus;
+  const { openMenu, setOpenMenu, menuRef, menuClass, anchorStyle } = menus;
   const { activeHighlight, activeTextColor, activeShade, multiCell } = format;
 
   const chain = () => editor.chain().focus();
@@ -75,26 +75,7 @@ export const ColorMenus: React.FC<ColorMenusProps> = ({ editor, menus, format, l
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-2">
-            {HIGHLIGHT_COLORS.map((color) => (
-              <button
-                key={color.id}
-                type="button"
-                data-color={color.id}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => applyShade(color.id)}
-                aria-label={`Sombrear en ${color.label.toLowerCase()}`}
-                title={color.label}
-                className={`hit-44 note-hl-swatch flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95 ${
-                  activeShade === color.id
-                    ? 'ring-2 ring-[var(--color-md-primary)] ring-offset-2 ring-offset-[var(--color-md-surface-container-high)]'
-                    : 'ring-1 ring-black/10 dark:ring-white/15'
-                }`}
-              >
-                {activeShade === color.id && <Check className="h-4 w-4 text-[var(--color-md-on-surface)]" aria-hidden="true" />}
-              </button>
-            ))}
-          </div>
+          <HighlightSwatches current={activeShade} verb="Sombrear" onChoose={applyShade} />
           <button
             type="button"
             onMouseDown={(e) => e.preventDefault()}
@@ -108,30 +89,10 @@ export const ColorMenus: React.FC<ColorMenusProps> = ({ editor, menus, format, l
       )}
       {/* Color del texto: 8 tonos y quitar color */}
       {openMenu === 'color' && (
-        <div ref={menuRef} role="group" aria-label="Colores del texto" className={`${menuClass} left-1/2 w-max -translate-x-1/2`}>
+        <div ref={menuRef} role="group" aria-label="Colores del texto" className={`${menuClass} w-max ${anchorStyle ? '' : 'left-1/2 -translate-x-1/2'}`}
+          style={anchorStyle}>
           <p className="mb-2 px-1 text-xs font-bold text-[var(--color-md-on-surface-variant)]">Color del texto</p>
-          <div className="grid grid-cols-4 gap-2 min-[400px]:grid-cols-8">
-            {TEXT_COLORS.map((color) => {
-              const isCurrent = activeTextColor === color.value;
-              return (
-                <button
-                  key={color.id}
-                  type="button"
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => applyTextColor(color.value)}
-                  aria-label={`Texto en ${color.label.toLowerCase()}`}
-                  aria-pressed={isCurrent}
-                  title={color.label}
-                  style={{ backgroundColor: color.value }}
-                  className={`hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95 ${
-                    isCurrent ? 'ring-2 ring-[var(--color-md-primary)] ring-offset-2 ring-offset-[var(--color-md-surface-container-high)]' : 'ring-1 ring-black/10 dark:ring-white/15'
-                  }`}
-                >
-                  {isCurrent && <Check className="h-4 w-4 text-white" aria-hidden="true" />}
-                </button>
-              );
-            })}
-          </div>
+          <TextColorSwatches current={activeTextColor} onChoose={applyTextColor} className="grid grid-cols-4 gap-2 min-[400px]:grid-cols-8" />
           <button
             type="button"
             onMouseDown={(e) => e.preventDefault()}
@@ -150,35 +111,11 @@ export const ColorMenus: React.FC<ColorMenusProps> = ({ editor, menus, format, l
           ref={menuRef}
           role="group"
           aria-label="Colores del resaltador"
-          className={`${menuClass} left-1/2 w-max -translate-x-1/2`}
+          className={`${menuClass} w-max ${anchorStyle ? '' : 'left-1/2 -translate-x-1/2'}`}
+          style={anchorStyle}
         >
           <p className="mb-2 px-1 text-xs font-bold text-[var(--color-md-on-surface-variant)]">Resaltador</p>
-          <div className="flex items-center gap-2">
-            {HIGHLIGHT_COLORS.map((color) => {
-              const isCurrent = activeHighlight === color.id;
-              return (
-                <button
-                  key={color.id}
-                  type="button"
-                  data-color={color.id}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => applyHighlight(color.id)}
-                  aria-label={`Resaltar en ${color.label.toLowerCase()}`}
-                  aria-pressed={isCurrent}
-                  title={color.label}
-                  className={`hit-44 note-hl-swatch flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95 ${
-                    isCurrent
-                      ? 'ring-2 ring-[var(--color-md-primary)] ring-offset-2 ring-offset-[var(--color-md-surface-container-high)]'
-                      : color.id === lastHighlight
-                        ? 'ring-2 ring-[var(--color-md-outline)]'
-                        : 'ring-1 ring-black/10 dark:ring-white/15'
-                  }`}
-                >
-                  {isCurrent && <Check className="h-4 w-4 text-[var(--color-md-on-surface)]" aria-hidden="true" />}
-                </button>
-              );
-            })}
-          </div>
+          <HighlightSwatches current={activeHighlight} last={lastHighlight} verb="Resaltar" onChoose={applyHighlight} />
           <button
             type="button"
             onMouseDown={(e) => e.preventDefault()}

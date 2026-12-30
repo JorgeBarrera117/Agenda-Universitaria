@@ -4,6 +4,7 @@ import { EditorContent, Editor } from '@tiptap/react';
 import type { EditorApa, EditorCommand, EditorPageLayout, FormulaEdit, PageLayoutChange } from '../types/editorToolbar';
 import { DiagramEditor } from './diagram/DiagramEditor';
 import { EditorDialogs } from './editor/EditorDialogs';
+import { FavoriteTools } from './editor/FavoriteTools';
 import { FormatToolbar } from './editor/FormatToolbar';
 import type { ToolbarContext } from '../types/toolbarContext';
 import { LinkDialog } from './editor/LinkDialog';
@@ -14,6 +15,7 @@ import { PhoneSectionPicker } from './editor/PhoneSectionPicker';
 import { PhoneDocumentRow } from './editor/PhoneDocumentRow';
 import { RibbonTabs } from './editor/RibbonTabs';
 import { SearchPanel } from './editor/SearchPanel';
+import { SelectionBar } from './editor/SelectionBar';
 import { ShapePicker } from './editor/ShapePicker';
 import { TextContextMenu } from './editor/TextContextMenu';
 import { type HighlightColor } from '../extensions/NoteHighlight';
@@ -32,11 +34,15 @@ import { useCaretReveal, useKeyboardInset } from '../hooks/useEditorViewport';
 import { useFormatPainter } from '../hooks/useFormatPainter';
 import { readLastHighlight } from '../utils/editorPreferences';
 import { readLinkDraft, type LinkDraft } from '../utils/editorLink';
+import { useOptionShortcuts } from '../hooks/useOptionShortcuts';
 import { useSelectedMedia } from '../hooks/useSelectedMedia';
+import { useSelectionBar } from '../hooks/useSelectionBar';
 import { useToolbarMenus } from '../hooks/useToolbarMenus';
 import { useToolbarSections } from '../hooks/useToolbarSections';
 import { useRovingToolbar, useToolbarScroll } from '../hooks/useToolbarNavigation';
 import { collectEditorOptions } from '../utils/collectEditorOptions';
+import { pickOptions } from '../utils/editorFavorites';
+import type { EditorOption } from '../utils/editorOptions';
 import { readTextFormat } from '../utils/textFormat';
 import { parseDiagram } from '../utils/diagramModel';
 import { parseShape } from '../utils/noteShapes';
@@ -48,6 +54,9 @@ import { ImageZoomModal } from '../../../shared/components/ImageZoomModal';
 import { Capacitor } from '@capacitor/core';
 
 export type { EditorCommand } from '../types/editorToolbar';
+
+/** PC: ancho que necesita un menú de la cinta para no salirse por la derecha. */
+const MENU_ROOM_PX = 390;
 
 interface RichTextEditorProps {
   /** Lector de la app de Android: solo el texto, sin barra. */
@@ -156,6 +165,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const [showMarks, setShowMarks] = useState(false);
   const { contextMenu, contextMenuRef, openContextMenu, closeContextMenu } = useTextContextMenu(editor);
   const keyboardInset = useKeyboardInset();
+  const shortcuts = useOptionShortcuts();
+  const { selectionBarOpen, closeSelectionBar } = useSelectionBar(editor, docked && !readOnly && painterMarks === null);
 
   useCaretReveal(editor, toolbarRef);
   useQuietKeyboard(editor, toolbarRef);
@@ -202,7 +213,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     );
   }
 
-  const format = readTextFormat(editor);
+  const format = readTextFormat(editor, apa?.enabled);
 
   /** Abre el cuadro del enlace con lo que ya hay (si el cursor está en un enlace, para editarlo). */
   const openLinkDialog = () => {
@@ -244,9 +255,27 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     navOpen,
     toggleNav,
   };
-  const optionsPanel = menus.openMenu === 'section' && (
-    <OptionsPanel editor={editor} docked={docked} menus={menus} sections={sections} options={collectEditorOptions(toolbarContext, sections.visibleSections, media)} keyboardInset={keyboardInset} />
+  const panelOpen = menus.openMenu === 'section';
+  // Solo se reúnen si hacen falta: es recorrer toda la barra en cada tecla
+  const options = panelOpen || shortcuts.favorites.length > 0 ? collectEditorOptions(toolbarContext, sections.visibleSections, media) : [];
+  const optionsPanel = panelOpen && (
+    <OptionsPanel editor={editor} docked={docked} menus={menus} sections={sections} options={options} shortcuts={shortcuts} keyboardInset={keyboardInset} />
   );
+  const runFavorite = (option: EditorOption, button: HTMLElement | null) => {
+    shortcuts.trackUse(option.key);
+    // Con una foto elegida la barra es la suya y no dibuja los menús: antes se vuelve al apartado de la opción
+    if (option.menuTrigger && activeSection === 'formato' && option.section !== 'archivo') {
+      sections.chooseSection(option.section);
+      window.setTimeout(option.run, 0);
+      return;
+    }
+    option.run();
+    // El menú se abre bajo la favorita, no donde estaría su botón de la cinta
+    const bar = roving.formatToolbarRef.current?.getBoundingClientRect();
+    if (docked && option.menuTrigger && button && bar) menus.setComboAnchor(Math.min(button.getBoundingClientRect().left - bar.left, bar.width - MENU_ROOM_PX));
+  };
+  const favoriteOptions = pickOptions(options, shortcuts.favorites);
+  const favoriteTools = favoriteOptions.length > 0 ? <FavoriteTools favorites={favoriteOptions} docked={docked} onRun={runFavorite} /> : null;
   const liveNotices = (
     <>
       {notice && (
@@ -270,7 +299,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   );
 
   // Pestañas de la cinta (PC) y selector de apartado (teléfono): se usan en la barra normal y en la de la foto
-  const dockedTabsRow = docked ? <RibbonTabs sections={sections} search={search} menus={menus} leading={ribbonLeading} center={ribbonCenter} trailing={ribbonTrailing} /> : null;
+  const dockedTabsRow = docked ? <RibbonTabs sections={sections} search={search} menus={menus} leading={ribbonLeading} center={ribbonCenter} trailing={ribbonTrailing} favorites={favoriteTools} /> : null;
   const phoneSectionPicker = <PhoneSectionPicker docked={docked} sections={sections} menus={menus} mediaKind={mediaKind} isDiagram={media.isDiagram} />;
 
   return (
@@ -363,6 +392,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           setLastHighlight={setLastHighlight}
           shadeTarget={shadeTarget}
           setShadeTarget={setShadeTarget}
+          favoriteTools={favoriteTools}
+          favoriteKeys={shortcuts.favorites}
+          trackUse={shortcuts.trackUse}
         />
         </>
         )}
@@ -386,6 +418,17 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         )}
       </div>,
       toolbarHost ?? document.body
+      )}
+      {selectionBarOpen && !menus.openMenu && !contextMenu && (
+        <SelectionBar
+          editor={editor}
+          format={format}
+          lastHighlight={lastHighlight}
+          setLastHighlight={setLastHighlight}
+          openLinkDialog={openLinkDialog}
+          onClose={closeSelectionBar}
+          ribbon={toolbarRef}
+        />
       )}
       {docked && navOpen && <NavigationPane editor={editor} top={chromeBottom} onClose={toggleNav} />}
       {docked && contextMenu && (

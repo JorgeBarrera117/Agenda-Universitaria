@@ -26,10 +26,10 @@ export const RibbonCombo: React.FC<RibbonComboProps> = ({ id, format, menus, too
         menus.setComboAnchor(toolbar ? event.currentTarget.getBoundingClientRect().left - toolbar.left : null);
         run();
       }}
-      aria-label={id === 'font' ? `Fuente: ${activeFont.label}` : `Tamaño de letra: ${activeSize.label} (${activeSize.px})`}
+      aria-label={id === 'font' ? `Fuente: ${activeFont.label}` : `Tamaño de letra: ${activeSize.label}`}
       aria-haspopup="menu"
       aria-expanded={open}
-      title={id === 'font' ? 'Fuente' : 'Tamaño de letra'}
+      title={id === 'font' ? 'Fuente' : activeSize.mixed ? 'Tamaño de letra: hay varios en lo seleccionado' : 'Tamaño de letra'}
       className={`hit-44 flex h-7 shrink-0 items-center justify-between gap-1 rounded-md border px-2 text-xs transition-colors duration-150 ${
         id === 'font' ? 'w-24 min-[1100px]:w-36' : 'w-14'
       } ${
@@ -39,7 +39,7 @@ export const RibbonCombo: React.FC<RibbonComboProps> = ({ id, format, menus, too
       }`}
     >
       <span className="truncate" style={id === 'font' ? { fontFamily: activeFont.value ?? undefined } : undefined}>
-        {id === 'font' ? activeFont.label : activeSize.px}
+        {id === 'font' ? activeFont.label : activeSize.mixed ? '–' : activeSize.px}
       </span>
       <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
     </button>

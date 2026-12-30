@@ -12,10 +12,12 @@ interface RibbonTabsProps {
   leading?: React.ReactNode;
   center?: React.ReactNode;
   trailing?: React.ReactNode;
+  /** Opciones favoritas: a la vista desde cualquier pestaña. */
+  favorites?: React.ReactNode;
 }
 
 /** PC: la fila de pestañas de la cinta, con el título del documento y «Buscar» al final. */
-export const RibbonTabs: React.FC<RibbonTabsProps> = ({ sections, search, menus, leading, center, trailing }) => {
+export const RibbonTabs: React.FC<RibbonTabsProps> = ({ sections, search, menus, leading, center, trailing, favorites }) => {
   const { visibleSections, activeSection, chooseSection, handleTabKeyDown } = sections;
   const { searchMode, openSearch, closeSearch } = search;
   return (
@@ -50,6 +52,7 @@ export const RibbonTabs: React.FC<RibbonTabsProps> = ({ sections, search, menus,
         })}
       </div>
       <div className="min-w-0 flex-1 px-3">{center}</div>
+      {favorites}
       {trailing}
       <button
         type="button"

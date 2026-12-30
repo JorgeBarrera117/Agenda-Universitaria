@@ -17,7 +17,8 @@ export function collectEditorOptions(context: ToolbarContext, sections: { id: To
       id: `block-${block.id}`,
       label: block.label,
       icon: block.icon,
-      run: () => setBlockType(editor, format.currentBlock, block.id),
+      // Tocar el que ya está puesto lo quita, como la negrita
+      run: () => setBlockType(editor, format.currentBlock, format.currentBlock === block.id ? 'paragraph' : block.id),
       isActive: format.currentBlock === block.id,
     })),
   };
@@ -30,7 +31,8 @@ export function collectEditorOptions(context: ToolbarContext, sections: { id: To
   };
   const groupsOf = (id: ToolbarSection): ToolbarGroup[] => {
     if (id === 'formato') return buildMediaActions(editor, media, showNotice);
-    if (id === 'inicio') return docked ? [...buildToolbarGroups(id, context), styles] : [styles, ...buildToolbarGroups(id, context), search];
+    // «Enlace» sale en Inicio al elegir texto en el teléfono, pero su sitio en el panel es Insertar
+    if (id === 'inicio') return docked ? [...buildToolbarGroups(id, context), styles] : [styles, ...buildToolbarGroups(id, context).map((group) => ({ ...group, actions: group.actions.filter((action) => action.id !== 'link') })), search];
     if (id === 'archivo') return [{ label: 'Archivo', actions: fileCommands.map((command) => ({ ...command, label: fileCommandLabel(command) })) }];
     return buildToolbarGroups(id, context);
   };

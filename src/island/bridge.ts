@@ -43,6 +43,8 @@ export interface IslandNote extends IslandDocument {
   course?: string;
   /** Ids de las notas de voz del apunte (ADR 030): las que no tienen marcador se listan arriba. */
   audioIds?: string[];
+  /** Preferencias del editor guardadas en la app nativa: favoritas, últimas usadas y color del resaltador. */
+  preferences?: Record<string, string>;
 }
 
 /** Datos de una nota de voz guardada en la app nativa (el audio se lee de `/audios/<id>`). */
@@ -81,6 +83,8 @@ export type IslandOutgoing =
   | { type: 'copyImage'; requestId: string; base64: string; mimeType: 'image/png' | 'image/jpeg' }
   /** Cerrar el editor; lleva el último contenido para no perder nada. */
   | ({ type: 'close' } & IslandDocument)
+  /** Una preferencia del editor cambió: la app nativa la guarda. */
+  | { type: 'preference'; key: string; value: string }
   /** Tocar el título: la app nativa abre el formulario de nombre, materia y etiquetas. */
   | { type: 'details' }
   /** Word o Markdown armado aquí (como en la web): la app nativa lo guarda y abre «Compartir». */

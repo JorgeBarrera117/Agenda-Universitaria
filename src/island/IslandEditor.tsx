@@ -12,6 +12,7 @@ import { shareFileBaseName } from '../shared/utils/sharePackage';
 import { VoiceNotesSection, VoiceRecorderModal } from '../features/notes/components/VoiceNotes';
 import { useNoteAudios } from '../features/notes/hooks/useNoteAudios';
 import { insertBlockNodeInView } from '../features/notes/utils/editorInsert';
+import { connectEditorPreferences } from '../features/notes/utils/editorPreferences';
 import { compactPageSetup, PAPER_SIZES, resolvePageSetup } from '../features/notes/utils/pageSetup';
 import type { NotePageSetup } from '../features/notes/types';
 import { IMAGE_ACCEPT } from '../shared/utils/imageFormats';
@@ -109,6 +110,7 @@ export const IslandEditor: React.FC = () => {
           setMeta(message.note.meta ?? '');
           setCourse(message.note.course ?? '');
           preloadAudios(message.note.audioIds ?? []);
+          connectEditorPreferences(message.note.preferences ?? {}, (key, value) => postToNative({ type: 'preference', key, value }));
           setNote(message.note);
           setSaveState('saved');
           break;

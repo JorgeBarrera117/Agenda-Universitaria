@@ -92,17 +92,17 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({ editor, docked, medi
       <div
         role="toolbar"
         aria-label={isDiagram ? 'Acciones del diagrama' : selectedShape ? 'Acciones de la forma' : mediaKind === 'image' ? 'Acciones de la imagen' : 'Acciones de la nota de voz'}
-        className={`m3-menu-enter flex items-center overflow-x-auto py-0.5 ${docked ? 'gap-1' : 'gap-1.5'} [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+        className={`m3-menu-enter flex items-center overflow-x-auto py-0.5 gap-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
       >
         {sectionPicker}
         {!docked && <span className="mx-0.5 h-6 w-px shrink-0 bg-[var(--color-md-outline-variant)]" aria-hidden="true" />}
         {mediaGroups.map((group) => (
           <React.Fragment key={group.label}>
-            <div role="group" aria-label={group.label} className={docked ? 'flex shrink-0 flex-col items-center' : 'flex shrink-0 items-center gap-1.5'}>
+            <div role="group" aria-label={group.label} className={docked ? 'flex shrink-0 flex-col items-center' : 'flex shrink-0 items-center gap-1'}>
               <div className={docked ? 'flex items-center gap-0.5' : 'contents'}>
                 {group.actions.map(({ id, run, ...action }) => (
                   <span key={id} data-action={id} className="contents">
-                    <ToolbarButton {...action} onClick={run} showLabel={action.shortLabel !== undefined} preferShort />
+                    <ToolbarButton {...action} onClick={run} showLabel={action.shortLabel !== undefined} stacked={!docked} preferShort />
                   </span>
                 ))}
               </div>

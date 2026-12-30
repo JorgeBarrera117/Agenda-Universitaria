@@ -54,7 +54,7 @@ export function buildInsertGroups(context: ToolbarContext): ToolbarGroup[] {
           rows: [
             [
               {
-                id: 'table-grid',
+                id: 'table',
                 label: 'Insertar tabla',
                 shortLabel: 'Tabla',
                 icon: TableIcon,

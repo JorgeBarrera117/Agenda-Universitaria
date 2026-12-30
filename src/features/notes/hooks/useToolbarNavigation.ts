@@ -26,7 +26,7 @@ export function useToolbarScroll() {
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     formatScroller.scrollBy({ left: direction * Math.max(formatScroller.clientWidth * 0.7, 120), behavior: reduceMotion ? 'auto' : 'smooth' });
   };
-  const resetScroll = () => formatScroller?.scrollTo({ left: 0 });
+  const resetScroll = useCallback(() => void formatScroller?.scrollTo({ left: 0 }), [formatScroller]);
 
   return { setFormatScroller, formatOverflow, scrollFormat, resetScroll };
 }

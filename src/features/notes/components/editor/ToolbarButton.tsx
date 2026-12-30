@@ -11,10 +11,12 @@ type ToolbarButtonProps = Omit<ToolbarAction, 'id' | 'run'> & {
   compact?: boolean;
   /** Con rótulo, el corto (`shortLabel`) aunque el botón no sea compacto. */
   preferShort?: boolean;
+  /** Teléfono: el nombre va debajo del ícono, en pequeño: caben el doble de opciones a la vista. */
+  stacked?: boolean;
 };
 
 /** Botón de la barra de formato: ícono solo, o con texto en la cinta de la PC. */
-export const ToolbarButton: React.FC<ToolbarButtonProps> = ({ label, shortLabel, labeled = false, icon: Icon, onClick, isActive, disabled, tonal = false, indicatorColor, indicatorHex, menuTrigger, showLabel: showLabelProp = false, compact = false, preferShort = false }) => {
+export const ToolbarButton: React.FC<ToolbarButtonProps> = ({ label, shortLabel, labeled = false, icon: Icon, onClick, isActive, disabled, tonal = false, indicatorColor, indicatorHex, menuTrigger, showLabel: showLabelProp = false, compact = false, preferShort = false, stacked = false }) => {
   const isToggle = isActive !== undefined;
   const showLabel = showLabelProp || labeled;
   return (
@@ -30,7 +32,7 @@ export const ToolbarButton: React.FC<ToolbarButtonProps> = ({ label, shortLabel,
       aria-expanded={menuTrigger ? isActive : undefined}
       data-menu-trigger={menuTrigger ? 'true' : undefined}
       title={label}
-      className={`relative flex shrink-0 items-center justify-center transition-all ${compact ? 'h-7 rounded-md' : 'h-[38px] rounded-xl'} ${showLabel ? (compact ? 'w-7 gap-2 text-xs font-bold min-[1100px]:w-auto min-[1100px]:px-3' : 'gap-2 px-3 text-xs font-bold') : compact ? 'w-7' : 'w-[38px]'} duration-150 ease-out active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${
+      className={`relative flex shrink-0 items-center justify-center transition-all ${compact ? 'h-7 rounded-md' : 'h-[38px] rounded-xl'} ${showLabel && stacked ? 'min-w-[50px] flex-col gap-0.5 px-1.5 text-11px font-semibold leading-none' : showLabel ? (compact ? 'w-7 gap-2 text-xs font-bold min-[1100px]:w-auto min-[1100px]:px-3' : 'gap-2 px-3 text-xs font-bold') : compact ? 'w-7' : 'w-[38px]'} duration-150 ease-out active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${
         isActive
           ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
           : tonal

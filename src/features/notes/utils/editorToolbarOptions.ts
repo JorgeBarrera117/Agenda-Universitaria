@@ -43,15 +43,6 @@ export const FONT_FAMILIES = [
   { id: 'mono', label: 'Monoespaciada', value: 'ui-monospace, Consolas, monospace' },
 ] as const;
 
-/** Tamaños del menú «Tamaño» (null = el normal del apunte). */
-export const FONT_SIZES = [
-  { id: 'small', label: 'Pequeño', value: '13px', px: 13 },
-  { id: 'normal', label: 'Normal', value: null, px: 16 },
-  { id: 'large', label: 'Grande', value: '19px', px: 19 },
-  { id: 'xlarge', label: 'Muy grande', value: '24px', px: 24 },
-  { id: 'huge', label: 'Enorme', value: '30px', px: 30 },
-] as const;
-
 /** Símbolos frecuentes en apuntes universitarios (matemática, física, griego, flechas). */
 export const SYMBOLS = ['±', '×', '÷', '≈', '≠', '≤', '≥', '∞', '√', '∑', '∫', '∂', 'π', 'α', 'β', 'γ', 'δ', 'θ', 'λ', 'μ', 'σ', 'Ω', 'Δ', '∇', '→', '←', '↔', '⇒', '⇔', '∈', '∉', '⊂', '∪', '∩', '∀', '∃', '°', '²', '³', '½'];
 

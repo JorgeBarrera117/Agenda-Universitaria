@@ -1,6 +1,7 @@
 import type React from 'react';
 import {
   Highlighter,
+  Link as LinkIcon,
   ClipboardPaste,
   Copy,
   Scissors,
@@ -37,15 +38,18 @@ import {
 import type { ToolbarAction, ToolbarGroup } from '../types/editorToolbar';
 import type { ToolbarContext } from '../types/toolbarContext';
 import { clipboardCommand, pastePlainText } from './editorClipboard';
-import { FONT_SIZES, HIGHLIGHT_BUTTON_LABEL } from './editorToolbarOptions';
+import { HIGHLIGHT_BUTTON_LABEL } from './editorToolbarOptions';
+import { nextFontSize, type FontSizeOption } from './fontSizes';
 
 /** El mismo tope que los campos de Disposición. */
 const MAX_INDENT_CM = 10;
+/** Ancho de los cuadros de colores. */
+const COLOR_MENU_PX = 380;
 
 /** Apartado «Inicio»: las mismas acciones en el teléfono (una fila) y en la PC (dos filas, como Word). */
 export function buildHomeGroups(context: ToolbarContext): ToolbarGroup[] {
-  const { editor, docked, format, menus, showNotice, lastHighlight, painterActive, togglePainter, showMarks, toggleMarks, openSearch } = context;
-  const { activeHighlight, activeTextColor, listItemType, activeFont, activeSize, activeLineHeight } = format;
+  const { editor, docked, format, menus, showNotice, lastHighlight, painterActive, togglePainter, showMarks, toggleMarks, openSearch, openLinkDialog } = context;
+  const { activeHighlight, activeTextColor, listItemType, activeFont, activeSize, blockPx, activeLineHeight } = format;
   const { openMenu, toggleMenu, openAnchoredMenu } = menus;
   const chain = () => editor.chain().focus();
 
@@ -58,11 +62,11 @@ export function buildHomeGroups(context: ToolbarContext): ToolbarGroup[] {
   });
 
   // ── PC: acciones nuevas de la cinta tipo Word ────────────────────────────
-  const sizeIndex = FONT_SIZES.findIndex((option) => option.id === activeSize.id);
-  const applySizeAt = (index: number) => {
-    const option = FONT_SIZES[Math.min(Math.max(index, 0), FONT_SIZES.length - 1)];
-    if (option.value) chain().setFontSize(option.value).run();
-    else chain().unsetFontSize().run();
+  const larger = nextFontSize(activeSize.px, blockPx, 1);
+  const smaller = nextFontSize(activeSize.px, blockPx, -1);
+  const applySize = (option: FontSizeOption | null) => {
+    if (option?.value) chain().setFontSize(option.value).run();
+    else if (option) chain().unsetFontSize().run();
   };
   const noSelection = editor.state.selection.empty;
   const actPaste: ToolbarAction = { id: 'paste', label: 'Pegar como texto (Ctrl+V pega con formato)', icon: ClipboardPaste, run: () => void pastePlainText(editor, showNotice) };
@@ -75,8 +79,8 @@ export function buildHomeGroups(context: ToolbarContext): ToolbarGroup[] {
     run: togglePainter,
     isActive: painterActive,
   };
-  const actGrow: ToolbarAction = { id: 'grow', label: 'Agrandar fuente', icon: AArrowUp, run: () => applySizeAt(sizeIndex + 1), disabled: sizeIndex >= FONT_SIZES.length - 1 };
-  const actShrink: ToolbarAction = { id: 'shrink', label: 'Achicar fuente', icon: AArrowDown, run: () => applySizeAt(sizeIndex - 1), disabled: sizeIndex <= 0 };
+  const actGrow: ToolbarAction = { id: 'grow', label: 'Agrandar fuente', icon: AArrowUp, run: () => applySize(larger), disabled: larger === null };
+  const actShrink: ToolbarAction = { id: 'shrink', label: 'Achicar fuente', icon: AArrowDown, run: () => applySize(smaller), disabled: smaller === null };
   const actMarks: ToolbarAction = { id: 'marks', label: 'Mostrar marcas de párrafo (¶)', icon: Pilcrow, run: toggleMarks, isActive: showMarks };
   const actFind: ToolbarAction = { id: 'find', label: 'Buscar (Ctrl+F)', icon: Search, run: () => openSearch('find') };
   const actReplace: ToolbarAction = { id: 'replace', label: 'Reemplazar (Ctrl+H)', icon: Replace, run: () => openSearch('replace') };
@@ -89,7 +93,7 @@ export function buildHomeGroups(context: ToolbarContext): ToolbarGroup[] {
     id: 'highlight',
     label: HIGHLIGHT_BUTTON_LABEL,
     icon: Highlighter,
-    run: () => toggleMenu('highlight'),
+    run: () => openAnchoredMenu('highlight', HIGHLIGHT_BUTTON_LABEL, COLOR_MENU_PX),
     isActive: editor.isActive('highlight') || openMenu === 'highlight',
     indicatorColor: activeHighlight ?? lastHighlight,
     menuTrigger: true,
@@ -98,7 +102,7 @@ export function buildHomeGroups(context: ToolbarContext): ToolbarGroup[] {
     id: 'color',
     label: 'Color del texto',
     icon: Palette,
-    run: () => toggleMenu('color'),
+    run: () => openAnchoredMenu('color', 'Color del texto', COLOR_MENU_PX),
     isActive: openMenu === 'color',
     indicatorHex: activeTextColor ?? undefined,
     menuTrigger: true,
@@ -134,8 +138,9 @@ export function buildHomeGroups(context: ToolbarContext): ToolbarGroup[] {
   const actCaseAct: ToolbarAction = { id: 'case', label: 'Mayúsculas y minúsculas (Aa)', icon: CaseSensitive, run: () => toggleMenu('case'), isActive: openMenu === 'case', menuTrigger: true };
   const actCode: ToolbarAction = { id: 'code', label: 'Código en línea', icon: Code, run: () => chain().toggleCode().run(), isActive: editor.isActive('code') };
   const actFont: ToolbarAction = { id: 'font', label: `Fuente: ${activeFont.label}`, icon: Type, run: () => toggleMenu('font'), isActive: openMenu === 'font' || activeFont.value !== null, menuTrigger: true };
-  const actSize: ToolbarAction = { id: 'size', label: `Tamaño: ${activeSize.label}`, icon: ALargeSmall, run: () => toggleMenu('size'), isActive: openMenu === 'size' || activeSize.value !== null, menuTrigger: true };
+  const actSize: ToolbarAction = { id: 'size', label: `Tamaño: ${activeSize.label}`, icon: ALargeSmall, run: () => toggleMenu('size'), isActive: openMenu === 'size' || activeSize.custom, menuTrigger: true };
   const actClear: ToolbarAction = { id: 'clear', label: 'Borrar formato', icon: RemoveFormatting, run: () => chain().unsetAllMarks().clearNodes().run() };
+  const actLink: ToolbarAction = { id: 'link', label: editor.isActive('link') ? 'Editar enlace' : 'Enlace', icon: LinkIcon, run: openLinkDialog, isActive: editor.isActive('link') };
   const alignLeft = align('left', 'Alinear a la izquierda', AlignLeft);
   const alignCenter = align('center', 'Centrar', AlignCenter);
   const alignRight = align('right', 'Alinear a la derecha', AlignRight);
@@ -174,7 +179,8 @@ export function buildHomeGroups(context: ToolbarContext): ToolbarGroup[] {
         { label: 'Edición', actions: [], rows: [[actFind, actReplace], [actSelectAll]] },
       ]
     : [
-        { label: 'Estilo de texto', actions: [actBold, actItalic, actUnderline, actHighlight, actColor] },
+        // Con texto elegido, también «Enlace»: es lo otro que se hace con una selección
+        { label: 'Estilo de texto', actions: [actBold, actItalic, actUnderline, actHighlight, actColor, ...(noSelection ? [] : [actLink])] },
         { label: 'Listas', actions: [actBullet, actOrdered, actTasks, actOutdent, actIndent] },
         { label: 'Alineación', actions: [alignLeft, alignCenter, alignRight, alignJustify, actSpacing] },
         { label: 'Más formato', actions: [actStrike, actSubscript, actSuperscript, actCaseAct, actCode] },

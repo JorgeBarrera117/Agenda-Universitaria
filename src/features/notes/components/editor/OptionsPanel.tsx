@@ -1,11 +1,14 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Editor } from '@tiptap/react';
-import { ChevronRight, Search, X } from 'lucide-react';
+import { ChevronRight, Search, Star, X } from 'lucide-react';
+import type { OptionShortcuts } from '../../hooks/useOptionShortcuts';
 import type { ToolbarMenus } from '../../hooks/useToolbarMenus';
 import type { ToolbarSections } from '../../hooks/useToolbarSections';
 import type { ToolbarSection } from '../../types/editorToolbar';
+import { MAX_FAVORITES, canBeFavorite, pickOptions } from '../../utils/editorFavorites';
 import { searchOptions, type EditorOption } from '../../utils/editorOptions';
 import { TOOLBAR_SECTIONS } from '../../utils/editorToolbarOptions';
+import { OptionTiles } from './OptionTiles';
 
 interface OptionsPanelProps {
   editor: Editor;
@@ -13,19 +16,22 @@ interface OptionsPanelProps {
   menus: ToolbarMenus;
   sections: ToolbarSections;
   options: EditorOption[];
+  shortcuts: OptionShortcuts;
   /** Lo que tapa el teclado en el navegador del teléfono: el panel cabe en lo que queda. */
   keyboardInset: number;
 }
 
 /**
  * Todas las opciones del editor con su nombre: por apartado (los de la barra) o buscándolas por lo que
- * hacen. En la barra casi todas son un ícono solo; aquí se lee qué es cada una.
+ * hacen. En la barra casi todas son un ícono solo; aquí se lee qué es cada una. También es donde se eligen
+ * las favoritas y donde están las últimas usadas.
  */
-export const OptionsPanel: React.FC<OptionsPanelProps> = ({ editor, docked, menus, sections, options, keyboardInset }) => {
+export const OptionsPanel: React.FC<OptionsPanelProps> = ({ editor, docked, menus, sections, options, shortcuts, keyboardInset }) => {
   const { menuRef, setOpenMenu } = menus;
   const { activeSection, chooseSection } = sections;
   const [query, setQuery] = useState('');
-  const [tab, setTab] = useState<ToolbarSection>(activeSection);
+  const [tab, setTab] = useState<ToolbarSection | 'favoritas'>(activeSection);
+  const [picking, setPicking] = useState(false);
   const [cursor, setCursor] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -34,7 +40,7 @@ export const OptionsPanel: React.FC<OptionsPanelProps> = ({ editor, docked, menu
   const results = useMemo(() => searchOptions(options, query), [options, query]);
   const searching = query.trim() !== '';
   const tabs = TOOLBAR_SECTIONS.filter((item) => options.some((option) => option.section === item.id));
-  const shown = tabs.some((item) => item.id === tab) ? tab : 'inicio';
+  const shown = tab === 'favoritas' || tabs.some((item) => item.id === tab) ? tab : 'inicio';
   const groups = [...new Set(options.filter((option) => option.section === shown).map((option) => option.group))];
   const current = Math.min(cursor, results.length - 1);
 
@@ -48,8 +54,18 @@ export const OptionsPanel: React.FC<OptionsPanelProps> = ({ editor, docked, menu
     if (docked && window.matchMedia('(pointer: fine)').matches) inputRef.current?.focus();
   }, [docked]);
 
+  const { favorites, recents, toggleFavorite, trackUse } = shortcuts;
+  const full = favorites.length >= MAX_FAVORITES;
+  const myFavorites = pickOptions(options, favorites);
+  const myRecents = pickOptions(options, recents);
+
   const choose = (option: EditorOption) => {
+    if (picking) {
+      toggleFavorite(option.key);
+      return;
+    }
     if (option.disabled) return;
+    trackUse(option.key);
     // Desde el buscador el teclado estaba abierto: se devuelve al apunte para que no se cierre
     if (document.activeElement === inputRef.current) editor.commands.focus();
     if (option.section !== 'archivo' && option.section !== activeSection) chooseSection(option.section);
@@ -59,9 +75,12 @@ export const OptionsPanel: React.FC<OptionsPanelProps> = ({ editor, docked, menu
     else option.run();
   };
 
-  const showTab = (id: ToolbarSection) => {
+  const tiles = { favorites, picking, full, onChoose: choose };
+
+  const showTab = (id: ToolbarSection | 'favoritas') => {
     setTab(id);
-    if (id !== 'archivo') chooseSection(id, true);
+    // Eligiendo favoritas se recorren los apartados sin mover la barra
+    if (!picking && id !== 'archivo' && id !== 'favoritas') chooseSection(id, true);
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -128,7 +147,7 @@ export const OptionsPanel: React.FC<OptionsPanelProps> = ({ editor, docked, menu
             aria-label="Apartados"
             className="-mx-3 mt-2.5 flex gap-1.5 overflow-x-auto px-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            {tabs.map(({ id, label, icon: Icon }) => (
+            {[{ id: 'favoritas' as const, label: 'Favoritas', icon: Star }, ...tabs].map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
                 type="button"
@@ -148,6 +167,25 @@ export const OptionsPanel: React.FC<OptionsPanelProps> = ({ editor, docked, menu
             ))}
           </div>
         )}
+        {picking && (
+          <div className="mt-2.5 flex items-center gap-2 pl-1" role="status">
+            <p className="min-w-0 flex-1 text-xs leading-snug text-[var(--color-md-on-surface)]">
+              {full ? 'Ya tienes 8. Para poner otra, quita una.' : 'Toca las que más usas.'} <span className="tabular-nums text-[var(--color-md-on-surface-variant)]">{`${favorites.length} de ${MAX_FAVORITES}`}</span>
+            </p>
+            <button
+              type="button"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                setPicking(false);
+                setQuery('');
+                showTab('favoritas');
+              }}
+              className="hit-44 h-9 shrink-0 rounded-full bg-[var(--color-md-primary)] px-4 text-xs font-bold text-[var(--color-md-on-primary)] active:scale-95"
+            >
+              Listo
+            </button>
+          </div>
+        )}
       </div>
 
       <div ref={listRef} id="note-options-list" role={searching ? 'listbox' : undefined} aria-label={searching ? 'Resultados' : undefined} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3">
@@ -160,7 +198,7 @@ export const OptionsPanel: React.FC<OptionsPanelProps> = ({ editor, docked, menu
                 type="button"
                 role="option"
                 aria-selected={index === current}
-                disabled={option.disabled}
+                disabled={picking ? !canBeFavorite(option.key) || (full && !favorites.includes(option.key)) : option.disabled}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => choose(option)}
                 className={`flex min-h-[48px] w-full items-center gap-3 rounded-2xl px-3 text-left transition-colors disabled:opacity-40 ${
@@ -175,7 +213,8 @@ export const OptionsPanel: React.FC<OptionsPanelProps> = ({ editor, docked, menu
                     {option.detail && ` · ${option.detail}`}
                   </span>
                 </span>
-                {option.menuTrigger && <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />}
+                {picking && <Star className={`h-5 w-5 shrink-0 text-[var(--color-md-primary)] ${favorites.includes(option.key) ? 'fill-current' : ''}`} aria-hidden="true" />}
+                {!picking && option.menuTrigger && <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />}
               </button>
             ))
           ) : (
@@ -183,33 +222,48 @@ export const OptionsPanel: React.FC<OptionsPanelProps> = ({ editor, docked, menu
               No hay ninguna opción con ese nombre. Prueba con otra palabra, como «foto», «tabla» o «título».
             </p>
           )
+        ) : shown === 'favoritas' ? (
+          <>
+            <section aria-label="Tus favoritas">
+              <h3 className="px-2 pb-1 pt-2 text-11px font-bold text-[var(--color-md-on-surface-variant)]">Tus favoritas</h3>
+              {myFavorites.length > 0 ? (
+                <OptionTiles options={myFavorites} {...tiles} />
+              ) : (
+                <p className="px-2 pb-1 text-sm leading-snug text-[var(--color-md-on-surface)]">
+                  {favorites.length > 0
+                    ? 'Las que elegiste no se pueden usar aquí. Por ejemplo, las de Tabla salen al entrar en una tabla.'
+                    : docked
+                      ? window.innerWidth < 1000
+                        ? 'Elige las opciones que más usas y las tendrás juntas aquí.'
+                        : 'Elige las opciones que más usas y quedarán siempre arriba, junto a Deshacer.'
+                      : 'Elige las opciones que más usas y saldrán primero en la barra.'}
+                </p>
+              )}
+              <button
+                type="button"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
+                  setPicking(true);
+                  setTab('inicio');
+                }}
+                className="hit-44 ml-1 mt-1.5 inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--color-md-secondary-container)] px-4 text-xs font-bold text-[var(--color-md-on-secondary-container)] active:scale-95"
+              >
+                <Star className="h-4 w-4" aria-hidden="true" />
+                {favorites.length > 0 ? 'Cambiar favoritas' : 'Elegir favoritas'}
+              </button>
+            </section>
+            {myRecents.length > 0 && (
+              <section aria-label="Últimas usadas" className="mt-2">
+                <h3 className="px-2 pb-1 pt-2 text-11px font-bold text-[var(--color-md-on-surface-variant)]">Últimas usadas</h3>
+                <OptionTiles options={myRecents} {...tiles} />
+              </section>
+            )}
+          </>
         ) : (
           groups.map((group) => (
             <section key={group} aria-label={group}>
               {groups.length > 1 && <h3 className="px-2 pb-1 pt-2 text-11px font-bold text-[var(--color-md-on-surface-variant)]">{group}</h3>}
-              <div className="grid grid-cols-4 gap-1">
-                {options
-                  .filter((option) => option.section === shown && option.group === group)
-                  .map((option) => (
-                    <button
-                      key={option.key}
-                      type="button"
-                      disabled={option.disabled}
-                      aria-pressed={option.menuTrigger ? undefined : option.isActive}
-                      title={option.detail ? `${option.name} (${option.detail})` : option.name}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => choose(option)}
-                      className={`flex min-h-[66px] flex-col items-center gap-1 rounded-2xl px-0.5 pb-1.5 pt-2.5 text-center transition-colors active:scale-95 disabled:opacity-40 ${
-                        option.isActive
-                          ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
-                          : 'text-[var(--color-md-on-surface)] hover:bg-[var(--color-md-surface-container)]'
-                      }`}
-                    >
-                      <option.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                      <span className="line-clamp-2 text-11px font-medium leading-tight">{option.name}</span>
-                    </button>
-                  ))}
-              </div>
+              <OptionTiles options={options.filter((option) => option.section === shown && option.group === group)} {...tiles} />
             </section>
           ))
         )}

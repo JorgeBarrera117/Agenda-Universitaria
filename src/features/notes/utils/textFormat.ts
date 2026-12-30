@@ -3,11 +3,27 @@ import { LINE_HEIGHTS } from '../extensions/LineHeight';
 import { isHighlightColor } from '../extensions/NoteHighlight';
 import type { BlockType } from '../types/editorToolbar';
 import { toHexColor } from './colorHex';
-import { BLOCK_TYPES, FONT_FAMILIES, FONT_SIZES } from './editorToolbarOptions';
+import { BLOCK_TYPES, FONT_FAMILIES } from './editorToolbarOptions';
+import { blockFontPx, fontSizeOptions, parseFontPx } from './fontSizes';
 import { hasMultiCellSelection } from './tableShading';
 
+/** Los tamaños distintos que hay en lo seleccionado, en el orden del texto. */
+function selectedFontSizes(editor: Editor, apa: boolean): number[] {
+  const { doc, selection } = editor.state;
+  const sizes = new Set<number>();
+  selection.ranges.forEach(({ $from, $to }) =>
+    doc.nodesBetween($from.pos, $to.pos, (node, _pos, parent) => {
+      if (!node.isText || !parent) return;
+      const own = parseFontPx(node.marks.find((mark) => mark.type.name === 'textStyle')?.attrs.fontSize);
+      const block: BlockType = parent.type.name === 'codeBlock' ? 'code' : parent.type.name === 'heading' ? (`h${parent.attrs.level}` as BlockType) : 'paragraph';
+      sizes.add(own ?? blockFontPx(block, apa));
+    })
+  );
+  return [...sizes];
+}
+
 /** El formato del texto donde está el cursor: lo que la barra y sus menús muestran como activo. */
-export function readTextFormat(editor: Editor) {
+export function readTextFormat(editor: Editor, apa = false) {
   const activeHighlightAttr: unknown = editor.isActive('highlight') ? editor.getAttributes('highlight').color : null;
   const activeHighlight = isHighlightColor(activeHighlightAttr) ? activeHighlightAttr : null;
 
@@ -35,9 +51,20 @@ export function readTextFormat(editor: Editor) {
 
   const listItemType = editor.isActive('taskItem') ? 'taskItem' : 'listItem';
   const activeFontFamilyAttr: unknown = editor.getAttributes('textStyle').fontFamily;
-  const activeFontSizeAttr: unknown = editor.getAttributes('textStyle').fontSize;
   const activeFont = FONT_FAMILIES.find((font) => font.value === activeFontFamilyAttr) ?? FONT_FAMILIES[0];
-  const activeSize = FONT_SIZES.find((size) => size.value === activeFontSizeAttr) ?? FONT_SIZES[1];
+  // El tamaño que se ve: el elegido o, si no hay, el del título o párrafo donde está el cursor
+  const blockPx = blockFontPx(currentBlock, apa);
+  const sizeOptions = fontSizeOptions(blockPx);
+  const selectedSizes = editor.state.selection.empty ? [] : selectedFontSizes(editor, apa);
+  const sizePx = selectedSizes[0] ?? parseFontPx(editor.getAttributes('textStyle').fontSize) ?? blockPx;
+  const activeSize = {
+    px: sizePx,
+    /** Lo seleccionado tiene letra de varios tamaños. */
+    mixed: selectedSizes.length > 1,
+    /** Distinto del propio del bloque. */
+    custom: sizePx !== blockPx,
+    label: selectedSizes.length > 1 ? 'varios' : String(sizePx),
+  };
 
   const currentLineHeight = (editor.getAttributes('paragraph').lineHeight ?? editor.getAttributes('heading').lineHeight ?? null) as string | null;
   const activeLineHeight = LINE_HEIGHTS.find((option) => option.value === currentLineHeight) ?? LINE_HEIGHTS[0];
@@ -53,6 +80,8 @@ export function readTextFormat(editor: Editor) {
     listItemType,
     activeFont,
     activeSize,
+    sizeOptions,
+    blockPx,
     activeLineHeight,
   };
 }

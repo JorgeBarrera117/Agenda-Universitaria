@@ -51,11 +51,12 @@ export function useToolbarMenus(docked: boolean) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [docked]);
 
-  /** PC: abre el menú bajo el botón cuya etiqueta empieza por `labelPrefix`. */
-  const openAnchoredMenu = (menu: ToolbarMenuId, labelPrefix: string) => {
+  /** PC: abre el menú bajo el botón cuya etiqueta empieza por `labelPrefix`. `width`: lo que ocupa, para que no se salga. */
+  const openAnchoredMenu = (menu: ToolbarMenuId, labelPrefix: string, width = 0) => {
     const toolbar = document.querySelector<HTMLElement>('[role="toolbar"][aria-label^="Herramientas"]');
     const button = toolbar?.querySelector<HTMLElement>(`button[aria-label^="${labelPrefix}"]`);
-    setComboAnchor(toolbar && button ? button.getBoundingClientRect().left - toolbar.getBoundingClientRect().left : null);
+    const bar = toolbar?.getBoundingClientRect();
+    setComboAnchor(bar && button ? Math.min(button.getBoundingClientRect().left - bar.left, bar.width - width) : null);
     toggleMenu(menu);
   };
 

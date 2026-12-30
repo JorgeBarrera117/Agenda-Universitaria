@@ -17,6 +17,9 @@ export interface EditorOption {
   isActive?: boolean;
   disabled?: boolean;
   menuTrigger?: boolean;
+  /** Franja de color bajo el ícono, cuando la opción está entre las favoritas de la barra. */
+  indicatorColor?: ToolbarAction['indicatorColor'];
+  indicatorHex?: string;
 }
 
 /** Otras palabras con las que un estudiante buscaría cada opción. */
@@ -60,7 +63,6 @@ const SYNONYMS: Record<string, string> = {
   'ins-voice': 'audio grabar grabacion microfono',
   'paste-image': 'foto portapapeles',
   table: 'cuadro cuadricula filas columnas celdas',
-  'table-grid': 'cuadro cuadricula filas columnas celdas',
   formula: 'ecuacion matematica integral raiz fraccion latex',
   link: 'enlace vinculo pagina web url internet',
   symbol: 'simbolos griego pi flecha matematica especial',
@@ -135,6 +137,8 @@ export function sectionOptions(section: { id: ToolbarSection; label: string }, g
         isActive: action.isActive,
         disabled: action.disabled,
         menuTrigger: action.menuTrigger,
+        indicatorColor: action.indicatorColor,
+        indicatorHex: action.indicatorHex,
       };
     })
   );
