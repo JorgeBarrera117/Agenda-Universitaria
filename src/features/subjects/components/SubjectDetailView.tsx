@@ -25,7 +25,7 @@ import { AGENDA_TYPE_LABEL, type AgendaEvent } from '../../agenda/types';
 import { AgendaTypeIcon } from '../../agenda/components/AgendaTypeIcon';
 import { agendaEventColor } from '../../agenda/components/agendaVisuals';
 import { completionActionLabel, completionWords, isCompletable } from '../../agenda/utils/agendaCompletion';
-import { longDayLabel } from '../../agenda/utils/agendaDates';
+import { longDayLabel, relativeDayLabel } from '../../agenda/utils/agendaDates';
 
 import type { ToastAction } from '../../../shared/components/ContextualToast';
 import { useMinuteNow } from '../../../shared/hooks/useMinuteNow';
@@ -57,7 +57,7 @@ import { useTodayKey } from '../../agenda/hooks/useTodayKey';
 import { scheduleWeekday } from '../../agenda/utils/agendaDates';
 import { SubjectWeekStrip } from './SubjectWeekStrip';
 import { CHIP_TEXT_BUTTON_CLASS } from '../../../shared/styles/surfaces';
-import { inkFor } from '../../../shared/utils/ink';
+import { fillWithInk, inkFor } from '../../../shared/utils/ink';
 
 interface SubjectDetailViewProps {
   subject: Subject;
@@ -132,7 +132,10 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
   const { events, setDone } = useAgenda();
   const pendingEvents = pendingOfSubject(events, subject.id, todayKey);
   const now = useMinuteNow();
-  const nextClass = subject.isArchived ? null : nextClassLabel(slots, now, timeFormatter.time, events);
+  // «Próxima clase: lun 08:00» o «En clase ahora, hasta las 10:00» → rótulo y valor de su fila
+  const nextClassParts = (subject.isArchived ? null : nextClassLabel(slots, now, timeFormatter.time, events))?.match(/^(.+?)(?:: |, )(.+)$/);
+  const nextClass = nextClassParts && { label: nextClassParts[1], value: nextClassParts[2].charAt(0).toUpperCase() + nextClassParts[2].slice(1) };
+  const virtualDefault = isSlotVirtual({ classroom: subject.classroomDefault });
 
   // Al completarlo desaparece de la lista: el aviso dice qué pasó y deja volver atrás
   const complete = async (event: AgendaEvent) => {
@@ -203,23 +206,13 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
             <SubjectIcon icon={subject.icon} className="h-8 w-8" />
           </DetailIconTile>
         }
+        kicker={subject.code}
         title={subject.name}
-        chips={
+        chips={(subject.isArchived || hasCredits || studiedThisWeek > 0) && (
           <>
             {subject.isArchived && (
               <DetailChip tone="tonal" icon={<Archive className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}>
                 Archivada{subject.semester ? ` · ${subject.semester}` : ''}
-              </DetailChip>
-            )}
-            {nextClass && (
-              <DetailChip tone="tonal" icon={<Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}>
-                {nextClass}
-              </DetailChip>
-            )}
-            {subject.code && (
-              <DetailChip>
-                <span className="sr-only">Código: </span>
-                {subject.code}
               </DetailChip>
             )}
             {hasCredits && (
@@ -232,14 +225,8 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                 {formatStudyMinutes(studiedThisWeek)} de estudio esta semana
               </DetailChip>
             )}
-            {subject.classroomDefault && (
-              <DetailChip icon={React.createElement(isSlotVirtual({ classroom: subject.classroomDefault }) ? Laptop : MapPin, { className: 'h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]', 'aria-hidden': true })}>
-                <span className="sr-only">Aula habitual: </span>
-                {subject.classroomDefault}
-              </DetailChip>
-            )}
           </>
-        }
+        )}
         actions={
           <DetailActions>
             <DetailAction
@@ -264,20 +251,39 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
             />
           </DetailActions>
         }
-      />
+      >
+        {nextClass && (
+          <DetailRow
+            leading={
+              <span className="flex h-10 w-10 items-center justify-center rounded-full" style={fillWithInk(subject.color)}>
+                <Clock className="h-[18px] w-[18px]" />
+              </span>
+            }
+            label={nextClass.label}
+            value={nextClass.value}
+          />
+        )}
+        {subject.classroomDefault && (
+          <DetailRow
+            icon={virtualDefault ? <Laptop className="h-[18px] w-[18px]" /> : <MapPin className="h-[18px] w-[18px]" />}
+            label={virtualDefault ? 'Clases virtuales' : 'Aula habitual'}
+            value={subject.classroomDefault}
+          />
+        )}
+      </DetailHero>
 
       {/* Primero lo que tiene fecha límite; el horario cambia poco (posición serial, Zeigarnik) */}
       {pendingEvents.length > 0 && (
         <DetailSection
-          icon={<CalendarClock className="h-4 w-4" />}
-          title="Pendiente en la agenda"
+          icon={<CalendarClock className="h-[18px] w-[18px]" />}
+          title="Pendiente"
           trailing={
-            <span className="text-11px font-semibold text-[var(--color-md-on-surface-variant)]">
-              {pendingEvents.length} {pendingEvents.length === 1 ? 'pendiente' : 'pendientes'}
+            <span className="shrink-0 px-1 text-14px font-semibold text-[var(--color-md-on-surface-variant)]">
+              {pendingEvents.length}
             </span>
           }
         >
-          <ul className="space-y-2">
+          <ul className="space-y-1.5">
             {pendingEvents.map((ev) => {
               const overdue = ev.type === 'task' && ev.date < todayKey;
               const badgeColor = agendaEventColor(ev, [subject]);
@@ -287,7 +293,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
               return (
                 <li
                   key={ev.id}
-                  className="flex min-h-[60px] items-center gap-1 rounded-3xl bg-[var(--color-md-surface-container)] p-1.5"
+                  className="flex min-h-[60px] items-center gap-1 rounded-[20px] bg-[var(--color-md-surface-container)] px-2 py-1.5"
                 >
                   {isCompletable(ev.type) ? (
                     <button
@@ -304,7 +310,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                     </button>
                   ) : (
                     <span
-                      className="mx-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                      className="mx-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
                       style={{ backgroundColor: badgeColor, color: badgeInk }}
                       aria-hidden="true"
                     >
@@ -318,14 +324,14 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                     disabled={!onOpenEvent}
                     onClick={() => onOpenEvent?.(ev)}
                     aria-label={`Ver ${ev.title}, ${AGENDA_TYPE_LABEL[ev.type].toLowerCase()}, ${longDayLabel(ev.date)}`}
-                    className="flex min-w-0 flex-1 items-center gap-2 rounded-2xl px-1.5 py-0.5 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/[0.05]"
+                    className="flex min-w-0 flex-1 items-center gap-2 rounded-2xl px-1.5 py-0.5 text-left font-sans tracking-normal transition-colors hover:bg-[var(--color-md-on-surface)]/[0.05]"
                   >
                   <span className="min-w-0 flex-1 space-y-0.5">
-                    <span className="block truncate text-sm font-bold text-[var(--color-md-on-surface)]">{ev.title}</span>
+                    <span className="line-clamp-2 break-words text-base font-semibold leading-snug text-[var(--color-md-on-surface)]">{ev.title}</span>
                     {/* Un renglón: qué es y para cuándo; el rojo y «Vencida» solo si ya pasó */}
-                    <span className="flex min-w-0 items-center gap-1.5 text-xs text-[var(--color-md-on-surface-variant)]">
-                      <span className={`truncate ${overdue ? 'font-semibold text-[var(--color-md-error)]' : ''}`}>
-                        {overdue ? 'Vencida' : AGENDA_TYPE_LABEL[ev.type]} · {longDayLabel(ev.date)}
+                    <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-14px leading-snug text-[var(--color-md-on-surface-variant)]">
+                      <span className={`${overdue ? 'font-semibold text-[var(--color-md-error)]' : ''}`}>
+                        {overdue ? 'Vencida' : AGENDA_TYPE_LABEL[ev.type]} · {relativeDayLabel(ev.date, todayKey)}
                         {ev.time ? ` · ${timeFormatter.time(ev.time)}` : ''}
                       </span>
                       {steps.length > 0 && (
@@ -347,7 +353,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
 
       {/* Horario semanal */}
       <DetailSection
-        icon={<CalendarDays className="h-4 w-4" />}
+        icon={<CalendarDays className="h-[18px] w-[18px]" />}
         title="Horario semanal"
         trailing={
           <span className="flex items-center">
@@ -367,7 +373,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
       >
         {sortedSlots.length === 0 ? (
           <div className="space-y-3">
-            <p className="text-xs text-[var(--color-md-on-surface-variant)]">
+            <p className="px-1 text-14px text-[var(--color-md-on-surface-variant)]">
               Esta materia todavía no tiene clases en el horario.
             </p>
             {onAddSlot && (
@@ -386,11 +392,11 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
             {/* La semana de la materia, la misma tira de su tarjeta en Materias (ADR 021) */}
             <div className="max-w-sm space-y-2">
               <SubjectWeekStrip slots={sortedSlots} color={subject.color} todayWeekday={todayWeekday} />
-              <p className="text-xs font-semibold text-[var(--color-md-on-surface-variant)]">
+              <p className="px-1 text-14px font-medium text-[var(--color-md-on-surface-variant)]">
                 {sortedSlots.length} {sortedSlots.length === 1 ? 'clase' : 'clases'} · {formatDuration(weeklyMinutes)} por semana
               </p>
             </div>
-          <ul className="space-y-2">
+          <ul className="space-y-1.5">
             {sortedSlots.map((slot) => {
               const virtual = isSlotVirtual(slot);
               const location = describeSlotLocation(slot);
@@ -405,31 +411,33 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                     onClick={() => onEditSlot?.(slot)}
                     disabled={!onEditSlot}
                     aria-label={`Editar la clase del ${DAY_NAMES[slot.dayOfWeek].toLowerCase()}, ${timeFormatter.range(slot.startTime, slot.endTime, ' a ')}`}
-                    className="flex min-w-0 flex-1 items-center gap-3 rounded-3xl bg-[var(--color-md-surface-container)] p-2 pr-3 text-left transition-[filter] duration-150 hover:brightness-[0.97] disabled:pointer-events-none"
+                    className="flex min-h-[60px] min-w-0 flex-1 items-center gap-3 rounded-[20px] bg-[var(--color-md-surface-container)] px-2.5 py-2 text-left font-sans tracking-normal transition-[filter] duration-150 hover:brightness-[0.97] disabled:pointer-events-none"
                   >
                     <span
                       aria-hidden="true"
-                      className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl ${
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                         isToday
                           ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
-                          : 'bg-[var(--md-card-surface)] text-[var(--color-md-on-surface)] shadow-2xs'
+                          : 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
                       }`}
                     >
-                      {isToday && <span className="text-11px font-bold uppercase leading-none tracking-wide opacity-80">Hoy</span>}
-                      <span className="text-sm font-black leading-tight">{SHORT_DAY_NAMES[slot.dayOfWeek]}</span>
+                      <span className="text-13px font-bold leading-none">{SHORT_DAY_NAMES[slot.dayOfWeek]}</span>
                     </span>
-                    <span className="min-w-0 flex-1 space-y-0.5">
-                      <span className="block text-sm font-bold tabular-nums text-[var(--color-md-on-surface)]">
-                        {timeFormatter.range(slot.startTime, slot.endTime)}
-                        <span className="font-medium text-[var(--color-md-on-surface-variant)]"> · {formatDuration(duration)}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-13px leading-snug text-[var(--color-md-on-surface-variant)]">
+                        {DAY_NAMES[slot.dayOfWeek]}
+                        {isToday && ' · hoy'} · {formatDuration(duration)}
                       </span>
-                      <span className="flex min-w-0 items-center gap-1 text-xs text-[var(--color-md-on-surface-variant)]">
+                      <span className="block text-base font-semibold leading-snug tabular-nums text-[var(--color-md-on-surface)]">
+                        {timeFormatter.range(slot.startTime, slot.endTime)}
+                      </span>
+                      <span className="flex min-w-0 items-center gap-1.5 text-14px leading-snug text-[var(--color-md-on-surface-variant)]">
                         {virtual ? (
                           <Laptop className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
                         ) : (
                           <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
                         )}
-                        <span className="truncate">
+                        <span className="min-w-0 break-words">
                           {virtual ? `Virtual${location ? ` · ${location}` : ''}` : (location ?? 'Presencial · sin aula indicada')}
                         </span>
                       </span>
@@ -472,24 +480,18 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
       </DetailSection>
 
       {/* Catedrático titular */}
-      <DetailSection icon={<GraduationCap className="h-4 w-4" />} title="Docente">
+      <DetailSection icon={<GraduationCap className="h-[18px] w-[18px]" />} title="Docente">
         {professor ? (
           <DetailRow
             icon={null}
-            leading={<ProfessorAvatar name={professor.name} icon={professor.icon} color={professor.color} size="contact" shape="circle" />}
-            value={
-              <>
-                <span className="block truncate font-bold">{professor.name}</span>
-                <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">
-                  {professor.email || professor.phone || professor.office || 'Ver ficha de contacto'}
-                </span>
-              </>
-            }
+            leading={<ProfessorAvatar name={professor.name} icon={professor.icon} color={professor.color} size="row" shape="circle" />}
+            value={professor.name}
+            detail={professor.office || professor.email || professor.phone || 'Ver ficha de contacto'}
             onClick={onSelectProfessor ? () => onSelectProfessor(professor) : undefined}
           />
         ) : (
           <div className="space-y-3">
-            <p className="text-xs text-[var(--color-md-on-surface-variant)]">Sin docente asignado.</p>
+            <p className="px-1 text-14px text-[var(--color-md-on-surface-variant)]">Sin docente asignado.</p>
             <button
               type="button"
               onClick={onEdit}

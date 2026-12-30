@@ -3,6 +3,7 @@ import { BookOpen, BookPlus, CalendarCheck, CalendarPlus, Edit2, Mail, MapPin, P
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { PAGE_HEADER_SECONDARY_BUTTON } from '../../../shared/components/PageHeader';
 import {
+  CopyButton,
   DetailAction,
   DetailActions,
   DetailHero,
@@ -139,15 +140,15 @@ export const ProfessorDetailView: React.FC<ProfessorDetailViewProps> = ({
       />
 
       {(phone || email) && (
-        <DetailSection icon={<UserRound className="h-4 w-4" />} title="Datos de contacto">
+        <DetailSection icon={<UserRound className="h-[18px] w-[18px]" />} title="Datos de contacto">
           <DetailRows>
-            {phone && <DetailRow icon={<Phone className={ROW_ICON} />} label="Teléfono" value={phone} onClick={onOpenContact} />}
-            {email && <DetailRow icon={<Mail className={ROW_ICON} />} label="Correo" value={email} href={`mailto:${email}`} />}
+            {phone && <DetailRow icon={<Phone className={ROW_ICON} />} label="Teléfono" value={phone} onClick={onOpenContact} trailing={<CopyButton text={phone} what="el teléfono" />} />}
+            {email && <DetailRow icon={<Mail className={ROW_ICON} />} label="Correo" value={<>{email.slice(0, email.indexOf('@') + 1)}<wbr />{email.slice(email.indexOf('@') + 1)}</>} href={`mailto:${email}`} trailing={<CopyButton text={email} what="el correo" />} />}
           </DetailRows>
         </DetailSection>
       )}
 
-      <DetailSection icon={<CalendarCheck className="h-4 w-4" />} title="Asesorías y cubículo">
+      <DetailSection icon={<CalendarCheck className="h-[18px] w-[18px]" />} title="Asesorías y cubículo">
         {professor.office || professor.notes ? (
           <DetailRows>
             {professor.office && <DetailRow icon={<MapPin className={ROW_ICON} />} label="Cubículo u oficina" value={professor.office} />}
@@ -157,7 +158,7 @@ export const ProfessorDetailView: React.FC<ProfessorDetailViewProps> = ({
           </DetailRows>
         ) : (
           <div className="space-y-3">
-            <p className="text-xs text-[var(--color-md-on-surface-variant)]">Aún no guardaste su cubículo ni cuándo da asesorías.</p>
+            <p className="px-1 text-14px text-[var(--color-md-on-surface-variant)]">Aún no guardaste su cubículo ni cuándo da asesorías.</p>
             <button type="button" onClick={onEdit} className={EMPTY_ACTION_CLASS}>
               <CalendarPlus className={ROW_ICON} aria-hidden="true" />
               Agregar asesorías
@@ -166,10 +167,10 @@ export const ProfessorDetailView: React.FC<ProfessorDetailViewProps> = ({
         )}
       </DetailSection>
 
-      <DetailSection icon={<BookOpen className="h-4 w-4" />} title="Materias que imparte">
+      <DetailSection icon={<BookOpen className="h-[18px] w-[18px]" />} title="Materias que imparte">
         {subjects.length === 0 ? (
           <div className="space-y-3">
-            <p className="text-xs text-[var(--color-md-on-surface-variant)]">Todavía no tiene ninguna de tus materias.</p>
+            <p className="px-1 text-14px text-[var(--color-md-on-surface-variant)]">Todavía no tiene ninguna de tus materias.</p>
             <button type="button" onClick={onEdit} className={EMPTY_ACTION_CLASS}>
               <BookPlus className={ROW_ICON} aria-hidden="true" />
               Elegir materias
@@ -189,8 +190,8 @@ export const ProfessorDetailView: React.FC<ProfessorDetailViewProps> = ({
                 key={subject.id}
                 icon={null}
                 leading={<SubjectBadge icon={subject.icon} color={subject.color} size="lg" />}
-                label={[subject.code || 'Materia', daysOf(subject.id)].filter(Boolean).join(' · ')}
-                value={<span className="font-bold">{subject.name}</span>}
+                value={subject.name}
+                detail={[subject.code, daysOf(subject.id)].filter(Boolean).join(' · ')}
                 onClick={onSelectSubject ? () => onSelectSubject(subject) : undefined}
               />
             ))}

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AlertTriangle, BookOpen, Clock, Mail, MapPin, Phone, Plus, UserPlus, X } from 'lucide-react';
+import { DetailRow, DetailRows } from '../../../shared/components/detail/DetailKit';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { AlertBanner, Button } from '../../../shared/components/atoms';
 import { M3Select, type M3SelectOption } from '../../../shared/components/M3Select';
@@ -25,31 +26,6 @@ interface ImportProfessorModalProps {
   onClose: () => void;
   onImported: (result: { name: string; linkedSubjects: number; createdSubjects: number }) => void;
 }
-
-interface ContactRowProps {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-  multiline?: boolean;
-}
-
-const ContactRow: React.FC<ContactRowProps> = ({ icon, label, value, multiline }) => (
-  <li className="flex items-start gap-2.5">
-    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]">
-      {icon}
-    </span>
-    <div className="min-w-0 flex-1">
-      <p className="text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">{label}</p>
-      <p
-        className={`text-xs font-semibold text-[var(--color-md-on-surface)] ${
-          multiline ? 'whitespace-pre-line leading-relaxed' : 'break-words'
-        }`}
-      >
-        {value}
-      </p>
-    </div>
-  </li>
-);
 
 /**
  * Vista previa de un docente compartido (.agcontact) y vínculo con las materias del estudiante.
@@ -149,14 +125,14 @@ export const ImportProfessorModal: React.FC<ImportProfessorModalProps> = ({ shar
 
         {/* Datos de contacto */}
         {hasContactData ? (
-          <ul className="space-y-2.5">
-            {professor.email && <ContactRow icon={<Mail className="h-3.5 w-3.5" aria-hidden="true" />} label="Correo" value={professor.email} />}
-            {professor.phone && <ContactRow icon={<Phone className="h-3.5 w-3.5" aria-hidden="true" />} label="Teléfono" value={professor.phone} />}
-            {professor.office && <ContactRow icon={<MapPin className="h-3.5 w-3.5" aria-hidden="true" />} label="Cubículo" value={professor.office} />}
+          <DetailRows>
+            {professor.email && <DetailRow icon={<Mail className="h-[18px] w-[18px]" aria-hidden="true" />} label="Correo" value={professor.email} />}
+            {professor.phone && <DetailRow icon={<Phone className="h-[18px] w-[18px]" aria-hidden="true" />} label="Teléfono" value={professor.phone} />}
+            {professor.office && <DetailRow icon={<MapPin className="h-[18px] w-[18px]" aria-hidden="true" />} label="Cubículo" value={professor.office} />}
             {professor.notes && (
-              <ContactRow icon={<Clock className="h-3.5 w-3.5" aria-hidden="true" />} label="Asesorías" value={professor.notes} multiline />
+              <DetailRow icon={<Clock className="h-[18px] w-[18px]" aria-hidden="true" />} label="Asesorías" value={professor.notes} multiline />
             )}
-          </ul>
+          </DetailRows>
         ) : (
           <p className="text-xs italic text-[var(--color-md-on-surface-variant)]">El contacto no incluye correo, teléfono ni cubículo.</p>
         )}

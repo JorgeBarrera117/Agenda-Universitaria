@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Camera, Copy, Edit2, Image as ImageIcon, Info, Loader2, Mic, Share2, Tags, Trash2, X } from 'lucide-react';
+import { CalendarDays, Camera, Copy, Edit2, Image as ImageIcon, Info, Loader2, Mic, PencilLine, Share2, Tags, Trash2, Type, X } from 'lucide-react';
 import { IMAGE_ACCEPT } from '../../../shared/utils/imageFormats';
 import { SubjectBadge, SubjectIcon } from '../../subjects/components/SubjectIcon';
 import { VoiceNoteEmbed, VoiceNotesSection, VoiceRecorderModal } from './VoiceNotes';
@@ -11,7 +11,7 @@ import { VOICE_NOTE_ATTR, getEmbeddedAudioIds, removeVoiceNoteEmbed } from '../u
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { PAGE_HEADER_PRIMARY_BUTTON, PageHeader } from '../../../shared/components/PageHeader';
-import { DetailAction, DetailActions, DetailChip, DetailHero, DetailIconTile } from '../../../shared/components/detail/DetailKit';
+import { DetailAction, DetailActions, DetailChip, DetailHero, DetailIconTile, DetailRow, DetailRows } from '../../../shared/components/detail/DetailKit';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { ImageZoomModal } from '../../../shared/components/ImageZoomModal';
 import { useObjectUrl } from '../../../shared/hooks/useObjectUrl';
@@ -24,6 +24,8 @@ import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
 import { formatNoteDate, getNoteStats } from '../utils/noteListHelpers';
 import type { NoteCategory } from '../utils/personalNotes';
 import type { Note, NoteAudio, NoteImage, UpdateNoteDTO } from '../types';
+
+const DETAIL_ICON = 'h-[18px] w-[18px]';
 
 interface NoteReaderViewProps {
   note: Note;
@@ -478,24 +480,13 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
       <ContextualToast message={toast?.text ?? null} action={toast?.action} bottomOffset="compact" onClose={onClearToast} />
 
       <Modal isOpen={isDetailsModalOpen} onClose={() => setIsDetailsModalOpen(false)} title="Información del apunte" maxWidth="sm">
-        <dl className="divide-y divide-[var(--color-md-outline-variant)] text-sm soft:space-y-1.5 soft:divide-y-0">
-          {[
-            ['Palabras', String(stats.words)],
-            ['Caracteres', String(stats.chars)],
-            ['Fotos del pizarrón', String(readingNoteImages.length)],
-            ['Notas de voz', String(readingNoteAudios.length)],
-            ['Creado', dateOf(note.createdAt)],
-            ['Última edición', dateOf(note.updatedAt)],
-          ].map(([term, value]) => (
-            <div
-              key={term}
-              className="flex justify-between gap-4 py-2 soft:rounded-2xl soft:bg-[var(--color-md-on-surface)]/[0.05] soft:px-3.5 soft:py-2.5"
-            >
-              <dt className="text-[var(--color-md-on-surface-variant)]">{term}</dt>
-              <dd className="text-right font-semibold text-[var(--color-md-on-surface)]">{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <DetailRows>
+          <DetailRow icon={<CalendarDays className={DETAIL_ICON} />} label="Creado" value={dateOf(note.createdAt)} />
+          <DetailRow icon={<PencilLine className={DETAIL_ICON} />} label="Última edición" value={dateOf(note.updatedAt)} />
+          <DetailRow icon={<Type className={DETAIL_ICON} />} label="Texto" value={`${stats.words} ${stats.words === 1 ? 'palabra' : 'palabras'}`} detail={`${stats.chars} caracteres`} />
+          {readingNoteImages.length > 0 && <DetailRow icon={<ImageIcon className={DETAIL_ICON} />} label="Fotos del pizarrón" value={readingNoteImages.length} />}
+          {readingNoteAudios.length > 0 && <DetailRow icon={<Mic className={DETAIL_ICON} />} label="Notas de voz" value={readingNoteAudios.length} />}
+        </DetailRows>
         <ModalActions>
           <Button icon={<X className="h-4 w-4" aria-hidden="true" />} variant="secondary" size="sm" onClick={() => setIsDetailsModalOpen(false)}>
             Cerrar

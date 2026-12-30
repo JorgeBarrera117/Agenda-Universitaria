@@ -288,7 +288,6 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onEditorActiveChan
       onRequestRename={setToRename}
       onRequestReassign={(doc) => openReassign(doc, 'details')}
       onRequestDelete={setToDelete}
-      onShowToast={(text) => setNotice({ text })}
     />
   );
   if (detailView && !hasPanel) {

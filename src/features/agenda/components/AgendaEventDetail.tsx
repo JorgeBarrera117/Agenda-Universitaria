@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, BellOff, BookOpenCheck, CalendarArrowUp, CalendarDays, CalendarPlus, CalendarX, Check, Clock, Edit2, ExternalLink, GraduationCap, Info, Link2, ListChecks, MapPin, Mic, Paperclip, Repeat, Share2, StickyNote, Timer, Trash2, Undo2 } from 'lucide-react';
+import { Bell, BellOff, BookOpenCheck, CalendarArrowUp, CalendarClock, CalendarDays, CalendarX, Check, Clock, Edit2, ExternalLink, FileText, GraduationCap, Link2, ListChecks, MapPin, Mic, Paperclip, Repeat, Share2, StickyNote, Timer, Trash2, Undo2 } from 'lucide-react';
 import { studyTimer } from '../../study/state/studyTimerStore';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { PAGE_HEADER_SECONDARY_BUTTON } from '../../../shared/components/PageHeader';
@@ -9,6 +9,8 @@ import {
   DetailChip,
   DetailHero,
   DetailIconTile,
+  DetailFootnote,
+  DetailHeading,
   DetailRow,
   DetailRows,
   DetailScreen,
@@ -121,7 +123,9 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
 
   const dateValue = multiDay
     ? `Del ${longDayLabel(event.date).toLowerCase()} al ${longDayLabel(event.endDate as string).toLowerCase()}`
-    : `${longDayLabel(event.date)} · ${distanceLabel(event.date, todayKey)}`;
+    : longDayLabel(event.date);
+  // «Para hoy» ya lo dice el estado, arriba
+  const distance = multiDay || status.tone === 'today' ? null : distanceLabel(event.date, todayKey);
 
   return (
     <DetailScreen
@@ -234,9 +238,9 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
         }
       />
 
-      <DetailSection icon={<Info className="h-4 w-4" />} title="Cuándo y dónde">
+      <DetailSection icon={<CalendarClock className="h-[18px] w-[18px]" />} title="Cuándo y dónde">
         <DetailRows>
-          <DetailRow icon={<CalendarDays className={ROW_ICON} />} label={multiDay ? 'Días' : 'Fecha'} value={dateValue} />
+          <DetailRow icon={<CalendarDays className={ROW_ICON} />} label={multiDay ? 'Días' : 'Fecha'} value={dateValue} detail={distance && distance.charAt(0).toUpperCase() + distance.slice(1)} />
           {!isHoliday && event.time && (
             <DetailRow icon={<Clock className={ROW_ICON} />} label="Hora" value={formatClockTime(event.time, timeFormat)} />
           )}
@@ -258,9 +262,9 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
                       </span>
                     ))}
                     {!event.done && alertMoments(event, now).length === 0 && (
-                      <span className="block text-xs text-[var(--color-md-on-surface-variant)]">Ya pasó: no llegará ningún aviso más.</span>
+                      <span className="block text-14px font-normal text-[var(--color-md-on-surface-variant)]">Ya pasó: no llegará ningún aviso más.</span>
                     )}
-                    {!notificationsEnabled && <span className="block">Las notificaciones están apagadas en Ajustes.</span>}
+                    {!notificationsEnabled && <span className="block text-14px text-[var(--color-md-error)]">Las notificaciones están apagadas en Ajustes.</span>}
                   </>
                 )
               }
@@ -301,32 +305,28 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
           {subject && (
             <DetailRow
               icon={null}
-              leading={<SubjectBadge icon={subject.icon} color={subject.color} size="md" />}
+              leading={<SubjectBadge icon={subject.icon} color={subject.color} size="lg" />}
               label="Materia"
-              value={
-                <>
-                  <span className="font-bold">{subject.name}</span>
-                  {subject.code && <span className="whitespace-nowrap text-[var(--color-md-on-surface-variant)]"> · {subject.code}</span>}
-                </>
-              }
+              value={subject.name}
+              detail={subject.code}
               onClick={onOpenSubject ? () => onOpenSubject(subject.id) : undefined}
             />
           )}
-          {addedDay && <DetailRow icon={<CalendarPlus className={ROW_ICON} />} label="Añadida" value={longDayLabel(addedDay)} />}
         </DetailRows>
+        {addedDay && <DetailFootnote>Añadida el {longDayLabel(addedDay).toLowerCase()}</DetailFootnote>}
       </DetailSection>
 
       {steps.length > 0 && (
         <DetailSection
-          icon={<ListChecks className="h-4 w-4" />}
+          icon={<ListChecks className="h-[18px] w-[18px]" />}
           title="Pasos"
-          trailing={<span className="text-xs font-bold text-[var(--color-md-on-surface-variant)]">{stepsDone} de {steps.length}</span>}
+          trailing={<span className="shrink-0 px-1 text-14px font-semibold text-[var(--color-md-on-surface-variant)]">{stepsDone} de {steps.length}</span>}
         >
           {/* Barra de avance */}
           <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-[var(--color-md-surface-container-high)]" aria-hidden="true">
             <div className="h-full rounded-full bg-[var(--color-md-primary)] transition-[width] duration-300" style={{ width: `${(stepsDone / steps.length) * 100}%` }} />
           </div>
-          <ul className="-mx-2 soft:mx-0 soft:space-y-1.5">
+          <ul className="space-y-1.5">
             {steps.map((item) => (
               <li key={item.id}>
                 <button
@@ -334,10 +334,11 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
                   role="checkbox"
                   aria-checked={item.done}
                   onClick={() => onToggleChecklistItem(item.id)}
-                  className="flex min-h-12 w-full items-center gap-3 rounded-2xl px-2 text-left transition-colors hover:bg-[var(--color-md-surface-container)] soft:rounded-3xl soft:bg-[var(--color-md-on-surface)]/[0.05] soft:px-3"
+                  className="flex min-h-[52px] w-full items-center gap-3 rounded-[20px] bg-[var(--color-md-surface-container)] px-2.5 py-1.5 text-left font-sans tracking-normal transition-[filter] duration-150 hover:brightness-[0.97]"
                 >
+                  {/* En el mismo hueco de 40 px que los íconos de los datos */}
                   <span
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${
+                    className={`mx-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${
                       item.done
                         ? 'border-[var(--color-md-primary)] bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
                         : 'border-[var(--color-md-on-surface-variant)] text-transparent'
@@ -347,7 +348,7 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
                     <Check className="h-4 w-4 stroke-[3]" />
                   </span>
                   <span
-                    className={`min-w-0 flex-1 break-words text-sm ${
+                    className={`min-w-0 flex-1 break-words text-base leading-snug ${
                       item.done ? 'text-[var(--color-md-on-surface-variant)] line-through' : 'text-[var(--color-md-on-surface)]'
                     }`}
                   >
@@ -362,7 +363,7 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
 
       {/* Lo que publicó el profesor: texto plano, separado de las notas del estudiante */}
       {campus && (
-        <DetailSection icon={<GraduationCap className="h-4 w-4" />} title="Del campus">
+        <DetailSection icon={<GraduationCap className="h-[18px] w-[18px]" />} title="Del campus">
           {campus.isGone && (
             <p className="mb-2 flex items-start gap-2 rounded-2xl bg-[var(--color-md-warning-container)] p-3 text-13px text-[var(--color-md-on-warning-container)]">
               <CalendarX className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
@@ -377,49 +378,31 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
                 icon={<GraduationCap className={ROW_ICON} />}
                 label="Curso"
                 value={
-                  campusInfo?.courseName ? (
-                    <>
-                      <span className="font-bold">{campusInfo.courseName}</span>
-                      <span className="block break-all text-xs text-[var(--color-md-on-surface-variant)]">{campus.course}</span>
-                    </>
-                  ) : (
-                    <span className="break-all">{campus.course}</span>
-                  )
+                  campusInfo?.courseName ?? <span className="break-all">{campus.course}</span>
                 }
+                detail={campusInfo?.courseName && <span className="break-all">{campus.course}</span>}
               />
             )}
           </DetailRows>
           {/* El enunciado completo (si se trajo con la sesión) incluye la descripción breve del calendario */}
           {(campus.statement || campus.description) && (
             <div className="mt-3">
-              <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">{campus.statement ? 'Enunciado' : 'Descripción'}</p>
-              <p className="mt-1 whitespace-pre-wrap break-words text-sm text-[var(--color-md-on-surface)]">{campus.statement || campus.description}</p>
+              <DetailHeading className="px-1" icon={<FileText className="h-[18px] w-[18px]" />} title={campus.statement ? 'Enunciado' : 'Descripción'} />
+              <p className="mt-1.5 whitespace-pre-wrap break-words px-1.5 text-base leading-relaxed text-[var(--color-md-on-surface)]">{campus.statement || campus.description}</p>
             </div>
           )}
           {campus.attachments && campus.attachments.length > 0 && (
             <div className="mt-3">
-              <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">Archivos y enlaces del profesor</p>
+              <DetailHeading className="px-1" icon={<Paperclip className="h-[18px] w-[18px]" />} title="Archivos y enlaces del profesor" />
               <ul className="mt-1.5 space-y-1.5">
                 {campus.attachments.map((item) => (
                   <li key={item.url}>
-                    <button
-                      type="button"
+                    <DetailRow
+                      icon={item.kind === 'file' ? <Paperclip className={ROW_ICON} /> : <Link2 className={ROW_ICON} />}
+                      value={item.name}
+                      detail={item.kind === 'file' ? 'Archivo del campus · se abre en el navegador' : new URL(item.url).host}
                       onClick={() => void openExternalUrl(item.url)}
-                      className="flex min-h-12 w-full items-center gap-3 rounded-3xl bg-[var(--color-md-surface-container)] px-3 py-2 text-left transition-[filter] duration-150 hover:brightness-[0.97]"
-                    >
-                      {item.kind === 'file' ? (
-                        <Paperclip className="h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
-                      ) : (
-                        <Link2 className="h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
-                      )}
-                      <span className="min-w-0 flex-1">
-                        <span className="block break-words text-sm font-medium text-[var(--color-md-on-surface)]">{item.name}</span>
-                        <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">
-                          {item.kind === 'file' ? 'Archivo del campus · se abre en el navegador' : new URL(item.url).host}
-                        </span>
-                      </span>
-                      <ExternalLink className="h-4 w-4 shrink-0 text-[var(--color-md-outline)]" aria-hidden="true" />
-                    </button>
+                    />
                   </li>
                 ))}
               </ul>
@@ -444,8 +427,8 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
       )}
 
       {event.notes && (
-        <DetailSection icon={<StickyNote className="h-4 w-4" />} title="Notas">
-          <p className="whitespace-pre-wrap break-words text-sm text-[var(--color-md-on-surface)]">{event.notes}</p>
+        <DetailSection icon={<StickyNote className="h-[18px] w-[18px]" />} title="Notas">
+          <p className="whitespace-pre-wrap break-words px-1.5 pb-1 text-base leading-relaxed text-[var(--color-md-on-surface)]">{event.notes}</p>
         </DetailSection>
       )}
     </DetailScreen>

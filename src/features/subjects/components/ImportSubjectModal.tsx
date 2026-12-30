@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Clock, Download, GraduationCap, MapPin, Video, X, Merge, Plus, RefreshCw } from 'lucide-react';
+import { CalendarDays, Clock, Download, GraduationCap, Laptop, MapPin, X, Merge, Plus, RefreshCw } from 'lucide-react';
+import { DetailHeading, DetailRow, DetailRows } from '../../../shared/components/detail/DetailKit';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { AlertBanner, Button } from '../../../shared/components/atoms';
 import { SegmentedControl, type SegmentedOption } from '../../../shared/components/form/SegmentedControl';
@@ -107,55 +108,37 @@ export const ImportSubjectModal: React.FC<ImportSubjectModalProps> = ({ sharePac
         </section>
 
         {(professor || subject.classroomDefault) && (
-          <ul className="space-y-1.5 text-xs text-[var(--color-md-on-surface)]">
+          <DetailRows>
             {professor && (
-              <li className="flex items-start gap-2">
-                <GraduationCap className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
-                <span>
-                  <strong>{professor.name}</strong>
-                  <span className="text-[var(--color-md-on-surface-variant)]">
-                    {professorIsKnown ? ' · ya está en tus docentes' : ' · se agregará a tus docentes'}
-                  </span>
-                </span>
-              </li>
+              <DetailRow
+                icon={<GraduationCap className="h-[18px] w-[18px]" />}
+                label="Docente"
+                value={professor.name}
+                detail={professorIsKnown ? 'Ya está en tus docentes' : 'Se agregará a tus docentes'}
+              />
             )}
-            {subject.classroomDefault && (
-              <li className="flex items-start gap-2">
-                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
-                {subject.classroomDefault}
-              </li>
-            )}
-          </ul>
+            {subject.classroomDefault && <DetailRow icon={<MapPin className="h-[18px] w-[18px]" />} label="Aula habitual" value={subject.classroomDefault} />}
+          </DetailRows>
         )}
 
         {/* Bloques de horario incluidos */}
         <section className="space-y-1.5">
-          <p className="text-xs font-bold text-[var(--color-md-on-surface)]">
-            Horario ({incomingSlots.length} {incomingSlots.length === 1 ? 'clase' : 'clases'})
-          </p>
+          <DetailHeading className="px-1" icon={<CalendarDays className="h-[18px] w-[18px]" />} title={`Horario · ${incomingSlots.length} ${incomingSlots.length === 1 ? 'clase' : 'clases'}`} />
           {incomingSlots.length === 0 ? (
             <p className="text-xs italic text-[var(--color-md-on-surface-variant)]">La materia no trae clases en el horario.</p>
           ) : (
-            <ul className="space-y-1">
+            <ul className="space-y-1.5">
               {incomingSlots.map((slot, index) => {
                 const location = describeSlotLocation(slot);
                 const virtual = isSlotVirtual(slot);
                 return (
-                  <li
-                    key={index}
-                    className="flex items-center gap-2 rounded-lg bg-[var(--color-md-surface-container)] px-2.5 py-1.5 soft:rounded-full soft:bg-[var(--color-md-on-surface)]/[0.05] soft:px-3 text-xs text-[var(--color-md-on-surface)]"
-                  >
-                    {virtual ? (
-                      <Video className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
-                    ) : (
-                      <Clock className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
-                    )}
-                    <span className="font-semibold">
-                      {DAY_NAMES[slot.dayOfWeek]} {timeFormatter.range(slot.startTime, slot.endTime, '–')}
-                    </span>
-                    <span className="min-w-0 truncate text-[var(--color-md-on-surface-variant)]">
-                      {virtual ? `· Virtual${location ? ` (${location})` : ''}` : location ? `· ${location}` : ''}
-                    </span>
+                  <li key={index}>
+                    <DetailRow
+                      icon={virtual ? <Laptop className="h-[18px] w-[18px]" /> : <Clock className="h-[18px] w-[18px]" />}
+                      label={DAY_NAMES[slot.dayOfWeek]}
+                      value={timeFormatter.range(slot.startTime, slot.endTime)}
+                      detail={virtual ? `Virtual${location ? ` · ${location}` : ''}` : location}
+                    />
                   </li>
                 );
               })}

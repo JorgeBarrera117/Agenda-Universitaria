@@ -1,10 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ArrowUpRight,
   CalendarDays,
-  Check,
   ChevronDown,
-  Copy,
   Database,
   FileText,
   FolderSync,
@@ -21,6 +19,7 @@ import type { Subject } from '../../subjects/types';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import {
+  CopyButton,
   DetailAction,
   DetailActions,
   DetailChip,
@@ -46,7 +45,6 @@ export interface DocumentDetailViewProps {
   onRequestRename: (doc: SubjectDocumentItem) => void;
   onRequestReassign: (doc: SubjectDocumentItem) => void;
   onRequestDelete: (doc: SubjectDocumentItem) => void;
-  onShowToast: (msg: string) => void;
 }
 
 const ROW_ICON = 'h-[18px] w-[18px]';
@@ -65,31 +63,8 @@ export const DocumentDetailView: React.FC<DocumentDetailViewProps> = ({
   onRequestRename,
   onRequestReassign,
   onRequestDelete,
-  onShowToast,
 }) => {
-  const [copiedField, setCopiedField] = useState<string | null>(null);
   const [isOpening, setIsOpening] = useState(false);
-  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(
-    () => () => {
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-    },
-    []
-  );
-
-  const copy = (text: string, fieldKey: string) => {
-    void navigator.clipboard.writeText(text).then(
-      () => {
-        setCopiedField(fieldKey);
-        onShowToast('Copiado.');
-        if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-        copyTimerRef.current = setTimeout(() => setCopiedField(null), 2000);
-      },
-      () => onShowToast('No se pudo copiar.')
-    );
-  };
-
   const open = async () => {
     setIsOpening(true);
     try {
@@ -107,18 +82,6 @@ export const DocumentDetailView: React.FC<DocumentDetailViewProps> = ({
   const isLink = Boolean(doc.isExternalLink);
   const androidInternalPath = `/data/user/0/com.agenda.universitaria/files/documents/${doc.id}.${doc.fileExtension || 'bin'}`;
   const androidContentUri = `content://com.agenda.universitaria.fileprovider/external_files/${doc.name}`;
-
-  const copyButton = (text: string, key: string, label: string) => (
-    <button
-      type="button"
-      onClick={() => copy(text, key)}
-      aria-label={`Copiar ${label}`}
-      title="Copiar"
-      className="hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/10"
-    >
-      {copiedField === key ? <Check className="h-4 w-4 stroke-[2.6]" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-    </button>
-  );
 
   return (
     <DetailScreen
@@ -185,19 +148,13 @@ export const DocumentDetailView: React.FC<DocumentDetailViewProps> = ({
         }
       />
 
-      <DetailSection icon={<Info className="h-4 w-4" />} title="Detalles">
+      <DetailSection icon={<Info className="h-[18px] w-[18px]" />} title="Detalles">
         <DetailRows>
           <DetailRow
             icon={<Tag className={ROW_ICON} />}
             leading={subject ? <SubjectBadge icon={subject.icon} color={subject.color} size="lg" /> : undefined}
             label="Materia"
-            value={
-              subject ? (
-                <span className="font-bold">{subject.name}</span>
-              ) : (
-                'Sin materia'
-              )
-            }
+            value={subject?.name ?? 'Sin materia'}
             trailing={
               <button type="button" onClick={() => onRequestReassign(doc)} className={`${CHIP_TEXT_BUTTON_CLASS} shrink-0`}>
                 {subject ? 'Cambiar' : 'Elegir'}
@@ -214,7 +171,7 @@ export const DocumentDetailView: React.FC<DocumentDetailViewProps> = ({
               icon={<LinkIcon className={ROW_ICON} />}
               label="Dirección"
               value={<span className="break-all">{doc.externalUrl}</span>}
-              trailing={copyButton(doc.externalUrl, 'url', 'la dirección')}
+              trailing={<CopyButton text={doc.externalUrl} what="la dirección" />}
             />
           )}
         </DetailRows>
@@ -224,8 +181,8 @@ export const DocumentDetailView: React.FC<DocumentDetailViewProps> = ({
       {!isLink && (
         <details className="group md-card rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] shadow-xs">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-3xl px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden">
-            <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">
-              <Database className="h-4 w-4 text-[var(--color-md-primary)]" aria-hidden="true" />
+            <span className="flex items-center gap-2 text-base font-bold text-[var(--color-md-on-surface)]">
+              <Database className="h-[18px] w-[18px] text-[var(--color-md-primary)]" aria-hidden="true" />
               Información técnica
             </span>
             <ChevronDown
@@ -238,8 +195,8 @@ export const DocumentDetailView: React.FC<DocumentDetailViewProps> = ({
               <DetailRow
                 icon={<FileText className={ROW_ICON} />}
                 label="Tipo de archivo"
-                value={<span className="font-mono text-xs">{doc.mimeType}</span>}
-                trailing={copyButton(doc.mimeType, 'mime', 'el tipo de archivo')}
+                value={<span className="font-mono text-13px font-normal">{doc.mimeType}</span>}
+                trailing={<CopyButton text={doc.mimeType} what="el tipo de archivo" />}
               />
               <DetailRow
                 icon={<Database className={ROW_ICON} />}
@@ -252,14 +209,14 @@ export const DocumentDetailView: React.FC<DocumentDetailViewProps> = ({
                   <DetailRow
                     icon={<HardDrive className={ROW_ICON} />}
                     label="Ruta en Android"
-                    value={<span className="break-all font-mono text-xs">{androidInternalPath}</span>}
-                    trailing={copyButton(androidInternalPath, 'path', 'la ruta')}
+                    value={<span className="break-all font-mono text-13px font-normal">{androidInternalPath}</span>}
+                    trailing={<CopyButton text={androidInternalPath} what="la ruta" />}
                   />
                   <DetailRow
                     icon={<LinkIcon className={ROW_ICON} />}
                     label="URI de FileProvider"
-                    value={<span className="break-all font-mono text-xs">{androidContentUri}</span>}
-                    trailing={copyButton(androidContentUri, 'uri', 'la URI')}
+                    value={<span className="break-all font-mono text-13px font-normal">{androidContentUri}</span>}
+                    trailing={<CopyButton text={androidContentUri} what="la URI" />}
                   />
                 </>
               )}

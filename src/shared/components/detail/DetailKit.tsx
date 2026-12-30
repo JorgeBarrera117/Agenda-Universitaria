@@ -1,5 +1,5 @@
-import React, { useCallback, useContext, useRef } from 'react';
-import { ArrowLeft, ChevronRight, Loader2, X } from 'lucide-react';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Check, ChevronRight, Copy, Loader2, X } from 'lucide-react';
 import { PageHeader } from '../PageHeader';
 import { BACK_PRIORITY, useBackButton } from '../../hooks/useBackButton';
 import { MOTION_EXIT_MS, useExitTransition } from '../../hooks/useExitTransition';
@@ -139,6 +139,8 @@ interface DetailHeroProps {
   strike?: boolean;
   /** Chips de datos: código, créditos, estado… */
   chips?: React.ReactNode;
+  /** Datos principales (DetailRow) entre el nombre y las acciones: lo que más se busca. */
+  children?: React.ReactNode;
   /** Acciones principales del contexto (DetailActions). */
   actions?: React.ReactNode;
   /** Más compacta, para la vista previa de los formularios. */
@@ -146,7 +148,7 @@ interface DetailHeroProps {
 }
 
 /** Tarjeta de identidad: quién es, sus datos clave y lo que más se hace con él. */
-export const DetailHero: React.FC<DetailHeroProps> = ({ color, leading, kicker, title, titleId, strike, chips, actions, compact }) => (
+export const DetailHero: React.FC<DetailHeroProps> = ({ color, leading, kicker, title, titleId, strike, chips, children, actions, compact }) => (
   <section
     className={`md-card rounded-3xl border border-[var(--color-md-outline-variant)] ${compact ? 'p-3.5' : 'p-4 sm:p-5'} shadow-xs ${
       color ? 'card-tinted' : 'bg-[var(--md-card-surface)]'
@@ -158,7 +160,7 @@ export const DetailHero: React.FC<DetailHeroProps> = ({ color, leading, kicker, 
       {leading}
       <div className="min-w-0 flex-1">
         {kicker && (
-          <p className="truncate text-xs font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">{kicker}</p>
+          <p className="break-words text-sm font-medium leading-snug text-[var(--color-md-on-surface-variant)]">{kicker}</p>
         )}
         <h2
           id={titleId}
@@ -171,6 +173,7 @@ export const DetailHero: React.FC<DetailHeroProps> = ({ color, leading, kicker, 
         {chips && <div className="mt-2 flex flex-wrap items-center gap-1.5">{chips}</div>}
       </div>
     </div>
+    {children && <div className="mt-4 space-y-1.5">{children}</div>}
     {actions}
   </section>
 );
@@ -248,35 +251,79 @@ interface DetailSectionProps {
   children: React.ReactNode;
 }
 
-/** Sección de la ficha: título pequeño en mayúsculas con ícono y su contenido. */
+/** Título de un grupo de datos, con su ícono. */
+export const DetailHeading: React.FC<{ icon: React.ReactNode; title: string; className?: string }> = ({ icon, title, className = '' }) => (
+  <h3 className={`flex min-w-0 items-center gap-2 text-base font-bold leading-snug text-[var(--color-md-on-surface)] ${className}`}>
+    <span className="shrink-0 text-[var(--color-md-primary)]" aria-hidden="true">
+      {icon}
+    </span>
+    {title}
+  </h3>
+);
+
+/** Sección de la ficha: su título con ícono y su contenido. */
 export const DetailSection: React.FC<DetailSectionProps> = ({ icon, title, trailing, children }) => (
-  <section className="md-card rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-4 shadow-xs sm:p-5">
-    <div className="mb-1.5 flex min-h-9 items-center justify-between gap-2">
-      <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">
-        <span className="text-[var(--color-md-primary)]" aria-hidden="true">
-          {icon}
-        </span>
-        {title}
-      </h3>
+  <section className="md-card rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-3 shadow-xs sm:p-4">
+    <div className="mb-1.5 flex min-h-9 items-center justify-between gap-2 px-1">
+      <DetailHeading icon={icon} title={title} />
       {trailing}
     </div>
     {children}
   </section>
 );
 
-/** Lista de filas separadas por una línea fina. */
+/** Dato menor que no merece fila propia, al pie de la sección («Añadida el…»). */
+export const DetailFootnote: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <p className="px-1.5 pt-1 text-13px leading-snug text-[var(--color-md-on-surface-variant)]">{children}</p>
+);
+
+/** Copiar un dato: el ✓ confirma en el mismo botón. */
+export const CopyButton: React.FC<{ text: string; what: string }> = ({ text, what }) => {
+  const [result, setResult] = useState<'copied' | 'failed' | null>(null);
+  useEffect(() => {
+    if (!result) return;
+    const timer = setTimeout(() => setResult(null), 2000);
+    return () => clearTimeout(timer);
+  }, [result]);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setResult('copied');
+    } catch {
+      setResult('failed');
+    }
+  };
+  return (
+    <button
+      type="button"
+      onClick={() => void copy()}
+      aria-label={`Copiar ${what}`}
+      title={`Copiar ${what}`}
+      className="hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-md-primary)] transition-colors hover:bg-[var(--color-md-primary)]/10"
+    >
+      {result === 'copied' ? <Check className="h-[18px] w-[18px] stroke-[2.6]" aria-hidden="true" /> : result === 'failed' ? <X className="h-[18px] w-[18px]" aria-hidden="true" /> : <Copy className="h-[18px] w-[18px]" aria-hidden="true" />}
+      <span className="sr-only" role="status">
+        {result === 'copied' ? 'Copiado' : result === 'failed' ? 'No se pudo copiar' : ''}
+      </span>
+    </button>
+  );
+};
+
 /** Filas apiladas con un respiro entre ellas, sin líneas divisorias (ADR 021). */
 export const DetailRows: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div className="space-y-1.5">{children}</div>
 );
 
 interface DetailRowProps {
-  icon: React.ReactNode;
+  /** Va en un círculo; con `leading` no hace falta. */
+  icon?: React.ReactNode;
   /** En lugar del círculo con ícono (insignia de materia, avatar…). */
   leading?: React.ReactNode;
   /** Sin etiqueta cuando el título de la sección ya lo dice. */
   label?: string;
   value: React.ReactNode;
+  /** Debajo del valor: para lo que tiene nombre propio (una materia, una clase, un apunte). */
+  detail?: React.ReactNode;
   onClick?: () => void;
   href?: string;
   /** Acción propia a la derecha (copiar, cambiar…), en vez de la flecha. */
@@ -286,46 +333,58 @@ interface DetailRowProps {
 }
 
 /**
- * Fila de dato: ícono en círculo, etiqueta y valor; con flecha si lleva a algún lado. Cada fila es su
+ * Fila de dato: ícono en círculo, rótulo pequeño y valor grande y completo; con flecha si lleva a algún
+ * lado. El ícono, la insignia o la foto ocupan siempre el mismo hueco (40 px), así los textos de toda la
+ * ficha quedan en una sola columna (ADR 064). Cada fila es su
  * propio bloque redondeado (ADR 021), como las clases en la ficha de la materia: se separan por el
  * fondo y el espacio, no por una línea.
  */
-export const DetailRow: React.FC<DetailRowProps> = ({ icon, leading, label, value, onClick, href, trailing, multiline }) => {
+export const DetailRow: React.FC<DetailRowProps> = ({ icon, leading, label, value, detail, onClick, href, trailing, multiline }) => {
   const interactive = Boolean(onClick || href);
   const body = (
     <>
-      {leading ?? (
-        <span
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--md-card-surface)] text-[var(--color-md-primary)] shadow-2xs"
-          aria-hidden="true"
-        >
-          {icon}
-        </span>
-      )}
-      <span className="min-w-0 flex-1">
-        {label && <span className="block text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">{label}</span>}
-        <span className={`block break-words text-sm text-[var(--color-md-on-surface)] ${multiline ? 'whitespace-pre-line' : ''}`}>{value}</span>
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center" aria-hidden="true">
+        {leading ?? (
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]">
+            {icon}
+          </span>
+        )}
       </span>
-      {interactive && !trailing && <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />}
+      <span className="min-w-0 flex-1">
+        {label && <span className="block text-13px leading-snug text-[var(--color-md-on-surface-variant)]">{label}</span>}
+        <span className={`block break-words text-base font-semibold leading-snug text-[var(--color-md-on-surface)] ${multiline ? 'whitespace-pre-line' : ''}`}>{value}</span>
+        {detail && <span className="block break-words text-14px leading-snug text-[var(--color-md-on-surface-variant)]">{detail}</span>}
+      </span>
+      {interactive && !trailing && <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />}
     </>
   );
-  const rowClass = 'flex w-full items-center gap-3 rounded-3xl bg-[var(--color-md-surface-container)] px-2.5 py-2 text-left';
-  if (href) {
-    return (
-      <a href={href} className={`${rowClass} transition-[filter] duration-150 hover:brightness-[0.97]`}>
+  // Los botones usan otra letra (index.css): aquí todas las filas van con la del texto
+  const shape = 'flex min-h-[60px] w-full items-center gap-3 rounded-[20px] text-left font-sans tracking-normal';
+  const pad = 'px-2.5 py-2';
+  const tone = 'bg-[var(--color-md-surface-container)]';
+  const hover = 'transition-[filter] duration-150 hover:brightness-[0.97]';
+  const action = (className: string) =>
+    href ? (
+      <a href={href} className={className}>
         {body}
       </a>
-    );
-  }
-  if (onClick) {
-    return (
-      <button type="button" onClick={onClick} className={`${rowClass} transition-[filter] duration-150 hover:brightness-[0.97]`}>
+    ) : (
+      <button type="button" onClick={onClick} className={className}>
         {body}
       </button>
     );
+  // Con botón propio a la derecha (copiar), la fila y el botón son dos toques distintos
+  if (interactive && trailing) {
+    return (
+      <div className={`${shape} ${tone} ${hover} gap-1 pr-2`}>
+        {action(`${shape} ${pad} min-w-0 flex-1 pr-0`)}
+        {trailing}
+      </div>
+    );
   }
+  if (interactive) return action(`${shape} ${pad} ${tone} ${hover}`);
   return (
-    <div className={rowClass}>
+    <div className={`${shape} ${pad} ${tone}`}>
       {body}
       {trailing}
     </div>
