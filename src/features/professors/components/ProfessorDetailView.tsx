@@ -73,7 +73,6 @@ export const ProfessorDetailView: React.FC<ProfessorDetailViewProps> = ({
   return (
     <DetailScreen
       title="Docente"
-      subtitle="Docentes"
       onBack={onBack}
       backLabel="Volver a docentes"
       actions={
@@ -110,7 +109,7 @@ export const ProfessorDetailView: React.FC<ProfessorDetailViewProps> = ({
         color={tint}
         titleId="professor-detail-name"
         leading={<ProfessorAvatar name={professor.name} icon={professor.icon} color={professor.color} size="xl" shape="circle" />}
-        kicker={subjects.length === 1 ? subjects[0].name : subjects.length > 1 ? `${subjects.length} materias` : 'Docente'}
+        kicker={subjects.length === 1 ? subjects[0].name : subjects.length > 1 ? `${subjects.length} materias` : 'Sin materias'}
         title={professor.name}
         actions={
           <DetailActions>

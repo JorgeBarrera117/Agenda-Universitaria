@@ -185,7 +185,7 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
         text: `En clase · ${completedToday + 1} de ${plural(totalToday, 'clase', 'clases')} de hoy`,
       }
     : holiday
-      ? { icon: <Sun className="h-4 w-4" aria-hidden="true" />, text: `Hoy es día libre · ${holiday.title}` }
+      ? { icon: <Sun className="h-4 w-4" aria-hidden="true" />, text: 'Hoy es día libre' }
       : totalToday === 0
       ? {
           icon: <Coffee className="h-4 w-4" aria-hidden="true" />,

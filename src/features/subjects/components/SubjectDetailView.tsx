@@ -151,7 +151,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
   return (
     <DetailScreen
       title="Materia"
-      subtitle={subject.isArchived ? 'Archivada' : 'Materias'}
+      subtitle={subject.isArchived ? 'Archivada' : undefined}
       onBack={onBack}
       backLabel="Volver a materias"
       actions={
@@ -203,7 +203,6 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
             <SubjectIcon icon={subject.icon} className="h-8 w-8" />
           </DetailIconTile>
         }
-        kicker={professor ? professor.name : 'Materia'}
         title={subject.name}
         chips={
           <>
@@ -489,7 +488,6 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
           <DetailRow
             icon={null}
             leading={<ProfessorAvatar name={professor.name} icon={professor.icon} color={professor.color} size="contact" shape="circle" />}
-            label="Imparte la materia"
             value={
               <>
                 <span className="block truncate font-bold">{professor.name}</span>

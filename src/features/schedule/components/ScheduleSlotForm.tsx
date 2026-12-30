@@ -393,7 +393,6 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
       discardMessage={`La clase no se guardará en tu horario.`}
       preview={preview}
       title={isEditing ? 'Editar clase' : 'Nueva clase'}
-      subtitle={`${describeDays(selectedDays)} · ${selectedSubject?.name || 'Selecciona una materia'}`}
       onBack={onCancel}
       backLabel={backLabel}
       onSubmit={handleSubmit}

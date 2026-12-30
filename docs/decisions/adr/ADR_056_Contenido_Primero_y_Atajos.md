@@ -49,6 +49,12 @@ El papel tapiz y los colores por apartado no se tocan: son la identidad de la ap
 17. **Ajustes resalta solo lo que pide hacer algo.** «Encendidas», «Al día» o «Conectado» van en texto normal.
 18. **Tarjetas más bajas** en Materias y Docentes de la nativa, y una sola tarjeta vacía para Apuntes y Archivos en la ficha de una materia.
 
+### Tercera pasada (29 dic): fichas, formularios y pantallas anchas
+19. **Esc es la flecha de volver (PC).** Un solo sitio (`useEscapeBack`) la atiende en fichas, apuntes, formularios y Ajustes: primero cierra el menú o diálogo abierto, respeta lo que se está escribiendo en el editor y pregunta si hay cambios sin guardar.
+20. **Una ficha no se repite.** Fuera los subtítulos y rótulos que dicen lo mismo que el título («Materia», «Docente»). Las acciones son botones sueltos: en una franja oscura parecían pestañas. Al bajar en un apunte, su título pasa a la barra.
+21. **Un día vacío es una fila** con «Agregar clase». En Android, la vista previa de una clase en día libre dice cuándo vuelve (`dayOffNote`).
+22. **En pantalla ancha, el Horario de Android** usa una sola fila de cabecera y los días llenan el ancho. En columnas angostas (teléfono girado) va cuántas clases hay en vez del nombre cortado: la fecha ya dice el día.
+
 ## Alternativas descartadas
 - **Barra de abajo solo con íconos:** ocupa menos, pero obliga a recordar qué es cada uno.
 - **Deslizar para eliminar:** es lo más difícil de deshacer con la cabeza en otra cosa. Eliminar sigue en el menú, con confirmación.
@@ -60,5 +66,6 @@ El papel tapiz y los colores por apartado no se tocan: son la identidad de la ap
 - Un dato nuevo en una cabecera sin secciones va en `HeaderDataPill`.
 - Una pantalla con menú de tres puntos marca su tarjeta con `data-context-host` para el clic derecho.
 - Lo que calcule clases de una fecha pregunta antes a `holidayOn`.
+- Una pantalla con flecha propia marca su cabecera con `data-page-back`; no escucha Escape por su cuenta.
 - La PWA en el teléfono conserva su barra (solo el nombre de la pestaña activa): en Android ya se usa la nativa.
 - Queda para más adelante arrastrar una tarea a otro día del calendario en PC.

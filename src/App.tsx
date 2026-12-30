@@ -33,6 +33,7 @@ import { campusEventIdOfUid } from './features/campus/services/campusBackgroundW
 import { CampusSync } from './shared/plugins/campusSync';
 import { useTabCounts } from './shared/hooks/useTabCounts';
 import { backButtonManager } from './shared/services/backButtonManager';
+import { useEscapeBack } from './shared/hooks/useEscapeBack';
 import { useLocalRoom } from './features/localRoom/hooks/useLocalRoom';
 import { useIncomingSharedFile } from './shared/hooks/useIncomingSharedFile';
 import { useWidgetOpen } from './shared/hooks/useWidgetOpen';
@@ -224,6 +225,7 @@ export function App() {
     }
     return false;
   }, BACK_PRIORITY.TAB, activeTab !== 'schedule' && !isScreenOpen);
+  useEscapeBack();
 
   const { incoming, clearIncoming } = useIncomingSharedFile(showToast);
 

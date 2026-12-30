@@ -347,7 +347,6 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
       discardMessage={`${title.trim() || 'Sin título'} no se guardará en la agenda.`}
       preview={preview}
       title={initialData ? `Editar ${AGENDA_TYPE_LABEL[type].toLowerCase()}` : 'Nuevo en la agenda'}
-      subtitle={title.trim() || 'Tareas, exámenes, recordatorios y días libres'}
       onBack={onCancel}
       backLabel="Volver a la agenda"
       onSubmit={handleSubmit}

@@ -1,3 +1,4 @@
+import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { nextClassLabel } from '../utils/nextClassLabel';
 import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
@@ -153,16 +154,20 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
     const ids = new Set(activeSubjects.map((s) => s.id));
     return slots.filter((slot) => ids.has(slot.subjectId)).length;
   }, [activeSubjects, slots]);
-  // Resumen de la cabecera: «5 en curso · 16 créditos · 8 clases/sem»
+  // Resumen de la cabecera: «5 en curso · 16 créditos · 8 clases/sem». En un teléfono angosto no caben
+  // los tres: el número de clases ya lo dice el Horario
+  const roomForSlots = useMediaQuery('(min-width: 640px)');
   const subjectsSummary =
     activeSubjects.length === 0
       ? 'Inscribe las materias de este semestre: ordenan tu horario, tus apuntes y tus docentes.'
       : [
           `${activeSubjects.length} en curso`,
           totalCredits > 0 ? `${totalCredits} ${totalCredits === 1 ? 'crédito' : 'créditos'}` : '',
-          totalSlotsCount > 0 ? `${totalSlotsCount} ${totalSlotsCount === 1 ? 'clase' : 'clases'}/sem` : '',
+          roomForSlots && totalSlotsCount > 0 ? `${totalSlotsCount} ${totalSlotsCount === 1 ? 'clase' : 'clases'}/sem` : '',
         ]
           .filter(Boolean)
+          // En el teléfono parte entre datos, nunca «15 / créditos»
+          .map((part) => part.replaceAll(' ', '\u00a0'))
           .join(' · ');
 
   const handleOpenCreate = useCallback(() => {

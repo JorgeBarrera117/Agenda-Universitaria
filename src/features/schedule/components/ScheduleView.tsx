@@ -712,17 +712,15 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
 
         {/* En un día libre sin clases, el aviso de arriba ya lo dice todo */}
         {dayClasses.length === 0 && weekDates[activeDay].holiday ? null : dayClasses.length === 0 ? (
-          <EmptyState
-            icon={<Calendar />}
-            title={`${DAY_NAMES[activeDay]} libre`}
-            description="No tienes clases este día."
-            action={
-              // Tonal: la acción llena del Horario es «Nueva clase» (ADR 020)
-              <Button variant="secondary" size="sm" onClick={() => handleOpenCreate(activeDay)} icon={<Plus className="h-4 w-4" />} className="hit-44">
-                Agregar clase
-              </Button>
-            }
-          />
+          // Un renglón: el resumen y la tira de días ya dicen que está libre
+          <div className="md-card flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[24px] border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] px-4 py-3">
+            <Calendar className="h-5 w-5 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
+            <p className="min-w-0 flex-1 text-sm text-[var(--color-md-on-surface)]">No tienes clases este día.</p>
+            {/* Tonal: la acción llena del Horario es «Nueva clase» (ADR 020) */}
+            <Button variant="secondary" size="sm" onClick={() => handleOpenCreate(activeDay)} icon={<Plus className="h-4 w-4" />} className="hit-44">
+              Agregar clase
+            </Button>
+          </div>
         ) : (
           <div className={CARD_GRID_CLASS}>
             {dayClasses.map((info) => (

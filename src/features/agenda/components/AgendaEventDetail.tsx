@@ -126,7 +126,6 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
   return (
     <DetailScreen
       title={AGENDA_TYPE_LABEL[event.type]}
-      subtitle="Agenda"
       onBack={onBack}
       backLabel="Volver a la agenda"
       actions={
@@ -177,7 +176,8 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
             <AgendaTypeIcon type={event.type} className="h-7 w-7" />
           </DetailIconTile>
         }
-        kicker={`${AGENDA_TYPE_LABEL[event.type]} · ${isHoliday ? 'Sin avisos de clase' : subject?.name ?? 'Personal'}`}
+        // El título de la ficha ya dice el tipo
+        kicker={isHoliday ? 'Sin avisos de clase' : subject?.name ?? 'Personal'}
         title={event.title}
         strike={event.done}
         chips={
@@ -200,7 +200,7 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
               </DetailChip>
             )}
             {steps.length > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/60 px-2.5 py-1 text-xs font-bold text-[var(--color-md-on-surface-variant)] dark:bg-black/20">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-md-surface-container)] px-2.5 py-1 text-xs font-bold text-[var(--color-md-on-surface-variant)]">
                 <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
                 {stepsDone}/{steps.length} pasos
               </span>

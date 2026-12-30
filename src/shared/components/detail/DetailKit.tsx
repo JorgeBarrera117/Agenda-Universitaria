@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useRef } from 'react';
+import React, { useCallback, useContext, useRef } from 'react';
 import { ArrowLeft, ChevronRight, Loader2, X } from 'lucide-react';
 import { PageHeader } from '../PageHeader';
 import { BACK_PRIORITY, useBackButton } from '../../hooks/useBackButton';
@@ -47,26 +47,18 @@ export const DetailScreen: React.FC<DetailScreenProps> = (props) => {
  */
 const DetailPanel: React.FC<DetailScreenProps & { panel: DetailPanelInfo }> = ({ title, backLabel, onBack, actions, children, panel }) => {
   const ref = useRef<HTMLElement>(null);
-  const isVisible = () => Boolean(ref.current?.getClientRects().length);
   useBackButton(() => {
-    if (!isVisible()) return false;
+    // En una pestaña oculta sigue montado, pero Atrás es de la que se ve
+    if (!ref.current?.checkVisibility()) return false;
     onBack();
     return true;
   }, BACK_PRIORITY.SUBVIEW);
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented || !isVisible()) return;
-      if (document.querySelector('[role="dialog"][aria-modal="true"], [role="menu"], [role="listbox"]')) return;
-      onBack();
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [onBack]);
 
   return (
     <aside
       ref={ref}
       aria-label={`Ficha: ${title}`}
+      data-page-back
       className="m3-tab-enter-right flex min-w-0 flex-col gap-2.5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-11rem)]"
     >
       <header className="md-card flex shrink-0 items-center gap-2 rounded-[24px] border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] py-2 pl-4 pr-2 text-[var(--color-md-on-surface)]">
@@ -92,7 +84,9 @@ const DetailPanel: React.FC<DetailScreenProps & { panel: DetailPanelInfo }> = ({
 const DetailPage: React.FC<DetailScreenProps> = ({ title, subtitle, backLabel, onBack, actions, children }) => {
   const { isClosing, runExit } = useExitTransition(MOTION_EXIT_MS.sheet);
   const exit = useCallback(() => runExit(onBack), [runExit, onBack]);
+  const ref = useRef<HTMLDivElement>(null);
   useBackButton(() => {
+    if (!ref.current?.checkVisibility()) return false;
     exit();
     return true;
   }, BACK_PRIORITY.SUBVIEW);
@@ -102,7 +96,7 @@ const DetailPage: React.FC<DetailScreenProps> = ({ title, subtitle, backLabel, o
   // apartados y su contenido queda alineado con la barra. En el teléfono y la tableta, una columna.
   const [hero, ...sections] = React.Children.toArray(children);
   return (
-    <div className={`${isClosing ? 'm3-sheet-exit' : 'm3-sheet-enter'} mx-auto w-full max-w-3xl space-y-3 pb-10 ${DETAIL_PC_WIDTH_CLASS}`}>
+    <div ref={ref} className={`${isClosing ? 'm3-sheet-exit' : 'm3-sheet-enter'} mx-auto w-full max-w-3xl space-y-3 pb-10 ${DETAIL_PC_WIDTH_CLASS}`}>
       <PageHeader title={title} subtitle={subtitle} onBack={exit} backLabel={backLabel} actions={actions} />
       <div className={DETAIL_COLUMNS_CLASS}>
         <div className={DETAIL_ASIDE_CLASS}>{hero}</div>
@@ -195,7 +189,7 @@ export const DetailChip: React.FC<DetailChipProps> = ({ icon, children, tone = '
         ? 'bg-[var(--color-md-secondary-container)] font-semibold text-[var(--color-md-on-secondary-container)]'
         : tone === 'mono'
           ? 'bg-black/[0.06] font-mono font-bold text-[var(--color-md-on-surface)] dark:bg-white/10'
-          : 'bg-white/60 font-medium text-[var(--color-md-on-surface-variant)] dark:bg-black/20'
+          : 'bg-[var(--color-md-surface-container)] font-medium text-[var(--color-md-on-surface-variant)]'
     } ${className}`}
   >
     {icon}
@@ -207,10 +201,8 @@ export const DetailChip: React.FC<DetailChipProps> = ({ icon, children, tone = '
 
 /** Fila de acciones principales debajo de la identidad: botones grandes que se reparten el ancho. */
 export const DetailActions: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  // Como un menú: del color del menú inferior (automático o propio), ver .app-bottom-bar en index.css.
-  // Esquinas concéntricas con los botones (radio del botón + el relleno): con «rounded-full», al
-  // pasar los botones a dos filas el contenedor quedaba como una píldora y se veía desajustado
-  <div className="app-bottom-bar mt-4 flex flex-wrap gap-1.5 rounded-[22px] p-1.5 shadow-xs soft:rounded-[30px]">{children}</div>
+  // Botones sobre la tarjeta, como en Android. Dentro de una barra parecían pestañas, y el primero la elegida
+  <div className="mt-4 flex flex-wrap gap-2">{children}</div>
 );
 
 interface DetailActionProps {
@@ -284,7 +276,8 @@ interface DetailRowProps {
   icon: React.ReactNode;
   /** En lugar del círculo con ícono (insignia de materia, avatar…). */
   leading?: React.ReactNode;
-  label: string;
+  /** Sin etiqueta cuando el título de la sección ya lo dice. */
+  label?: string;
   value: React.ReactNode;
   onClick?: () => void;
   href?: string;
@@ -312,7 +305,7 @@ export const DetailRow: React.FC<DetailRowProps> = ({ icon, leading, label, valu
         </span>
       )}
       <span className="min-w-0 flex-1">
-        <span className="block text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">{label}</span>
+        {label && <span className="block text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">{label}</span>}
         <span className={`block break-words text-sm text-[var(--color-md-on-surface)] ${multiline ? 'whitespace-pre-line' : ''}`}>{value}</span>
       </span>
       {interactive && !trailing && <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />}

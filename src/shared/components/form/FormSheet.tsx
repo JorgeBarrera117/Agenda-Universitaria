@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useImperativeHandle, useState } from 'react';
+import React, { useCallback, useImperativeHandle, useState } from 'react';
 import { Check, Loader2, LogOut } from 'lucide-react';
 import { ConfirmDialog } from '../ConfirmDialog';
 import { ContextualToast } from '../ContextualToast';
@@ -89,17 +89,6 @@ export const FormSheet: React.FC<FormSheetProps> = ({
     requestBack();
     return true;
   }, backPriority, true);
-
-  // Escape vuelve atrás, salvo que lo esté usando un diálogo o un menú abierto encima
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented) return;
-      if (document.querySelector('[role="dialog"][aria-modal="true"], [role="menu"], [role="listbox"]')) return;
-      requestBack();
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [requestBack]);
 
   return (
     <>

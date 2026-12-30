@@ -120,6 +120,8 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
       ref={ref}
       style={style}
       data-stuck={isStuck || undefined}
+      // Escape vuelve atrás donde hay esta barra (useEscapeBack)
+      data-page-back
       className={`sticky top-0 z-40 pb-2 ${className} ${FULL_BLEED_CLASS}`}
     >
       <div className={`${BAR_CLASS} ${desktopTitleBar ? DESKTOP_TITLE_BAR_CLASS : NAVBAR_HEIGHT_CLASS}`}>

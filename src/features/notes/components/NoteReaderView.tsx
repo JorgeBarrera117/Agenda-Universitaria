@@ -113,6 +113,17 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
     };
   }, [readerElement, readingNoteHtml]);
 
+  // El título del apunte sube a la barra cuando su tarjeta deja de verse: antes salía dos veces seguidas
+  const heroRef = useRef<HTMLDivElement>(null);
+  const [heroShown, setHeroShown] = useState(true);
+  useEffect(() => {
+    if (!heroRef.current) return;
+    // 84 px: la barra, que tapa lo que pasa por debajo
+    const observer = new IntersectionObserver(([entry]) => setHeroShown(entry.isIntersecting), { rootMargin: '-84px 0px 0px' });
+    observer.observe(heroRef.current);
+    return () => observer.disconnect();
+  }, []);
+
   const readerLooseAudios = useMemo(() => {
     const embedded = getEmbeddedAudioIds(readingNoteHtml);
     return readingNoteAudios.filter((audio) => !embedded.has(audio.id));
@@ -209,13 +220,13 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
     <div className={`relative flex min-h-[100dvh] w-full flex-col pb-16 ${isClosing ? 'm3-sheet-exit' : 'm3-sheet-enter'}`}>
       {backButton}
       <PageHeader
-        title={note.title || 'Apunte sin título'}
-        subtitle={
+        title={heroShown ? 'Apunte' : note.title || 'Apunte sin título'}
+        subtitle={heroShown ? undefined : (
           <span className="flex items-center gap-1.5">
             <SubjectBadge icon={category.icon} color={category.color} size="xs" />
             <span className="truncate">{category.name}</span>
           </span>
-        }
+        )}
         onBack={onBack}
         backLabel="Volver a los apuntes"
         className=""
@@ -307,6 +318,7 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
       />
 
       <div className="mx-auto w-full max-w-3xl space-y-3 px-3 py-3 sm:px-6 sm:py-6">
+        <div ref={heroRef}>
         <DetailHero
           color={category.color}
           leading={
@@ -334,7 +346,6 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
           actions={
             <DetailActions>
               <DetailAction
-                variant="primary"
                 icon={<Camera className="h-4 w-4" aria-hidden="true" />}
                 label="Foto"
                 busy={isUploadingInReader}
@@ -345,6 +356,7 @@ export const NoteReaderView: React.FC<NoteReaderViewProps> = ({
             </DetailActions>
           }
         />
+        </div>
         <article className={`${note.docFormat === 'apa' ? 'note-apa ' : ''}md-card w-full space-y-5 rounded-3xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-5 text-[var(--color-md-on-surface)] shadow-xs soft:rounded-3xl sm:p-8`}>
           <div
             onClick={(e) => {
