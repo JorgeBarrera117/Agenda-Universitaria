@@ -266,7 +266,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
         {subject.classroomDefault && (
           <DetailRow
             icon={virtualDefault ? <Laptop className="h-[18px] w-[18px]" /> : <MapPin className="h-[18px] w-[18px]" />}
-            label={virtualDefault ? 'Clases virtuales' : 'Aula habitual'}
+            label={virtualDefault ? 'Modalidad' : 'Aula habitual'}
             value={subject.classroomDefault}
           />
         )}
