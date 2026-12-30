@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { SETTINGS_SEARCH_ITEMS, searchSettings } from '../src/features/settings/utils/settingsSearch.ts';
+import { permissionsTitle, permissionsValue } from '../src/features/settings/utils/permissionsSummary.ts';
 import { nextSemesterName } from '../src/features/settings/utils/semesterName.ts';
 import { compareBackup, describeBackup, safetyCopyName } from '../src/shared/utils/backupSummary.ts';
 import { parseBackupPayload } from '../src/shared/utils/backupSchema.ts';
@@ -91,4 +92,12 @@ test('el código de recuperación nuevo sirve y el anterior deja de servir', asy
   assert.equal(await lock.verifyRecoveryCode(first), false);
   assert.equal(await lock.verifyRecoveryCode(second.toLowerCase()), true);
   assert.equal(await lock.verifyPin('4826'), true);
+});
+
+test('los permisos opcionales no cuentan como pendientes', () => {
+  assert.equal(permissionsTitle(0, 0), 'Todo activado');
+  assert.equal(permissionsTitle(2, 0), 'Lo recomendado está activado');
+  assert.equal(permissionsTitle(3, 1), 'Falta 1 permiso recomendado');
+  assert.equal(permissionsValue(2, 0), '2 opcionales');
+  assert.equal(permissionsValue(3, 1), 'Falta 1');
 });

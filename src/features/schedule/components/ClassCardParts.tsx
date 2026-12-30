@@ -15,7 +15,7 @@ export const ClassStateTag: React.FC<{ state: ClassState }> = ({ state }) => {
   if (!state) return null;
   const tag = STATE_TAG[state];
   return (
-    <span className={`inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-11px font-bold ${tag.className}`}>
+    <span className={`inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-11px font-bold ${tag.className}`}>
       {state === 'done' && <Check className="h-3 w-3" aria-hidden="true" />}
       {tag.label}
     </span>

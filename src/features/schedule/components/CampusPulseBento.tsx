@@ -42,17 +42,19 @@ function plural(count: number, singular: string, pluralForm: string): string {
   return `${count} ${count === 1 ? singular : pluralForm}`;
 }
 
-function nextClassWhen(next: NextClassPulse, formatTime: (time: string) => string): string {
+/** Sin `formatTime`, solo el día: para cuando la hora ya se lee al lado. */
+function nextClassWhen(next: NextClassPulse, formatTime?: (time: string) => string): string {
+  const at = (separator: string) => (formatTime ? `${separator}${formatTime(next.slot.startTime)}` : '');
   if (next.daysAhead === 0) return `Empieza en ${formatDuration(next.minutesUntilStart)}`;
-  if (next.daysAhead === 1) return `Mañana ${formatTime(next.slot.startTime)}`;
+  if (next.daysAhead === 1) return `Mañana${at(' ')}`;
   // Más allá de una semana (vacaciones), con su fecha: el día solo no basta
   if (next.daysAhead > 7) {
     const date = fromDateKey(next.dateKey);
-    return `${DAY_NAMES[next.dayOfWeek]} ${date.getDate()} ${MONTHS_SHORT[date.getMonth()]}, ${formatTime(next.slot.startTime)}`;
+    return `${DAY_NAMES[next.dayOfWeek]} ${date.getDate()} ${MONTHS_SHORT[date.getMonth()]}${at(', ')}`;
   }
   // Dentro de siete días es otra vez «martes»: se aclara que no es hoy
-  if (next.daysAhead === 7) return `El próximo ${DAY_NAMES[next.dayOfWeek].toLowerCase()}, ${formatTime(next.slot.startTime)}`;
-  return `${DAY_NAMES[next.dayOfWeek]} ${formatTime(next.slot.startTime)}`;
+  if (next.daysAhead === 7) return `El próximo ${DAY_NAMES[next.dayOfWeek].toLowerCase()}${at(', ')}`;
+  return `${DAY_NAMES[next.dayOfWeek]}${at(' ')}`;
 }
 
 /**
@@ -233,7 +235,7 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
           <p className="truncate text-xs font-bold opacity-85">
             {currentClass
               ? `En curso · quedan ${formatDuration(currentClass.minutesRemaining)}`
-              : nextClass && `${holiday ? 'Hoy es día libre · próxima clase' : 'Próxima clase'} · ${nextClassWhen(nextClass, formatter.time)}`}
+              : nextClass && `${holiday ? 'Hoy es día libre · próxima clase' : 'Próxima clase'} · ${nextClassWhen(nextClass)}`}
           </p>
           <p className="flex min-w-0 items-baseline gap-2">
             {onOpenSubject ? (
@@ -370,7 +372,7 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 py-0.5 text-13px font-semibold">
                     <Timer className="h-[15px] w-[15px]" aria-hidden="true" />
-                    {currentClass ? `Quedan ${formatDuration(currentClass.minutesRemaining)}` : nextClass && nextClassWhen(nextClass, formatter.time)}
+                    {currentClass ? `Quedan ${formatDuration(currentClass.minutesRemaining)}` : nextClass && nextClassWhen(nextClass)}
                   </span>
                   <span className="flex flex-wrap items-center gap-2">
                     {/* Tonal: la única acción llena del Horario es «Nueva clase» (auditoría de diseño, hallazgo 04) */}

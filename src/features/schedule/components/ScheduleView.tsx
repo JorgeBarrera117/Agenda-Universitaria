@@ -161,6 +161,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   const [slotToDelete, setSlotToDelete] = useState<ScheduleSlot | null>(null);
   // PC: «Próximos en tu agenda» sube junto al resumen del día (en el teléfono queda al final)
   const isWide = useMediaQuery('(min-width: 1024px)');
+  // Desde 768 px ya se ve la semana entera: la jornada va en una franja para no empujarla abajo
+  const showsStrip = useMediaQuery('(min-width: 768px)');
   // PC: el resumen de arriba va en una franja para que la semana se vea sin bajar; se despliega con su flecha
   const [summaryExpanded, setSummaryExpandedState] = useState(() => getBoolPref(SUMMARY_EXPANDED_KEY, false));
   const setSummaryExpanded = useCallback((expanded: boolean) => {
@@ -498,8 +500,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             onTakeNote={cardActions.onTakeNote}
             onOpenSubject={onOpenSubjectDetail}
             onJoin={cardActions.onJoin}
-            strip={isWide && !summaryExpanded}
-            onExpandedChange={isWide ? setSummaryExpanded : undefined}
+            strip={showsStrip && !summaryExpanded}
+            onExpandedChange={showsStrip ? setSummaryExpanded : undefined}
           />
         )}
         {isWide && onOpenAgendaDay && onOpenAgenda && <AgendaUpcomingStrip strip={!summaryExpanded && !isEmpty} onOpenDay={onOpenAgendaDay} onOpenEvent={onOpenAgendaEvent} onOpenAgenda={onOpenAgenda} />}
@@ -588,7 +590,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                   ? 'md:min-w-[1200px] xl:min-w-0 md:grid-cols-7'
                   : displayedDays.length === 6
                   ? 'md:min-w-[1080px] xl:min-w-0 md:grid-cols-6'
-                  : 'md:min-w-[900px] lg:min-w-0 md:grid-cols-5'
+                  : 'md:min-w-[860px] lg:min-w-0 md:grid-cols-5'
               }`}
             >
               {displayedDays.map((day) => {
@@ -618,10 +620,11 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                           <span className="text-base font-black leading-none tabular-nums">{weekDates[day as DayOfWeek].dayOfMonth}</span>
                         </span>
                         <div className="min-w-0">
-                          <h3 className="truncate text-sm font-bold text-[var(--color-md-on-surface)]">
-                            {isToday ? `Hoy, ${DAY_NAMES[day].toLowerCase()}` : DAY_NAMES[day]}
+                          <h3 className="truncate text-sm font-bold text-[var(--color-md-on-surface)] md:max-lg:text-13px">
+                            {/* En columnas angostas basta «Hoy»: la fecha de al lado ya dice el día */}
+                            {isToday ? <>Hoy<span className="md:max-xl:hidden">, {DAY_NAMES[day].toLowerCase()}</span></> : DAY_NAMES[day]}
                           </h3>
-                          <p className="truncate text-13px text-[var(--color-md-on-surface-variant)]">
+                          <p className={`truncate text-13px ${weekDates[day as DayOfWeek].holiday ? 'font-semibold text-[var(--color-md-error)]' : 'text-[var(--color-md-on-surface-variant)]'}`}>
                             {dayLabel(day, dayList.length)}
                           </p>
                         </div>

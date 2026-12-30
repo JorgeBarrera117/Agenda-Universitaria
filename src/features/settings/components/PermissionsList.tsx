@@ -25,6 +25,13 @@ interface PermissionsListProps {
  */
 export const PermissionsList: React.FC<PermissionsListProps> = ({ items, busy, onRequest, onOpenSettings }) => (
   // Con Suave: cada permiso en su bloque de papel, en vez de filas con línea divisoria (ADR 021)
+  <>
+  {items.some((item) => item.status === 'blocked') && (
+    <p className="mb-2 flex items-start gap-2 text-xs font-medium text-[var(--color-md-on-surface)]">
+      <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      Los que dicen «Bloqueado» se activan en el candado de la barra de direcciones del navegador.
+    </p>
+  )}
   <ul className="divide-y divide-[var(--color-md-outline-variant)] soft:space-y-2 soft:divide-y-0">
     {/* Lo que falta activar, primero: es a lo que se viene */}
     {[...items].sort((a, b) => Number(a.status === 'granted') - Number(b.status === 'granted')).map((item) => {
@@ -61,18 +68,17 @@ export const PermissionsList: React.FC<PermissionsListProps> = ({ items, busy, o
                 Lo negaste antes: actívalo en los ajustes del teléfono, en «Permisos».
               </p>
             )}
-            {item.status === 'blocked' && (
-              <p className="mt-1 flex items-start gap-1 text-xs font-medium text-[var(--color-md-on-surface)]">
-                <Lock className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
-                Bloqueado en el navegador: actívalo desde el candado de la barra de direcciones.
-              </p>
-            )}
           </div>
-          <div className={`shrink-0 self-center ${granted || item.status === 'missing' ? '' : 'max-sm:w-full max-sm:pl-12'}`}>
+          <div className={`shrink-0 self-center ${granted || item.status === 'missing' || item.status === 'blocked' ? '' : 'max-sm:w-full max-sm:pl-12'}`}>
             {granted ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-md-surface-container-high)] px-3 py-1.5 text-xs font-bold text-[var(--color-md-primary)]">
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 Activado
+              </span>
+            ) : item.status === 'blocked' ? (
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-md-on-surface-variant)]">
+                <Lock className="h-3 w-3" aria-hidden="true" />
+                Bloqueado
               </span>
             ) : item.status === 'missing' ? (
               <span className="text-xs font-medium text-[var(--color-md-on-surface-variant)]">No disponible</span>
@@ -97,4 +103,5 @@ export const PermissionsList: React.FC<PermissionsListProps> = ({ items, busy, o
       );
     })}
   </ul>
+  </>
 );

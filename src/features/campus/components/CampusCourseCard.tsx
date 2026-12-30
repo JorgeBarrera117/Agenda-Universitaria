@@ -38,10 +38,13 @@ export const CampusCourseCard: React.FC<CampusCourseCardProps> = ({ course, opti
       {course.suggestion && course.choice === course.suggestion.subjectId && (
         <p className="text-xs text-[var(--color-md-on-surface-variant)]">Sugerida: {course.suggestion.reason.toLowerCase()}.</p>
       )}
-      {course.name && (
+      {course.name ? (
         <p className="break-words text-xs text-[var(--color-md-on-surface)]">
           En el campus: <span className="font-bold">{course.name}</span>
+          <span className="break-all text-[var(--color-md-on-surface-variant)]"> · {course.code}</span>
         </p>
+      ) : (
+        <p className="break-all text-xs text-[var(--color-md-on-surface-variant)]">Curso {course.code}</p>
       )}
       {alternative && (
         <Button icon={<Check className="h-4 w-4" aria-hidden="true" />} variant="secondary" size="sm" onClick={() => onChoose(alternative.value)}>
@@ -51,9 +54,8 @@ export const CampusCourseCard: React.FC<CampusCourseCardProps> = ({ course, opti
       <p className="break-words text-xs text-[var(--color-md-on-surface)]">
         {activities.length === 0
           ? 'Aún sin actividades'
-          : `${activities.length} ${activities.length === 1 ? 'actividad' : 'actividades'}: ${course.samples.join(' · ')}`}
+          : `${activities.length} ${activities.length === 1 ? 'actividad' : 'actividades'}${isOpen ? '' : `: ${course.samples.join(' · ')}`}`}
       </p>
-      <p className="break-all text-11px text-[var(--color-md-on-surface-variant)]">Curso {course.code}</p>
 
       {activities.length > 0 && (
         <div className="flex flex-wrap gap-2">

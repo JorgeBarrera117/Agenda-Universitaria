@@ -114,7 +114,7 @@ export const CampusSettings: React.FC<CampusSettingsProps> = ({ onShowToast, sta
     <>
       <SettingsPaperBlock
         icon={<GraduationCap />}
-        title="Campus virtual (Moodle)"
+        title="Calendario del campus"
         subtitle="Trae a tu agenda las tareas, exámenes y lecciones con fecha que publican tus profesores."
       >
         {lastImportLabel && (

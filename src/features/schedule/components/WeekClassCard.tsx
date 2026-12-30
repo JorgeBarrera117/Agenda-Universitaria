@@ -35,7 +35,8 @@ export const WeekClassCard: React.FC<{ info: ClassCardInfo; actions: ClassCardAc
       <div className="flex items-center gap-2">
         <SubjectBadge icon={subject?.icon} color={subject?.color} size="md" />
         <span className="min-w-0 flex-1">
-          <ClassStateTag state={state} />
+          {/* «Día libre» lo dice el encabezado de la columna, una vez para todas sus clases */}
+          {state !== 'off' && <ClassStateTag state={state} />}
         </span>
         <M3KebabMenu
           title={name}

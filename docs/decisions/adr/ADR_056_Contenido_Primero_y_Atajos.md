@@ -62,6 +62,15 @@ El papel tapiz y los colores por apartado no se tocan: son la identidad de la ap
 26. **Ventanas medianas (PC).** Desde 768 px la barra de volver ocupa todo el ancho, igual que la de la app; antes, desde 1024 px, quedaba un bloque flotante a media ventana. Los permisos del primer inicio caben completos.
 27. **Los widgets de Android respetan los días libres.** «Agenda Universitaria» marcaba «HOY» las clases de un día libre; ahora los salta (`WidgetSnapshot.classDays`) y lo dice junto a la fecha. En oscuro, la hora se lee mejor, y las muestras del selector llevan los colores de los apartados.
 
+### Quinta pasada (30 dic): Ajustes, Campus, clima y ventanas medianas
+28. **Lo opcional no alarma.** «Permisos» cuenta como pendientes solo los recomendados (`permissionsSummary.ts`, `permissionsValue` en Android); micrófono y cámara pasan a opcionales también en la web, porque se piden al usarlos. En el navegador, cómo desbloquear un permiso se explica una vez.
+29. **La semana, a la vista desde 768 px (PC).** La jornada usa la franja de una línea en cualquier ventana donde quepa la semana, y los cinco días caben desde unos 900 px. «Día libre» se dice en el encabezado del día, no en cada clase.
+30. **Un dato, un valor.** En Clima, la columna «Ahora» repite lo medido y no lo previsto para esa hora: la pantalla mostraba dos temperaturas. La ciudad se dice una vez, y al elegir otra se sube al pronóstico.
+31. **Las tarjetas del clima de Android** usan `PaperBlock`, como el resto de Ajustes.
+32. **Sin el lila de Material.** El tema de Android define las superficies y el color terciario que faltaban: interruptores apagados, relojes y hojas siguen la paleta. Una nota sobre el papel tapiz (`WallpaperNote`) lleva el color de las tarjetas.
+33. **Estado vacío de Android como el de la web:** ícono en su placa y botón principal si la acción es empezar; tonal si solo quita un filtro.
+34. **Widgets:** el día va solo en la etiqueta, «Vencida» como en la app, la ciudad sin su región, y el de Pomodoro cambia de color junto con los demás.
+
 ## Alternativas descartadas
 - **Barra de abajo solo con íconos:** ocupa menos, pero obliga a recordar qué es cada uno.
 - **Deslizar para eliminar:** es lo más difícil de deshacer con la cabeza en otra cosa. Eliminar sigue en el menú, con confirmación.

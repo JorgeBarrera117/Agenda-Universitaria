@@ -68,7 +68,9 @@ export function useAppPermissions() {
     const status = statuses[info.id];
     return status && status !== 'unsupported' ? [{ ...info, status }] : [];
   });
-  const pendingCount = items.filter((item) => item.status !== 'granted' && item.status !== 'missing').length;
+  const pending = items.filter((item) => item.status !== 'granted' && item.status !== 'missing');
+  const pendingCount = pending.length;
+  const pendingRecommendedCount = pending.filter((item) => item.recommended).length;
 
-  return { items, loaded, busy, pendingCount, refresh, request, openSettings };
+  return { items, loaded, busy, pendingCount, pendingRecommendedCount, refresh, request, openSettings };
 }

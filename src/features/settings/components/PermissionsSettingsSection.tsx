@@ -1,6 +1,7 @@
 import React from 'react';
 import { ShieldCheck } from 'lucide-react';
 import type { useAppPermissions } from '../hooks/useAppPermissions';
+import { permissionsTitle } from '../utils/permissionsSummary';
 import { PermissionsList } from './PermissionsList';
 import { SettingsPaperBlock } from './SettingsPrimitives';
 
@@ -14,7 +15,7 @@ interface PermissionsSettingsSectionProps {
 export const PermissionsSettingsSection: React.FC<PermissionsSettingsSectionProps> = ({ permissions }) => (
   <SettingsPaperBlock
     icon={<ShieldCheck />}
-    title={permissions.pendingCount === 0 ? 'Todo activado' : permissions.pendingCount === 1 ? 'Falta 1 permiso' : `Faltan ${permissions.pendingCount} permisos`}
+    title={permissionsTitle(permissions.pendingCount, permissions.pendingRecommendedCount)}
     subtitle="Lo que la agenda puede usar de tu dispositivo. Tus datos se quedan en él; solo el clima, si lo activas, envía tu ubicación aproximada."
   >
     <PermissionsList

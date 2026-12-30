@@ -39,6 +39,7 @@ import { useNotificationPermission } from '../hooks/useNotificationPermission';
 import type { AppSettings } from '../types';
 import { APPEARANCE_CHILDREN, SUBVIEW_TITLES, type SettingsCategory } from '../utils/settingsMeta';
 import { searchSettings } from '../utils/settingsSearch';
+import { permissionsValue } from '../utils/permissionsSummary';
 import { SettingsGroup, SettingsRow } from './SettingsPrimitives';
 import { StudentCredential } from './StudentCredential';
 
@@ -50,6 +51,8 @@ interface SettingsMainMenuProps {
   lockActive: boolean;
   permissionsLoaded: boolean;
   pendingPermissionsCount: number;
+  /** De los pendientes, los recomendados: solo estos piden atención. */
+  pendingRecommendedCount: number;
   updateResult: UpdateCheckResult | null;
   onBack: () => void;
   onOpenSubView: (view: SettingsCategory) => void;
@@ -97,6 +100,7 @@ export const SettingsMainMenu: React.FC<SettingsMainMenuProps> = ({
   lockActive,
   permissionsLoaded,
   pendingPermissionsCount,
+  pendingRecommendedCount,
   updateResult,
   onBack,
   onOpenSubView,
@@ -251,8 +255,8 @@ export const SettingsMainMenu: React.FC<SettingsMainMenuProps> = ({
             icon={<ShieldCheck className="h-4 w-4" />}
             title="Permisos"
             subtitle="Cámara, micrófono y avisos"
-            value={!permissionsLoaded ? '…' : pendingPermissionsCount === 0 ? 'Todo activado' : `${pendingPermissionsCount} sin activar`}
-            valueTone={permissionsLoaded && pendingPermissionsCount > 0 ? 'attention' : 'neutral'}
+            value={!permissionsLoaded ? '…' : permissionsValue(pendingPermissionsCount, pendingRecommendedCount)}
+            valueTone={permissionsLoaded && pendingRecommendedCount > 0 ? 'attention' : 'neutral'}
             onClick={() => onOpenSubView('permissions')}
           />
           {/* Las actualizaciones viven dentro de "Acerca de": si hay una versión nueva (p. ej.

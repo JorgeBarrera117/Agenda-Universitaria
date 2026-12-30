@@ -175,7 +175,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const lockActive = activeSubView === null && isLockEnabled();
 
   return (
-    <div className="glass-legible relative min-h-screen text-[var(--color-md-on-surface)] pb-16 m3-view-enter">
+    <div className="glass-legible relative text-[var(--color-md-on-surface)] pb-16 m3-view-enter">
       {/* El menú de Ajustes ocupa en PC el mismo ancho (centrado) que los apartados (CONTENT_MAX_WIDTH_CLASS),
           con sus grupos en dos columnas.
           Las subpáginas (formularios) siguen en la columna de 768 px centrada: las filas no se estiran */}
@@ -192,6 +192,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             lockActive={lockActive}
             permissionsLoaded={permissions.loaded}
             pendingPermissionsCount={permissions.pendingCount}
+            pendingRecommendedCount={permissions.pendingRecommendedCount}
             updateResult={updateResult}
             onBack={onBack}
             onOpenSubView={setActiveSubView}

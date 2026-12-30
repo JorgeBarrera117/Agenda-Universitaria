@@ -45,13 +45,13 @@ export const APP_PERMISSIONS: readonly AppPermissionInfo[] = [
     id: 'microphone',
     title: 'Micrófono',
     description: 'Para grabar notas de voz en tus apuntes.',
-    recommended: true,
+    recommended: false,
   },
   {
     id: 'camera',
     title: 'Cámara',
     description: 'Para fotografiar la pizarra y escanear el código QR al pasar tus datos a otro equipo.',
-    recommended: true,
+    recommended: false,
   },
   {
     id: 'nearby',

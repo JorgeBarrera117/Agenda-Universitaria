@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CalendarDays, CircleCheck, Clock, CloudSun, Droplet, GraduationCap, Laptop, RefreshCw, Umbrella } from 'lucide-react';
 import { Button } from '../../../shared/components/atoms/Button';
 import { EmptyState } from '../../../shared/components/EmptyState';
@@ -100,11 +100,14 @@ const HourColumn: React.FC<{ hour: WeatherHour; first: boolean; todayKey: string
 const HoursCard: React.FC<{ forecast: WeatherForecast; now: Date; todayKey: string }> = ({ forecast, now, todayKey }) => {
   const hours = hoursFrom(forecast, now);
   if (hours.length === 0) return null;
+  // «Ahora» dice lo mismo que la tarjeta de arriba: lo medido, no lo previsto para esa hora
+  const currentHour = (hour: WeatherHour): WeatherHour =>
+    forecast.currentTempC === null ? hour : { ...hour, tempC: forecast.currentTempC, code: forecast.currentCode };
   return (
     <SettingsPaperBlock icon={<Clock />} title="Próximas 24 horas" subtitle="Desliza para ver más horas.">
       <ScrollRow as="ul" data-no-swipe="true" className="flex gap-1.5 overflow-x-auto custom-scrollbar pb-1" aria-label="Pronóstico por horas">
         {hours.map((hour, index) => (
-          <HourColumn key={hour.time} hour={hour} first={index === 0} todayKey={todayKey} />
+          <HourColumn key={hour.time} hour={index === 0 ? currentHour(hour) : hour} first={index === 0} todayKey={todayKey} />
         ))}
       </ScrollRow>
     </SettingsPaperBlock>
@@ -234,6 +237,15 @@ export const WeatherPanels: React.FC<WeatherPanelsProps> = ({ slots, subjects })
   const { enabled, rainAdvice: adviseRain, forecast, busy } = useWeather();
   const now = useNow();
   const todayKey = toDateKey(now);
+
+  // Al elegir otra ciudad, el pronóstico nuevo está arriba: se sube a verlo
+  const placeName = forecast?.placeName;
+  const shownPlace = useRef(placeName);
+  useEffect(() => {
+    if (!placeName || placeName === shownPlace.current) return;
+    shownPlace.current = placeName;
+    window.scrollTo({ top: 0 });
+  }, [placeName]);
 
   const mainSwitch = (
     <SettingsPaperBlock
