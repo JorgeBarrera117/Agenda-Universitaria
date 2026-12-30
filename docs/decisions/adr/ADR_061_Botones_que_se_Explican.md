@@ -38,3 +38,5 @@ madurez: semilla
 - Una acción nueva que pueda apagarse debe usar `offWhen`; si solo pone `disabled`, el botón se apaga sin explicar nada.
 - Un arrastre rápido entre celdas hacía que el navegador moviera el texto de una a otra. `NoteTable` cancela ese `dragstart` si hay celdas elegidas, y también lo oculta a `prosemirror-tables`, que al oírlo dejaba de elegir celdas.
 - El color `--color-md-surface-container-highest` no existe en la paleta: usarlo deja el fondo transparente. Se quitó de donde estaba.
+- **Android, encontrado al probar:** «Cámara» cerraba la app si aún no tenía ese permiso. Como el manifiesto declara `CAMERA` (la usa el lector de QR), Android exige concederlo hasta para abrir la app de cámara; el aviso de error contestaba el pedido y además devolvía `false`, y la WebView lo contestaba otra vez. Ahora pide el permiso y `onShowFileChooser` devuelve siempre `true`. El mismo código está en `main` de la nativa.
+- La barra del teléfono la colorea la app nativa (`NoteActionColors.kt`). Un color nuevo en la barra hay que darlo también ahí: el rojo de «Eliminar tabla» no se leía sobre el fondo oscuro.
