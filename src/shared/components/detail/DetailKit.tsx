@@ -178,7 +178,7 @@ export const DetailHero: React.FC<DetailHeroProps> = ({ color, leading, kicker, 
 interface DetailChipProps {
   icon?: React.ReactNode;
   children: React.ReactNode;
-  tone?: 'neutral' | 'tonal' | 'mono';
+  tone?: 'neutral' | 'tonal';
   className?: string;
 }
 
@@ -187,9 +187,7 @@ export const DetailChip: React.FC<DetailChipProps> = ({ icon, children, tone = '
     className={`inline-flex min-w-0 max-w-full items-center gap-1 rounded-lg px-2 py-1 text-xs soft:rounded-full soft:px-2.5 ${
       tone === 'tonal'
         ? 'bg-[var(--color-md-secondary-container)] font-semibold text-[var(--color-md-on-secondary-container)]'
-        : tone === 'mono'
-          ? 'bg-black/[0.06] font-mono font-bold text-[var(--color-md-on-surface)] dark:bg-white/10'
-          : 'bg-[var(--color-md-surface-container)] font-medium text-[var(--color-md-on-surface-variant)]'
+        : 'bg-[var(--color-md-surface-container)] font-medium text-[var(--color-md-on-surface-variant)]'
     } ${className}`}
   >
     {icon}
@@ -217,7 +215,7 @@ interface DetailActionProps {
 }
 
 export const DetailAction: React.FC<DetailActionProps> = ({ icon, label, onClick, href, variant = 'tonal', disabled, busy, ariaLabel }) => {
-  const className = `flex h-12 min-w-[140px] flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold soft:rounded-full transition-[transform,filter] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 ${
+  const className = `flex h-12 min-w-[140px] flex-1 items-center justify-center gap-2 rounded-2xl px-4 font-display text-sm font-bold soft:rounded-full transition-[transform,filter] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 ${
     variant === 'primary'
       ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] shadow-xs hover:brightness-110'
       : variant === 'outlined'

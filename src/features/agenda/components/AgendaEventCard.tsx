@@ -163,7 +163,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
             {event.checklist && event.checklist.length > 0 && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-md-surface-container-high)] px-2 py-0.5 text-11px font-bold text-[var(--color-md-on-surface-variant)]">
                 <ListChecks className="h-3 w-3" aria-hidden="true" />
-                <span className="sr-only">Subtareas: </span>
+                <span className="sr-only">Pasos: </span>
                 {stepsDone}/{event.checklist.length}
                 {/* Lo empezado se ve empezado (Zeigarnik) */}
                 {!event.done && (

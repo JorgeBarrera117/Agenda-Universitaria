@@ -626,7 +626,7 @@ export const ScheduleSlotForm: React.FC<ScheduleSlotFormProps> = ({ initialData,
                 value={virtualLink}
                 onChange={(e) => setVirtualLink(e.target.value)}
                 placeholder="https://… o 123 456 789"
-                className={`${formInputClass} font-mono text-xs`}
+                className={formInputClass}
               />
             </FormField>
           </div>

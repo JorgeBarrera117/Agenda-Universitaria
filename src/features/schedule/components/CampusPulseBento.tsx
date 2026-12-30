@@ -111,7 +111,7 @@ function SubjectTitle({ info, onOpen }: { info: PulseClass; onOpen?: (subjectId:
           )}
         </h3>
         {info.subject?.code && (
-          <p className="truncate font-mono text-xs opacity-90">
+          <p className="truncate text-xs opacity-90">
             <span className="sr-only">Código: </span>
             {info.subject.code}
           </p>

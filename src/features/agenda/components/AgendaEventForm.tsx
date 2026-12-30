@@ -283,12 +283,13 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
       { type, date, time: time || undefined, ...alertFields(leads), remindAt, dailyReminder: daily ?? undefined, yearly: repeatValue === 'year' || undefined } as AgendaEvent,
       now
     ).length === 0;
-  // En la vista previa, con mayúscula inicial («1 día antes +1», «Cada día»)
+  // En la vista previa, con mayúscula inicial («1 día antes +1», «Cada día»); un aviso que ya pasó no se promete
+  const alertsTooLate = alertsAllPast && !seriesRepeat;
   const previewAlerts = previewAlertsText ? previewAlertsText.charAt(0).toUpperCase() + previewAlertsText.slice(1) : null;
   // Lo que hay dentro de «Más opciones», en una línea
   const moreSummary = [
-    isHoliday ? null : alertsAllPast && !seriesRepeat ? 'Sin aviso a tiempo' : previewAlerts ? `Aviso: ${previewAlertsText}` : 'Sin aviso',
-    type === 'task' ? (checklist.length > 0 ? `${checklist.length} ${checklist.length === 1 ? 'subtarea' : 'subtareas'}` : 'subtareas') : null,
+    isHoliday ? null : alertsTooLate ? 'Sin aviso a tiempo' : previewAlerts ? `Aviso: ${previewAlertsText}` : 'Sin aviso',
+    type === 'task' ? (checklist.length > 0 ? `${checklist.length} ${checklist.length === 1 ? 'paso' : 'pasos'}` : 'pasos') : null,
     notes.trim() ? 'con notas' : 'notas',
     repeatValue === 'none' ? (repeatOptions.length > 1 ? 'repetición' : null) : REPEAT_LABEL[repeatValue].toLowerCase(),
   ]
@@ -318,7 +319,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
           {!isHoliday && time && isTimeValue(time) && (
             <DetailChip icon={<Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}>{timeFormatter.time(time)}</DetailChip>
           )}
-          {previewAlerts && (
+          {previewAlerts && !alertsTooLate && (
             <DetailChip icon={<Bell className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}>{previewAlerts}</DetailChip>
           )}
           {repeatValue === 'year' && (
@@ -490,7 +491,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
       <div id={morePanelId} hidden={!showMore} className={isSoft ? 'space-y-3' : 'divide-y divide-[var(--color-md-outline-variant)]'}>
 
       {type === 'task' && (
-        <FormSection title="Subtareas" description="Divide la tarea en pasos y márcalos a medida que avanzas.">
+        <FormSection title="Pasos" description="Divide la tarea en partes y márcalas a medida que avanzas.">
           {checklist.length > 0 && (
             <ul className="space-y-1.5">
               {checklist.map((item) => (
@@ -567,7 +568,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
           hasTime={Boolean(time)}
           repeating={Boolean(seriesRepeat)}
           notificationsEnabled={notificationsEnabled}
-          allPast={alertsAllPast && !seriesRepeat}
+          allPast={alertsTooLate}
           isTask={type === 'task'}
         />
       )}

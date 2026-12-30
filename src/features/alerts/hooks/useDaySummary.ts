@@ -45,9 +45,10 @@ export function useDaySummary(dateKey: string) {
     const day = current && forecastDay(current.forecast, dateKey);
     // De un día pasado no se guarda el clima que hizo
     if (!current || !day || !summary.isToday) return null;
-    const { line, umbrella } = daySummaryWeather(slots, subjects, dateKey, current.forecast, true, settings.timeFormat);
+    // En un día libre nadie va a clase: sin paraguas
+    const { line, umbrella } = daySummaryWeather(summary.holiday ? [] : slots, subjects, dateKey, current.forecast, true, settings.timeFormat);
     return { code: current.forecast.currentCode, temperature: degrees(current.forecast.currentTempC), line: line?.replace(/^Clima: /, '') ?? '', umbrella };
-  }, [weatherState, slots, subjects, dateKey, settings.timeFormat, summary.isToday]);
+  }, [weatherState, slots, subjects, dateKey, settings.timeFormat, summary.isToday, summary.holiday]);
 
   return { summary, weather, subjects, hasCampus, settings, isLoading: slotsLoading || eventsLoading };
 }

@@ -201,7 +201,7 @@ export const ProfessorForm: React.FC<ProfessorFormProps> = ({ initialData, initi
           htmlFor="prof-name"
           label="Nombre completo"
           required
-          hint="Con su título, si quieres (Dra., Ing., Mtro.). Toca el ícono de arriba para cambiar su color e ícono."
+          hint="Con su título, si quieres (Dra., Ing., Mtro.). Su color y su ícono se cambian tocando la vista previa."
         >
           <input
             id="prof-name"

@@ -9,6 +9,7 @@ import { pendingOfSubject } from '../src/features/subjects/utils/subjectPending.
 import { sortActiveSubjects, sortArchivedSubjects } from '../src/features/subjects/utils/subjectOrder.ts';
 import { freeColor } from '../src/shared/utils/freeColor.ts';
 import { advisingLine, appendAdvisingLine, isAdvisingRangeInvalid } from '../src/features/professors/utils/advisingHours.ts';
+import { professorInitials } from '../src/features/professors/utils/professorInitials.ts';
 import { isEmailOk } from '../src/features/professors/utils/email.ts';
 
 const slot = (dayOfWeek, startTime, endTime) => ({ dayOfWeek, startTime, endTime });
@@ -33,6 +34,14 @@ test('próxima clase: se salta los días libres y, si es de otra semana, dice la
   const slots = [slot(2, '18:30', '20:00'), slot(3, '08:00', '10:00')];
   assert.equal(nextClassLabel(slots, tuesday(9), undefined, holiday('2026-12-22')), 'Próxima clase: mañana 08:00');
   assert.equal(nextClassLabel(slots, tuesday(9), undefined, holiday('2026-12-22', '2027-01-04')), 'Próxima clase: mar 5 ene, 18:30');
+});
+
+test('iniciales del docente: las del nombre, sin el título', () => {
+  assert.equal(professorInitials('Dra. Elena García'), 'EG');
+  assert.equal(professorInitials('  Ing. Carlos Torres Vega '), 'CT');
+  assert.equal(professorInitials('Óscar'), 'Ó');
+  assert.equal(professorInitials('Dra.'), 'D');
+  assert.equal(professorInitials('   '), '');
 });
 
 test('próxima clase: usa el formato de hora elegido', () => {

@@ -27,6 +27,10 @@ export function agendaStatus(event: AgendaEvent, todayKey: string): AgendaStatus
   return { label: 'Próximo', tone: 'upcoming' };
 }
 
+/** Franja de un día libre. En oscuro, un rojo suave como en Android: el del error parecía avisar de un problema. */
+export const HOLIDAY_BANNER_CLASS =
+  'bg-[var(--color-md-error-container)] text-[var(--color-md-on-error-container)] dark:bg-[color-mix(in_srgb,var(--color-md-error)_22%,var(--md-card-surface))]';
+
 export const AGENDA_STATUS_CLASS: Record<AgendaStatusTone, string> = {
   done: 'bg-[var(--color-md-success-container)] text-[var(--color-md-on-success-container)]',
   danger: 'bg-[var(--color-md-error-container)] text-[var(--color-md-on-error-container)]',

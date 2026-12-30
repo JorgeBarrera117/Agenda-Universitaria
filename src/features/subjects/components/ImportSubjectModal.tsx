@@ -96,7 +96,7 @@ export const ImportSubjectModal: React.FC<ImportSubjectModalProps> = ({ sharePac
             <h3 className="line-clamp-2 text-sm font-black text-[var(--color-md-on-surface)]">{subject.name}</h3>
             <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-11px text-[var(--color-md-on-surface-variant)]">
               {subject.code && (
-                <span className="font-mono text-11px font-bold text-[var(--color-md-on-surface)]">
+                <span className="text-11px font-bold text-[var(--color-md-on-surface)]">
                   {subject.code}
                 </span>
               )}

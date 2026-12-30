@@ -71,6 +71,16 @@ El papel tapiz y los colores por apartado no se tocan: son la identidad de la ap
 33. **Estado vacío de Android como el de la web:** ícono en su placa y botón principal si la acción es empezar; tonal si solo quita un filtro.
 34. **Widgets:** el día va solo en la etiqueta, «Vencida» como en la app, la ciudad sin su región, y el de Pomodoro cambia de color junto con los demás.
 
+### Sexta pasada (30 dic): formularios, fichas y días libres
+35. **No se promete un aviso que ya no llega.** La vista previa de una actividad de hoy ya no dice «1 día antes» si ese momento pasó (PC).
+36. **«Pasos», no «Subtareas»** en la web, como en Android.
+37. **Sin letra de máquina de escribir** en códigos de materia, teléfonos, horas y enlaces de clase: se leen con la letra del resto.
+38. **Las iniciales saltan el título.** «Dra. Elena García» es EG y no DE (`professorInitials.ts`), como ya hacía Android.
+39. **Lo pendiente de una materia, en una línea:** título y debajo «Tarea · fecha · hora», con «Vencida» en rojo. Sin nada pendiente, la ficha de Android no muestra el recuadro.
+40. **El día libre se dice una vez.** Arriba del día; las clases ya no repiten la etiqueta ni salen huecos libres entre ellas. En oscuro la franja es de un rojo suave (`HOLIDAY_BANNER_CLASS`): el del error parecía un problema. El Clima y el resumen del día de la web no hablan de clases ni de paraguas en un día libre.
+41. **El reloj de la web** rellena la parte que se elige, como el de Android, y también «a. m. / p. m.».
+42. **Formularios de Android:** una hora sin poner dice «Elegir» en vez de «--:--», y las materias para elegir llevan su ícono y su color.
+
 ## Alternativas descartadas
 - **Barra de abajo solo con íconos:** ocupa menos, pero obliga a recordar qué es cada uno.
 - **Deslizar para eliminar:** es lo más difícil de deshacer con la cabeza en otra cosa. Eliminar sigue en el menú, con confirmación.

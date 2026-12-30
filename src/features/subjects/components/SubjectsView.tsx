@@ -529,7 +529,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                       <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                         {/* Código como texto (no parece botón) */}
                         {subject.code && (
-                          <span className="font-mono text-13px text-[var(--color-md-on-surface-variant)]">
+                          <span className="text-13px text-[var(--color-md-on-surface-variant)]">
                             <span className="sr-only">Código: </span>
                             {subject.code}
                           </span>

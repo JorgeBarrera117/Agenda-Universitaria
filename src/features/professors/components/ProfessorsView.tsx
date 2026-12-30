@@ -544,7 +544,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                     <a
                       href={`mailto:${prof.email?.trim()}`}
                       style={areaVars('professors')}
-                      className="hit-44 area-tonal z-10 inline-flex items-center gap-1.5 h-10 px-4 shrink-0 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-150 ease-out active:scale-[0.98]"
+                      className="font-display hit-44 area-tonal z-10 inline-flex items-center gap-1.5 h-10 px-4 shrink-0 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-150 ease-out active:scale-[0.98]"
                       aria-label={`Enviar correo a ${prof.name}`}
                     >
                       <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

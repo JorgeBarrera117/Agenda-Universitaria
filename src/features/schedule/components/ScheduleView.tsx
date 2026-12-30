@@ -18,6 +18,7 @@ import { classMeeting } from '../utils/classMeeting';
 import { formatDuration } from '../utils/duration';
 import { minutesOf, weeklyMinutes } from '../utils/slotPlanning';
 import { addDaysToKey, holidayOn } from '../../agenda/utils/agendaDates';
+import { HOLIDAY_BANNER_CLASS } from '../../agenda/utils/agendaStatus';
 import { useAgenda } from '../../agenda/hooks/useAgenda';
 import { openExternalUrl } from '../../../shared/utils/openExternalUrl';
 import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
@@ -385,7 +386,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   }
 
   if (isWeatherOpen) {
-    return <WeatherPage slots={slots} subjects={subjects} onBack={() => setIsWeatherOpen(false)} />;
+    // En un día libre no hay clases a las que ir: ni su clima ni el paraguas
+    return <WeatherPage slots={pulse.holiday ? [] : slots} subjects={subjects} onBack={() => setIsWeatherOpen(false)} />;
   }
 
   // Quien empieza: en vez de una semana en blanco, un solo recuadro que dice qué hacer (ADR 053)
@@ -663,7 +665,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                       ) : (
                         dayList.map((info) => (
                           <React.Fragment key={info.slot.id}>
-                            {info.freeBefore > 0 && <FreeGap minutes={info.freeBefore} className="soft:bg-[var(--color-md-on-surface)]/[0.05]" />}
+                            {/* En un día libre no hay huecos que contar */}
+                            {info.freeBefore > 0 && info.state !== 'off' && <FreeGap minutes={info.freeBefore} className="soft:bg-[var(--color-md-on-surface)]/[0.05]" />}
                             <WeekClassCard info={info} actions={cardActions} />
                           </React.Fragment>
                         ))
@@ -704,7 +707,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
         </div>
 
         {weekDates[activeDay].holiday && (
-          <p className="flex items-center gap-2.5 rounded-2xl bg-[var(--color-md-error-container)] px-4 py-3 text-sm text-[var(--color-md-on-error-container)] soft:rounded-[24px]">
+          <p className={`flex items-center gap-2.5 rounded-2xl px-4 py-3 text-sm soft:rounded-[24px] ${HOLIDAY_BANNER_CLASS}`}>
             <Sun className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               <strong className="font-bold">{weekDates[activeDay].holiday}</strong>
@@ -729,7 +732,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             {dayClasses.map((info) => (
               <React.Fragment key={info.slot.id}>
                 {/* El hueco solo en el teléfono, donde la lista es una columna */}
-                {info.freeBefore > 0 && info.previousEnd && (
+                {info.freeBefore > 0 && info.previousEnd && info.state !== 'off' && (
                   <FreeGap
                     minutes={info.freeBefore}
                     range={timeFormatter.range(info.previousEnd, info.slot.startTime)}

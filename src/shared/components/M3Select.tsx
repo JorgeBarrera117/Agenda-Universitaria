@@ -295,7 +295,7 @@ export const M3Select = <T extends string | number = string>({
                 <div className={`truncate font-semibold leading-tight ${large ? 'text-15px' : 'text-sm'}`}>{option.label}</div>
                 {option.sublabel && (
                   <div
-                    className={`mt-0.5 truncate font-mono text-xs ${
+                    className={`mt-0.5 truncate text-xs ${
                       isSelected ? 'text-[var(--color-md-on-primary-container)] opacity-80' : 'text-[var(--color-md-on-surface-variant)]'
                     }`}
                   >
@@ -437,7 +437,7 @@ export const M3Select = <T extends string | number = string>({
                   {selectedOption.label}
                 </span>
                 {selectedOption.sublabel && (
-                  <span className="min-w-0 truncate font-mono text-xs font-medium text-[var(--color-md-on-surface-variant)]">
+                  <span className="min-w-0 truncate text-xs font-medium text-[var(--color-md-on-surface-variant)]">
                     ({selectedOption.sublabel})
                   </span>
                 )}

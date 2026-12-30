@@ -1,5 +1,6 @@
 import React from 'react';
 import { professorIconComponent } from './professorIcons';
+import { professorInitials } from '../utils/professorInitials';
 import { fillWithInk } from '../../../shared/utils/ink';
 
 export interface ProfessorAvatarProps {
@@ -18,14 +19,7 @@ const renderProfessorGlyph = (
 ): React.ReactNode => {
   // Si no tiene icono o se especificó 'initials', mostrar iniciales
   if (iconId === 'initials' || (!iconId && name)) {
-    const initials = name
-      .trim()
-      .split(/\s+/)
-      .map((part) => part[0])
-      .filter(Boolean)
-      .slice(0, 2)
-      .join('')
-      .toUpperCase();
+    const initials = professorInitials(name);
 
     if (initials) {
       return <span>{initials}</span>;

@@ -196,7 +196,7 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, initialPr
       chips={
         code.trim() || credits || classroomDefault.trim() ? (
           <>
-            {code.trim() && <DetailChip tone="mono">{code.trim()}</DetailChip>}
+            {code.trim() && <DetailChip>{code.trim()}</DetailChip>}
             {credits ? (
               <DetailChip tone="tonal" icon={<Award className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}>
                 {credits} {credits === 1 ? 'crédito' : 'créditos'}
@@ -230,7 +230,7 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, initialPr
       {/* Sin título de sección: la etiqueta del campo ya lo dice (auditoría de diseño, hallazgo 11) */}
       {/* Orden (posición serial): lo obligatorio, quién la da y, al final, los datos que se pueden dejar para luego */}
       <FormSection>
-        <FormField htmlFor="subject-name" label="Nombre de la materia" required hint="Toca el ícono de arriba para cambiar su color e ícono.">
+        <FormField htmlFor="subject-name" label="Nombre de la materia" required hint="Su color y su ícono se cambian tocando la vista previa.">
           <input
             id="subject-name"
             type="text"
@@ -332,7 +332,7 @@ export const SubjectForm: React.FC<SubjectFormProps> = ({ initialData, initialPr
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="Ej.: INF-301"
-              className={`${formInputClass} font-mono`}
+              className={formInputClass}
             />
           </FormField>
           <FormField htmlFor="subject-credits" label="Créditos" error={creditsError}>

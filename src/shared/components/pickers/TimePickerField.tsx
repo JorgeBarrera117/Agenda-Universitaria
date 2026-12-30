@@ -65,7 +65,7 @@ export const TimePickerField: React.FC<TimePickerFieldProps> = ({
           invalid ? 'border-[var(--color-md-error)]' : ''
         } ${className}`}
       >
-        <span className={`truncate ${value ? 'font-mono font-bold' : 'text-[var(--color-md-on-surface-variant)] opacity-80'}`}>
+        <span className={`truncate ${value ? 'font-semibold tabular-nums' : 'text-[var(--color-md-on-surface-variant)] opacity-80'}`}>
           {value ? formatClockTime(value, settings.timeFormat) : placeholder}
         </span>
         <Clock className="h-4 w-4 shrink-0 text-[var(--color-md-primary)]" aria-hidden="true" />
@@ -180,7 +180,7 @@ const TimePickerDialog: React.FC<TimePickerDialogProps> = ({ initial, use12h, al
   const boxClass = (active: boolean) =>
     `flex h-20 w-24 items-center justify-center rounded-xl text-5xl font-normal transition-colors ${
       active
-        ? 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]'
+        ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]'
         : 'bg-[var(--color-md-surface-container-high)] text-[var(--color-md-on-surface)]'
     }`;
 
@@ -208,7 +208,7 @@ const TimePickerDialog: React.FC<TimePickerDialogProps> = ({ initial, use12h, al
                     setHour(Math.min(23, Math.max(0, n)));
                   }
                 }}
-                className={`${boxClass(true)} text-center outline-none focus:ring-2 focus:ring-[var(--color-md-primary)]`}
+                className={`${boxClass(false)} text-center outline-none focus:ring-2 focus:ring-[var(--color-md-primary)]`}
               />
               <span className="text-5xl text-[var(--color-md-on-surface)]">:</span>
               <input
@@ -247,7 +247,7 @@ const TimePickerDialog: React.FC<TimePickerDialogProps> = ({ initial, use12h, al
                     aria-pressed={active}
                     onClick={() => setHour((hour % 12) + (index === 1 ? 12 : 0))}
                     className={`flex flex-1 items-center justify-center px-3 text-sm font-bold ${index === 1 ? 'border-t border-[var(--color-md-outline)]' : ''} ${
-                      active ? 'bg-[var(--color-md-tertiary-container,var(--color-md-secondary-container))] text-[var(--color-md-on-surface)]' : 'text-[var(--color-md-on-surface-variant)]'
+                      active ? 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]' : 'text-[var(--color-md-on-surface-variant)]'
                     }`}
                   >
                     {label}

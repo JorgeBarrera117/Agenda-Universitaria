@@ -25,6 +25,7 @@ import { getStringPref, setBoolPref } from '../../../shared/utils/uiPreferences'
 import { AGENDA_TYPE_LABEL, type AgendaEvent, type AgendaEventType, type AgendaRepeat, type CreateAgendaEventDTO } from '../types';
 import { completionWords, isCompletable } from '../utils/agendaCompletion';
 import { addDaysToKey, eventCoversDay, fromDateKey, holidayOn, longDayLabel, scheduleWeekday } from '../utils/agendaDates';
+import { HOLIDAY_BANNER_CLASS } from '../utils/agendaStatus';
 import { MonthCalendar } from './MonthCalendar';
 import { AgendaEventCard, DatePill } from './AgendaEventCard';
 import { AgendaWeekCard } from './AgendaWeekCard';
@@ -645,7 +646,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
               </header>
 
               {selectedHoliday && (
-                <p className="flex items-center gap-2 rounded-2xl bg-[var(--color-md-error-container)] px-3 py-2.5 text-13px text-[var(--color-md-on-error-container)]">
+                <p className={`flex items-center gap-2 rounded-2xl px-3 py-2.5 text-13px ${HOLIDAY_BANNER_CLASS}`}>
                   <Sun className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {selectedHoliday.title}: ese día no te avisamos de tus clases.
                 </p>

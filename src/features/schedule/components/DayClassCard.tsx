@@ -42,15 +42,16 @@ export const DayClassCard: React.FC<{ info: ClassCardInfo; actions: ClassCardAct
             )}
           </h4>
           {/* Código como texto; la única cápsula es el estado */}
-          {(subject?.code || state) && (
+          {(subject?.code || (state && state !== 'off')) && (
             <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
               {subject?.code && (
-                <span className="font-mono text-11px font-medium text-[var(--color-md-on-surface-variant)]">
+                <span className="text-11px font-medium text-[var(--color-md-on-surface-variant)]">
                   <span className="sr-only">Código: </span>
                   {subject.code}
                 </span>
               )}
-              <ClassStateTag state={state} />
+              {/* «Día libre» ya lo dice la franja del día, una vez para todas sus clases */}
+              {state !== 'off' && <ClassStateTag state={state} />}
             </div>
           )}
         </div>

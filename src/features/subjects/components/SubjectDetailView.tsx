@@ -217,7 +217,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
               </DetailChip>
             )}
             {subject.code && (
-              <DetailChip tone="mono">
+              <DetailChip>
                 <span className="sr-only">Código: </span>
                 {subject.code}
               </DetailChip>
@@ -321,30 +321,19 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                     className="flex min-w-0 flex-1 items-center gap-2 rounded-2xl px-1.5 py-0.5 text-left transition-colors hover:bg-[var(--color-md-on-surface)]/[0.05]"
                   >
                   <span className="min-w-0 flex-1 space-y-0.5">
-                    <span className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        className={`text-11px font-bold uppercase tracking-wide ${
-                          overdue ? 'text-[var(--color-md-error)]' : 'text-[var(--color-md-on-surface-variant)]'
-                        }`}
-                      >
-                        {AGENDA_TYPE_LABEL[ev.type]}
+                    <span className="block truncate text-sm font-bold text-[var(--color-md-on-surface)]">{ev.title}</span>
+                    {/* Un renglón: qué es y para cuándo; el rojo y «Vencida» solo si ya pasó */}
+                    <span className="flex min-w-0 items-center gap-1.5 text-xs text-[var(--color-md-on-surface-variant)]">
+                      <span className={`truncate ${overdue ? 'font-semibold text-[var(--color-md-error)]' : ''}`}>
+                        {overdue ? 'Vencida' : AGENDA_TYPE_LABEL[ev.type]} · {longDayLabel(ev.date)}
+                        {ev.time ? ` · ${timeFormatter.time(ev.time)}` : ''}
                       </span>
-                      {overdue && (
-                        <span className="rounded-full bg-[var(--color-md-error-container)] px-1.5 py-0.5 text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-error-container)]">
-                          Vencida
-                        </span>
-                      )}
                       {steps.length > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-md-surface-container-high)] px-1.5 py-0.5 text-11px font-bold text-[var(--color-md-on-surface-variant)]">
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-md-surface-container-high)] px-1.5 py-0.5 text-11px font-bold">
                           <ListChecks className="h-3 w-3" aria-hidden="true" />
                           {stepsDone}/{steps.length}
                         </span>
                       )}
-                    </span>
-                    <span className="block truncate text-sm font-bold text-[var(--color-md-on-surface)]">{ev.title}</span>
-                    <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">
-                      {longDayLabel(ev.date)}
-                      {ev.time ? ` · ${timeFormatter.time(ev.time)}` : ''}
                     </span>
                   </span>
                   {onOpenEvent && <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />}

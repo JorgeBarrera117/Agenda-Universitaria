@@ -319,7 +319,7 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
       {steps.length > 0 && (
         <DetailSection
           icon={<ListChecks className="h-4 w-4" />}
-          title="Subtareas"
+          title="Pasos"
           trailing={<span className="text-xs font-bold text-[var(--color-md-on-surface-variant)]">{stepsDone} de {steps.length}</span>}
         >
           {/* Barra de avance */}
