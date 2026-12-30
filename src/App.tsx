@@ -692,6 +692,8 @@ export function App() {
           onOpenProfile={openProfileSettings}
           studentName={settings.studentName}
           studentAvatarUrl={settings.studentAvatarUrl}
+          avatarAccessory={settings.avatarAccessory}
+          avatarBackdrop={settings.avatarBackdrop}
           studentStatusMode={settings.studentStatusMode}
           studentCustomStatus={settings.studentCustomStatus}
           agendaDueCount={agendaDueCount}

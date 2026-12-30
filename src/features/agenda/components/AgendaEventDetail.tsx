@@ -16,6 +16,7 @@ import {
   DetailScreen,
   DetailSection,
 } from '../../../shared/components/detail/DetailKit';
+import { DetailText } from '../../../shared/components/detail/DetailText';
 import { formatClockTime } from '../../../shared/utils/timeFormat';
 import { openExternalUrl } from '../../../shared/utils/openExternalUrl';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
@@ -240,10 +241,13 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
 
       <DetailSection icon={<CalendarClock className="h-[18px] w-[18px]" />} title="Cuándo y dónde">
         <DetailRows>
-          <DetailRow icon={<CalendarDays className={ROW_ICON} />} label={multiDay ? 'Días' : 'Fecha'} value={dateValue} detail={distance && distance.charAt(0).toUpperCase() + distance.slice(1)} />
-          {!isHoliday && event.time && (
-            <DetailRow icon={<Clock className={ROW_ICON} />} label="Hora" value={formatClockTime(event.time, timeFormat)} />
-          )}
+          {/* La fecha y la hora se leen juntas: una sola fila */}
+          <DetailRow
+            icon={<CalendarDays className={ROW_ICON} />}
+            label={multiDay ? 'Días' : event.time && !isHoliday ? 'Fecha y hora' : 'Fecha'}
+            value={event.time && !isHoliday ? `${dateValue}, ${formatClockTime(event.time, timeFormat)}` : dateValue}
+            detail={distance && distance.charAt(0).toUpperCase() + distance.slice(1)}
+          />
           {event.place && <DetailRow icon={<MapPin className={ROW_ICON} />} label="Lugar" value={event.place} />}
           {!isHoliday && (
             <DetailRow
@@ -388,7 +392,7 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
           {(campus.statement || campus.description) && (
             <div className="mt-3">
               <DetailHeading className="px-1" icon={<FileText className="h-[18px] w-[18px]" />} title={campus.statement ? 'Enunciado' : 'Descripción'} />
-              <p className="mt-1.5 whitespace-pre-wrap break-words px-1.5 text-base leading-relaxed text-[var(--color-md-on-surface)]">{campus.statement || campus.description}</p>
+              <DetailText className="mt-1.5 px-1.5" text={campus.statement || campus.description || ''} />
             </div>
           )}
           {campus.attachments && campus.attachments.length > 0 && (
@@ -428,7 +432,7 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
 
       {event.notes && (
         <DetailSection icon={<StickyNote className="h-[18px] w-[18px]" />} title="Notas">
-          <p className="whitespace-pre-wrap break-words px-1.5 pb-1 text-base leading-relaxed text-[var(--color-md-on-surface)]">{event.notes}</p>
+          <DetailText className="px-1.5 pb-1" text={event.notes} />
         </DetailSection>
       )}
     </DetailScreen>

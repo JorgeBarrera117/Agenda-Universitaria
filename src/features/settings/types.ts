@@ -149,6 +149,10 @@ export interface AppSettings {
   semesterGoal?: string;
   /** Foto de perfil recortada a 256×256 en JPEG (DataURL). */
   studentAvatarUrl?: string;
+  /** Adorno encima de la foto: "auto" (el de la temporada), "none" o un id de shared/avatar (ADR 065). */
+  avatarAccessory?: string;
+  /** Adorno detrás de la foto (alas, aura…): "none" o un id de shared/avatar. */
+  avatarBackdrop?: string;
   /** Qué muestra la barra superior junto a la fecha: conectividad o una frase del estudiante. */
   studentStatusMode?: StudentStatusMode;
   /** Frase de estado personalizada (máx. 35 caracteres). */

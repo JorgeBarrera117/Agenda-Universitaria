@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { CalendarDays, Check, Clock, ListChecks, MapPin, Plus, X } from 'lucide-react';
+import { DetailText } from '../../../shared/components/detail/DetailText';
 import { AlertBanner } from '../../../shared/components/atoms';
 import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
@@ -82,7 +83,7 @@ export const ImportAgendaEventModal: React.FC<ImportAgendaEventModalProps> = ({
               {AGENDA_TYPE_LABEL[payload.kind]}
             </p>
             <p className="break-words text-sm font-bold text-[var(--color-md-on-surface)]">{payload.title}</p>
-            <p className="flex items-center gap-1.5 text-xs text-[var(--color-md-on-surface-variant)]">
+            <p className="flex items-center gap-1.5 text-13px text-[var(--color-md-on-surface-variant)]">
               {payload.time ? (
                 <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               ) : (
@@ -91,13 +92,13 @@ export const ImportAgendaEventModal: React.FC<ImportAgendaEventModalProps> = ({
               <span>{dateText}</span>
             </p>
             {payload.place && (
-              <p className="flex items-center gap-1.5 text-xs text-[var(--color-md-on-surface-variant)]">
+              <p className="flex items-center gap-1.5 text-13px text-[var(--color-md-on-surface-variant)]">
                 <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{payload.place}</span>
               </p>
             )}
             {payload.checklist && payload.checklist.length > 0 && (
-              <p className="flex items-center gap-1.5 text-xs text-[var(--color-md-on-surface-variant)]">
+              <p className="flex items-center gap-1.5 text-13px text-[var(--color-md-on-surface-variant)]">
                 <ListChecks className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>
                   {payload.checklist.length} {payload.checklist.length === 1 ? 'paso' : 'pasos'} (sin marcar)
@@ -108,9 +109,7 @@ export const ImportAgendaEventModal: React.FC<ImportAgendaEventModalProps> = ({
         </div>
 
         {payload.notes && (
-          <p className="whitespace-pre-wrap break-words rounded-2xl bg-[var(--color-md-surface-container-high)]/60 px-3.5 py-2.5 text-xs text-[var(--color-md-on-surface-variant)]">
-            {payload.notes}
-          </p>
+          <DetailText className="rounded-2xl bg-[var(--color-md-surface-container)] px-3.5 py-2.5" text={payload.notes} />
         )}
 
         {activeSubjects.length > 0 && (

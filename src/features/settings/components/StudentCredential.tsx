@@ -2,6 +2,9 @@ import React from 'react';
 import { ChevronRight, GraduationCap, Edit2, Target } from 'lucide-react';
 import type { AppSettings } from '../types';
 import { StudentAvatar } from './StudentAvatar';
+import { useSeason } from '../../../shared/seasons/useSeason';
+import { backAccessory, topAccessory } from '../../../shared/avatar/accessories';
+import { AvatarWithAccessories } from '../../../shared/avatar/AvatarWithAccessories';
 import { echoSurface, useWallpaperEcho } from '../../../shared/wallpapers/useWallpaperEcho';
 import { WallpaperEchoLayer } from '../../../shared/components/WallpaperEchoLayer';
 
@@ -22,6 +25,8 @@ export const StudentCredential: React.FC<StudentCredentialProps> = ({ settings, 
   const hasProfile = Boolean(name || career || settings.studentAvatarUrl);
   // Suave (ADR 021): la tarjeta del perfil repite el papel tapiz, como la tarjeta del día del Horario
   const echo = useWallpaperEcho();
+  const top = topAccessory(settings.avatarAccessory, useSeason());
+  const back = backAccessory(settings.avatarBackdrop);
   const surface = echoSurface(echo, 'bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)] shadow-2xs');
 
   return (
@@ -35,11 +40,12 @@ export const StudentCredential: React.FC<StudentCredentialProps> = ({ settings, 
         } ${surface.className}`}
       >
         <WallpaperEchoLayer echo={echo} />
-        <span className="relative shrink-0">
+        {/* Con adorno, la foto deja aire para que no se corte en el borde de la tarjeta */}
+        <AvatarWithAccessories top={top} back={back} className={`${top ? 'mt-5' : ''} ${back ? 'mx-2' : ''}`}>
           <StudentAvatar
             avatarUrl={settings.studentAvatarUrl}
             name={name}
-            className="h-16 w-16 rounded-2xl text-xl ring-2 ring-[var(--color-md-card-bg)]"
+            className={`rounded-[40%] text-xl ring-2 ring-[var(--color-md-card-bg)] ${top || back ? 'h-14 w-14' : 'h-16 w-16'}`}
             fallback={
               <span className="flex h-full w-full items-center justify-center bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]">
                 <GraduationCap className="h-7 w-7" />
@@ -57,7 +63,7 @@ export const StudentCredential: React.FC<StudentCredentialProps> = ({ settings, 
           >
             <Edit2 className="h-3.5 w-3.5" />
           </span>
-        </span>
+        </AvatarWithAccessories>
 
         <span className="min-w-0 flex-1">
           <span className="block truncate text-base font-black">{name || 'Personaliza tu perfil'}</span>

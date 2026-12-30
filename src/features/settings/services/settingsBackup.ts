@@ -7,6 +7,7 @@ import { SAFE_IMAGE_DATA_URL } from '../../../shared/utils/dataUrl';
 import { getCustomWallpaperDataUrl, saveCustomWallpaperDataUrl } from '../../../shared/wallpapers/customWallpaper';
 import { readStoredSettings, writeStoredSettings } from '../hooks/useAppSettings';
 import { AREA_TONE_IDS } from '../../../shared/utils/areaTones';
+import { BACK_ACCESSORY_IDS, TOP_ACCESSORY_IDS } from '../../../shared/avatar/accessories';
 
 /**
  * Perfil y personalización en la copia de seguridad completa: nombre, carrera, foto, estado,
@@ -46,6 +47,8 @@ const RULES: Partial<Record<keyof AppSettings, Rule>> = {
   careerName: { kind: 'text', max: 80 },
   semesterGoal: { kind: 'text', max: 140 },
   studentAvatarUrl: { kind: 'image' },
+  avatarAccessory: { kind: 'enum', values: TOP_ACCESSORY_IDS },
+  avatarBackdrop: { kind: 'enum', values: BACK_ACCESSORY_IDS },
   studentStatusMode: { kind: 'enum', values: ['network', 'custom'] },
   studentCustomStatus: { kind: 'text', max: 35 },
   defaultScheduleView: { kind: 'enum', values: ['auto', 'weekly', 'daily'] },

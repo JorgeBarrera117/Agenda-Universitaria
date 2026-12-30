@@ -11,6 +11,7 @@ import { permissionsTitle, permissionsValue } from '../src/features/settings/uti
 import { nextSemesterName } from '../src/features/settings/utils/semesterName.ts';
 import { compareBackup, describeBackup, safetyCopyName } from '../src/shared/utils/backupSummary.ts';
 import { parseBackupPayload } from '../src/shared/utils/backupSchema.ts';
+import { ACCESSORY_GROUPS, AVATAR_ACCESSORIES, TOP_ACCESSORY_IDS, backAccessory, topAccessory } from '../src/shared/avatar/accessories.ts';
 
 const titles = (query, desktop = true) => searchSettings(query, { desktop }).map((item) => item.title);
 
@@ -100,4 +101,38 @@ test('los permisos opcionales no cuentan como pendientes', () => {
   assert.equal(permissionsTitle(3, 1), 'Falta 1 permiso recomendado');
   assert.equal(permissionsValue(2, 0), '2 opcionales');
   assert.equal(permissionsValue(3, 1), 'Falta 1');
+});
+
+// Adornos de la foto (ADR 065)
+test('los adornos: identificadores únicos, trazos válidos y dentro de la foto', () => {
+  assert.equal(new Set(AVATAR_ACCESSORIES.map((item) => item.id)).size, AVATAR_ACCESSORIES.length);
+  assert.equal(new Set(AVATAR_ACCESSORIES.map((item) => item.label)).size, AVATAR_ACCESSORIES.length);
+  for (const item of AVATAR_ACCESSORIES) {
+    assert.ok(ACCESSORY_GROUPS.some((group) => group.id === item.group), item.id);
+    assert.ok(item.art.length > 0, item.id);
+    // Más allá de esto, el adorno se saldría de la barra superior
+    assert.ok(item.size <= 64 && Math.abs(item.x) <= 18 && Math.abs(item.y) <= 25, item.id);
+    for (const shape of item.art) {
+      assert.match(shape.d, /^M[-\d. MLCQAZ]+$/, item.id);
+      assert.match(shape.color, /^#[0-9A-F]{6}$/, item.id);
+    }
+  }
+});
+
+test('siguen existiendo los adornos que ya se podían elegir en Android', () => {
+  const before = 'party santa holly crown grad bow cat straw-hat ninja-band fox-ears fox-mask oni-horns ahoge magic-tiara witch-hat buns bunny-ears trainer-cap hachimaki goggles halo sakura kasa sweat-drop anger';
+  for (const id of before.split(' ')) assert.ok(TOP_ACCESSORY_IDS.includes(id), id);
+});
+
+test('el adorno que se enseña: el elegido, ninguno o el de la temporada', () => {
+  assert.equal(topAccessory(undefined, 'christmas')?.id, 'holly');
+  assert.equal(topAccessory('auto', 'newyear')?.id, 'party');
+  assert.equal(topAccessory('auto', null), undefined);
+  assert.equal(topAccessory('none', 'christmas'), undefined);
+  assert.equal(topAccessory('halo', 'christmas')?.id, 'halo');
+  // Cada uno en su sitio: unas alas no van encima ni un gorro detrás
+  assert.equal(topAccessory('angel-wings', null), undefined);
+  assert.equal(backAccessory('angel-wings')?.id, 'angel-wings');
+  assert.equal(backAccessory('halo'), undefined);
+  assert.equal(backAccessory(undefined), undefined);
 });

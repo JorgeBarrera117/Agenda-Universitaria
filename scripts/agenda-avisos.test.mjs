@@ -174,3 +174,20 @@ test('la tarjeta no repite la fecha que ya tiene a la izquierda', () => {
   assert.equal(free('2026-12-30', '2026-12-31'), 'Del mié 30 dic al jue 31 dic');
   assert.equal(free('2026-12-26', '2026-12-28'), 'Del sáb 26 dic al lun 28 dic');
 });
+
+// Enlaces dentro de las notas de una ficha (ADR 065)
+const { splitLinks } = await import('../src/shared/utils/textLinks.ts');
+
+test('las direcciones de una nota se separan del texto', () => {
+  assert.deepEqual(splitLinks('Sin enlaces.'), [{ text: 'Sin enlaces.' }]);
+  assert.deepEqual(splitLinks('Lee https://sitio.com/a, y (ver https://sitio.com/b).'), [
+    { text: 'Lee ' },
+    { text: 'https://sitio.com/a', url: 'https://sitio.com/a' },
+    { text: ', y (ver ' },
+    { text: 'https://sitio.com/b', url: 'https://sitio.com/b' },
+    { text: ').' },
+  ]);
+  assert.equal(splitLinks('https://es.sitio.org/Arbol_(botanica)')[0].url, 'https://es.sitio.org/Arbol_(botanica)');
+  // Solo http y https: nada de otros esquemas
+  assert.deepEqual(splitLinks('javascript:alert(1) http://'), [{ text: 'javascript:alert(1) http://' }]);
+});

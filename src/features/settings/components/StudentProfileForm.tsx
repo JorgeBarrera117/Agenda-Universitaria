@@ -8,10 +8,21 @@ import { StudentAvatar } from './StudentAvatar';
 import type { AppSettings, StudentStatusMode } from '../types';
 import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
 import { SettingsPaperBlock } from './SettingsPrimitives';
+import { AvatarAccessoryPicker } from './AvatarAccessoryPicker';
+import { useSeason } from '../../../shared/seasons/useSeason';
+import { backAccessory, topAccessory } from '../../../shared/avatar/accessories';
+import { AvatarWithAccessories } from '../../../shared/avatar/AvatarWithAccessories';
 
 export type ProfileFields = Pick<
   AppSettings,
-  'studentName' | 'careerName' | 'semesterGoal' | 'studentAvatarUrl' | 'studentStatusMode' | 'studentCustomStatus'
+  | 'studentName'
+  | 'careerName'
+  | 'semesterGoal'
+  | 'studentAvatarUrl'
+  | 'studentStatusMode'
+  | 'studentCustomStatus'
+  | 'avatarAccessory'
+  | 'avatarBackdrop'
 >;
 
 interface StudentProfileFormProps {
@@ -33,15 +44,15 @@ const STATUS_MODE_OPTIONS: SegmentedOption<StudentStatusMode>[] = [
 /** La tarjeta de la foto, sin título: con el mismo papel que los demás bloques. */
 const CARD_CLASS =
   'md-card rounded-2xl border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] p-4 shadow-2xs soft:rounded-[24px]';
-const LABEL_CLASS = 'text-xs font-bold text-[var(--color-md-on-surface)]';
-const HELP_CLASS = 'text-11px text-[var(--color-md-on-surface-variant)]';
+const LABEL_CLASS = 'text-13px font-bold text-[var(--color-md-on-surface)]';
+const HELP_CLASS = 'text-xs text-[var(--color-md-on-surface-variant)]';
 
 const secondaryButtonClass =
-  'hit-44 inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--color-md-outline)] px-3.5 text-xs font-bold text-[var(--color-md-primary)] transition-[transform,background-color] duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-[0.98] disabled:opacity-40';
+  'hit-44 inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--color-md-outline)] px-4 text-13px font-bold text-[var(--color-md-primary)] transition-[transform,background-color] duration-150 ease-out hover:bg-[var(--color-md-primary-container)] active:scale-[0.98] disabled:opacity-40';
 
 /**
- * Formulario del perfil estudiantil en tres bloques: foto con la vista previa del saludo de la barra
- * superior (se actualiza mientras se escribe), datos y estado de la barra. Los cambios son un
+ * Formulario del perfil estudiantil en cuatro bloques (ADR 065): la foto en grande con una muestra de la
+ * barra superior (se actualiza mientras se escribe), sus adornos, los datos y el estado de la barra. Los cambios son un
  * borrador hasta pulsar "Guardar", y solo se guardan en este dispositivo.
  */
 export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialValues, onSave, formId, onDirtyChange }) => {
@@ -51,6 +62,8 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
   const [avatarUrl, setAvatarUrl] = useState(initialValues.studentAvatarUrl);
   const [statusMode, setStatusMode] = useState<StudentStatusMode>(initialValues.studentStatusMode ?? 'network');
   const [customStatus, setCustomStatus] = useState(initialValues.studentCustomStatus ?? '');
+  const [accessory, setAccessory] = useState(initialValues.avatarAccessory ?? 'auto');
+  const [backdrop, setBackdrop] = useState(initialValues.avatarBackdrop ?? 'none');
   const [photoError, setPhotoError] = useState<string | null>(null);
   // Foto elegida que se está recortando (abre el recortador)
   const [photoToCrop, setPhotoToCrop] = useState<File | null>(null);
@@ -76,7 +89,9 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
     semesterGoal.trim() !== (initialValues.semesterGoal ?? '') ||
     avatarUrl !== initialValues.studentAvatarUrl ||
     statusMode !== (initialValues.studentStatusMode ?? 'network') ||
-    customStatus.trim() !== (initialValues.studentCustomStatus ?? '');
+    customStatus.trim() !== (initialValues.studentCustomStatus ?? '') ||
+    accessory !== (initialValues.avatarAccessory ?? 'auto') ||
+    backdrop !== (initialValues.avatarBackdrop ?? 'none');
 
   useEffect(() => {
     onDirtyChange?.(dirty);
@@ -92,6 +107,8 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
       studentAvatarUrl: avatarUrl,
       studentStatusMode: statusMode,
       studentCustomStatus: customStatus.trim() || undefined,
+      avatarAccessory: accessory === 'auto' ? undefined : accessory,
+      avatarBackdrop: backdrop === 'none' ? undefined : backdrop,
     });
   };
 
@@ -104,42 +121,86 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
   const previewStatus = statusMode === 'custom' ? customStatus.trim() : '';
   const PreviewStatusIcon = previewStatus ? (findStatusPreset(previewStatus)?.icon ?? CUSTOM_STATUS_ICON) : null;
 
+  const topItem = topAccessory(accessory, useSeason());
+  const backItem = backAccessory(backdrop);
+  const renderPhoto = (className: string) => <StudentAvatar avatarUrl={avatarUrl} name={studentName} className={className} />;
+
   return (
     <form id={formId} onSubmit={handleSubmit} className="space-y-3 soft:space-y-4">
-      {/* 1. Foto y vista previa: así se verá el saludo de la barra superior mientras se edita */}
-      <section aria-label="Foto de perfil y vista previa" className={CARD_CLASS}>
-        <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
-          {/* La foto también es un botón: tocarla abre la galería */}
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            aria-label={avatarUrl ? 'Cambiar foto de perfil' : 'Elegir foto de perfil'}
-            className="group relative shrink-0 rounded-3xl transition-transform duration-150 ease-out active:scale-95 soft:rounded-full"
-          >
-            <StudentAvatar
-              avatarUrl={avatarUrl}
-              name={studentName}
-              className="h-24 w-24 rounded-3xl text-3xl shadow-xs ring-1 ring-[var(--color-md-outline-variant)]/60 soft:rounded-full sm:h-28 sm:w-28"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] shadow-xs ring-[3px] ring-[var(--md-card-surface)] transition-transform duration-150 group-hover:scale-110"
+      {/* 1. La foto en grande, con sus adornos, y debajo la barra superior tal como quedará */}
+      <section aria-label="Foto de perfil y vista previa" className={`${CARD_CLASS} overflow-hidden !p-0`}>
+        <div className="flex flex-col items-center gap-4 p-4 sm:flex-row sm:gap-6 sm:p-5">
+          <div className="flex h-[200px] w-full shrink-0 items-center justify-center rounded-2xl bg-[var(--color-md-primary-container)] pt-5 sm:w-[240px]">
+            {/* La foto también es un botón: tocarla abre la galería */}
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              aria-label={avatarUrl ? 'Cambiar foto de perfil' : 'Elegir foto de perfil'}
+              className="group relative rounded-[40%] transition-transform duration-150 ease-out active:scale-95"
             >
-              <Camera className="h-4 w-4" />
-            </span>
-          </button>
+              <AvatarWithAccessories top={topItem} back={backItem}>
+                {renderPhoto('h-24 w-24 rounded-[40%] text-3xl shadow-xs')}
+              </AvatarWithAccessories>
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)] shadow-xs ring-[3px] ring-[var(--color-md-primary-container)] transition-transform duration-150 group-hover:scale-110"
+              >
+                <Camera className="h-4 w-4" />
+              </span>
+            </button>
+          </div>
 
-          <div className="min-w-0 flex-1 space-y-2">
+          <div className="w-full min-w-0 flex-1 space-y-3 text-center sm:text-left">
             <div>
-              <p className="text-11px font-bold uppercase tracking-wide text-[var(--color-md-on-surface-variant)]">Así te verás en la barra</p>
-              <p className="mt-0.5 truncate text-xl font-black tracking-tight text-[var(--color-md-on-surface)] sm:text-2xl">
+              <p className="text-xl font-extrabold leading-tight tracking-tight text-[var(--color-md-on-surface)] [overflow-wrap:anywhere] sm:text-2xl">
+                {studentName.trim() || 'Tu nombre'}
+              </p>
+              <p className="mt-0.5 text-sm text-[var(--color-md-on-surface-variant)] [overflow-wrap:anywhere]">
+                {careerName.trim() || 'Tu carrera o facultad'}
+              </p>
+            </div>
+            <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
+              <button type="button" onClick={() => fileInputRef.current?.click()} className={secondaryButtonClass}>
+                <ImagePlus className="h-4 w-4" aria-hidden="true" />
+                {avatarUrl ? 'Cambiar foto' : 'Elegir foto'}
+              </button>
+              {avatarUrl && (
+                <button
+                  type="button"
+                  onClick={() => setAvatarUrl(undefined)}
+                  className="hit-44 inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-13px font-bold text-[var(--color-md-on-surface-variant)] transition-[transform,background-color] duration-150 ease-out hover:bg-[var(--color-md-surface-container-high)] active:scale-[0.98]"
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  Quitar foto
+                </button>
+              )}
+            </div>
+            {photoError && (
+              <p className="text-13px font-semibold text-[var(--color-md-error)]" role="alert">
+                {photoError}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <input ref={fileInputRef} type="file" accept={IMAGE_ACCEPT} className="hidden" onChange={handlePhotoSelected} tabIndex={-1} aria-hidden="true" />
+
+        {/* Muestra de la barra superior, a su tamaño real */}
+        <div className="border-t border-[var(--color-md-outline-variant)]/60 px-4 py-3 sm:px-5">
+          <p className="mb-2 text-13px font-semibold text-[var(--color-md-on-surface-variant)]">Así se ve en la barra de arriba</p>
+          <div className="flex h-16 items-center gap-3 rounded-2xl bg-[var(--color-md-surface-container)] px-4">
+            <AvatarWithAccessories top={topItem} back={backItem} className={topItem || backItem ? 'origin-bottom scale-[0.84]' : ''}>
+              {renderPhoto('h-9 w-9 rounded-[40%] text-sm')}
+            </AvatarWithAccessories>
+            <div className="min-w-0 text-left">
+              <p className="truncate text-sm font-extrabold leading-tight text-[var(--color-md-on-surface)]">
                 {firstName ? `Hola, ${firstName}` : 'Agenda Universitaria'}
               </p>
-              <p className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-medium text-[var(--color-md-on-surface-variant)] sm:justify-start">
+              <p className="mt-0.5 flex items-center gap-x-1.5 whitespace-nowrap text-xs font-medium text-[var(--color-md-on-surface-variant)]">
                 <span>{previewDate}</span>
                 <span aria-hidden="true">•</span>
                 {previewStatus && PreviewStatusIcon ? (
-                  <span className="inline-flex max-w-[220px] items-center gap-1 rounded-full bg-[var(--color-md-primary-container)] px-2 py-px font-semibold text-[var(--color-md-on-primary-container)]">
+                  <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-[var(--color-md-primary-container)] px-2 py-px font-semibold text-[var(--color-md-on-primary-container)]">
                     <PreviewStatusIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span className="truncate">{previewStatus}</span>
                   </span>
@@ -155,33 +216,15 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
                   </span>
                 )}
               </p>
-              {careerName.trim() && <p className="mt-1 truncate text-xs text-[var(--color-md-on-surface-variant)]">{careerName.trim()}</p>}
             </div>
-            <div className="flex flex-wrap justify-center gap-1.5 sm:justify-start">
-              <button type="button" onClick={() => fileInputRef.current?.click()} className={secondaryButtonClass}>
-                <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
-                {avatarUrl ? 'Cambiar foto' : 'Elegir foto'}
-              </button>
-              {avatarUrl && (
-                <button
-                  type="button"
-                  onClick={() => setAvatarUrl(undefined)}
-                  className="hit-44 inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[var(--color-md-on-surface-variant)] transition-[transform,background-color] duration-150 ease-out hover:bg-[var(--color-md-surface-container-high)] active:scale-[0.98]"
-                >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  Quitar foto
-                </button>
-              )}
-            </div>
-            <p className="text-11px text-[var(--color-md-on-surface-variant)]" role={photoError ? 'alert' : undefined}>
-              {photoError ?? 'Al elegirla podrás moverla y acercarla para encuadrarla. Se guarda solo en este dispositivo.'}
-            </p>
-            <input ref={fileInputRef} type="file" accept={IMAGE_ACCEPT} className="hidden" onChange={handlePhotoSelected} tabIndex={-1} aria-hidden="true" />
           </div>
         </div>
       </section>
 
-      {/* 2. Datos */}
+      {/* 2. Adornos: uno encima y otro detrás */}
+      <AvatarAccessoryPicker top={accessory} back={backdrop} onTopChange={setAccessory} onBackChange={setBackdrop} renderPhoto={renderPhoto} />
+
+      {/* 3. Datos */}
       <SettingsPaperBlock icon={<IdCard />} title="Tus datos" subtitle="Solo se guardan en este dispositivo.">
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -239,7 +282,7 @@ export const StudentProfileForm: React.FC<StudentProfileFormProps> = ({ initialV
         </div>
       </SettingsPaperBlock>
 
-      {/* 3. Estado junto a la fecha en la barra superior */}
+      {/* 4. Estado junto a la fecha en la barra superior */}
       <SettingsPaperBlock
         icon={<MessageSquareText />}
         title="Estado en la barra superior"

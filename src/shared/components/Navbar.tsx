@@ -16,8 +16,8 @@ import type { StudentStatusMode } from '../../features/settings/types';
 import { useTodayKey } from '../../features/agenda/hooks/useTodayKey';
 import { fromDateKey } from '../../features/agenda/utils/agendaDates';
 import { useSeason } from '../seasons/useSeason';
-import { HollyBadge } from '../seasons/HollyBadge';
-import { PartyHat } from '../seasons/PartyHat';
+import { backAccessory, topAccessory } from '../avatar/accessories';
+import { AvatarWithAccessories } from '../avatar/AvatarWithAccessories';
 import { NAV_TAB_OF, navTabAccessibleName, type NavTabId, type SectionId } from '../navigation/sections';
 import { LocalRoomButton } from '../../features/localRoom/components/LocalRoomButton';
 import { AlertCenterButton } from '../../features/alerts/components/AlertCenterButton';
@@ -47,6 +47,9 @@ interface NavbarProps {
   /** Nombre del perfil estudiantil; si existe, el título saluda al estudiante. */
   studentName?: string;
   studentAvatarUrl?: string;
+  /** Adornos de la foto (ADR 065). */
+  avatarAccessory?: string;
+  avatarBackdrop?: string;
   studentStatusMode?: StudentStatusMode;
   studentCustomStatus?: string;
   /** Campana de avisos: pantalla «Avisos» (teléfono), la ficha de un aviso o Ajustes → Notificaciones. */
@@ -66,13 +69,17 @@ const NavbarBase: React.FC<NavbarProps> = ({
   studyActive = false,
   studentName,
   studentAvatarUrl,
+  avatarAccessory,
+  avatarBackdrop,
   studentStatusMode = 'network',
   studentCustomStatus,
   onOpenAlertsScreen,
   onOpenAlertTarget,
   onOpenNotificationSettings,
 }) => {
-  const season = useSeason();
+  // El adorno elegido en Mi perfil o, si no se ha tocado, el de la temporada (se va solo al terminar)
+  const topItem = topAccessory(avatarAccessory, useSeason());
+  const backItem = backAccessory(avatarBackdrop);
   const todayKey = useTodayKey();
   const firstName = studentName?.trim().split(/\s+/)[0];
   const customStatus = studentStatusMode === 'custom' ? studentCustomStatus?.trim() : undefined;
@@ -181,18 +188,14 @@ const NavbarBase: React.FC<NavbarProps> = ({
               aria-label={`Abrir mi perfil (${isOnline ? 'en línea' : 'sin conexión'})`}
               className="hit-44 shrink-0 rounded-2xl transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-md-primary)] focus-visible:ring-offset-2"
             >
-              <StudentAvatar
-                avatarUrl={studentAvatarUrl}
-                name={studentName}
-                className="w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 xl:w-12 xl:h-12 rounded-2xl shadow-xs ring-1 ring-[var(--color-md-outline-variant)]/50 dark:ring-white/10 text-sm lg:text-base"
-              />
-              {/* Temporada: sello de acebo o gorro de fiesta sobre la foto (se va solo al terminar) */}
-              {season === 'christmas' && (
-                <HollyBadge className="pointer-events-none absolute -left-2 -top-2 h-6 w-6 -rotate-12 lg:h-7 lg:w-7" />
-              )}
-              {season === 'newyear' && (
-                <PartyHat className="pointer-events-none absolute -left-2 -top-3.5 h-6 w-6 -rotate-[18deg] drop-shadow-sm lg:-top-4 lg:h-7 lg:w-7" />
-              )}
+              {/* Con adorno, la foto se encoge un poco para que el sombrero o las alas quepan en la barra */}
+              <AvatarWithAccessories top={topItem} back={backItem} className={`${topItem || backItem ? 'origin-bottom translate-y-0.5 scale-[0.84]' : ''} ${backItem ? 'mr-1.5' : ''}`}>
+                <StudentAvatar
+                  avatarUrl={studentAvatarUrl}
+                  name={studentName}
+                  className="w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 xl:w-12 xl:h-12 rounded-2xl shadow-xs ring-1 ring-[var(--color-md-outline-variant)]/50 dark:ring-white/10 text-sm lg:text-base"
+                />
+              </AvatarWithAccessories>
               <span
                 aria-hidden="true"
                 className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 lg:w-4 lg:h-4 rounded-full border-2 border-[var(--color-md-surface-container)] md:soft:border-[var(--color-md-card-bg)] transition-colors duration-200 ${

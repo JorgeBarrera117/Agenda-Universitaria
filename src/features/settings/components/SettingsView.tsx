@@ -255,6 +255,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   careerName: settings.careerName,
                   semesterGoal: settings.semesterGoal,
                   studentAvatarUrl: settings.studentAvatarUrl,
+                  avatarAccessory: settings.avatarAccessory,
+                  avatarBackdrop: settings.avatarBackdrop,
                   studentStatusMode: settings.studentStatusMode,
                   studentCustomStatus: settings.studentCustomStatus,
                 }}
