@@ -108,6 +108,7 @@ Resumen (el detalle con comprobaciones está en [release-process.md](release-pro
 
 - **En borrador: el contenido primero y atajos (29 dic 2026; rama `borrador/recomendaciones-ux`, sin unir ni publicar, [ADR 056](decisions/adr/ADR_056_Contenido_Primero_y_Atajos.md)):**
   - **PC:** buscador general (`features/search`, `Ctrl+K`), atajos (`useAppShortcuts.ts`), semana por horas (`WeekHoursView.tsx`), fichas en panel lateral desde 1024 px (`detailPanel.ts`) y clic derecho (`data-context-host`). Alta rápida con «Más opciones» en la Agenda. Pruebas: `npm run test:buscador` y `test:horario`.
+  - **Segunda pasada:** los días libres cuentan en Horario y Materias (`holidayOn` en `useCampusPulse.ts` y `nextClassLabel.ts`), cabeceras de una franja sin hueco (`SectionHeader.tsx`, prop `data`), fechas sin repetir (`agendaWhenLabel`) y Ajustes sin resaltar lo normal.
   - **Nativa:** la rama del mismo nombre, versión 2.0.4 sin publicar.
   - Falta probarla en la app de Windows (solo se vio en el navegador) y arrastrar una tarea a otro día del calendario.
 - **Publicada: 1.7.11.36, cambiar de pantalla al instante (web y Windows, 22 dic 2026; en `main` desde `borrador/cambio-de-apartado`, ampliación del [ADR 055](decisions/adr/ADR_055_Decoracion_en_un_Lienzo_y_Modo_Ligero.md)):** sin View Transitions (ni entre apartados ni la apertura circular), que retrasaban la pantalla y perdían clics, y la Agenda ya no dibuja las tarjetas que no se ven. Los `.exe` publicados salen de `f3c7f6b`. Falta probarla en una computadora lenta de verdad.

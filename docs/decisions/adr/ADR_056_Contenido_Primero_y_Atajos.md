@@ -42,6 +42,13 @@ El papel tapiz y los colores por apartado no se tocan: son la identidad de la ap
 12. **Abrir una copia `.json`** desde los archivos lleva a la comparación de «Restaurar». Se reconoce por los primeros 8 KB (`looksLikeBackup`), sin leerla entera.
 13. **«Para hoy» nombra las vencidas** cuando las cuenta.
 
+### Segunda pasada (29 dic), en las dos
+14. **Los días libres mandan sobre el horario.** Un día libre de la Agenda deja de contar clases en el resumen de la jornada, la tira de días, la semana, la próxima clase (que se busca hasta 60 días más allá y dice su fecha si es de otra semana) y el aviso de lluvia. Las clases se ven atenuadas con «Día libre», no desaparecen: el horario sigue siendo el mismo.
+15. **Una fecha se escribe una vez.** En la lista de la Agenda la fecha va a la izquierda; la tarjeta dice solo la hora, o «mañana» y «ayer», que ayudan más que un número. Lo del mismo día sigue un hilo.
+16. **Cabeceras de una franja.** Un solo botón comparte la línea de la ayuda. En la web, la pestaña activa hace de título y ya no hay hueco: el dato va en `HeaderDataPill`.
+17. **Ajustes resalta solo lo que pide hacer algo.** «Encendidas», «Al día» o «Conectado» van en texto normal.
+18. **Tarjetas más bajas** en Materias y Docentes de la nativa, y una sola tarjeta vacía para Apuntes y Archivos en la ficha de una materia.
+
 ## Alternativas descartadas
 - **Barra de abajo solo con íconos:** ocupa menos, pero obliga a recordar qué es cada uno.
 - **Deslizar para eliminar:** es lo más difícil de deshacer con la cabeza en otra cosa. Eliminar sigue en el menú, con confirmación.
@@ -52,5 +59,6 @@ El papel tapiz y los colores por apartado no se tocan: son la identidad de la ap
 - Una tarjeta que se deslice usa `SwipeActions` y tiene la misma acción en un botón o en su menú.
 - Un dato nuevo en una cabecera sin secciones va en `HeaderDataPill`.
 - Una pantalla con menú de tres puntos marca su tarjeta con `data-context-host` para el clic derecho.
-- La PWA en el teléfono conserva su barra y sus cabeceras con hueco: en Android ya se usa la nativa.
+- Lo que calcule clases de una fecha pregunta antes a `holidayOn`.
+- La PWA en el teléfono conserva su barra (solo el nombre de la pestaña activa): en Android ya se usa la nativa.
 - Queda para más adelante arrastrar una tarea a otro día del calendario en PC.
