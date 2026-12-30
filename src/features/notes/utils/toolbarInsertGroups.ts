@@ -15,6 +15,7 @@ import {
   FilePlus2,
 } from 'lucide-react';
 import type { ToolbarGroup } from '../types/editorToolbar';
+import { leaveWord } from './editorInsert';
 import type { ToolbarContext } from '../types/toolbarContext';
 import { insertCoverPage } from './apaDocument';
 
@@ -90,7 +91,7 @@ export function buildInsertGroups(context: ToolbarContext): ToolbarGroup[] {
           actions: [],
           rows: [
             [{ id: 'date', label: 'Fecha (calendario)', shortLabel: 'Fecha', icon: CalendarPlus, labeled: true, run: openDatePicker }],
-            [{ id: 'divider', label: 'Línea divisoria', shortLabel: 'Línea', icon: SeparatorHorizontal, labeled: true, run: () => chain().setHorizontalRule().run() }],
+            [{ id: 'divider', label: 'Línea divisoria', shortLabel: 'Línea', icon: SeparatorHorizontal, labeled: true, run: () => chain().command(leaveWord).setHorizontalRule().run() }],
           ],
         },
         ...(pageLayout && onPageLayoutChange
@@ -140,7 +141,7 @@ export function buildInsertGroups(context: ToolbarContext): ToolbarGroup[] {
     {
       label: 'Contenido',
       actions: [
-        { id: 'table', label: 'Tabla (3 × 3)', icon: TableIcon, run: () => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(), disabled: inTable },
+        { id: 'table', label: 'Tabla (3 × 3)', icon: TableIcon, run: () => chain().command(leaveWord).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(), disabled: inTable },
         { id: 'formula', label: 'Fórmula matemática', icon: Radical, run: openFormula },
         { id: 'link', label: editor.isActive('link') ? 'Editar enlace' : 'Enlace', icon: LinkIcon, run: openLinkDialog, isActive: editor.isActive('link') },
         { id: 'symbol', label: 'Símbolo (π, ±, √…)', icon: Omega, run: () => toggleMenu('symbol'), isActive: openMenu === 'symbol', menuTrigger: true },
@@ -150,7 +151,7 @@ export function buildInsertGroups(context: ToolbarContext): ToolbarGroup[] {
     {
       label: 'Página',
       actions: [
-        { id: 'divider', label: 'Línea divisoria', icon: SeparatorHorizontal, run: () => chain().setHorizontalRule().run() },
+        { id: 'divider', label: 'Línea divisoria', icon: SeparatorHorizontal, run: () => chain().command(leaveWord).setHorizontalRule().run() },
         { id: 'page-break', label: 'Salto de página (Ctrl+Enter)', icon: ScissorsLineDashed, run: () => chain().setPageBreak().run() },
       ],
     },

@@ -1,6 +1,23 @@
-import { NodeSelection, Selection, type Transaction } from '@tiptap/pm/state';
+import { NodeSelection, Selection, TextSelection, type Transaction } from '@tiptap/pm/state';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import type { EditorView } from '@tiptap/pm/view';
+import { wordEndOffset } from './wordEnd';
+
+/** Fin de la palabra en la que cae `pos`, o la misma posición si no está dentro de una. */
+function leaveWordAt(doc: PMNode, pos: number): number {
+  const $pos = doc.resolve(pos);
+  if (!$pos.parent.isTextblock || $pos.parent.type.spec.code) return pos;
+  const text = $pos.parent.textBetween(0, $pos.parent.content.size, undefined, '\ufffc');
+  return text.length === $pos.parent.content.size ? $pos.start() + wordEndOffset(text, $pos.parentOffset) : pos;
+}
+
+/** Paso previo a insertar una tabla o una línea: el cursor sale de la palabra para no partirla. */
+export function leaveWord({ tr }: { tr: Transaction }): boolean {
+  if (tr.selection instanceof TextSelection && tr.selection.empty) {
+    tr.setSelection(TextSelection.create(tr.doc, leaveWordAt(tr.doc, tr.selection.from)));
+  }
+  return true;
+}
 
 /**
  * Devuelve el foco al apunte tras mover o cambiar una foto o una nota de voz. Con el dedo no: enfocar
@@ -30,13 +47,14 @@ export function findNodePos(doc: PMNode, target: PMNode): number {
  * se reemplaza, como al pegar.
  * - En un párrafo vacío: lo sustituye (no deja un hueco encima).
  * - Al principio o al final de un párrafo: va antes o después de él.
- * - En medio del texto: el párrafo se divide en dos; con `splitText: false` va antes o después del
+ * - En medio del texto: el párrafo se divide en dos, sin partir una palabra; con `splitText: false` va antes o después del
  *   párrafo, según la mitad tocada (al mover no se corta una frase por la mitad).
  */
 export function placeBlockNode(tr: Transaction, node: PMNode, target?: number, { splitText = true }: { splitText?: boolean } = {}): number {
   // Con una foto o nota de voz seleccionada, lo nuevo va debajo de ella (no la reemplaza)
-  const pos =
+  const wanted =
     target ?? (tr.selection.empty ? tr.selection.from : tr.selection instanceof NodeSelection ? tr.selection.to : undefined);
+  const pos = wanted !== undefined && splitText ? leaveWordAt(tr.doc, wanted) : wanted;
   const $target = pos === undefined ? null : tr.doc.resolve(pos);
   if (!$target || !$target.parent.isTextblock) {
     if (pos === undefined) tr.replaceSelectionWith(node, false);

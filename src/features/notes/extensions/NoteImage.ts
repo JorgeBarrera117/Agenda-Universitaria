@@ -134,6 +134,19 @@ export const NoteImage = Image.extend({
             paragraphBelow(view, '');
             return false;
           },
+          // El teclado de Android no pasa por `handleTextInput`: cambia la página él mismo
+          handleDOMEvents: {
+            beforeinput: (view, event) => {
+              if (!['insertText', 'insertParagraph', 'insertLineBreak'].includes(event.inputType) || !event.cancelable) return false;
+              if (!paragraphBelow(view, event.data ?? '')) return false;
+              event.preventDefault();
+              return true;
+            },
+            compositionstart: (view) => {
+              paragraphBelow(view, '');
+              return false;
+            },
+          },
         },
       }),
     ];
@@ -208,8 +221,7 @@ export const NoteImage = Image.extend({
         dom.style.width = attrs.width ? `${attrs.width}%` : '';
         dom.classList.toggle('has-width', Boolean(attrs.width));
         for (const { align, button } of layoutButtons) {
-          const active = attrs.align === align && (align === 'center' || attrs.wrap);
-          button.setAttribute('aria-pressed', String(active));
+          button.setAttribute('aria-pressed', String(attrs.align === align));
         }
       };
       render();
@@ -234,8 +246,19 @@ export const NoteImage = Image.extend({
         window.cancelAnimationFrame(fitFrame);
         fitFrame = window.requestAnimationFrame(fitControls);
       };
+      // La foto cambia de medida en pantalla al pasar a la vista de hoja o al acercarla
+      const sizeObserver = new ResizeObserver(onPageScroll);
+      const startFitting = () => {
+        try {
+          sizeObserver.observe(dom, { box: 'device-pixel-content-box' });
+        } catch {
+          sizeObserver.observe(dom);
+        }
+        window.addEventListener('scroll', onPageScroll, { capture: true, passive: true });
+      };
       const stopFitting = () => {
         window.cancelAnimationFrame(fitFrame);
+        sizeObserver.disconnect();
         window.removeEventListener('scroll', onPageScroll, true);
       };
 
@@ -375,7 +398,7 @@ export const NoteImage = Image.extend({
           fitControls();
           // También al bajar por la página o al acomodarse el texto tras cambiarla de lado
           onPageScroll();
-          window.addEventListener('scroll', onPageScroll, { capture: true, passive: true });
+          startFitting();
         },
         deselectNode: () => {
           dom.classList.remove('ProseMirror-selectednode');

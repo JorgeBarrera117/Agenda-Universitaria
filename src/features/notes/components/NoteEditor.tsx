@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { WIDE_EDITOR_QUERY } from '../utils/editorLayout';
+import { keepEditorFocus, redoEdit, undoEdit } from '../utils/editorHistory';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { lightPaperVariables } from '../../../shared/utils/theme';
 import { getNumberPref, getStringPref, removePref, setBoolPref, setNumberPref, setStringPref } from '../../../shared/utils/uiPreferences';
@@ -886,7 +887,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
                   )}
                   <button
                     type="button"
-                    onClick={() => editorInstance?.chain().focus().undo().run()}
+                    onMouseDown={keepEditorFocus} onClick={() => undoEdit(editorInstance)}
                     disabled={!editorInstance || !editorInstance.can().undo()}
                     aria-label="Deshacer"
                     title="Deshacer"
@@ -896,7 +897,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
                   </button>
                   <button
                     type="button"
-                    onClick={() => editorInstance?.chain().focus().redo().run()}
+                    onMouseDown={keepEditorFocus} onClick={() => redoEdit(editorInstance)}
                     disabled={!editorInstance || !editorInstance.can().redo()}
                     aria-label="Rehacer"
                     title="Rehacer"
@@ -925,7 +926,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
                 )}
                 <button
                   type="button"
-                  onClick={() => editorInstance?.chain().focus().undo().run()}
+                  onMouseDown={keepEditorFocus} onClick={() => undoEdit(editorInstance)}
                   disabled={!editorInstance || !editorInstance.can().undo()}
                   aria-label="Deshacer"
                   title="Deshacer (Ctrl+Z)"
@@ -935,7 +936,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({ initialData, onSubmit, o
                 </button>
                 <button
                   type="button"
-                  onClick={() => editorInstance?.chain().focus().redo().run()}
+                  onMouseDown={keepEditorFocus} onClick={() => redoEdit(editorInstance)}
                   disabled={!editorInstance || !editorInstance.can().redo()}
                   aria-label="Rehacer"
                   title="Rehacer (Ctrl+Y)"

@@ -16,6 +16,7 @@ import {
 } from '../src/features/notes/utils/imageLayout.ts';
 
 import { settleTop } from '../src/features/notes/utils/floatFlow.ts';
+import { wordEndOffset } from '../src/features/notes/utils/wordEnd.ts';
 
 const centered = { align: 'center', wrap: true, width: null };
 
@@ -84,4 +85,15 @@ test('una foto baja solo si no cabe junto a las que ya están a los lados', () =
   assert.equal(settleTop([...beside, { bottom: 520, width: 200 }], 100, 640, null), 520);
   // Las que ya terminaron no cuentan
   assert.equal(settleTop(beside, 450, 640, 640), 450);
+});
+
+test('una tabla o una foto no parte la palabra del cursor', () => {
+  const text = 'objetos mediante aristas. (Fin)';
+  assert.equal(wordEndOffset(text, 12), 17); // medi|ante
+  assert.equal(wordEndOffset(text, 16), 17); // al final de la palabra: tras su espacio
+  assert.equal(wordEndOffset(text, 17), 17); // ya entre palabras
+  assert.equal(wordEndOffset(text, 20), 26); // ari|stas. con su punto
+  assert.equal(wordEndOffset(text, 0), 0);
+  assert.equal(wordEndOffset(text, text.length), text.length);
+  assert.equal(wordEndOffset('canción', 5), 7);
 });

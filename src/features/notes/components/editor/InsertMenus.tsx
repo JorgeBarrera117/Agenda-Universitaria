@@ -1,4 +1,5 @@
 import React from 'react';
+import { leaveWord } from '../../utils/editorInsert';
 import type { Editor } from '@tiptap/react';
 import type { ToolbarMenus } from '../../hooks/useToolbarMenus';
 import { MEDIA_MENU_ITEMS } from '../../utils/editorToolbarOptions';
@@ -43,7 +44,7 @@ export const InsertMenus: React.FC<InsertMenusProps> = ({ editor, menus, isProce
                   onFocus={() => setTableGridHover({ rows, cols })}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => {
-                    editor.chain().focus().insertTable({ rows, cols, withHeaderRow: true }).run();
+                    editor.chain().focus().command(leaveWord).insertTable({ rows, cols, withHeaderRow: true }).run();
                     setOpenMenu(null);
                     setTableGridHover({ rows: 0, cols: 0 });
                   }}
