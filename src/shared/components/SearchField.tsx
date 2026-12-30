@@ -1,5 +1,6 @@
 import React from 'react';
 import { Search, X } from 'lucide-react';
+import { TOOLBAR_CONTROL_CLASS } from '../styles/surfaces';
 
 interface SearchFieldProps {
   value: string;
@@ -8,22 +9,21 @@ interface SearchFieldProps {
   /** Nombre accesible si el placeholder no basta (por defecto, el propio placeholder). */
   ariaLabel?: string;
   className?: string;
-  /** «square»: rectángulo redondeado de 48–52 px, como la búsqueda de la versión nativa. */
-  shape?: 'pill' | 'square';
+  /** Dentro de una hoja o un diálogo: relleno tonal, porque el papel ya está debajo. */
+  tonal?: boolean;
 }
 
 /**
- * Barra de búsqueda M3 (pastilla de 44px) común a Profesores, Apuntes y Archivos: misma altura,
- * colores del tema, foco visible y botón para limpiar. Solo usa tokens, así sigue a la paleta
- * elegida y al modo oscuro.
- *
- * Va sobre el papel tapiz: lleva el papel de las tarjetas y un borde, no un gris del tema (con
- * algunas paletas casi igual al fondo), para que se vea con cualquier tema (ADR 021).
+ * El buscador de toda la app: Docentes, Apuntes, Archivos, Ajustes y la Sala Local. Lleva el mismo papel,
+ * alto y esquinas que los botones de orden y vista que tiene al lado; el borde solo aparece al escribir
+ * en él (ADR 062). Solo usa tokens, así sigue a la paleta elegida y al modo oscuro.
  */
-export const SearchField: React.FC<SearchFieldProps> = ({ value, onChange, placeholder, ariaLabel, className = '', shape = 'pill' }) => (
+export const SearchField: React.FC<SearchFieldProps> = ({ value, onChange, placeholder, ariaLabel, className = '', tonal = false }) => (
   <div
     role="search"
-    className={`flex min-w-0 items-center gap-2.5 ${shape === 'square' ? 'h-12 rounded-2xl sm:h-[52px]' : 'h-11 rounded-full'} border border-[var(--color-md-outline)] bg-[var(--color-md-card-bg)] pl-4 pr-1.5 shadow-2xs soft:shadow-[var(--md-elevation-soft)] transition-[border-color,box-shadow] duration-150 focus-within:border-[var(--color-md-primary)] focus-within:ring-2 focus-within:ring-[var(--color-md-primary)]/20 ${className}`}
+    className={`flex min-w-0 items-center gap-2.5 ${
+      tonal ? 'h-12 rounded-2xl border border-transparent bg-[var(--color-md-surface-container-high)]' : TOOLBAR_CONTROL_CLASS
+    } pl-4 pr-1.5 transition-[border-color,box-shadow] duration-150 focus-within:border-[var(--color-md-primary)] focus-within:ring-2 focus-within:ring-[var(--color-md-primary)]/20 ${className}`}
   >
     <Search className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
     <input

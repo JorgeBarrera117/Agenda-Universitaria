@@ -5,7 +5,8 @@ import { FLOATING_SURFACE_SHADOW } from './floatingStyles';
 /**
  * Fila que se desliza de lado (filtros, paletas, categorías…) con flechas para moverse a la izquierda
  * y a la derecha. Cada flecha aparece solo si hay más contenido hacia ese lado, y ese borde se
- * desvanece. Si todo cabe (o la fila se parte en varias líneas en pantallas anchas), no hay flechas
+ * desvanece. En pantallas táctiles no salen: la fila se desliza con el dedo y la flecha tapaba el texto de
+ * la última opción. Si todo cabe (o la fila se parte en varias líneas en pantallas anchas), no hay flechas
  * ni degradado.
  *
  * `className` es la de la fila que se desliza (la de siempre, con `overflow-x-auto`); el contenedor
@@ -82,8 +83,10 @@ export function ScrollRow({ as = 'div', wrapperClassName = '', scrollRef, classN
           {children}
         </div>
       )}
-      {edges.left && <ScrollArrow direction="left" onClick={() => scrollBy(-1)} />}
-      {edges.right && <ScrollArrow direction="right" onClick={() => scrollBy(1)} />}
+      <div className="contents pointer-coarse:hidden">
+        {edges.left && <ScrollArrow direction="left" onClick={() => scrollBy(-1)} />}
+        {edges.right && <ScrollArrow direction="right" onClick={() => scrollBy(1)} />}
+      </div>
     </div>
   );
 }

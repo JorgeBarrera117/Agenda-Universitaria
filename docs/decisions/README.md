@@ -83,3 +83,4 @@ añádelo a la tabla de abajo.
 | [059](adr/ADR_059_Tablas_a_Medida_y_Diagramas.md) | Tablas con columnas y filas que se arrastran (también con el dedo), que se mueven enteras, y diagramas: objetos unidos con líneas o flechas que los siguen, guardados como una imagen que se puede volver a abrir | En borrador |
 | [060](adr/ADR_060_Barra_del_Editor_a_Mano.md) | Barra del editor: tamaño de letra real, más herramientas a la vista en el teléfono, mini barra al elegir texto, favoritas y últimas usadas | En borrador |
 | [061](adr/ADR_061_Botones_que_se_Explican.md) | Barra del editor: botones más grandes en la PC, ayuda con atajo, motivo de lo apagado y «Tabla» con ocho botones | En borrador |
+| [062](adr/ADR_062_Tarjetas_Buscadores_y_Filtros_Alineados.md) | Un solo buscador, filtros hasta el borde de la pantalla y tarjetas con sus datos en columna | En borrador |

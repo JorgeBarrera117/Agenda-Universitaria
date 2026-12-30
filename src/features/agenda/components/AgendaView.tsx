@@ -38,7 +38,7 @@ import { ContextualToast, type ToastAction } from '../../../shared/components/Co
 import { ErrorBoundary } from '../../../shared/components/ErrorBoundary';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { SectionHeader } from '../../../shared/components/SectionHeader';
-import { SECTION_SPLIT_CLASS } from '../../../shared/styles/surfaces';
+import { CHIP_ROW_CLASS, SECTION_SPLIT_CLASS } from '../../../shared/styles/surfaces';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { formatTimeRange } from '../../../shared/utils/timeFormat';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
@@ -537,7 +537,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
               type="button"
               onClick={focusPending}
               aria-label={`Ver ${pendingToday} ${pendingToday === 1 ? 'pendiente' : 'pendientes'} para hoy o vencidos`}
-              className="hit-44 inline-flex h-8 items-center gap-1 rounded-full bg-[var(--color-md-error-container)] pl-2 pr-1.5 text-xs font-bold text-[var(--color-md-on-error-container)] shadow-2xs transition-[filter,transform] duration-150 ease-out hover:brightness-95 active:scale-95"
+              className="hit-44 inline-flex h-8 items-center gap-1 rounded-full max-sm:ml-auto bg-[var(--color-md-error-container)] pl-2 pr-1.5 text-xs font-bold text-[var(--color-md-on-error-container)] shadow-2xs transition-[filter,transform] duration-150 ease-out hover:brightness-95 active:scale-95"
             >
               <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               {pendingToday} para hoy o vencidas
@@ -584,7 +584,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
               con el acabado de tarjeta (Elevada, Cristal o Con borde) para leerse sobre una foto */}
           {visibleFilters.length > 2 && (
           <ScrollRow
-            className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5 pr-8 [scrollbar-width:none]"
+            className={CHIP_ROW_CLASS}
             role="group"
             aria-label="Filtrar por tipo"
           >

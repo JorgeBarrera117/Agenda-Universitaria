@@ -11,7 +11,6 @@ import {
   FilePlus2,
   Laptop,
   MapPin,
-  Award,
   FolderOpen,
   Import,
   Share2,
@@ -516,24 +515,27 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                 className="flex flex-col gap-[9px] rounded-[24px]! p-4 group"
               >
                 {/* Nivel 1 · Identidad: ícono, nombre (protagonista) y código como dato secundario */}
-                <div className="flex items-center gap-3">
+                {/* Con un nombre largo, el ícono y el ⋮ se quedan arriba, a la altura de los de las tarjetas vecinas */}
+                <div className="flex items-start gap-3">
                   <SubjectBadge icon={subject.icon} color={subject.color} size={44} />
 
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-[17px] font-semibold text-[var(--color-md-on-surface)] group-hover:text-[var(--color-md-primary)] transition-colors duration-150 leading-snug line-clamp-2">
+                  <div className="flex min-h-11 min-w-0 flex-1 flex-col justify-center">
+                    <h3 className="text-[17px] font-semibold text-[var(--color-md-on-surface)] group-hover:text-[var(--color-md-primary)] transition-colors duration-150 leading-snug">
                       {/* Toda la tarjeta abre la ficha técnica */}
-                      <button type="button" onClick={() => detail.open(subject.id)} className={STRETCHED_CARD_BUTTON_CLASS}>
+                      <button type="button" onClick={() => detail.open(subject.id)} className={`${STRETCHED_CARD_BUTTON_CLASS} line-clamp-2 [overflow-wrap:anywhere]`}>
                         {subject.name}
                         <span className="sr-only"> · ver ficha</span>
                       </button>
                     </h3>
-                    {(subject.code || subject.isArchived) && (
+                    {(subject.code || subject.isArchived || (subject.credits ?? 0) > 0) && (
                       <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                         {/* Código como texto (no parece botón) */}
-                        {subject.code && (
+                        {(subject.code || (subject.credits ?? 0) > 0) && (
                           <span className="text-13px text-[var(--color-md-on-surface-variant)]">
-                            <span className="sr-only">Código: </span>
-                            {subject.code}
+                            {subject.code && <span className="sr-only">Código: </span>}
+                            {[subject.code, (subject.credits ?? 0) > 0 ? `${subject.credits} ${subject.credits === 1 ? 'crédito' : 'créditos'}` : '']
+                              .filter(Boolean)
+                              .join(' · ')}
                           </span>
                         )}
                         {subject.isArchived && (
@@ -552,7 +554,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                     subtitle={prof?.name ?? 'Materia'}
                     accent={subject.color}
                     size="md"
-                    className={ABOVE_STRETCHED_CLASS}
+                    className={`mt-1 ${ABOVE_STRETCHED_CLASS}`}
                     items={[
                       ...(onNavigateToNotes
                         ? [
@@ -626,26 +628,16 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                   </div>
                 )}
 
-                {/* Nivel 3 · Aula y créditos: texto secundario con íconos sutiles (son datos, no botones) */}
-                {(subject.classroomDefault || (subject.credits !== undefined && subject.credits > 0)) && (
-                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-[var(--color-md-on-surface)]">
-                    {subject.classroomDefault && (
-                      <span className="inline-flex min-w-0 max-w-full items-center gap-[5px] rounded-full bg-[var(--color-md-on-surface)]/[0.06] px-2 py-1">
-                        {isSlotVirtual({ classroom: subject.classroomDefault }) ? (
-                          <Laptop className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
-                        ) : (
-                          <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
-                        )}
-                        <span className="sr-only">Aula: </span>
-                        <span className="truncate">{subject.classroomDefault}</span>
-                      </span>
-                    )}
-                    {subject.credits !== undefined && subject.credits > 0 && (
-                      <span className="inline-flex items-center gap-[5px] rounded-full bg-[var(--color-md-on-surface)]/[0.06] px-2 py-1">
-                        <Award className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
-                        {subject.credits} {subject.credits === 1 ? 'crédito' : 'créditos'}
-                      </span>
-                    )}
+                {/* Nivel 3 · Aula: su ícono, en la misma columna que la foto del docente. Los créditos van con el código */}
+                {subject.classroomDefault && (
+                  <div className="flex min-w-0 items-center gap-2 text-13px text-[var(--color-md-on-surface)]">
+                    <span className="flex w-6 shrink-0 justify-center text-[var(--color-md-on-surface-variant)]" aria-hidden="true">
+                      {isSlotVirtual({ classroom: subject.classroomDefault }) ? <Laptop className="h-4 w-4" /> : <MapPin className="h-4 w-4" />}
+                    </span>
+                    <span className="truncate">
+                      <span className="sr-only">Aula: </span>
+                      {subject.classroomDefault}
+                    </span>
                   </div>
                 )}
 

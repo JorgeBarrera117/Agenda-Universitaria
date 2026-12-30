@@ -52,7 +52,7 @@ import { ProfessorDetailView } from './ProfessorDetailView';
 import { useSchedule } from '../../schedule/hooks/useSchedule';
 import { ProfessorContactSheet } from './ProfessorContactSheet';
 import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
-import { StickyToolbar } from '../../../shared/components/StickyToolbar';
+import { ListToolbar } from '../../../shared/components/ListToolbar';
 import { SearchField } from '../../../shared/components/SearchField';
 import { shareHub } from '../../share/state/shareHubStore';
 import {
@@ -355,29 +355,29 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
 
       {/* 3. Barra de búsqueda: fija bajo el Navbar al desplazarse. Sin docentes no hay nada que buscar */}
       {professors.length > 0 && (
-      <StickyToolbar className="lg:max-w-3xl">
-        {/* La misma barra de Apuntes y Archivos: buscar y, al lado, el orden (similitud) */}
-        <div className="flex items-center gap-2">
-          <SearchField
-            value={searchQuery}
-            onChange={setSearchQuery}
-            placeholder="Buscar docentes o materias…"
-            ariaLabel="Buscar docentes por nombre, materia, cubículo o correo"
-            className="min-w-0 flex-1"
-            shape="square"
-          />
-          <M3Select<ProfessorSort>
-            variant="icon"
-            menuAlign="right"
-            value={sortBy}
-            onChange={setSortBy}
-            className="shrink-0"
-            leadingIcon={<ArrowUpDown aria-hidden="true" />}
-            options={PROFESSOR_SORT_OPTIONS}
-            placeholder="Ordenar docentes por"
-          />
-        </div>
-      </StickyToolbar>
+        // La misma barra de Apuntes y Archivos: buscar y, al lado, el orden (similitud)
+        <ListToolbar
+          search={
+            <SearchField
+              value={searchQuery}
+              onChange={setSearchQuery}
+              placeholder="Buscar docentes o materias…"
+              ariaLabel="Buscar docentes por nombre, materia, cubículo o correo"
+            />
+          }
+          actions={
+            <M3Select<ProfessorSort>
+              variant="icon"
+              menuAlign="right"
+              value={sortBy}
+              onChange={setSortBy}
+              className="shrink-0"
+              leadingIcon={<ArrowUpDown aria-hidden="true" />}
+              options={PROFESSOR_SORT_OPTIONS}
+              placeholder="Ordenar docentes por"
+            />
+          }
+        />
       )}
       <h3 className="sr-only">{searchQuery ? 'Resultados' : 'Directorio de docentes'}</h3>
 

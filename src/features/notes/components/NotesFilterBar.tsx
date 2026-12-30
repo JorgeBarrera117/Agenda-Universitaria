@@ -1,11 +1,11 @@
 import React from 'react';
 import { ArrowDownAZ, ArrowUpDown, CalendarPlus, Hash, LayoutGrid, List as ListIcon, PencilLine } from 'lucide-react';
-import { StickyToolbar } from '../../../shared/components/StickyToolbar';
+import { ListToolbar } from '../../../shared/components/ListToolbar';
 import { SearchField } from '../../../shared/components/SearchField';
 import { M3Select } from '../../../shared/components/M3Select';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
 import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
-import { CHIP_ROW_CLASS } from '../../../shared/styles/surfaces';
+import { CHIP_ROW_CLASS, TOOLBAR_CONTROL_CLASS } from '../../../shared/styles/surfaces';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import type { Subject } from '../../subjects/types';
 import { PERSONAL_CATEGORY, PERSONAL_CHOICE } from '../utils/personalNotes';
@@ -55,45 +55,8 @@ export const NotesFilterBar: React.FC<NotesFilterBarProps> = ({
     { id: PERSONAL_CHOICE, name: PERSONAL_CATEGORY.name, color: PERSONAL_CATEGORY.color, icon: PERSONAL_CATEGORY.icon as string | undefined },
     ...subjects.map((sub) => ({ id: sub.id, name: sub.name, color: sub.color, icon: sub.icon })),
   ].filter((chip) => countsBySubject.has(chip.id) || chip.id === selectedSubjectId);
-  return (
-  <>
-    <StickyToolbar className="lg:max-w-3xl">
-      <div className="flex items-center gap-2">
-        <SearchField
-          value={searchQuery}
-          onChange={onSearchChange}
-          placeholder="Buscar o #etiqueta"
-          ariaLabel="Buscar apuntes por título, contenido o #etiqueta"
-          className="min-w-0 flex-1"
-          shape="square"
-        />
-        <M3Select<NotesSortBy>
-          variant="icon"
-          menuAlign="right"
-          value={sortBy}
-          onChange={onSortChange}
-          className="shrink-0"
-          leadingIcon={<ArrowUpDown aria-hidden="true" />}
-          placeholder="Ordenar apuntes por"
-          options={[
-            { value: 'updatedAt', label: 'Editados hace poco', icon: <PencilLine className="h-4 w-4 shrink-0" aria-hidden="true" /> },
-            { value: 'createdAt', label: 'Creados hace poco', icon: <CalendarPlus className="h-4 w-4 shrink-0" aria-hidden="true" /> },
-            { value: 'title', label: 'Nombre A-Z', icon: <ArrowDownAZ className="h-4 w-4 shrink-0" aria-hidden="true" /> },
-          ]}
-        />
-        <button
-          type="button"
-          onClick={onToggleLayout}
-          aria-label={galleryLayout === 'grid' ? 'Cambiar a vista de lista' : 'Cambiar a vista de cuadrícula'}
-          title={galleryLayout === 'grid' ? 'Vista de lista' : 'Vista de cuadrícula'}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--color-md-card-bg)] text-[var(--color-md-on-surface)] shadow-2xs soft:shadow-[var(--md-elevation-soft)] transition-[background-color,transform] duration-150 active:scale-95 sm:h-[52px] sm:w-[52px]"
-        >
-          {galleryLayout === 'grid' ? <ListIcon className="h-5 w-5" aria-hidden="true" /> : <LayoutGrid className="h-5 w-5" aria-hidden="true" />}
-        </button>
-      </div>
-    </StickyToolbar>
-
-    {suggestedTags.length > 0 ? (
+  const filters =
+    suggestedTags.length > 0 ? (
       <ScrollRow className={CHIP_ROW_CLASS} role="group" aria-label="Etiquetas">
         {suggestedTags.map((tag) => (
           <ChoiceChip key={tag} selected={false} onClick={() => onPickTag(tag)} icon={<Hash className="h-4 w-4" aria-hidden="true" />}>
@@ -101,27 +64,63 @@ export const NotesFilterBar: React.FC<NotesFilterBarProps> = ({
           </ChoiceChip>
         ))}
       </ScrollRow>
-    ) : (
-      // Con una sola materia, «Todos» y ella muestran lo mismo: no hay nada que filtrar
-      (chips.length > 1 || selectedSubjectId !== 'all') && (
-        <ScrollRow className={CHIP_ROW_CLASS} role="group" aria-label="Filtrar por materia">
-          <ChoiceChip selected={selectedSubjectId === 'all'} onClick={() => onSelectSubject('all')} count={notesCount}>
-            Todos
+    ) : // Con una sola materia, «Todos» y ella muestran lo mismo: no hay nada que filtrar
+    chips.length > 1 || selectedSubjectId !== 'all' ? (
+      <ScrollRow className={CHIP_ROW_CLASS} role="group" aria-label="Filtrar por materia">
+        <ChoiceChip selected={selectedSubjectId === 'all'} onClick={() => onSelectSubject('all')} count={notesCount}>
+          Todos
+        </ChoiceChip>
+        {chips.map((chip) => (
+          <ChoiceChip
+            key={chip.id}
+            selected={selectedSubjectId === chip.id}
+            onClick={() => onSelectSubject(chip.id)}
+            icon={<SubjectBadge icon={chip.icon} color={chip.color} size="select" />}
+            count={countsBySubject.get(chip.id)}
+          >
+            {chip.name}
           </ChoiceChip>
-          {chips.map((chip) => (
-            <ChoiceChip
-              key={chip.id}
-              selected={selectedSubjectId === chip.id}
-              onClick={() => onSelectSubject(chip.id)}
-              icon={<SubjectBadge icon={chip.icon} color={chip.color} size="select" />}
-              count={countsBySubject.get(chip.id)}
-            >
-              {chip.name}
-            </ChoiceChip>
-          ))}
-        </ScrollRow>
-      )
-    )}
-  </>
+        ))}
+      </ScrollRow>
+    ) : null;
+  return (
+    <ListToolbar
+      search={
+        <SearchField
+          value={searchQuery}
+          onChange={onSearchChange}
+          placeholder="Buscar o #etiqueta"
+          ariaLabel="Buscar apuntes por título, contenido o #etiqueta"
+        />
+      }
+      actions={
+        <>
+          <M3Select<NotesSortBy>
+            variant="icon"
+            menuAlign="right"
+            value={sortBy}
+            onChange={onSortChange}
+            className="shrink-0"
+            leadingIcon={<ArrowUpDown aria-hidden="true" />}
+            placeholder="Ordenar apuntes por"
+            options={[
+              { value: 'updatedAt', label: 'Editados hace poco', icon: <PencilLine className="h-4 w-4 shrink-0" aria-hidden="true" /> },
+              { value: 'createdAt', label: 'Creados hace poco', icon: <CalendarPlus className="h-4 w-4 shrink-0" aria-hidden="true" /> },
+              { value: 'title', label: 'Nombre A-Z', icon: <ArrowDownAZ className="h-4 w-4 shrink-0" aria-hidden="true" /> },
+            ]}
+          />
+          <button
+            type="button"
+            onClick={onToggleLayout}
+            aria-label={galleryLayout === 'grid' ? 'Cambiar a vista de lista' : 'Cambiar a vista de cuadrícula'}
+            title={galleryLayout === 'grid' ? 'Vista de lista' : 'Vista de cuadrícula'}
+            className={`flex w-12 shrink-0 items-center justify-center text-[var(--color-md-on-surface)] transition-[background-color,transform] duration-150 active:scale-95 sm:w-[52px] ${TOOLBAR_CONTROL_CLASS}`}
+          >
+            {galleryLayout === 'grid' ? <ListIcon className="h-5 w-5" aria-hidden="true" /> : <LayoutGrid className="h-5 w-5" aria-hidden="true" />}
+          </button>
+        </>
+      }
+      filters={filters}
+    />
   );
 };

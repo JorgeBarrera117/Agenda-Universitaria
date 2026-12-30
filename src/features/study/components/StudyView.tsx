@@ -243,7 +243,7 @@ export const StudyView: React.FC = () => {
               onClick={() => setSoundsOpen(true)}
               aria-label={soundOn ? 'Sonidos: activados' : 'Sonidos: en silencio'}
               title="Sonidos"
-              className={`mb-0.5 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full ${STUDY_SECONDARY}`}
+              className={`flex h-[42px] w-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl ${STUDY_SECONDARY}`}
             >
               {soundOn ? <Volume2 className="h-[18px] w-[18px]" aria-hidden="true" /> : <VolumeX className="h-[18px] w-[18px]" aria-hidden="true" />}
             </button>

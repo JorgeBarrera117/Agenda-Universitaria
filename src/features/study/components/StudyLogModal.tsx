@@ -5,7 +5,7 @@ import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { Modal } from '../../../shared/components/Modal';
 import { SegmentedControl } from '../../../shared/components/form';
 import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
-import { ABOVE_STRETCHED_CLASS, CHIP_ROW_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
+import { ABOVE_STRETCHED_CLASS, CHIP_ROW_INSET_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
 import { toDateKey } from '../../../shared/utils/calendarDates';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import type { Subject } from '../../subjects/types';
@@ -234,7 +234,7 @@ const StudyLogContent: React.FC<{
 
       {/* Filtro por materia, con los minutos de cada una en el periodo */}
       {(subjectTotals.length > 1 || subjectTotals.some(([id]) => id === NO_SUBJECT)) && (
-        <ScrollRow className={CHIP_ROW_CLASS} role="group" aria-label="Filtrar por materia">
+        <ScrollRow className={CHIP_ROW_INSET_CLASS} role="group" aria-label="Filtrar por materia">
           <ChoiceChip
             on="card"
             selected={filter === ALL_SUBJECTS}

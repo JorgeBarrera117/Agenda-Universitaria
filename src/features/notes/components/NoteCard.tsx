@@ -147,7 +147,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
     >
       <div className="flex items-center gap-1.5">
         <SubjectBadge icon={category.icon} color={category.color} size={26} />
-        <span className="min-w-0 flex-1 truncate text-xs font-semibold text-[var(--color-md-on-surface-variant)]" title={category.name}>
+        <span className="line-clamp-2 min-w-0 flex-1 text-xs font-semibold leading-[15px] text-[var(--color-md-on-surface-variant)]" title={category.name}>
           {category.name}
         </span>
 
@@ -161,20 +161,22 @@ export const NoteCard: React.FC<NoteCardProps> = ({
         />
       </div>
 
-      <h3 title={title} className="mr-2 min-h-[2.5rem] text-base font-semibold leading-5 text-[var(--color-md-on-surface)] group-hover:text-[var(--color-md-primary)] transition-colors">
+      <h3 title={title} className="mr-2 text-base font-semibold leading-5 text-[var(--color-md-on-surface)] group-hover:text-[var(--color-md-primary)] transition-colors">
         {titleButton}
       </h3>
 
+      {/* Las fichas de una fila miden lo mismo: lo que no usan el título o las etiquetas lo ocupa la vista
+          previa (grow), en vez de quedar en blanco (ADR 062) */}
       {preview.coverImageUrl ? (
         // La foto queda encima del botón estirado: sin esto, tocarla no abría el apunte
-        <div className="pointer-events-none relative mr-2 aspect-[4/3] overflow-hidden rounded-xl bg-[var(--color-md-surface-container)]">
+        <div className="pointer-events-none relative mr-2 aspect-[4/3] grow overflow-hidden rounded-xl bg-[var(--color-md-surface-container)]">
           <img
             src={preview.coverImageUrl}
             alt=""
             loading="lazy"
             decoding="async"
             draggable={false}
-            className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
           />
           <div className="absolute top-1 left-1 flex items-center gap-1">
             {imageCount > 0 && (
@@ -202,7 +204,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
         </div>
       ) : (
         // En PC, 4:3 dejaba un recuadro casi vacío: ahí mide lo que sus cuatro renglones
-        <div className="mr-2 flex aspect-[4/3] select-none flex-col sm:aspect-auto sm:min-h-[92px] sm:flex-1 gap-1 overflow-hidden rounded-xl bg-[var(--color-md-surface-container)] p-2.5">
+        <div className="mr-2 flex aspect-[4/3] grow select-none flex-col sm:aspect-auto sm:min-h-[92px] gap-1 overflow-hidden rounded-xl bg-[var(--color-md-surface-container)] p-2.5">
           <p
             className={`min-h-0 text-13px leading-[18px] text-[var(--color-md-on-surface-variant)] ${
               // Con fotos o notas de voz, un renglón menos: el cuarto quedaba cortado a la mitad
@@ -241,7 +243,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
           ))}
         </div>
       )}
-      <div className="mt-auto flex items-center gap-1 text-xs text-[var(--color-md-on-surface-variant)]">
+      <div className="flex items-center gap-1 text-xs text-[var(--color-md-on-surface-variant)]">
         <Clock className="h-[13px] w-[13px] shrink-0" aria-hidden="true" />
         <span className="truncate tabular-nums">{dateLabel}</span>
       </div>

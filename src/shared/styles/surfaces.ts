@@ -30,7 +30,7 @@ export function filterChipClass(selected: boolean): string {
     selected
       ? // El contorno la separa del papel tapiz: con paletas claras, el tonal solo se perdía (von Restorff)
         'bg-[var(--color-md-primary-container)] font-bold text-[var(--color-md-on-primary-container)] ring-[1.5px] ring-inset ring-[var(--color-md-primary)]'
-      : 'bg-[var(--color-md-card-bg)] font-medium text-[var(--color-md-on-surface)] shadow-2xs soft:shadow-[var(--md-elevation-soft)] hover:bg-[var(--color-md-surface-container-high)]'
+      : 'bg-[var(--color-md-card-bg)] font-medium text-[var(--color-md-on-surface)] shadow-2xs soft:shadow-[var(--md-elevation-soft)] soft:dark:bg-[var(--folder-fill)] hover:bg-[var(--color-md-surface-container-high)]'
   }`;
 }
 
@@ -46,9 +46,25 @@ export function optionChipClass(selected: boolean): string {
   }`;
 }
 
-/** Fila de filtros sobre el papel tapiz, dentro de `ScrollRow`: se desliza en el teléfono y se parte en renglones en PC. */
+/**
+ * Fila de filtros sobre el papel tapiz, dentro de `ScrollRow`. En el teléfono se desliza hasta los bordes
+ * de la pantalla (repite por dentro el margen de 16 px: la primera píldora sigue alineada con las
+ * tarjetas); en la tableta se parte en renglones y en la PC, junto al buscador, vuelve a ser una fila.
+ */
 export const CHIP_ROW_CLASS =
+  '-mx-4 flex items-center gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] select-none sm:-mx-1 sm:flex-wrap sm:overflow-visible sm:px-1 lg:flex-nowrap lg:overflow-x-auto lg:py-1';
+
+/** La misma fila dentro de una hoja o un diálogo, que tiene su propio margen. */
+export const CHIP_ROW_INSET_CLASS =
   '-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-0.5 pr-8 [scrollbar-width:none] select-none sm:flex-wrap sm:overflow-visible sm:pr-1';
+
+/**
+ * El papel del buscador y de los botones que lleva al lado (orden, vista): el mismo alto, esquinas y
+ * sombra, para que se lean como una sola fila (ADR 062). Sin borde: solo lo tenía el buscador. En oscuro
+ * llevan el tono de las tarjetas, más claro que el fondo; con el de antes se perdían en el papel tapiz.
+ */
+export const TOOLBAR_CONTROL_CLASS =
+  'h-12 rounded-2xl border border-transparent bg-[var(--color-md-card-bg)] shadow-2xs soft:shadow-[var(--md-elevation-soft)] soft:dark:bg-[var(--folder-fill)] sm:h-[52px]';
 
 /** Botón de texto que acompaña a las fichas («Más opciones», «Otra fecha»). */
 export const CHIP_TEXT_BUTTON_CLASS =

@@ -64,9 +64,9 @@ export const WeekClassCard: React.FC<{ info: ClassCardInfo; actions: ClassCardAc
           <Clock className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
           {range}
         </p>
-        {/* Con Suave, el aula es una etiqueta en píldora (ADR 021) */}
-        <p className="flex min-w-0 items-center gap-1.5 text-14px text-[var(--color-md-on-surface-variant)] soft:w-fit soft:max-w-full soft:rounded-full soft:bg-[var(--color-md-on-surface)]/[0.06] soft:px-2 soft:py-0.5 soft:text-[var(--color-md-on-surface)]">
-          {isVirtual ? <Laptop className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+        {/* Hora, aula y docente con sus íconos en la misma columna: en píldora, el aula quedaba corrida (ADR 062) */}
+        <p className="flex min-w-0 items-center gap-1.5 text-14px text-[var(--color-md-on-surface)]">
+          {isVirtual ? <Laptop className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" /> : <Building2 className="h-3.5 w-3.5 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />}
           <span className="truncate">{(isVirtual ? place : slot.classroom) || 'Sin aula'}</span>
         </p>
         {professor && (

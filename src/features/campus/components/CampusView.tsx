@@ -6,7 +6,7 @@ import { EmptyState } from '../../../shared/components/EmptyState';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
 import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
-import { LIST_HEADER_CLASS, SECTION_SPLIT_CLASS } from '../../../shared/styles/surfaces';
+import { CHIP_ROW_CLASS, LIST_HEADER_CLASS, SECTION_SPLIT_CLASS } from '../../../shared/styles/surfaces';
 import { toDateKey } from '../../../shared/utils/calendarDates';
 import { useTodayKey } from '../../agenda/hooks/useTodayKey';
 import { relativeDayLabel } from '../../agenda/utils/agendaDates';
@@ -206,7 +206,7 @@ export const CampusView: React.FC<CampusViewProps> = ({ onOpenEvent, onOpenSetti
             />
           ) : (
             <>
-              <ScrollRow className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5 pr-8 [scrollbar-width:none]" role="group" aria-label="Filtrar novedades">
+              <ScrollRow className={CHIP_ROW_CLASS} role="group" aria-label="Filtrar novedades">
                 {FILTERS.map(({ value, label, icon: Icon }) => (
                   <ChoiceChip
                     key={value}

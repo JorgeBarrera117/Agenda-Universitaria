@@ -241,7 +241,7 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
 
       {kind && !chosen && (
         <>
-          {options.length >= SEARCH_FROM && <SearchField value={query} onChange={setQuery} placeholder={KIND_SEARCH[kind]} />}
+          {options.length >= SEARCH_FROM && <SearchField value={query} onChange={setQuery} placeholder={KIND_SEARCH[kind]} tonal />}
           {filtered.length === 0 ? (
             <p className="py-8 text-center text-sm text-[var(--color-md-on-surface-variant)]">{options.length === 0 ? KIND_EMPTY[kind] : `Nada coincide con «${query.trim()}».`}</p>
           ) : (

@@ -77,11 +77,13 @@ const SectionActions: React.FC<
   Pick<SectionHeaderProps, 'controls' | 'secondary' | 'secondaryOnPhone' | 'primary'> & {
     /** Suave: la acción principal en tinta, con su ícono en un círculo del color del apartado. */
     ink?: boolean;
+    /** En el teléfono, los botones llegan a los dos bordes de la cabecera, como el título y su dato. */
+    spread?: boolean;
   }
-> = ({ controls, secondary, secondaryOnPhone, primary, ink = false }) =>
+> = ({ controls, secondary, secondaryOnPhone, primary, ink = false, spread = false }) =>
   controls || secondary || primary ? (
     // Si solo está la principal, en el teléfono no se ve (la reemplaza el botón flotante): sin hueco vacío
-    <div className={`${controls || secondary ? 'flex' : 'hidden sm:flex'} max-w-full shrink-0 flex-wrap items-center gap-2`}>
+    <div className={`${controls || secondary ? 'flex' : 'hidden sm:flex'} max-w-full shrink-0 flex-wrap items-center gap-2 ${spread ? 'max-sm:justify-between' : ''}`}>
       {controls}
       {secondary && <div className={`${secondaryOnPhone ? 'flex' : 'hidden sm:flex'} flex-wrap items-center gap-2`}>{secondary}</div>}
       {primary && (
@@ -195,7 +197,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, greeting = 
           <p className="mt-0.5 min-w-0 text-13px text-[var(--section-ink-muted,var(--color-md-on-surface-variant))]">{subtitle}</p>
         </div>
         {greeting && <SeasonalGreetingChip className="hidden max-w-[18rem] xl:flex" />}
-        <SectionActions {...actions} secondaryOnPhone ink />
+        <SectionActions {...actions} secondaryOnPhone ink spread />
       </header>
     );
   }

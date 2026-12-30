@@ -208,14 +208,16 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
         )}
       </div>
 
-      <div className={`-mr-1 -mt-0.5 flex shrink-0 items-center gap-0.5 ${ABOVE_STRETCHED_CLASS}`}>
+      {/* En el teléfono, una columna: las opciones arriba y la casilla debajo. En fila le quitaban al nombre de
+          la materia el ancho que necesita */}
+      <div className={`-mr-1 -mt-0.5 flex shrink-0 items-center gap-0.5 max-sm:-mb-3 max-sm:-mt-2 max-sm:flex-col-reverse max-sm:items-end max-sm:justify-end max-sm:gap-0 ${ABOVE_STRETCHED_CLASS}`}>
         {completable && (
           <button
             type="button"
             onClick={() => onToggleDone(event)}
             aria-pressed={Boolean(event.done)}
             aria-label={`${completionActionLabel(event.type, event.done)}: ${event.title}`}
-            className="hit-44 flex h-11 w-11 items-center justify-center rounded-full transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-on-surface)]/5 active:scale-95"
+            className="hit-44 flex h-11 w-11 items-center justify-center rounded-full transition-[background-color,transform] duration-150 hover:bg-[var(--color-md-on-surface)]/5 active:scale-95 max-sm:-mr-1"
           >
             <span
               className={`flex h-5 w-5 items-center justify-center rounded-md border-2 transition-colors ${

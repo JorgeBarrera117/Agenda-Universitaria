@@ -514,7 +514,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
         <div
           className={
             galleryLayout === 'grid'
-              ? 'grid grid-cols-2 items-stretch gap-2.5 pb-28 sm:grid-cols-3 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4'
+              ? 'grid auto-rows-fr grid-cols-2 items-stretch gap-2.5 pb-28 sm:grid-cols-3 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4'
               : 'mb-28 space-y-2.5'
           }
         >

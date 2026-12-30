@@ -49,11 +49,12 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
   const { color, Icon, label } = fileFormatOf(doc.fileExtension, doc.isExternalLink);
   return (
     <article data-context-host className={`${CARD_SURFACE_CLASS} ${CARD_INTERACTIVE_CLASS} content-auto group flex flex-col gap-2.5 p-4 ${selected ? PANEL_SELECTED_CLASS : ''}`} aria-busy={isOpening}>
-      <div className="flex items-center gap-3">
+      {/* Con un nombre largo, el ícono y el ⋮ se quedan arriba, a la altura de los de las tarjetas vecinas */}
+      <div className="flex items-start gap-3">
         <span aria-hidden="true" style={fillWithInk(color)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl">
           {isOpening ? <Loader2 className="h-5 w-5 animate-spin" /> : <Icon className="h-5 w-5" />}
         </span>
-        <div className="min-w-0 flex-1">
+        <div className="flex min-h-11 min-w-0 flex-1 flex-col justify-center">
           <h3 title={doc.name} className="text-15px font-semibold leading-snug text-[var(--color-md-on-surface)] transition-colors group-hover:text-[var(--color-md-primary)]">
             <button type="button" disabled={isOpening} onClick={onOpen} className={`${STRETCHED_CARD_BUTTON_CLASS} line-clamp-2 [overflow-wrap:anywhere]`}>
               <span className="sr-only">Abrir </span>
@@ -70,7 +71,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
           title={doc.name}
           subtitle={subject?.name ?? 'Sin materia'}
           accent={subject?.color}
-          className={ABOVE_STRETCHED_CLASS}
+          className={`mt-1 ${ABOVE_STRETCHED_CLASS}`}
           items={[
             { id: 'open', label: 'Abrir', icon: <ArrowUpRight className={MENU_ICON} />, disabled: isOpening, onClick: onOpen },
             { id: 'details', label: 'Ver ficha', icon: <Info className={MENU_ICON} />, onClick: onDetails },

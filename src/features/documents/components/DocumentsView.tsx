@@ -26,7 +26,7 @@ import { sortActiveSubjects, sortArchivedSubjects } from '../../subjects/utils/s
 import { useTodayKey } from '../../agenda/hooks/useTodayKey';
 import { shortNoteDate } from '../../notes/utils/noteListHelpers';
 import { M3Select } from '../../../shared/components/M3Select';
-import { StickyToolbar } from '../../../shared/components/StickyToolbar';
+import { ListToolbar } from '../../../shared/components/ListToolbar';
 import { SearchField } from '../../../shared/components/SearchField';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
@@ -340,16 +340,16 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onEditorActiveChan
       {documents.length > 0 && (
         <>
           {/* Fuera del bloque de filtros: un elemento sticky solo se queda pegado mientras su contenedor esté visible */}
-          <StickyToolbar className="lg:max-w-3xl">
-            <div className="flex items-center gap-2">
+          <ListToolbar
+            search={
               <SearchField
                 value={searchQuery}
                 onChange={setSearchQuery}
                 placeholder="Buscar archivos…"
                 ariaLabel="Buscar archivos por nombre, tipo o materia"
-                className="flex-1"
-                shape="square"
               />
+            }
+            actions={
               <M3Select<DocumentSort>
                 value={sortBy}
                 onChange={(sort) => {
@@ -362,33 +362,32 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onEditorActiveChan
                 menuAlign="right"
                 options={SORT_OPTIONS}
               />
-            </div>
-          </StickyToolbar>
-
-          <div className="space-y-2">
-            {/* Una sola materia o un solo tipo no filtran nada: la fila no sale */}
-            {(subjectChips.length > 1 || subjectFilter !== 'all') && (
-              <ScrollRow className={CHIP_ROW_CLASS} role="group" aria-label="Filtrar por materia">
-                <ChoiceChip selected={subjectFilter === 'all'} onClick={() => setSubjectFilter('all')} count={documents.length}>
-                  Todos
+            }
+            // Una sola materia no filtra nada: la fila no sale
+            filters={
+              subjectChips.length > 1 || subjectFilter !== 'all' ? (
+                <ScrollRow className={CHIP_ROW_CLASS} role="group" aria-label="Filtrar por materia">
+                  <ChoiceChip selected={subjectFilter === 'all'} onClick={() => setSubjectFilter('all')} count={documents.length}>
+                    Todos
+                  </ChoiceChip>
+                  {subjectChips.map((chip) => (
+                    <ChoiceChip key={chip.id} selected={subjectFilter === chip.id} onClick={() => setSubjectFilter(chip.id)} icon={chip.icon} count={chip.count}>
+                      {chip.name}
+                    </ChoiceChip>
+                  ))}
+                </ScrollRow>
+              ) : null
+            }
+          />
+          {kindChips.length > 2 && (
+            <ScrollRow className={CHIP_ROW_CLASS} role="group" aria-label="Filtrar por tipo">
+              {kindChips.map((filter) => (
+                <ChoiceChip key={filter.id} selected={kindFilter === filter.id} onClick={() => setKindFilter(filter.id)} icon={filter.icon}>
+                  {filter.label}
                 </ChoiceChip>
-                {subjectChips.map((chip) => (
-                  <ChoiceChip key={chip.id} selected={subjectFilter === chip.id} onClick={() => setSubjectFilter(chip.id)} icon={chip.icon} count={chip.count}>
-                    {chip.name}
-                  </ChoiceChip>
-                ))}
-              </ScrollRow>
-            )}
-            {kindChips.length > 2 && (
-              <ScrollRow className={CHIP_ROW_CLASS} role="group" aria-label="Filtrar por tipo">
-                {kindChips.map((filter) => (
-                  <ChoiceChip key={filter.id} selected={kindFilter === filter.id} onClick={() => setKindFilter(filter.id)} icon={filter.icon}>
-                    {filter.label}
-                  </ChoiceChip>
-                ))}
-              </ScrollRow>
-            )}
-          </div>
+              ))}
+            </ScrollRow>
+          )}
         </>
       )}
 
