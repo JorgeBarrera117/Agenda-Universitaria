@@ -2,14 +2,14 @@ import React from 'react';
 import type { Editor } from '@tiptap/react';
 import type { ParagraphFormatValues } from '../../extensions/ParagraphFormat';
 
-/** Disposición › Párrafo: sangría (cm) y espaciado (pt) del bloque donde está el cursor. */
+/** Disposición › Párrafo: sangría (cm) y espaciado (pt) del bloque donde está el cursor. En dos renglones, como las demás pestañas: con títulos aparte la cinta crecía y movía la hoja. */
 export const ParagraphFields: React.FC<{ editor: Editor }> = ({ editor }) => {
   const blockFormat = (editor.isActive('heading') ? editor.getAttributes('heading') : editor.getAttributes('paragraph')) as Partial<ParagraphFormatValues>;
   const paragraphField = (key: keyof ParagraphFormatValues, label: string, unit: 'cm' | 'pt', step: number, max: number) => {
     const value = blockFormat[key];
     return (
       <label className="flex items-center gap-1.5 text-11px text-[var(--color-md-on-surface-variant)]">
-        <span className="w-16 shrink-0">{label}</span>
+        <span className="w-28 shrink-0 whitespace-nowrap">{label}</span>
         <input
           type="number"
           min={0}
@@ -32,14 +32,12 @@ export const ParagraphFields: React.FC<{ editor: Editor }> = ({ editor }) => {
   return (
     <div className="flex items-start gap-4">
       <div className="flex flex-col gap-0.5">
-        <span className="text-11px font-bold text-[var(--color-md-on-surface)]">Aplicar sangría</span>
-        {paragraphField('indentLeft', 'Izquierda', 'cm', 0.5, 10)}
-        {paragraphField('indentRight', 'Derecha', 'cm', 0.5, 10)}
+        {paragraphField('indentLeft', 'Sangría izquierda', 'cm', 0.5, 10)}
+        {paragraphField('indentRight', 'Sangría derecha', 'cm', 0.5, 10)}
       </div>
       <div className="flex flex-col gap-0.5">
-        <span className="text-11px font-bold text-[var(--color-md-on-surface)]">Espaciado</span>
-        {paragraphField('spaceBefore', 'Antes', 'pt', 6, 72)}
-        {paragraphField('spaceAfter', 'Después', 'pt', 6, 72)}
+        {paragraphField('spaceBefore', 'Espacio antes', 'pt', 6, 72)}
+        {paragraphField('spaceAfter', 'Espacio después', 'pt', 6, 72)}
       </div>
     </div>
   );

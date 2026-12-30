@@ -44,7 +44,7 @@ const SECTIONS: { title: string; slots: ToneSlot[] }[] = [
     title: 'Estudio',
     slots: [
       { key: 'studyStartTone', name: 'Inicio', label: 'Al empezar a estudiar', description: 'Cuando inicias una sesión de concentración', icon: <Timer className="h-5 w-5" />, stage: 'start' },
-      { key: 'studyBreakTone', name: 'Fin de enfoque', label: 'Fin de enfoque', description: 'Cuando termina la sesión y toca descansar', icon: <Coffee className="h-5 w-5" />, stage: 'focusEnd' },
+      { key: 'studyBreakTone', name: 'Fin de sesión', label: 'Al terminar la sesión', description: 'Cuando termina la sesión y toca descansar', icon: <Coffee className="h-5 w-5" />, stage: 'focusEnd' },
       { key: 'studyResumeTone', name: 'Fin de descanso', label: 'Fin de descanso corto', description: 'Cuando termina una pausa corta y vuelves a estudiar', icon: <Repeat className="h-5 w-5" />, stage: 'shortBreakEnd' },
       { key: 'studyLongResumeTone', name: 'Cierre de ciclo', label: 'Fin de descanso largo', description: 'Cierre de ciclo: termina el descanso largo y empieza otro ciclo', icon: <RefreshCcw className="h-5 w-5" />, stage: 'longBreakEnd' },
     ],

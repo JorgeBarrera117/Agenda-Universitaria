@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { getVisibleTab, subscribeVisibleTab } from '../../../shared/navigation/activeTabStore';
 import { BarChart3, Check, ChevronRight, Coffee, History, Pause, Play, Plus, RotateCcw, SkipForward, Timer, Volume2, VolumeX } from 'lucide-react';
-import { Modal } from '../../../shared/components/Modal';
 import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { SoundsSheet } from '../../settings/components/SoundsSheet';
 import { M3Select } from '../../../shared/components/M3Select';
@@ -26,7 +25,7 @@ import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
 import { sortActiveSubjects } from '../../subjects/utils/subjectOrder';
 import { formatSessions, formatStudyMinutes, useStudyWeekStats } from '../hooks/useStudyStats';
 import { useStudyControls } from '../hooks/useStudyControls';
-import { clockOf } from '../utils/studyStats';
+import { clockOf, compactStudyMinutes } from '../utils/studyStats';
 import { STUDY_THEME } from '../utils/studyTheme';
 import { echoSurface, useWallpaperEcho } from '../../../shared/wallpapers/useWallpaperEcho';
 import { WallpaperEchoLayer } from '../../../shared/components/WallpaperEchoLayer';
@@ -57,7 +56,7 @@ const formatClock = (ms: number) => {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 };
 
-/** Materias a la vista en «Esta semana»; el resto, en «Día por día». */
+/** Materias a la vista en «Esta semana»; el resto, en el registro. */
 const WEEK_ROWS = 4;
 
 /**
@@ -72,7 +71,6 @@ export const StudyView: React.FC = () => {
   const { settings, updateSettings } = useAppSettings();
   const [now, setNow] = useState(() => Date.now());
   const [soundsOpen, setSoundsOpen] = useState(false);
-  const [weekOpen, setWeekOpen] = useState(false);
   // Registro de estudio: desde la pieza de la semana o la tarjeta «Esta semana»
   const [logOpen, setLogOpen] = useState(false);
   const [logSubject, setLogSubject] = useState<string | null>(null);
@@ -192,18 +190,26 @@ export const StudyView: React.FC = () => {
         areaColor={AREA_COLOR.study}
         title="Estudio"
         data={
-          // Tocar los minutos de la semana abre el registro, como en la nativa
+          // Tocar los minutos de la semana abre el registro, como en la nativa. Desde lg, «Esta semana» está
+          // al lado con el mismo total: aquí sobraría
           <button
             type="button"
             onClick={() => openLog()}
             aria-label={`${formatStudyMinutes(stats.totalMinutes)} esta semana. Abrir el registro de estudio`}
-            className="hit-44 rounded-full transition-transform duration-150 active:scale-[0.98]"
+            className="hit-44 rounded-full transition-transform duration-150 active:scale-[0.98] lg:hidden"
           >
             <HeaderDataPill icon={<BarChart3 aria-hidden="true" />} opens>
               {formatStudyMinutes(stats.totalMinutes)} esta semana
             </HeaderDataPill>
           </button>
         }
+        // Como en los demás apartados; al desplazarse queda el botón redondo
+        primary={{
+          label: 'Agregar sesión',
+          icon: <Plus aria-hidden="true" />,
+          onClick: () => setIsAddingSession(true),
+          color: AREA_COLOR.study,
+        }}
         subtitle={todayMinutes > 0 ? `Hoy llevas ${formatStudyMinutes(todayMinutes)}` : 'Empieza tu primera sesión de hoy'}
       />
 
@@ -430,15 +436,18 @@ export const StudyView: React.FC = () => {
           >
             {stats.bySubject.length === 0 ? (
               <p className="mb-3 text-13px text-[var(--color-md-on-surface-variant)]">
-                Aquí verás cuánto le dedicas a cada materia. ¿Estudiaste sin el temporizador? Agrega la sesión en el registro.
+                Aquí verás cuánto le dedicas a cada materia. ¿Estudiaste sin el temporizador? Agrega la sesión a mano con el botón +.
               </p>
             ) : (
               <>
-              {/* La semana en píldoras (ADR 021): cada día se llena según lo estudiado; hoy, en el color
-                  principal. Los números exactos están en «Ver la semana día por día» */}
+              {/* La semana en píldoras (ADR 021): cada día se llena según lo estudiado, con su tiempo encima;
+                  hoy, en el color principal */}
               <ol className="mb-3.5 flex gap-1.5" aria-label="Minutos por día">
                 {stats.byDay.map((minutes, i) => (
                   <li key={WEEKDAY_LONG[i]} className="flex flex-1 flex-col items-center gap-1" aria-label={`${WEEKDAY_LONG[i]}: ${formatStudyMinutes(minutes)}`}>
+                    <span aria-hidden="true" className="h-4 text-11px font-bold leading-4 tabular-nums text-[var(--color-md-on-surface-variant)]">
+                      {minutes > 0 && compactStudyMinutes(minutes)}
+                    </span>
                     <span
                       aria-hidden="true"
                       className={`relative flex h-16 w-full max-w-7 overflow-hidden rounded-full bg-[var(--color-md-surface-container-high)] ${i > todayIndex ? 'opacity-45' : ''}`}
@@ -497,30 +506,17 @@ export const StudyView: React.FC = () => {
             )}
             {stats.bySubject.length > WEEK_ROWS && (
               <p className="px-0.5 pt-1 text-xs text-[var(--color-md-on-surface-variant)]">
-                {stats.bySubject.length - WEEK_ROWS === 1 ? 'Y una materia más' : `Y ${stats.bySubject.length - WEEK_ROWS} materias más`} en «Día por día».
+                {stats.bySubject.length - WEEK_ROWS === 1 ? 'Y una materia más' : `Y ${stats.bySubject.length - WEEK_ROWS} materias más`} en el registro.
               </p>
             )}
-            <div className="mt-2 flex gap-2">
-              {stats.totalMinutes > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setWeekOpen(true)}
-                  className={`hit-44 inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-xs font-bold ${STUDY_SECONDARY}`}
-                >
-                  <BarChart3 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  Día por día
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => openLog()}
-                aria-label="Registro de sesiones"
-                className={`hit-44 inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-xs font-bold ${STUDY_SECONDARY}`}
-              >
-                <History className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Registro
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => openLog()}
+              className={`hit-44 mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-full px-3 text-sm font-bold ${STUDY_SECONDARY}`}
+            >
+              <History className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Registro de sesiones
+            </button>
           </DetailSection>
         </div>
       </div>
@@ -548,66 +544,6 @@ export const StudyView: React.FC = () => {
       </WhenTabVisible>
 
       <SoundsSheet isOpen={soundsOpen} onClose={() => setSoundsOpen(false)} settings={settings} onUpdate={updateSettings} studyFirst />
-
-      <Modal isOpen={weekOpen} onClose={() => setWeekOpen(false)} title="Tu semana de estudio" maxWidth="md">
-        <div className="space-y-4">
-          <p className="text-sm text-[var(--color-md-on-surface-variant)]">
-            {formatStudyMinutes(stats.totalMinutes)} en {formatSessions(stats.sessions)}, de lunes a hoy.
-          </p>
-          {/* Minutos por día: barra más alta el día que más estudiaste */}
-          <ol className="flex h-36 items-end gap-2" aria-label="Minutos por día">
-            {stats.byDay.map((minutes, i) => (
-              <li key={WEEKDAY_LONG[i]} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-                <span className="text-11px font-bold tabular-nums text-[var(--color-md-on-surface-variant)]">{minutes > 0 ? minutes : ''}</span>
-                <span
-                  className="w-full rounded-t-lg"
-                  style={{
-                    height: `${Math.max(minutes > 0 ? 6 : 2, (minutes / maxDay) * 100)}%`,
-                    backgroundColor: minutes > 0 ? STUDY_ACCENT : 'var(--color-md-outline-variant)',
-                    opacity: i > todayIndex ? 0.35 : 1,
-                  }}
-                  aria-label={`${WEEKDAY_LONG[i]}: ${formatStudyMinutes(minutes)}`}
-                />
-                <span
-                  aria-hidden="true"
-                  className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-bold ${
-                    i === todayIndex ? 'bg-[var(--study-accent)] text-[var(--study-on-accent)]' : 'text-[var(--color-md-on-surface-variant)]'
-                  }`}
-                >
-                  {WEEKDAY_SHORT[i]}
-                </span>
-              </li>
-            ))}
-          </ol>
-          {stats.bySubject.length > 0 && (
-            <ul className="divide-y divide-[var(--color-md-outline-variant)]/60 soft:space-y-1.5 soft:divide-y-0">
-              {stats.bySubject.map((row) => {
-                const rowSubject = subjects.find((s) => s.id === row.subjectId);
-                const share = stats.totalMinutes > 0 ? Math.round((row.minutes / stats.totalMinutes) * 100) : 0;
-                return (
-                  <li
-                    key={row.subjectId || 'none'}
-                    className="flex items-center gap-2.5 py-2.5 text-sm soft:rounded-3xl soft:bg-[var(--color-md-on-surface)]/[0.05] soft:px-3"
-                  >
-                    {rowSubject ? (
-                      <SubjectBadge icon={rowSubject.icon} color={rowSubject.color} size="sm" />
-                    ) : (
-                      <Timer className="h-4 w-4 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
-                    )}
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold text-[var(--color-md-on-surface)]">{subjectName(row.subjectId)}</span>
-                      <span className="block text-xs text-[var(--color-md-on-surface-variant)]">
-                        {formatStudyMinutes(row.minutes)} · {formatSessions(row.sessions)}
-                      </span>
-                    </span>
-                    <span className="shrink-0 text-xs font-black tabular-nums text-[var(--color-md-on-surface)]">{share}%</span>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      </Modal>
     </div>
   );
 };

@@ -81,6 +81,14 @@ El papel tapiz y los colores por apartado no se tocan: son la identidad de la ap
 41. **El reloj de la web** rellena la parte que se elige, como el de Android, y también «a. m. / p. m.».
 42. **Formularios de Android:** una hora sin poner dice «Elegir» en vez de «--:--», y las materias para elegir llevan su ícono y su color.
 
+### Séptima pasada (30 dic): Estudio y apuntes
+43. **«Esta semana» lo dice todo a la vista.** Cada día lleva encima su tiempo («25′», «1h15») y se quitó la ventana «Día por día», que repetía lo mismo; el detalle sigue en el registro. En pantallas anchas, la cabecera ya no repite el total que está al lado.
+44. **Estudio tiene su botón principal en la cabecera de PC**, «Agregar sesión», como los demás apartados.
+45. **Los límites, al llegar a ellos.** Los campos con − y + ya no muestran siempre «De 1 a 600 min»: dicen «Máximo…» o «Mínimo…» cuando el botón se apaga. El tono «Fin de enfoque» se llama «Al terminar la sesión», la palabra que usa el temporizador.
+46. **Listas y citas sin huecos de más en los apuntes.** TipTap mete cada viñeta en un párrafo y su margen se sumaba (`index.css`, impresión y la isla de Android).
+47. **El extracto de una tarjeta separa sus renglones** con « · »: antes las viñetas se leían como una sola frase (`parseNotePreview`, `notePreview`).
+48. **La cinta del editor no cambia de alto** en «Disposición»: sangría y espacio van en dos renglones y la hoja no salta.
+
 ## Alternativas descartadas
 - **Barra de abajo solo con íconos:** ocupa menos, pero obliga a recordar qué es cada uno.
 - **Deslizar para eliminar:** es lo más difícil de deshacer con la cabeza en otra cosa. Eliminar sigue en el menú, con confirmación.

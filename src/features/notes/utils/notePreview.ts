@@ -93,7 +93,12 @@ export function parseNotePreview(rawContent: string): NotePreviewData {
 
   // Se trunca una vez que ya es texto plano
   // «Definición: La derivada…»: el título no se pega con la frase que le sigue
-  const text = notePlainText(rawContent.replace(/([^\s.:;?!])\s*(<\/h[1-6]>)/gi, '$1:$2')).replace(/:$/, '');
+  // «Potencias · Productos · Repasar»: los renglones sin punto final tampoco se pegan
+  const text = notePlainText(
+    rawContent
+      .replace(/([^\s.:;?!>])\s*(<\/h[1-6]>)/gi, '$1:$2')
+      .replace(/([^\s.:;,?!>])\s*((?:<\/[a-z]+>\s*)*<\/(?:p|li|td|th|tr|div|blockquote|pre)>)/gi, '$1 ·$2')
+  ).replace(/(?::| ·)$/, '');
   if (!text) {
     return { coverImageUrl, cleanText: coverImageUrl ? PHOTO_ONLY_TEXT : EMPTY_NOTE_TEXT, hasText: false };
   }

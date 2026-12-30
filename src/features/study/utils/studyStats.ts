@@ -33,6 +33,14 @@ export function formatStudyMinutes(minutes: number): string {
   return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
 }
 
+/** Lo mismo en muy poco sitio, sobre la columna de un día: «25′», «1h», «1h15». */
+export function compactStudyMinutes(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${rest}′`;
+  return rest === 0 ? `${hours}h` : `${hours}h${String(rest).padStart(2, '0')}`;
+}
+
 /** "1 sesión", "3 sesiones". */
 export function formatSessions(count: number): string {
   return `${count} ${count === 1 ? 'sesión' : 'sesiones'}`;

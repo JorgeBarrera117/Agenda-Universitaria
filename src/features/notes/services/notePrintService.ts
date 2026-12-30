@@ -31,6 +31,8 @@ h1 { font-size: 18pt; margin: 14pt 0 6pt; } h2 { font-size: 15pt; margin: 12pt 0
 h1, h2, h3 { break-after: avoid; }
 p { margin: 0 0 8pt; }
 ul, ol { padding-left: 18pt; margin: 0 0 8pt; }
+li > p { margin: 0 0 2pt; }
+blockquote > p:last-child { margin-bottom: 0; }
 blockquote { border-left: 3px solid #1a73e8; margin: 8pt 0; padding: 2pt 10pt; color: #444; font-style: italic; background: #f6f8fc; }
 code { font-family: Consolas, 'Roboto Mono', monospace; font-size: 0.9em; background: #f1f3f4; border-radius: 3px; padding: 0 3px; }
 pre { background: #f1f3f4; border-radius: 6px; padding: 8pt 10pt; white-space: pre-wrap; break-inside: avoid; }

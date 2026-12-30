@@ -1234,6 +1234,15 @@ body {
   margin-bottom: 0.25rem;
 }
 
+/* TipTap mete cada viñeta y cada cita en un <p>: su margen de párrafo separaba de más los renglones */
+:is(.ProseMirror, .note-content) li > p {
+  margin-bottom: 0.25rem;
+}
+
+:is(.ProseMirror, .note-content) :is(li, blockquote) > p:last-child {
+  margin-bottom: 0;
+}
+
 :is(.ProseMirror, .note-content) blockquote {
   border-left: 3px solid var(--color-md-primary);
   padding-left: 0.85rem;
@@ -1241,8 +1250,8 @@ body {
   font-style: italic;
   margin: 0.75rem 0;
   background-color: var(--color-md-surface-container);
-  padding-top: 0.25rem;
-  padding-bottom: 0.25rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
   border-radius: 0 0.5rem 0.5rem 0;
 }
 

@@ -76,6 +76,12 @@ test('extracto: el título no se pega con la frase siguiente', () => {
   assert.equal(parseNotePreview('<h2>Definición</h2><p>La derivada</p>').cleanText, 'Definición: La derivada');
   assert.equal(parseNotePreview('<h2>¿Qué es?</h2><p>Algo</p>').cleanText, '¿Qué es? Algo');
   assert.equal(parseNotePreview('<h2>Solo título</h2>').cleanText, 'Solo título');
+  // Las viñetas y los renglones sin punto final se separan; lo que ya termina en punto, no
+  assert.equal(
+    parseNotePreview('<p>Se deriva <strong>por fuera</strong>.</p><ul><li><p>Potencias</p></li><li><p><em>Productos</em></p></li></ul><blockquote><p>Repasar.</p></blockquote>').cleanText,
+    'Se deriva por fuera. Potencias · Productos · Repasar.'
+  );
+  assert.equal(parseNotePreview('<p>Una línea</p>').cleanText, 'Una línea');
 });
 
 test('nombres de archivo: la extensión se conserva al cambiarlo', () => {

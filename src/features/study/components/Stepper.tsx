@@ -59,7 +59,7 @@ export const Stepper: React.FC<StepperProps> = ({ id, label, icon, unit, value, 
                 commit();
               }
             }}
-            className="h-11 w-full rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] pr-10 text-center font-mono text-base font-bold text-[var(--color-md-on-surface)] focus:border-[var(--study-accent)] focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            className="h-11 w-full rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] pr-10 text-center font-display text-base tabular-nums font-bold text-[var(--color-md-on-surface)] focus:border-[var(--study-accent)] focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
           <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-11px font-semibold text-[var(--color-md-on-surface-variant)]">{unit}</span>
         </div>
@@ -67,9 +67,12 @@ export const Stepper: React.FC<StepperProps> = ({ id, label, icon, unit, value, 
           <Plus className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
-      <p className="text-11px text-[var(--color-md-on-surface-variant)]">
-        De {min} a {max} {unit}
-      </p>
+      {/* El límite se dice al llegar a él: explica por qué − o + se apagan */}
+      {(value <= min || value >= max) && (
+        <p role="status" className="text-11px text-[var(--color-md-on-surface-variant)]">
+          {value >= max ? `Máximo ${max}` : `Mínimo ${min}`} {unit}
+        </p>
+      )}
     </div>
   );
 };
