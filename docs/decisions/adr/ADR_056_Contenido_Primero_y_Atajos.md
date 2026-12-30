@@ -57,7 +57,7 @@ El papel tapiz y los colores por apartado no se tocan: son la identidad de la ap
 
 ### Cuarta pasada (29 dic): avisos, resumen, estudio y ventanas medianas
 23. **«Resumen de hoy» muestra solo lo que hay.** Cada bloque vacío (Clases, Agenda, Campus, Estudio) ocupaba una tarjeta para decir «nada». Ahora van juntos en una línea (`quietLine`), que no repite lo que ya dijo el titular.
-24. **La cabecera no repite lo que se ve.** En Android, la Agenda ya no escribe la fecha de hoy: mirando otro día ofrece «Volver a hoy». En la web, una pestaña vacía no lleva «(0)» y el menú de Avisos no dice dos veces que falta el permiso.
+24. **La cabecera no repite lo que se ve.** En Android, la Agenda ya no escribe la fecha de hoy: mirando otro día ofrece «Volver a hoy» (con las pestañas «Agenda | Campus», un atajo «Hoy» a su derecha). En la web, una pestaña vacía no lleva «(0)» y el menú de Avisos no dice dos veces que falta el permiso.
 25. **Texto que se comparte, sin emojis.** El contacto de un docente para WhatsApp usa solo negritas, como el resto de la app.
 26. **Ventanas medianas (PC).** Desde 768 px la barra de volver ocupa todo el ancho, igual que la de la app; antes, desde 1024 px, quedaba un bloque flotante a media ventana. Los permisos del primer inicio caben completos.
 27. **Los widgets de Android respetan los días libres.** «Agenda Universitaria» marcaba «HOY» las clases de un día libre; ahora los salta (`WidgetSnapshot.classDays`) y lo dice junto a la fecha. En oscuro, la hora se lee mejor, y las muestras del selector llevan los colores de los apartados.
