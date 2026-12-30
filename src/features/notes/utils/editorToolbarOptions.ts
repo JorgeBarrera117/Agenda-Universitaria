@@ -84,10 +84,10 @@ export const TOOLBAR_MENU_CLASS =
 
 /** Tamaños rápidos del menú de tamaño (en % del ancho del apunte). */
 export const IMAGE_SIZE_PRESETS = [
-  { label: 'S', width: 33, name: 'Pequeña' },
-  { label: 'M', width: 50, name: 'Mediana' },
-  { label: 'L', width: 75, name: 'Grande' },
-  { label: 'XL', width: 100, name: 'Ancho completo' },
+  { label: 'Pequeña', width: 33, name: 'Pequeña' },
+  { label: 'Mediana', width: 50, name: 'Mediana' },
+  { label: 'Grande', width: 75, name: 'Grande' },
+  { label: 'Completa', width: 100, name: 'Ancho completo' },
 ] as const;
 
 /** Etiqueta del botón del resaltador (también sirve para reconocerlo al cerrar la paleta). */

@@ -16,6 +16,7 @@
     "test:colores": "node --test scripts/check-status-contrast.test.mjs",
     "test:backup": "node --test scripts/backup-roundtrip.test.mjs",
     "test:biblioteca": "node --test scripts/biblioteca-migracion.test.mjs scripts/biblioteca.test.mjs",
+    "test:apuntes": "node --test scripts/apuntes-fotos.test.mjs",
     "test:horario": "node --test scripts/horario.test.mjs",
     "test:materias": "node --test scripts/materias.test.mjs",
     "test:estudio": "node --test scripts/estudio.test.mjs",

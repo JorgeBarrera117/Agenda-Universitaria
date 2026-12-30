@@ -251,13 +251,17 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   return (
     <div className="relative flex w-full flex-1 flex-col">
       <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageInsert} className="hidden" />
-      <input ref={galleryInputRef} type="file" accept={IMAGE_ACCEPT} onChange={handleImageInsert} className="hidden" />
+      <input ref={galleryInputRef} type="file" accept={IMAGE_ACCEPT} multiple onChange={handleImageInsert} className="hidden" />
 
       <div
         onClick={(event) => {
           // Los controles de una nota de voz no deben llevar el cursor (ni el scroll) a otra parte
           if (event.target instanceof Element && event.target.closest('button, input, [data-node-view-wrapper]')) return;
           if (!editor.isFocused) editor.chain().focus().run();
+        }}
+        // PC: doble clic en una foto abre «Formato de imagen», como en Word
+        onDoubleClick={(event) => {
+          if (docked && event.target instanceof Element && event.target.closest('.note-image')) sections.chooseSection('formato');
         }}
         // Teléfono: menú del sistema (solo con la cinta acoplada se abre el propio)
         onContextMenu={docked ? openContextMenu : undefined}

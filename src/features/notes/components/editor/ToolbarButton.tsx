@@ -9,10 +9,12 @@ type ToolbarButtonProps = Omit<ToolbarAction, 'id' | 'run'> & {
   showLabel?: boolean;
   /** PC: botón de 32 px para la cinta de dos filas. */
   compact?: boolean;
+  /** Con rótulo, el corto (`shortLabel`) aunque el botón no sea compacto. */
+  preferShort?: boolean;
 };
 
 /** Botón de la barra de formato: ícono solo, o con texto en la cinta de la PC. */
-export const ToolbarButton: React.FC<ToolbarButtonProps> = ({ label, shortLabel, labeled = false, icon: Icon, onClick, isActive, disabled, tonal = false, indicatorColor, indicatorHex, menuTrigger, showLabel: showLabelProp = false, compact = false }) => {
+export const ToolbarButton: React.FC<ToolbarButtonProps> = ({ label, shortLabel, labeled = false, icon: Icon, onClick, isActive, disabled, tonal = false, indicatorColor, indicatorHex, menuTrigger, showLabel: showLabelProp = false, compact = false, preferShort = false }) => {
   const isToggle = isActive !== undefined;
   const showLabel = showLabelProp || labeled;
   return (
@@ -38,7 +40,7 @@ export const ToolbarButton: React.FC<ToolbarButtonProps> = ({ label, shortLabel,
     >
       <Icon className={compact ? 'h-4 w-4' : 'h-[18px] w-[18px]'} aria-hidden="true" />
       {/* El rótulo corto es para la cinta compacta de la PC; en el teléfono se lee el nombre completo */}
-      {showLabel && <span className={`whitespace-nowrap ${compact ? 'hidden min-[1100px]:inline' : ''}`}>{compact && shortLabel ? shortLabel : label}</span>}
+      {showLabel && <span className={`whitespace-nowrap ${compact ? 'hidden min-[1100px]:inline' : ''}`}>{(compact || preferShort) && shortLabel ? shortLabel : label}</span>}
       {indicatorColor && (
         <span
           data-color={indicatorColor}

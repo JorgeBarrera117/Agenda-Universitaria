@@ -2,6 +2,14 @@ import { NodeSelection, Selection, type Transaction } from '@tiptap/pm/state';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import type { EditorView } from '@tiptap/pm/view';
 
+/**
+ * Devuelve el foco al apunte tras mover o cambiar una foto o una nota de voz. Con el dedo no: enfocar
+ * abre el teclado, que taparía justo lo que se acaba de mover.
+ */
+export function focusAfterMedia(view: EditorView): void {
+  if (window.matchMedia('(pointer: fine)').matches) view.focus();
+}
+
 /** Posición de una instancia concreta de nodo en el documento (ProseMirror conserva la instancia al moverla). */
 export function findNodePos(doc: PMNode, target: PMNode): number {
   let found = -1;
@@ -66,20 +74,29 @@ export function insertBlockNodeInView(view: EditorView, node: PMNode, pos?: numb
 
 /**
  * Mueve un bloque (identificado por su instancia) a la posición `target` del documento actual y lo
- * deja seleccionado. «missing»: el bloque ya no está en el apunte; «inside»: el destino es el propio bloque.
+ * deja seleccionado. `attrs` cambia de paso sus atributos (una foto que pasa al otro lado del texto): es
+ * la misma transacción, así Deshacer lo revierte todo junto.
+ * «missing»: el bloque ya no está en el apunte; «inside»: el destino es el propio bloque y no hay cambios.
  */
-export function moveBlockNodeInView(view: EditorView, node: PMNode, target: number): 'moved' | 'missing' | 'inside' {
+export function moveBlockNodeInView(view: EditorView, node: PMNode, target: number, attrs?: Record<string, unknown>): 'moved' | 'missing' | 'inside' {
   const { state } = view;
   const from = findNodePos(state.doc, node);
   if (from < 0) return 'missing';
   const to = from + node.nodeSize;
-  if (target >= from && target <= to) return 'inside';
+  if (target >= from && target <= to) {
+    if (!attrs) return 'inside';
+    const tr = state.tr.setNodeMarkup(from, undefined, { ...node.attrs, ...attrs });
+    view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, from)));
+    focusAfterMedia(view);
+    return 'moved';
+  }
 
+  const moved = attrs ? node.type.create({ ...node.attrs, ...attrs }, node.content, node.marks) : node;
   const tr = state.tr.delete(from, to);
-  const start = placeBlockNode(tr, node, tr.mapping.map(target), { splitText: false });
+  const start = placeBlockNode(tr, moved, tr.mapping.map(target), { splitText: false });
   if (start < 0) return 'missing';
   tr.setSelection(NodeSelection.create(tr.doc, start));
   view.dispatch(tr.scrollIntoView());
-  view.focus();
+  focusAfterMedia(view);
   return 'moved';
 }

@@ -45,7 +45,7 @@ export const FormatToolbar: React.FC<FormatToolbarProps> = ({ context, sections,
   };
 
   const toolbarGroups = buildToolbarGroups(activeSection, context);
-  const labeledSection = activeSection === 'vista' || activeSection === 'archivo' || activeSection === 'apa' || (!docked && activeSection === 'disposicion');
+  const labeledSection = activeSection === 'vista' || activeSection === 'archivo' || activeSection === 'apa' || (!docked && (activeSection === 'disposicion' || activeSection === 'tabla'));
   /** PC: nombre del grupo bajo sus botones, como en la cinta de Word. */
   const groupCaption = (label: string) =>
     docked ? (
@@ -125,7 +125,7 @@ export const FormatToolbar: React.FC<FormatToolbarProps> = ({ context, sections,
                     docked && (id === 'font' || id === 'size') ? (
                       <RibbonCombo key={id} id={id} format={format} menus={menus} toolbarRef={formatToolbarRef} run={run} />
                     ) : (
-                      <ToolbarButton key={id} {...action} onClick={run} showLabel={labeledSection} />
+                      <ToolbarButton key={id} {...action} onClick={run} showLabel={labeledSection} preferShort={activeSection === 'tabla'} />
                     )
                   )}
                 </div>

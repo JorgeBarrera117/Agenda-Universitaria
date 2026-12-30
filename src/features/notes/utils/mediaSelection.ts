@@ -1,6 +1,7 @@
 import type { Editor } from '@tiptap/react';
 import { NodeSelection, Selection } from '@tiptap/pm/state';
 import type { NoteImageAttrs } from '../extensions/NoteImage';
+import { focusAfterMedia } from './editorInsert';
 
 /** Cambios sobre la foto o la nota de voz seleccionada en el apunte. */
 
@@ -36,7 +37,7 @@ export function moveSelectedMedia(editor: Editor, direction: -1 | 1): void {
   tr.insert(insertAt, sel.node);
   tr.setSelection(NodeSelection.create(tr.doc, insertAt)).scrollIntoView();
   view.dispatch(tr);
-  view.focus();
+  focusAfterMedia(view);
 }
 
 /** Cambia atributos de la foto seleccionada sin perder la selección (sigue su barra de acciones). */

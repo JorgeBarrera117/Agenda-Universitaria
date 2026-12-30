@@ -166,7 +166,8 @@ export const NoteCard: React.FC<NoteCardProps> = ({
       </h3>
 
       {preview.coverImageUrl ? (
-        <div className="relative mr-2 aspect-[4/3] overflow-hidden rounded-xl bg-[var(--color-md-surface-container)]">
+        // La foto queda encima del botón estirado: sin esto, tocarla no abría el apunte
+        <div className="pointer-events-none relative mr-2 aspect-[4/3] overflow-hidden rounded-xl bg-[var(--color-md-surface-container)]">
           <img
             src={preview.coverImageUrl}
             alt=""

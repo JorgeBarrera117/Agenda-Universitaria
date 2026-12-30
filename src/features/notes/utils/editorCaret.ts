@@ -1,3 +1,4 @@
+import { NodeSelection } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 
 /**
@@ -31,6 +32,17 @@ export function revealCaretInBand(view: EditorView, toolbar: HTMLElement | null)
   const bandBottom = toolbarOnTop ? visibleBottom - DESKTOP_STATUS_BAR_SPACE : Math.min(visibleBottom, toolbarTop) - 24;
   // Pantalla demasiado baja para una franja útil: no se pelea con el sistema
   if (bandBottom - bandTop < 40) return;
+  // Una foto o nota de voz seleccionada: si ya se ve un buen trozo, la página no se mueve; si no, su comienzo
+  const { selection } = view.state;
+  if (selection instanceof NodeSelection) {
+    const dom = view.nodeDOM(selection.from);
+    if (dom instanceof HTMLElement) {
+      const rect = dom.getBoundingClientRect();
+      const visible = Math.min(rect.bottom, bandBottom) - Math.max(rect.top, bandTop);
+      if (visible < Math.min(rect.height, 96)) window.scrollBy({ top: rect.top - bandTop - 64 });
+      return;
+    }
+  }
   if (caret.bottom > bandBottom) window.scrollBy({ top: caret.bottom - bandBottom });
   else if (caret.top < bandTop) window.scrollBy({ top: caret.top - bandTop });
 }

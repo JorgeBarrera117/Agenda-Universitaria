@@ -1,6 +1,7 @@
 import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
+import { settleTop, type FloatingBox } from '../utils/floatFlow.ts';
 
 /**
  * Paginación real de la «vista de hoja», como el diseño de impresión de Word.
@@ -130,6 +131,20 @@ function measureLines(view: EditorView, element: HTMLElement, toY: (clientY: num
   return lines;
 }
 
+/** Márgenes de un bloque en píxeles de la hoja. */
+function marginsOf(element: Element) {
+  const style = getComputedStyle(element);
+  const read = (value: string) => Number.parseFloat(value) || 0;
+  return { top: read(style.marginTop), bottom: read(style.marginBottom), inline: read(style.marginLeft) + read(style.marginRight), floats: style.float !== 'none' };
+}
+
+/** Bloque de antes que ocupa su propia línea (los espaciadores y las fotos a un lado no cuentan). */
+function previousInFlow(element: HTMLElement): Element | null {
+  let current = element.previousElementSibling;
+  while (current && (current.classList.contains('note-page-spacer') || getComputedStyle(current).float !== 'none')) current = current.previousElementSibling;
+  return current;
+}
+
 interface PaginationResult {
   sheet: HTMLElement;
   specs: SpacerSpec[];
@@ -169,7 +184,11 @@ function paginate(view: EditorView): PaginationResult | null {
   const specs: SpacerSpec[] = [];
   let offset = 0;
   let breakPage: number | null = null;
+  // Hasta dónde llega el contenido. Una foto a un lado puede terminar más abajo que el texto que la rodea
   let lastBottom = margin;
+  const reach = (y: number) => {
+    lastBottom = Math.max(lastBottom, y);
+  };
   // Título anterior que cupo en su página (por si su párrafo pasa a la siguiente)
   let pendingHeading: { pos: number; top: number; page: number } | null = null;
 
@@ -187,10 +206,52 @@ function paginate(view: EditorView): PaginationResult | null {
     return shift;
   };
 
+  const editorStyle = getComputedStyle(view.dom);
+  const contentWidth = view.dom.clientWidth - (Number.parseFloat(editorStyle.paddingLeft) || 0) - (Number.parseFloat(editorStyle.paddingRight) || 0);
+  const floats: FloatingBox[] = [];
+
   for (const unit of collectUnits(view)) {
     const rect = unit.dom.getBoundingClientRect();
     const top = natural(toY(rect.top)) + offset;
     const bottom = natural(toY(rect.bottom)) + offset;
+
+    // Fotos: otra foto a un lado puede haberlas bajado. Ese empuje no es sitio ocupado por el texto (el
+    // espaciador se mide desde donde seguía el texto) y desaparece al pasar a la hoja siguiente.
+    if (unit.kind === 'block' && unit.dom.classList.contains('note-image') && unit.dom.parentElement === view.dom && rect.height > 0) {
+      const margins = marginsOf(unit.dom);
+      const height = rect.height / zoom;
+      const previous = previousInFlow(unit.dom);
+      const previousMargin = previous ? marginsOf(previous).bottom : 0;
+      const textEnd = previous ? natural(toY(previous.getBoundingClientRect().bottom)) + offset : margin;
+      const gap = margins.floats ? previousMargin + margins.top : Math.max(previousMargin, margins.top);
+      const flowTop = textEnd + gap;
+      const outerWidth = margins.floats ? rect.width / zoom + margins.inline : null;
+      // Una foto a un lado baja con su margen; una sola queda justo debajo de las demás (así funciona `clear`)
+      const lead = margins.floats ? margins.top : 0;
+      const settled = settleTop(floats, flowTop - lead, contentWidth, outerWidth) + lead;
+      const page = pageOf(settled);
+      let target = settled;
+      if (breakPage !== null) target = Math.max(settled, contentTop(breakPage + 1));
+      else if (settled < contentTop(page) - 0.5) target = contentTop(page);
+      else if (settled + height > contentBottom(page) + 0.5 && height <= pageContent() && settled > contentTop(page) + 0.5) target = contentTop(page + 1);
+      const wasBreak = breakPage !== null;
+      breakPage = null;
+
+      let finalTop = settled;
+      if (target > settled + 0.5) {
+        const heading = !wasBreak && pendingHeading?.page === page && pendingHeading.top > contentTop(page) + 0.5 ? pendingHeading : null;
+        const shift = target - (heading ? heading.top : flowTop);
+        specs.push({ pos: heading ? heading.pos : unit.pos, height: shift, inline: false });
+        finalTop = flowTop + shift;
+        offset += margins.floats ? shift : finalTop - top;
+      } else if (!margins.floats) {
+        offset += settled - top;
+      }
+      if (margins.floats) floats.push({ bottom: finalTop + height + margins.bottom, width: outerWidth ?? 0 });
+      reach(finalTop + height);
+      pendingHeading = null;
+      continue;
+    }
 
     if (unit.kind === 'break') {
       breakPage = pageOf(top);
@@ -206,14 +267,14 @@ function paginate(view: EditorView): PaginationResult | null {
       if (shift > 0.5) {
         specs.push({ pos: unit.pos, height: shift, inline: false });
         offset += shift;
-        lastBottom = bottom + shift;
+        reach(bottom + shift);
         continue;
       }
     }
 
     const page = pageOf(top);
     if (bottom <= contentBottom(page) + 0.5 && top >= contentTop(page) - 0.5) {
-      lastBottom = bottom;
+      reach(bottom);
       pendingHeading = unit.isHeading ? { pos: unit.pos, top, page } : null;
       continue;
     }
@@ -239,7 +300,7 @@ function paginate(view: EditorView): PaginationResult | null {
         specs.push(index === 0 ? { pos: unit.pos, height: shift, inline: false } : { pos: line.pos, height: shift, inline: true });
         offset += shift;
       });
-      lastBottom = natural(toY(rect.bottom)) + offset;
+      reach(natural(toY(rect.bottom)) + offset);
       pendingHeading = null;
       continue;
     }
@@ -255,9 +316,9 @@ function paginate(view: EditorView): PaginationResult | null {
       } else {
         shift = moveToNextPage(unit.pos, top, page);
       }
-      lastBottom = bottom + Math.max(0, shift);
+      reach(bottom + Math.max(0, shift));
     } else {
-      lastBottom = bottom;
+      reach(bottom);
     }
     pendingHeading = null;
   }

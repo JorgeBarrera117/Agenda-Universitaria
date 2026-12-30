@@ -1,8 +1,5 @@
 import type { Editor } from '@tiptap/react';
 import {
-  AlignHorizontalJustifyCenter,
-  AlignHorizontalJustifyEnd,
-  AlignHorizontalJustifyStart,
   ArrowDown,
   ArrowDownToLine,
   ArrowUp,
@@ -15,59 +12,58 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import type { SelectedMedia } from '../hooks/useSelectedMedia';
-import type { ToolbarAction } from '../types/editorToolbar';
-import { moveSelectedMedia } from './mediaSelection';
+import type { ToolbarAction, ToolbarGroup } from '../types/editorToolbar';
+import { hasTextBeside, toggleTextBeside } from './imageLayout';
+import { ImageCenterIcon, ImageLeftIcon, ImageRightIcon, TextBesideIcon } from './imageLayoutIcons';
+import { moveSelectedMedia, updateSelectedImage } from './mediaSelection';
 
-/** Acciones del apartado «Formato de imagen» (o «Formato de nota de voz») para lo que está seleccionado. */
-export function buildMediaActions(editor: Editor, media: SelectedMedia, showNotice: (text: string) => void): ToolbarAction[] {
+/** Grupos de acciones del apartado «Formato de imagen» (o «Formato de nota de voz») para lo que está seleccionado. */
+export function buildMediaActions(editor: Editor, media: SelectedMedia, showNotice: (text: string) => void): ToolbarGroup[] {
   const { mediaKind, selectedImage, imageAttrs, canMoveUp, canMoveDown, setEditingImage, isSizeMenuOpen, setIsSizeMenuOpen, setZoomedImage } = media;
   const { currentImageClip, setImageAlign, startMoving, copySelectedImage } = media;
 
   const moveActions: ToolbarAction[] = [
-    { id: 'move', label: 'Mover a otro sitio del texto', icon: Move, run: startMoving },
-    { id: 'up', label: 'Subir un bloque', icon: ArrowUp, run: () => moveSelectedMedia(editor, -1), disabled: !canMoveUp },
-    { id: 'down', label: 'Bajar un bloque', icon: ArrowDown, run: () => moveSelectedMedia(editor, 1), disabled: !canMoveDown },
+    { id: 'move', label: 'Mover: toca luego el sitio nuevo en el texto', icon: Move, run: startMoving },
+    { id: 'up', label: 'Subir un párrafo (Alt + ↑)', icon: ArrowUp, run: () => moveSelectedMedia(editor, -1), disabled: !canMoveUp },
+    { id: 'down', label: 'Bajar un párrafo (Alt + ↓)', icon: ArrowDown, run: () => moveSelectedMedia(editor, 1), disabled: !canMoveDown },
   ];
 
+  const positionActions: ToolbarAction[] = [
+    { id: 'align-left', label: 'A la izquierda', icon: ImageLeftIcon, run: () => setImageAlign('left'), isActive: imageAttrs?.align === 'left' },
+    { id: 'align-center', label: 'Al centro', icon: ImageCenterIcon, run: () => setImageAlign('center'), isActive: imageAttrs?.align === 'center' },
+    { id: 'align-right', label: 'A la derecha', icon: ImageRightIcon, run: () => setImageAlign('right'), isActive: imageAttrs?.align === 'right' },
+    {
+      id: 'beside',
+      label: 'Texto al lado de la foto',
+      shortLabel: 'Texto al lado',
+      icon: TextBesideIcon,
+      run: () => {
+        if (imageAttrs) updateSelectedImage(editor, { ...toggleTextBeside(imageAttrs) });
+      },
+      isActive: imageAttrs ? hasTextBeside(imageAttrs) : false,
+    },
+  ];
+  const sizeActions: ToolbarAction[] = [
+    {
+      id: 'size',
+      label: 'Tamaño de la imagen',
+      shortLabel: imageAttrs?.width ? `${imageAttrs.width} %` : 'Original',
+      icon: Scaling,
+      run: () => setIsSizeMenuOpen((open) => !open),
+      isActive: isSizeMenuOpen,
+    },
+  ];
   const imageActions: ToolbarAction[] = [
     {
       id: 'edit',
       label: 'Editar foto (recortar, girar, dibujar, texto)',
+      shortLabel: 'Editar',
       icon: Edit2,
       run: () => {
         if (!selectedImage) return;
         setIsSizeMenuOpen(false);
         setEditingImage(selectedImage.node);
       },
-    },
-    ...moveActions,
-    {
-      id: 'size',
-      label: 'Tamaño de la imagen',
-      icon: Scaling,
-      run: () => setIsSizeMenuOpen((open) => !open),
-      isActive: isSizeMenuOpen,
-    },
-    {
-      id: 'align-left',
-      label: 'A la izquierda, con el texto al lado',
-      icon: AlignHorizontalJustifyStart,
-      run: () => setImageAlign('left'),
-      isActive: imageAttrs?.align === 'left',
-    },
-    {
-      id: 'align-center',
-      label: 'Centrada, sola en su línea',
-      icon: AlignHorizontalJustifyCenter,
-      run: () => setImageAlign('center'),
-      isActive: imageAttrs?.align === 'center',
-    },
-    {
-      id: 'align-right',
-      label: 'A la derecha, con el texto al lado',
-      icon: AlignHorizontalJustifyEnd,
-      run: () => setImageAlign('right'),
-      isActive: imageAttrs?.align === 'right',
     },
     {
       id: 'zoom',
@@ -93,7 +89,6 @@ export function buildMediaActions(editor: Editor, media: SelectedMedia, showNoti
   ];
 
   const voiceNoteActions: ToolbarAction[] = [
-    ...moveActions,
     {
       id: 'remove',
       label: 'Quitar del texto (la grabación queda en «Notas de voz»)',
@@ -105,5 +100,12 @@ export function buildMediaActions(editor: Editor, media: SelectedMedia, showNoti
     },
   ];
 
-  return mediaKind === 'image' ? imageActions : voiceNoteActions;
+  const moveGroup: ToolbarGroup = { label: 'Mover', actions: moveActions };
+  if (mediaKind !== 'image') return [moveGroup, { label: 'Nota de voz', actions: voiceNoteActions }];
+  return [
+    { label: 'Posición', actions: positionActions },
+    { label: 'Tamaño', actions: sizeActions },
+    moveGroup,
+    { label: 'Foto', actions: imageActions },
+  ];
 }

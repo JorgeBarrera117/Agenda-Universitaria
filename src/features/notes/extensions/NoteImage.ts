@@ -1,52 +1,73 @@
 import Image from '@tiptap/extension-image';
-import { NodeSelection } from '@tiptap/pm/state';
-import { startBlockDrag } from '../utils/blockDrag';
+import { NodeSelection, Plugin, TextSelection } from '@tiptap/pm/state';
+import type { EditorView } from '@tiptap/pm/view';
+import { capturePointer, contentBox, startBlockDrag, visibleBand } from '../utils/blockDrag';
+import { IMAGE_LAYOUT_ICONS, iconMarkup } from '../utils/imageLayoutIcons';
+import {
+  clampImageWidth,
+  isImageAlign,
+  maxWidthFor,
+  placeImage,
+  resizedWidth,
+  type ImageAlign,
+  type ImagePlacement,
+} from '../utils/imageLayout';
+import { focusAfterMedia } from '../utils/editorInsert';
+import { moveSelectedMedia } from '../utils/mediaSelection';
 
-/**
- * Posición de una foto respecto al texto:
- * - 'center': sola en su línea, centrada (como hasta ahora).
- * - 'left' / 'right': a un lado, con el texto que sigue rodeándola (como «Ajustar texto» de Word).
- */
-export type ImageAlign = 'center' | 'left' | 'right';
-
-export const IMAGE_ALIGNS: readonly ImageAlign[] = ['left', 'center', 'right'];
-export const MIN_IMAGE_WIDTH = 20;
-export const MAX_IMAGE_WIDTH = 100;
-/** Ancho con el que una foto pasa a un lado si aún no tenía uno: deja sitio al texto. */
-export const SIDE_IMAGE_DEFAULT_WIDTH = 45;
-
-function isImageAlign(value: unknown): value is ImageAlign {
-  return typeof value === 'string' && (IMAGE_ALIGNS as readonly string[]).includes(value);
-}
-
-export function clampImageWidth(value: number): number {
-  return Math.round(Math.min(MAX_IMAGE_WIDTH, Math.max(MIN_IMAGE_WIDTH, value)));
-}
+export {
+  IMAGE_ALIGNS,
+  MAX_IMAGE_WIDTH,
+  MIN_IMAGE_WIDTH,
+  SIDE_IMAGE_DEFAULT_WIDTH,
+  clampImageWidth,
+  type ImageAlign,
+} from '../utils/imageLayout';
 
 function parseWidth(element: HTMLElement): number | null {
   const raw = Number.parseFloat(element.getAttribute('data-width') ?? '');
   return Number.isFinite(raw) ? clampImageWidth(raw) : null;
 }
 
-export interface NoteImageAttrs {
+export interface NoteImageAttrs extends ImagePlacement {
   src: string;
   alt?: string | null;
-  /** Ancho en % del ancho del apunte; null = tamaño natural (hasta el 100 %). */
-  width: number | null;
-  align: ImageAlign;
+  /** Forma insertada desde la app de Android (se conserva para poder editarla allí). */
+  shape?: string | null;
+}
+
+/** Píxeles que hay que mover el puntero para que sea un arrastre y no un toque. */
+const DRAG_START = { mouse: 5, touch: 8 };
+
+/** Botones que salen sobre la foto seleccionada, como «Opciones de diseño» de Word. */
+const LAYOUT_BUTTONS: readonly { align: ImageAlign; label: string }[] = [
+  { align: 'left', label: 'Foto a la izquierda, con el texto al lado' },
+  { align: 'center', label: 'Foto al centro, sola en su línea' },
+  { align: 'right', label: 'Foto a la derecha, con el texto al lado' },
+];
+
+function selectedMediaNode(view: EditorView): NodeSelection | null {
+  const { selection } = view.state;
+  return selection instanceof NodeSelection && (selection.node.type.name === 'image' || selection.node.type.name === 'voiceNote') ? selection : null;
 }
 
 /**
- * Foto del apunte con tamaño y posición. Se guardan en el HTML como `data-width`/`data-align`
- * (más `style="width:…%"` para que el lector, que muestra el HTML saneado, la vea igual).
+ * Foto del apunte con tamaño y posición. Se guardan en el HTML como `data-width`, `data-align` y
+ * `data-wrap` (más `style="width:…%"` para que el lector, que muestra el HTML saneado, la vea igual).
  *
  * En el editor usa una vista propia (NodeView). Con la foto seleccionada, como en Word o Canva:
  * - un punto en cada esquina cambia el tamaño arrastrando (dedo, lápiz o mouse);
- * - el asa de arriba (✥) la lleva a otro lugar del apunte; en la PC también se arrastra la foto.
+ * - la foto se arrastra a otro lugar del apunte o a otro lado del texto (con el mouse, aunque no
+ *   estuviera seleccionada);
+ * - una barrita encima la pone a la izquierda, al centro o a la derecha con un toque.
  * ProseMirror no ve esos eventos (stopEvent) y cada cambio se guarda al soltar: una sola
  * transacción, que Deshacer revierte de una vez.
  */
 export const NoteImage = Image.extend({
+  // El arrastre es el propio (blockDrag.ts). El del navegador la soltaba en medio de una frase, partía
+  // el párrafo en dos y no enseñaba dónde iba a quedar
+  draggable: false,
+
   addAttributes() {
     return {
       ...this.parent?.(),
@@ -67,76 +88,207 @@ export const NoteImage = Image.extend({
         renderHTML: (attributes: Record<string, unknown>) =>
           attributes.align && attributes.align !== 'center' ? { 'data-align': String(attributes.align) } : {},
       },
+      // Sin el atributo, el texto rodea la foto: es lo que hacían los apuntes de antes
+      wrap: {
+        default: true,
+        parseHTML: (element: HTMLElement) => element.getAttribute('data-wrap') !== 'none',
+        renderHTML: (attributes: Record<string, unknown>) =>
+          attributes.wrap === false && attributes.align !== 'center' ? { 'data-wrap': 'none' } : {},
+      },
+      shape: {
+        default: null,
+        parseHTML: (element: HTMLElement) => element.getAttribute('data-shape'),
+        renderHTML: (attributes: Record<string, unknown>) => (typeof attributes.shape === 'string' ? { 'data-shape': attributes.shape } : {}),
+      },
     };
+  },
+
+  addKeyboardShortcuts() {
+    const move = (direction: -1 | 1) => () => {
+      if (!selectedMediaNode(this.editor.view)) return false;
+      moveSelectedMedia(this.editor, direction);
+      return true;
+    };
+    return { 'Alt-ArrowUp': move(-1), 'Alt-ArrowDown': move(1) };
+  },
+
+  addProseMirrorPlugins() {
+    /** Abre un párrafo debajo de la foto o la nota de voz seleccionada y deja ahí el cursor. */
+    const paragraphBelow = (view: EditorView, text: string): boolean => {
+      const selection = selectedMediaNode(view);
+      if (!selection || !view.editable) return false;
+      const { tr, schema } = view.state;
+      const paragraph = schema.nodes.paragraph.create(null, text ? schema.text(text) : null);
+      tr.insert(selection.to, paragraph);
+      tr.setSelection(TextSelection.create(tr.doc, selection.to + 1 + text.length));
+      view.dispatch(tr.scrollIntoView());
+      return true;
+    };
+    return [
+      ...(this.parent?.() ?? []),
+      // Escribir o pegar con una foto seleccionada la borraba (el texto ocupaba su lugar)
+      new Plugin({
+        props: {
+          handleTextInput: (view, _from, _to, text) => paragraphBelow(view, text),
+          handlePaste: (view) => {
+            paragraphBelow(view, '');
+            return false;
+          },
+        },
+      }),
+    ];
   },
 
   addNodeView() {
     return ({ node: initialNode, getPos, editor }) => {
       let node = initialNode;
+      const attrsNow = () => node.attrs as NoteImageAttrs;
       const dom = document.createElement('div');
       dom.className = 'note-image';
       const img = document.createElement('img');
       img.draggable = false;
-      // Puntos de las esquinas (tamaño) y asa para mover
-      const CORNERS = ['nw', 'ne', 'sw', 'se'] as const;
-      const handles = CORNERS.map((corner) => {
+      dom.append(img);
+
+      // Puntos de las esquinas (tamaño)
+      const handles = (['nw', 'ne', 'sw', 'se'] as const).map((corner) => {
         const handle = document.createElement('span');
         handle.className = 'note-image-handle';
         handle.dataset.corner = corner;
         handle.setAttribute('aria-hidden', 'true');
         return handle;
       });
+      // Medida que se ve mientras cambia el tamaño
+      const badge = document.createElement('span');
+      badge.className = 'note-image-size';
+      badge.setAttribute('aria-hidden', 'true');
+
+      // Barrita sobre la foto: asa para moverla y de qué lado va
+      const bar = document.createElement('div');
+      bar.className = 'note-image-bar';
+      bar.setAttribute('role', 'group');
+      bar.setAttribute('aria-label', 'Posición de la foto');
       const mover = document.createElement('span');
       mover.className = 'note-image-move';
-      mover.title = 'Arrastra para mover la imagen';
+      mover.title = 'Arrastra para mover la foto';
       mover.setAttribute('aria-hidden', 'true');
-      mover.innerHTML =
-        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></svg>';
-      dom.append(img, ...handles, mover);
+      mover.innerHTML = iconMarkup(IMAGE_LAYOUT_ICONS.move);
+      const layoutButtons = LAYOUT_BUTTONS.map(({ align, label }) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        // Con el teclado, las mismas opciones están en «Formato de imagen»
+        button.tabIndex = -1;
+        button.title = label;
+        button.setAttribute('aria-label', label);
+        button.innerHTML = iconMarkup(IMAGE_LAYOUT_ICONS[align]);
+        button.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          applyAttrs({ ...placeImage(attrsNow(), align === 'center' ? { align } : { align, wrap: true }) });
+        });
+        return { align, button };
+      });
+      bar.append(mover, ...layoutButtons.map(({ button }) => button));
+      // Sin esto el botón se lleva el foco y se cierra el teclado del teléfono
+      const keepFocus = (event: Event) => event.preventDefault();
+      bar.addEventListener('mousedown', keepFocus);
+      // Solo lectura (vista previa de Android): la foto, sin controles
+      if (editor.isEditable) dom.append(...handles, badge, bar);
+
       const isControl = (target: EventTarget | null) =>
-        target instanceof globalThis.Node && (mover.contains(target) || handles.some((handle) => handle.contains(target)));
+        target instanceof globalThis.Node && (bar.contains(target) || handles.some((handle) => handle.contains(target)));
+      const isSelected = () => dom.classList.contains('ProseMirror-selectednode');
 
       const render = () => {
-        const attrs = node.attrs as NoteImageAttrs;
+        const attrs = attrsNow();
         if (img.getAttribute('src') !== attrs.src) img.src = attrs.src;
         img.alt = attrs.alt ?? '';
         dom.dataset.align = attrs.align;
+        if (attrs.align !== 'center' && !attrs.wrap) dom.dataset.wrap = 'none';
+        else delete dom.dataset.wrap;
         dom.style.width = attrs.width ? `${attrs.width}%` : '';
         dom.classList.toggle('has-width', Boolean(attrs.width));
+        for (const { align, button } of layoutButtons) {
+          const active = attrs.align === align && (align === 'center' || attrs.wrap);
+          button.setAttribute('aria-pressed', String(active));
+        }
       };
       render();
 
+      /**
+       * Controles a la medida de la pantalla: la hoja se ve a escala (en el teléfono, a menos de la mitad) y
+       * ellos no se encogen con ella. La barrita va encima de la foto; si ahí la taparía la cinta, debajo, y
+       * si la foto no cabe en la pantalla, dentro.
+       */
+      let band = { top: 0, bottom: 0 };
+      const BAR_SPACE = 58;
+      const fitControls = () => {
+        const rect = dom.getBoundingClientRect();
+        const shown = dom.offsetWidth > 0 ? rect.width / dom.offsetWidth : 1;
+        dom.style.setProperty('--note-ui-scale', String(Math.round((1 / Math.min(4, Math.max(0.25, shown || 1))) * 100) / 100));
+        const place = rect.top - band.top >= BAR_SPACE ? 'above' : band.bottom - rect.bottom >= BAR_SPACE ? 'below' : 'inside';
+        bar.dataset.place = place;
+        bar.style.top = place === 'inside' ? `${Math.max(10, band.top - rect.top + 10)}px` : '';
+      };
+      let fitFrame = 0;
+      const onPageScroll = () => {
+        window.cancelAnimationFrame(fitFrame);
+        fitFrame = window.requestAnimationFrame(fitControls);
+      };
+      const stopFitting = () => {
+        window.cancelAnimationFrame(fitFrame);
+        window.removeEventListener('scroll', onPageScroll, true);
+      };
+
+      const position = (): number | null => {
+        const pos = typeof getPos === 'function' ? getPos() : undefined;
+        return typeof pos === 'number' ? pos : null;
+      };
+      const applyAttrs = (change: Partial<NoteImageAttrs>) => {
+        const pos = position();
+        if (pos === null) return;
+        const tr = editor.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, ...change });
+        tr.setSelection(NodeSelection.create(tr.doc, pos));
+        editor.view.dispatch(tr);
+      };
+      const selectSelf = () => {
+        const pos = position();
+        if (pos === null) return;
+        focusAfterMedia(editor.view);
+        if (!isSelected()) editor.view.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, pos)));
+      };
+
       // Redimensionar arrastrando un punto de esquina (Pointer Events: dedo, lápiz y mouse)
-      let drag: { pointerId: number; handle: HTMLElement; direction: 1 | -1; startX: number; startPx: number; containerPx: number; width: number } | null = null;
+      let drag: { pointerId: number; direction: 1 | -1; startX: number; startPx: number; containerPx: number; max: number; width: number | null } | null = null;
 
       const onPointerDown = (event: PointerEvent) => {
         const handle = event.currentTarget as HTMLElement;
         event.preventDefault();
         event.stopPropagation();
-        handle.setPointerCapture(event.pointerId);
-        const container = editor.view.dom.getBoundingClientRect().width || 1;
+        capturePointer(handle, event.pointerId);
+        // El % se cuenta sobre el ancho del texto donde está la foto (una lista o una celda son más angostas)
+        const { width: containerPx } = contentBox(dom.parentElement ?? editor.view.dom);
         drag = {
           pointerId: event.pointerId,
-          handle,
           // Puntos de la derecha: hacia afuera es a la derecha; los de la izquierda, al revés
           direction: handle.dataset.corner?.endsWith('e') ? 1 : -1,
           startX: event.clientX,
           startPx: dom.getBoundingClientRect().width,
-          containerPx: container,
-          width: (node.attrs as NoteImageAttrs).width ?? 100,
+          containerPx,
+          max: maxWidthFor(attrsNow()),
+          // Tocar un punto sin moverlo no cambia nada
+          width: null,
         };
         dom.classList.add('is-resizing');
       };
 
       const onPointerMove = (event: PointerEvent) => {
-        if (!drag || event.pointerId !== drag.pointerId) return;
-        const align = (node.attrs as NoteImageAttrs).align;
+        if (!drag || event.pointerId !== drag.pointerId || (drag.width === null && Math.abs(event.clientX - drag.startX) < 3)) return;
         // Arrastrar un punto hacia afuera agranda la foto; centrada crece por los dos lados a la vez
-        const factor = drag.direction * (align === 'center' ? 2 : 1);
-        const px = drag.startPx + (event.clientX - drag.startX) * factor;
-        drag.width = clampImageWidth((px / drag.containerPx) * 100);
+        const factor = drag.direction * (attrsNow().align === 'center' ? 2 : 1);
+        drag.width = resizedWidth(drag.startPx + (event.clientX - drag.startX) * factor, drag.containerPx, drag.max);
         dom.style.width = `${drag.width}%`;
         dom.classList.add('has-width');
+        badge.textContent = `${drag.width} %`;
       };
 
       const onPointerUp = (event: PointerEvent) => {
@@ -144,11 +296,8 @@ export const NoteImage = Image.extend({
         const { width } = drag;
         drag = null;
         dom.classList.remove('is-resizing');
-        const pos = typeof getPos === 'function' ? getPos() : undefined;
-        if (typeof pos !== 'number') return;
-        const tr = editor.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, width });
-        tr.setSelection(NodeSelection.create(tr.doc, pos));
-        editor.view.dispatch(tr);
+        badge.textContent = '';
+        if (width !== null && width !== attrsNow().width) applyAttrs({ width });
       };
 
       for (const handle of handles) {
@@ -160,36 +309,50 @@ export const NoteImage = Image.extend({
         handle.addEventListener('lostpointercapture', onPointerUp);
       }
 
-      // Mover: desde el asa (dedo o mouse) o, en la PC, arrastrando la foto ya seleccionada
-      const beginMove = (event: PointerEvent, from: HTMLElement) =>
-        startBlockDrag(editor.view, node, event, {
+      // Mover: desde el asa o arrastrando la propia foto
+      let cancelMove: (() => void) | undefined;
+      const beginMove = (event: PointerEvent, from: HTMLElement, origin?: { x: number; y: number }) => {
+        cancelMove?.();
+        const { align, wrap, width, src, shape } = attrsNow();
+        cancelMove = startBlockDrag(editor.view, node, event, {
           handle: from,
           source: dom,
-          ghost: { label: 'Mover imagen', imageSrc: (node.attrs as NoteImageAttrs).src },
+          ghost: { label: shape ? 'Mover forma' : 'Mover foto', imageSrc: src },
+          placement: { align, wrap, width },
+          origin,
         });
+      };
       const onMoverDown = (event: PointerEvent) => {
+        if (event.button !== 0) return;
         event.preventDefault();
         event.stopPropagation();
         beginMove(event, mover);
       };
       mover.addEventListener('pointerdown', onMoverDown);
 
-      // PC: con el mouse, la foto seleccionada se arrastra sin el asa (desde 6 px, para no confundir un clic)
-      let pending: { pointerId: number; x: number; y: number } | null = null;
+      // Con el mouse se arrastra cualquier foto. Con el dedo, solo la seleccionada: si no, no se podría
+      // bajar por el apunte pasando el dedo por encima de una foto
+      let pending: { pointerId: number; x: number; y: number; threshold: number } | null = null;
       const onImageDown = (event: PointerEvent) => {
-        if (event.pointerType !== 'mouse' || event.button !== 0 || !dom.classList.contains('ProseMirror-selectednode')) return;
+        if (!editor.isEditable || !event.isPrimary || event.button !== 0) return;
+        const isMouse = event.pointerType === 'mouse';
+        if (!isMouse && !isSelected()) return;
         event.preventDefault();
-        pending = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
-        img.setPointerCapture(event.pointerId);
+        pending = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, threshold: isMouse ? DRAG_START.mouse : DRAG_START.touch };
+        capturePointer(img, event.pointerId);
       };
       const onImageMove = (event: PointerEvent) => {
         if (!pending || event.pointerId !== pending.pointerId) return;
-        if (Math.hypot(event.clientX - pending.x, event.clientY - pending.y) < 6) return;
+        if (Math.hypot(event.clientX - pending.x, event.clientY - pending.y) < pending.threshold) return;
+        const origin = { x: pending.x, y: pending.y };
         pending = null;
-        beginMove(event, img);
+        beginMove(event, img, origin);
       };
       const onImageUp = (event: PointerEvent) => {
-        if (pending && event.pointerId === pending.pointerId) pending = null;
+        if (!pending || event.pointerId !== pending.pointerId) return;
+        pending = null;
+        // Un clic la selecciona donde está, sin mover la página
+        if (event.type === 'pointerup') selectSelf();
       };
       img.addEventListener('pointerdown', onImageDown);
       img.addEventListener('pointermove', onImageMove);
@@ -202,29 +365,32 @@ export const NoteImage = Image.extend({
           if (updated.type !== node.type) return false;
           node = updated;
           render();
+          if (isSelected()) onPageScroll();
           return true;
         },
-        selectNode: () => dom.classList.add('ProseMirror-selectednode'),
-        deselectNode: () => dom.classList.remove('ProseMirror-selectednode'),
-        // Los puntos y el asa son de la foto, no del editor; con el mouse, la foto seleccionada también
-        // (se arrastra para moverla)
+        selectNode: () => {
+          dom.classList.add('ProseMirror-selectednode');
+          if (!editor.isEditable) return;
+          band = visibleBand(editor.view);
+          fitControls();
+          // También al bajar por la página o al acomodarse el texto tras cambiarla de lado
+          onPageScroll();
+          window.addEventListener('scroll', onPageScroll, { capture: true, passive: true });
+        },
+        deselectNode: () => {
+          dom.classList.remove('ProseMirror-selectednode');
+          stopFitting();
+        },
+        // Los puntos y la barrita son de la foto, no del editor; con el mouse, la foto también (se
+        // selecciona y se arrastra aquí)
         stopEvent: (event) =>
           isControl(event.target) ||
-          (event.target === img && event.type.startsWith('pointer') && dom.classList.contains('ProseMirror-selectednode') && (event as PointerEvent).pointerType === 'mouse'),
+          (event.target === img && editor.isEditable && event.type.startsWith('pointer') && (event as PointerEvent).pointerType === 'mouse'),
         ignoreMutation: () => true,
         destroy: () => {
-          for (const handle of handles) {
-            handle.removeEventListener('pointerdown', onPointerDown);
-            handle.removeEventListener('pointermove', onPointerMove);
-            handle.removeEventListener('pointerup', onPointerUp);
-            handle.removeEventListener('pointercancel', onPointerUp);
-            handle.removeEventListener('lostpointercapture', onPointerUp);
-          }
-          mover.removeEventListener('pointerdown', onMoverDown);
-          img.removeEventListener('pointerdown', onImageDown);
-          img.removeEventListener('pointermove', onImageMove);
-          img.removeEventListener('pointerup', onImageUp);
-          img.removeEventListener('pointercancel', onImageUp);
+          // Al soltar, la foto movida se dibuja de nuevo: ese arrastre ya terminó y no hay nada que cancelar
+          cancelMove?.();
+          stopFitting();
         },
       };
     };

@@ -40,8 +40,11 @@ pre code { background: none; padding: 0; }
 a { color: #1a73e8; }
 hr { border: 0; border-top: 1px solid #bdbdbd; margin: 12pt 0; }
 img { max-width: 100%; height: auto; display: block; margin: 8pt auto; break-inside: avoid; border-radius: 6px; }
-img[data-align='left'] { float: left; margin: 2pt 10pt 6pt 0; }
-img[data-align='right'] { float: right; margin: 2pt 0 6pt 10pt; }
+img { clear: both; }
+img[data-align='left']:not([data-wrap]) { float: left; clear: none; margin: 2pt 10pt 6pt 0; }
+img[data-align='right']:not([data-wrap]) { float: right; clear: none; margin: 2pt 0 6pt 10pt; }
+img[data-align='left'][data-wrap='none'] { margin-left: 0; }
+img[data-align='right'][data-wrap='none'] { margin-right: 0; }
 table { border-collapse: collapse; width: 100%; margin: 8pt 0; }
 tr { break-inside: avoid; }
 td, th { border: 1px solid #bdbdbd; padding: 4pt 6pt; vertical-align: top; text-align: left; }

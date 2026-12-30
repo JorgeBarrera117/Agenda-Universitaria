@@ -5,6 +5,7 @@ import {
   PanelLeft,
   BetweenHorizontalEnd,
   BetweenVerticalEnd,
+  BetweenVerticalStart,
   TableRowsSplit,
   TableColumnsSplit,
   Grid2x2X,
@@ -31,49 +32,66 @@ import { insertTableOfContents } from './tableOfContents';
 import { buildHomeGroups } from './toolbarHomeGroups';
 import { buildInsertGroups } from './toolbarInsertGroups';
 
+/** ¿La tabla del cursor tiene la primera fila como encabezado? (Aunque el cursor esté en otra fila.) */
+function hasHeaderRow({ state }: ToolbarContext['editor']): boolean {
+  const { $from } = state.selection;
+  for (let depth = $from.depth; depth > 0; depth--) {
+    const node = $from.node(depth);
+    if (node.type.name === 'table') return node.firstChild?.firstChild?.type.name === 'tableHeader';
+  }
+  return false;
+}
+
 /** Apartado «Tabla» (solo con el cursor dentro de una tabla). */
 function buildTableGroups(context: ToolbarContext): ToolbarGroup[] {
-  const { editor, format, menus } = context;
+  const { editor, format, menus, docked } = context;
   const { activeShade } = format;
   const { openMenu, toggleMenu } = menus;
   const chain = () => editor.chain().focus();
+  /** PC: los botones van con nombre y en dos filas; los iconos de filas y columnas se parecen mucho. */
+  const ribbonRows = (actions: ToolbarAction[]) => {
+    if (!docked) return undefined;
+    const half = Math.ceil(actions.length / 2);
+    const named = actions.map((action) => ({ ...action, labeled: true }));
+    return [named.slice(0, half), named.slice(half)];
+  };
 
-  return [
+  const formatActions: ToolbarAction[] = [
     {
-      label: 'Formato de la tabla',
-      actions: [
-        {
-          id: 'shade',
-          label: 'Sombrear celdas, filas o columnas',
-          icon: PaintBucket,
-          run: () => toggleMenu('shade'),
-          isActive: openMenu === 'shade',
-          indicatorColor: activeShade ?? undefined,
-          menuTrigger: true,
-        },
-        {
-          id: 'header-row',
-          label: 'Primera fila como encabezado',
-          icon: PanelTop,
-          run: () => chain().toggleHeaderRow().run(),
-          isActive: editor.isActive('tableHeader'),
-        },
-        { id: 'merge', label: 'Combinar celdas seleccionadas', icon: TableCellsMerge, run: () => chain().mergeCells().run(), disabled: !editor.can().mergeCells() },
-        { id: 'split', label: 'Dividir celda', icon: TableCellsSplit, run: () => chain().splitCell().run(), disabled: !editor.can().splitCell() },
-      ],
+      id: 'shade',
+      label: 'Sombrear celdas, filas o columnas',
+      shortLabel: 'Sombreado',
+      icon: PaintBucket,
+      run: () => toggleMenu('shade'),
+      isActive: openMenu === 'shade',
+      indicatorColor: activeShade ?? undefined,
+      menuTrigger: true,
     },
     {
-      label: 'Filas y columnas',
-      actions: [
-        { id: 'row-before', label: 'Agregar fila arriba', icon: BetweenHorizontalStart, run: () => chain().addRowBefore().run() },
-        { id: 'row-add', label: 'Agregar fila debajo', icon: BetweenHorizontalEnd, run: () => chain().addRowAfter().run() },
-        { id: 'col-add', label: 'Agregar columna a la derecha', icon: BetweenVerticalEnd, run: () => chain().addColumnAfter().run() },
-        { id: 'row-del', label: 'Quitar esta fila', icon: TableRowsSplit, run: () => chain().deleteRow().run() },
-        { id: 'col-del', label: 'Quitar esta columna', icon: TableColumnsSplit, run: () => chain().deleteColumn().run() },
-        { id: 'table-del', label: 'Eliminar la tabla', icon: Grid2x2X, run: () => chain().deleteTable().run() },
-      ],
+      id: 'header-row',
+      label: 'Primera fila como encabezado',
+      shortLabel: 'Encabezado',
+      icon: PanelTop,
+      run: () => chain().toggleHeaderRow().run(),
+      isActive: hasHeaderRow(editor),
     },
+    { id: 'merge', label: 'Combinar celdas seleccionadas', shortLabel: 'Combinar celdas', icon: TableCellsMerge, run: () => chain().mergeCells().run(), disabled: !editor.can().mergeCells() },
+    { id: 'split', label: 'Dividir celda', shortLabel: 'Dividir celda', icon: TableCellsSplit, run: () => chain().splitCell().run(), disabled: !editor.can().splitCell() },
   ];
+  const cellActions: ToolbarAction[] = [
+    { id: 'row-before', label: 'Agregar fila arriba', shortLabel: 'Fila arriba', icon: BetweenHorizontalStart, run: () => chain().addRowBefore().run() },
+    { id: 'row-add', label: 'Agregar fila debajo', shortLabel: 'Fila debajo', icon: BetweenHorizontalEnd, run: () => chain().addRowAfter().run() },
+    { id: 'col-before', label: 'Agregar columna a la izquierda', shortLabel: 'Columna izquierda', icon: BetweenVerticalStart, run: () => chain().addColumnBefore().run() },
+    { id: 'col-add', label: 'Agregar columna a la derecha', shortLabel: 'Columna derecha', icon: BetweenVerticalEnd, run: () => chain().addColumnAfter().run() },
+    { id: 'row-del', label: 'Quitar esta fila', shortLabel: 'Quitar fila', icon: TableRowsSplit, run: () => chain().deleteRow().run() },
+    { id: 'col-del', label: 'Quitar esta columna', shortLabel: 'Quitar columna', icon: TableColumnsSplit, run: () => chain().deleteColumn().run() },
+    { id: 'table-del', label: 'Eliminar la tabla', shortLabel: 'Eliminar tabla', icon: Grid2x2X, run: () => chain().deleteTable().run() },
+  ];
+
+  const formatGroup = { label: 'Formato de la tabla', actions: formatActions, rows: ribbonRows(formatActions) };
+  const cellGroup = { label: 'Filas y columnas', actions: cellActions, rows: ribbonRows(cellActions) };
+  // En el teléfono caben pocos botones a la vez: primero lo que más se usa
+  return docked ? [formatGroup, cellGroup] : [cellGroup, formatGroup];
 }
 
 /** Apartado «APA» (en la PC, «Referencias»). */

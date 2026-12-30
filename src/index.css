@@ -1266,7 +1266,8 @@ body {
 
 /* Foto con tamaño y posición (extensions/NoteImage.ts). En el editor la foto va dentro de su vista
    (div.note-image > img) y el ancho está en el div; en el lector es el <img> con data-align y
-   style="width:…%". A un lado ('left'/'right') flota y el texto que sigue la rodea. */
+   style="width:…%". A un lado ('left'/'right') flota y el texto que sigue la rodea, salvo con
+   data-wrap="none": entonces va sola en su línea, pegada a ese lado. */
 .ProseMirror .note-image {
   position: relative;
   width: fit-content;
@@ -1283,6 +1284,10 @@ body {
   user-select: none;
   -webkit-user-select: none;
 }
+:is(.ProseMirror .note-image, .note-content img) {
+  /* Sola en su línea: debajo de una foto que tenga texto al lado, nunca encima de ella */
+  clear: both;
+}
 :is(.ProseMirror .note-image, .note-content img)[data-align='left'] {
   float: left;
   margin: 0.25rem 1rem 0.5rem 0;
@@ -1290,6 +1295,23 @@ body {
 :is(.ProseMirror .note-image, .note-content img)[data-align='right'] {
   float: right;
   margin: 0.25rem 0 0.5rem 1rem;
+}
+:is(.ProseMirror .note-image, .note-content img):is([data-align='left'], [data-align='right']):not([data-wrap]) {
+  clear: none;
+  /* Al texto le quedan siempre unas palabras por línea: en el teléfono la foto cede ancho */
+  max-width: max(45%, calc(100% - 9rem));
+}
+:is(.ProseMirror .note-image, .note-content img)[data-wrap='none'] {
+  float: none;
+  margin-block: 0.75rem;
+}
+.note-content img[data-align='left'][data-wrap='none'],
+.ProseMirror .note-image[data-align='left'][data-wrap='none'] {
+  margin-inline: 0 auto;
+}
+.note-content img[data-align='right'][data-wrap='none'],
+.ProseMirror .note-image[data-align='right'][data-wrap='none'] {
+  margin-inline: auto 0;
 }
 /* Junto a una foto flotante, listas y citas se estrechan en vez de quedar debajo de ella */
 :is(.ProseMirror, .note-content) :is(ul, ol, blockquote) {
@@ -1301,13 +1323,17 @@ body {
 
 /* Foto seleccionada en el editor (NodeSelection): anillo primario mientras se muestra su barra de acciones */
 .ProseMirror .note-image.ProseMirror-selectednode img {
-  outline: 3px solid var(--color-md-primary);
-  outline-offset: 3px;
+  outline: calc(2px * var(--note-ui-scale, 1)) solid var(--color-md-primary);
+  outline-offset: calc(2px * var(--note-ui-scale, 1));
+  /* Con el dedo, la foto seleccionada se arrastra en vez de mover la página */
+  touch-action: none;
 }
-/* Foto seleccionada: un punto en cada esquina para cambiar el tamaño (como Word o Canva) */
+/* Foto seleccionada: un punto en cada esquina para cambiar el tamaño (como Word o Canva).
+   --note-ui-scale deshace la escala de la hoja: el dedo encuentra siempre un punto del mismo tamaño */
 .note-image-handle {
   display: none;
   position: absolute;
+  zoom: var(--note-ui-scale, 1);
   width: 18px;
   height: 18px;
   border-radius: 9999px;
@@ -1343,40 +1369,107 @@ body {
   right: -9px;
   cursor: nwse-resize;
 }
-/* Asa para mover la foto a otro lugar del apunte (arriba, al centro) */
-.note-image-move {
+/* Barrita sobre la foto: el asa para moverla y de qué lado va (extensions/NoteImage.ts) */
+.note-image-bar {
   display: none;
   position: absolute;
-  top: -44px;
+  zoom: var(--note-ui-scale, 1);
   left: 50%;
-  width: 34px;
-  height: 34px;
-  margin-left: -17px;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: var(--color-md-surface-container-high);
+  color: var(--color-md-on-surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 6px 18px -4px rgba(0, 0, 0, 0.3);
+  transform: translateX(-50%);
+  user-select: none;
+  -webkit-user-select: none;
+  z-index: 3;
+}
+.note-image[data-align='left'] .note-image-bar {
+  left: 0;
+  transform: none;
+}
+.note-image[data-align='right'] .note-image-bar {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.note-image-bar[data-place='above'] {
+  bottom: calc(100% + 12px);
+}
+.note-image-bar[data-place='below'] {
+  top: calc(100% + 12px);
+}
+.note-image-bar :is(button, .note-image-move) {
+  position: relative;
+  display: flex;
   align-items: center;
   justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
   border-radius: 9999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.note-image-bar button:hover {
+  background: var(--color-md-surface-container-highest);
+}
+.note-image-bar button[aria-pressed='true'] {
   background: var(--color-md-primary);
   color: var(--color-md-on-primary);
-  border: 3px solid var(--color-md-surface);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.note-image-bar .note-image-move {
+  margin-right: 3px;
+  color: var(--color-md-on-surface-variant);
   cursor: grab;
   touch-action: none;
-  z-index: 2;
 }
-.note-image-move::before {
+.note-image-bar .note-image-move::after {
   content: '';
   position: absolute;
-  inset: -6px;
+  right: -3px;
+  width: 1px;
+  height: 20px;
+  background: var(--color-md-outline-variant);
 }
-.note-image.ProseMirror-selectednode :is(.note-image-handle) {
+/* Medida mientras cambia el tamaño */
+.note-image-size {
+  display: none;
+  position: absolute;
+  zoom: var(--note-ui-scale, 1);
+  left: 50%;
+  top: 50%;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: var(--color-md-surface-container-high);
+  color: var(--color-md-on-surface);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.note-image.is-resizing .note-image-size:not(:empty) {
   display: block;
 }
-.note-image.ProseMirror-selectednode .note-image-move {
+.note-image.ProseMirror-selectednode .note-image-handle {
+  display: block;
+}
+.note-image.ProseMirror-selectednode .note-image-bar {
   display: flex;
 }
-/* PC: la foto seleccionada también se arrastra para moverla */
+.note-image:is(.is-resizing, .is-dragging) .note-image-bar,
+.note-image.is-dragging .note-image-handle {
+  display: none;
+}
+/* PC: cualquier foto se arrastra para moverla */
 @media (pointer: fine) {
-  .ProseMirror .note-image.ProseMirror-selectednode img {
+  .ProseMirror[contenteditable='true'] .note-image img {
     cursor: grab;
   }
 }
@@ -1404,6 +1497,18 @@ html.note-block-dragging * {
   pointer-events: none;
   z-index: 80;
 }
+/* Archivo que llega de fuera: esa línea reemplaza al cursor de soltar del editor */
+.note-file-dragging [class*='prosemirror-dropcursor'] {
+  display: none;
+}
+/* Foto que se arrastra: dónde y de qué tamaño quedará */
+.note-drop-preview {
+  position: fixed;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-md-primary) 16%, transparent);
+  pointer-events: none;
+  z-index: 79;
+}
 .note-drag-ghost {
   position: fixed;
   top: 0;
@@ -1411,7 +1516,7 @@ html.note-block-dragging * {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  max-width: 14rem;
+  max-width: min(20rem, calc(100vw - 1rem));
   padding: 0.35rem 0.75rem 0.35rem 0.35rem;
   border-radius: 9999px;
   background: var(--color-md-surface-container-high);

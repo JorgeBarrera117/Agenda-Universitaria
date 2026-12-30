@@ -6,8 +6,10 @@ import { readImageFromSystemClipboard } from '../../../shared/utils/imageClipboa
 import type { MovingMedia } from './useMoveMode';
 import type { FormulaEdit } from '../types/editorToolbar';
 import { revealCaretInBand } from '../utils/editorCaret';
-import { moveBlockNodeInView } from '../utils/editorInsert';
+import { dropEdgeAt } from '../utils/blockDrag';
+import { findNodePos, moveBlockNodeInView } from '../utils/editorInsert';
 import { imageFilesFrom, pasteLooksLikeImage } from '../utils/editorMedia';
+import { fileDropHandlers } from '../utils/fileDrop';
 import { noteEditorExtensions } from '../utils/noteEditorExtensions';
 
 interface NoteTiptapEditorOptions {
@@ -63,10 +65,13 @@ export function useNoteTiptapEditor({
       },
       // Sin handleDOMEvents.click: tocar una foto la selecciona para editarla; el zoom es un botón.
       // En modo «Mover», el toque elige el sitio nuevo de la foto o la nota de voz.
-      handleClick: (view, pos) => {
+      handleClick: (view, _pos, event) => {
         const moving = movingRef.current;
         if (!moving) return false;
-        const result = moveBlockNodeInView(view, moving.node, pos);
+        const from = findNodePos(view.state.doc, moving.node);
+        const dom = from < 0 ? null : view.nodeDOM(from);
+        const edge = dropEdgeAt(view, event.clientY, dom instanceof HTMLElement ? dom : null);
+        const result = edge ? moveBlockNodeInView(view, moving.node, edge.pos) : 'missing';
         // Tocar el propio elemento no lo mueve: se sigue esperando el sitio nuevo
         if (result === 'inside') return true;
         onMoveFinished();
@@ -97,16 +102,8 @@ export function useNoteTiptapEditor({
         void insertImageFiles(view, files);
         return true;
       },
-      handleDrop: (view, event, _slice, moved) => {
-        // Mover una foto dentro del apunte lo resuelve ProseMirror; aquí solo archivos externos
-        if (moved) return false;
-        const files = imageFilesFrom(event.dataTransfer);
-        if (files.length === 0) return false;
-        event.preventDefault();
-        const pos = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos;
-        void insertImageFiles(view, files, pos);
-        return true;
-      },
+      // Fotos que llegan de fuera; las del apunte se mueven en NoteImage (blockDrag)
+      handleDOMEvents: fileDropHandlers((view, files, pos) => void insertImageFiles(view, files, pos)),
     },
   });
 }

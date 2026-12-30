@@ -5,7 +5,8 @@ import { NodeSelection } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import { Capacitor } from '@capacitor/core';
 import { copyImageToSystemClipboard, readImageFromSystemClipboard } from '../../../shared/utils/imageClipboard';
-import { SIDE_IMAGE_DEFAULT_WIDTH, type ImageAlign, type NoteImageAttrs } from '../extensions/NoteImage';
+import type { NoteImageAttrs } from '../extensions/NoteImage';
+import { placeImage, type ImageAlign } from '../utils/imageLayout';
 import { findNodePos } from '../utils/editorInsert';
 import { copyNoticeText, insertImageInView, mediaKindOf, type ImageClip } from '../utils/editorMedia';
 import { placeCursorAfterImage, updateSelectedImage } from '../utils/mediaSelection';
@@ -48,11 +49,12 @@ export function useSelectedMedia({ editor, insertImageFiles, startMove, showNoti
 
   // Inserta la imagen comprimida exactamente en la posición del cursor
   const handleImageInsert = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!editor || !file) return;
+    // De la galería pueden llegar varias a la vez: van una debajo de otra, en el orden elegido
+    const files = Array.from(e.target.files ?? []);
+    if (!editor || files.length === 0) return;
 
     try {
-      await insertImageFiles(editor.view, [file]);
+      await insertImageFiles(editor.view, files);
     } finally {
       if (e.target) e.target.value = '';
     }
@@ -79,9 +81,7 @@ export function useSelectedMedia({ editor, insertImageFiles, startMove, showNoti
   const setImageAlign = (align: ImageAlign) => {
     if (!editor || !imageAttrs) return;
     // Al pasar a un lado se reduce (si era grande) para que el texto quepa al lado
-    const width =
-      align !== 'center' && (imageAttrs.width === null || imageAttrs.width > 70) ? SIDE_IMAGE_DEFAULT_WIDTH : imageAttrs.width;
-    updateSelectedImage(editor, { align, width });
+    updateSelectedImage(editor, { ...placeImage(imageAttrs, { align }) });
   };
 
   const startMoving = () => {

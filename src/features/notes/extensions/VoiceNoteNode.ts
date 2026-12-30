@@ -12,7 +12,8 @@ export const VoiceNoteNode = Node.create({
   group: 'block',
   atom: true,
   selectable: true,
-  draggable: true,
+  // El arrastre es el propio (blockDrag.ts), igual que el de las fotos
+  draggable: false,
 
   addAttributes() {
     return {

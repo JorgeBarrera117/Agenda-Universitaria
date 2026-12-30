@@ -6,6 +6,8 @@ import {
   ExternalHyperlink,
   Footer,
   HeadingLevel,
+  HorizontalPositionAlign,
+  HorizontalPositionRelativeFrom,
   ImageRun,
   Header,
   LevelFormat,
@@ -20,6 +22,9 @@ import {
   TableCell,
   TableRow,
   TextRun,
+  TextWrappingSide,
+  TextWrappingType,
+  VerticalPositionRelativeFrom,
   WidthType,
   type IRunOptions,
   type ParagraphChild,
@@ -43,9 +48,6 @@ import { VOICE_NOTE_ATTR } from '../utils/voiceNoteEmbeds';
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const MARKDOWN_MIME = 'text/markdown';
-
-/** Ancho útil de una hoja A4 con márgenes de 2 cm, en píxeles a 96 ppp (≈ 17 cm). */
-const PAGE_CONTENT_WIDTH_PX = 642;
 
 // ── Markdown ───────────────────────────────────────────────────────────────────────────────────
 
@@ -157,7 +159,7 @@ function dataUrlBytes(dataUrl: string): Uint8Array {
 }
 
 /** Bytes, tipo y tamaño de cada foto; las que Word no admite (WebP…) se pasan a PNG. */
-async function prepareImage(src: string, widthPercent: number | null): Promise<PreparedImage | null> {
+async function prepareImage(src: string, widthPercent: number | null, contentWidthPx: number): Promise<PreparedImage | null> {
   if (!src.startsWith('data:image/')) return null;
   try {
     const img = await loadImage(src);
@@ -174,8 +176,8 @@ async function prepareImage(src: string, widthPercent: number | null): Promise<P
       data = dataUrlBytes(canvas.toDataURL('image/png'));
       type = 'png';
     }
-    const maxWidth = PAGE_CONTENT_WIDTH_PX * (widthPercent ? widthPercent / 100 : 1);
-    const width = Math.min(img.naturalWidth || maxWidth, maxWidth);
+    // Con un tamaño elegido, ese; sin él, el de la foto hasta el ancho de la hoja (igual que en el editor)
+    const width = widthPercent ? (contentWidthPx * widthPercent) / 100 : Math.min(img.naturalWidth || contentWidthPx, contentWidthPx);
     const height = img.naturalWidth ? (width * img.naturalHeight) / img.naturalWidth : width * 0.75;
     return { data, type, width: Math.round(width), height: Math.round(height) };
   } catch {
@@ -337,9 +339,20 @@ function blocksToDocx(nodes: JSONContent[] | undefined, ctx: DocxContext, style:
   const out: (Paragraph | Table)[] = [];
   const indent = style.indentLeft ? { left: style.indentLeft } : undefined;
   const runBase: Partial<IRunOptions> = style.italics ? { italics: true } : {};
+  // Fotos con el texto al lado: en Word van dentro del párrafo que las acompaña, el siguiente
+  let besideNext: ParagraphChild[] = [];
+  const takeBeside = () => {
+    const runs = besideNext;
+    besideNext = [];
+    return runs;
+  };
+  const flushBeside = () => {
+    if (besideNext.length > 0) out.push(new Paragraph({ children: takeBeside(), spacing: { after: 0 } }));
+  };
 
   for (const node of nodes ?? []) {
     const attrs = node.attrs ?? {};
+    if (node.type !== 'paragraph' && node.type !== 'heading' && node.type !== 'image') flushBeside();
     switch (node.type) {
       case 'paragraph': {
         const alignment = docxAlignment(attrs.textAlign);
@@ -353,7 +366,7 @@ function blocksToDocx(nodes: JSONContent[] | undefined, ctx: DocxContext, style:
         const layout = paragraphLayout(attrs);
         out.push(
           new Paragraph({
-            children: textRuns(node.content, runBase),
+            children: [...takeBeside(), ...textRuns(node.content, runBase)],
             indent: withLayoutIndent(paragraphIndent, layout),
             alignment,
             spacing: withLayoutSpacing(ctx.apa ? undefined : { after: 120 }, layout),
@@ -368,7 +381,7 @@ function blocksToDocx(nodes: JSONContent[] | undefined, ctx: DocxContext, style:
         out.push(
           new Paragraph({
             heading,
-            children: textRuns(node.content),
+            children: [...takeBeside(), ...textRuns(node.content)],
             indent: withLayoutIndent(indent, headingLayout),
             alignment: docxAlignment(attrs.textAlign),
             spacing: withLayoutSpacing(undefined, headingLayout),
@@ -439,10 +452,29 @@ function blocksToDocx(nodes: JSONContent[] | undefined, ctx: DocxContext, style:
         const prepared = ctx.images.get(node);
         if (prepared) {
           const align = str(attrs.align);
+          const transformation = { width: prepared.width, height: prepared.height };
+          if ((align === 'left' || align === 'right') && attrs.wrap !== false && !style.inCell) {
+            besideNext.push(
+              new ImageRun({
+                type: prepared.type,
+                data: prepared.data,
+                transformation,
+                floating: {
+                  horizontalPosition: { relative: HorizontalPositionRelativeFrom.COLUMN, align: align === 'left' ? HorizontalPositionAlign.LEFT : HorizontalPositionAlign.RIGHT },
+                  verticalPosition: { relative: VerticalPositionRelativeFrom.PARAGRAPH, offset: 0 },
+                  wrap: { type: TextWrappingType.SQUARE, side: TextWrappingSide.BOTH_SIDES },
+                  // Aire entre la foto y el texto: 0,4 cm (en EMU)
+                  margins: { left: align === 'right' ? 144000 : 0, right: align === 'left' ? 144000 : 0, top: 0, bottom: 72000 },
+                },
+              })
+            );
+            break;
+          }
+          flushBeside();
           out.push(
             new Paragraph({
               alignment: align === 'left' ? AlignmentType.LEFT : align === 'right' ? AlignmentType.RIGHT : AlignmentType.CENTER,
-              children: [new ImageRun({ type: prepared.type, data: prepared.data, transformation: { width: prepared.width, height: prepared.height } })],
+              children: [new ImageRun({ type: prepared.type, data: prepared.data, transformation })],
             })
           );
         }
@@ -480,6 +512,7 @@ function blocksToDocx(nodes: JSONContent[] | undefined, ctx: DocxContext, style:
         if (node.content) out.push(...blocksToDocx(node.content, ctx, style, listLevel));
     }
   }
+  flushBeside();
   return out;
 }
 
@@ -516,9 +549,12 @@ export async function noteToDocxBlob(title: string, doc: JSONContent, options: D
   const apa = options.apa === true;
   const imageNodes: JSONContent[] = [];
   collectImages(doc, imageNodes);
+  // Ancho del texto en la hoja del apunte (Disposición): el tamaño de cada foto se cuenta sobre él
+  const pageMarginCm = apa ? 2.54 : (options.marginCm ?? 2);
+  const contentWidthPx = Math.floor((((options.pageWidthCm ?? 21) - 2 * pageMarginCm) * 96) / 2.54);
   const images = new Map<JSONContent, PreparedImage | null>();
   for (const node of imageNodes) {
-    images.set(node, await prepareImage(str(node.attrs?.src) ?? '', num(node.attrs?.width)));
+    images.set(node, await prepareImage(str(node.attrs?.src) ?? '', num(node.attrs?.width), contentWidthPx));
   }
 
   const document = new Document({
