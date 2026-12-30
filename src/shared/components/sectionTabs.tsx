@@ -102,12 +102,10 @@ export const SECTION_INK = '#F6F2EA';
 export const SECTION_INK_MUTED = 'rgb(246 242 234 / 0.92)';
 /** Radio de la esquina curva hacia dentro de la cabecera, donde la parte alta se une al cuerpo. */
 export const NOTCH_RADIUS = 24;
-/** Margen entre las piezas y la cabecera. Las esquinas de las piezas (radio − margen) siguen su curva. */
-export const NOTCH_GAP = 8;
 
 /**
- * Las pestañas del apartado para su cabecera (SectionHeader): con el acabado Suave, en tableta y PC,
- * las dibuja encajadas en un hueco de la propia cabecera (ADR 021). App lo provee alrededor de las vistas.
+ * Las pestañas del apartado para su cabecera (SectionHeader): con el acabado Suave las
+ * dibuja unidas a la propia cabecera (ADR 021 y 056). App lo provee alrededor de las vistas.
  */
 export const SectionTabsContext = createContext<SectionTabs | null>(null);
 

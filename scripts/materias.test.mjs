@@ -28,6 +28,13 @@ test('próxima clase: una sola a la semana que ya pasó hoy no dice «hoy»', ()
   assert.equal(nextClassLabel([slot(2, '08:00', '10:00')], tuesday(12)), 'Próxima clase: mar 08:00');
 });
 
+test('próxima clase: se salta los días libres y, si es de otra semana, dice la fecha', () => {
+  const holiday = (date, endDate) => [{ id: 'h', type: 'holiday', title: 'Libre', date, endDate, createdAt: 0 }];
+  const slots = [slot(2, '18:30', '20:00'), slot(3, '08:00', '10:00')];
+  assert.equal(nextClassLabel(slots, tuesday(9), undefined, holiday('2026-12-22')), 'Próxima clase: mañana 08:00');
+  assert.equal(nextClassLabel(slots, tuesday(9), undefined, holiday('2026-12-22', '2027-01-04')), 'Próxima clase: mar 5 ene, 18:30');
+});
+
 test('próxima clase: usa el formato de hora elegido', () => {
   assert.equal(nextClassLabel([slot(3, '15:00', '16:00')], tuesday(9), (time) => `<${time}>`), 'Próxima clase: mañana <15:00>');
 });

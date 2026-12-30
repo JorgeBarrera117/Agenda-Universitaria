@@ -1,3 +1,7 @@
+import { addDaysToKey, fromDateKey, holidayOn, scheduleWeekday, toDateKey } from '../../agenda/utils/agendaDates.ts';
+import type { AgendaEvent } from '../../agenda/types';
+import { MONTHS_SHORT } from '../../../shared/utils/calendarDates.ts';
+
 /** Lo mínimo de una clase del horario para calcular la próxima. */
 interface SlotTime {
   dayOfWeek: number; // 1 = lunes … 7 = domingo
@@ -12,27 +16,35 @@ const minutesOf = (time: string): number => {
   return (h || 0) * 60 + (m || 0);
 };
 
+/** Hasta dónde se busca: unas vacaciones largas pueden durar semanas. */
+const HORIZON_DAYS = 60;
+
 /**
- * «Próxima clase: hoy 18:30», «Próxima clase: mié 08:00» o «En clase ahora, hasta las 10:00»
- * (nextClassLabel de la versión nativa). La hora, en el formato elegido en Ajustes. Sin clases, null.
+ * «Próxima clase: hoy 18:30», «Próxima clase: mié 08:00», «Próxima clase: lun 11 ene, 08:00» si es de otra
+ * semana, o «En clase ahora, hasta las 10:00». Se salta los días libres de la agenda. La hora, en el formato
+ * elegido en Ajustes. Sin clases, null.
  */
 export function nextClassLabel(
   slots: readonly SlotTime[],
   now: Date = new Date(),
-  formatTime: (time: string) => string = (time) => time
+  formatTime: (time: string) => string = (time) => time,
+  events: readonly AgendaEvent[] = []
 ): string | null {
-  if (slots.length === 0) return null;
-  const today = ((now.getDay() + 6) % 7) + 1;
-  // Minutos desde el lunes 00:00: la próxima es la primera que empieza después de ahora (o la que está en curso)
-  const nowWeek = (today - 1) * 1440 + now.getHours() * 60 + now.getMinutes();
-  const distance = (slot: SlotTime) => {
-    const start = (slot.dayOfWeek - 1) * 1440 + minutesOf(slot.startTime);
-    const end = (slot.dayOfWeek - 1) * 1440 + minutesOf(slot.endTime);
-    if (nowWeek >= start && nowWeek < end) return -1;
-    return start >= nowWeek ? start - nowWeek : start + 7 * 1440 - nowWeek;
-  };
-  const next = slots.reduce((best, slot) => (distance(slot) < distance(best) ? slot : best));
-  if (distance(next) === -1) return `En clase ahora, hasta las ${formatTime(next.endTime)}`;
-  const when = next.dayOfWeek === today && distance(next) < 1440 ? 'hoy' : next.dayOfWeek === (today % 7) + 1 ? 'mañana' : DAY_SHORT[next.dayOfWeek - 1];
-  return `Próxima clase: ${when} ${formatTime(next.startTime)}`;
+  const todayKey = toDateKey(now);
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  for (let ahead = 0; slots.length > 0 && ahead <= HORIZON_DAYS; ahead += 1) {
+    const key = addDaysToKey(todayKey, ahead);
+    if (holidayOn(events, key)) continue;
+    const weekday = scheduleWeekday(key);
+    const next = slots
+      .filter((slot) => slot.dayOfWeek === weekday && (ahead > 0 || minutesOf(slot.endTime) > nowMinutes))
+      .sort((a, b) => a.startTime.localeCompare(b.startTime))[0];
+    if (!next) continue;
+    if (ahead === 0 && minutesOf(next.startTime) <= nowMinutes) return `En clase ahora, hasta las ${formatTime(next.endTime)}`;
+    const date = fromDateKey(key);
+    const when =
+      ahead === 0 ? 'hoy' : ahead === 1 ? 'mañana' : ahead <= 7 ? DAY_SHORT[weekday - 1] : `${DAY_SHORT[weekday - 1]} ${date.getDate()} ${MONTHS_SHORT[date.getMonth()]},`;
+    return `Próxima clase: ${when} ${formatTime(next.startTime)}`;
+  }
+  return null;
 }

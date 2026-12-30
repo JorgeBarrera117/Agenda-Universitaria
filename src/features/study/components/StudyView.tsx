@@ -9,7 +9,7 @@ import { DetailSection } from '../../../shared/components/detail/DetailKit';
 import { SectionHeader } from '../../../shared/components/SectionHeader';
 import { SECTION_SPLIT_CLASS } from '../../../shared/styles/surfaces';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
-import { NotchPiece } from '../../../shared/components/SectionTabPieces';
+import { HeaderDataPill } from '../../../shared/components/SectionTabPieces';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { isPhaseUntouched, isStudyLongBreak, remainingNow, studyTimer, useStudyTimer } from '../state/studyTimerStore';
@@ -191,21 +191,20 @@ export const StudyView: React.FC = () => {
         // Ciruela profunda, como las cabeceras de los demás apartados
         areaColor={AREA_COLOR.study}
         title="Estudio"
-        notch={
-          // Con Suave, en tableta y PC: lo estudiado esta semana encaja en el hueco (ADR 021)
+        data={
           // Tocar los minutos de la semana abre el registro, como en la nativa
           <button
             type="button"
             onClick={() => openLog()}
             aria-label={`${formatStudyMinutes(stats.totalMinutes)} esta semana. Abrir el registro de estudio`}
-            className="rounded-2xl transition-transform duration-150 active:scale-[0.98]"
+            className="hit-44 rounded-full transition-transform duration-150 active:scale-[0.98]"
           >
-            <NotchPiece color={STUDY_ACCENT} icon={<BarChart3 aria-hidden="true" />}>
+            <HeaderDataPill icon={<BarChart3 aria-hidden="true" />} opens>
               {formatStudyMinutes(stats.totalMinutes)} esta semana
-            </NotchPiece>
+            </HeaderDataPill>
           </button>
         }
-        subtitle={todayMinutes > 0 ? `Hoy llevas ${formatStudyMinutes(todayMinutes)}` : 'Elige una materia y empieza tu primera sesión de hoy'}
+        subtitle={todayMinutes > 0 ? `Hoy llevas ${formatStudyMinutes(todayMinutes)}` : 'Empieza tu primera sesión de hoy'}
       />
 
       <div className={`${SECTION_SPLIT_CLASS} lg:items-start`}>

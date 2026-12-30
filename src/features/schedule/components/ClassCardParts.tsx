@@ -6,6 +6,7 @@ import type { ClassState } from './classCard';
 const STATE_TAG: Record<Exclude<ClassState, null>, { label: string; className: string }> = {
   now: { label: 'En curso', className: 'bg-[var(--color-md-primary)] text-[var(--color-md-on-primary)]' },
   next: { label: 'Próxima', className: 'bg-[color-mix(in_srgb,var(--color-md-primary)_16%,transparent)] text-[var(--color-md-on-surface)]' },
+  off: { label: 'Día libre', className: 'bg-[var(--color-md-error-container)] text-[var(--color-md-on-error-container)]' },
   done: { label: 'Terminada', className: 'bg-[var(--color-md-on-surface)]/[0.06] text-[var(--color-md-on-surface-variant)]' },
 };
 

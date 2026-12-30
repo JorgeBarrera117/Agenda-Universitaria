@@ -39,7 +39,6 @@ import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { SectionHeader } from '../../../shared/components/SectionHeader';
 import { SECTION_SPLIT_CLASS } from '../../../shared/styles/surfaces';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
-import { NotchPiece } from '../../../shared/components/SectionTabPieces';
 import { formatTimeRange } from '../../../shared/utils/timeFormat';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import type { Subject } from '../../subjects/types';
@@ -546,12 +545,6 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
           ) : undefined
         }
         subtitle={agendaSummary}
-        notch={
-          // Con Suave, en tableta y PC: la fecha de hoy encaja en el hueco de la cabecera (ADR 021)
-          <NotchPiece color={AREA_COLOR.agenda} icon={<CalendarDays aria-hidden="true" />}>
-            Hoy, {fromDateKey(todayKey).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' }).replace(',', '')}
-          </NotchPiece>
-        }
         primary={{
           label: 'Nuevo en la agenda',
           icon: <ClipboardPlus aria-hidden="true" />,

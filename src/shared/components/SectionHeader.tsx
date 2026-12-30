@@ -1,8 +1,8 @@
 import React from 'react';
 import { HEADER_SCRIM_CLASS } from '../styles/surfaces';
 import { useAppSettings } from '../../features/settings/hooks/useAppSettings';
-import { NOTCH_FILL, NOTCH_GAP, NOTCH_RADIUS, SECTION_INK, SECTION_INK_MUTED, sectionMatteFill, useSectionTabs } from './sectionTabs';
-import { SectionBrowserTabs, SectionTabPieces } from './SectionTabPieces';
+import { NOTCH_FILL, NOTCH_RADIUS, SECTION_INK, SECTION_INK_MUTED, sectionMatteFill, useSectionTabs } from './sectionTabs';
+import { SectionBrowserTabs } from './SectionTabPieces';
 import { SeasonalGreetingChip } from '../seasons/SeasonalGreeting';
 
 /** Acción principal de un apartado: la única rellena, en el color del apartado (ADR 020). */
@@ -36,12 +36,8 @@ export interface SectionHeaderProps {
   secondaryOnPhone?: boolean;
   /** En el teléfono la reemplaza el botón flotante de agregar, del mismo color. */
   primary?: SectionPrimaryAction;
-  /**
-   * Con Suave: lo que encaja en el hueco de la cabecera cuando el apartado no tiene dos secciones (una
-   * NotchPiece con un dato del día: el clima, la fecha, los minutos). Si hay `controls`, quedan abajo,
-   * con las acciones.
-   */
-  notch?: React.ReactNode;
+  /** Con Suave: un dato junto al título en los apartados de una sola sección (HeaderDataPill: el clima, los minutos). */
+  data?: React.ReactNode;
   /** Color del apartado (`AREA_COLOR`): con Suave, la cabecera lo toma en su versión mate. */
   areaColor?: string;
   /** Papel y tinta propios de la cabecera (la paleta del Estudio); van por encima del color mate. */
@@ -126,14 +122,11 @@ const SectionActions: React.FC<
  * La acción principal se oculta al desplazarse (variante `scrolled:`), cuando aparece su botón
  * flotante del mismo color; así nunca hay dos «agregar» a la vista.
  *
- * Con el acabado Suave, en el teléfono, la tableta y la PC, la cabecera es una pieza de papel (ADR 021;
- * en el teléfono desde la decisión 50, que quita la cápsula flotante y deja solo el botón de agregar). En los apartados
- * con dos secciones (Materias | Docentes, Apuntes | Archivos) la cabecera y el selector son una sola pieza: arriba a la derecha sube
- * con el título; arriba a la izquierda deja un hueco donde encajan las dos secciones como piezas
- * sueltas, separadas por un margen; abajo sigue a todo el ancho con la ayuda y las acciones. Donde
- * la parte alta se une al cuerpo, una esquina curva hacia dentro.
+ * Con el acabado Suave, la cabecera es una pieza del color del apartado (ADR 021 y 056). Con dos secciones
+ * (Materias | Docentes, Apuntes | Archivos), van arriba como pestañas unidas a ella y la activa hace de
+ * título; con una sola, el título lleva al lado su dato (el clima, los minutos).
  */
-export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, greeting = false, badge, subtitle, notch: notchPiece, areaColor, fill: ownFill, ink, inkMuted, ...actions }) => {
+export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, greeting = false, badge, subtitle, data, areaColor, fill: ownFill, ink, inkMuted, ...actions }) => {
   const tabs = useSectionTabs();
   const { settings } = useAppSettings();
   const isSoft = settings.cardSurfaceStyle === 'soft';
@@ -146,124 +139,64 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, greeting = 
       ...(inkMuted ? { '--section-ink-muted': inkMuted } : deep ? { '--section-ink-muted': SECTION_INK_MUTED } : {}),
     }) as React.CSSProperties;
 
-  /**
-   * Cabecera con hueco (Suave): a la izquierda, arriba, lo que encaja en el hueco (las vistas, las dos
-   * secciones o un dato del día); a su lado, la parte alta con el título, su dato y el saludo; abajo,
-   * a todo el ancho, la ayuda y las acciones. En PC todos los apartados usan esta misma silueta.
-   */
-  const renderNotched = (notch: React.ReactNode, headingText: string, actionsBelow: typeof actions) => {
-    const fill = { backgroundColor: NOTCH_FILL };
-    const hasActions = Boolean(actionsBelow.controls || actionsBelow.secondary || actionsBelow.primary);
+  if (isSoft && tabs) {
+    // Apartados con dos secciones: pestañas de navegador unidas a la cabecera, como la versión nativa
+    // (TabbedSectionHeader). La pestaña activa es el título: no se repite al lado (ADR 056).
     const deep = Boolean(areaColor && !ownFill);
-    const tokens = deep ? DEEP_TOKENS : undefined;
+    const hasActions = Boolean(actions.controls || actions.secondary || actions.primary);
+    const firstActive = tabs.options[0]?.value === tabs.value;
     return (
-      <header
-        className={`grid ${notch ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-1'} ${NOTCHED_SHADOW}`}
-        style={headerStyle(deep)}
-      >
-        {notch && (
-          // El hueco: lo que encaja, a un margen de la parte alta y del cuerpo
-          <div className="flex min-w-max items-end" style={{ paddingRight: NOTCH_GAP, paddingBottom: NOTCH_GAP }}>
-            {notch}
-          </div>
-        )}
-        {/* Parte alta: el título */}
-        <div
-          className="relative flex min-w-0 flex-wrap items-center gap-2 px-4 pb-1 pt-3 sm:px-5 lg:pt-2.5"
-          data-deep-header={deep || undefined}
-          style={{ ...fill, ...tokens, borderTopLeftRadius: NOTCH_RADIUS, borderTopRightRadius: NOTCH_RADIUS }}
-        >
-          {notch && (
-            // Esquina curva hacia dentro: une la parte alta con el cuerpo, junto al hueco
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-0"
-              style={{
-                left: -NOTCH_RADIUS,
-                width: NOTCH_RADIUS,
-                height: NOTCH_RADIUS,
-                background: `radial-gradient(circle at 0 0, transparent ${NOTCH_RADIUS - 0.5}px, ${NOTCH_FILL} ${NOTCH_RADIUS}px)`,
-              }}
-            />
-          )}
-          <h2 className="text-xl font-black tracking-tight text-[var(--section-ink,var(--color-md-on-surface))] sm:text-2xl">{headingText}</h2>
-          {/* En el teléfono el dato del título baja a la fila de las acciones (ver abajo) */}
-          {badge && <span className="hidden sm:contents">{badge}</span>}
-          {/* En PC, el saludo de temporada ocupa el hueco libre a la derecha del título */}
-          {greeting && <SeasonalGreetingChip className="ml-auto hidden max-w-[22rem] lg:flex" />}
+      <header className={`flex flex-col ${NOTCHED_SHADOW}`} style={headerStyle(deep)}>
+        <h2 className="sr-only">{title}</h2>
+        <div className="flex min-w-0 items-end gap-2">
+          <SectionBrowserTabs {...tabs} />
         </div>
-        {/* Cuerpo a todo el ancho: la ayuda y las acciones (en el teléfono, una debajo de la otra) */}
         <div
-          className="col-span-full flex flex-col items-stretch gap-2 px-4 pb-3 pt-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5"
+          className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 sm:flex-nowrap sm:px-5"
           data-deep-header={deep || undefined}
           style={{
-            ...fill,
-            ...tokens,
-            borderTopLeftRadius: notch ? NOTCH_RADIUS : 0,
+            backgroundColor: NOTCH_FILL,
+            ...(deep ? DEEP_TOKENS : {}),
+            borderTopLeftRadius: firstActive ? 0 : NOTCH_RADIUS,
+            borderTopRightRadius: NOTCH_RADIUS,
             borderBottomLeftRadius: NOTCH_RADIUS,
             borderBottomRightRadius: NOTCH_RADIUS,
           }}
         >
-          <p className="min-w-0 text-13px text-[var(--section-ink-muted,var(--color-md-on-surface-variant))]">{subtitle}</p>
+          <p className="min-w-0 text-sm text-[var(--section-ink-muted,var(--color-md-on-surface-variant))]">{subtitle}</p>
           {(hasActions || badge) && (
-            // Teléfono: las acciones a la izquierda y el dato del título (el semestre, los pendientes) a la
-            // derecha, en el hueco libre. Desde tableta la fila desaparece (contents) y el dato va junto al título
-            <div className="flex items-center gap-2 sm:contents">
-              <SectionActions {...actionsBelow} secondaryOnPhone ink />
-              {badge && <div className="ml-auto flex shrink-0 items-center sm:hidden">{badge}</div>}
+            <div className="flex flex-wrap items-center gap-2 sm:contents">
+              <SectionActions {...actions} secondaryOnPhone ink />
+              {badge}
             </div>
           )}
         </div>
       </header>
     );
-  };
-
-  if (isSoft && tabs) {
-    // Apartados con dos secciones. Teléfono y tableta: pestañas de navegador unidas a la cabecera, como
-    // la versión nativa (TabbedSectionHeader); el nombre lo muestra la pestaña activa. En PC, la misma
-    // silueta que los demás apartados: las dos secciones en el hueco y el nombre del apartado como título.
-    const deep = Boolean(areaColor && !ownFill);
-    const hasActions = Boolean(actions.controls || actions.secondary || actions.primary);
-    const firstActive = tabs.options[0]?.value === tabs.value;
-    return (
-      <>
-        <header className={`flex flex-col lg:hidden ${NOTCHED_SHADOW}`} style={headerStyle(deep)}>
-          <h2 className="sr-only">{title}</h2>
-          <div className="flex min-w-0 items-end gap-2">
-            <SectionBrowserTabs {...tabs} />
-          </div>
-          <div
-            className="flex flex-col items-stretch gap-2 px-4 pb-3 pt-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5"
-            data-deep-header={deep || undefined}
-            style={{
-              backgroundColor: NOTCH_FILL,
-              ...(deep ? DEEP_TOKENS : {}),
-              borderTopLeftRadius: firstActive ? 0 : NOTCH_RADIUS,
-              borderTopRightRadius: NOTCH_RADIUS,
-              borderBottomLeftRadius: NOTCH_RADIUS,
-              borderBottomRightRadius: NOTCH_RADIUS,
-            }}
-          >
-            <p className="min-w-0 text-sm text-[var(--section-ink-muted,var(--color-md-on-surface-variant))]">{subtitle}</p>
-            {(hasActions || badge) && (
-              <div className="flex flex-wrap items-center gap-2 sm:contents">
-                <SectionActions {...actions} secondaryOnPhone ink />
-                {badge}
-              </div>
-            )}
-          </div>
-        </header>
-        <div className="hidden lg:block">{renderNotched(<SectionTabPieces {...tabs} />, tabs.title, actions)}</div>
-      </>
-    );
   }
 
   if (isSoft) {
-    // Lo que encaja en el hueco: una pieza con un dato (el clima en Horario, la fecha en Agenda, los
-    // minutos en Estudio); si no hay, los controles de vista, que entonces no se repiten abajo. Sin
-    // ninguno no hay hueco y la parte alta ocupa todo el ancho.
-    const actionsBelow = notchPiece ? actions : { ...actions, controls: undefined };
-    return renderNotched(notchPiece ?? actions.controls, title, actionsBelow);
+    // Una sola sección: tarjeta sin hueco, con el dato junto al título (PlainSectionHeader de la nativa). En PC
+    // cabe todo en una franja, así lo del apartado se ve antes (ADR 056)
+    const deep = Boolean(areaColor && !ownFill);
+    return (
+      <header
+        data-deep-header={deep || undefined}
+        className={`flex flex-col gap-2.5 px-4 py-3 sm:px-5 lg:flex-row lg:items-center lg:gap-4 ${NOTCHED_SHADOW}`}
+        style={{ ...headerStyle(deep), ...(deep ? DEEP_TOKENS : {}), backgroundColor: NOTCH_FILL, borderRadius: NOTCH_RADIUS }}
+      >
+        <div className="min-w-0 lg:flex-1">
+          <div className="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1.5">
+            <h2 className="text-xl font-black tracking-tight text-[var(--section-ink,var(--color-md-on-surface))] sm:text-2xl">{title}</h2>
+            {data && <div className="max-sm:ml-auto">{data}</div>}
+            {badge}
+          </div>
+          <p className="mt-0.5 min-w-0 text-13px text-[var(--section-ink-muted,var(--color-md-on-surface-variant))]">{subtitle}</p>
+        </div>
+        {greeting && <SeasonalGreetingChip className="hidden max-w-[16rem] xl:flex" />}
+        <SectionActions {...actions} secondaryOnPhone ink />
+      </header>
+    );
   }
 
   return (

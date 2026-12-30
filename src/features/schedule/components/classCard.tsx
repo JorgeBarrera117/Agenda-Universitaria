@@ -7,8 +7,11 @@ import type { CurrentClassPulse } from '../hooks/useCampusPulse';
 import type { ScheduleSlot } from '../types';
 import type { ClassMeeting } from '../utils/classMeeting';
 
-/** En qué momento está una clase de hoy; null si es de otro día o aún falta y no es la próxima. */
-export type ClassState = 'now' | 'next' | 'done' | null;
+/**
+ * En qué momento está una clase de hoy; null si es de otro día o aún falta y no es la próxima. `off`: ese día
+ * es libre en la agenda y no se da.
+ */
+export type ClassState = 'now' | 'next' | 'done' | 'off' | null;
 
 /** Lo que muestran las dos tarjetas de una clase (Semana y Día), calculado una sola vez con las mismas reglas. */
 export interface ClassCardInfo {

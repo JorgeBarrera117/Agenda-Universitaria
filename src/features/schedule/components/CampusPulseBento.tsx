@@ -1,11 +1,12 @@
 import React, { useId, useState } from 'react';
-import { CheckCircle2, ChevronDown, Clock, Coffee, FilePlus2, Laptop, MapPin, Timer, UserRound, Video } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Clock, Coffee, FilePlus2, Laptop, MapPin, Sun, Timer, UserRound, Video } from 'lucide-react';
 import { Button } from '../../../shared/components/atoms';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
 import { DAY_NAMES } from '../types';
 import type { CampusPulse, NextClassPulse, PulseClass } from '../hooks/useCampusPulse';
 import { formatDuration } from '../utils/duration';
+import { MONTHS_SHORT, fromDateKey } from '../../../shared/utils/calendarDates';
 import { classMeeting, type ClassMeeting } from '../utils/classMeeting';
 import { ABOVE_STRETCHED_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
 import { echoSurface, useWallpaperEcho } from '../../../shared/wallpapers/useWallpaperEcho';
@@ -44,8 +45,13 @@ function plural(count: number, singular: string, pluralForm: string): string {
 function nextClassWhen(next: NextClassPulse, formatTime: (time: string) => string): string {
   if (next.daysAhead === 0) return `Empieza en ${formatDuration(next.minutesUntilStart)}`;
   if (next.daysAhead === 1) return `Mañana ${formatTime(next.slot.startTime)}`;
+  // Más allá de una semana (vacaciones), con su fecha: el día solo no basta
+  if (next.daysAhead > 7) {
+    const date = fromDateKey(next.dateKey);
+    return `${DAY_NAMES[next.dayOfWeek]} ${date.getDate()} ${MONTHS_SHORT[date.getMonth()]}, ${formatTime(next.slot.startTime)}`;
+  }
   // Dentro de siete días es otra vez «martes»: se aclara que no es hoy
-  if (next.daysAhead >= 7) return `El próximo ${DAY_NAMES[next.dayOfWeek].toLowerCase()}, ${formatTime(next.slot.startTime)}`;
+  if (next.daysAhead === 7) return `El próximo ${DAY_NAMES[next.dayOfWeek].toLowerCase()}, ${formatTime(next.slot.startTime)}`;
   return `${DAY_NAMES[next.dayOfWeek]} ${formatTime(next.slot.startTime)}`;
 }
 
@@ -147,7 +153,7 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
   const isCollapsed = onExpandedChange ? false : ownCollapsed;
   const contentId = useId();
   const echo = useWallpaperEcho();
-  const { currentClass, nextClass, following, daySummary, isDayFinished, todayDayOfWeek } = pulse;
+  const { currentClass, nextClass, following, daySummary, isDayFinished, todayDayOfWeek, holiday } = pulse;
 
   // Sin ninguna clase en la semana no hay nada que resumir: el horario muestra su estado vacío.
   if (!currentClass && !nextClass && daySummary.totalToday === 0) return null;
@@ -178,7 +184,9 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
         ),
         text: `En clase · ${completedToday + 1} de ${plural(totalToday, 'clase', 'clases')} de hoy`,
       }
-    : totalToday === 0
+    : holiday
+      ? { icon: <Sun className="h-4 w-4" aria-hidden="true" />, text: `Hoy es día libre · ${holiday.title}` }
+      : totalToday === 0
       ? {
           icon: <Coffee className="h-4 w-4" aria-hidden="true" />,
           text:
@@ -225,7 +233,7 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
           <p className="truncate text-xs font-bold opacity-85">
             {currentClass
               ? `En curso · quedan ${formatDuration(currentClass.minutesRemaining)}`
-              : nextClass && `Próxima clase · ${nextClassWhen(nextClass, formatter.time)}`}
+              : nextClass && `${holiday ? 'Hoy es día libre · próxima clase' : 'Próxima clase'} · ${nextClassWhen(nextClass, formatter.time)}`}
           </p>
           <p className="flex min-w-0 items-baseline gap-2">
             {onOpenSubject ? (

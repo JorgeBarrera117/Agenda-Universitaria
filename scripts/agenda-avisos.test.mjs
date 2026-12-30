@@ -8,6 +8,7 @@ const { test } = await import('node:test');
 const assert = (await import('node:assert/strict')).default;
 const alerts = await import('../src/features/agenda/utils/agendaAlerts.ts');
 const dates = await import('../src/features/agenda/utils/agendaDates.ts');
+const { agendaWhenLabel } = await import('../src/features/agenda/utils/agendaCardLabels.ts');
 const { buildAgendaReminders } = await import('../src/features/agenda/services/agendaNotifications.ts');
 
 const base = {
@@ -158,4 +159,14 @@ test('la próxima clase de una materia salta hoy, los días libres y elige la pr
   const holiday = { ...base, type: 'holiday', date: '2026-12-23', endDate: '2026-12-25' };
   assert.equal(dates.nextClassOf('s1', slots, [holiday], '2026-12-22').date, '2026-12-29');
   assert.equal(dates.nextClassOf('sin-clases', slots, [], '2026-12-22'), null);
+});
+
+test('la tarjeta no repite la fecha que ya tiene a la izquierda', () => {
+  const task = (date, time) => ({ id: 't', type: 'task', title: 'T', date, time, createdAt: 0 });
+  const label = (event, shown) => agendaWhenLabel(event, '2026-12-29', (time) => time, shown);
+  assert.equal(label(task('2027-01-04', '10:00'), false), 'Entrega: lun 4 ene, 10:00');
+  assert.equal(label(task('2027-01-04', '10:00'), true), 'Entrega: 10:00');
+  assert.equal(label(task('2027-01-04'), true), null);
+  assert.equal(label(task('2026-12-30'), true), 'Entrega: mañana');
+  assert.equal(label({ ...task('2026-12-28'), type: 'holiday', endDate: '2026-12-31' }, true), 'Del ayer al jue 31 dic');
 });

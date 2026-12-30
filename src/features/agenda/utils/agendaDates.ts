@@ -122,13 +122,17 @@ export function nextYearlyKey(dateKey: string, todayKey: string): string {
 }
 
 
-/** "Hoy", "Mañana", "Ayer" o "mar 24 nov". */
+/** Desde cuántos días de distancia se escribe el año: en diciembre, «lun 4 ene» es el que viene. */
+const YEAR_SHOWN_AFTER_DAYS = 180;
+
+/** "Hoy", "Mañana", "Ayer" o "mar 24 nov" (con el año si está lejos). */
 export function relativeDayLabel(key: string, todayKey: string): string {
   if (key === todayKey) return 'Hoy';
   if (key === addDaysToKey(todayKey, 1)) return 'Mañana';
   if (key === addDaysToKey(todayKey, -1)) return 'Ayer';
   const date = fromDateKey(key);
-  const sameYear = key.slice(0, 4) === todayKey.slice(0, 4);
+  const isFar = Math.abs(date.getTime() - fromDateKey(todayKey).getTime()) > YEAR_SHOWN_AFTER_DAYS * 86_400_000;
+  const sameYear = !isFar || key.slice(0, 4) === todayKey.slice(0, 4);
   return `${WEEKDAYS_SHORT[date.getDay()]} ${date.getDate()} ${MONTHS_SHORT[date.getMonth()]}${sameYear ? '' : ` ${date.getFullYear()}`}`;
 }
 

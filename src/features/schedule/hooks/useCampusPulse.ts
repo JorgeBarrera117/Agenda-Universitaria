@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import type { DayOfWeek, ScheduleSlot } from '../types';
 import type { Subject } from '../../subjects/types';
 import type { Professor } from '../../professors/types';
-import { describeSlotLocation, isSlotVirtual } from '../utils/slotModality';
-import { toDateKey } from '../../../shared/utils/calendarDates';
+import { describeSlotLocation, isSlotVirtual } from '../utils/slotModality.ts';
+import { toDateKey } from '../../../shared/utils/calendarDates.ts';
+import { addDaysToKey, holidayOn } from '../../agenda/utils/agendaDates.ts';
+import type { AgendaEvent } from '../../agenda/types';
 
 export interface PulseClass {
   slot: ScheduleSlot;
@@ -22,7 +24,9 @@ export interface CurrentClassPulse extends PulseClass {
 
 export interface NextClassPulse extends PulseClass {
   dayOfWeek: DayOfWeek;
-  /** 0 = hoy, 1 = mañana, 2+ = otro día de la semana. */
+  /** Fecha en que cae (AAAA-MM-DD): con días libres puede ser la semana que viene. */
+  dateKey: string;
+  /** 0 = hoy, 1 = mañana, 2+ = otro día. */
   daysAhead: number;
   minutesUntilStart: number;
 }
@@ -49,9 +53,13 @@ export interface CampusPulse {
   isFreeTime: boolean;
   /** Hoy había clases y ya terminaron todas. */
   isDayFinished: boolean;
+  /** Hoy es día libre en la agenda: no hay clases aunque el horario las tenga. */
+  holiday: AgendaEvent | null;
 }
 
 const MINUTES_PER_DAY = 24 * 60;
+/** Hasta dónde se busca la próxima clase: unas vacaciones largas pueden durar semanas. */
+const NEXT_CLASS_HORIZON_DAYS = 60;
 
 function toMinutes(time: string): number {
   const [hours, minutes] = time.split(':').map(Number);
@@ -71,13 +79,19 @@ function byStartTime(a: ScheduleSlot, b: ScheduleSlot): number {
   return a.startTime.localeCompare(b.startTime);
 }
 
-/** Cálculo puro del pulso del campus para un instante dado (sin efectos ni dependencia del reloj). */
+/**
+ * Cálculo puro del pulso del campus para un instante dado (sin efectos ni dependencia del reloj). Los días
+ * libres de la agenda no tienen clases: ni cuentan hoy ni pueden ser la próxima.
+ */
 export function computeCampusPulse(
   now: Date,
   slots: ScheduleSlot[],
   subjects: Subject[],
-  professors: Professor[]
+  professors: Professor[],
+  events: readonly AgendaEvent[] = []
 ): CampusPulse {
+  const todayDateKey = toDateKey(now);
+  const holiday = holidayOn(events, todayDateKey) ?? null;
   const todayDayOfWeek = toDayOfWeek(now);
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
   const nowTimeString = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -98,7 +112,7 @@ export function computeCampusPulse(
     };
   };
 
-  const todaySlots = slots.filter((s) => s.dayOfWeek === todayDayOfWeek).sort(byStartTime);
+  const todaySlots = holiday ? [] : slots.filter((s) => s.dayOfWeek === todayDayOfWeek).sort(byStartTime);
 
   const current = todaySlots.find(
     (s) => toMinutes(s.startTime) <= nowMinutes && nowMinutes < toMinutes(s.endTime)
@@ -123,17 +137,20 @@ export function computeCampusPulse(
     nextClass = {
       ...describe(laterToday),
       dayOfWeek: todayDayOfWeek,
+      dateKey: todayDateKey,
       daysAhead: 0,
       minutesUntilStart: toMinutes(laterToday.startTime) - nowMinutes,
     };
   } else {
-    for (let offset = 1; offset <= 7 && !nextClass; offset++) {
+    for (let offset = 1; slots.length > 0 && offset <= NEXT_CLASS_HORIZON_DAYS && !nextClass; offset++) {
       const day = shiftDay(todayDayOfWeek, offset);
       const first = slots.filter((s) => s.dayOfWeek === day).sort(byStartTime)[0];
-      if (first) {
+      const dateKey = addDaysToKey(todayDateKey, offset);
+      if (first && !holidayOn(events, dateKey)) {
         nextClass = {
           ...describe(first),
           dayOfWeek: day,
+          dateKey,
           daysAhead: offset,
           minutesUntilStart: offset * MINUTES_PER_DAY - nowMinutes + toMinutes(first.startTime),
         };
@@ -159,7 +176,7 @@ export function computeCampusPulse(
 
   return {
     todayDayOfWeek,
-    todayDateKey: toDateKey(now),
+    todayDateKey,
     nowTimeString,
     currentClass,
     nextClass,
@@ -167,6 +184,7 @@ export function computeCampusPulse(
     daySummary,
     isFreeTime: currentClass === null,
     isDayFinished: daySummary.totalToday > 0 && daySummary.completedToday === daySummary.totalToday,
+    holiday,
   };
 }
 
@@ -206,11 +224,12 @@ function useMinuteClock(): Date {
 export function useCampusPulse(
   slots: ScheduleSlot[],
   subjects: Subject[],
-  professors: Professor[]
+  professors: Professor[],
+  events: readonly AgendaEvent[]
 ): CampusPulse {
   const now = useMinuteClock();
   return useMemo(
-    () => computeCampusPulse(now, slots, subjects, professors),
-    [now, slots, subjects, professors]
+    () => computeCampusPulse(now, slots, subjects, professors, events),
+    [now, slots, subjects, professors, events]
   );
 }

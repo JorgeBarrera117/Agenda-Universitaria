@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { endTimeForStart, findSlotConflicts, usualDurationMinutes, weeklyMinutes } from '../src/features/schedule/utils/slotPlanning.ts';
+import { computeCampusPulse } from '../src/features/schedule/hooks/useCampusPulse.ts';
 import { blockAt, hoursRange } from '../src/features/schedule/utils/hoursGrid.ts';
 
 const slot = (id, subjectId, dayOfWeek, startTime, endTime) => ({ id, subjectId, dayOfWeek, startTime, endTime, createdAt: '' });
@@ -51,4 +52,24 @@ test('tocar un rato libre propone un bloque que no pisa las clases del día', ()
   assert.deepEqual(blockAt(slots, 3, '09:00'), { start: '09:30', end: '11:00' });
   // El lunes hay clase a las 8: el bloque de las 7 termina ahí
   assert.deepEqual(blockAt(slots, 1, '07:00'), { start: '07:00', end: '08:00' });
+});
+
+const vacation = [{ id: 'v', type: 'holiday', title: 'Vacaciones', date: '2026-12-28', endDate: '2026-12-31', createdAt: 0 }];
+// Miércoles 30 de diciembre de 2026, 08:30: con la clase «b» en marcha si no fuera día libre
+const wednesday = new Date(2026, 11, 30, 8, 30);
+
+test('en un día libre no hay clase en curso ni cuentan las de hoy', () => {
+  assert.equal(computeCampusPulse(wednesday, slots, [], []).currentClass?.slot.id, 'b');
+  const pulse = computeCampusPulse(wednesday, slots, [], [], vacation);
+  assert.equal(pulse.currentClass, null);
+  assert.equal(pulse.daySummary.totalToday, 0);
+  assert.equal(pulse.isDayFinished, false);
+  assert.equal(pulse.holiday?.title, 'Vacaciones');
+});
+
+test('la próxima clase se salta los días libres, aunque caiga en otra semana', () => {
+  const next = (events) => computeCampusPulse(wednesday, slots, [], [], events).nextClass;
+  assert.equal(next(vacation)?.dateKey, '2027-01-01');
+  const long = next([{ ...vacation[0], endDate: '2027-01-08' }]);
+  assert.deepEqual([long?.dateKey, long?.daysAhead, long?.slot.id], ['2027-01-11', 12, 'a']);
 });

@@ -1,7 +1,7 @@
 import type { AgendaEvent } from '../types';
 import type { CampusOpening } from '../../campus/hooks/useCampusOpens';
-import { relativeDayLabel } from './agendaDates';
-import { toDateKey } from '../../../shared/utils/calendarDates';
+import { relativeDayLabel } from './agendaDates.ts';
+import { toDateKey } from '../../../shared/utils/calendarDates.ts';
 
 /** Qué es la fecha de cada tipo, para rotularla en la tarjeta. */
 const AGENDA_DATE_LABEL: Record<AgendaEvent['type'], string> = {
@@ -23,12 +23,20 @@ function dayWord(key: string, todayKey: string): string {
 /** Cómo escribe las horas el estudiante (12 o 24 h): `useTimeFormatter().time`. */
 type FormatTime = (time: string) => string;
 
-/** La fecha con lo que es: «Entrega: hoy, 23:59» o «Del lun 14 dic al vie 18 dic». */
-export function agendaWhenLabel(event: AgendaEvent, todayKey: string, formatTime: FormatTime): string {
+/**
+ * La fecha con lo que es: «Entrega: hoy, 23:59» o «Del lun 14 dic al vie 18 dic». Con `dateShown` la fecha ya
+ * está a la izquierda de la tarjeta y no se repite: quedan «mañana» o «ayer», que ayudan más que un número,
+ * y la hora. Null si no queda nada que decir.
+ */
+export function agendaWhenLabel(event: AgendaEvent, todayKey: string, formatTime: FormatTime): string;
+export function agendaWhenLabel(event: AgendaEvent, todayKey: string, formatTime: FormatTime, dateShown: boolean): string | null;
+export function agendaWhenLabel(event: AgendaEvent, todayKey: string, formatTime: FormatTime, dateShown = false): string | null {
   if (event.type === 'holiday' && event.endDate && event.endDate > event.date) {
     return `Del ${dayWord(event.date, todayKey)} al ${dayWord(event.endDate, todayKey)}`;
   }
-  return `${AGENDA_DATE_LABEL[event.type]}: ${dayWord(event.date, todayKey)}${event.time ? `, ${formatTime(event.time)}` : ''}`;
+  const day = dayWord(event.date, todayKey);
+  const parts = [!dateShown || day === 'mañana' || day === 'ayer' ? day : null, event.time ? formatTime(event.time) : null].filter(Boolean);
+  return parts.length > 0 ? `${AGENDA_DATE_LABEL[event.type]}: ${parts.join(', ')}` : null;
 }
 
 /** La apertura en el campus («Publicada: ayer» o «Abre: mañana»); null si no vino del campus. */

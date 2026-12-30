@@ -107,12 +107,13 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
   const status = agendaStatus(event, todayKey);
   const stepsDone = event.checklist?.filter((item) => item.done).length ?? 0;
   // El estado se marca solo cuando no es obvio por el grupo: hecha, vencida o ya pasó
-  const showStatus = status.tone === 'done' || status.tone === 'danger' || status.tone === 'past';
+  // (en la lista, las vencidas ya van bajo «Vencidas» y con su fecha en rojo)
+  const showStatus = status.tone === 'done' || (status.tone === 'danger' && !dateColumn) || status.tone === 'past';
 
   // La fecha dice qué es («Entrega: hoy, 23:59») y cuándo llegó: la columna de la izquierda sola no lo decía
   // Dentro del día elegido, el día está en la cabecera y la hora a la izquierda: no se repiten (Occam)
   const isRange = Boolean(event.endDate && event.endDate > event.date);
-  const when = inDay && !isRange ? null : agendaWhenLabel(event, todayKey, formatter.time);
+  const when = inDay && !isRange ? null : agendaWhenLabel(event, todayKey, formatter.time, Boolean(dateColumn));
   const posted = agendaOpeningLabel(todayKey, formatter.time, opening);
   // Solo si aún va a sonar: «aviso 1 día antes» en algo de hoy ya no dice nada
   const reminderText = alertMoments(event, now).length > 0 ? alertSummary(event, AGENDA_ALERT_LABEL) : null;
@@ -183,7 +184,7 @@ const AgendaEventCardComponent: React.FC<AgendaEventCardProps> = ({
         {(when || reminderText) && (
           <p
             className={`flex items-start gap-1 text-xs ${
-              overdue && !dateColumn && !inDay ? 'font-bold text-[var(--color-md-error)]' : 'font-medium text-[var(--color-md-on-surface-variant)]'
+              overdue && !inDay ? 'font-bold text-[var(--color-md-error)]' : 'font-medium text-[var(--color-md-on-surface-variant)]'
             }`}
           >
             {when ? <Clock className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : <Bell className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />}

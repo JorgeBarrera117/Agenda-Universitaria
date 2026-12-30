@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Sun } from 'lucide-react';
 import { M3KebabMenu } from '../../../shared/components/M3KebabMenu';
 import { ABOVE_STRETCHED_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
 import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
@@ -20,6 +20,8 @@ interface WeekHoursViewProps {
   /** Hora actual «HH:MM»: la línea de ahora. */
   nowTime: string;
   dayOfMonth: (day: DayOfWeek) => number;
+  /** Motivo del día libre de esa fecha, si lo es. */
+  holidayOf: (day: DayOfWeek) => string | undefined;
   classesOf: (day: DayOfWeek) => ClassCardInfo[];
   actions: ClassCardActions;
   /** Tocar un rato libre: nueva clase ese día a esa hora. */
@@ -30,7 +32,7 @@ interface WeekHoursViewProps {
  * La semana por horas (ADR 056): cada clase ocupa su lugar y su duración, así los ratos libres y los
  * choques de horario se ven de un vistazo. Solo en tableta y PC: en el teléfono no caben los días.
  */
-export const WeekHoursView: React.FC<WeekHoursViewProps> = ({ days, today, nowTime, dayOfMonth, classesOf, actions, onCreateAt }) => {
+export const WeekHoursView: React.FC<WeekHoursViewProps> = ({ days, today, nowTime, dayOfMonth, holidayOf, classesOf, actions, onCreateAt }) => {
   const formatter = useTimeFormatter();
   const week = days.map((day) => ({ day, classes: classesOf(day) }));
   const { from, to } = hoursRange(week.flatMap(({ classes }) => classes.map(({ slot }) => slot)));
@@ -58,9 +60,17 @@ export const WeekHoursView: React.FC<WeekHoursViewProps> = ({ days, today, nowTi
               >
                 {dayOfMonth(day)}
               </span>
-              <span className="truncate text-sm font-bold">
-                <span className="hidden xl:inline">{day === today ? `Hoy, ${DAY_NAMES[day].toLowerCase()}` : DAY_NAMES[day]}</span>
-                <span className="xl:hidden">{SHORT_DAY_NAMES[day]}</span>
+              <span className="min-w-0 leading-tight">
+                <span className="block truncate text-sm font-bold">
+                  <span className="hidden xl:inline">{day === today ? `Hoy, ${DAY_NAMES[day].toLowerCase()}` : DAY_NAMES[day]}</span>
+                  <span className="xl:hidden">{SHORT_DAY_NAMES[day]}</span>
+                </span>
+                {holidayOf(day) && (
+                  <span title={holidayOf(day)} className="flex items-center gap-1 text-xs font-semibold text-[var(--color-md-error)]">
+                    <Sun className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span className="truncate">Día libre</span>
+                  </span>
+                )}
               </span>
             </h3>
             <button
@@ -94,7 +104,7 @@ export const WeekHoursView: React.FC<WeekHoursViewProps> = ({ days, today, nowTi
           <div
             key={day}
             role="list"
-            aria-label={`${DAY_NAMES[day]}: ${classes.length === 0 ? 'libre' : `${classes.length} ${classes.length === 1 ? 'clase' : 'clases'}`}`}
+            aria-label={`${DAY_NAMES[day]}: ${holidayOf(day) ? `día libre, ${holidayOf(day)}` : classes.length === 0 ? 'libre' : `${classes.length} ${classes.length === 1 ? 'clase' : 'clases'}`}`}
             className={`relative overflow-hidden rounded-2xl ${day === today ? 'bg-[var(--color-md-primary)]/[0.07]' : 'bg-[var(--color-md-on-surface)]/[0.035]'}`}
             style={{ height: hours.length * HOUR_PX }}
           >
@@ -168,7 +178,8 @@ const HourBlock: React.FC<{ info: ClassCardInfo; actions: ClassCardActions; top:
         backgroundColor: `color-mix(in srgb, ${color} 24%, var(--color-md-card-bg))`,
       }}
       className={`group absolute inset-x-1 z-10 flex gap-2 overflow-hidden rounded-xl pl-1.5 pr-0.5 transition-[filter] duration-150 hover:brightness-[0.97] ${height >= 44 ? 'py-1.5' : 'py-0.5'} ${
-        state === 'now' ? 'ring-[1.5px] ring-inset ring-[var(--color-md-primary)]' : ''
+        // En un día libre se ve el horario de siempre, apagado: no hay que ir
+        state === 'off' ? 'opacity-50 saturate-50' : state === 'now' ? 'ring-[1.5px] ring-inset ring-[var(--color-md-primary)]' : ''
       }`}
     >
       <span aria-hidden="true" className="w-1 shrink-0 rounded-full" style={{ backgroundColor: color }} />

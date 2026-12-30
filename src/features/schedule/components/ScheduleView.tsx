@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
 import { WhenTabVisible } from '../../../shared/navigation/ActiveTab';
 import type { NotesIntent } from '../../notes/types/notesRequest';
-import { Calendar, CalendarPlus, CalendarRange, LayoutGrid, List, Plus, Share2 } from 'lucide-react';
+import { Calendar, CalendarPlus, CalendarRange, LayoutGrid, List, Plus, Share2, Sun } from 'lucide-react';
 import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
 import { useSchedule } from '../hooks/useSchedule';
 import { useCampusPulse } from '../hooks/useCampusPulse';
@@ -17,7 +17,8 @@ import { describeSlotLocation, isSlotVirtual, meetingPlatform } from '../utils/s
 import { classMeeting } from '../utils/classMeeting';
 import { formatDuration } from '../utils/duration';
 import { minutesOf, weeklyMinutes } from '../utils/slotPlanning';
-import { addDaysToKey } from '../../agenda/utils/agendaDates';
+import { addDaysToKey, holidayOn } from '../../agenda/utils/agendaDates';
+import { useAgenda } from '../../agenda/hooks/useAgenda';
 import { openExternalUrl } from '../../../shared/utils/openExternalUrl';
 import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { getBoolPref, getStringPref, setBoolPref, setStringPref } from '../../../shared/utils/uiPreferences';
@@ -134,7 +135,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
 
   // Reloj del campus: se actualiza cada minuto, así "EN CURSO" y el día actual no se quedan
   // congelados en la hora en que se montó la vista (ni al cruzar la medianoche).
-  const pulse = useCampusPulse(slots, subjects, professors);
+  const { events } = useAgenda();
+  const pulse = useCampusPulse(slots, subjects, professors, events);
   const currentDayOfWeek = pulse.todayDayOfWeek;
   const nowTimeString = pulse.nowTimeString;
   const [subjectForFiles, setSubjectForFiles] = useState<Subject | null>(null);
@@ -247,13 +249,16 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   // Fecha de cada día de esta semana (lunes = 1), en hora local: el número de la tira y el pronóstico
   const todayDateKey = pulse.todayDateKey;
   const weekDates = useMemo(() => {
-    const dates = {} as Record<DayOfWeek, { key: string; dayOfMonth: number }>;
+    const dates = {} as Record<DayOfWeek, { key: string; dayOfMonth: number; holiday?: string }>;
     ([1, 2, 3, 4, 5, 6, 7] as const).forEach((day) => {
       const key = addDaysToKey(todayDateKey, day - currentDayOfWeek);
-      dates[day] = { key, dayOfMonth: Number(key.slice(8)) };
+      dates[day] = { key, dayOfMonth: Number(key.slice(8)), holiday: holidayOn(events, key)?.title };
     });
     return dates;
-  }, [todayDateKey, currentDayOfWeek]);
+  }, [todayDateKey, currentDayOfWeek, events]);
+
+  /** «Libre», «3 clases» o «Día libre» si la agenda lo dice, aunque el horario tenga clases. */
+  const dayLabel = (day: DayOfWeek, count: number) => (weekDates[day].holiday ? 'Día libre' : classCountLabel(count));
 
   /** Las clases de un día, en orden y con todo lo que muestran sus tarjetas: lo mismo en Semana y en Día. */
   const classesOf = (day: DayOfWeek): ClassCardInfo[] =>
@@ -264,12 +269,13 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
         const subject = getSubjectById(slot.subjectId);
         const isToday = day === currentDayOfWeek;
         const isVirtual = isSlotVirtual(slot);
-        const state: ClassState =
-          isToday && nowTimeString >= slot.startTime && nowTimeString < slot.endTime
+        const state: ClassState = weekDates[day].holiday
+          ? 'off'
+          : isToday && nowTimeString >= slot.startTime && nowTimeString < slot.endTime
             ? 'now'
             : isToday && nowTimeString >= slot.endTime
               ? 'done'
-              : pulse.nextClass?.slot.id === slot.id
+              : pulse.nextClass?.slot.id === slot.id && pulse.nextClass.dateKey === weekDates[day].key
                 ? 'next'
                 : null;
         const previous = index > 0 ? list[index - 1] : null;
@@ -398,12 +404,12 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             ? 'Tus clases de la semana, con aula y docente.'
             : [semesterName && semesterLabel, classCountLabel(slots.length), `${formatDuration(weeklyMinutes(slots))}/sem`].filter(Boolean).join(' · ')
         }
-        // El clima de ahora, en la primera pantalla de la app (ADR 052): en el hueco con Suave y, con los
-        // demás acabados, junto al título. Tocarlo abre el pronóstico completo
-        notch={<WeatherNowPiece variant="notch" color={AREA_COLOR.schedule} todayKey={todayDateKey} onOpen={openWeather} />}
+        // El clima de ahora, en la primera pantalla de la app (ADR 052), junto al título. Tocarlo abre el
+        // pronóstico completo
+        data={<WeatherNowPiece variant="header" todayKey={todayDateKey} onOpen={openWeather} />}
         badge={
           settings.cardSurfaceStyle === 'soft' ? undefined : (
-            <WeatherNowPiece variant="chip" color={AREA_COLOR.schedule} todayKey={todayDateKey} onOpen={openWeather} />
+            <WeatherNowPiece variant="chip" todayKey={todayDateKey} onOpen={openWeather} />
           )
         }
         controls={
@@ -462,8 +468,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
       </WhenTabVisible>
 
       {/* Saludo de temporada (Navidad y Año Nuevo): una píldora fina bajo la cabecera, visible sin estorbar.
-          En PC va en la cabecera de cada apartado (SectionHeader) */}
-      <SeasonalGreeting className="lg:hidden" />
+          En pantallas anchas va en la cabecera (SectionHeader) */}
+      <SeasonalGreeting className="xl:hidden" />
 
       {/* 2. CAMPUS PULSE: clase en curso, próxima clase y resumen de la jornada en tiempo real.
           En PC (>= 1024 px) va junto a «Próximos en tu agenda», que en el teléfono queda al final */}
@@ -509,7 +515,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             const isSelected = activeDay === day;
             const isToday = currentDayOfWeek === day;
             const count = slots.filter((s) => s.dayOfWeek === day).length;
-            const countLabel = classCountLabel(count);
+            const countLabel = weekDates[weekday].holiday ? 'Libre' : classCountLabel(count);
 
             return (
               <button
@@ -593,7 +599,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                   <section
                     key={day}
                     data-today={isToday || undefined}
-                    aria-label={`${DAY_NAMES[day]}${isToday ? ', hoy' : ''}: ${classCountLabel(dayList.length)}`}
+                    aria-label={`${DAY_NAMES[day]}${isToday ? ', hoy' : ''}: ${dayLabel(day, dayList.length)}`}
                     className="flex w-[240px] min-w-[240px] shrink-0 snap-start flex-col gap-2 rounded-[24px] border border-[var(--color-md-outline-variant)]/60 bg-[var(--md-card-surface)] p-2 shadow-2xs transition-colors soft:border-transparent soft:shadow-[var(--md-elevation-soft)] md:w-auto md:min-w-0 md:shrink"
                   >
                     {/* Encabezado del día (ADR 021): la misma píldora con fecha que la tira de la vista Día,
@@ -616,7 +622,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                             {isToday ? `Hoy, ${DAY_NAMES[day].toLowerCase()}` : DAY_NAMES[day]}
                           </h3>
                           <p className="truncate text-13px text-[var(--color-md-on-surface-variant)]">
-                            {classCountLabel(dayList.length)}
+                            {dayLabel(day, dayList.length)}
                           </p>
                         </div>
                       </div>
@@ -674,6 +680,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
           today={currentDayOfWeek}
           nowTime={nowTimeString}
           dayOfMonth={(day) => weekDates[day].dayOfMonth}
+          holidayOf={(day) => weekDates[day].holiday}
           classesOf={classesOf}
           actions={cardActions}
           onCreateAt={(day, start) => handleOpenCreate(day, start ? blockAt(slots, day, start) : undefined)}
@@ -688,10 +695,20 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             {activeDay === currentDayOfWeek ? `Hoy, ${DAY_NAMES[activeDay].toLowerCase()}` : DAY_NAMES[activeDay]}
           </h3>
           <span className="text-xs font-medium text-[var(--color-md-on-surface-variant)]">
-            {classCountLabel(dayClasses.length)}
+            {dayLabel(activeDay, dayClasses.length)}
           </span>
           <WeatherDayBadge dateKey={weekDates[activeDay].key} dayName={DAY_NAMES[activeDay]} onOpen={openWeather} />
         </div>
+
+        {weekDates[activeDay].holiday && (
+          <p className="flex items-center gap-2.5 rounded-2xl bg-[var(--color-md-error-container)] px-4 py-3 text-sm text-[var(--color-md-on-error-container)] soft:rounded-[24px]">
+            <Sun className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>
+              <strong className="font-bold">{weekDates[activeDay].holiday}</strong>
+              {dayClasses.length > 0 ? ': ese día no tienes clases. Debajo está tu horario de siempre.' : ': ese día no tienes clases.'}
+            </span>
+          </p>
+        )}
 
         {dayClasses.length === 0 ? (
           <EmptyState

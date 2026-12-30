@@ -132,7 +132,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
   const { events, setDone } = useAgenda();
   const pendingEvents = pendingOfSubject(events, subject.id, todayKey);
   const now = useMinuteNow();
-  const nextClass = subject.isArchived ? null : nextClassLabel(slots, now, timeFormatter.time);
+  const nextClass = subject.isArchived ? null : nextClassLabel(slots, now, timeFormatter.time, events);
 
   // Al completarlo desaparece de la lista: el aviso dice qué pasó y deja volver atrás
   const complete = async (event: AgendaEvent) => {

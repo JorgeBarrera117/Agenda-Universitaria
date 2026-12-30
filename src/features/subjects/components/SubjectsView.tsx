@@ -498,7 +498,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
             const docCount = getDocumentCountForSubject(subject.id);
             const prof = professorOf(subject);
             const pendingCount = subject.isArchived ? 0 : pendingOfSubject(events, subject.id, todayKey).length;
-            const nextClass = subject.isArchived ? null : nextClassLabel(subjectSlots, now, formatter.time);
+            const nextClass = subject.isArchived ? null : nextClassLabel(subjectSlots, now, formatter.time, events);
 
             return (
               <Card
