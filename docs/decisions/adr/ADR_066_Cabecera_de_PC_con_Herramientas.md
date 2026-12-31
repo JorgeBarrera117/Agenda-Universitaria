@@ -3,7 +3,7 @@ title: "ADR 066: Cabecera de PC con Herramientas"
 date_created: 2026-12-30
 date_modified: 2026-12-30
 type: permanente
-status: borrador
+status: aceptado
 tags: [programacion, adr, ux, ui, pwa, windows]
 project: "Agenda Universitaria"
 madurez: semilla
@@ -12,7 +12,7 @@ madurez: semilla
 # ADR 066: Cabecera de PC con Herramientas
 
 ## Estado
-**En borrador (2026-12-30)**, en `borrador/recomendaciones-ux` de la web y de la nativa. Sin unir ni publicar.
+**Aceptado (2026-12-30)**. Publicado el 2026-12-30 en la 1.7.11.37 (web y Windows) y en la nativa 2.0.4 (Android).
 
 ## Contexto
 - La cabecera de PC de la versión publicada tenía dos niveles, con un hueco para las secciones. Gustaban su forma y su grosor, pero casi todo su ancho quedaba vacío.

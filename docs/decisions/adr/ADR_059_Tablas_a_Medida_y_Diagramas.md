@@ -3,7 +3,7 @@ title: "ADR 059: Tablas a la medida y diagramas con flechas en los apuntes"
 date_created: 2026-12-30
 date_modified: 2026-12-30
 type: permanente
-status: borrador
+status: aceptado
 tags: [programacion, adr, ux, tiptap, prosemirror, svg, apuntes, android]
 project: "Agenda Universitaria"
 madurez: semilla
@@ -12,7 +12,7 @@ madurez: semilla
 # ADR 059: Tablas a la medida y diagramas con flechas en los apuntes
 
 ## Estado
-**En borrador (2026-12-30)**, en `borrador/recomendaciones-ux` de la web y de la nativa. Sin unir ni publicar. Sigue a [ADR 058](ADR_058_Todas_las_Opciones_del_Editor.md).
+**Aceptado (2026-12-30)**. Publicado el 2026-12-30 en la 1.7.11.37 (web y Windows) y en la nativa 2.0.4 (Android). Sigue a [ADR 058](ADR_058_Todas_las_Opciones_del_Editor.md).
 
 ## Contexto
 El dueño pidió tres cosas del editor de apuntes: mover una tabla entera a cualquier lugar de la hoja, unir objetos con flechas o líneas, como en Canva, y cambiar a su gusto el ancho de las columnas y el alto de las filas, como en Canva, Word o Excel. Las tablas repartían siempre el ancho por igual y las formas eran imágenes sueltas que no se relacionaban entre sí.

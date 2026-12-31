@@ -10,6 +10,39 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > se generaron a partir de ese archivo; al publicar, añade aquí la entrada nueva con el mismo texto.
 > Las versiones 1.7.10.23 a 1.7.10.38 no tienen entrada en este registro: consulta GitHub Releases.
 
+## [1.7.11.37] - 2026-12-30
+
+**Todo más a mano y apuntes a tu gusto**
+
+- **Nuevo:** Buscador general en la computadora: con «Ctrl + K» encuentras materias, docentes, tareas, apuntes y archivos desde cualquier pantalla.
+- **Nuevo:** Atajos en la computadora: «Alt + 1» a «Alt + 5» cambian de apartado, «Alt + N» crea algo nuevo, «Esc» vuelve atrás y el clic derecho abre el menú de cada tarjeta.
+- **Nuevo:** En la computadora, al tocar una clase, una tarea o un archivo, su ficha se abre a un lado y no pierdes de vista la lista.
+- **Nuevo:** Horario: mira tu semana por horas, además de por tarjetas.
+- **Nuevo:** Apuntes: arrastra una foto a la izquierda, a la derecha o al centro. Con «Texto al lado» eliges si el texto la rodea.
+- **Nuevo:** Apuntes: haz un diagrama con cuadros, óvalos, rombos y notas, y únelos con líneas o flechas que los siguen al moverlos.
+- **Nuevo:** Apuntes: cambia el ancho de las columnas y el alto de las filas arrastrando sus bordes, y mueve la tabla entera a cualquier lugar de la hoja.
+- **Nuevo:** Apuntes: «Todas las opciones» te enseña cada herramienta con su nombre. Escribe lo que quieres hacer («poner foto», «tabla», «negrilla») y te lleva a ella.
+- **Nuevo:** Apuntes: pon hasta ocho opciones en «Favoritas». Ahí mismo están las últimas que usaste.
+- **Nuevo:** «Importar» ahora también lee códigos QR, en Materias, Docentes, Apuntes y Archivos. Antes solo abría archivos.
+- **Nuevo:** Mi perfil: 63 adornos para tu foto, por temas (ninjas, piratas, magia, poder…). Pon uno encima y otro detrás, y míralos en tu foto antes de elegir.
+- **Mejora:** En la computadora, el buscador, los filtros y los datos de cada apartado van dentro de la cabecera, que queda fija al bajar.
+- **Mejora:** Donde sale el nombre de una materia, va delante su ícono con su color, el que tú elegiste.
+- **Mejora:** Las fichas de clases, tareas, materias, docentes, archivos y apuntes se leen de un vistazo: cada dato con su ícono, su nombre y el texto completo, más grande.
+- **Mejora:** Buscadores, botones, filtros y tarjetas van alineados, y los nombres se cortan menos.
+- **Mejora:** Anotar algo en la agenda es más rápido: empiezas a escribir el título al abrir, y lo menos usado está en «Más opciones».
+- **Mejora:** La Agenda escribe cada fecha una sola vez, y «Resumen de hoy» muestra solo lo que tienes.
+- **Mejora:** Apuntes: en la barra se ven más opciones a la vez, cada botón dice para qué sirve y, si está en gris, por qué no se puede usar.
+- **Mejora:** Apuntes: «Tabla» tiene menos botones, y puedes unir una celda con la de al lado, la de arriba o la de abajo.
+- **Mejora:** Estudio: «Esta semana» dice cuánto estudiaste cada día sin abrir otra ventana, y «Agregar sesión» está en la cabecera.
+- **Mejora:** En las fichas, las notas largas se pliegan con «Ver todo» y los enlaces que escribiste se pueden tocar.
+- **Mejora:** Los códigos QR salen más grandes, para leerlos a la primera, y «Compartir» se explica con menos palabras.
+- **Mejora:** Ajustes resalta solo lo que necesita tu atención, y los permisos opcionales ya no cuentan como pendientes.
+- **Corrección:** Los días libres de tu agenda cuentan en todas partes: ese día el Horario dice «Día libre», la próxima clase es la del siguiente día con clases, y no se avisa de lluvia para clases que no hay.
+- **Corrección:** Unas vacaciones que ya empezaron salían en la Agenda con la fecha de su primer día. Ahora están en «Hoy» y dicen hasta cuándo duran.
+- **Corrección:** Apuntes: el tamaño de letra de la barra es el que se ve, también en los títulos.
+- **Corrección:** Apuntes: en la vista de hoja, una foto a un lado podía meterse en el margen o dejar una hoja vacía. Al exportar a Word, el texto ya rodea las fotos.
+- **Corrección:** En Clima, «Ahora» podía mostrar dos temperaturas distintas en la misma pantalla.
+
 ## [1.7.11.36] - 2026-12-22
 
 **Cambiar de apartado ahora es inmediato**

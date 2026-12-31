@@ -1,7 +1,13 @@
 # Política de versiones
 
-Una sola versión para las tres plataformas (Web, Android y Windows). Estado actual: **1.7.11.11**
-(`versionCode` 171117).
+Desde el 21 dic 2026 hay dos numeraciones. Estado al 30 dic 2026:
+
+- **Web y Windows:** `1.7.11.N`, ahora **1.7.11.37**.
+- **Android (app nativa):** `2.0.N`, ahora **2.0.4** (`versionCode` 200004). Se escribe en su repositorio,
+  en `composeApp/build.gradle.kts` y `Changelog.kt`.
+
+`android/app/build.gradle` de este repositorio se queda en 1.7.11.33 (`versionCode` 171153), la última PWA
+de Android: ya no se sube con cada versión.
 
 ## Esquema
 
@@ -22,7 +28,7 @@ La comparación de versiones está en `src/shared/utils/version.ts` (`compareVer
 ## `versionCode` de Android
 
 Entero que **solo crece**: cada APK publicado (también los de prueba) usa el anterior **+ 1**. No hay
-fórmula: 1.7.11.10 → 171116, 1.7.11.11 → 171117. Android rechaza instalar un `versionCode` menor o igual
+fórmula: nativa 2.0.3 → 200003, 2.0.4 → 200004. Android rechaza instalar un `versionCode` menor o igual
 al instalado, así que **nunca se reutiliza ni se baja**.
 
 ## Dónde se escribe
@@ -30,7 +36,7 @@ al instalado, así que **nunca se reutiliza ni se baja**.
 | Archivo | Campo |
 |---|---|
 | `src/shared/constants/appInfo.ts` | `version` (la que muestra y compara la app) |
-| `android/app/build.gradle` | `versionCode` y `versionName` |
+| `android/app/build.gradle` | Nada: se queda en la 1.7.11.33 |
 | `package.json` | `version`, `build.buildVersion`, `build.nsis.artifactName`, `build.portable.artifactName` |
 | `src/shared/constants/changelog.ts` | Entrada de la versión (Novedades) |
 | `public/version.json` | `latestVersion` y enlaces — **solo después** de publicar la Release |
@@ -46,7 +52,8 @@ El procedimiento completo, con comprobaciones, está en [docs/release-process.md
 - **1.6:** ergonomía móvil, respaldos en Android (SAF), navegación agrupada.
 - **1.7.0 – 1.7.9:** Material Design 3, paletas Material You, documentos, versión de Windows (Electron).
 - **1.7.10:** widgets, Google Play preparado (variantes), transferencia por QR, accesibilidad, Agenda, modo estudio.
-- **1.7.11:** Sala de Intercambio Local, editor de apuntes tipo Word (A4, APA, fórmulas), auditorías de accesibilidad, servidor MCP (prototipo).
+- **1.7.11:** Sala de Intercambio Local, editor de apuntes tipo Word (A4, APA, fórmulas), auditorías de accesibilidad, servidor MCP, campus virtual, avisos múltiples y campana, clima, buscador general y diagramas en los apuntes.
+- **2.0 (Android):** app nativa que reemplaza a la PWA de Android (ADR 050).
 
 El detalle de cada versión está en la app (Ajustes → Acerca de → Novedades), en
 `src/shared/constants/changelog.ts` y en [GitHub Releases](https://github.com/JorgeBarrera117/Agenda-Universitaria/releases).

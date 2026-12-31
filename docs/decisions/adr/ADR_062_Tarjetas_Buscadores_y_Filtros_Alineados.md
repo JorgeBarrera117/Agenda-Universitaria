@@ -3,7 +3,7 @@ title: "ADR 062: Tarjetas, buscadores y filtros alineados"
 date_created: 2026-12-30
 date_modified: 2026-12-30
 type: permanente
-status: borrador
+status: aceptado
 tags: [programacion, adr, ux, diseño, android, pwa]
 project: "Agenda Universitaria"
 madurez: semilla
@@ -12,7 +12,7 @@ madurez: semilla
 # ADR 062: Tarjetas, buscadores y filtros alineados
 
 ## Estado
-**En borrador (2026-12-30)**, en `borrador/recomendaciones-ux` de la web y de la nativa. Sin unir ni publicar. Sigue a [ADR 061](ADR_061_Botones_que_se_Explican.md).
+**Aceptado (2026-12-30)**. Publicado el 2026-12-30 en la 1.7.11.37 (web y Windows) y en la nativa 2.0.4 (Android). Sigue a [ADR 061](ADR_061_Botones_que_se_Explican.md).
 
 ## Contexto
 El dueño pidió arreglar «la disposición de elementos de todas las tarjetas, botones de búsqueda, filtros, etc.». Al ver todas las secciones, en el teléfono y en la PC, se repetían los mismos fallos:

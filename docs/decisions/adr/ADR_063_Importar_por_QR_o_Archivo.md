@@ -3,7 +3,7 @@ title: "ADR 063: Importar por código QR o por archivo"
 date_created: 2026-12-30
 date_modified: 2026-12-30
 type: permanente
-status: borrador
+status: aceptado
 tags: [programacion, adr, ux, compartir, qr, android, pwa, windows]
 project: "Agenda Universitaria"
 madurez: semilla
@@ -12,7 +12,7 @@ madurez: semilla
 # ADR 063: Importar por código QR o por archivo
 
 ## Estado
-**En borrador (2026-12-30)**, en `borrador/recomendaciones-ux` de la web y de la nativa. Sin unir ni publicar. Completa a [ADR 046](ADR_046_Compartir_Unificado_y_QR_Universal.md).
+**Aceptado (2026-12-30)**. Publicado el 2026-12-30 en la 1.7.11.37 (web y Windows) y en la nativa 2.0.4 (Android). Completa a [ADR 046](ADR_046_Compartir_Unificado_y_QR_Universal.md).
 
 ## Contexto
 Cada tipo de información puede mostrarse como código QR desde su «Compartir». El lector existía, pero solo dentro de «Compartir»: el botón «Importar» de cada apartado abría directamente el selector de archivos. El dueño lo señaló: «importar debería poder también leer los QR, no solo leer los archivos que uno tiene en el cel». Además, Archivos se comparte por QR y no tenía «Importar».

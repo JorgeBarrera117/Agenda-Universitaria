@@ -3,7 +3,7 @@ title: "ADR 060: Barra del editor: lo más usado, a mano"
 date_created: 2026-12-30
 date_modified: 2026-12-30
 type: permanente
-status: borrador
+status: aceptado
 tags: [programacion, adr, ux, accesibilidad, tiptap, apuntes, android]
 project: "Agenda Universitaria"
 madurez: semilla
@@ -12,7 +12,7 @@ madurez: semilla
 # ADR 060: Barra del editor: lo más usado, a mano
 
 ## Estado
-**En borrador (2026-12-30)**, en `borrador/recomendaciones-ux` de la web y de la nativa. Sin unir ni publicar. Sigue a [ADR 058](ADR_058_Todas_las_Opciones_del_Editor.md).
+**Aceptado (2026-12-30)**. Publicado el 2026-12-30 en la 1.7.11.37 (web y Windows) y en la nativa 2.0.4 (Android). Sigue a [ADR 058](ADR_058_Todas_las_Opciones_del_Editor.md).
 
 ## Contexto
 Medido en el editor, con el teléfono a 375 px de ancho:

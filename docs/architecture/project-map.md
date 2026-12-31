@@ -1,7 +1,7 @@
 # Mapa del proyecto
 
-Referencia de **dónde está cada cosa** y **cómo se conectan las piezas**. Estado al 18 dic 2026,
-versión 1.7.11.30. Para el *porqué* de cada decisión, ver [`docs/decisions/`](../decisions/README.md).
+Referencia de **dónde está cada cosa** y **cómo se conectan las piezas**. Estado al 30 dic 2026,
+versión 1.7.11.37. Para el *porqué* de cada decisión, ver [`docs/decisions/`](../decisions/README.md).
 
 ---
 
@@ -39,7 +39,8 @@ flowchart LR
 | Plataforma | Entrega | Cómo se actualiza |
 |---|---|---|
 | Web (PWA) | GitHub Pages (`deploy-pages.yml`) | Service Worker al recargar |
-| Android | APK en GitHub Releases (variante `github`) | La app lee `version.json`, descarga el APK y verifica su SHA-256 |
+| Android | Desde el 21 dic 2026, la **app nativa** 2.x (Kotlin y Compose, en otro repositorio; ADR 022 y 050) | Lee `public/nativa/version.json`, descarga el APK y verifica su SHA-256 |
+| Android (PWA, hasta la 1.7.11.33) | El proyecto `android/` de aquí: ya no se publica | El apartado `android` de `version.json` la pasa a la nativa |
 | Windows | Instalador NSIS + portable en GitHub Releases | La app descarga el instalador, verifica el SHA-256 y lo ejecuta |
 | Google Play | Variante `play` preparada (`bundlePlayRelease`) | **No publicada todavía** (falta la llave de Play) |
 
@@ -60,6 +61,7 @@ Agenda Universitaria/
 │   ├── main.tsx            Entrada (ErrorBoundary global, Service Worker)
 │   ├── electron.d.ts       Tipos de window.electronAPI (contrato con preload.cjs)
 │   ├── features/           Un módulo por dominio (ver §3)
+│   ├── island/             Editor de apuntes que va dentro de la app nativa de Android (`npm run build:island`, ADR 058)
 │   └── shared/             Componentes, base de datos, servicios y utilidades comunes (ver §4)
 ├── AGENTS.md / CLAUDE.md   Reglas para asistentes de IA
 ├── capacitor.config.ts     appId com.agenda.universitaria, webDir dist, esquema https
@@ -92,6 +94,7 @@ feature/
 | `agenda` | Tareas, exámenes, lecciones, foros, cumpleaños, recordatorios y días libres; calendario mensual; avisos múltiples/diarios, series y subtareas (ADR 043) | `AgendaView.tsx`, `MonthCalendar.tsx`, `AgendaEventForm.tsx`, `agendaRepository.ts`, `agendaDates.ts`, `agendaAlerts.ts`, `agendaNotifications.ts` |
 | `alerts` | Campana de avisos: los de hoy según llegan, historial, pendientes y resumen del día (ADR 044 y 054) | `AlertCenterButton.tsx`, `AlertCenterView.tsx`, `AlertSections.tsx`, `DaySummarySheet.tsx`, `useAlertDelivery.ts`, `alertCenter.ts`, `alertLog.ts` |
 | `weather` | Clima de tu ciudad (Open-Meteo): cabecera y días del Horario, página «Clima», resumen del día y bandeja de Windows (ADR 052) | `weatherStore.ts`, `weatherService.ts`, `utils/weather.ts`, `WeatherPanels.tsx`, `WeatherNowPiece.tsx`, `WeatherDayBadge.tsx` |
+| `search` | Buscador general de la PC (`Ctrl+K`) sobre materias, docentes, agenda, apuntes y archivos (ADR 056) | `GlobalSearchDialog.tsx`, `utils/globalSearch.ts` |
 | `share` | Compartir unificado y QR universal (`agenda-share://v1` `inline` y `lan` cifrado por bloques de 512 KiB, `.agevent`, `agenda_link`) (ADR 046) | `shareHubStore.ts`, `ShareHubHost.tsx`, `ScheduleShareSheet.tsx`, `ItemShareSheet.tsx`, `QuickShareSendModal.tsx`, `UniversalQrScannerModal.tsx`, `quickShareProtocol.ts`, `quickShareCrypto.ts`, `quickShareService.ts`, `eventAndLinkFormat.ts` |
 | `campus` | Campus virtual (Moodle) por calendario iCal: enlace o archivo, cursos ↔ materias e importación a la agenda sin duplicar (ADR 019); bandeja de novedades `Agenda \| Campus` (ADR 048) | `CampusView.tsx`, `CampusNewsCard.tsx`, `useCampusNews.ts`, `useCampusInbox.ts`, `utils/campusNews.ts`, `CampusSettings.tsx`, `CampusPairing.tsx`, `useCampus.ts`, `campusRepository.ts`, `campusDownload.ts`, `utils/icsParser.ts`, `utils/campusActivities.ts`, `utils/courseMatching.ts`, `utils/campusPageText.ts`, `services/campusLogin.ts`, `utils/enrolledCourses.ts`, `utils/campusHistory.ts` |
 | `subjects` | Materias (color, ícono, créditos), documentos por materia (metadatos en Dexie v10 `subjectDocuments`, ADR 049), fin de semestre | `SubjectsView.tsx`, `subjectRepository.ts`, `documentRepository.ts`, `types/document.ts`, `documentStorage.ts` (AgendaDocsCacheDB), `academicCycleService.ts` |
@@ -115,7 +118,7 @@ configuración vive en `src/shared/navigation/sections.ts`. Las pestañas no se 
 
 | Carpeta | Contenido |
 |---|---|
-| `db/AppDatabase.ts` | Esquema Dexie y datos de demostración (`seedInitialDataIfEmpty`) |
+| `db/AppDatabase.ts` | Esquema Dexie (la app empieza vacía) |
 | `components/` | Navbar, BottomNav, `Modal`, `PageHeader`, `ContextualToast`, `DraggableFAB` (botón de agregar) con `FabCapsule`, `FloatingSectionSwitcher` y `FloatingMenuButton` (lo que flota debajo; posición en `fabLayout.ts`, colores en `floatingStyles.ts` — ADR 016), `M3Select`, `ErrorBoundary`, átomos (`Button`, `Card`, `Badge`) y formularios (`FormSheet`, `FormField`…) |
 | `constants/` | `appInfo.ts` (versión visible) y `changelog.ts` (Novedades dentro de la app; fuente de las notas de cada versión) |
 | `hooks/` | `useBackButton` (pila LIFO del botón Atrás), `useInAppUpdate`, `useSwipeNavigation`, `useMediaQuery`… |
@@ -123,6 +126,7 @@ configuración vive en `src/shared/navigation/sections.ts`. Las pestañas no se 
 | `plugins/` | Envoltorios TypeScript de los plugins nativos de Android (`widgetBridge.ts`, `localRoom.ts`) |
 | `utils/` | `backup.ts` y `backupSchema.ts` (formato de respaldo v2 y su validación pura, probado con `npm run test:backup`), `backupSummary.ts` (comparar una copia con lo actual antes de restaurarla), `uiPreferences.ts` (acceso seguro a preferencias visuales en `localStorage`), `keyboardNav.ts` (navegación roving tabindex con flechas/Home/End), `sanitizeHtml.ts` (DOMPurify), `theme.ts` y `paletteGenerator.ts` (Material You), `calendarDates.ts`, `version.ts` |
 | `styles/`, `theme/` | Clases de superficie comunes y tokens |
+| `avatar/` | Los 63 adornos de la foto de perfil; la nativa los genera desde aquí con `tools/sync-avatar.mjs` (ADR 065) |
 | `seasons/`, `wallpapers/` | Efectos de temporada y patrones del papel tapiz |
 
 ---

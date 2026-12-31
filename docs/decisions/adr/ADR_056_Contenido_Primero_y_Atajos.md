@@ -3,7 +3,7 @@ title: "ADR 056: El contenido primero, y atajos en PC y en Android"
 date_created: 2026-12-29
 date_modified: 2026-12-29
 type: permanente
-status: borrador
+status: aceptado
 tags: [programacion, adr, ux, compose, react, atajos, gestos]
 project: "Agenda Universitaria"
 madurez: semilla
@@ -12,7 +12,7 @@ madurez: semilla
 # ADR 056: El contenido primero, y atajos en PC y en Android
 
 ## Estado
-**En borrador (2026-12-29)**, en las ramas `borrador/recomendaciones-ux` de la web y de la nativa. Sin unir ni publicar: el dueño quiere ver antes cómo queda.
+**Aceptado (2026-12-29)**. Publicado el 2026-12-30 en la 1.7.11.37 (web y Windows) y en la nativa 2.0.4 (Android).
 
 ## Contexto
 Una revisión de las dos versiones con datos de prueba encontró:

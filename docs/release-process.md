@@ -4,6 +4,10 @@ Procedimiento completo para publicar Android + Windows en GitHub Releases y avis
 instaladas. Es el mismo que se usó en la 1.7.11.11. **Publicar es público e irreversible para quien
 actualice:** sigue el orden y no te saltes las comprobaciones.
 
+> **Desde el 21 dic 2026** esta guía publica solo **web y Windows** (`1.7.11.N`). Android es la app nativa
+> (`2.0.N`), que se compila en su repositorio: ver el [§3](#3-compilar-android-app-nativa). `android/app/build.gradle` de aquí
+> se queda en 1.7.11.33.
+
 > Requisitos: entorno de [SETUP.md](../SETUP.md), `gh` (GitHub CLI) con sesión iniciada y la **llave
 > de firma de Android** restaurada en `%USERPROFILE%\.android\debug.keystore` (ver SETUP §5).
 
@@ -12,7 +16,7 @@ actualice:** sigue el orden y no te saltes las comprobaciones.
 ## 0. Esquema de versiones
 
 - Versión de 4 números: `1.7.11.N` (ver [VERSIONING.md](../VERSIONING.md)).
-- `versionCode` de Android: el anterior **+ 1**, nunca se repite (1.7.11.10 → 171116, 1.7.11.11 → 171117).
+- `versionCode` de Android (nativa): el anterior **+ 1**, nunca se repite (2.0.3 → 200003, 2.0.4 → 200004).
 - **Versiones de prueba privadas:** quinto número (`1.7.11.11.1`), `versionCode` siguiente, Release en
   **borrador** y **sin tocar `public/version.json`** (ver §7).
 
@@ -39,11 +43,10 @@ y los `highlights` de `version.json`.
 
 Añade también la misma entrada arriba de [CHANGELOG.md](../CHANGELOG.md) (formato `## [versión] - fecha`, con **Nuevo / Mejora / Corrección**).
 
-## 2. Subir la versión (4 archivos)
+## 2. Subir la versión (3 archivos)
 
 | Archivo | Qué cambiar |
 |---|---|
-| `android/app/build.gradle` | `versionCode` (+1) y `versionName "1.7.11.12"` |
 | `package.json` | `"version"`, `build.nsis.artifactName` (`…Setup-v1.7.11.12.${ext}`), `build.portable.artifactName` (`…Portable-v1.7.11.12.${ext}`) y `build.buildVersion` |
 | `src/shared/constants/appInfo.ts` | `version: '1.7.11.12'` |
 | `src/shared/constants/changelog.ts` | La entrada del paso 1 |
@@ -55,23 +58,20 @@ Comprueba y guarda:
 ```powershell
 npx tsc -b --noEmit
 npx oxlint            # 0 avisos; no añadas ninguno
-git add android/app/build.gradle package.json src/shared/constants/appInfo.ts src/shared/constants/changelog.ts
+git add package.json src/shared/constants/appInfo.ts src/shared/constants/changelog.ts
 git commit -m "chore(release): bump version to 1.7.11.12"
 git push origin main
 ```
 
-## 3. Compilar Android
+## 3. Compilar Android (app nativa)
 
-Encadenado: cada paso solo corre si el anterior terminó bien.
+En `E:\proyectos\Agenda-Universitaria-Nativa`, con `versionCode`, `versionName` y `Changelog.kt` ya subidos.
+**Sin** `-PagendaEnParalelo`: con esa opción sale la copia de pruebas, que tiene otro identificador.
 
 ```powershell
-npm run build
-npx cap sync android
-cd android
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-24"
-.\gradlew.bat assembleGithubDebug --no-daemon
-cd ..
-Copy-Item android\app\build\outputs\apk\github\debug\app-github-debug.apk Agenda-Universitaria-v1.7.11.12.apk
+.\gradlew.bat --gradle-user-home "E:\DevCache\gradle" :composeApp:testReleaseUnitTest :composeApp:assembleRelease
+Copy-Item composeApp\build\outputs\apk\release\composeApp-release.apk Agenda-Universitaria-v2.0.4.apk
 ```
 
 **Copia el APK solo si Gradle terminó con «BUILD SUCCESSFUL».** Una vez, un build fallido dejó el APK
@@ -80,44 +80,45 @@ de la versión anterior y casi se publicó con el nombre nuevo.
 Verifica antes de publicar (las herramientas están en `%LOCALAPPDATA%\Android\Sdk\build-tools\<versión>\`):
 
 ```powershell
-aapt2 dump badging Agenda-Universitaria-v1.7.11.12.apk | Select-Object -First 1   # versionCode y versionName nuevos
-apksigner verify --print-certs Agenda-Universitaria-v1.7.11.12.apk               # SHA-256 1f386dcf…fdda69
+aapt2 dump badging Agenda-Universitaria-v2.0.4.apk | Select-Object -First 1   # com.agenda.universitaria, versionCode y versionName nuevos
+apksigner verify --print-certs Agenda-Universitaria-v2.0.4.apk               # SHA-256 1f386dcf…fdda69
 ```
 
 - El SHA-256 del certificado **debe** ser `1f386dcffa5ac39e6ee1638e14bb75b6cb1414ab7dcffc2660456afe93fdda69`. Si es otro, no publiques: las apps instaladas no podrían actualizarse.
-- Comprueba que el APK lleva la web nueva: dentro de `assets/public/assets/appInfo-*.js` debe aparecer la versión nueva.
+- Pruébalo como **actualización** en un emulador: instala encima la versión pública anterior y comprueba que conserva los datos.
+- Se publica con `--latest=false` (la «más reciente» del repositorio es la de Windows). Cómo anunciarla está en el §6.
 
 ## 4. Compilar Windows
 
 ```powershell
-npx electron-builder --win --config.directories.output=release/v1.7.11.12
-Copy-Item release\v1.7.11.12\Agenda-Universitaria-Setup-v1.7.11.12.exe, release\v1.7.11.12\Agenda-Universitaria-Portable-v1.7.11.12.exe .
+npm run build
+$salida = "$env:TEMP\agenda-release-v1.7.11.12"
+npx electron-builder --win --config.directories.output=$salida
+Copy-Item $salida\Agenda-Universitaria-Setup-v1.7.11.12.exe, $salida\Agenda-Universitaria-Portable-v1.7.11.12.exe .
 ```
 
-- Usa una carpeta de salida propia (`release/v<versión>`): si la app de escritorio está abierta desde `release/win-unpacked`, electron-builder falla con `EBUSY`. No cierres la app de nadie para compilar.
-- Usa `dist/` del paso 3 (no hace falta volver a compilar la web).
-- Opcional: comprobar que `release/v…/win-unpacked/resources/app.asar` lleva el `appInfo-*.js` nuevo. Con `@electron/asar`, extrae **siempre en una carpeta temporal**, nunca en la raíz del repositorio (puede sobrescribir `index.html`).
+- Usa una carpeta de salida propia y **fuera del proyecto** (dentro daba `EPERM`): si la app de escritorio está abierta desde `release/win-unpacked`, electron-builder falla con `EBUSY`. No cierres la app de nadie para compilar.
+- Opcional: comprobar que `win-unpacked/resources/app.asar`, en esa carpeta, lleva el `appInfo-*.js` nuevo. Con `@electron/asar`, extrae **siempre en una carpeta temporal**, nunca en la raíz del repositorio (puede sobrescribir `index.html`).
 
 ## 5. Publicar la Release
 
 ```powershell
-Get-FileHash Agenda-Universitaria-v1.7.11.12.apk, Agenda-Universitaria-Setup-v1.7.11.12.exe, Agenda-Universitaria-Portable-v1.7.11.12.exe -Algorithm SHA256
+Get-FileHash Agenda-Universitaria-Setup-v1.7.11.12.exe, Agenda-Universitaria-Portable-v1.7.11.12.exe -Algorithm SHA256
 $sha = git rev-parse HEAD   # el SHA completo: gh rechaza el corto
-gh release create v1.7.11.12 Agenda-Universitaria-v1.7.11.12.apk Agenda-Universitaria-Setup-v1.7.11.12.exe Agenda-Universitaria-Portable-v1.7.11.12.exe --target $sha --title "v1.7.11.12 — <tema>" --notes-file notas.md --latest
+gh release create v1.7.11.12 Agenda-Universitaria-Setup-v1.7.11.12.exe Agenda-Universitaria-Portable-v1.7.11.12.exe --target $sha --title "v1.7.11.12 — <tema>" --notes-file notas.md --latest
 ```
 
 Plantilla de `notas.md`: las secciones del changelog (Nuevo / Mejora / Corrección) y al final:
 
 ```markdown
 ## Descargas (SHA-256)
-- Android: `Agenda-Universitaria-v1.7.11.12.apk` — `<sha>`
 - Windows (instalador): `Agenda-Universitaria-Setup-v1.7.11.12.exe` — `<sha>`
 - Windows (portable): `Agenda-Universitaria-Portable-v1.7.11.12.exe` — `<sha>`
 
 Las apps instaladas se actualizan solas desde Ajustes → Acerca de la agenda → Buscar actualizaciones.
 ```
 
-**Verifica la publicación:** descarga los tres archivos desde
+**Verifica la publicación:** descarga los archivos desde
 `https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.12/<archivo>`
 (en una carpeta temporal) y comprueba que sus SHA-256 coinciden con los locales. Comprueba también que
 `gh api repos/JorgeBarrera117/Agenda-Universitaria/releases/latest --jq .tag_name` devuelve la nueva.
@@ -129,8 +130,8 @@ Las apps instaladas se actualizan solas desde Ajustes → Acerca de la agenda �
   "latestVersion": "1.7.11.12",
   "releaseDate": "2026-12-01",
   "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
-  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.12/Agenda-Universitaria-v1.7.11.12.apk",
-  "apkSha256": "<sha del APK>",
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.33/Agenda-Universitaria-v1.7.11.33.apk",
+  "apkSha256": "<no cambia: es el del APK puente 1.7.11.33>",
   "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.12/Agenda-Universitaria-Setup-v1.7.11.12.exe",
   "desktopSha256": "<sha del instalador Setup>",
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",

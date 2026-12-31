@@ -3,7 +3,7 @@ title: "ADR 065: Mi perfil y los adornos de la foto"
 date_created: 2026-12-30
 date_modified: 2026-12-30
 type: permanente
-status: borrador
+status: aceptado
 tags: [programacion, adr, ux, ui, perfil, android, pwa, windows]
 project: "Agenda Universitaria"
 madurez: semilla
@@ -12,7 +12,7 @@ madurez: semilla
 # ADR 065: Mi perfil y los adornos de la foto
 
 ## Estado
-**En borrador (2026-12-30)**, en `borrador/recomendaciones-ux` de la web y de la nativa. Sin unir ni publicar.
+**Aceptado (2026-12-30)**. Publicado el 2026-12-30 en la 1.7.11.37 (web y Windows) y en la nativa 2.0.4 (Android).
 
 ## Contexto
 El dueño pidió pulir «Mi perfil», ver mejor los adornos de la foto, añadir más y tener «íconos de cada anime famoso». También, seguir puliendo las fichas. Al revisarlo:

@@ -3,7 +3,7 @@ title: "ADR 058: Todas las opciones del editor en un panel con buscador"
 date_created: 2026-12-30
 date_modified: 2026-12-30
 type: permanente
-status: borrador
+status: aceptado
 tags: [programacion, adr, ux, accesibilidad, tiptap, apuntes, android]
 project: "Agenda Universitaria"
 madurez: semilla
@@ -12,7 +12,7 @@ madurez: semilla
 # ADR 058: Todas las opciones del editor en un panel con buscador
 
 ## Estado
-**En borrador (2026-12-30)**, en `borrador/recomendaciones-ux` de la web y de la nativa. Sin unir ni publicar. Sigue a [ADR 057](ADR_057_Fotos_y_Texto_en_los_Apuntes.md).
+**Aceptado (2026-12-30)**. Publicado el 2026-12-30 en la 1.7.11.37 (web y Windows) y en la nativa 2.0.4 (Android). Sigue a [ADR 057](ADR_057_Fotos_y_Texto_en_los_Apuntes.md).
 
 ## Contexto
 El editor tiene unas sesenta funciones. En el teléfono estaban en una tira de íconos sin nombre que hay que deslizar, y había que saber en qué apartado vive cada una. Además:

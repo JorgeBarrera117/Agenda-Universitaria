@@ -1,7 +1,7 @@
 # Guía de traspaso
 
 Para quien continúe **Agenda Universitaria** en otra computadora: una persona o un asistente de IA.
-Léela entera antes de cambiar código. Estado al **21 dic 2026**, versión publicada **1.7.11.33**.
+Léela entera antes de cambiar código. Estado al **30 dic 2026**: publicadas la **1.7.11.37** (web y Windows) y la **nativa 2.0.4** (Android).
 
 ---
 
@@ -16,7 +16,7 @@ Léela entera antes de cambiar código. Estado al **21 dic 2026**, versión publ
 ## 2. Primer día
 
 1. Prepara el entorno con [SETUP.md](../SETUP.md) (Node 24, JDK 24, Android SDK 36, `gh`).
-2. `npm ci` y `npm run dev` → `http://localhost:5173` (la primera vez carga datos de demostración).
+2. `npm ci` y `npm run dev` → `http://localhost:5173` (empieza vacía: no hay datos de demostración).
 3. Lee el [mapa del proyecto](architecture/project-map.md): dónde está cada cosa.
 4. Ojea las [decisiones de arquitectura](decisions/README.md), sobre todo la 001 (stack), 003 (botón Atrás), 004 (seguridad), 005 (tokens de diseño) y 008 (distribución).
 5. Si vas a publicar: consigue la **llave de firma de Android** (SETUP §5) y lee [release-process.md](release-process.md).
@@ -106,7 +106,7 @@ Resumen (el detalle con comprobaciones está en [release-process.md](release-pro
 
 ## 8. Estado y pendientes
 
-- **En borrador: el contenido primero y atajos (29 dic 2026; rama `borrador/recomendaciones-ux`, sin unir ni publicar, [ADR 056](decisions/adr/ADR_056_Contenido_Primero_y_Atajos.md)):**
+- **Publicada: 1.7.11.37, todo más a mano y apuntes a tu gusto (web y Windows, 30 dic 2026; en `main` desde `borrador/recomendaciones-ux`, [ADR 056](decisions/adr/ADR_056_Contenido_Primero_y_Atajos.md) a [066](decisions/adr/ADR_066_Cabecera_de_PC_con_Herramientas.md)), a la vez que la nativa 2.0.4:**
   - **PC:** buscador general (`features/search`, `Ctrl+K`), atajos (`useAppShortcuts.ts`), semana por horas (`WeekHoursView.tsx`), fichas en panel lateral desde 1024 px (`detailPanel.ts`) y clic derecho (`data-context-host`). Alta rápida con «Más opciones» en la Agenda. Pruebas: `npm run test:buscador` y `test:horario`.
   - **Segunda pasada:** los días libres cuentan en Horario y Materias (`holidayOn` en `useCampusPulse.ts` y `nextClassLabel.ts`), cabeceras de una franja sin hueco (`SectionHeader.tsx`, prop `data`), fechas sin repetir (`agendaWhenLabel`) y Ajustes sin resaltar lo normal.
   - **Tercera pasada:** Esc vuelve atrás en todas las pantallas (`useEscapeBack.ts`, `data-page-back`), fichas y formularios sin rótulos repetidos, acciones de la ficha como botones sueltos y el título del apunte en la barra al bajar.
@@ -126,7 +126,8 @@ Resumen (el detalle con comprobaciones está en [release-process.md](release-pro
   - **Fichas (ADR 064):** cada dato es un `DetailRow` (`DetailKit.tsx`, y su gemelo `ui/DetailKit.kt` en la nativa). No dibujes filas propias; lo que vaya en `leading` mide 40 px.
   - **Adornos de la foto (ADR 065):** se dibujan en `shared/avatar/accessories.ts` y la nativa los genera con `tools/sync-avatar.mjs`. Solo dibujos propios: nada de logos, nombres ni personajes de series. Un texto largo en una ficha va en `DetailText`.
   - **Cabecera de PC (ADR 066):** con Suave y desde 1024 px, `SectionHeader` tiene dos niveles. Lo que busca o filtra va en `tools`, no debajo; una búsqueda que solo existe ahí se ignora si no hay `useWideHeader()`.
-  - **Nativa:** la rama del mismo nombre, versión 2.0.4 sin publicar.
+  - **Ícono de la materia (ADR 062):** donde sale el nombre de una materia va delante su ícono con su color. En la web, `SubjectText.tsx`; en la nativa, `SubjectText` de `ui/CardKit.kt`.
+  - **Nativa:** la 2.0.4 (`versionCode` 200004) sale de la rama del mismo nombre, unida a `main` en su repositorio.
   - En la app de Windows se revisaron los cinco apartados, Ajustes, Avisos y los permisos del primer inicio en una ventana de 920×620, con un perfil temporal; en la quinta pasada, también con datos de prueba. Falta arrastrar una tarea a otro día del calendario.
 - **Publicada: 1.7.11.36, cambiar de pantalla al instante (web y Windows, 22 dic 2026; en `main` desde `borrador/cambio-de-apartado`, ampliación del [ADR 055](decisions/adr/ADR_055_Decoracion_en_un_Lienzo_y_Modo_Ligero.md)):** sin View Transitions (ni entre apartados ni la apertura circular), que retrasaban la pantalla y perdían clics, y la Agenda ya no dibuja las tarjetas que no se ven. Los `.exe` publicados salen de `f3c7f6b`. Falta probarla en una computadora lenta de verdad.
 - **Publicada: 1.7.11.35, la agenda más ligera en la computadora (web y Windows, 22 dic 2026; en `main` desde `borrador/rendimiento-windows`, [ADR 055](decisions/adr/ADR_055_Decoracion_en_un_Lienzo_y_Modo_Ligero.md)):**

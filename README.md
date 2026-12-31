@@ -11,7 +11,7 @@
 
   <br />
 
-  [![Versión](https://img.shields.io/badge/Versión-v1.7.11.33-00639B?style=for-the-badge&logo=tag&logoColor=white)](VERSIONING.md)
+  [![Versión](https://img.shields.io/badge/Versión-v1.7.11.37-00639B?style=for-the-badge&logo=tag&logoColor=white)](VERSIONING.md)
   [![Licencia](https://img.shields.io/badge/Licencia-MIT-emerald?style=for-the-badge&logo=open-source-initiative&logoColor=white)](LICENSE)
   [![Offline First](https://img.shields.io/badge/Arquitectura-Offline--First-violet?style=for-the-badge&logo=pwa&logoColor=white)](docs/architecture/overview.md)
   [![React](https://img.shields.io/badge/React-19.x-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
@@ -52,13 +52,13 @@ En el entorno universitario real, los estudiantes enfrentan frecuentemente redes
 
 ## 📱 Disponibilidad Multiplataforma
 
-El mismo núcleo de código frontend está optimizado para tres entornos de distribución:
+La web y Windows comparten el mismo código (este repositorio). Android tiene desde diciembre de 2026 su propia app nativa, con las mismas funciones y copias compatibles:
 
 | Plataforma | Formato de Entrega | Características Nativas | Estado |
 | :--- | :--- | :--- | :--- |
-| **Navegador Web (PWA)** | Despliegue en **GitHub Pages** | Cacheo con Workbox, instalable como app en Chrome/Safari/Edge, soporte para teclado y ratón. | ✅ Estable (`v1.7.11.33`) |
-| **Teléfono Móvil (Android)** | **`.apk`** en [GitHub Releases](https://github.com/JorgeBarrera117/Agenda-Universitaria/releases) | Avisos de clases y agenda, widgets de inicio, respaldos (SAF), Sala Local (wifi y Bluetooth), compartir por QR universal, botón "Atrás" y actualización desde la app. | ✅ Estable (`v1.7.11.33`) |
-| **Computadora (Windows PC)** | Instalador **`.exe`** (NSIS) y versión portable | Bandeja del sistema y recordatorios, apertura de PDFs/Office con el visor del sistema, compartir por QR cifrado, actualización desde la app y conexión con asistentes de IA (MCP, prototipo). | ✅ Estable (`v1.7.11.33`) |
+| **Navegador Web (PWA)** | Despliegue en **GitHub Pages** | Cacheo con Workbox, instalable como app en Chrome/Safari/Edge, soporte para teclado y ratón. | ✅ Estable (`v1.7.11.37`) |
+| **Teléfono Móvil (Android)** | **`.apk`** en [GitHub Releases](https://github.com/JorgeBarrera117/Agenda-Universitaria/releases) | Avisos de clases y agenda, widgets de inicio, respaldos (SAF), Sala Local (wifi y Bluetooth), compartir por QR universal, botón "Atrás" y actualización desde la app. Desde la 2.0.0 es una app nativa (Kotlin y Compose). | ✅ Estable (`v2.0.4`) |
+| **Computadora (Windows PC)** | Instalador **`.exe`** (NSIS) y versión portable | Bandeja del sistema y recordatorios, apertura de PDFs/Office con el visor del sistema, compartir por QR cifrado, actualización desde la app y conexión con asistentes de IA (MCP). | ✅ Estable (`v1.7.11.37`) |
 | **Google Play** | Variante `play` (AAB) | Preparada, sin el actualizador propio. | ⏳ Sin publicar |
 
 ---
@@ -90,7 +90,11 @@ El mismo núcleo de código frontend está optimizado para tres entornos de dist
 - **Hoja inferior «Compartir y pasar datos»** en Horario con escáner QR universal (`agenda-share://v1`, `agenda-room://v1` y `agenda-transfer://v1`).
 - **Hoja «Compartir [tipo]»** en eventos (`.agevent`), materias (`.agclass`), docentes (`.agcontact` y `.vcf`), apuntes (`.agnote`) y archivos/enlaces: QR directo sin Wi-Fi si es ligero, o red local cifrada por bloques de 512 KiB (AES-256-GCM con AAD) para archivos y apuntes con fotos/audios.
 - **Sala de Intercambio Local:** compartir horarios, eventos, materias, contactos, apuntes y archivos con compañeros en clase, sin internet (wifi o Bluetooth, cifrado con PIN).
-- **Transición circular desde el toque:** al abrir fichas, formularios, Avisos o Ajustes, la pantalla se expande desde el punto tocado y se contrae hacia él al volver (fundido breve en Ultra Fluidez).
+- **«Importar»** lee tanto archivos como códigos QR en Materias, Docentes, Apuntes y Archivos.
+
+### Buscador general y atajos (`search`, solo PC)
+- `Ctrl+K` busca en materias, docentes, agenda, apuntes y archivos. `Alt+1` a `Alt+5` cambian de apartado, `Alt+N` crea y `Esc` vuelve atrás.
+- Las fichas se abren en un panel lateral, con la lista a la vista.
 
 ### 1. 📅 Horario Académico Inteligente (`schedule`)
 - **Detección de Cátedra en Vivo (Hero Card):** Identifica automáticamente si te encuentras en horario de clase en este momento y calcula el tiempo restante para el siguiente bloque lectivo.
@@ -107,7 +111,7 @@ El mismo núcleo de código frontend está optimizado para tres entornos de dist
 - Avatares de alta resolución personalizables.
 
 ### 4. 📝 Cuaderno de Apuntes Universitario (`notes`)
-- **Editor tipo Word (TipTap):** cinta Inicio/Insertar/Vista/APA/Archivo, vista Hoja A4 con paginación real, normas APA 7, fórmulas matemáticas (KaTeX + MathLive), tablas, autoguardado y exportación a Word, Markdown e impresión/PDF.
+- **Editor tipo Word (TipTap):** cinta Inicio/Insertar/Vista/APA/Archivo, vista Hoja A4 con paginación real, normas APA 7, fórmulas matemáticas (KaTeX + MathLive), tablas a la medida, fotos con texto alrededor, diagramas con flechas, buscador de opciones, autoguardado y exportación a Word, Markdown e impresión/PDF.
 - **Fotos del Pizarrón Comprimidas:** Captura o sube fotos directo desde la cámara. Las imágenes de 48 MPx se comprimen en GPU a resoluciones web optimizadas para evitar sobrecalentamiento y saturación de memoria.
 - **Visor Lightbox Multitáctil:** Zoom interactivo, rotación y previsualización en alta calidad.
 
@@ -249,7 +253,7 @@ Agenda-Universitaria/
 * 🤖 **[AGENTS.md](AGENTS.md):** reglas para asistentes de IA · **[Asistentes de IA por MCP](docs/mcp-asistentes-ia.md)**.
 * 🤝 **[CONTRIBUTING.md](CONTRIBUTING.md):** Convenciones de commits, estilo de código y flujo de ramas.
 * 🏛️ **[Visión Arquitectónica](docs/architecture/overview.md):** Diagramas y diseño de capas del sistema.
-* 📝 **[ADRs (Decisiones de Arquitectura)](docs/decisions/README.md):** índice de las 15 decisiones vigentes (stack, widgets, botón Atrás, seguridad, tokens, respaldos, distribución, QR, accesibilidad, agenda, estudio, Sala Local, editor y MCP).
+* 📝 **[ADRs (Decisiones de Arquitectura)](docs/decisions/README.md):** índice de todas las decisiones (stack, widgets, botón Atrás, seguridad, tokens, respaldos, distribución, QR, accesibilidad, agenda, estudio, Sala Local, editor y MCP).
 
 ---
 

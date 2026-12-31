@@ -3,7 +3,7 @@ title: "ADR 057: Las fotos de un apunte se mueven y el texto las rodea"
 date_created: 2026-12-30
 date_modified: 2026-12-30
 type: permanente
-status: borrador
+status: aceptado
 tags: [programacion, adr, ux, tiptap, prosemirror, apuntes, imagenes]
 project: "Agenda Universitaria"
 madurez: semilla
@@ -12,7 +12,7 @@ madurez: semilla
 # ADR 057: Las fotos de un apunte se mueven y el texto las rodea
 
 ## Estado
-**En borrador (2026-12-30)**, en `borrador/recomendaciones-ux` de la web y de la nativa, y en `borrador/isla-editor-nativa` (el editor que lleva dentro la app de Android). Sin unir ni publicar.
+**Aceptado (2026-12-30)**. Publicado el 2026-12-30 en la 1.7.11.37 (web y Windows) y en la nativa 2.0.4 (Android).
 
 ## Contexto
 Al revisar el editor en PC y en tamaño teléfono se reprodujo esto:

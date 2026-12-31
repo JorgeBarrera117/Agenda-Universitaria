@@ -3,7 +3,7 @@ title: "ADR 064: Fichas que se leen de un vistazo"
 date_created: 2026-12-30
 date_modified: 2026-12-30
 type: permanente
-status: borrador
+status: aceptado
 tags: [programacion, adr, ux, ui, legibilidad, android, pwa, windows]
 project: "Agenda Universitaria"
 madurez: semilla
@@ -12,7 +12,7 @@ madurez: semilla
 # ADR 064: Fichas que se leen de un vistazo
 
 ## Estado
-**En borrador (2026-12-30)**, en `borrador/recomendaciones-ux` de la web y de la nativa. Sin unir ni publicar. Continúa [ADR 062](ADR_062_Tarjetas_Buscadores_y_Filtros_Alineados.md), que alineó las tarjetas de las listas.
+**Aceptado (2026-12-30)**. Publicado el 2026-12-30 en la 1.7.11.37 (web y Windows) y en la nativa 2.0.4 (Android). Continúa [ADR 062](ADR_062_Tarjetas_Buscadores_y_Filtros_Alineados.md), que alineó las tarjetas de las listas.
 
 ## Contexto
 El dueño pidió pulir «la legibilidad y las guías visuales, los íconos, la disposición de elementos» en la vista previa de cada tipo de información: clase, evento, materia, docente, archivo y apunte. Al revisarlas:
