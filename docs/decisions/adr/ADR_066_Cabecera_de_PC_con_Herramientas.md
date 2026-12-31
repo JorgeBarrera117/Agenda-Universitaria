@@ -44,11 +44,14 @@ madurez: semilla
 - En la web, el teléfono, la tableta y los demás acabados no cambian. Reemplaza, en la PC, la cabecera del ADR 056 y la barra del ADR 062.
 
 ## En Android
-Aprobado por el dueño para probarlo. Hecho en Apuntes y Archivos; los demás apartados esperan su visto bueno.
+El dueño lo aprobó primero en Apuntes y Archivos y después en todos los apartados («Sí, a todos», 2026-12-30).
 1. **Una sola pieza**: el buscador, el orden y las materias van dentro de la cabecera de color (`tools` de `SectionHeaderCard`). En Archivos, el tipo pasa a un botón con menú, como en la PC: las dos cabeceras miden lo mismo.
 2. **Se encoge al bajar** (`PinnedHeaderState`): cuando el buscador llega a la barra de la app, lo sustituye en el mismo sitio una fila fija con el buscador y los filtros en un menú. Al volver arriba, reaparece la cabecera entera.
 3. **En la fila fija no se escribe**: tocar su buscador lleva al de la cabecera. Con pocos resultados la lista vuelve arriba, y un campo en la fila fija desaparecería con el teclado abierto.
 4. **Mismo pozo oscuro** que en la PC para filtros y datos (`headerWell`), con su prueba de contraste.
 5. **En pantalla ancha**, dos niveles como en la PC: el resumen junto a las pestañas, y el buscador, los filtros y «Importar» en una fila. Con menos de 560 dp de alto (teléfono girado) no se fija nada: taparía demasiada lista.
-
-Pendiente de su visto bueno: Materias, Docentes, Agenda y Campus; la próxima clase en la cabecera del Horario; la materia y el ritmo en la de Estudio.
+6. **Materias, Docentes, Agenda y Campus** siguen el mismo modelo. Materias, Agenda y Campus estrenan buscador, con las reglas de la web (palabras sueltas, sin tildes). En Materias se filtra «Con clase hoy», «Con pendientes» y «Archivadas»; un filtro sin materias no se ofrece.
+7. **Buscar en la Agenda o en el Campus** quita lo que va entre la cabecera y la lista («Esta semana», el calendario, «Tu campus»): lo encontrado queda justo debajo. En la Agenda salen todas las fechas, también lo hecho y pasado.
+8. **Horario**: la clase en curso o la próxima va en la cabecera (`HeaderClassTile`) y sustituye al resumen plegado. Al desplegarla, la cabecera dice cómo va el día y debajo sale la clase con lo que sigue, sin repetir nada.
+9. **Estudio**: la materia, los sonidos y los tres ritmos están en la cabecera y salen de la tarjeta del temporizador y de «Ritmo», que conserva los tiempos propios y lo que empieza solo.
+10. Horario y Estudio no llevan fila fija: no tienen nada que buscar.
