@@ -45,3 +45,17 @@ El dueño pidió arreglar «la disposición de elementos de todas las tarjetas, 
 - Un buscador o una lista nueva usa esas piezas y sale alineada sin medir nada.
 - La tarjeta de materia de la nativa mide un renglón más cuando tiene docente y aula.
 - `CHIP_ROW_CLASS` cuenta con el margen de 16 px de la pantalla; dentro de una hoja se usa `CHIP_ROW_INSET_CLASS`.
+
+## Segunda pasada en Android (2026-12-30)
+«Sigue puliendo las tarjetas de cada apartado». En la nativa, `ui/CardKit.kt` reúne las dos piezas que comparten:
+- **`CardFact`:** un dato por renglón. Su ícono o foto va bajo la insignia (44 dp), así todo el texto empieza en la misma línea que el nombre. Lo usan Horario, Materias y Docentes.
+- **`CardChip`:** cuánto hay de algo, con el ícono de su apartado. En Materias sustituye la línea «7 pendientes · 1 apunte»; lo pendiente va destacado.
+
+Y en cada apartado:
+- **Horario:** la hora y la duración van bajo el nombre, que es lo que se busca. El código queda en la vista previa. En un día libre, el texto se atenúa al 78 % en vez del 60 %, que no se leía.
+- **Próximos en tu agenda:** la misma píldora de tipo que en la Agenda.
+- **Campus:** «Marcar como leída» sube a la fila de la etiqueta; el título y el curso usan todo el ancho.
+- **Apuntes:** sin texto ni fotos, la vista previa muestra un micrófono y cuántas notas de voz hay.
+- **Estudio:** «Esta semana» se titula como «Ritmo».
+
+**Regla del dueño:** «en las tarjetas donde están los nombres de las materias debe ir el ícono, así sea pequeño, de la materia que el usuario haya asignado». En la nativa lo hace `SubjectText`, que pone la insignia dentro del texto, delante del nombre: si el nombre baja de renglón, el ícono baja con él. Los formularios la muestran con `PickerRow(badge)`. Una pantalla nueva que nombre una materia usa una de esas piezas.
