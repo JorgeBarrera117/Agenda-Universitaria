@@ -476,6 +476,11 @@ body {
   background-color: color-mix(in srgb, var(--section-ink) 90%, var(--section-fill));
 }
 
+/* Cabecera de PC con la búsqueda fija (ADR 066): lo que se queda pegado al lado, como una ficha, baja su alto */
+:has(> header[data-pinned-tools]) {
+  --pinned-tools: 4rem;
+}
+
 .dark:root {
   --folder-fill: color-mix(in srgb, var(--color-md-card-bg) 90%, var(--color-md-on-surface));
   --area-lift: 6%;

@@ -3,10 +3,14 @@ import { BellRing, BookOpen, CalendarClock, CalendarX, CheckCheck, FileUp, Gradu
 import { Button } from '../../../shared/components/atoms';
 import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
 import { EmptyState } from '../../../shared/components/EmptyState';
+import { ListToolbar } from '../../../shared/components/ListToolbar';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
+import { SearchField } from '../../../shared/components/SearchField';
+import { useWideHeader } from '../../../shared/components/headerTools';
 import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { CHIP_ROW_CLASS, LIST_HEADER_CLASS, SECTION_SPLIT_CLASS } from '../../../shared/styles/surfaces';
+import { comparableName } from '../../../shared/utils/comparableName';
 import { toDateKey } from '../../../shared/utils/calendarDates';
 import { useTodayKey } from '../../agenda/hooks/useTodayKey';
 import { relativeDayLabel } from '../../agenda/utils/agendaDates';
@@ -63,6 +67,8 @@ export const CampusView: React.FC<CampusViewProps> = ({ onOpenEvent, onOpenSetti
   const todayKey = useTodayKey();
   const { time: formatTime } = useTimeFormatter();
   const [filter, setFilter] = useState<Filter>('all');
+  const wideHeader = useWideHeader();
+  const [search, setSearch] = useState('');
   const [isSyncing, setIsSyncing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<{ text: string; action?: ToastAction } | null>(null);
@@ -73,7 +79,10 @@ export const CampusView: React.FC<CampusViewProps> = ({ onOpenEvent, onOpenSetti
   const hasLink = Boolean(connection?.url) && isCampusLinkSupported();
   const state = campusAutoState({ connection, hasActivities: inbox.hasActivities, linkSupported: isCampusLinkSupported() });
   const unread = items.filter(({ news }) => !news.readAt);
-  const days = groupNewsByDay(items.filter((item) => matches(item, filter)));
+  const query = wideHeader ? comparableName(search) : '';
+  const days = groupNewsByDay(
+    items.filter((item) => matches(item, filter) && (!query || comparableName(`${item.news.title} ${item.subject?.name ?? ''} ${item.news.course}`).includes(query)))
+  );
 
   const sync = async () => {
     setError(null);
@@ -132,6 +141,22 @@ export const CampusView: React.FC<CampusViewProps> = ({ onOpenEvent, onOpenSetti
     </Button>
   );
 
+  const filterChips = (
+    <ScrollRow className={CHIP_ROW_CLASS} role="group" aria-label="Filtrar novedades">
+      {FILTERS.map(({ value, label, icon: Icon }) => (
+        <ChoiceChip
+          key={value}
+          selected={filter === value}
+          onClick={() => setFilter(value)}
+          icon={<Icon className="h-4 w-4" aria-hidden="true" />}
+          count={value === 'unread' && unread.length > 0 ? unread.length : undefined}
+        >
+          {label}
+        </ChoiceChip>
+      ))}
+    </ScrollRow>
+  );
+
   return (
     <div className="glass-legible w-full space-y-3.5">
       <ContextualToast message={toast?.text ?? null} action={toast?.action} bottomOffset="nav" onClose={() => setToast(null)} />
@@ -147,6 +172,15 @@ export const CampusView: React.FC<CampusViewProps> = ({ onOpenEvent, onOpenSetti
               <CheckCheck aria-hidden="true" />
               Marcar todo como leído
             </button>
+          ) : undefined
+        }
+        tools={
+          // En la PC, buscar y filtrar van en la cabecera (ADR 066); en el teléfono, los filtros sobre la lista
+          wideHeader && items.length > 0 ? (
+            <ListToolbar
+              search={<SearchField value={search} onChange={setSearch} placeholder="Buscar en las novedades" ariaLabel="Buscar novedades por título o curso" />}
+              filters={filterChips}
+            />
           ) : undefined
         }
       />
@@ -206,26 +240,14 @@ export const CampusView: React.FC<CampusViewProps> = ({ onOpenEvent, onOpenSetti
             />
           ) : (
             <>
-              <ScrollRow className={CHIP_ROW_CLASS} role="group" aria-label="Filtrar novedades">
-                {FILTERS.map(({ value, label, icon: Icon }) => (
-                  <ChoiceChip
-                    key={value}
-                    selected={filter === value}
-                    onClick={() => setFilter(value)}
-                    icon={<Icon className="h-4 w-4" aria-hidden="true" />}
-                    count={value === 'unread' && unread.length > 0 ? unread.length : undefined}
-                  >
-                    {label}
-                  </ChoiceChip>
-                ))}
-              </ScrollRow>
+              {!wideHeader && filterChips}
 
               {days.length === 0 ? (
                 <EmptyState
                   icon={<CheckCheck />}
-                  title={filter === 'unread' ? 'Ya leíste todo' : 'Nada con este filtro'}
+                  title={query ? 'Ninguna novedad coincide' : filter === 'unread' ? 'Ya leíste todo' : 'Nada con este filtro'}
                   action={
-                    <Button variant="secondary" size="sm" icon={<List className="h-4 w-4" aria-hidden="true" />} onClick={() => setFilter('all')}>
+                    <Button variant="secondary" size="sm" icon={<List className="h-4 w-4" aria-hidden="true" />} onClick={() => { setFilter('all'); setSearch(''); }}>
                       Ver todas las novedades
                     </Button>
                   }

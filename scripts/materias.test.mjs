@@ -6,6 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { nextClassLabel } from '../src/features/subjects/utils/nextClassLabel.ts';
 import { pendingOfSubject } from '../src/features/subjects/utils/subjectPending.ts';
+import { subjectMatches } from '../src/features/subjects/utils/subjectSearch.ts';
+import { agendaEventMatches } from '../src/features/agenda/utils/agendaSearch.ts';
 import { sortActiveSubjects, sortArchivedSubjects } from '../src/features/subjects/utils/subjectOrder.ts';
 import { freeColor } from '../src/shared/utils/freeColor.ts';
 import { advisingLine, appendAdvisingLine, isAdvisingRangeInvalid } from '../src/features/professors/utils/advisingHours.ts';
@@ -87,4 +89,23 @@ test('asesorías: arma la línea y no acepta horas al revés', () => {
 test('correo opcional, pero que sirva', () => {
   assert.ok(isEmailOk('') && isEmailOk(' ana@uni.edu '));
   assert.ok(!isEmailOk('ana@uni') && !isEmailOk('ana uni.edu'));
+});
+
+test('buscar en Materias: nombre, código, aula o docente, sin tildes ni orden', () => {
+  const calculus = { name: 'Cálculo Integral', code: 'MAT-201', classroomDefault: 'Aula 200' };
+  assert.ok(subjectMatches(calculus, 'integral calculo'));
+  assert.ok(subjectMatches(calculus, 'mat-201'));
+  assert.ok(subjectMatches(calculus, 'aula 200'));
+  assert.ok(subjectMatches(calculus, 'sarmiento', 'Roberto Sarmiento'));
+  assert.ok(subjectMatches(calculus, '   '));
+  assert.ok(!subjectMatches(calculus, 'calculo redes'));
+});
+
+test('buscar en la Agenda: título, lugar, notas, materia y tipo', () => {
+  const exam = { title: 'Parcial 2', notes: 'Traer calculadora', place: 'Aula 200' };
+  assert.ok(agendaEventMatches(exam, 'parcial cálculo', 'Cálculo Integral'));
+  assert.ok(agendaEventMatches(exam, 'examen', 'Cálculo Integral', 'Examen'));
+  assert.ok(agendaEventMatches(exam, 'CALCULADORA aula'));
+  assert.ok(agendaEventMatches({ title: 'Leer' }, ''));
+  assert.ok(!agendaEventMatches(exam, 'parcial 3'));
 });

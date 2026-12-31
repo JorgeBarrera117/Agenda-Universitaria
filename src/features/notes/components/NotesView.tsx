@@ -427,33 +427,35 @@ export const NotesView: React.FC<NotesViewProps> = ({
           </button>
         }
         primary={{ label: 'Nuevo apunte', icon: <FilePlus2 aria-hidden="true" />, onClick: handleOpenCreate, color: AREA_COLOR.notes }}
+        pinTools
+        // Sin ningún apunte, buscar, ordenar y filtrar no sirven: queda el estado vacío con sus botones
+        tools={
+          noteCounts.total > 0 && (
+            <NotesFilterBar
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            sortBy={sortBy}
+            onSortChange={(sort) => {
+              setSortBy(sort);
+              setStringPref(SORT_KEY, sort);
+            }}
+            galleryLayout={galleryLayout}
+            onToggleLayout={() => {
+              const next = galleryLayout === 'grid' ? 'list' : 'grid';
+              setGalleryLayout(next);
+              setStringPref(LAYOUT_KEY, next);
+            }}
+            selectedSubjectId={selectedSubjectId}
+            onSelectSubject={setSelectedSubjectId}
+            notesCount={noteCounts.total}
+            countsBySubject={noteCounts.byChoice}
+            subjects={subjects}
+            suggestedTags={suggestedTags}
+            onPickTag={(tag) => setSearchQuery(completeTag(searchQuery, tag))}
+          />
+          )
+        }
       />
-
-      {/* Sin ningún apunte, buscar, ordenar y filtrar no sirven: queda el estado vacío con sus botones */}
-      {noteCounts.total > 0 && (
-        <NotesFilterBar
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        sortBy={sortBy}
-        onSortChange={(sort) => {
-          setSortBy(sort);
-          setStringPref(SORT_KEY, sort);
-        }}
-        galleryLayout={galleryLayout}
-        onToggleLayout={() => {
-          const next = galleryLayout === 'grid' ? 'list' : 'grid';
-          setGalleryLayout(next);
-          setStringPref(LAYOUT_KEY, next);
-        }}
-        selectedSubjectId={selectedSubjectId}
-        onSelectSubject={setSelectedSubjectId}
-        notesCount={noteCounts.total}
-        countsBySubject={noteCounts.byChoice}
-        subjects={subjects}
-        suggestedTags={suggestedTags}
-        onPickTag={(tag) => setSearchQuery(completeTag(searchQuery, tag))}
-      />
-      )}
 
       {isLoading ? null : sortedNotes.length === 0 ? (
         isSearching ? (

@@ -1,5 +1,5 @@
 import React from 'react';
-import { HeaderDataPill } from '../../../shared/components/SectionTabPieces';
+import { HeaderDataPill, NotchPiece } from '../../../shared/components/SectionTabPieces';
 import { useWeather } from '../state/weatherStore';
 import { weatherNow } from '../utils/weatherSummary';
 import { WeatherIcon } from './WeatherIcon';
@@ -7,8 +7,8 @@ import { WeatherIcon } from './WeatherIcon';
 interface WeatherNowPieceProps {
   todayKey: string;
   onOpen: () => void;
-  /** `header`: píldora de la cabecera de color (Suave). `chip`: la de los demás acabados. */
-  variant: 'header' | 'chip';
+  /** `notch`: en el hueco de la cabecera de PC. `header`: píldora de la del teléfono. `chip`: la de los demás acabados. */
+  variant: 'notch' | 'header' | 'chip';
 }
 
 /** El clima de ahora en la cabecera del Horario, la primera pantalla de la app (ADR 052). Abre la página. */
@@ -24,6 +24,13 @@ export const WeatherNowPiece: React.FC<WeatherNowPieceProps> = ({ todayKey, onOp
       >
         <WeatherIcon code={code} className="h-4 w-4 shrink-0" />
         {text}
+      </button>
+    );
+  }
+  if (variant === 'notch') {
+    return (
+      <button type="button" onClick={onOpen} aria-label={label} className="rounded-2xl transition-[filter,transform] duration-150 hover:brightness-110 active:scale-[0.98]">
+        <NotchPiece icon={<WeatherIcon code={code} />}>{text}</NotchPiece>
       </button>
     );
   }

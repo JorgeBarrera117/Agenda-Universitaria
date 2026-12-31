@@ -8,11 +8,13 @@ import { DetailSection } from '../../../shared/components/detail/DetailKit';
 import { SectionHeader } from '../../../shared/components/SectionHeader';
 import { SECTION_SPLIT_CLASS } from '../../../shared/styles/surfaces';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
-import { HeaderDataPill } from '../../../shared/components/SectionTabPieces';
+import { HeaderDataPill, NotchPiece } from '../../../shared/components/SectionTabPieces';
 import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { isPhaseUntouched, isStudyLongBreak, remainingNow, studyTimer, useStudyTimer } from '../state/studyTimerStore';
+import { StudyRhythmChips } from './StudyRhythmChips';
 import { StudyRhythmPanel } from './StudyRhythmPanel';
+import { useWideHeader } from '../../../shared/components/headerTools';
 import { StudyLogModal } from './StudyLogModal';
 import { StudySessionModal } from './StudySessionModal';
 import { useStudyLog } from '../hooks/useStudyLog';
@@ -70,6 +72,7 @@ export const StudyView: React.FC = () => {
   const stats = useStudyWeekStats();
   const { settings, updateSettings } = useAppSettings();
   const [now, setNow] = useState(() => Date.now());
+  const wideHeader = useWideHeader();
   const [soundsOpen, setSoundsOpen] = useState(false);
   // Registro de estudio: desde la pieza de la semana o la tarjeta «Esta semana»
   const [logOpen, setLogOpen] = useState(false);
@@ -181,6 +184,38 @@ export const StudyView: React.FC = () => {
   const cycleActive = isBreak || sessionStarted || timer.focusCount > 0;
   const canSkip = isBreak || sessionStarted;
 
+  // Qué se estudia y los sonidos: en la PC, dentro de la cabecera (ADR 066)
+  const subjectPicker = (
+    <div className={`flex items-end gap-2 ${wideHeader ? 'w-80 shrink-0 xl:w-[26rem]' : ''}`}>
+      <M3Select<string>
+        value={timer.subjectId ?? ''}
+        onChange={(value) => studyTimer.setSubject(value || undefined)}
+        label={wideHeader ? undefined : 'Materia'}
+        placeholder={wideHeader ? 'Materia que vas a estudiar' : 'Sin materia'}
+        // El selector de materia, botón secundario: crema con borde sutil
+        className="min-w-0 flex-1 [&_[role=combobox]]:border-[var(--study-secondary-edge)]! [&_[role=combobox]]:bg-[var(--study-secondary)]! [&_[role=combobox]]:text-[var(--study-on-secondary)]!"
+        options={[
+          { value: '', label: 'Sin materia' },
+          ...subjectChoices.map((s) => ({
+            value: s.id,
+            label: s.name,
+            icon: <SubjectBadge icon={s.icon} color={s.color} size="select" />,
+          })),
+        ]}
+      />
+      {/* Sonidos: botón directo con su estado en el ícono */}
+      <button
+        type="button"
+        onClick={() => setSoundsOpen(true)}
+        aria-label={soundOn ? 'Sonidos: activados' : 'Sonidos: en silencio'}
+        title="Sonidos"
+        className={`flex h-[42px] w-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl ${STUDY_SECONDARY}`}
+      >
+        {soundOn ? <Volume2 className="h-[18px] w-[18px]" aria-hidden="true" /> : <VolumeX className="h-[18px] w-[18px]" aria-hidden="true" />}
+      </button>
+    </div>
+  );
+
   return (
     <div className="glass-legible w-full space-y-3.5" style={STUDY_THEME}>
       {/* Cabecera común (ADR 020), a lo ancho como en las demás pestañas. Lo estudiado en la semana va en
@@ -189,6 +224,24 @@ export const StudyView: React.FC = () => {
         // Ciruela profunda, como las cabeceras de los demás apartados
         areaColor={AREA_COLOR.study}
         title="Estudio"
+        notch={
+          <button
+            type="button"
+            onClick={() => openLog()}
+            aria-label={`${formatStudyMinutes(todayMinutes)} hoy. Abrir el registro de estudio`}
+            className="rounded-2xl transition-[filter,transform] duration-150 hover:brightness-110 active:scale-[0.98]"
+          >
+            <NotchPiece icon={<BarChart3 aria-hidden="true" />}>{formatStudyMinutes(todayMinutes)} hoy</NotchPiece>
+          </button>
+        }
+        tools={
+          wideHeader ? (
+            <>
+              {subjectPicker}
+              <StudyRhythmChips />
+            </>
+          ) : undefined
+        }
         data={
           // Tocar los minutos de la semana abre el registro, como en la nativa. Desde lg, «Esta semana» está
           // al lado con el mismo total: aquí sobraría
@@ -210,7 +263,7 @@ export const StudyView: React.FC = () => {
           onClick: () => setIsAddingSession(true),
           color: AREA_COLOR.study,
         }}
-        subtitle={todayMinutes > 0 ? `Hoy llevas ${formatStudyMinutes(todayMinutes)}` : 'Empieza tu primera sesión de hoy'}
+        subtitle={wideHeader && todayMinutes > 0 ? `${formatStudyMinutes(stats.totalMinutes)} esta semana` : todayMinutes > 0 ? `Hoy llevas ${formatStudyMinutes(todayMinutes)}` : 'Empieza tu primera sesión de hoy'}
       />
 
       <div className={`${SECTION_SPLIT_CLASS} lg:items-start`}>
@@ -220,34 +273,7 @@ export const StudyView: React.FC = () => {
           style={{ '--card-tint': ringColor } as React.CSSProperties}
           aria-label="Temporizador"
         >
-          <div className="flex items-end gap-2">
-            <M3Select<string>
-              value={timer.subjectId ?? ''}
-              onChange={(value) => studyTimer.setSubject(value || undefined)}
-              label="Materia"
-              placeholder="Sin materia"
-              // El selector de materia, botón secundario: crema con borde sutil
-              className="min-w-0 flex-1 [&_[role=combobox]]:border-[var(--study-secondary-edge)]! [&_[role=combobox]]:bg-[var(--study-secondary)]! [&_[role=combobox]]:text-[var(--study-on-secondary)]!"
-              options={[
-                { value: '', label: 'Sin materia' },
-                ...subjectChoices.map((s) => ({
-                  value: s.id,
-                  label: s.name,
-                  icon: <SubjectBadge icon={s.icon} color={s.color} size="select" />,
-                })),
-              ]}
-            />
-            {/* Sonidos: botón directo con su estado en el ícono */}
-            <button
-              type="button"
-              onClick={() => setSoundsOpen(true)}
-              aria-label={soundOn ? 'Sonidos: activados' : 'Sonidos: en silencio'}
-              title="Sonidos"
-              className={`flex h-[42px] w-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl ${STUDY_SECONDARY}`}
-            >
-              {soundOn ? <Volume2 className="h-[18px] w-[18px]" aria-hidden="true" /> : <VolumeX className="h-[18px] w-[18px]" aria-hidden="true" />}
-            </button>
-          </div>
+          {!wideHeader && subjectPicker}
 
           <div className="flex flex-col items-center gap-3">
             {/* El contenedor del temporizador: carbón con subtono violeta (verdoso en el descanso). Con

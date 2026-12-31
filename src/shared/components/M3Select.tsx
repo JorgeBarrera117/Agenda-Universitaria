@@ -391,7 +391,7 @@ export const M3Select = <T extends string | number = string>({
         aria-required={required || undefined}
         aria-invalid={error ? true : undefined}
         className={`hit-44 flex cursor-pointer select-none items-center border text-left transition-all ${
-          isIcon ? 'h-12 w-12 justify-center rounded-2xl sm:h-[52px] sm:w-[52px] soft:dark:bg-[var(--folder-fill)]' : 'w-full justify-between'} ${
+          isIcon ? 'h-12 w-12 justify-center rounded-2xl sm:h-[var(--toolbar-h,52px)] sm:w-[52px] soft:dark:bg-[var(--folder-fill)]' : 'w-full justify-between'} ${
           isIcon ? '' : isPill ? (dense ? 'h-7 gap-1.5 rounded-full px-2.5 text-xs font-bold' : 'h-10 gap-2 rounded-full px-3.5 text-xs font-bold shadow-2xs sm:h-11') : 'gap-2.5 rounded-2xl px-3.5 py-2.5'
         } ${
           isOpen

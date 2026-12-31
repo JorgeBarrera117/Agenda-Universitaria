@@ -16,7 +16,10 @@ import {
   Share2,
   Archive,
   ArchiveRestore,
+  CalendarDays,
   CalendarPlus,
+  ClipboardList,
+  SearchX,
   Timer,
 } from 'lucide-react';
 import { SegmentedControl } from '../../../shared/components/form';
@@ -58,7 +61,13 @@ import { useAppSettings } from '../../settings/hooks/useAppSettings';
 import { Button, Card } from '../../../shared/components/atoms';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import type { Subject, CreateSubjectDTO } from '../types';
-import { ABOVE_STRETCHED_CLASS, CARD_GRID_CLASS, CHIP_TEXT_BUTTON_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
+import { ABOVE_STRETCHED_CLASS, CARD_GRID_CLASS, CHIP_ROW_CLASS, CHIP_TEXT_BUTTON_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
+import { ListToolbar } from '../../../shared/components/ListToolbar';
+import { SearchField } from '../../../shared/components/SearchField';
+import { useWideHeader } from '../../../shared/components/headerTools';
+import { ScrollRow } from '../../../shared/components/ScrollRow';
+import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
+import { subjectMatches } from '../utils/subjectSearch';
 import { useDetailSelection, type DetailRequest, type DetailReturn } from '../../../shared/navigation/detailNavigation';
 import { SubjectDetailView } from './SubjectDetailView';
 import { ScheduleSlotForm } from '../../schedule/components/ScheduleSlotForm';
@@ -67,9 +76,16 @@ import { DAY_NAMES, type ScheduleSlot } from '../../schedule/types';
 import { SubjectWeekStrip } from './SubjectWeekStrip';
 import { isSlotVirtual } from '../../schedule/utils/slotModality';
 import { useTodayKey } from '../../agenda/hooks/useTodayKey';
-import { scheduleWeekday } from '../../agenda/utils/agendaDates';
+import { holidayOn, scheduleWeekday } from '../../agenda/utils/agendaDates';
 
 type CatalogTab = 'active' | 'archived';
+/** Filtros rápidos de la cabecera de PC. */
+type QuickFilter = 'today' | 'pending';
+
+const QUICK_FILTERS: readonly { id: QuickFilter; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'today', label: 'Con clase hoy', icon: CalendarDays },
+  { id: 'pending', label: 'Con pendientes', icon: ClipboardList },
+];
 
 const MENU_ICON = 'w-3.5 h-3.5 text-[var(--color-md-primary)]';
 
@@ -144,7 +160,25 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
   const activeSubjects = useMemo(() => sortActiveSubjects(subjects), [subjects]);
   const archivedSubjects = useMemo(() => sortArchivedSubjects(subjects), [subjects]);
   const [catalogTab, setCatalogTab] = useState<CatalogTab>('active');
-  const visibleSubjects = catalogTab === 'archived' ? archivedSubjects : activeSubjects;
+  // Buscar y los filtros rápidos: solo en la cabecera de PC (ADR 066)
+  const wideHeader = useWideHeader();
+  const [search, setSearch] = useState('');
+  const [quickFilter, setQuickFilter] = useState<QuickFilter | null>(null);
+  const query = wideHeader ? search.trim() : '';
+  const todaySubjects = useMemo(() => {
+    const ids = new Set(slots.filter((slot) => slot.dayOfWeek === todayWeekday).map((slot) => slot.subjectId));
+    return holidayOn(events, todayKey) ? [] : activeSubjects.filter((s) => ids.has(s.id));
+  }, [slots, todayWeekday, events, todayKey, activeSubjects]);
+  const pendingSubjects = useMemo(() => activeSubjects.filter((s) => pendingOfSubject(events, s.id, todayKey).length > 0), [activeSubjects, events, todayKey]);
+  const quickLists: Record<QuickFilter, Subject[]> = { today: todaySubjects, pending: pendingSubjects };
+  const activeQuick = wideHeader && catalogTab === 'active' ? quickFilter : null;
+  const catalog = catalogTab === 'archived' ? archivedSubjects : activeQuick ? quickLists[activeQuick] : activeSubjects;
+  const visibleSubjects = query ? catalog.filter((s) => subjectMatches(s, query, professorOf(s)?.name)) : catalog;
+  const isFiltered = query !== '' || activeQuick !== null;
+  const clearFilters = () => {
+    setSearch('');
+    setQuickFilter(null);
+  };
 
   // Estadísticas del semestre en curso memoizadas para rendimiento
   const totalCredits = useMemo(
@@ -441,11 +475,66 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
           />
         }
         primary={{ label: 'Nueva materia', icon: <BookPlus aria-hidden="true" />, onClick: handleOpenCreate, color: AREA_COLOR.subjects }}
+        pinTools
+        tools={
+          wideHeader && subjects.length > 0 ? (
+            <ListToolbar
+              search={
+                <SearchField
+                  value={search}
+                  onChange={setSearch}
+                  placeholder="Buscar materia, código o docente"
+                  ariaLabel="Buscar materias por nombre, código, aula o docente"
+                />
+              }
+              filters={
+                // Solo lo que separa algo: un filtro vacío o con todas no ayuda a elegir
+                <ScrollRow className={CHIP_ROW_CLASS} role="group" aria-label="Mostrar materias">
+                  <ChoiceChip
+                    selected={catalogTab === 'active' && !activeQuick}
+                    onClick={() => {
+                      setCatalogTab('active');
+                      setQuickFilter(null);
+                    }}
+                    icon={<BookOpen className="h-4 w-4" aria-hidden="true" />}
+                    count={activeSubjects.length}
+                  >
+                    En curso
+                  </ChoiceChip>
+                  {QUICK_FILTERS.filter(({ id }) => activeQuick === id || quickLists[id].length > 0).map(({ id, label, icon: Icon }) => (
+                    <ChoiceChip
+                      key={id}
+                      selected={activeQuick === id}
+                      onClick={() => {
+                        setCatalogTab('active');
+                        setQuickFilter(id);
+                      }}
+                      icon={<Icon className="h-4 w-4" aria-hidden="true" />}
+                      count={quickLists[id].length}
+                    >
+                      {label}
+                    </ChoiceChip>
+                  ))}
+                  {(archivedSubjects.length > 0 || catalogTab === 'archived') && (
+                    <ChoiceChip
+                      selected={catalogTab === 'archived'}
+                      onClick={() => setCatalogTab('archived')}
+                      icon={<Archive className="h-4 w-4" aria-hidden="true" />}
+                      count={archivedSubjects.length}
+                    >
+                      Historial
+                    </ChoiceChip>
+                  )}
+                </ScrollRow>
+              }
+            />
+          ) : undefined
+        }
       />
 
       {/* 2. En curso | Historial, pegado al catálogo que filtra. Solo cuando hay historial
           (divulgación progresiva): con «Historial (0)» era un control que no hacía nada */}
-      {(archivedSubjects.length > 0 || catalogTab === 'archived') && (
+      {!wideHeader && (archivedSubjects.length > 0 || catalogTab === 'archived') && (
         <SegmentedControl
           value={catalogTab}
           onChange={setCatalogTab}
@@ -470,7 +559,18 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
       )}
 
       {/* 3. CATÁLOGO DE ASIGNATURAS */}
-      {isLoading ? null : visibleSubjects.length === 0 ? (
+      {isLoading ? null : visibleSubjects.length === 0 && isFiltered && catalog.length + activeSubjects.length > 0 ? (
+        <EmptyState
+          icon={<SearchX />}
+          title="Ninguna materia coincide"
+          description={query ? `Nada con «${query}». Prueba con el nombre, el código, el aula o el docente.` : 'Ya no queda ninguna con este filtro.'}
+          action={
+            <Button variant="secondary" size="sm" icon={<BookOpen className="h-4 w-4" />} onClick={clearFilters} className="min-h-10">
+              Ver todas
+            </Button>
+          }
+        />
+      ) : visibleSubjects.length === 0 ? (
         <EmptyState
           icon={catalogTab === 'archived' ? <Archive /> : <BookOpen />}
           title={

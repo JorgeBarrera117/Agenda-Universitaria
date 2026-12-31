@@ -59,7 +59,7 @@ const DetailPanel: React.FC<DetailScreenProps & { panel: DetailPanelInfo }> = ({
       ref={ref}
       aria-label={`Ficha: ${title}`}
       data-page-back
-      className="m3-tab-enter-right flex min-w-0 flex-col gap-2.5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-11rem)]"
+      className="m3-tab-enter-right flex min-w-0 flex-col gap-2.5 lg:sticky lg:top-[calc(6rem+var(--pinned-tools,0px))] lg:max-h-[calc(100dvh-11rem-var(--pinned-tools,0px))]"
     >
       <header className="md-card flex shrink-0 items-center gap-2 rounded-[24px] border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] py-2 pl-4 pr-2 text-[var(--color-md-on-surface)]">
         {/* Sin el subtítulo: dice el apartado, y su lista está al lado */}
@@ -75,7 +75,8 @@ const DetailPanel: React.FC<DetailScreenProps & { panel: DetailPanelInfo }> = ({
           {panel.returns ? <ArrowLeft className="h-4.5 w-4.5" aria-hidden="true" /> : <X className="h-4.5 w-4.5" aria-hidden="true" />}
         </button>
       </header>
-      <div className="custom-scrollbar min-h-0 space-y-2.5 overflow-y-auto rounded-3xl pb-1">{children}</div>
+      {/* `relative`: los textos solo para lectores de pantalla se quedan dentro y no alargan la página */}
+      <div className="custom-scrollbar relative min-h-0 space-y-2.5 overflow-y-auto rounded-3xl pb-1">{children}</div>
     </aside>
   );
 };

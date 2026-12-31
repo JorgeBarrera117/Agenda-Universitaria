@@ -10,6 +10,7 @@ import { MONTHS_SHORT, fromDateKey } from '../../../shared/utils/calendarDates';
 import { classMeeting, type ClassMeeting } from '../utils/classMeeting';
 import { ABOVE_STRETCHED_CLASS, STRETCHED_CARD_BUTTON_CLASS } from '../../../shared/styles/surfaces';
 import { echoSurface, useWallpaperEcho } from '../../../shared/wallpapers/useWallpaperEcho';
+import { HEADER_PIECE_CLASS, useInHeaderTools } from '../../../shared/components/headerTools';
 import { WallpaperEchoLayer } from '../../../shared/components/WallpaperEchoLayer';
 import { getBoolPref, setBoolPref } from '../../../shared/utils/uiPreferences';
 
@@ -24,6 +25,8 @@ interface CampusPulseBentoProps {
    * bajar. `onExpandedChange` la despliega y la vuelve a plegar; sin ella, la tarjeta se pliega sola.
    */
   strip?: boolean;
+  /** Con `strip`: el resumen completo ya está abierto debajo (cabecera de PC); la flecha lo cierra. */
+  expanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
 }
 
@@ -149,7 +152,8 @@ function FollowingClasses({ classes }: { classes: readonly PulseClass[] }) {
  * día (libre, hora libre, en curso o completado, con su avance); debajo, destacada, la clase en
  * curso o la próxima con su acción. Antes eran tres bloques apilados que repetían lo mismo.
  */
-export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTakeNote, onOpenSubject, onJoin, strip = false, onExpandedChange }) => {
+export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTakeNote, onOpenSubject, onJoin, strip = false, expanded = false, onExpandedChange }) => {
+  const inHeader = useInHeaderTools();
   const formatter = useTimeFormatter();
   const [ownCollapsed, setIsCollapsed] = useState(readCollapsed);
   const isCollapsed = onExpandedChange ? false : ownCollapsed;
@@ -221,34 +225,37 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
       : null;
 
   if (strip && featured) {
+    // En la cabecera de PC (ADR 066): sin papel propio, un velo sobre el color del apartado
     const name = featured.subject?.name || 'Clase universitaria';
     const place = featured.isVirtual ? `Virtual${featured.location ? ` · ${featured.location}` : ''}` : featured.location;
     return (
       <section
         aria-label="Resumen de la jornada"
-        style={surface.style}
-        className={`relative isolate flex min-h-[68px] items-center gap-3 overflow-hidden rounded-[24px] py-2 pl-3.5 pr-2 shadow-[var(--md-elevation-soft)] ${surface.className}`}
+        style={inHeader ? undefined : surface.style}
+        className={inHeader ? `${HEADER_PIECE_CLASS} flex-1` : `relative isolate flex min-h-[68px] items-center gap-3 overflow-hidden rounded-[24px] py-2 pl-3.5 pr-2 shadow-[var(--md-elevation-soft)] ${surface.className}`}
       >
-        <WallpaperEchoLayer echo={echo} />
-        <SubjectBadge icon={featured.subject?.icon} color={featured.subject?.color} size="md" />
+        {!inHeader && <WallpaperEchoLayer echo={echo} />}
+        <SubjectBadge icon={featured.subject?.icon} color={featured.subject?.color} size={inHeader ? 'sm' : 'md'} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-xs font-bold opacity-85">
+          <p className={`truncate text-xs font-bold ${inHeader ? 'leading-4 text-[var(--section-ink-muted)]' : 'opacity-85'}`}>
             {currentClass
               ? `En curso · quedan ${formatDuration(currentClass.minutesRemaining)}`
               : nextClass && `${holiday ? 'Hoy es día libre · próxima clase' : 'Próxima clase'} · ${nextClassWhen(nextClass)}`}
+            {/* En la cabecera hay menos ancho: la hora va arriba para que quepa junto a cuándo es */}
+            {inHeader && ` · ${formatter.range(featured.slot.startTime, featured.slot.endTime)}`}
           </p>
           <p className="flex min-w-0 items-baseline gap-2">
             {onOpenSubject ? (
-              <button type="button" onClick={() => onOpenSubject(featured.slot.subjectId)} className={`min-w-0 truncate text-base font-bold leading-tight ${STRETCHED_CARD_BUTTON_CLASS}`}>
+              <button type="button" onClick={() => onOpenSubject(featured.slot.subjectId)} className={`max-w-full shrink-0 truncate ${inHeader ? 'text-15px' : 'text-base'} font-bold leading-tight ${STRETCHED_CARD_BUTTON_CLASS}`}>
                 {name}
                 <span className="sr-only"> · ver ficha de la materia</span>
               </button>
             ) : (
-              <span className="truncate text-base font-bold leading-tight">{name}</span>
+              <span className="max-w-full shrink-0 truncate text-base font-bold leading-tight">{name}</span>
             )}
-            <span className="shrink-0 truncate text-14px tabular-nums opacity-90">
-              {formatter.range(featured.slot.startTime, featured.slot.endTime)}
-              {place ? ` · ${place}` : ''}
+            {/* El nombre manda: si no caben los dos, se recorta la hora y el aula */}
+            <span className="min-w-0 truncate text-14px tabular-nums opacity-90">
+              {[inHeader ? '' : formatter.range(featured.slot.startTime, featured.slot.endTime), place].filter(Boolean).join(' · ')}
             </span>
           </p>
         </div>
@@ -273,13 +280,13 @@ export const CampusPulseBento: React.FC<CampusPulseBentoProps> = ({ pulse, onTak
         {onExpandedChange && (
           <button
             type="button"
-            onClick={() => onExpandedChange(true)}
-            aria-expanded={false}
-            aria-label="Mostrar el resumen completo"
-            title="Mostrar el resumen completo"
+            onClick={() => onExpandedChange(!expanded)}
+            aria-expanded={expanded}
+            aria-label={expanded ? 'Ocultar el resumen completo' : 'Mostrar el resumen completo'}
+            title={expanded ? 'Ocultar el resumen completo' : 'Mostrar el resumen completo'}
             className={`${ABOVE_STRETCHED_CLASS} hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-[background-color,transform] duration-150 ease-out hover:bg-current/10 active:scale-95`}
           >
-            <ChevronDown className="h-4 w-4" aria-hidden="true" />
+            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
         )}
       </section>

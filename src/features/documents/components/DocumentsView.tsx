@@ -28,6 +28,7 @@ import { useTodayKey } from '../../agenda/hooks/useTodayKey';
 import { shortNoteDate } from '../../notes/utils/noteListHelpers';
 import { M3Select } from '../../../shared/components/M3Select';
 import { ListToolbar } from '../../../shared/components/ListToolbar';
+import { useWideHeader } from '../../../shared/components/headerTools';
 import { SearchField } from '../../../shared/components/SearchField';
 import { AREA_COLOR } from '../../../shared/components/floatingStyles';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
@@ -69,7 +70,7 @@ interface Notice {
 
 const CHIP_ICON = 'h-4 w-4 shrink-0';
 const KIND_FILTERS: readonly { id: KindFilter; label: string; icon: React.ReactNode }[] = [
-  { id: 'all', label: 'Todos los tipos', icon: <Layers className={CHIP_ICON} aria-hidden="true" /> },
+  { id: 'all', label: 'Todo tipo', icon: <Layers className={CHIP_ICON} aria-hidden="true" /> },
   { id: 'pdf', label: 'PDF', icon: <FileText className={CHIP_ICON} aria-hidden="true" /> },
   { id: 'slides', label: 'Presentaciones', icon: <Presentation className={CHIP_ICON} aria-hidden="true" /> },
   { id: 'docs', label: 'Word', icon: <FileText className={CHIP_ICON} aria-hidden="true" /> },
@@ -138,6 +139,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onEditorActiveChan
   const [searchQuery, setSearchQuery] = useState('');
   const [subjectFilter, setSubjectFilter] = useState('all');
   const [kindFilter, setKindFilter] = useState<KindFilter>('all');
+  const wideHeader = useWideHeader();
   const [sortBy, setSortBy] = useState<DocumentSort>(
     () => SORT_OPTIONS.find((option) => option.value === getStringPref(SORT_KEY))?.value ?? 'newest'
   );
@@ -349,62 +351,76 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onEditorActiveChan
           </button>
         }
         primary={{ label: 'Agregar archivo', icon: <FolderPlus aria-hidden="true" />, onClick: () => setViewMode('add'), color: AREA_COLOR.documents }}
-      />
-
-      {/* Sin ningún archivo, buscar, ordenar y filtrar no sirven: queda el estado vacío con su botón */}
-      {documents.length > 0 && (
-        <>
-          {/* Fuera del bloque de filtros: un elemento sticky solo se queda pegado mientras su contenedor esté visible */}
-          <ListToolbar
-            search={
-              <SearchField
-                value={searchQuery}
-                onChange={setSearchQuery}
-                placeholder="Buscar archivos…"
-                ariaLabel="Buscar archivos por nombre, tipo o materia"
+        pinTools
+        // Sin ningún archivo, buscar, ordenar y filtrar no sirven: queda el estado vacío con su botón
+        tools={
+          documents.length > 0 && (
+            <>
+              <ListToolbar
+                search={
+                  <SearchField
+                    value={searchQuery}
+                    onChange={setSearchQuery}
+                    placeholder="Buscar archivos…"
+                    ariaLabel="Buscar archivos por nombre, tipo o materia"
+                  />
+                }
+                actions={
+                  <>
+                  <M3Select<DocumentSort>
+                    value={sortBy}
+                    onChange={(sort) => {
+                      setSortBy(sort);
+                      setStringPref(SORT_KEY, sort);
+                    }}
+                    variant="icon"
+                    placeholder="Ordenar archivos por"
+                    leadingIcon={<ArrowUpDown aria-hidden="true" />}
+                    menuAlign="right"
+                    options={SORT_OPTIONS}
+                  />
+                  {/* En la cabecera de PC, los tipos van en un menú: dos filas de fichas no caben en una */}
+                  {wideHeader && kindChips.length > 2 && (
+                    <M3Select<KindFilter>
+                      value={kindFilter}
+                      onChange={setKindFilter}
+                      variant="pill"
+                      placeholder="Filtrar por tipo"
+                      className="w-40 shrink-0"
+                      options={kindChips.map((kind) => ({ value: kind.id, label: kind.id === 'all' ? 'Todo tipo' : kind.label, icon: kind.icon }))}
+                    />
+                  )}
+                  </>
+                }
+                // Una sola materia no filtra nada: la fila no sale
+                filters={
+                  subjectChips.length > 1 || subjectFilter !== 'all' ? (
+                    <ScrollRow className={CHIP_ROW_CLASS} role="group" aria-label="Filtrar por materia">
+                      <ChoiceChip selected={subjectFilter === 'all'} onClick={() => setSubjectFilter('all')} count={documents.length}>
+                        Todos
+                      </ChoiceChip>
+                      {subjectChips.map((chip) => (
+                        <ChoiceChip key={chip.id} selected={subjectFilter === chip.id} onClick={() => setSubjectFilter(chip.id)} icon={chip.icon} count={chip.count}>
+                          {chip.name}
+                        </ChoiceChip>
+                      ))}
+                    </ScrollRow>
+                  ) : null
+                }
               />
-            }
-            actions={
-              <M3Select<DocumentSort>
-                value={sortBy}
-                onChange={(sort) => {
-                  setSortBy(sort);
-                  setStringPref(SORT_KEY, sort);
-                }}
-                variant="icon"
-                placeholder="Ordenar archivos por"
-                leadingIcon={<ArrowUpDown aria-hidden="true" />}
-                menuAlign="right"
-                options={SORT_OPTIONS}
-              />
-            }
-            // Una sola materia no filtra nada: la fila no sale
-            filters={
-              subjectChips.length > 1 || subjectFilter !== 'all' ? (
-                <ScrollRow className={CHIP_ROW_CLASS} role="group" aria-label="Filtrar por materia">
-                  <ChoiceChip selected={subjectFilter === 'all'} onClick={() => setSubjectFilter('all')} count={documents.length}>
-                    Todos
-                  </ChoiceChip>
-                  {subjectChips.map((chip) => (
-                    <ChoiceChip key={chip.id} selected={subjectFilter === chip.id} onClick={() => setSubjectFilter(chip.id)} icon={chip.icon} count={chip.count}>
-                      {chip.name}
+              {!wideHeader && kindChips.length > 2 && (
+                <ScrollRow className={CHIP_ROW_CLASS} role="group" aria-label="Filtrar por tipo">
+                  {kindChips.map((filter) => (
+                    <ChoiceChip key={filter.id} selected={kindFilter === filter.id} onClick={() => setKindFilter(filter.id)} icon={filter.icon}>
+                      {filter.label}
                     </ChoiceChip>
                   ))}
                 </ScrollRow>
-              ) : null
-            }
-          />
-          {kindChips.length > 2 && (
-            <ScrollRow className={CHIP_ROW_CLASS} role="group" aria-label="Filtrar por tipo">
-              {kindChips.map((filter) => (
-                <ChoiceChip key={filter.id} selected={kindFilter === filter.id} onClick={() => setKindFilter(filter.id)} icon={filter.icon}>
-                  {filter.label}
-                </ChoiceChip>
-              ))}
-            </ScrollRow>
-          )}
-        </>
-      )}
+              )}
+            </>
+          )
+        }
+      />
 
       <div className={detailView ? `${SECTION_SPLIT_CLASS} lg:items-start` : undefined}>
       {isLoading ? null : visibleDocs.length === 0 ? (

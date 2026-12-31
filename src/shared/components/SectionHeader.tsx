@@ -1,8 +1,9 @@
 import React from 'react';
 import { HEADER_SCRIM_CLASS } from '../styles/surfaces';
 import { useAppSettings } from '../../features/settings/hooks/useAppSettings';
-import { NOTCH_FILL, NOTCH_RADIUS, SECTION_INK, SECTION_INK_MUTED, sectionMatteFill, useSectionTabs } from './sectionTabs';
-import { SectionBrowserTabs } from './SectionTabPieces';
+import { NOTCH_FILL, NOTCH_GAP, NOTCH_RADIUS, SECTION_INK, SECTION_INK_MUTED, sectionMatteFill, useSectionTabs } from './sectionTabs';
+import { SectionBrowserTabs, SectionTabPieces } from './SectionTabPieces';
+import { HeaderToolsContext, useWideHeader } from './headerTools';
 import { SeasonalGreetingChip } from '../seasons/SeasonalGreeting';
 
 /** Acción principal de un apartado: la única rellena, en el color del apartado (ADR 020). */
@@ -38,6 +39,15 @@ export interface SectionHeaderProps {
   primary?: SectionPrimaryAction;
   /** Con Suave: un dato junto al título en los apartados de una sola sección (HeaderDataPill: el clima, los minutos). */
   data?: React.ReactNode;
+  /** El mismo dato en la cabecera de PC: encaja en su hueco, a la izquierda del título (NotchPiece). */
+  notch?: React.ReactNode;
+  /**
+   * Lo que sirve para moverse por el apartado: buscar, ordenar y filtrar (ListToolbar). En la cabecera de PC
+   * ocupa su segunda fila; en los demás casos va justo debajo de la cabecera (ADR 066).
+   */
+  tools?: React.ReactNode;
+  /** La segunda fila de la cabecera de PC se queda a la vista al desplazarse (listas largas que se buscan). */
+  pinTools?: boolean;
   /** Color del apartado (`AREA_COLOR`): con Suave, la cabecera lo toma en su versión mate. */
   areaColor?: string;
   /** Papel y tinta propios de la cabecera (la paleta del Estudio); van por encima del color mate. */
@@ -116,39 +126,110 @@ const SectionActions: React.FC<
     </div>
   ) : null;
 
-/**
- * Cabecera común de los apartados principales (conexión uniforme): título, dato clave al lado,
- * una línea de ayuda y, a la derecha, en este orden: controles de vista, acciones secundarias
- * delineadas y una sola acción principal rellena en el color del apartado.
- *
- * La acción principal se oculta al desplazarse (variante `scrolled:`), cuando aparece su botón
- * flotante del mismo color; así nunca hay dos «agregar» a la vista.
- *
- * Con el acabado Suave, la cabecera es una pieza del color del apartado (ADR 021 y 056). Con dos secciones
- * (Materias | Docentes, Apuntes | Archivos), van arriba como pestañas unidas a ella y la activa hace de
- * título; con una sola, el título lleva al lado su dato (el clima, los minutos).
- */
-export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, greeting = false, badge, subtitle, data, areaColor, fill: ownFill, ink, inkMuted, ...actions }) => {
+type HeaderColors = Pick<SectionHeaderProps, 'areaColor' | 'fill' | 'ink' | 'inkMuted'>;
+
+/** Con color de apartado, la cabecera es profunda y la tinta, clara. */
+const isDeepHeader = ({ areaColor, fill }: HeaderColors): boolean => Boolean(areaColor && !fill);
+
+const headerStyle = ({ areaColor, fill, ink, inkMuted }: HeaderColors): React.CSSProperties => {
+  const deep = isDeepHeader({ areaColor, fill });
+  return {
+    ...(fill ? { '--section-fill': fill } : areaColor ? { '--section-fill': sectionMatteFill(areaColor) } : {}),
+    ...(ink ? { '--section-ink': ink } : deep ? { '--section-ink': SECTION_INK } : {}),
+    ...(inkMuted ? { '--section-ink-muted': inkMuted } : deep ? { '--section-ink-muted': SECTION_INK_MUTED } : {}),
+  } as React.CSSProperties;
+};
+
+/** Cabecera de PC con dos niveles (ADR 066). */
+const WideHeader: React.FC<SectionHeaderProps> = ({ title, greeting = false, badge, subtitle, notch, tools, pinTools = false, areaColor, fill: ownFill, ink, inkMuted, ...actions }) => {
+  const tabs = useSectionTabs();
+  const colors: HeaderColors = { areaColor, fill: ownFill, ink, inkMuted };
+  const deep = isDeepHeader(colors);
+  const tokens = deep ? DEEP_TOKENS : undefined;
+  const fill = { backgroundColor: NOTCH_FILL };
+  const piece = tabs ? <SectionTabPieces {...tabs} /> : notch;
+  const { controls, ...topActions } = actions;
+  const hasTools = Boolean(tools || controls);
+  const pinned = pinTools && hasTools;
+  return (
+    <header
+      data-pinned-tools={pinned || undefined}
+      className={`grid ${piece ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-1'} ${NOTCHED_SHADOW} ${
+        // Lo que mide la barra de la app menos el nivel de arriba (52 px): solo queda fijo el de abajo
+        pinned ? 'sticky top-6 z-30 xl:top-7' : ''
+      }`}
+      style={headerStyle(colors)}
+    >
+      {piece && (
+        // El hueco: lo que encaja, a un margen de la parte alta y del cuerpo
+        <div className="flex min-w-max items-end" style={{ paddingRight: NOTCH_GAP, paddingBottom: NOTCH_GAP }}>
+          {piece}
+        </div>
+      )}
+      {/* Nivel de arriba: qué es, cuánto hay y las acciones */}
+      <div
+        className="relative flex h-13 min-w-0 items-center gap-3 px-5 pt-2.5"
+        data-deep-header={deep || undefined}
+        style={{ ...fill, ...tokens, borderTopLeftRadius: NOTCH_RADIUS, borderTopRightRadius: NOTCH_RADIUS }}
+      >
+        {piece && (
+          // Esquina curva hacia dentro: une la parte alta con el cuerpo, junto al hueco
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-0"
+            style={{
+              left: -NOTCH_RADIUS,
+              width: NOTCH_RADIUS,
+              height: NOTCH_RADIUS,
+              background: `radial-gradient(circle at 0 0, transparent ${NOTCH_RADIUS - 0.5}px, ${NOTCH_FILL} ${NOTCH_RADIUS}px)`,
+            }}
+          />
+        )}
+        <h2 className="shrink-0 text-2xl font-black tracking-tight text-[var(--section-ink,var(--color-md-on-surface))]">{tabs?.title ?? title}</h2>
+        {badge && <div className="flex shrink-0 items-center">{badge}</div>}
+        {/* Con la fila de abajo ocupada, el resumen va junto al título si cabe entero */}
+        <p className="min-w-0 flex-1 truncate text-13px text-[var(--section-ink-muted,var(--color-md-on-surface-variant))] max-xl:invisible">{hasTools && subtitle}</p>
+        {greeting && <SeasonalGreetingChip className="hidden max-w-[18rem] shrink-0 xl:flex" />}
+        <SectionActions {...topActions} secondaryOnPhone ink />
+      </div>
+      {/* Nivel de abajo, a todo el ancho: las vistas y las herramientas; sin ellas, el resumen */}
+      <div
+        // Se monta 1 px sobre el de arriba: con el zoom de la pantalla se veía una línea entre los dos
+        className="col-span-full -mt-px flex min-h-16 items-center gap-2.5 px-3.5 pb-3 pt-2 [--toolbar-h:44px]"
+        style={{
+          ...fill,
+          borderTopLeftRadius: piece ? NOTCH_RADIUS : 0,
+          borderBottomLeftRadius: NOTCH_RADIUS,
+          borderBottomRightRadius: NOTCH_RADIUS,
+        }}
+      >
+        {controls && (
+          <div className="shrink-0" style={tokens}>
+            {controls}
+          </div>
+        )}
+        {tools && <HeaderToolsContext.Provider value>{tools}</HeaderToolsContext.Provider>}
+        {!hasTools && <p className="px-1.5 text-sm text-[var(--section-ink-muted,var(--color-md-on-surface-variant))]">{subtitle}</p>}
+      </div>
+    </header>
+  );
+};
+
+/** Cabecera del teléfono y la tableta, y la de los demás acabados. */
+const CompactHeader: React.FC<SectionHeaderProps> = ({ title, greeting = false, badge, subtitle, data, areaColor, fill: ownFill, ink, inkMuted, ...actions }) => {
   const tabs = useSectionTabs();
   const { settings } = useAppSettings();
   const isSoft = settings.cardSurfaceStyle === 'soft';
-
-  const headerStyle = (deep: boolean) =>
-    ({
-      ...(ownFill ? { '--section-fill': ownFill } : areaColor ? { '--section-fill': sectionMatteFill(areaColor) } : {}),
-      // Con color de apartado, la cabecera es profunda y la tinta, clara
-      ...(ink ? { '--section-ink': ink } : deep ? { '--section-ink': SECTION_INK } : {}),
-      ...(inkMuted ? { '--section-ink-muted': inkMuted } : deep ? { '--section-ink-muted': SECTION_INK_MUTED } : {}),
-    }) as React.CSSProperties;
+  const colors: HeaderColors = { areaColor, fill: ownFill, ink, inkMuted };
+  const deep = isDeepHeader(colors);
 
   if (isSoft && tabs) {
     // Apartados con dos secciones: pestañas de navegador unidas a la cabecera, como la versión nativa
     // (TabbedSectionHeader). La pestaña activa es el título: no se repite al lado (ADR 056).
-    const deep = Boolean(areaColor && !ownFill);
     const hasActions = Boolean(actions.controls || actions.secondary || actions.primary);
     const firstActive = tabs.options[0]?.value === tabs.value;
     return (
-      <header className={`flex flex-col ${NOTCHED_SHADOW}`} style={headerStyle(deep)}>
+      <header className={`flex flex-col ${NOTCHED_SHADOW}`} style={headerStyle(colors)}>
         <h2 className="sr-only">{title}</h2>
         <div className="flex min-w-0 items-end gap-2">
           <SectionBrowserTabs {...tabs} />
@@ -179,16 +260,14 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, greeting = 
   }
 
   if (isSoft) {
-    // Una sola sección: tarjeta sin hueco, con el dato junto al título (PlainSectionHeader de la nativa). En PC
-    // cabe todo en una franja, así lo del apartado se ve antes (ADR 056)
-    const deep = Boolean(areaColor && !ownFill);
+    // Una sola sección: tarjeta sin hueco, con el dato junto al título (PlainSectionHeader de la nativa)
     return (
       <header
         data-deep-header={deep || undefined}
-        className={`flex flex-col gap-2.5 px-4 py-3 sm:px-5 lg:flex-row lg:items-center lg:gap-4 ${NOTCHED_SHADOW}`}
-        style={{ ...headerStyle(deep), ...(deep ? DEEP_TOKENS : {}), backgroundColor: NOTCH_FILL, borderRadius: NOTCH_RADIUS }}
+        className={`flex flex-col gap-2.5 px-4 py-3 sm:px-5 ${NOTCHED_SHADOW}`}
+        style={{ ...headerStyle(colors), ...(deep ? DEEP_TOKENS : {}), backgroundColor: NOTCH_FILL, borderRadius: NOTCH_RADIUS }}
       >
-        <div className="min-w-0 lg:flex-1">
+        <div className="min-w-0">
           <div className="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1.5">
             <h2 className="text-xl font-black tracking-tight text-[var(--section-ink,var(--color-md-on-surface))] sm:text-2xl">{title}</h2>
             {data && <div className="max-sm:ml-auto">{data}</div>}
@@ -196,7 +275,6 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, greeting = 
           </div>
           <p className="mt-0.5 min-w-0 text-13px text-[var(--section-ink-muted,var(--color-md-on-surface-variant))]">{subtitle}</p>
         </div>
-        {greeting && <SeasonalGreetingChip className="hidden max-w-[18rem] xl:flex" />}
         <SectionActions {...actions} secondaryOnPhone ink spread />
       </header>
     );
@@ -212,7 +290,33 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, greeting = 
         </div>
         <p className="mt-0.5 text-xs text-[var(--color-md-on-surface-variant)] sm:text-13px">{subtitle}</p>
       </div>
-      <SectionActions {...actions} ink={isSoft} />
+      <SectionActions {...actions} />
     </header>
   );
 };
+
+/**
+ * Cabecera común de los apartados principales (conexión uniforme): título, dato clave al lado,
+ * una línea de ayuda y, a la derecha, en este orden: controles de vista, acciones secundarias
+ * delineadas y una sola acción principal rellena en el color del apartado.
+ *
+ * La acción principal se oculta al desplazarse (variante `scrolled:`), cuando aparece su botón
+ * flotante del mismo color; así nunca hay dos «agregar» a la vista.
+ *
+ * Con el acabado Suave, la cabecera es una pieza del color del apartado (ADR 021 y 056). Con dos secciones
+ * (Materias | Docentes, Apuntes | Archivos), van arriba como pestañas unidas a ella y la activa hace de
+ * título; con una sola, el título lleva al lado su dato (el clima, los minutos).
+ *
+ * En la PC tiene dos niveles (ADR 066): arriba, junto al hueco de las secciones, el título, el resumen y las
+ * acciones; abajo, a todo el ancho, las vistas y las herramientas de la lista. Con `pinTools`, al desplazarse
+ * el nivel de arriba se esconde tras la barra de la app y el de abajo queda a la vista.
+ */
+export const SectionHeader: React.FC<SectionHeaderProps> = (props) =>
+  useWideHeader() ? (
+    <WideHeader {...props} />
+  ) : (
+    <>
+      <CompactHeader {...props} />
+      {props.tools}
+    </>
+  );

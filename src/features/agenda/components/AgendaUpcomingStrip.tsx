@@ -11,6 +11,7 @@ import { AgendaTypeIcon } from './AgendaTypeIcon';
 import { useCampusOpens } from '../../campus/hooks/useCampusOpens';
 import { agendaEventColor } from './agendaVisuals';
 import { fillWithInk } from '../../../shared/utils/ink';
+import { HEADER_PIECE_CLASS, useInHeaderTools } from '../../../shared/components/headerTools';
 import { useTimeFormatter } from '../../settings/hooks/useTimeFormatter';
 import { ContextualToast, type ToastAction } from '../../../shared/components/ContextualToast';
 
@@ -36,6 +37,7 @@ const ERROR_TEXT = 'text-[var(--color-md-error)]';
  * la fecha va en píldora y «Vencida» lleva su punto.
  */
 export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpenDay, onOpenEvent, onOpenAgenda, strip = false }) => {
+  const inHeader = useInHeaderTools();
   const { events, setDone } = useAgenda();
   const { subjects } = useSubjects();
   const todayKey = useTodayKey();
@@ -82,36 +84,43 @@ export const AgendaUpcomingStrip: React.FC<AgendaUpcomingStripProps> = ({ onOpen
     return (
       <section
         aria-label="Próximos en tu agenda"
-        className="md-card flex min-h-[68px] items-center gap-2.5 rounded-[24px] border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] py-2 pl-3.5 pr-2.5 text-[var(--color-md-on-surface)]"
+        className={
+          inHeader
+            ? `${HEADER_PIECE_CLASS} w-[17rem] shrink-0 xl:w-[24rem]`
+            : 'md-card flex min-h-[68px] items-center gap-2.5 rounded-[24px] border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] py-2 pl-3.5 pr-2.5 text-[var(--color-md-on-surface)]'
+        }
       >
         {first ? (
           <button
             type="button"
             onClick={() => (onOpenEvent ? onOpenEvent(first.id) : onOpenDay(first.date < todayKey ? todayKey : first.date))}
-            className="-my-1 -ml-2 flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-2 py-1 text-left transition-colors duration-150 hover:bg-[var(--color-md-on-surface)]/5"
+            className={`-my-1 -ml-2 flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-2 py-1 text-left transition-colors duration-150 ${inHeader ? '' : 'hover:bg-[var(--color-md-on-surface)]/5'}`}
           >
             <span
               aria-hidden="true"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+              className={`flex shrink-0 items-center justify-center rounded-xl ${inHeader ? 'h-8 w-8' : 'h-9 w-9'}`}
               style={fillWithInk(agendaEventColor(first, subjects))}
             >
               <AgendaTypeIcon type={first.type} className="h-[18px] w-[18px]" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-15px font-bold">{first.title}</span>
-              <span className={`block truncate text-13px font-medium ${overdue ? ERROR_TEXT : 'text-[var(--color-md-on-surface-variant)]'}`}>
+              <span className={`block truncate font-bold ${inHeader ? 'text-sm leading-[18px]' : 'text-15px'}`}>{first.title}</span>
+              {/* Sobre el color del apartado, el rojo no se lee: lo dice la palabra «Vencida» */}
+              <span className={`block truncate font-medium ${inHeader ? 'text-xs leading-4 text-[var(--section-ink-muted)]' : `text-13px ${overdue ? ERROR_TEXT : 'text-[var(--color-md-on-surface-variant)]'}`}`}>
                 {overdue ? 'Vencida · ' : ''}
                 {agendaWhenLabel(first, todayKey, formatter.time)}
               </span>
             </span>
           </button>
         ) : (
-          <p className="min-w-0 flex-1 text-13px text-[var(--color-md-on-surface-variant)]">Nada pendiente en tu agenda.</p>
+          <p className={`min-w-0 flex-1 truncate text-13px ${inHeader ? 'pl-1 text-[var(--section-ink-muted)]' : 'text-[var(--color-md-on-surface-variant)]'}`}>Nada pendiente en tu agenda.</p>
         )}
         <button
           type="button"
           onClick={onOpenAgenda}
-          className="hit-44 inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-[var(--color-md-secondary-container)] pl-3.5 pr-3 text-xs font-bold text-[var(--color-md-on-secondary-container)] transition-[filter,transform] duration-150 ease-out hover:brightness-[0.97] active:scale-95"
+          className={`hit-44 inline-flex h-9 shrink-0 items-center gap-1 rounded-full pl-3.5 pr-3 text-xs font-bold transition-[filter,transform] duration-150 ease-out hover:brightness-[0.97] active:scale-95 ${
+            inHeader ? 'bg-[var(--section-ink)] text-[var(--section-fill)]' : 'bg-[var(--color-md-secondary-container)] text-[var(--color-md-on-secondary-container)]'
+          }`}
         >
           {others > 0 ? `${others} más` : 'Ver agenda'}
           <span className="sr-only">{others > 0 ? ' en tu agenda' : ''}</span>

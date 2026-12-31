@@ -87,3 +87,4 @@ añádelo a la tabla de abajo.
 | [063](adr/ADR_063_Importar_por_QR_o_Archivo.md) | «Importar» lee códigos QR además de archivos, también en Archivos | En borrador |
 | [064](adr/ADR_064_Fichas_de_un_Vistazo.md) | Fichas: una sola pieza para cada dato, con el ícono siempre en el mismo sitio, rótulo pequeño y valor grande y completo | En borrador |
 | [065](adr/ADR_065_Mi_Perfil_y_Adornos_de_la_Foto.md) | Mi perfil: 63 adornos propios como datos compartidos con Android, uno encima y otro detrás de la foto; notas largas plegables en las fichas | En borrador |
+| [066](adr/ADR_066_Cabecera_de_PC_con_Herramientas.md) | Cabecera de PC de dos niveles: secciones en el hueco, y búsqueda, filtros y datos del apartado en la fila de abajo, que queda fija | En borrador |

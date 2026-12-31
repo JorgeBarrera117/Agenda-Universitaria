@@ -49,6 +49,10 @@ import { EmptyState } from '../../../shared/components/EmptyState';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
 import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
 import { DetailPanelContext, DETAIL_PANEL_QUERY } from '../../../shared/components/detail/detailPanel';
+import { ListToolbar } from '../../../shared/components/ListToolbar';
+import { SearchField } from '../../../shared/components/SearchField';
+import { useWideHeader } from '../../../shared/components/headerTools';
+import { agendaEventMatches } from '../utils/agendaSearch';
 import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 
 /** Pedido desde otra pestaña (p. ej. "Próximos" en Horario): abrir la agenda en un día. */
@@ -159,6 +163,9 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
   const [isCalendarOpen, setIsCalendarOpen] = useState(readCalendarOpen);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
+  // Buscar en la agenda: solo en la cabecera de PC. Con un día abierto, se ve ese día entero
+  const wideHeader = useWideHeader();
+  const [search, setSearch] = useState('');
   const [showDone, setShowDone] = useState(false);
   const [formState, setFormState] = useState<{ event?: AgendaEvent; type?: AgendaEventType; title?: string; defaultDate: string } | null>(null);
   // Ficha abierta (id): se lee de la lista en vivo para que refleje "hecha" y los cambios al editar
@@ -236,7 +243,13 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
     return FILTERS.filter(({ value }) => value === 'all' || value === filter || present.has(value));
   }, [events, filter]);
 
-  const filtered = useMemo(() => (filter === 'all' ? events : events.filter((e) => e.type === filter)), [events, filter]);
+  const query = wideHeader && !selectedDay ? search.trim() : '';
+  const filtered = useMemo(() => {
+    const ofType = filter === 'all' ? events : events.filter((e) => e.type === filter);
+    if (!query) return ofType;
+    const names = new Map(subjects.map((s) => [s.id, s.name]));
+    return ofType.filter((e) => agendaEventMatches(e, query, e.subjectId ? names.get(e.subjectId) : undefined, AGENDA_TYPE_LABEL[e.type]));
+  }, [events, filter, query, subjects]);
 
   // Resumen de la cabecera: cuánto queda, no qué es la Agenda (Occam)
   const agendaSummary = useMemo(() => {
@@ -303,13 +316,13 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
   // Lista general: hoy siempre arriba, con las clases del horario (DaySection de la versión nativa)
   const todayHoliday = holidayOn(events, todayKey);
   const todayClasses = useMemo(() => {
-    if (selectedDay || filter === 'holiday' || todayHoliday) return [];
+    if (selectedDay || filter === 'holiday' || todayHoliday || query) return [];
     const weekday = scheduleWeekday(todayKey);
     return slots
       .filter((slot) => slot.dayOfWeek === weekday)
       .sort((a, b) => a.startTime.localeCompare(b.startTime))
       .map((slot) => ({ slot, subject: subjects.find((s) => s.id === slot.subjectId) }));
-  }, [selectedDay, filter, todayHoliday, todayKey, slots, subjects]);
+  }, [selectedDay, filter, todayHoliday, query, todayKey, slots, subjects]);
   const todayEvents = groups.find((g) => g.key === 'today')?.events ?? [];
   const showToday = !selectedDay && filter !== 'holiday' && (todayClasses.length > 0 || todayEvents.length > 0);
   const todayTimeline: DayTimelineItem[] = [
@@ -521,6 +534,35 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
     );
   }
 
+  // Filtros por tipo: en la PC, dentro de la cabecera (ADR 066); en el teléfono, sobre la lista
+  const typeChips = visibleFilters.length > 2 && (
+    <ScrollRow
+      className={CHIP_ROW_CLASS}
+      role="group"
+      aria-label="Filtrar por tipo"
+    >
+      {visibleFilters.map((option) => (
+        <ChoiceChip
+          key={option.value}
+          selected={filter === option.value}
+          onClick={() => setFilter(option.value)}
+          // Cada tipo con el ícono de sus tarjetas; «Todo», una lista
+          icon={
+            option.value === 'all' ? (
+              <List className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <AgendaTypeIcon type={option.value} className="h-4 w-4" />
+            )
+          }
+        >
+          {option.label}
+        </ChoiceChip>
+      ))}
+    </ScrollRow>
+  );
+  const doneOpen = showDone || query !== '';
+  const pendingLabel = `Ver ${pendingToday} ${pendingToday === 1 ? 'pendiente' : 'pendientes'} para hoy o vencidos`;
+
   return (
     <div className="glass-legible w-full space-y-3.5">
       <ContextualToast message={toast?.text ?? null} action={toast?.action} bottomOffset="nav" onClose={() => setToast(null)} />
@@ -536,7 +578,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
             <button
               type="button"
               onClick={focusPending}
-              aria-label={`Ver ${pendingToday} ${pendingToday === 1 ? 'pendiente' : 'pendientes'} para hoy o vencidos`}
+              aria-label={pendingLabel}
               className="hit-44 inline-flex h-8 items-center gap-1 rounded-full max-sm:ml-auto bg-[var(--color-md-error-container)] pl-2 pr-1.5 text-xs font-bold text-[var(--color-md-on-error-container)] shadow-2xs transition-[filter,transform] duration-150 ease-out hover:brightness-95 active:scale-95"
             >
               <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -552,6 +594,25 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
           onClick: () => openCreate(),
           color: AREA_COLOR.agenda,
         }}
+        tools={
+          wideHeader && events.length > 0 ? (
+            <ListToolbar
+              search={
+                <SearchField
+                  value={query}
+                  onChange={(value) => {
+                    // Se busca en toda la agenda, no solo en el día abierto
+                    if (selectedDay) setSelectedDay(null);
+                    setSearch(value);
+                  }}
+                  placeholder="Buscar en la agenda"
+                  ariaLabel="Buscar en la agenda por título, materia, lugar o notas"
+                />
+              }
+              filters={typeChips}
+            />
+          ) : undefined
+        }
       />
 
       {/* Teléfono: calendario y, debajo, el día elegido o la lista. PC: día o lista | calendario, con la
@@ -580,33 +641,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
         </div>
 
         <div className="min-w-0 space-y-3.5 lg:order-1">
-          {/* Filtros por tipo: degradado a la derecha (hay más al deslizar) y pestañas inactivas
-              con el acabado de tarjeta (Elevada, Cristal o Con borde) para leerse sobre una foto */}
-          {visibleFilters.length > 2 && (
-          <ScrollRow
-            className={CHIP_ROW_CLASS}
-            role="group"
-            aria-label="Filtrar por tipo"
-          >
-            {visibleFilters.map((option) => (
-              <ChoiceChip
-                key={option.value}
-                selected={filter === option.value}
-                onClick={() => setFilter(option.value)}
-                // Cada tipo con el ícono de sus tarjetas; «Todo», una lista
-                icon={
-                  option.value === 'all' ? (
-                    <List className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <AgendaTypeIcon type={option.value} className="h-4 w-4" />
-                  )
-                }
-              >
-                {option.label}
-              </ChoiceChip>
-            ))}
-          </ScrollRow>
-          )}
+          {!wideHeader && typeChips}
 
           {selectedDay ? (
             /* Día elegido: un solo bloque con sus clases y lo que tiene en la agenda */
@@ -708,10 +743,12 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
           ) : isLoading ? null : groups.length === 0 && !showToday ? (
             <EmptyState
               icon={<CalendarCheck />}
-              title={events.length === 0 ? 'Tu agenda está vacía' : filter === 'all' ? 'Nada pendiente por ahora' : 'Nada pendiente con este filtro'}
+              title={events.length === 0 ? 'Tu agenda está vacía' : query ? 'Nada pendiente con esa búsqueda' : filter === 'all' ? 'Nada pendiente por ahora' : 'Nada pendiente con este filtro'}
               description={
                 events.length === 0
                   ? '¿Qué tienes que recordar primero? Te avisamos a tiempo.'
+                  : query
+                    ? `No hay pendientes con «${query}»${filter === 'all' ? '' : ' de ese tipo'}.${doneCount > 0 ? ' Mira abajo, en lo hecho y pasado.' : ' Prueba con el título, la materia o el lugar.'}`
                   : filter === 'all'
                     ? 'Lo que anotes aparecerá aquí, ordenado por fecha.'
                     : 'Quita el filtro para ver el resto de tu agenda.'
@@ -727,6 +764,11 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                       </button>
                     ))}
                   </div>
+                ) : query ? (
+                  <button type="button" onClick={() => setSearch('')} className={TONAL_BUTTON_CLASS}>
+                    <FilterX className="h-4 w-4" aria-hidden="true" />
+                    Quitar la búsqueda
+                  </button>
                 ) : filter === 'all' ? (
                   <button type="button" onClick={() => openCreate()} className={TONAL_BUTTON_CLASS}>
                     <Plus className="h-4 w-4" aria-hidden="true" />
@@ -842,7 +884,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
               <button
                 type="button"
                 onClick={() => setShowDone((v) => !v)}
-                aria-expanded={showDone}
+                aria-expanded={doneOpen}
                 aria-controls="agenda-done-list"
                 className="md-card flex w-full items-center gap-3 rounded-[24px] border border-[var(--color-md-outline-variant)] bg-[var(--md-card-surface)] px-3.5 py-3 text-left shadow-xs transition-transform duration-150 active:scale-[0.98]"
               >
@@ -852,19 +894,19 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
                 <span className="min-w-0 flex-1">
                   <span className="block text-15px font-semibold text-[var(--color-md-on-surface)]">Hechas y pasadas</span>
                   <span className="block text-xs text-[var(--color-md-on-surface-variant)]">
-                    {showDone ? 'Toca para ocultarlas' : `${doneCount} ${doneCount === 1 ? 'elemento' : 'elementos'} · toca para verlos`}
+                    {doneOpen ? (query ? 'También coinciden con tu búsqueda' : 'Toca para ocultarlas') : `${doneCount} ${doneCount === 1 ? 'elemento' : 'elementos'} · toca para verlos`}
                   </span>
                 </span>
                 <ChevronDown
-                  className={`h-5 w-5 shrink-0 text-[var(--color-md-on-surface-variant)] transition-transform duration-200 ${showDone ? 'rotate-180' : ''}`}
+                  className={`h-5 w-5 shrink-0 text-[var(--color-md-on-surface-variant)] transition-transform duration-200 ${doneOpen ? 'rotate-180' : ''}`}
                   aria-hidden="true"
                 />
               </button>
               <div
                 id="agenda-done-list"
-                className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${showDone ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+                className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${doneOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
               >
-                <div className="min-h-0 overflow-hidden" inert={!showDone}>
+                <div className="min-h-0 overflow-hidden" inert={!doneOpen}>
                   <div className="grid grid-cols-1 gap-2.5 pb-1 sm:gap-3">
                     {doneEvents.map((event, index) => (
                       <AgendaEventCard

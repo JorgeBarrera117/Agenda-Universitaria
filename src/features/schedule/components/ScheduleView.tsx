@@ -36,6 +36,7 @@ import { shareHub } from '../../share/state/shareHubStore';
 import { DraggableFAB } from '../../../shared/components/DraggableFAB';
 import { SectionHeader, SECTION_SECONDARY_BUTTON } from '../../../shared/components/SectionHeader';
 import { WeatherDayBadge } from '../../weather/components/WeatherDayBadge';
+import { useWideHeader } from '../../../shared/components/headerTools';
 import { WeatherNowPiece } from '../../weather/components/WeatherNowPiece';
 import { WeatherPage } from '../../weather/components/WeatherPage';
 import { SegmentedControl } from '../../../shared/components/form/SegmentedControl';
@@ -162,6 +163,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   const [slotToDelete, setSlotToDelete] = useState<ScheduleSlot | null>(null);
   // PC: «Próximos en tu agenda» sube junto al resumen del día (en el teléfono queda al final)
   const isWide = useMediaQuery('(min-width: 1024px)');
+  const wideHeader = useWideHeader();
   // Desde 768 px ya se ve la semana entera: la jornada va en una franja para no empujarla abajo
   const showsStrip = useMediaQuery('(min-width: 768px)');
   // PC: el resumen de arriba va en una franja para que la semana se vea sin bajar; se despliega con su flecha
@@ -395,6 +397,25 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   const semesterName = settings.semesterName.trim();
   const semesterLabel = /^semestre\b/i.test(semesterName) ? semesterName : `Semestre ${semesterName}`;
 
+  // En la PC, la próxima clase y lo que sigue en la agenda van dentro de la cabecera y la semana sube una fila
+  // (ADR 066). El resumen completo, si se abre, baja debajo
+  const summaryInHeader = wideHeader && !isEmpty && Boolean(pulse.currentClass ?? pulse.nextClass);
+  const pulseSummary = (strip: boolean) => (
+    <CampusPulseBento
+      pulse={pulse}
+      onTakeNote={cardActions.onTakeNote}
+      onOpenSubject={onOpenSubjectDetail}
+      onJoin={cardActions.onJoin}
+      strip={strip}
+      expanded={summaryExpanded}
+      onExpandedChange={showsStrip ? setSummaryExpanded : undefined}
+    />
+  );
+  const upcoming = (strip: boolean) =>
+    isWide && onOpenAgendaDay && onOpenAgenda && (
+      <AgendaUpcomingStrip strip={strip} onOpenDay={onOpenAgendaDay} onOpenEvent={onOpenAgendaEvent} onOpenAgenda={onOpenAgenda} />
+    );
+
   return (
     <div className="glass-legible flex flex-col gap-3 sm:gap-3.5">
       {/* 1. CABECERA COMÚN (ADR 020): Semana | Día siempre a la vista; «Compartir» delineado y
@@ -410,6 +431,15 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
         }
         // El clima de ahora, en la primera pantalla de la app (ADR 052), junto al título. Tocarlo abre el
         // pronóstico completo
+        notch={<WeatherNowPiece variant="notch" todayKey={todayDateKey} onOpen={openWeather} />}
+        tools={
+          summaryInHeader ? (
+            <>
+              {pulseSummary(true)}
+              {upcoming(true)}
+            </>
+          ) : undefined
+        }
         data={<WeatherNowPiece variant="header" todayKey={todayDateKey} onOpen={openWeather} />}
         badge={
           settings.cardSurfaceStyle === 'soft' ? undefined : (
@@ -478,6 +508,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
       {/* 2. CAMPUS PULSE: clase en curso, próxima clase y resumen de la jornada en tiempo real.
           En PC (>= 1024 px) va junto a «Próximos en tu agenda», que en el teléfono queda al final */}
       {/* Las dos tarjetas a la misma altura, con la columna lateral del mismo ancho que en Agenda y Estudio */}
+      {(!summaryInHeader || summaryExpanded) && (
       <div className={`${SECTION_SPLIT_CLASS} lg:items-stretch`}>
         {isEmpty ? (
           <EmptyState
@@ -497,17 +528,11 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             }
           />
         ) : (
-          <CampusPulseBento
-            pulse={pulse}
-            onTakeNote={cardActions.onTakeNote}
-            onOpenSubject={onOpenSubjectDetail}
-            onJoin={cardActions.onJoin}
-            strip={showsStrip && !summaryExpanded}
-            onExpandedChange={showsStrip ? setSummaryExpanded : undefined}
-          />
+          pulseSummary(showsStrip && !summaryExpanded)
         )}
-        {isWide && onOpenAgendaDay && onOpenAgenda && <AgendaUpcomingStrip strip={!summaryExpanded && !isEmpty} onOpenDay={onOpenAgendaDay} onOpenEvent={onOpenAgendaEvent} onOpenAgenda={onOpenAgenda} />}
+        {upcoming(!summaryExpanded && !isEmpty)}
       </div>
+      )}
 
       {/* 3. SELECTOR DE DÍAS (solo en la vista Día: en Semana se ve toda la semana a la vez) */}
       <div className={viewMode !== 'daily' || isEmpty ? 'hidden' : 'block'}>

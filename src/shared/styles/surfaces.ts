@@ -62,9 +62,10 @@ export const CHIP_ROW_INSET_CLASS =
  * El papel del buscador y de los botones que lleva al lado (orden, vista): el mismo alto, esquinas y
  * sombra, para que se lean como una sola fila (ADR 062). Sin borde: solo lo tenía el buscador. En oscuro
  * llevan el tono de las tarjetas, más claro que el fondo; con el de antes se perdían en el papel tapiz.
+ * La cabecera de PC los hace un poco más bajos con `--toolbar-h` (ADR 066).
  */
 export const TOOLBAR_CONTROL_CLASS =
-  'h-12 rounded-2xl border border-transparent bg-[var(--color-md-card-bg)] shadow-2xs soft:shadow-[var(--md-elevation-soft)] soft:dark:bg-[var(--folder-fill)] sm:h-[52px]';
+  'h-12 rounded-2xl border border-transparent bg-[var(--color-md-card-bg)] shadow-2xs soft:shadow-[var(--md-elevation-soft)] soft:dark:bg-[var(--folder-fill)] sm:h-[var(--toolbar-h,52px)]';
 
 /** Botón de texto que acompaña a las fichas («Más opciones», «Otra fecha»). */
 export const CHIP_TEXT_BUTTON_CLASS =

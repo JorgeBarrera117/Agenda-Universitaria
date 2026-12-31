@@ -16,6 +16,7 @@ interface StickyToolbarProps {
  *   que pasan por detrás. Lo decide el CSS: no hay que medir la barra en cada cuadro de scroll.
  * - pointer-events-none en la franja y auto en su contenido: los huecos entre cápsulas dejan
  *   tocar las tarjetas que pasan por debajo.
+ * - En la PC con el acabado Suave no se usa: la búsqueda va en la cabecera, que se queda fija (ADR 066).
  * - Requiere que ningún ancestro tenga overflow hidden/auto (por eso <main> usa overflow-x-clip).
  */
 export const StickyToolbar: React.FC<StickyToolbarProps> = ({ children, className = '' }) => (

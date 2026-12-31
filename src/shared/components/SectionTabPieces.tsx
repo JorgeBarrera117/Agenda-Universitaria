@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { NOTCH_FILL } from './sectionTabs';
+import { NOTCH_FILL, NOTCH_GAP, NOTCH_RADIUS } from './sectionTabs';
 import type { SegmentedOption } from './form/SegmentedControl';
 
 /** Las secciones de un apartado (Materias | Docentes) y cuál está a la vista. */
@@ -37,6 +37,94 @@ export const HeaderDataPill: React.FC<{ icon?: React.ReactNode; opens?: boolean;
     {icon}
     {children}
     {opens && <ChevronRight className="-mr-1 opacity-70" aria-hidden="true" />}
+  </span>
+);
+
+/**
+ * Las dos secciones de un apartado como piezas sueltas encajadas en el hueco de la cabecera
+ * (SectionHeader con Suave; ADR 021 y 066). La activa es del mismo papel que la cabecera,
+ * con el punto del color de su área; la otra queda teñida con el suyo.
+ * Solo en la PC; en el teléfono y la tableta son pestañas (SectionBrowserTabs).
+ *
+ * Es el mismo grupo de radio accesible que SegmentedControl: se recorre con las flechas.
+ */
+export const SectionTabPieces = <T extends string>({ value, onChange, options, ariaLabel }: TabPiecesProps<T>) => {
+  const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const handleKeyDown = (event: React.KeyboardEvent, index: number) => {
+    const step =
+      event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
+    if (step === 0) return;
+    event.preventDefault();
+    const nextIndex = (index + step + options.length) % options.length;
+    onChange(options[nextIndex].value);
+    // Cada sección dibuja su propia cabecera: al cambiar, esta se oculta y aparece la de la otra.
+    // El foco pasa a la pieza activa de la cabecera que queda a la vista.
+    window.requestAnimationFrame(() => {
+      const visible = [...document.querySelectorAll<HTMLElement>('[data-section-tab-piece][aria-checked="true"]')].find((el) =>
+        el.checkVisibility()
+      );
+      (visible ?? buttonsRef.current[nextIndex])?.focus();
+    });
+  };
+
+  return (
+    <div role="radiogroup" aria-label={ariaLabel} className="flex items-end" style={{ gap: NOTCH_GAP }}>
+      {options.map((option, index) => {
+        const isSelected = option.value === value;
+        return (
+          <button
+            key={option.value}
+            ref={(el) => {
+              buttonsRef.current[index] = el;
+            }}
+            type="button"
+            role="radio"
+            data-section-tab-piece=""
+            aria-checked={isSelected}
+            tabIndex={isSelected ? 0 : -1}
+            onClick={() => onChange(option.value)}
+            onKeyDown={(e) => handleKeyDown(e, index)}
+            style={{
+              borderRadius: NOTCH_RADIUS - NOTCH_GAP,
+              backgroundColor: isSelected
+                ? NOTCH_FILL
+                : option.color
+                  ? `color-mix(in srgb, ${option.color} 20%, var(--color-md-surface))`
+                  : 'var(--color-md-surface-container-high)',
+            }}
+            className={`flex h-11 items-center gap-2 px-4 text-sm font-bold outline-offset-2 transition-[filter,color] duration-200 ease-out [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0 ${
+              isSelected
+                ? 'text-[var(--section-ink,var(--color-md-on-surface))] [&>svg]:text-[var(--section-ink-muted,currentColor)]'
+                : 'text-[var(--color-md-on-surface-variant)] hover:text-[var(--color-md-on-surface)] hover:brightness-[0.97]'
+            }`}
+          >
+            {/* Punto del color del área, como los estados con punto */}
+            {/* Sobre la cabecera profunda (del mismo color que el área), el punto va en tinta */}
+            {isSelected && (
+              <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: `var(--section-ink, ${option.color})` }} />
+            )}
+            {option.icon}
+            <PieceLabel label={option.label} />
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
+/**
+ * Pieza con un dato para el hueco de la cabecera de PC, en los apartados de una sola sección (el clima, los
+ * minutos de hoy). Lleva una flecha y no un punto: abre su detalle, no es una pestaña (ADR 066).
+ */
+export const NotchPiece: React.FC<{ icon?: React.ReactNode; children: React.ReactNode }> = ({ icon, children }) => (
+  <span
+    style={{ borderRadius: NOTCH_RADIUS - NOTCH_GAP, backgroundColor: NOTCH_FILL }}
+    className="flex h-11 items-center gap-2 whitespace-nowrap pl-4 pr-3 text-sm font-bold text-[var(--section-ink,var(--color-md-on-surface))] [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0"
+  >
+    {icon}
+    {children}
+    <ChevronRight className="opacity-70" aria-hidden="true" />
   </span>
 );
 

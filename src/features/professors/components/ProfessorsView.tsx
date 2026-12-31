@@ -352,34 +352,36 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
           </>
         }
         primary={{ label: 'Nuevo docente', icon: <UserPlus aria-hidden="true" />, onClick: handleOpenCreate, color: AREA_COLOR.professors }}
+        pinTools
+        // Buscar y, al lado, el orden, como en Apuntes y Archivos. Sin docentes no hay nada que buscar
+        tools={
+          professors.length > 0 && (
+            <ListToolbar
+              search={
+                <SearchField
+                  value={searchQuery}
+                  onChange={setSearchQuery}
+                  placeholder="Buscar docentes o materias…"
+                  ariaLabel="Buscar docentes por nombre, materia, cubículo o correo"
+                />
+              }
+              actions={
+                <M3Select<ProfessorSort>
+                  variant="icon"
+                  menuAlign="right"
+                  value={sortBy}
+                  onChange={setSortBy}
+                  className="shrink-0"
+                  leadingIcon={<ArrowUpDown aria-hidden="true" />}
+                  options={PROFESSOR_SORT_OPTIONS}
+                  placeholder="Ordenar docentes por"
+                />
+              }
+            />
+          )
+        }
       />
 
-      {/* 3. Barra de búsqueda: fija bajo el Navbar al desplazarse. Sin docentes no hay nada que buscar */}
-      {professors.length > 0 && (
-        // La misma barra de Apuntes y Archivos: buscar y, al lado, el orden (similitud)
-        <ListToolbar
-          search={
-            <SearchField
-              value={searchQuery}
-              onChange={setSearchQuery}
-              placeholder="Buscar docentes o materias…"
-              ariaLabel="Buscar docentes por nombre, materia, cubículo o correo"
-            />
-          }
-          actions={
-            <M3Select<ProfessorSort>
-              variant="icon"
-              menuAlign="right"
-              value={sortBy}
-              onChange={setSortBy}
-              className="shrink-0"
-              leadingIcon={<ArrowUpDown aria-hidden="true" />}
-              options={PROFESSOR_SORT_OPTIONS}
-              placeholder="Ordenar docentes por"
-            />
-          }
-        />
-      )}
       <h3 className="sr-only">{searchQuery ? 'Resultados' : 'Directorio de docentes'}</h3>
 
       <div className={detailView ? `${SECTION_SPLIT_CLASS} lg:items-start` : undefined}>
