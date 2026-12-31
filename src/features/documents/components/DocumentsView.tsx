@@ -361,6 +361,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({ onEditorActiveChan
                   <SearchField
                     value={searchQuery}
                     onChange={setSearchQuery}
+                    results={visibleDocs.length}
                     placeholder="Buscar archivos…"
                     ariaLabel="Buscar archivos por nombre, tipo o materia"
                   />

@@ -478,7 +478,7 @@ body {
 
 /* Cabecera de PC con la búsqueda fija (ADR 066): lo que se queda pegado al lado, como una ficha, baja su alto */
 :has(> header[data-pinned-tools]) {
-  --pinned-tools: 4rem;
+  --pinned-tools: 66px;
 }
 
 .dark:root {

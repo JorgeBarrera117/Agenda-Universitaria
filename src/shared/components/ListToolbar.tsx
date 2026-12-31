@@ -24,11 +24,17 @@ export const ListToolbar: React.FC<ListToolbarProps> = ({ search, actions, filte
   if (inHeader) {
     return (
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        {/* Con filtros al lado, un ancho cómodo; sin ellos, el buscador ocupa toda la fila */}
-        <div className={filters ? 'w-72 shrink-0 xl:w-96 2xl:w-[30rem]' : 'min-w-0 flex-1'}>{search}</div>
-        {actions}
+        {/* El buscador crece hasta donde empiezan los filtros: la fila llega siempre a los dos bordes. Si los
+            filtros no caben, él se queda en un ancho cómodo y ellos se deslizan */}
+        <div className="min-w-64 flex-[1_1_18rem] xl:min-w-80">{search}</div>
+        {/* Papel claro sobre el color del apartado: ya se separa solo, sin contorno */}
+        {actions && (
+          <div className="contents" style={{ '--color-md-outline': 'transparent', '--color-md-card-bg': 'var(--folder-fill)' } as React.CSSProperties}>
+            {actions}
+          </div>
+        )}
         {filters && (
-          <div className="ml-1 min-w-0 flex-1" style={HEADER_CHIP_TOKENS}>
+          <div className="min-w-0 flex-[0_1_auto]" style={HEADER_CHIP_TOKENS}>
             {filters}
           </div>
         )}

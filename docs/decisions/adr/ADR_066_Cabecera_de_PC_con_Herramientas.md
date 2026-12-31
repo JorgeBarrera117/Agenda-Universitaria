@@ -20,17 +20,18 @@ madurez: semilla
 - Agenda y Materias no tenían búsqueda propia.
 
 ## Decisión
-1. **Vuelve la silueta de dos niveles**, solo con el acabado Suave y desde 1024 px. Mide unos 120 px.
-2. **Arriba**: en el hueco, las secciones o un dato del apartado (el clima, los minutos de hoy); al lado, el título, el resumen y los botones.
+1. **Vuelve la silueta de dos niveles**, solo con el acabado Suave y desde 1024 px. Mide lo mismo en todos los apartados (117 px): al cambiar de pestaña, el contenido no salta.
+2. **Arriba**: en el hueco, las secciones o un dato del apartado (el clima, los minutos de hoy, lo que vence en la Agenda); al lado, el título, el resumen y los botones.
 3. **Abajo, a todo el ancho, lo que se usa** (`tools` de `SectionHeader`):
    - Horario: Semana, Horas y Día, la próxima clase y lo siguiente de la agenda. La semana sube una fila.
    - Agenda: búsqueda nueva y tipos. Campus: búsqueda nueva y filtros.
    - Materias: búsqueda nueva, «Con clase hoy», «Con pendientes» e Historial.
    - Docentes, Apuntes y Archivos: su búsqueda, el orden y los filtros. En Archivos, el tipo pasa a un menú.
-   - Estudio: la materia, los sonidos y los tres ritmos.
-4. **La fila de abajo se queda fija al desplazarse** en las listas largas (`pinTools`): el nivel de arriba se esconde tras la barra de la app.
-5. **El buscador va en papel claro y los filtros en un velo del color del apartado**, para que lo primero que se vea sea buscar.
+   - Estudio: las materias a un clic (en un menú por debajo de 1280 px), los sonidos y los tres ritmos.
+4. **La fila de abajo se queda fija al desplazarse** en las listas largas (`pinTools`): el nivel de arriba se esconde tras la barra de la app. En Agenda y Campus, solo si la ventana mide 760 px de alto o más, para que quepa el calendario.
+5. **El buscador va en papel claro y los filtros en un pozo más oscuro del color del apartado** (`HEADER_WELL_DEPTH`), para que lo primero que se vea sea buscar. Un velo claro dejaba el texto en 3:1 con los tonos «Vivos»; `test:colores` exige 4.5:1 con todos los tonos y paletas.
 6. **Las búsquedas y los filtros que solo existen en la PC se ignoran si la ventana se estrecha**: no puede quedar un filtro que no se ve.
+7. **Buscar con el teclado**: «/» lleva al buscador de la cabecera y Esc borra y luego sale. Al escribir, el buscador dice cuántos resultados hay.
 
 ## Alternativas descartadas
 - **Dejar la franja y la barra aparte.** Ocupa más alto y separa el título de lo que se busca.
@@ -41,3 +42,11 @@ madurez: semilla
 - Un apartado nuevo pasa sus controles por `tools`; `ListToolbar` sabe por `useInHeaderTools` si va dentro de la cabecera.
 - Lo que se quede pegado al lado de una lista debe sumar `var(--pinned-tools, 0px)` a su `top`.
 - El teléfono, la tableta y los demás acabados no cambian. Reemplaza, en la PC, la cabecera del ADR 056 y la barra del ADR 062.
+
+## Propuesta para Android (sin implementar)
+En el teléfono no cabe la cabecera de PC, pero sí sus tres ideas:
+1. **Una sola pieza**: el buscador, el orden y los filtros entran en la cabecera de color, bajo las pestañas. Hoy van sueltos debajo.
+2. **Se encoge al bajar**: queda fija una fila con el buscador y los filtros en un botón; al volver arriba, reaparece entera.
+3. **Un dato útil donde no se busca**: la próxima clase en Horario; la materia y el ritmo en Estudio.
+
+La tableta y el teléfono girado usarían la cabecera de PC (ADR 042). El velo de `LocalDeepHeader` (`ink` al 14 %) pasaría al mismo pozo oscuro.

@@ -174,11 +174,12 @@ export const CampusView: React.FC<CampusViewProps> = ({ onOpenEvent, onOpenSetti
             </button>
           ) : undefined
         }
+        pinTools
         tools={
           // En la PC, buscar y filtrar van en la cabecera (ADR 066); en el teléfono, los filtros sobre la lista
           wideHeader && items.length > 0 ? (
             <ListToolbar
-              search={<SearchField value={search} onChange={setSearch} placeholder="Buscar en las novedades" ariaLabel="Buscar novedades por título o curso" />}
+              search={<SearchField value={search} onChange={setSearch} results={days.reduce((sum, day) => sum + day.items.length, 0)} placeholder="Buscar en las novedades" ariaLabel="Buscar novedades por título o curso" />}
               filters={filterChips}
             />
           ) : undefined
@@ -186,7 +187,7 @@ export const CampusView: React.FC<CampusViewProps> = ({ onOpenEvent, onOpenSetti
       />
 
       <div className={`${SECTION_SPLIT_CLASS} lg:items-start`}>
-        <div className="lg:sticky lg:top-24 lg:order-2">
+        <div className="lg:sticky lg:top-[calc(6rem+var(--pinned-tools,0px))] lg:order-2">
           <SettingsPaperBlock
             icon={<GraduationCap />}
             title="Tu campus"

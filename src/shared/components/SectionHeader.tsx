@@ -3,7 +3,7 @@ import { HEADER_SCRIM_CLASS } from '../styles/surfaces';
 import { useAppSettings } from '../../features/settings/hooks/useAppSettings';
 import { NOTCH_FILL, NOTCH_GAP, NOTCH_RADIUS, SECTION_INK, SECTION_INK_MUTED, sectionMatteFill, useSectionTabs } from './sectionTabs';
 import { SectionBrowserTabs, SectionTabPieces } from './SectionTabPieces';
-import { HeaderToolsContext, useWideHeader } from './headerTools';
+import { HEADER_WELL_TOKENS, HeaderToolsContext, useWideHeader } from './headerTools';
 import { SeasonalGreetingChip } from '../seasons/SeasonalGreeting';
 
 /** Acción principal de un apartado: la única rellena, en el color del apartado (ADR 020). */
@@ -195,8 +195,10 @@ const WideHeader: React.FC<SectionHeaderProps> = ({ title, greeting = false, bad
       {/* Nivel de abajo, a todo el ancho: las vistas y las herramientas; sin ellas, el resumen */}
       <div
         // Se monta 1 px sobre el de arriba: con el zoom de la pantalla se veía una línea entre los dos
-        className="col-span-full -mt-px flex min-h-16 items-center gap-2.5 px-3.5 pb-3 pt-2 [--toolbar-h:44px]"
+        // Mide siempre lo mismo (66 px): al pasar de un apartado a otro, la lista no salta
+        className="col-span-full -mt-px flex h-[66px] items-center gap-2 px-3.5 pb-2.5 pt-1 [--toolbar-h:44px]"
         style={{
+          ...HEADER_WELL_TOKENS,
           ...fill,
           borderTopLeftRadius: piece ? NOTCH_RADIUS : 0,
           borderBottomLeftRadius: NOTCH_RADIUS,
@@ -204,7 +206,7 @@ const WideHeader: React.FC<SectionHeaderProps> = ({ title, greeting = false, bad
         }}
       >
         {controls && (
-          <div className="shrink-0" style={tokens}>
+          <div className="shrink-0" style={{ ...tokens, ...HEADER_WELL_TOKENS }}>
             {controls}
           </div>
         )}

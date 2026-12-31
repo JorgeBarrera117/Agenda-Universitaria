@@ -1,6 +1,7 @@
 import { createContext, useContext, type CSSProperties } from 'react';
 import { useAppSettings } from '../../features/settings/hooks/useAppSettings';
 import { useMediaQuery } from '../hooks/useMediaQuery';
+import { HEADER_WELL_DEPTH } from '../utils/areaTones';
 
 /**
  * ¿La cabecera del apartado es la de PC, con dos niveles? (acabado Suave y pantalla ancha). Entonces lo que
@@ -17,17 +18,29 @@ export const HeaderToolsContext = createContext(false);
 
 export const useInHeaderTools = (): boolean => useContext(HeaderToolsContext);
 
-/** Un velo de tinta sobre el color del apartado, opaco: también tapa lo que pasa por detrás de una flecha. */
-const VEIL = 'color-mix(in srgb, var(--section-ink) 15%, var(--section-fill))';
+/**
+ * El fondo de lo que va dentro de la cabecera: su mismo color, más hondo. Con un velo claro, el texto de los
+ * filtros perdía contraste (3,1:1 con los tonos «Vivos»); al hundirlo, gana en todos los juegos de tonos
+ * (lo comprueba test:colores). Es opaco: también tapa lo que pasa por detrás de una flecha.
+ */
+const WELL = `color-mix(in srgb, var(--section-fill), #000 ${HEADER_WELL_DEPTH * 100}%)`;
+const WELL_HOVER = `color-mix(in srgb, var(--section-fill), #000 ${HEADER_WELL_DEPTH * 100 + 12}%)`;
+
+/** Semana | Horas | Día dentro de la cabecera de PC. */
+export const HEADER_WELL_TOKENS = {
+  '--header-well': WELL,
+  '--color-md-surface-container': WELL,
+  '--color-md-surface-container-high': WELL_HOVER,
+} as CSSProperties;
 
 /**
- * Fichas de filtro dentro de la cabecera: las libres, en un velo de su color; la elegida, en tinta clara,
+ * Fichas de filtro dentro de la cabecera: las libres, hundidas en su color; la elegida, en tinta clara,
  * como los botones. En blanco, una fila entera competía con el buscador.
  */
 export const HEADER_CHIP_TOKENS = {
-  '--color-md-card-bg': VEIL,
-  '--folder-fill': VEIL,
-  '--color-md-surface-container-high': 'color-mix(in srgb, var(--section-ink) 24%, var(--section-fill))',
+  '--color-md-card-bg': WELL,
+  '--folder-fill': WELL,
+  '--color-md-surface-container-high': WELL_HOVER,
   '--color-md-on-surface': 'var(--section-ink)',
   '--color-md-on-surface-variant': 'var(--section-ink-muted)',
   '--color-md-primary': 'var(--section-ink)',
@@ -39,4 +52,4 @@ export const HEADER_CHIP_TOKENS = {
 
 /** Pieza de información dentro de la cabecera (la próxima clase, lo siguiente de la agenda). */
 export const HEADER_PIECE_CLASS =
-  'relative flex h-12 min-w-0 items-center gap-2.5 rounded-2xl bg-[color-mix(in_srgb,var(--section-ink)_12%,transparent)] pl-2.5 pr-1.5 text-[var(--section-ink)] transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--section-ink)_18%,transparent)]';
+  'relative flex h-11 min-w-0 items-center gap-2.5 rounded-2xl bg-[var(--header-well)] pl-2.5 pr-1 text-[var(--section-ink)] transition-[filter] duration-150 hover:brightness-90';

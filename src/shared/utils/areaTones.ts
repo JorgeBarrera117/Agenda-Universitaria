@@ -84,6 +84,9 @@ export const DEFAULT_AREA_TONES: PresetAreaToneSet = 'deep';
 /** Todos los juegos válidos, para validar copias y ajustes. */
 export const AREA_TONE_IDS: AreaToneSet[] = [...(Object.keys(AREA_TONE_SETS) as PresetAreaToneSet[]), PALETTE_AREA_TONES];
 
+/** Cuánto negro lleva el fondo de los filtros dentro de la cabecera de PC (headerTools.ts, ADR 066). */
+export const HEADER_WELL_DEPTH = 0.2;
+
 /** Tinta clara de las cabeceras profundas. */
 const HEADER_INK = '#F6F2EA';
 

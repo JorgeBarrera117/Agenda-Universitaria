@@ -49,6 +49,8 @@ import { EmptyState } from '../../../shared/components/EmptyState';
 import { ScrollRow } from '../../../shared/components/ScrollRow';
 import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
 import { DetailPanelContext, DETAIL_PANEL_QUERY } from '../../../shared/components/detail/detailPanel';
+import { NotchPiece } from '../../../shared/components/SectionTabPieces';
+import { useSectionTabs } from '../../../shared/components/sectionTabs';
 import { ListToolbar } from '../../../shared/components/ListToolbar';
 import { SearchField } from '../../../shared/components/SearchField';
 import { useWideHeader } from '../../../shared/components/headerTools';
@@ -166,6 +168,9 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
   // Buscar en la agenda: solo en la cabecera de PC. Con un día abierto, se ve ese día entero
   const wideHeader = useWideHeader();
   const [search, setSearch] = useState('');
+  const hasSectionTabs = useSectionTabs() !== null;
+  // La búsqueda queda fija si, con ella, el calendario de al lado sigue cabiendo entero
+  const isTall = useMediaQuery('(min-height: 760px)');
   const [showDone, setShowDone] = useState(false);
   const [formState, setFormState] = useState<{ event?: AgendaEvent; type?: AgendaEventType; title?: string; defaultDate: string } | null>(null);
   // Ficha abierta (id): se lee de la lista en vivo para que refleje "hecha" y los cambios al editar
@@ -572,8 +577,26 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
       <SectionHeader
         areaColor={AREA_COLOR.agenda}
         title="Agenda"
+        // En la PC sin campus, lo pendiente encaja en el hueco, como el clima y los minutos; si no hay nada, lleva a hoy
+        notch={
+          <button
+            type="button"
+            onClick={pendingToday > 0 ? focusPending : goToday}
+            aria-label={pendingToday > 0 ? pendingLabel : 'Ver el día de hoy'}
+            className="rounded-2xl transition-[filter,transform] duration-150 hover:brightness-110 active:scale-[0.98]"
+          >
+            {pendingToday > 0 ? (
+              <NotchPiece>
+                <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[var(--color-md-error-container)] px-1.5 text-xs tabular-nums text-[var(--color-md-on-error-container)]">{pendingToday}</span>
+                para hoy o vencidas
+              </NotchPiece>
+            ) : (
+              <NotchPiece icon={<CalendarCheck aria-hidden="true" />}>Ver hoy</NotchPiece>
+            )}
+          </button>
+        }
         badge={
-          pendingToday > 0 ? (
+          pendingToday > 0 && !(wideHeader && !hasSectionTabs) ? (
             // Chip de acceso rápido: lleva a lo vencido o de hoy sin buscar día por día
             <button
               type="button"
@@ -594,12 +617,14 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
           onClick: () => openCreate(),
           color: AREA_COLOR.agenda,
         }}
+        pinTools={isTall}
         tools={
           wideHeader && events.length > 0 ? (
             <ListToolbar
               search={
                 <SearchField
-                  value={query}
+                  value={selectedDay ? '' : search}
+                  results={filtered.length}
                   onChange={(value) => {
                     // Se busca en toda la agenda, no solo en el día abierto
                     if (selectedDay) setSelectedDay(null);
@@ -624,7 +649,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
             <DetailPanelContext.Provider value={{ returns: detailBackToSchedule }}>{detailView}</DetailPanelContext.Provider>
           </div>
         )}
-        <div className={`space-y-3.5 lg:sticky lg:top-24 lg:order-2 ${detailView ? 'hidden' : ''}`}>
+        <div className={`space-y-3.5 lg:sticky lg:top-[calc(6rem+var(--pinned-tools,0px))] lg:order-2 ${detailView ? 'hidden' : ''}`}>
           <AgendaWeekCard events={events} todayKey={todayKey} onOpenEvent={openEvent} />
           <MonthCalendar
             year={visibleMonth.year}
@@ -785,7 +810,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
           ) : (
             <>
             {showToday && (
-              <section id="agenda-group-today" className="scroll-mt-24 space-y-2.5" aria-label="Hoy">
+              <section id="agenda-group-today" className="scroll-mt-[calc(6rem+var(--pinned-tools,0px))] space-y-2.5" aria-label="Hoy">
                 {/* Cabecera del día, como la nativa: «Hoy, domingo 13 de diciembre» y el resumen */}
                 <div className="md-card flex items-center gap-2.5 rounded-3xl bg-[var(--md-card-surface)] px-3 py-2 shadow-2xs soft:shadow-[var(--md-elevation-soft)]">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-primary-container)] text-[var(--color-md-on-primary-container)]" aria-hidden="true">
@@ -838,7 +863,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ focusRequest, onOpenSubj
               </section>
             )}
             {otherGroups.map((group) => (
-              <section key={group.key} id={`agenda-group-${group.key}`} className="scroll-mt-24 space-y-2.5" aria-label={group.label}>
+              <section key={group.key} id={`agenda-group-${group.key}`} className="scroll-mt-[calc(6rem+var(--pinned-tools,0px))] space-y-2.5" aria-label={group.label}>
                 {/* Chip con fondo propio: sobre el papel tapiz y con cualquier paleta se lee igual */}
                 <h3>
                   <span

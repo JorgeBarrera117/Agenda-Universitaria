@@ -448,6 +448,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
             selectedSubjectId={selectedSubjectId}
             onSelectSubject={setSelectedSubjectId}
             notesCount={noteCounts.total}
+            resultsCount={sortedNotes.length}
             countsBySubject={noteCounts.byChoice}
             subjects={subjects}
             suggestedTags={suggestedTags}

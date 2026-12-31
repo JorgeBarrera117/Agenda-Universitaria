@@ -361,6 +361,7 @@ export const ProfessorsView: React.FC<ProfessorsViewProps> = ({
                 <SearchField
                   value={searchQuery}
                   onChange={setSearchQuery}
+                  results={filteredProfessors.length}
                   placeholder="Buscar docentes o materias…"
                   ariaLabel="Buscar docentes por nombre, materia, cubículo o correo"
                 />

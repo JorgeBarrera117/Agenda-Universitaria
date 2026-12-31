@@ -23,6 +23,8 @@ interface NotesFilterBarProps {
   selectedSubjectId: string;
   onSelectSubject: (id: string) => void;
   notesCount: number;
+  /** Cuántos coinciden con la búsqueda y el filtro. */
+  resultsCount: number;
   /** Apuntes de cada materia (y de «Personal»): cuántos verás al tocar el filtro. */
   countsBySubject: ReadonlyMap<string, number>;
   /** Materias por orden alfabético (en curso y, después, las del historial). */
@@ -45,6 +47,7 @@ export const NotesFilterBar: React.FC<NotesFilterBarProps> = ({
   selectedSubjectId,
   onSelectSubject,
   notesCount,
+  resultsCount,
   countsBySubject,
   subjects,
   suggestedTags,
@@ -89,6 +92,7 @@ export const NotesFilterBar: React.FC<NotesFilterBarProps> = ({
         <SearchField
           value={searchQuery}
           onChange={onSearchChange}
+          results={resultsCount}
           placeholder="Buscar o #etiqueta"
           ariaLabel="Buscar apuntes por título, contenido o #etiqueta"
         />

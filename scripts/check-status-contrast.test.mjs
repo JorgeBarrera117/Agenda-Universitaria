@@ -15,6 +15,7 @@ registerHooks({
     next(specifier.startsWith('.') && !/\.\w+$/.test(specifier) ? `${specifier}.ts` : specifier, context),
 });
 const { MATERIAL_COLOR_PALETTES } = await import('../src/shared/utils/theme.ts');
+const { AREA_TONE_SETS, HEADER_WELL_DEPTH, paletteDeepTone } = await import('../src/shared/utils/areaTones.ts');
 const { ensureReadableTokens } = await import('../src/shared/utils/readableTokens.ts');
 
 const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8').replace(/\r/g, '');
@@ -66,3 +67,18 @@ for (const mode of ['light', 'dark']) {
     assert.deepEqual(failures, []);
   });
 }
+
+test('los filtros dentro de la cabecera de PC se leen con cualquier juego de tonos', () => {
+  const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const mix = (a, b, amount) =>
+    `#${channels(a).map((v, i) => Math.round(v * (1 - amount) + channels(b)[i] * amount).toString(16).padStart(2, '0')).join('')}`;
+  const sets = Object.entries(AREA_TONE_SETS).flatMap(([set, { colors }]) => Object.entries(colors).map(([area, hex]) => [`${set}/${area}`, hex]));
+  const fromPalettes = Object.entries(MATERIAL_COLOR_PALETTES).map(([id, palette]) => [`paleta/${id}`, paletteDeepTone(palette.light.primary)]);
+  for (const [name, hex] of [...sets, ...fromPalettes]) {
+    for (const lift of [0, 0.06]) {
+      const well = mix(mix(hex, '#FFFFFF', lift), '#000000', HEADER_WELL_DEPTH);
+      const muted = mix(well, '#F6F2EA', 0.92);
+      assert.ok(contrast(muted, well) >= 4.5, `${name} (aclarado ${lift}): ${contrast(muted, well).toFixed(2)}:1`);
+    }
+  }
+});

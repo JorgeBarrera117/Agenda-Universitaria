@@ -13,7 +13,9 @@ import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { isPhaseUntouched, isStudyLongBreak, remainingNow, studyTimer, useStudyTimer } from '../state/studyTimerStore';
 import { StudyRhythmChips } from './StudyRhythmChips';
+import { StudySubjectChips } from './StudySubjectChips';
 import { StudyRhythmPanel } from './StudyRhythmPanel';
+import { useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { useWideHeader } from '../../../shared/components/headerTools';
 import { StudyLogModal } from './StudyLogModal';
 import { StudySessionModal } from './StudySessionModal';
@@ -73,6 +75,8 @@ export const StudyView: React.FC = () => {
   const { settings, updateSettings } = useAppSettings();
   const [now, setNow] = useState(() => Date.now());
   const wideHeader = useWideHeader();
+  // Las materias a un clic si caben junto a los ritmos; si no, en un menú
+  const fitsSubjectChips = useMediaQuery('(min-width: 1280px)');
   const [soundsOpen, setSoundsOpen] = useState(false);
   // Registro de estudio: desde la pieza de la semana o la tarjeta «Esta semana»
   const [logOpen, setLogOpen] = useState(false);
@@ -184,9 +188,22 @@ export const StudyView: React.FC = () => {
   const cycleActive = isBreak || sessionStarted || timer.focusCount > 0;
   const canSkip = isBreak || sessionStarted;
 
+  // Sonidos: botón directo con su estado en el ícono
+  const soundButton = (
+    <button
+      type="button"
+      onClick={() => setSoundsOpen(true)}
+      aria-label={soundOn ? 'Sonidos: activados' : 'Sonidos: en silencio'}
+      title="Sonidos"
+      className={`flex h-[42px] w-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl ${STUDY_SECONDARY}`}
+    >
+      {soundOn ? <Volume2 className="h-[18px] w-[18px]" aria-hidden="true" /> : <VolumeX className="h-[18px] w-[18px]" aria-hidden="true" />}
+    </button>
+  );
+
   // Qué se estudia y los sonidos: en la PC, dentro de la cabecera (ADR 066)
   const subjectPicker = (
-    <div className={`flex items-end gap-2 ${wideHeader ? 'w-80 shrink-0 xl:w-[26rem]' : ''}`}>
+    <div className={`flex items-end gap-2 ${wideHeader ? 'min-w-64 flex-[1_1_18rem]' : ''}`}>
       <M3Select<string>
         value={timer.subjectId ?? ''}
         onChange={(value) => studyTimer.setSubject(value || undefined)}
@@ -203,16 +220,7 @@ export const StudyView: React.FC = () => {
           })),
         ]}
       />
-      {/* Sonidos: botón directo con su estado en el ícono */}
-      <button
-        type="button"
-        onClick={() => setSoundsOpen(true)}
-        aria-label={soundOn ? 'Sonidos: activados' : 'Sonidos: en silencio'}
-        title="Sonidos"
-        className={`flex h-[42px] w-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl ${STUDY_SECONDARY}`}
-      >
-        {soundOn ? <Volume2 className="h-[18px] w-[18px]" aria-hidden="true" /> : <VolumeX className="h-[18px] w-[18px]" aria-hidden="true" />}
-      </button>
+      {soundButton}
     </div>
   );
 
@@ -237,7 +245,14 @@ export const StudyView: React.FC = () => {
         tools={
           wideHeader ? (
             <>
-              {subjectPicker}
+              {fitsSubjectChips && subjectChoices.length > 0 ? (
+                <>
+                  <StudySubjectChips subjects={subjectChoices} value={timer.subjectId} onChange={(id) => studyTimer.setSubject(id)} />
+                  {soundButton}
+                </>
+              ) : (
+                subjectPicker
+              )}
               <StudyRhythmChips />
             </>
           ) : undefined

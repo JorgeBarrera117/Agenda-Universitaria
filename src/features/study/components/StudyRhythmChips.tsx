@@ -17,7 +17,7 @@ const PRESETS = [STUDY_PRESETS.quick, STUDY_PRESETS.classic, STUDY_PRESETS.deep]
 export const StudyRhythmChips: React.FC = () => {
   const profile = studyProfileOf(useStudyTimer().config);
   return (
-    <div className="ml-1 min-w-0 flex-1" style={HEADER_CHIP_TOKENS}>
+    <div className="min-w-0 flex-[0_1_auto] xl:shrink-0" style={HEADER_CHIP_TOKENS}>
       <ScrollRow className={CHIP_ROW_CLASS} role="radiogroup" aria-label="Ritmo: minutos de estudio y de descanso">
         {PRESETS.map((preset) => (
           <ChoiceChip

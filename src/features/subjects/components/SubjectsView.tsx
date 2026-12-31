@@ -483,6 +483,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                 <SearchField
                   value={search}
                   onChange={setSearch}
+                  results={visibleSubjects.length}
                   placeholder="Buscar materia, código o docente"
                   ariaLabel="Buscar materias por nombre, código, aula o docente"
                 />
