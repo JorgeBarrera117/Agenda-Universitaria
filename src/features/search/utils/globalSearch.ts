@@ -127,7 +127,7 @@ export function buildSearchEntries({ subjects, slots, events, professors, docume
         'professors',
         professor.id,
         professor.name,
-        professor.subjectIds.map((id) => subjectOf.get(id)?.name).filter(Boolean).join(', ') || 'Docente',
+        professor.subjectIds.map((id) => subjectOf.get(id)?.name).filter(Boolean).join(' · ') || 'Docente',
         [professor.email, professor.office],
       ),
     ),

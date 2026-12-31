@@ -9,6 +9,7 @@ import { DetailHero, DetailIconTile } from '../../../shared/components/detail/De
 import { BACK_PRIORITY } from '../../../shared/hooks/useBackButton';
 import { optionCardClass } from '../../../shared/styles/surfaces';
 import { fileFormatOf } from '../utils/fileFormats';
+import { SubjectText } from '../../subjects/components/SubjectText';
 
 export interface DocumentReassignViewProps {
   document: SubjectDocumentItem;
@@ -102,13 +103,13 @@ export const DocumentReassignView: React.FC<DocumentReassignViewProps> = ({
             </DetailIconTile>
           }
           kicker={
-            <span className="inline-flex items-center gap-1">
-              {currentSubject?.name ?? 'Sin materia'}
+            <span className="inline-flex flex-wrap items-center gap-x-1.5">
+              <span><SubjectText text={currentSubject?.name ?? 'Sin materia'} subjects={[currentSubject]} /></span>
               {!unchanged && (
-                <>
-                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                  {target?.name ?? 'Sin materia'}
-                </>
+                <span className="inline-flex items-center gap-1.5">
+                  <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span><SubjectText text={target?.name ?? 'Sin materia'} subjects={[target]} /></span>
+                </span>
               )}
             </span>
           }

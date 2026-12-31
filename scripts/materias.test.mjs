@@ -9,6 +9,7 @@ import { pendingOfSubject } from '../src/features/subjects/utils/subjectPending.
 import { subjectMatches } from '../src/features/subjects/utils/subjectSearch.ts';
 import { agendaEventMatches } from '../src/features/agenda/utils/agendaSearch.ts';
 import { sortActiveSubjects, sortArchivedSubjects } from '../src/features/subjects/utils/subjectOrder.ts';
+import { subjectPieces } from '../src/features/subjects/utils/subjectPieces.ts';
 import { freeColor } from '../src/shared/utils/freeColor.ts';
 import { advisingLine, appendAdvisingLine, isAdvisingRangeInvalid } from '../src/features/professors/utils/advisingHours.ts';
 import { professorInitials } from '../src/features/professors/utils/professorInitials.ts';
@@ -17,6 +18,15 @@ import { isEmailOk } from '../src/features/professors/utils/email.ts';
 const slot = (dayOfWeek, startTime, endTime) => ({ dayOfWeek, startTime, endTime });
 // Martes 22 de diciembre de 2026
 const tuesday = (hour, minute = 0) => new Date(2026, 11, 22, hour, minute);
+
+test('la materia se reconoce dentro de un renglón de datos', () => {
+  const calculo = { id: 'a', name: 'Cálculo' };
+  const calculo2 = { id: 'b', name: 'Cálculo II' };
+  assert.deepEqual(subjectPieces('Tarea · Cálculo II · Aula 3', [calculo, undefined, calculo2]), [{ text: 'Tarea' }, { text: 'Cálculo II', subject: calculo2 }, { text: 'Aula 3' }]);
+  // El segundo «Cálculo» es el lugar, no otra vez la materia
+  assert.deepEqual(subjectPieces('Cálculo · Cálculo', [calculo]).map((piece) => piece.subject?.id), ['a', undefined]);
+  assert.deepEqual(subjectPieces('Personal', []), [{ text: 'Personal' }]);
+});
 
 test('próxima clase: hoy, mañana, otro día y en curso', () => {
   const slots = [slot(2, '18:30', '20:00'), slot(3, '08:00', '10:00')];

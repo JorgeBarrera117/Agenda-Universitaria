@@ -40,6 +40,7 @@ import { AgendaVoiceCard } from './AgendaVoiceCard';
 import { AgendaTypeIcon } from './AgendaTypeIcon';
 import { agendaEventColor } from './agendaVisuals';
 import { ChoiceChip } from '../../../shared/components/form/ChoiceChip';
+import { SubjectText } from '../../subjects/components/SubjectText';
 
 interface AgendaEventFormProps {
   initialData?: AgendaEvent;
@@ -311,7 +312,7 @@ export const AgendaEventForm: React.FC<AgendaEventFormProps> = ({
           <AgendaTypeIcon type={type} className="h-6 w-6" />
         </DetailIconTile>
       }
-      kicker={`${AGENDA_TYPE_LABEL[type]} · ${isHoliday ? 'Sin avisos de clase' : previewSubject?.name ?? 'Personal'}`}
+      kicker={<SubjectText text={`${AGENDA_TYPE_LABEL[type]} · ${isHoliday ? 'Sin avisos de clase' : previewSubject?.name ?? 'Personal'}`} subjects={[previewSubject]} />}
       title={title.trim() || <span className="text-[var(--color-md-on-surface-variant)]">Sin título</span>}
       chips={
         <>

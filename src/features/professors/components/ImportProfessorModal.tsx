@@ -15,6 +15,7 @@ import {
   type AgcontactSubjectLink,
   type ProfessorSharePackage,
 } from '../services/professorShareService';
+import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 
 /** Valores especiales del selector de cada materia (los demás son ids de materias locales). */
 const CREATE = '__create__';
@@ -45,7 +46,7 @@ export const ImportProfessorModal: React.FC<ImportProfessorModalProps> = ({ shar
   const [error, setError] = useState<string | null>(null);
 
   const duplicate = findProfessorByName(professors, professor.name);
-  const localOptions: M3SelectOption[] = subjects.map((s) => ({ value: s.id, label: s.name, sublabel: s.code, color: s.color }));
+  const localOptions: M3SelectOption[] = subjects.map((s) => ({ value: s.id, label: s.name, sublabel: s.code, icon: <SubjectBadge icon={s.icon} color={s.color} size="select" /> }));
   const skipOption: M3SelectOption = { value: SKIP, label: 'No asignar' };
 
   const rows = subjectNames.map((name, index) => {

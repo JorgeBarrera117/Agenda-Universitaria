@@ -8,6 +8,7 @@ import { formatDuration } from '../utils/duration';
 import { minutesOf } from '../utils/slotPlanning';
 import { hoursRange } from '../utils/hoursGrid';
 import { classMenuItems, type ClassCardActions, type ClassCardInfo } from './classCard';
+import { SubjectText } from '../../subjects/components/SubjectText';
 
 /** Alto de una hora: con esto, de 8 a 15 h cabe en una portátil de 768 px sin bajar. */
 const HOUR_PX = 50;
@@ -187,11 +188,11 @@ const HourBlock: React.FC<{ info: ClassCardInfo; actions: ClassCardActions; top:
         <h4 className={`text-14px font-bold leading-tight [overflow-wrap:anywhere] ${height >= 88 ? 'line-clamp-2' : 'line-clamp-1'}`}>
           {actions.onOpenSubject ? (
             <button type="button" onClick={() => actions.onOpenSubject?.(slot.subjectId)} className={STRETCHED_CARD_BUTTON_CLASS}>
-              {name}
+              <SubjectText text={name} subjects={[subject]} />
               <span className="sr-only"> · {range} · ver ficha de la materia</span>
             </button>
           ) : (
-            name
+            <SubjectText text={name} subjects={[subject]} />
           )}
         </h4>
         {height >= 44 && <p className="truncate text-13px tabular-nums">{range}</p>}

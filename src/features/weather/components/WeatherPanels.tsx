@@ -27,6 +27,7 @@ import {
 } from '../utils/weather';
 import { WeatherIcon } from './WeatherIcon';
 import { WeatherPlaceCard } from './WeatherPlaceCard';
+import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 
 /** La hora en curso, al minuto: el pronóstico avanza solo mientras la página está abierta. */
 function useNow(): Date {
@@ -132,10 +133,12 @@ const ClassesCard: React.FC<{
       <ul className="space-y-1.5">
         {today.map((slot) => {
           const hour = hourAt(forecast, todayKey, slot.startTime);
+          const subject = subjects.find((s) => s.id === slot.subjectId);
           return (
             <li key={slot.id} className="flex min-h-11 items-center gap-2.5">
+              <SubjectBadge icon={subject?.icon} color={subject?.color} size="md" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">{subjects.find((s) => s.id === slot.subjectId)?.name ?? 'Clase'}</p>
+                <p className="truncate text-sm font-semibold">{subject?.name ?? 'Clase'}</p>
                 <p className="text-13px text-[var(--color-md-on-surface-variant)]">
                   {formatter.time(slot.startTime)}
                   {isSlotVirtual(slot) && ' · virtual'}

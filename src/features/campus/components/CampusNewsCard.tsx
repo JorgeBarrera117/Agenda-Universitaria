@@ -10,6 +10,7 @@ import type { CampusNewsItem } from '../hooks/useCampusNews';
 import type { CampusMoment, CampusNewsKind } from '../types';
 import { CAMPUS_NEWS_LABEL, campusNewsLine, campusNewsNote } from '../utils/campusNewsText';
 import { fillWithInk } from '../../../shared/utils/ink';
+import { SubjectText } from '../../subjects/components/SubjectText';
 
 interface CampusNewsCardProps {
   item: CampusNewsItem;
@@ -73,7 +74,7 @@ export const CampusNewsCard: React.FC<CampusNewsCardProps> = ({ item, todayKey, 
           </button>
         </h4>
         <p className="break-words text-xs text-[var(--color-md-on-surface-variant)]">
-          {AGENDA_TYPE_LABEL[type]} · {subject?.name ?? courseName ?? (news.course ? 'Curso sin materia' : 'Personal')}
+          <SubjectText text={`${AGENDA_TYPE_LABEL[type]} · ${subject?.name ?? courseName ?? (news.course ? 'Curso sin materia' : 'Personal')}`} subjects={[subject]} />
         </p>
         <p className="flex flex-wrap items-center gap-x-1.5 text-13px text-[var(--color-md-on-surface)]">
           <span className="text-[var(--color-md-on-surface-variant)]">{line.label}:</span>

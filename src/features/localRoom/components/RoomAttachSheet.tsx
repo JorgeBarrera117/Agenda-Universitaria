@@ -30,6 +30,9 @@ import {
 import type { RoomToast } from '../types/toast';
 import { ROOM_ITEM_KINDS, ROOM_ITEM_MAX_BYTES, ROOM_TEXT_MAX, type RoomItemDraft, type RoomItemKind } from '../types/room';
 import { ROOM_FILLED_BUTTON, ROOM_INPUT, ROOM_ITEM_ICON, ROOM_TEXT_BUTTON } from './roomStyles';
+import { SubjectText } from '../../subjects/components/SubjectText';
+import { SubjectBadge } from '../../subjects/components/SubjectIcon';
+import type { Subject } from '../../subjects/types';
 
 interface RoomAttachSheetProps {
   /** Si el anfitrión desactivó el texto, el mensaje opcional no se ofrece. */
@@ -75,6 +78,8 @@ interface PickOption {
   id: string;
   title: string;
   subtitle?: string;
+  /** Su materia: con su ícono en el subtítulo; al elegir una materia, en lugar del ícono. */
+  subject?: Subject;
   disabled?: boolean;
   build: () => Promise<RoomItemDraft>;
 }
@@ -107,9 +112,9 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
     document: files.length,
   };
 
-  const subjectName = useMemo(() => {
-    const map = new Map(subjects.map((s) => [s.id, s.name]));
-    return (id: string) => map.get(id);
+  const subjectOf = useMemo(() => {
+    const map = new Map(subjects.map((s) => [s.id, s]));
+    return (id: string | undefined) => (id ? map.get(id) : undefined);
   }, [subjects]);
 
   const options: PickOption[] = useMemo(() => {
@@ -125,11 +130,12 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
           .map((ev) => ({
             id: ev.id,
             title: ev.title,
-            subtitle: [relativeDayLabel(ev.date, todayKey), ev.time && formatter.time(ev.time), ev.subjectId ? subjectName(ev.subjectId) : undefined].filter(Boolean).join(' · '),
-            build: async () => buildEventRoomItem(ev, ev.subjectId ? subjectName(ev.subjectId) : undefined, settings.timeFormat),
+            subtitle: [relativeDayLabel(ev.date, todayKey), ev.time && formatter.time(ev.time), subjectOf(ev.subjectId)?.name].filter(Boolean).join(' · '),
+            subject: subjectOf(ev.subjectId),
+            build: async () => buildEventRoomItem(ev, subjectOf(ev.subjectId)?.name, settings.timeFormat),
           }));
       case 'subject':
-        return active.map((s) => ({ id: s.id, title: s.name, subtitle: s.code, build: () => buildSubjectRoomItem(s, slots, professors) }));
+        return active.map((s) => ({ id: s.id, title: s.name, subtitle: s.code, subject: s, build: () => buildSubjectRoomItem(s, slots, professors) }));
       case 'contact':
         return [...professors]
           .sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }))
@@ -138,8 +144,8 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
         return [...notes]
           .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
           .map((n) => {
-            const subject = subjects.find((s) => s.id === n.subjectId);
-            return { id: n.id, title: n.title.trim() || 'Apunte sin título', subtitle: subject?.name ?? 'Personal', build: () => buildNoteRoomItem(n, subject) };
+            const subject = subjectOf(n.subjectId);
+            return { id: n.id, title: n.title.trim() || 'Apunte sin título', subtitle: subject?.name ?? 'Personal', subject, build: () => buildNoteRoomItem(n, subject) };
           });
       case 'document':
         return files.map((d) => {
@@ -147,15 +153,16 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
             return {
               id: d.id,
               title: d.name,
-              subtitle: [subjectName(d.subjectId), d.sizeBytes ? formatRoomBytes(d.sizeBytes) : undefined, tooBig ? 'más de 300 MB' : undefined].filter(Boolean).join(' · '),
+              subtitle: [subjectOf(d.subjectId)?.name, d.sizeBytes ? formatRoomBytes(d.sizeBytes) : undefined, tooBig ? 'más de 300 MB' : undefined].filter(Boolean).join(' · '),
+              subject: subjectOf(d.subjectId),
               disabled: tooBig,
-              build: () => buildDocumentRoomItem(d, subjectName(d.subjectId)),
+              build: () => buildDocumentRoomItem(d, subjectOf(d.subjectId)?.name),
             };
           });
       default:
         return [];
     }
-  }, [kind, events, active, subjects, slots, professors, notes, files, subjectName, settings.timeFormat, todayKey, formatter]);
+  }, [kind, events, active, subjects, slots, professors, notes, files, subjectOf, settings.timeFormat, todayKey, formatter]);
 
   const filtered = useMemo(() => {
     const q = comparableName(query);
@@ -254,12 +261,16 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
                     onClick={() => setChosen(option)}
                     className="flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition-colors hover:bg-[var(--color-md-surface-container-high)] disabled:opacity-40"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-surface-container-high)] text-[var(--color-md-primary)] [&>svg]:h-4 [&>svg]:w-4">
-                      {ROOM_ITEM_ICON[kind]}
-                    </span>
+                    {kind === 'subject' ? (
+                      <SubjectBadge icon={option.subject?.icon} color={option.subject?.color} size={36} />
+                    ) : (
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-md-surface-container-high)] text-[var(--color-md-primary)] [&>svg]:h-4 [&>svg]:w-4">
+                        {ROOM_ITEM_ICON[kind]}
+                      </span>
+                    )}
                     <span className="min-w-0 flex-1">
                       <span className="line-clamp-2 break-words text-sm font-bold leading-snug text-[var(--color-md-on-surface)]">{option.title}</span>
-                      {option.subtitle && <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">{option.subtitle}</span>}
+                      {option.subtitle && <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]"><SubjectText text={option.subtitle} subjects={[option.subject]} /></span>}
                     </span>
                   </button>
                 </li>
@@ -278,7 +289,7 @@ export const RoomAttachSheet: React.FC<RoomAttachSheetProps> = ({ textAllowed, t
             <span className="min-w-0">
               <span className="block text-11px font-bold text-[var(--color-md-primary)]">{ROOM_ITEM_LABEL[kind]}</span>
               <span className="block break-words text-sm font-bold text-[var(--color-md-on-surface)]">{chosen.title}</span>
-              {chosen.subtitle && <span className="block break-words text-xs text-[var(--color-md-on-surface-variant)]">{chosen.subtitle}</span>}
+              {chosen.subtitle && <span className="block break-words text-xs text-[var(--color-md-on-surface-variant)]"><SubjectText text={chosen.subtitle} subjects={[chosen.subject]} /></span>}
             </span>
           </div>
           {textAllowed && (

@@ -1,6 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
-  BookOpen,
   Calendar,
   ChevronRight,
   FileText,
@@ -22,6 +21,9 @@ import { useSubjectDocuments } from '../../subjects/hooks/useSubjectDocuments';
 import type { QuickShareUploadInvite } from '../services/quickShareProtocol';
 import { uploadQuickShare, type QuickSharePayload } from '../services/quickShareService';
 import type { ShareTarget } from '../state/shareHubStore';
+import { SubjectText } from '../../subjects/components/SubjectText';
+import { SubjectBadge } from '../../subjects/components/SubjectIcon';
+import type { Subject } from '../../subjects/types';
 
 type PickerCategory = 'schedule' | 'agenda' | 'subjects' | 'professors' | 'notes' | 'documents';
 
@@ -71,7 +73,7 @@ export const QuickShareItemPickerModal: React.FC<QuickShareItemPickerModalProps>
 
   const activeSubjects = useMemo(() => subjects.filter((s) => !s.isArchived), [subjects]);
   const subjectNameMap = useMemo(() => new Map(subjects.map((s) => [s.id, s.name])), [subjects]);
-  const subjectName = (id?: string) => (id ? subjectNameMap.get(id) : undefined);
+  const subjectOf = (id?: string) => (id ? subjects.find((s) => s.id === id) : undefined);
   const needle = query.trim().toLowerCase();
 
   const handleClose = () => {
@@ -210,7 +212,8 @@ export const QuickShareItemPickerModal: React.FC<QuickShareItemPickerModalProps>
                       key={ev.id}
                       icon={<Calendar className="h-4 w-4" />}
                       title={ev.title}
-                      subtitle={[ev.date, subjectName(ev.subjectId)].filter(Boolean).join(' · ')}
+                      subtitle={[ev.date, subjectOf(ev.subjectId)?.name].filter(Boolean).join(' · ')}
+                      subject={subjectOf(ev.subjectId)}
                       onClick={() => void runUpload(() => buildTargetPayload({ kind: 'event', event: ev }))}
                     />
                   ))
@@ -223,7 +226,7 @@ export const QuickShareItemPickerModal: React.FC<QuickShareItemPickerModalProps>
                   filteredSubjects.map((s) => (
                     <PickerRow
                       key={s.id}
-                      icon={<BookOpen className="h-4 w-4" />}
+                      icon={<SubjectBadge icon={s.icon} color={s.color} size="md" />}
                       title={s.name}
                       subtitle={s.code ?? 'Materia'}
                       onClick={() => void runUpload(() => buildTargetPayload({ kind: 'subject', subject: s }))}
@@ -255,7 +258,8 @@ export const QuickShareItemPickerModal: React.FC<QuickShareItemPickerModalProps>
                       key={n.id}
                       icon={<FileText className="h-4 w-4" />}
                       title={n.title.trim() || 'Apunte sin título'}
-                      subtitle={subjectName(n.subjectId) ?? 'Personal'}
+                      subtitle={subjectOf(n.subjectId)?.name ?? 'Personal'}
+                      subject={subjectOf(n.subjectId)}
                       onClick={() => void runUpload(() => buildTargetPayload({ kind: 'note', note: n }))}
                     />
                   ))
@@ -270,7 +274,8 @@ export const QuickShareItemPickerModal: React.FC<QuickShareItemPickerModalProps>
                       key={d.id}
                       icon={d.isExternalLink ? <Link2 className="h-4 w-4" /> : <Paperclip className="h-4 w-4" />}
                       title={d.name}
-                      subtitle={[subjectName(d.subjectId), d.isExternalLink ? 'Enlace' : d.fileExtension?.toUpperCase()]
+                      subject={subjectOf(d.subjectId)}
+                      subtitle={[subjectOf(d.subjectId)?.name, d.isExternalLink ? 'Enlace' : d.fileExtension?.toUpperCase()]
                         .filter(Boolean)
                         .join(' · ')}
                       onClick={() => void runUpload(() => buildTargetPayload({ kind: 'document', document: d }))}
@@ -332,10 +337,11 @@ export const QuickShareItemPickerModal: React.FC<QuickShareItemPickerModalProps>
   );
 };
 
-const PickerRow: React.FC<{ icon: React.ReactNode; title: string; subtitle?: string; onClick: () => void }> = ({
+const PickerRow: React.FC<{ icon: React.ReactNode; title: string; subtitle?: string; subject?: Subject; onClick: () => void }> = ({
   icon,
   title,
   subtitle,
+  subject,
   onClick,
 }) => (
   <button
@@ -348,7 +354,7 @@ const PickerRow: React.FC<{ icon: React.ReactNode; title: string; subtitle?: str
     </span>
     <span className="min-w-0 flex-1">
       <span className="block truncate text-sm font-semibold text-[var(--color-md-on-surface)]">{title}</span>
-      {subtitle && <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]">{subtitle}</span>}
+      {subtitle && <span className="block truncate text-xs text-[var(--color-md-on-surface-variant)]"><SubjectText text={subtitle} subjects={[subject]} /></span>}
     </span>
     <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-md-on-surface-variant)]" aria-hidden="true" />
   </button>

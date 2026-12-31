@@ -10,6 +10,8 @@ import { alertRowText, type PendingItem, type UpcomingAlert } from '../utils/ale
 import { campusRowDetail, type InboxRow } from '../utils/alertLog';
 import { AGENDA_BADGE, SCHEDULE_BADGE } from '../utils/alertColors';
 import { fillWithInk } from '../../../shared/utils/ink';
+import { SubjectText } from '../../subjects/components/SubjectText';
+import type { Subject } from '../../subjects/types';
 
 const ROW_CLASS = 'flex w-full min-h-[56px] items-start gap-2.5 rounded-2xl px-2.5 py-2 text-left';
 // Sin flecha «›» al final: en el teléfono le quitaba espacio al título (toda la fila se puede tocar)
@@ -26,6 +28,8 @@ interface AlertRowShellProps {
   title: string;
   detail?: string;
   extra?: string;
+  /** La materia que nombran los datos: sale con su ícono. */
+  subject?: Subject;
   danger?: boolean;
   /** Tachado: ya se hizo. */
   done?: boolean;
@@ -38,7 +42,7 @@ interface AlertRowShellProps {
 }
 
 /** La fila de la campana y del resumen del día: hora, insignia, título y hasta dos líneas de datos. */
-export const AlertRowShell: React.FC<AlertRowShellProps> = ({ time, timeFormat, icon, color, title, detail, extra, danger, done, isNew, aside, onOpen }) => {
+export const AlertRowShell: React.FC<AlertRowShellProps> = ({ time, timeFormat, icon, color, title, detail, extra, subject, danger, done, isNew, aside, onOpen }) => {
   const [clock, ...suffix] = time ? formatClockTime(time, timeFormat).split(' ') : [];
   const content = (
     <>
@@ -61,9 +65,15 @@ export const AlertRowShell: React.FC<AlertRowShellProps> = ({ time, timeFormat, 
           {isNew && <span className="sr-only"> (nuevo)</span>}
         </span>
         {detail && (
-          <span className={`line-clamp-2 text-xs leading-snug ${danger ? 'font-semibold text-[var(--color-md-error)]' : 'text-[var(--color-md-on-surface-variant)]'}`}>{detail}</span>
+          <span className={`line-clamp-2 text-xs leading-snug ${danger ? 'font-semibold text-[var(--color-md-error)]' : 'text-[var(--color-md-on-surface-variant)]'}`}>
+            <SubjectText text={detail} subjects={[subject]} />
+          </span>
         )}
-        {extra && <span className="line-clamp-2 text-xs leading-snug text-[var(--color-md-on-surface-variant)]">{extra}</span>}
+        {extra && (
+          <span className="line-clamp-2 text-xs leading-snug text-[var(--color-md-on-surface-variant)]">
+            <SubjectText text={extra} subjects={[subject]} />
+          </span>
+        )}
       </span>
       {aside}
       {isNew && <span aria-hidden="true" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[var(--color-md-badge)]" />}
@@ -106,6 +116,7 @@ export const InboxRowView: React.FC<InboxRowViewProps> = ({ row, settings, today
         title={row.news.title}
         detail={campusRowDetail(row.news, todayKey, settings.timeFormat)}
         extra={row.subject?.name ?? 'Campus virtual'}
+        subject={row.subject}
         onOpen={onOpen}
       />
     );
@@ -121,6 +132,7 @@ export const InboxRowView: React.FC<InboxRowViewProps> = ({ row, settings, today
       title={title}
       detail={detail}
       extra={[status, extra].filter(Boolean).join(' · ')}
+      subject={alert.subject}
       done={done}
       onOpen={gone ? undefined : onOpen}
     />
@@ -149,6 +161,7 @@ export const PendingRow: React.FC<PendingRowProps> = ({ item, onOpen, onComplete
         color={birthday ? AGENDA_BADGE : undefined}
         title={item.title}
         detail={birthday ? 'Cumpleaños: hoy' : item.detail}
+        subject={item.subject}
         danger={!birthday}
         onOpen={onOpen}
       />

@@ -81,6 +81,7 @@ const DaySummaryContent: React.FC<{ dateKey: string; todayKey: string; onOpenTar
       title={event.title}
       detail={detail}
       extra={[event.done && completionWords(event.type)?.status, subjectOf(event)?.name, event.place].filter(Boolean).join(' · ')}
+      subject={subjectOf(event)}
       done={event.done}
       danger={danger}
       onOpen={() => onOpenTarget({ kind: 'event', id: event.id })}

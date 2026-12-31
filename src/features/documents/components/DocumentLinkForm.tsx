@@ -23,6 +23,7 @@ import { CHIP_TEXT_BUTTON_CLASS, optionChipClass } from '../../../shared/styles/
 import { NO_SUBJECT } from '../utils/documentList';
 import { fileFormatOf } from '../utils/fileFormats';
 import { extensionOf, siteNameOf } from '../utils/fileNames';
+import { SubjectText } from '../../subjects/components/SubjectText';
 
 export interface DocumentLinkFormProps {
   /** En curso primero y, después, las del historial. */
@@ -179,7 +180,7 @@ export const DocumentLinkForm: React.FC<DocumentLinkFormProps> = ({ subjects, in
           <PreviewIcon className="h-6 w-6" />
         </DetailIconTile>
       }
-      kicker={subject?.name ?? (subjectChoice === NO_SUBJECT ? 'Sin materia' : isLink ? 'Enlace' : 'Archivo')}
+      kicker={<SubjectText text={subject?.name ?? (subjectChoice === NO_SUBJECT ? 'Sin materia' : isLink ? 'Enlace' : 'Archivo')} subjects={[subject]} />}
       title={previewTitle || <span className="text-[var(--color-md-on-surface-variant)]">{isLink ? 'Pega un enlace' : 'Elige un archivo'}</span>}
       chips={
         isLink ? (

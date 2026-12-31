@@ -36,6 +36,7 @@ import { voiceDuration } from '../utils/agendaVoice';
 import { useMinuteNow } from '../../../shared/hooks/useMinuteNow';
 import { SoundPlayButton } from './SoundPlayButton';
 import { AgendaTypeIcon } from './AgendaTypeIcon';
+import { SubjectText } from '../../subjects/components/SubjectText';
 
 /**
  * Cuánto falta o cuánto pasó: «Hoy», «Mañana», «Ayer», «en 3 días», «hace 5 días». Va junto a la
@@ -182,7 +183,7 @@ export const AgendaEventDetail: React.FC<AgendaEventDetailProps> = ({
           </DetailIconTile>
         }
         // El título de la ficha ya dice el tipo
-        kicker={isHoliday ? 'Sin avisos de clase' : subject?.name ?? 'Personal'}
+        kicker={<SubjectText text={isHoliday ? 'Sin avisos de clase' : subject?.name ?? 'Personal'} subjects={[subject]} />}
         title={event.title}
         strike={event.done}
         chips={

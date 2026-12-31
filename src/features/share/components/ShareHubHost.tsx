@@ -322,18 +322,17 @@ export const ShareHubHost: React.FC<ShareHubHostProps> = ({
   };
 
   const target = hub.itemTarget;
-  const targetSubjectName =
+  const targetSubjects = subjects.filter((s) =>
     target?.kind === 'event'
-      ? subjectNameOf(target.event.subjectId)
+      ? s.id === target.event.subjectId
       : target?.kind === 'note'
-      ? subjectNameOf(target.note.subjectId)
-      : target?.kind === 'document'
-      ? subjectNameOf(target.document.subjectId)
-      : undefined;
+        ? s.id === target.note.subjectId
+        : target?.kind === 'document'
+          ? s.id === target.document.subjectId
+          : target?.kind === 'professor' && (s.professorId === target.professor.id || target.professor.subjectIds.includes(s.id))
+  );
   const targetSlotCount =
     target?.kind === 'subject' ? slots.filter((s) => s.subjectId === target.subject.id).length : 0;
-  const targetProfessorSubjects =
-    target?.kind === 'professor' ? professorSubjectNames(target.professor, subjects) : [];
 
   return (
     <>
@@ -442,9 +441,8 @@ export const ShareHubHost: React.FC<ShareHubHostProps> = ({
         <ItemShareSheet
           target={target}
           timeFormat={settings.timeFormat}
-          subjectName={targetSubjectName}
+          subjects={targetSubjects}
           slotCount={targetSlotCount}
-          professorSubjects={targetProfessorSubjects}
           onShareQr={() => {
             shareHub.closeItemSheet();
             void buildTargetPayload(target)
@@ -510,7 +508,7 @@ export const ShareHubHost: React.FC<ShareHubHostProps> = ({
               ? () => {
                   shareHub.closeItemSheet();
                   const p = target.professor;
-                  const vcard = buildProfessorVCard(p.name, p.phone, p.email, p.office, targetProfessorSubjects);
+                  const vcard = buildProfessorVCard(p.name, p.phone, p.email, p.office, targetSubjects.map((s) => s.name));
                   const fileName = `${shareFileBaseName(p.name, 'docente')}.vcf`;
                   void deliverSharedFile(vcard, fileName, 'text/x-vcard')
                     .then((res) => {

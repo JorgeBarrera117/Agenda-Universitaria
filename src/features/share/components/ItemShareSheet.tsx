@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  BookOpen,
   Contact,
   FileOutput,
   FileText,
@@ -21,13 +20,16 @@ import { formatClockTime } from '../../../shared/utils/timeFormat';
 import { longDayLabel } from '../../agenda/utils/agendaDates';
 import type { TimeFormat } from '../../settings/types';
 import type { ShareTarget } from '../state/shareHubStore';
+import { SubjectText } from '../../subjects/components/SubjectText';
+import { SubjectBadge } from '../../subjects/components/SubjectIcon';
+import type { Subject } from '../../subjects/types';
 
 interface ItemShareSheetProps {
   target: ShareTarget;
   timeFormat?: TimeFormat;
-  subjectName?: string;
+  /** La materia del elemento; en un docente, las que imparte. */
+  subjects?: readonly Subject[];
   slotCount?: number;
-  professorSubjects?: string[];
   onShareQr: () => void;
   canScanToPc?: boolean;
   onSendToPcQr?: () => void;
@@ -42,10 +44,10 @@ interface ItemShareSheetProps {
 function sheetMeta(
   target: ShareTarget,
   timeFormat: TimeFormat | undefined,
-  subjectName: string | undefined,
-  slotCount: number,
-  professorSubjects: string[]
+  subjects: readonly Subject[],
+  slotCount: number
 ): { sheetTitle: string; icon: React.ReactNode; heading: string; subtitle: string; externalHint: string } {
+  const subjectName = subjects[0]?.name;
   switch (target.kind) {
     case 'event': {
       const ev = target.event;
@@ -69,7 +71,7 @@ function sheetMeta(
       const s = target.subject;
       return {
         sheetTitle: 'Compartir materia',
-        icon: <BookOpen className="h-5 w-5" aria-hidden="true" />,
+        icon: <SubjectBadge icon={s.icon} color={s.color} size="lg" />,
         heading: s.name,
         subtitle: [s.code, `${slotCount} ${slotCount === 1 ? 'clase' : 'clases'}`].filter(Boolean).join(' · '),
         externalHint: 'WhatsApp, Drive, correo… (.agclass).',
@@ -81,7 +83,7 @@ function sheetMeta(
         sheetTitle: 'Compartir docente',
         icon: <UserRound className="h-5 w-5" aria-hidden="true" />,
         heading: p.name,
-        subtitle: professorSubjects.join(', ') || p.email || 'Contacto docente',
+        subtitle: subjects.map((s) => s.name).join(' · ') || p.email || 'Contacto docente',
         externalHint: 'WhatsApp, Drive, correo… (.agcontact).',
       };
     }
@@ -117,9 +119,8 @@ function sheetMeta(
 export const ItemShareSheet: React.FC<ItemShareSheetProps> = ({
   target,
   timeFormat,
-  subjectName,
+  subjects = [],
   slotCount = 0,
-  professorSubjects = [],
   onShareQr,
   canScanToPc = false,
   onSendToPcQr,
@@ -130,7 +131,7 @@ export const ItemShareSheet: React.FC<ItemShareSheetProps> = ({
   onExportDocument,
   onDismiss,
 }) => {
-  const meta = sheetMeta(target, timeFormat, subjectName, slotCount, professorSubjects);
+  const meta = sheetMeta(target, timeFormat, subjects, slotCount);
   const isExternalLink = target.kind === 'document' && Boolean(target.document.isExternalLink);
 
   return (
@@ -142,7 +143,7 @@ export const ItemShareSheet: React.FC<ItemShareSheetProps> = ({
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold text-[var(--color-md-on-surface)]">{meta.heading}</p>
-            {meta.subtitle && <p className="truncate text-xs text-[var(--color-md-on-surface-variant)]">{meta.subtitle}</p>}
+            {meta.subtitle && <p className="line-clamp-2 text-xs leading-snug text-[var(--color-md-on-surface-variant)]"><SubjectText text={meta.subtitle} subjects={subjects} /></p>}
           </div>
         </div>
 

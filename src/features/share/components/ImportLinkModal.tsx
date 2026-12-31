@@ -5,6 +5,8 @@ import { Modal, ModalActions } from '../../../shared/components/Modal';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import { useSubjectDocuments } from '../../subjects/hooks/useSubjectDocuments';
 import { isSafeHttpUrl, type LinkSharePackage } from '../services/eventAndLinkFormat';
+import { SubjectBadge } from '../../subjects/components/SubjectIcon';
+import { M3Select } from '../../../shared/components/M3Select';
 
 interface ImportLinkModalProps {
   sharePackage: LinkSharePackage;
@@ -63,22 +65,12 @@ export const ImportLinkModal: React.FC<ImportLinkModalProps> = ({ sharePackage, 
         </div>
 
         {activeSubjects.length > 0 ? (
-          <label className="block space-y-1.5">
-            <span className="text-xs font-semibold text-[var(--color-md-on-surface)]">
-              Guardar en materia{sharePackage.subjectName ? ` (original: ${sharePackage.subjectName})` : ''}
-            </span>
-            <select
-              value={selectedId}
-              onChange={(e) => setSubjectChoice(e.target.value)}
-              className="w-full rounded-xl border border-[var(--color-md-outline-variant)] bg-[var(--color-md-surface-container-high)] px-3 py-2.5 text-sm text-[var(--color-md-on-surface)] outline-none focus:border-[var(--color-md-primary)]"
-            >
-              {activeSubjects.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <M3Select
+            label={`Guardar en materia${sharePackage.subjectName ? ` (original: ${sharePackage.subjectName})` : ''}`}
+            value={selectedId}
+            onChange={setSubjectChoice}
+            options={activeSubjects.map((s) => ({ value: s.id, label: s.name, icon: <SubjectBadge icon={s.icon} color={s.color} size="select" /> }))}
+          />
         ) : (
           <p className="text-xs text-[var(--color-md-on-surface-variant)]">
             Aún no tienes materias activas. Crea una para guardar este enlace.

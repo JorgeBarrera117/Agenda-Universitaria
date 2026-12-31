@@ -21,6 +21,8 @@ import { useSubjectDocuments } from '../../subjects/hooks/useSubjectDocuments';
 import { useSubjects } from '../../subjects/hooks/useSubjects';
 import type { SectionId } from '../../../shared/navigation/sections';
 import { SEARCH_GROUP_LABEL, buildSearchEntries, searchEntry, searchEverything, type SearchEntry } from '../utils/globalSearch';
+import { SubjectText } from '../../subjects/components/SubjectText';
+import type { Subject } from '../../subjects/types';
 
 /** A dónde lleva un resultado. */
 export type SearchTarget =
@@ -38,6 +40,8 @@ interface Row {
   key: string;
   title: string;
   subtitle?: string;
+  /** Las materias que nombra el subtítulo: salen con su ícono. */
+  subjects?: readonly (Subject | undefined)[];
   icon: React.ReactNode;
   hint?: string;
   target: SearchTarget;
@@ -111,6 +115,7 @@ export const GlobalSearchDialog: React.FC<GlobalSearchDialogProps> = ({ onClose,
         const event = events.find((item) => item.id === entry.id);
         return {
           ...base,
+          subjects: [subjects.find((item) => item.id === event?.subjectId)],
           icon: event ? (
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={fillWithInk(agendaEventColor(event, subjects))}>
               <AgendaTypeIcon type={event.type} className={ICON} />
@@ -121,13 +126,14 @@ export const GlobalSearchDialog: React.FC<GlobalSearchDialogProps> = ({ onClose,
       }
       case 'professors': {
         const professor = professors.find((item) => item.id === entry.id);
-        return { ...base, icon: <ProfessorAvatar name={entry.title} icon={professor?.icon} color={professor?.color} size="contact" />, target: { kind: 'professor', id: entry.id } };
+        return { ...base, subjects: subjects.filter((item) => professor?.subjectIds.includes(item.id)), icon: <ProfessorAvatar name={entry.title} icon={professor?.icon} color={professor?.color} size="contact" />, target: { kind: 'professor', id: entry.id } };
       }
       case 'documents': {
         const doc = documents.find((item) => item.id === entry.id);
         const { color, Icon } = fileFormatOf(doc?.fileExtension ?? '', doc?.isExternalLink);
         return {
           ...base,
+          subjects: [subjects.find((item) => item.id === doc?.subjectId)],
           icon: (
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={fillWithInk(color)}>
               <Icon className={ICON} />
@@ -137,7 +143,7 @@ export const GlobalSearchDialog: React.FC<GlobalSearchDialogProps> = ({ onClose,
         };
       }
       case 'notes':
-        return { ...base, icon: <PlainTile><FileText className={ICON} /></PlainTile>, target: { kind: 'note', id: entry.id } };
+        return { ...base, subjects: [subjects.find((item) => item.id === notes.find((note) => note.id === entry.id)?.subjectId)], icon: <PlainTile><FileText className={ICON} /></PlainTile>, target: { kind: 'note', id: entry.id } };
       case 'settings':
         return { ...base, icon: <PlainTile><Settings className={ICON} /></PlainTile>, target: { kind: 'settings', view: entry.id.split(':')[0] as SettingsCategory } };
     }
@@ -234,7 +240,7 @@ export const GlobalSearchDialog: React.FC<GlobalSearchDialogProps> = ({ onClose,
                       <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center">{row.icon}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-15px font-semibold">{row.title}</span>
-                        {row.subtitle && <span className={`block truncate text-13px ${isActive ? 'opacity-85' : 'text-[var(--color-md-on-surface-variant)]'}`}>{row.subtitle}</span>}
+                        {row.subtitle && <span className={`block truncate text-13px ${isActive ? 'opacity-85' : 'text-[var(--color-md-on-surface-variant)]'}`}><SubjectText text={row.subtitle} subjects={row.subjects ?? []} /></span>}
                       </span>
                       {row.hint && (
                         <kbd className="hidden shrink-0 rounded-lg bg-[var(--color-md-on-surface)]/[0.08] px-2 py-0.5 font-sans text-xs font-bold md:inline">{row.hint}</kbd>

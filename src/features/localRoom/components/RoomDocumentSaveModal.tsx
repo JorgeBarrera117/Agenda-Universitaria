@@ -10,6 +10,7 @@ import { documentRepository } from '../../subjects/repositories/documentReposito
 import { formatRoomBytes, saveRoomDocument, suggestDocumentSubject } from '../services/roomItems';
 import type { RoomReceivedItem } from '../types/room';
 import { ROOM_FILLED_BUTTON, ROOM_TONAL_BUTTON } from './roomStyles';
+import { SubjectBadge } from '../../subjects/components/SubjectIcon';
 
 interface RoomDocumentSaveModalProps {
   item: RoomReceivedItem;
@@ -83,7 +84,7 @@ export const RoomDocumentSaveModal: React.FC<RoomDocumentSaveModalProps> = ({ it
             label="Materia"
             value={selectedId}
             onChange={setSubjectId}
-            options={current.map((s) => ({ value: s.id, label: s.name, color: s.color }))}
+            options={current.map((s) => ({ value: s.id, label: s.name, icon: <SubjectBadge icon={s.icon} color={s.color} size="select" /> }))}
           />
 
           {duplicate && (
