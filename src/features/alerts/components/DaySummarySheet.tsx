@@ -66,12 +66,12 @@ const Rows: React.FC<{ children: React.ReactNode }> = ({ children }) => <div cla
 const ROWS_AT_MOST = 4;
 
 const DaySummaryContent: React.FC<{ dateKey: string; todayKey: string; onOpenTarget: (target: AlertTarget) => void }> = ({ dateKey, todayKey, onOpenTarget }) => {
-  const { summary, weather, subjects, hasCampus, settings, isLoading } = useDaySummary(dateKey);
+  const { summary, weather, subjects, events, hasCampus, settings, isLoading } = useDaySummary(dateKey);
   if (isLoading) return null;
   const { timeFormat } = settings;
   const { tomorrow } = summary;
   const quiet = quietLine(summary, hasCampus);
-  const subjectOf = (event: AgendaEvent) => subjects.find((subject) => subject.id === event.subjectId);
+  const subjectOf = (event: AgendaEvent | undefined) => subjects.find((subject) => subject.id === event?.subjectId);
 
   const eventRow = (event: AgendaEvent, detail: string, danger = false) => (
     <AlertRowShell
@@ -152,9 +152,22 @@ const DaySummaryContent: React.FC<{ dateKey: string; todayKey: string; onOpenTar
       {hasCampus && summary.campus.length > 0 && (
         <SettingsPaperBlock icon={<GraduationCap />} title="Campus">
           <Rows>
-            {summary.campus.slice(0, ROWS_AT_MOST).map((news) => (
-              <AlertRowShell key={news.id} icon={<GraduationCap />} color={AGENDA_BADGE} title={news.title} detail={campusRowDetail(news, todayKey, timeFormat)} onOpen={() => onOpenTarget({ kind: 'campus' })} />
-            ))}
+            {summary.campus.slice(0, ROWS_AT_MOST).map((news) => {
+              // La materia es la de su actividad, como en la campana
+              const subject = subjectOf(events.find((event) => event.id === news.eventId));
+              return (
+                <AlertRowShell
+                  key={news.id}
+                  icon={<GraduationCap />}
+                  color={subject?.color ?? AGENDA_BADGE}
+                  title={news.title}
+                  detail={campusRowDetail(news, todayKey, timeFormat)}
+                  extra={subject?.name}
+                  subject={subject}
+                  onOpen={() => onOpenTarget({ kind: 'campus' })}
+                />
+              );
+            })}
             {summary.campus.length > ROWS_AT_MOST && (
               <AlertRowShell icon={<GraduationCap />} color={AGENDA_BADGE} title={`Ver las otras ${summary.campus.length - ROWS_AT_MOST}`} detail="En el Campus" onOpen={() => onOpenTarget({ kind: 'campus' })} />
             )}

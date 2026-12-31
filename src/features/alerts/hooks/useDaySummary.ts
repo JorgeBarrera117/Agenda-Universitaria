@@ -50,5 +50,5 @@ export function useDaySummary(dateKey: string) {
     return { code: current.forecast.currentCode, temperature: degrees(current.forecast.currentTempC), line: line?.replace(/^Clima: /, '') ?? '', umbrella };
   }, [weatherState, slots, subjects, dateKey, settings.timeFormat, summary.isToday, summary.holiday]);
 
-  return { summary, weather, subjects, hasCampus, settings, isLoading: slotsLoading || eventsLoading };
+  return { summary, weather, subjects, events, hasCampus, settings, isLoading: slotsLoading || eventsLoading };
 }
