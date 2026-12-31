@@ -41,12 +41,14 @@ madurez: semilla
 ## Consecuencias
 - Un apartado nuevo pasa sus controles por `tools`; `ListToolbar` sabe por `useInHeaderTools` si va dentro de la cabecera.
 - Lo que se quede pegado al lado de una lista debe sumar `var(--pinned-tools, 0px)` a su `top`.
-- El teléfono, la tableta y los demás acabados no cambian. Reemplaza, en la PC, la cabecera del ADR 056 y la barra del ADR 062.
+- En la web, el teléfono, la tableta y los demás acabados no cambian. Reemplaza, en la PC, la cabecera del ADR 056 y la barra del ADR 062.
 
-## Propuesta para Android (sin implementar)
-En el teléfono no cabe la cabecera de PC, pero sí sus tres ideas:
-1. **Una sola pieza**: el buscador, el orden y los filtros entran en la cabecera de color, bajo las pestañas. Hoy van sueltos debajo.
-2. **Se encoge al bajar**: queda fija una fila con el buscador y los filtros en un botón; al volver arriba, reaparece entera.
-3. **Un dato útil donde no se busca**: la próxima clase en Horario; la materia y el ritmo en Estudio.
+## En Android
+Aprobado por el dueño para probarlo. Hecho en Apuntes y Archivos; los demás apartados esperan su visto bueno.
+1. **Una sola pieza**: el buscador, el orden y las materias van dentro de la cabecera de color (`tools` de `SectionHeaderCard`). En Archivos, el tipo pasa a un botón con menú, como en la PC: las dos cabeceras miden lo mismo.
+2. **Se encoge al bajar** (`PinnedHeaderState`): cuando el buscador llega a la barra de la app, lo sustituye en el mismo sitio una fila fija con el buscador y los filtros en un menú. Al volver arriba, reaparece la cabecera entera.
+3. **En la fila fija no se escribe**: tocar su buscador lleva al de la cabecera. Con pocos resultados la lista vuelve arriba, y un campo en la fila fija desaparecería con el teclado abierto.
+4. **Mismo pozo oscuro** que en la PC para filtros y datos (`headerWell`), con su prueba de contraste.
+5. **En pantalla ancha**, dos niveles como en la PC: el resumen junto a las pestañas, y el buscador, los filtros y «Importar» en una fila. Con menos de 560 dp de alto (teléfono girado) no se fija nada: taparía demasiada lista.
 
-La tableta y el teléfono girado usarían la cabecera de PC (ADR 042). El velo de `LocalDeepHeader` (`ink` al 14 %) pasaría al mismo pozo oscuro.
+Pendiente de su visto bueno: Materias, Docentes, Agenda y Campus; la próxima clase en la cabecera del Horario; la materia y el ritmo en la de Estudio.
