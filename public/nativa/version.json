@@ -1,12 +1,12 @@
 {
   "applicationId": "com.agenda.universitaria",
-  "latestVersion": "2.0.3",
-  "versionCode": 200003,
-  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v2.0.3/Agenda-Universitaria-v2.0.3.apk",
-  "apkSha256": "f15c55cad330bb7793a2f3951a9acfa807e7099df2843ee023e8fa8c9d381232",
+  "latestVersion": "2.0.4",
+  "versionCode": 200004,
+  "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v2.0.4/Agenda-Universitaria-v2.0.4.apk",
+  "apkSha256": "2b56af02965b7ed1b3d23c22e7f42605103dd4a5402229a9456c2003ca307237",
   "highlights": [
-    "La campana se llena a medida que llegan los avisos, guarda los de otros días en «Historial» y te muestra el «Resumen de hoy».",
-    "Un repaso a fondo de todos los apartados: buscador en Ajustes y «Deshacer» cuando eliminas algo por error.",
-    "Si tu campus no se está actualizando solo, la agenda te lo dice y te lleva a arreglarlo."
+    "Desliza una tarea para marcarla como hecha o pasarla a mañana, y busca en tus materias y en la agenda desde la cabecera.",
+    "Apuntes: fotos con el texto alrededor, diagramas con flechas y tablas a tu medida. La cámara ya no cierra la app.",
+    "«Importar» también lee códigos QR, y hay 63 adornos para tu foto en Mi perfil."
   ]
 }

@@ -1,27 +1,27 @@
 {
-  "latestVersion": "1.7.11.36",
-  "releaseDate": "2026-12-22",
+  "latestVersion": "1.7.11.37",
+  "releaseDate": "2026-12-30",
   "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/latest",
   "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.33/Agenda-Universitaria-v1.7.11.33.apk",
   "apkSha256": "d8a196c32023550269a5dd14110349f94c8f11b2bcd3fcfa4beeeca807eb92b6",
-  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.36/Agenda-Universitaria-Setup-v1.7.11.36.exe",
-  "desktopSha256": "c03e4e0df26fbad2fdee9ba800ed7b464dab8df2a96306c3770990957010aa6a",
+  "desktopDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v1.7.11.37/Agenda-Universitaria-Setup-v1.7.11.37.exe",
+  "desktopSha256": "832edc6c5add2298e9a3fbee5d1868dfeda2e0f366084ee6ed2f2485d13b8fb3",
   "webUrl": "https://jorgebarrera117.github.io/Agenda-Universitaria/",
   "highlights": [
-    "Los apartados y las pantallas aparecen al instante, aunque tengas muchas actividades.",
-    "La barra ya no ignora el segundo toque cuando tocas dos apartados seguidos.",
-    "Y desde la 1.7.11.35, la nieve de Navidad y los fuegos de Año Nuevo casi no cargan la computadora."
+    "Buscador general con «Ctrl + K», atajos de teclado y fichas que se abren a un lado sin perder la lista.",
+    "Apuntes: fotos con el texto alrededor, diagramas con flechas y tablas a tu medida.",
+    "«Importar» también lee códigos QR, y hay 63 adornos para tu foto en Mi perfil."
   ],
   "android": {
-    "latestVersion": "2.0.3",
-    "releaseDate": "2026-12-22",
-    "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/tag/v2.0.3",
-    "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v2.0.3/Agenda-Universitaria-v2.0.3.apk",
-    "apkSha256": "f15c55cad330bb7793a2f3951a9acfa807e7099df2843ee023e8fa8c9d381232",
+    "latestVersion": "2.0.4",
+    "releaseDate": "2026-12-30",
+    "apkUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/tag/v2.0.4",
+    "apkDownloadUrl": "https://github.com/JorgeBarrera117/Agenda-Universitaria/releases/download/v2.0.4/Agenda-Universitaria-v2.0.4.apk",
+    "apkSha256": "2b56af02965b7ed1b3d23c22e7f42605103dd4a5402229a9456c2003ca307237",
     "highlights": [
       "La Agenda Universitaria se renovó por dentro: ahora es una app propia de Android, más fluida y hecha para tu teléfono.",
       "Tus datos, ajustes y widgets pasan solos; solo la conexión con tu campus hay que volver a hacerla una vez desde Agenda → Campus.",
-      "Novedades: la campana con historial y resumen del día, el clima de tu ciudad y tu voz para los avisos."
+      "Novedades: desliza una tarea para completarla, apuntes con diagramas y fotos junto al texto, y el clima de tu ciudad."
     ]
   }
 }
